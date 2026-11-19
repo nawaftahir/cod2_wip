@@ -3749,7 +3749,7 @@
 ]
 },
 {
-"name": "?CL_GetKeyCatchers_411460@@YAHXZ",
+"name": "?CL_GetKeyCatchers@@YAHXZ",
 "obj": "cl_main_mp.obj",
 "size": 6,
 "hits": [
@@ -5879,7 +5879,7 @@
 ]
 },
 {
-"name": "?Cmd_TokenizeStringWithLimit@@YAXPBDH@Z",
+"name": "?Cmd_TokenizeString2@@YAXPBDH@Z",
 "obj": "cmd.obj",
 "size": 25,
 "hits": [
@@ -6324,7 +6324,7 @@
 ]
 },
 {
-"name": "?FS_PureIgnoreFiles@@YAHPBD@Z",
+"name": "?FS_PureIgnoresExtension@@YAHPBD@Z",
 "obj": "com_files.obj",
 "size": 79,
 "hits": [
@@ -6445,7 +6445,7 @@
 ]
 },
 {
-"name": "?FS_SeekInternal@@YAHHHH@Z",
+"name": "?FS_Seek@@YAHHHH@Z",
 "obj": "com_files.obj",
 "size": 438,
 "hits": [
@@ -6486,7 +6486,7 @@
 ]
 },
 {
-"name": "?FS_GetOSPath@@YAHPBDPAD@Z",
+"name": "?FS_GetFileOsPath@@YAHPBDPAD@Z",
 "obj": "com_files.obj",
 "size": 169,
 "hits": [
@@ -12406,7 +12406,7 @@
 ]
 },
 {
-"name": "?PC_CreatePunctuationTable@@YAXPAUscript_s@@PAUpunctuation_s@@@Z",
+"name": "?PS_CreatePunctuationTable@@YAXPAUscript_s@@PAUpunctuation_s@@@Z",
 "obj": "l_script.obj",
 "size": 261,
 "hits": [
@@ -13586,7 +13586,7 @@
 ]
 },
 {
-"name": "?NET_OutOfBandVoiceData@@YAXW4netsrc_t@@Unetadr_t@@PAEH@Z",
+"name": "?NET_OutOfBandPbPacket@@YAXW4netsrc_t@@Unetadr_t@@PAEH@Z",
 "obj": "net_chan_mp.obj",
 "size": 218,
 "hits": [
@@ -31019,7 +31019,7 @@
 ]
 },
 {
-"name": "?FX_GetEffectVisibility@@YAMQBM0@Z",
+"name": "?FX_GetServerVisibility@@YAMQBM0@Z",
 "obj": "FxUtil.obj",
 "size": 266,
 "hits": [
@@ -31101,7 +31101,7 @@
 ]
 },
 {
-"name": "?FX_CompareSortedEffects@@YAHPBX0@Z",
+"name": "?CompareSortedEffects@@YAHPBX0@Z",
 "obj": "FxUtil.obj",
 "size": 96,
 "hits": [
@@ -31109,7 +31109,7 @@
 ]
 },
 {
-"name": "?FX_CompareSortedClusters@@YAHPBX0@Z",
+"name": "?CompareSortedClusters@@YAHPBX0@Z",
 "obj": "FxUtil.obj",
 "size": 31,
 "hits": [
@@ -31193,7 +31193,7 @@
 ]
 },
 {
-"name": "?FX_CalcImpactOrigin@@YAXPBUPrimitiveTemplate@@QBMQAM1PAY02$$CBM@Z",
+"name": "?FX_CalcOrigin2@@YAXPBUPrimitiveTemplate@@QBMQAM1PAY02$$CBM@Z",
 "obj": "FxUtil.obj",
 "size": 588,
 "hits": [
@@ -31345,7 +31345,7 @@
 ]
 },
 {
-"name": "?FX_UpdateNonBolt@@YAXXZ",
+"name": "?FX_UpdateScheduledEffectsNonBolt@@YAXXZ",
 "obj": "FxUtil.obj",
 "size": 36,
 "hits": [
@@ -31354,7 +31354,7 @@
 ]
 },
 {
-"name": "?FX_UpdateBolt@@YAXXZ",
+"name": "?FX_UpdateScheduledEffectsBolt@@YAXXZ",
 "obj": "FxUtil.obj",
 "size": 36,
 "hits": [
@@ -31363,7 +31363,7 @@
 ]
 },
 {
-"name": "?FX_UpdateAndDraw@@YAXXZ",
+"name": "?FX_DrawScheduledEffects@@YAXXZ",
 "obj": "FxUtil.obj",
 "size": 87,
 "hits": [
@@ -40418,7 +40418,7 @@
 ]
 },
 {
-"name": "?CG_Trace@@YAXPAUtrace_t@@PBM111HH@Z",
+"name": "?CG_TraceCapsule@@YAXPAUtrace_t@@PBM111HH@Z",
 "obj": "cg_predict_mp.obj",
 "size": 149,
 "hits": [
@@ -49180,7 +49180,7 @@
 ]
 },
 {
-"name": "?Bullet_RandomSpread@@YAXMPAMPBUweaponParms@@M@Z",
+"name": "?Bullet_Endpos@@YAXMPAMPBUweaponParms@@M@Z",
 "obj": "g_weapon_mp.obj",
 "size": 157,
 "hits": [
