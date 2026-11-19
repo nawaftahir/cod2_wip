@@ -51,7 +51,7 @@ void SV_SendClientVoiceData( client_t *client )
 		return;
 	}
 
-	NET_OutOfBandVoiceData(NS_SERVER, client->netchan.remoteAddress, msg.data, msg.cursize);
+	NET_OutOfBandPbPacket(NS_SERVER, client->netchan.remoteAddress, msg.data, msg.cursize);
 	client->voicePacketCount = 0;
 }
 
