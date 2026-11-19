@@ -3233,7 +3233,7 @@ void CL_DrawTextWithCursor(const char *text, int maxChars, FontHandle font, floa
 }
 
 // retail 0x411460
-int CL_GetKeyCatchers_411460(void)
+int CL_GetKeyCatchers(void)
 {
     return clients[0].keyCatchers;
 }

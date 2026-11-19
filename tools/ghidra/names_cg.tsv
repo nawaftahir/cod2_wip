@@ -291,11 +291,11 @@
 4215e0	FS_Read	known
 4216b0	FS_Write	callgraph
 421740	FS_Printf	known
-4217a0	FS_SeekInternal	known
+4217a0	FS_Seek	known
 421960	FS_ReadFile	callgraph
 421a10	FS_FreeFile	callgraph
 421a60	FS_WriteFile	callgraph
-421ac0	FS_GetOSPath	known
+421ac0	FS_GetFileOsPath	known
 421b70	FS_OpenFileOverwrite	callgraph
 421c00	FS_LoadZipFile	known
 4220e0	FS_ReturnPath	known
@@ -719,7 +719,7 @@
 43fab0	PC_ReadLineHandle	known
 43fb40	PC_SourceFileAndLine	known
 43fba0	PC_CheckOpenSourceHandles	known
-43fbd0	PC_CreatePunctuationTable	known
+43fbd0	PS_CreatePunctuationTable	known
 43fce0	PunctuationFromNum	known
 43fd20	ScriptError	known
 43fd70	ScriptWarning	known
@@ -842,7 +842,7 @@
 4469c0	NET_SendLoopPacket	known
 446a30	NET_SendPacket	callgraph
 446ad0	NET_OutOfBandPrint	known
-446d10	NET_OutOfBandVoiceData	known
+446d10	NET_OutOfBandPbPacket	known
 446df0	NET_StringToAdr	known
 446f10	Com_InitParseInfo	known
 446f60	Com_BeginParseSession	known
@@ -1818,7 +1818,7 @@
 4981c0	FxHelper__CullSphere	known
 498220	FxHelper__CullSpherePreviousFrame	known
 498280	FxHelper__CullCylinder	known
-498300	CG_Trace	known
+498300	CG_TraceCapsule	known
 4983a0	FxHelper__Archive	known
 4984a0	FxHelper__GetSeed	known
 498510	PrimitiveTemplate__Init	known
@@ -1917,14 +1917,14 @@
 49c110	FX_Init	known
 49c250	FX_RemoveEffect	known
 49c310	FX_AddPrimitive	callgraph
-49c3f1	FX_GetEffectVisibility	known
+49c3f1	FX_GetServerVisibility	known
 49c530	FX_AddVisibility	known
 49cbe0	FX_Rewind	known
 49cd20	FX_Save	known
 49ce50	FX_GetPrimTemplate	known
 49ce60	FX_Restore	known
-49d1f0	FX_CompareSortedEffects	known
-49d250	FX_CompareSortedClusters	known
+49d1f0	CompareSortedEffects	known
+49d250	CompareSortedClusters	known
 49d270	FX_SortEffects	known
 49d740	FX_CollectVisibleNonBolt	known
 49d9a0	FX_DrawAll	known
@@ -1939,7 +1939,7 @@
 49f3a0	FX_AddLight	known
 49f590	FX_AddFlash	known
 49f670	FX_AddCloud	known
-49f8b0	FX_UpdateAndDraw	known
+49f8b0	FX_DrawScheduledEffects	known
 49f910	Light	callgraph
 49f9e0	Particle	callgraph
 49fb80	Line	callgraph
@@ -3106,7 +3106,7 @@
 520ab0	HudElem_UpdateClient	known
 520d30	Melee_Trace	known
 520fc0	RoundFloatArray	known
-5210a0	Bullet_RandomSpread	known
+5210a0	Bullet_Endpos	known
 521140	Bullet_GetDamage	known
 5211d0	G_AntiLagRewindClientPos	known
 5212e0	G_AntiLag_RestoreClientPos	known

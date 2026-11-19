@@ -6,7 +6,7 @@
 47a730	SetDefaultSurface	similar
 41f750	Cmd_Argv	similar
 41f770	SV_Cmd_Argv	similar
-41fac0	Cmd_TokenizeStringWithLimit	similar
+41fac0	Cmd_TokenizeString2	similar
 41fac0	SV_Cmd_TokenizeStringWithLimit	similar
 41fac0	Cmd_TokenizeString	similar
 41fac0	SV_Cmd_TokenizeString	similar
