@@ -669,7 +669,7 @@ static void FX_PrintInvalidEffect()
 	FX_Print( "FxScheduler::PlayEffect called with invalid effect\n" );
 }
 
-// Original name unknown.
+// Name from the Mac 1.3 symbols.
 void FxScheduler::PlayEffect( const FxEffectDef *fx, const vec3_t origin )
 {
 	vec3_t axis[3];

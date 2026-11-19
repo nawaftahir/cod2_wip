@@ -469,7 +469,7 @@ extern void EnablePbCl(void);
 extern void DisablePbCl(void);
 
 // retail 0x4157b0, unreferenced; name unknown
-void fn_4157b0(int enable)
+void CLUI_SetPbClStatus(int enable)
 {
     if (enable)
         EnablePbCl();

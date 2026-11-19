@@ -1145,7 +1145,7 @@ char *Key_GetBinding(int keynum)
 }
 
 // retail 0x40b100, unreferenced, name unknown
-int fn_40b100(void)
+int PbMaxKeys(void)
 {
     return 256;
 }
