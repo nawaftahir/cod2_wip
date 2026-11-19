@@ -6,7 +6,7 @@
 50fc80	PM_AirMove	fix
 518bd0	Drop_Weapon	fix
 51b680	G_RunMissile_Destabilize	fix
-4d8170	CG_Trace	fix
+4d8170	CG_TraceCapsule	fix
 412880	CL_ParseGamestate	fix
 534a60	Menus_Close	fix
 0	CL_DrawStretchPic	drop
@@ -168,7 +168,7 @@
 4b0390	CL_ServerInfoPacket	fix	# callalign
 409190	Field_Draw	fix	# callalign
 4d99c0	CG_DamageFeedback	fix	# callalign
-49e040	FX_CalcImpactOrigin	fix	# callalign
+49e040	FX_CalcOrigin2	fix	# callalign
 4cd110	CG_DrawInformation	fix	# callalign
 4cfda0	CG_AddPlayerWeapon	fix	# callalign
 4c9bb0	CG_DrawActiveFrame	fix	# callalign
@@ -414,7 +414,7 @@
 477010	RemoveObjectVariable	fix	# shortpair, tail-jumps RemoveVariable
 4428e0	MSG_WriteKey	fix	# shortpair, calls MSG_WriteBits
 42b350	Hunk_AllocLowInternal	fix	# shortpair, tail-jumps AllocLowAlign
-41fa60	Cmd_TokenizeStringWithLimit	fix	# shortpair twin of 41fa80
+41fa60	Cmd_TokenizeString2	fix	# shortpair twin of 41fa80
 41fa80	SV_Cmd_TokenizeStringWithLimit	fix	# shortpair twin
 405090	ConDrawInput_Over_405090	fix	# shortpair k2 u0
 4052a0	ConDrawInput_IsMatch_4052a0	fix	# shortpair k2 u0
@@ -509,7 +509,7 @@
 4b6cb0	DSound_BufferUnderrunOccurred	fix	# Bool return, inlined in retail
 40b620	CL_SetConnectionState_40b620	fix	# dead retail fn
 40b630	CL_GetConnectionState_40b630	fix	# dead retail fn
-411460	CL_GetKeyCatchers_411460	fix	# dead retail twin
+411460	CL_GetKeyCatchers	fix	# dead retail twin
 4014e0	CL_GetUserCmdInShellshock_4014e0	fix	# dead retail fn
 4b67e0	Encode_GetFrameSize_4b67e0	fix	# dead retail twin
 449a80	ScrPlace_RealViewableWidth_449a80	fix	# dead retail fn

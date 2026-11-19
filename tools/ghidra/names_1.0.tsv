@@ -227,8 +227,8 @@
 421520	FS_Delete	exact
 4215e0	FS_Read	located
 421740	FS_Printf	located
-4217a0	FS_SeekInternal	located
-421ac0	FS_GetOSPath	located
+4217a0	FS_Seek	located
+421ac0	FS_GetFileOsPath	located
 421c00	FS_LoadZipFile	located
 4220e0	FS_ReturnPath	exact
 422140	FS_AddFileToList	located
@@ -586,7 +586,7 @@
 43fab0	PC_ReadLineHandle	exact
 43fb40	PC_SourceFileAndLine	exact
 43fba0	PC_CheckOpenSourceHandles	exact
-43fbd0	PC_CreatePunctuationTable	located
+43fbd0	PS_CreatePunctuationTable	located
 43fce0	PunctuationFromNum	exact
 43fd20	ScriptError	exact
 43fd70	ScriptWarning	exact
@@ -700,7 +700,7 @@
 446900	NET_GetLoopPacket_Real	exact
 4469c0	NET_SendLoopPacket	located
 446ad0	NET_OutOfBandPrint	located
-446d10	NET_OutOfBandVoiceData	located
+446d10	NET_OutOfBandPbPacket	located
 446df0	NET_StringToAdr	located
 446f10	Com_InitParseInfo	exact
 446f60	Com_BeginParseSession	exact
@@ -1604,7 +1604,7 @@
 4981c0	FxHelper::CullSphere	located
 498220	FxHelper::CullSpherePreviousFrame	exact
 498280	FxHelper::CullCylinder	exact
-498300	CG_Trace	located
+498300	CG_TraceCapsule	located
 4983a0	FxHelper::Archive	exact
 4984a0	FxHelper::GetSeed	exact
 498510	PrimitiveTemplate::Init	exact
@@ -1702,14 +1702,14 @@
 49bf30	FX_Reset	exact
 49c110	FX_Init	located
 49c250	FX_RemoveEffect	exact
-49c3f1	FX_GetEffectVisibility	located
+49c3f1	FX_GetServerVisibility	located
 49c530	FX_AddVisibility	exact
 49cbe0	FX_Rewind	exact
 49cd20	FX_Save	located
 49ce50	FX_GetPrimTemplate	exact
 49ce60	FX_Restore	located
-49d1f0	FX_CompareSortedEffects	exact
-49d250	FX_CompareSortedClusters	exact
+49d1f0	CompareSortedEffects	exact
+49d250	CompareSortedClusters	exact
 49d270	FX_SortEffects	located
 49d740	FX_CollectVisibleNonBolt	located
 49d9a0	FX_DrawAll	exact
@@ -1724,7 +1724,7 @@
 49f3a0	FX_AddLight	located
 49f590	FX_AddFlash	located
 49f670	FX_AddCloud	located
-49f8b0	FX_UpdateAndDraw	exact
+49f8b0	FX_DrawScheduledEffects	exact
 4a0090	GetToken	exact
 4a0290	TextPool::AllocText	located
 4a0380	CleanTextPool	exact
@@ -2780,7 +2780,7 @@
 520ab0	HudElem_UpdateClient	exact
 520d30	Melee_Trace	located
 520fc0	RoundFloatArray	exact
-5210a0	Bullet_RandomSpread	located
+5210a0	Bullet_Endpos	located
 521140	Bullet_GetDamage	exact
 5211d0	G_AntiLagRewindClientPos	exact
 5212e0	G_AntiLag_RestoreClientPos	exact
