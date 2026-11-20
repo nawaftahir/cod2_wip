@@ -265,7 +265,7 @@
 "paired": 1
 },
 {
-"name": "?CL_DObjCreate_402040@@YAXPAUDObjModel_s@@GPAUXAnimTree_s@@PAUDObj_s@@@Z",
+"name": "?CL_DObjCreate@@YAXPAUDObjModel_s@@GPAUXAnimTree_s@@PAUDObj_s@@@Z",
 "obj": "cl_cgame_mp.obj",
 "size": 22,
 "hits": [
@@ -300,7 +300,7 @@
 "paired": 1
 },
 {
-"name": "?CL_SetIgnorePrecacheErrors_402090@@YAXH@Z",
+"name": "?CL_SetIgnorePrecacheErrors@@YAXH@Z",
 "obj": "cl_cgame_mp.obj",
 "size": 9,
 "hits": [
@@ -9026,7 +9026,7 @@
 "paired": 1
 },
 {
-"name": "?Com_SetSoundAliasRandomSeed_42cd10@@YAXH@Z",
+"name": "?Com_SetSoundAliasSeed@@YAXH@Z",
 "obj": "com_sndalias.obj",
 "size": 6,
 "hits": [
