@@ -527,22 +527,14 @@ void R_PrepareStaticModelLightingCache(GfxWorld *world, int smodelCount)
         world->smodelLightingSunVisTable = (float *)ri.Hunk_AllocInternal(smodelCount * 4);
         return;
     }
-    width = 1;
-    smodelLoadGlob.width = width;
-    if (smodelCount > 1)
-    {
-        do
-            width += width;
-        while (width * width < smodelCount);
-        smodelLoadGlob.width = width;
-    }
-    height = width;
-    smodelLoadGlob.height = height;
-    if (width * width >= smodelCount + smodelCount)
-    {
-        height = (width + 1) >> 1;
-        smodelLoadGlob.height = height;
-    }
+    smodelLoadGlob.width = 1;
+    while (smodelLoadGlob.width * smodelLoadGlob.width < smodelCount)
+        smodelLoadGlob.width += smodelLoadGlob.width;
+    smodelLoadGlob.height = smodelLoadGlob.width;
+    if (smodelLoadGlob.width * smodelLoadGlob.width >= smodelCount + smodelCount)
+        smodelLoadGlob.height = (smodelLoadGlob.width + 1) >> 1;
+    width = smodelLoadGlob.width;
+    height = smodelLoadGlob.height;
     smodelLoadGlob.texelScaleX = 1.0f / (float)(width + width);
     smodelLoadGlob.texelScaleY = 1.0f / (float)(height + height);
     size = height * width << 5;

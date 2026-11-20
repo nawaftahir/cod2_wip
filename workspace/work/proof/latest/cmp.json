@@ -1845,15 +1845,15 @@
 ]
 },
 {
-"name": "?R_RegisterBuiltinImages@@YAXXZ",
-"obj": "r_image.obj",
-"size": 274,
-"hits": []
-},
-{
 "name": "?R_SetPicmip@@YAXXZ",
 "obj": "r_image.obj",
 "size": 511,
+"hits": []
+},
+{
+"name": "?R_RegisterBuiltinImages@@YAXXZ",
+"obj": "r_image.obj",
+"size": 274,
 "hits": []
 },
 {
@@ -7449,8 +7449,10 @@
 {
 "name": "?R_PrepareStaticModelLightingCache@@YAXPAUGfxWorld@@H@Z",
 "obj": "r_staticmodel_load_obj.obj",
-"size": 222,
-"hits": []
+"size": 223,
+"hits": [
+"0x1002a780"
+]
 },
 {
 "name": "?R_FinishStaticModelLightingCache@@YAXPAUGfxWorld@@@Z",

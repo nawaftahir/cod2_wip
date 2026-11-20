@@ -1,8 +1,8 @@
 {
-  "functions": 935,
-  "bytes": 139256,
+  "functions": 936,
+  "bytes": 139479,
   "total": 253580,
-  "percent": 54.91600283934064,
+  "percent": 55.00394352866945,
   "baseline_lost": [],
   "gains": [
     {
@@ -2019,6 +2019,12 @@
       "target": "0x1002a730",
       "bytes": 79,
       "name": "?R_GetStaticModelLightingFromGround@@YAXPBMPAMPAY03M@Z",
+      "object": "r_staticmodel_load_obj.obj"
+    },
+    {
+      "target": "0x1002a780",
+      "bytes": 223,
+      "name": "?R_PrepareStaticModelLightingCache@@YAXPAUGfxWorld@@H@Z",
       "object": "r_staticmodel_load_obj.obj"
     },
     {

@@ -252,7 +252,7 @@
 "n": 1214,
 "obj": "r_bsp_load_obj.obj",
 "why": [
-"call ?R_PrepareStaticModelLightingCache@@YAXPAUGfxWorld@@H@Z"
+"call ?R_LoadMiscModel@@YAXPAY01PBDH@Z"
 ]
 },
 "?R_LoadAabbTrees@@YAXPAUGfxBspLoad@@@Z": {
@@ -3846,6 +3846,12 @@
 "?R_GetStaticModelLightingFromGround@@YAXPBMPAMPAY03M@Z": {
 "t": "0x1002a730",
 "n": 79,
+"obj": "r_staticmodel_load_obj.obj",
+"why": []
+},
+"?R_PrepareStaticModelLightingCache@@YAXPAUGfxWorld@@H@Z": {
+"t": "0x1002a780",
+"n": 223,
 "obj": "r_staticmodel_load_obj.obj",
 "why": []
 },
