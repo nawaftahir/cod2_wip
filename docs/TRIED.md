@@ -4690,3 +4690,4 @@ side setle; ours schedules c2 first) and one fmul operand swap. Reapply with the
 2026-11-20 RB_AddQuadStamp/Dx7: VectorAdd/VectorSubtract/VectorNegate helpers kept (+1). Dx7 left = 16 lines of int store scheduling (texCoord/color stores move before the fstp block); RB_AddQuadStamp 160 lines (744 vs 752).
 2026-11-20 Image_GenerateWaterColor (10010850/70, 10 lines: retail stores color[1],color[0], push, color[2]): stores in that order = 14 lines (the arg registers swap). Reverted.
 2026-11-20 Material_LoadPassTextureStateDx7 (1001b270, 18 lines: retail places the ParseTextureFunctionDx7-failed return inline, ours shares the tail): split "=" test, and if(Parse) return MatchToken; return 0; = both 18, reverted. (r_material_load_obj.cpp is CRLF: edit with newline='' or sed.)
+2026-11-20 Image_TrackFullscreenTexture: width switch with default: arm (load in default) = 46 lines, loses push edi, worse. Reverted.
