@@ -13586,7 +13586,7 @@
 ]
 },
 {
-"name": "?NET_OutOfBandPbPacket@@YAXW4netsrc_t@@Unetadr_t@@PAEH@Z",
+"name": "?NET_OutOfBandVoiceData@@YAXW4netsrc_t@@Unetadr_t@@PAEH@Z",
 "obj": "net_chan_mp.obj",
 "size": 218,
 "hits": [
@@ -31019,7 +31019,7 @@
 ]
 },
 {
-"name": "?FX_GetServerVisibility@@YAMQBM0@Z",
+"name": "?FX_GetEffectVisibility@@YAMQBM0@Z",
 "obj": "FxUtil.obj",
 "size": 266,
 "hits": [
@@ -31035,7 +31035,7 @@
 ]
 },
 {
-"name": "?FX_GetVisibility@@YAMQBM0@Z",
+"name": "?FX_GetServerVisibility@@YAMQBM0@Z",
 "obj": "FxUtil.obj",
 "size": 1338,
 "hits": [
