@@ -156,7 +156,7 @@
 416a70	CM_LoadMapFromBsp	callgraph
 416bd0	CM_InitBoxHull	known
 416d42	CM_LoadLumpFromFile	known
-416ed0	CM_FreeLumpData	known
+416ed0	CM_FreeLump	known
 416f20	Vector2Subtract	known
 416f30	Dot2Product	known
 416f40	Vec2Multiply	known

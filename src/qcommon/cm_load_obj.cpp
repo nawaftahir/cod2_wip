@@ -1571,8 +1571,8 @@ int CM_LoadLumpFromFile( int lump, byte **data )
 	return len;
 }
 
-// unreferenced; original name unknown
-void CM_FreeLumpData( void )
+// Unreferenced. Name from the Mac demo symbols.
+void CM_FreeLump( void )
 {
 	Hunk_FreeTempMemory(cm_lumpData_67);
 }

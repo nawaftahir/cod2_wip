@@ -1502,7 +1502,7 @@ static void FX_ArchiveEffect( Effect *fx, FxArchive *arch )
 	fx->Archive(arch);
 }
 
-// Original name unknown.
+// Name from the Mac demo symbols.
 int FX_Save( MemoryFile *memFile )
 {
 	FxArchive arch;
