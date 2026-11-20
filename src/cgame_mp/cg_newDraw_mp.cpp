@@ -1071,7 +1071,7 @@ MaterialHandle CG_ObjectiveIconMaterial(int icon, int index)
     return cgs->media.objectiveMaterials[index];
 }
 
-// retail 0x4bf0b0, empty and unreferenced; name unknown
+// retail 0x4bf0b0, empty and unreferenced. Name from the Mac symbols.
 void CG_ApplySplitScreenCompassScale(float *x, float *y, float *w, float *h)
 {
 
