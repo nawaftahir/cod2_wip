@@ -4672,3 +4672,7 @@ loop. Committed on the branch.
 test/jle) = 132 diff lines, 904 B (real extent; retail 886 = 0x1001f6f0..fa66). Correction: the cursor-spelling step did NOT
 move the cursor into a register; ours still spills it ([esp+0x24]) and keeps the loop-top jmp + lea esp pad (~9 B). Left
 18 B: the loop shape (retail: index edi, cursor esi, no jmp) and the merged tails. Build limit reached; next session starts here.
+2026-11-20 R_CullSceneEntities (10009250, ours 90/88): no build. Its residue is the callee R_CullModelEntity's frame:
+ours aligns (and esp,-8; via R_SkinSceneEnt -> R_SkinXModel) and gets an LTCG register arg (entIndex in esi, 2 pushes);
+retail does not align, takes all 3 args on the stack and computes sceneEnt/ent (imul 0x34/0x74) at entry. Same root as the
+gfx/w-skin22 inline lead: retest both there once R_SkinXModel fits.
