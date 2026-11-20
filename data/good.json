@@ -15021,7 +15021,7 @@
 ]
 },
 {
-"name": "?SND_UpdatePause_44c030@@YAXXZ",
+"name": "?SND_UpdatePause@@YAXXZ",
 "obj": "snd.obj",
 "size": 38,
 "hits": [
@@ -39564,7 +39564,7 @@
 ]
 },
 {
-"name": "?CG_BulletHitTracer@@YAXHPAMI@Z",
+"name": "?CG_BulletTrajectoryEffects@@YAXHPAMI@Z",
 "obj": "cg_weapons.obj",
 "size": 132,
 "hits": [
