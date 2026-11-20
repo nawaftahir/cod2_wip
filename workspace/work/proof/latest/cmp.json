@@ -9856,7 +9856,9 @@
 "name": "?RB_CalcSunSpriteSamples@@YAHXZ",
 "obj": "rb_sky.obj",
 "size": 508,
-"hits": []
+"hits": [
+"0x1003a9d0"
+]
 },
 {
 "name": "?RB_FadeToGoal@@YAMMMHHH@Z",

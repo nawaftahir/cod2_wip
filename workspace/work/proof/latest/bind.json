@@ -5165,6 +5165,14 @@
 "obj": "rb_shade.obj",
 "why": []
 },
+"?RB_CalcSunSpriteSamples@@YAHXZ": {
+"t": "0x1003a9d0",
+"n": 508,
+"obj": "rb_sky.obj",
+"why": [
+"call ?RB_DrawStretchPic@@YAXPBUMaterial@@MMMMMMMMI@Z"
+]
+},
 "?RB_FadeToGoal@@YAMMMHHH@Z": {
 "t": "0x1003abd0",
 "n": 110,

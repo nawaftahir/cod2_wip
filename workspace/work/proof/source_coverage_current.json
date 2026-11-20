@@ -351,7 +351,7 @@
   "scope": "current authored source tree; original compiler/SDK/library internals are dependencies",
   "counter_sha256": "b6192c4cc0bbaafeb3a36d8375f989a459e1cef97b86de72c302ce458d9a9701",
   "regression_sha256": "32da10a32ed82034fa426b13ec6a2450de3797f8f01079d8169a57efbde348b9",
-  "bind_sha256": "d9d8e14baee49b3c8cdafd8ec6811266da1f45315cfa6be7ffc916079ca247f0",
+  "bind_sha256": "d400fc875389011ae68b75da6b040d625262158d9ce8de21d184add5b91918e1",
   "source_sha256": {
     "profile.mk": "cb981d9704c9e21c2d7fe47947d69e60ea1592d1b3239a8c16f65e3259d3b3bf",
     "roots.txt": "8153ca31ad8fab1b079a93d17f61a7689479539fb37b6f612bc99879a42da7ad",
@@ -432,7 +432,7 @@
     "gfx_d3d/r_bsp_load_obj.cpp": "af4c32db7ae6b2bfb5a448b9b42a040ba1f70d23ddcc418c1232572c329acdb9",
     "gfx_d3d/r_fog.cpp": "09d978e3651600344bbdcde84bd489c5111d3bb445bc685e72ca6e45b38ad322",
     "gfx_d3d/r_buffers.cpp": "09a0c0eb10c18b87f88b00dd8cd0fad8be482b4a33bdcf6baf47c93d0ab26d3c",
-    "gfx_d3d/rb_sky.cpp": "3caeeac6525f459300dae61bc7ddd948a1c638ed6192a7d903e225c771f1edbc",
+    "gfx_d3d/rb_sky.cpp": "f546c210680ffc3a6fab615920a79fd910283bbf09b6f575c8d3a5ab8e82ac04",
     "gfx_d3d/rb_tess.h": "3a8b6d3bf2209d6f25bb5efb8594fea8c1845afef306a6bae18394af8f2343d0",
     "gfx_d3d/r_caps.cpp": "5d85bff3833adb73471710b729cc25fe3b3c9becc3ea78ec917d65d27d77036d",
     "gfx_d3d/rb_state.cpp": "a25c92d21c8fd7ecdaebb696b375a904f2570925b54c0944f80d89af54d208a0",

@@ -68,7 +68,9 @@ int RB_CalcSunSpriteSamples()
         Sleep(0);
         result = occlusionQuery->GetData(&sampleCount, sizeof(sampleCount), 1);
     }
-    return result == S_OK ? sampleCount : 256;
+    if (result != S_OK)
+        return 256;
+    return sampleCount;
 }
 
 // Sun fade and quads.
