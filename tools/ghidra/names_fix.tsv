@@ -420,8 +420,8 @@
 4052a0	ConDrawInput_IsMatch_4052a0	fix	# shortpair k2 u0
 433800	Com_StartHunkUsersNoMap_433800	fix	# shortpair k2 u0
 44bc80	SND_ResetPauseSettingsToDefaults	fix	# shortpair k2 u0
-4cb820	CG_SetObjectiveText_4cb820	fix	# shortpair k2 u0
-4cb850	CG_SetScriptMainMenu_4cb850	fix	# shortpair k2 u0
+4cb820	CG_SetObjectiveText	fix	# shortpair k2 u0
+4cb850	CG_SetScriptMainMenu	fix	# shortpair k2 u0
 4b7020	Record_SetRecordingCallback	fix	# stores current_audioCallback 0x135b7c0 (Kisak name)
 402310	CL_GetWorldBounds_402310	fix	# re slot 8 GetWorldBounds wrapper, unreferenced
 4c5bd0	CG_DrawShellShockBlend_4c5bd0	fix	# unreferenced wrapper, esi/eax/ecx call
@@ -441,9 +441,9 @@
 5338b0	Menu_Getter_5338b0	fix	# unreferenced field getter
 5338c0	Item_Getter_5338c0	fix	# unreferenced field getter
 406b60	Con_IsActive	fix	# keyCatchers & 1
-4038a0	Con_Open_4038a0	fix	# unreferenced
-4038b0	Con_ShowOutput_4038b0	fix	# unreferenced
-4038d0	Con_Hide_4038d0	fix	# unreferenced
+4038a0	Con_OpenConsole	fix	# unreferenced
+4038b0	Con_OpenConsoleOutput	fix	# unreferenced
+4038d0	Con_CloseConsole	fix	# unreferenced
 5348c0	Menus_MenuIsInStack_5348c0	fix	# unreferenced twin
 4bf300	CompassIconSize_4bf300	fix	# unreferenced twin
 48ea60	XModelReadSurface_48ea60	fix	# unreferenced re wrapper
@@ -451,7 +451,7 @@
 402090	CL_SetIgnorePrecacheErrors_402090	fix	# unreferenced re wrapper
 404fc0	ConDrawInput_TextHeight_404fc0	fix	# unreferenced re wrapper
 411490	CL_RegisterMaterial_411490	fix	# unreferenced re wrapper
-40e6b0	CL_VoiceFrame_40e6b0	fix	# unreferenced
+40e6b0	CL_VoiceFrame	fix	# unreferenced
 42ce60	Com_PickSoundAlias_42ce60	fix	# unreferenced twin
 463280	Sys_Net_Restart_f	fix	# pushed at 0x4632ad
 464f60	NET_Restart	fix	# short anchor
@@ -484,7 +484,7 @@
 407690	IN_ToggleADS	fix	# was paired to 0x406660
 406660	Con_ToggleConsoleOutput	fix	# short anchor
 4076a0	IN_LeaveADS	fix	# short anchor
-4025e0	CL_SetViewAngles_4025e0	fix	# unreferenced, cl.viewangles
+4025e0	CL_SetViewAngles	fix	# unreferenced, cl.viewangles
 4b73f0	Encode_SetBandwidth_4b73f0	fix	# unreferenced twin
 4b2580	MSS_HunkAlloc_4b2580	fix	# unreferenced
 4200b0	FS_FileClose	fix	# returns fclose result
@@ -505,7 +505,7 @@
 449a60	ScrPlace_ViewableWidth_449a60	fix	# dead retail fn
 449a70	ScrPlace_ViewableHeight_449a70	fix	# dead retail fn
 409170	IN_ClearFirstKey_409170	fix	# dead retail fn
-4cb300	CG_SetTeamScore_4cb300	fix	# dead retail fn
+4cb300	CG_SetTeamScore	fix	# dead retail fn
 4b6cb0	DSound_BufferUnderrunOccurred	fix	# Bool return, inlined in retail
 40b620	CL_SetConnectionState_40b620	fix	# dead retail fn
 40b630	CL_GetConnectionState_40b630	fix	# dead retail fn
@@ -515,7 +515,7 @@
 449a80	ScrPlace_RealViewableWidth_449a80	fix	# dead retail fn
 449a90	ScrPlace_RealViewableHeight_449a90	fix	# dead retail fn
 4c2c40	CG_CrosshairDisabled_4c2c40	fix	# dead retail fn
-4cb840	CG_SetDrawHud_4cb840	fix	# dead retail fn
+4cb840	CG_SetDrawHud	fix	# dead retail fn
 42cd10	Com_SetSoundAliasRandomSeed_42cd10	fix	# dead retail fn
 461ea0	IN_ClearStates	fix	# dead retail fn, Q3 name
 406e50	IN_UpUp	fix	# KeyUp kb12,kb10; twin 407860

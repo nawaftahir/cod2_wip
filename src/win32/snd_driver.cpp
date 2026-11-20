@@ -318,7 +318,7 @@ static long unsigned int __stdcall MSS_FileReadCallback(long unsigned int hFileH
 }
 
 // retail 0x4b2670, unreferenced; name unknown
-HDIGDRIVER MSS_OpenDigitalDriver_4b2670(int hertz, int bits, int channels)
+HDIGDRIVER MSS_open_digital_driver(int hertz, int bits, int channels)
 {
     AIL_set_preference(1, 53);
     return (HDIGDRIVER)AIL_open_digital_driver(hertz, bits, channels, 0);

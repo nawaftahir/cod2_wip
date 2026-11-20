@@ -365,13 +365,13 @@
 413040	SCR_DrawSmallChar	claude-gap
 53bf60	Menu_GetFocusedItem	claude-gap
 537140	Item_DvarEnum_Setting	claude-gap
-535660	Script_ExecHandler_535660	claude-gap
+535660	Script_ExecHandler	claude-gap
 5366a0	Menu_HitTest	claude-gap
 4ca770	CG_PrecacheScriptMenu	claude-gap
 4ba080	CG_PlayEntitySoundAliasByName	claude-gap
-44cd50	SND_Is2DChannelPlaying_44cd50	claude-gap
-44cda0	SND_Is3DChannelPlaying_44cda0	claude-gap
-44cdf0	SND_IsStreamChannelPlaying_44cdf0	claude-gap
+44cd50	SND_Is2DChannelPlaying	claude-gap
+44cda0	SND_Is3DChannelPlaying	claude-gap
+44cdf0	SND_IsStreamChannelPlaying	claude-gap
 465d20	Sys_SetErrorText	claude-gap
 411650	CL_Netchan_UpdateProfileStats	claude-gap
 4036a0	CL_InitHudMsgIconMaterials_4036a0	claude-gap
@@ -403,7 +403,7 @@
 4b67f0	Encode_SetBandwidth_4b67f0	claude-gap
 4b65d0	Decode_GetFrameSize_4b65d0	claude-gap
 52e160	UI_ShowItemByName_52e160	claude-gap
-540670	UI_CursorInRect_540670	claude-gap
+540670	UI_CursorInRect	claude-gap
 4bbcd0	Vec4Lerp	claude-gap
 5310d0	UI_RefreshServerPings_5310d0	claude-gap
 439ef0	FS_RemoveCommands	claude-gap

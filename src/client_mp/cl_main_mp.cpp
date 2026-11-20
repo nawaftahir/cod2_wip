@@ -406,7 +406,7 @@ void CL_StopLogoOrCinematic(void);
 void CL_AddDebugLine(const vec_t *start, const vec_t *end, const vec_t *color, qboolean depthTest, int duration, qboolean fromServer);
 void CL_AddDebugString(const vec_t *xyz, const vec_t *color, float scale, const char *text, qboolean fromServer);
 void CL_RequestAuthorization(void);
-static void fn_40d310(void);
+static void CL_CheckForUpdateKeyAuth(void);
 void CL_CheckForResend(void);
 void CL_LocalServers_f(void);
 void CL_PlayLogo_f(void);
@@ -1364,7 +1364,7 @@ void CL_RequestAuthorization(void)
 }
 
 /* retail 0x40d310, unnamed: re-authorize an active client every 300 s; called at the end of CL_Frame */
-static __declspec(noinline) void fn_40d310(void)
+static __declspec(noinline) void CL_CheckForUpdateKeyAuth(void)
 {
     if (clc.state == CA_ACTIVE && cls.realtime - lastUpdateKeyAuthTime > 300000) {
         if (net_lanauthorize->current.enabled || !Sys_IsLANAddress(clc.serverAddress))
@@ -2187,7 +2187,7 @@ bool Voice_SendVoiceData(void)
 }
 
 // retail 0x40e6b0, unreferenced; name unknown
-void CL_VoiceFrame_40e6b0(void)
+void CL_VoiceFrame(void)
 {
     Voice_GetLocalVoiceData((ClientVoicePacket_t *)&clients[0]);
     Voice_Playback();
@@ -2248,7 +2248,7 @@ void CL_Frame(void)
     CL_SetCGameTime();
     CL_SendCmd();
 #if COD2_IS_PATCH_13
-    fn_40d310();
+    CL_CheckForUpdateKeyAuth();
 #endif
 }
 bool CL_IsLocalClientInGame(void)
