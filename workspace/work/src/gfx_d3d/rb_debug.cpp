@@ -138,7 +138,7 @@ static void RB_DrawDebugLines(trDebugLine_t *lines, int count)
     for (int index = 0; index < count; ++index)
     {
         bool nextDepthTest = lines[index].depthTest != 0;
-        if (nextDepthTest != depthTest)
+        if (depthTest != nextDepthTest)
         {
             if (vertexCount / 2)
                 RB_DrawLines3D(vertexCount / 2, 1, vertices, depthTest);
