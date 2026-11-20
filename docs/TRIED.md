@@ -4664,3 +4664,7 @@ r_shadowcookie and r_model (R_SkinXModel non-static) -> LTCG inlines it at the c
 itself with retail's frame (and esp,-8; sub esp,0xeb4) and R_DrawCellEntities becomes byte-identical. But R_SkinXModel is
 923 B (retail 886) and .text grows 0x30 (whole file 714,017). Left in R_SkinXModel: surface cursor in esi (ours a stack slot),
 loop top aligned with a jmp in ours, retail duplicates the cullState=4/return tails. Fix its size, then land with the pair.
+2026-11-20 gfx/w-skin22 R_SkinXModel: oracle (tools/ra_gfx.sh) shows cursor priority 72 < index 118 (cursor spilled). Removing
+`int size` and spelling each use as cursor - surfBuffer puts the cursor in a register and removes the loop-top jmp/align
+(276 -> 234 diff lines), size still 923. Retail: index edi, cursor esi reused for size (sub esi,ecx), sceneEnt reloaded in the
+loop. Committed on the branch.
