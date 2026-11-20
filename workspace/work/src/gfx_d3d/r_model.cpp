@@ -1288,7 +1288,8 @@ void R_SkinXModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex)
     {
         SkinXModelCmd command;
         memcpy(command.surfacePartBits, partBits, sizeof(command.surfacePartBits));
-        memset(command.matOffset, 0, surfaceCount);
+        for (int surfIndex = 0; surfIndex < surfaceCount; ++surfIndex)
+            command.matOffset[surfIndex] = 0;
         command.surfs = sceneEnt->surfs;
         command.e = ent;
         command.mat = boneMatrix;
