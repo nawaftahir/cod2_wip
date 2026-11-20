@@ -21,7 +21,7 @@
 403f60	Con_Init	located
 4043b0	Con_OneTimeInit	located
 4047b0	CL_ConsolePrint	located
-405030	ConDrawInput_DrawText	exact
+405030	ConDrawInput_TextLimitChars	exact
 405110	ConDraw_Box	exact
 405770	ConDrawInput_DvarMatch	located
 405883	ConDrawInput_CmdMatch	located

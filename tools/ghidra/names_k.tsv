@@ -386,7 +386,7 @@
 52da30	UI_ServersQsortCompare	claude-gap
 532250	UI_GetTopActiveMenuName	claude-gap
 4bd0c0	CG_TeamColor	claude-gap
-5403a0	UI_ClampFloat_5403a0	claude-gap
+5403a0	UI_ClampCvar	claude-gap
 5358c0	Script_ExecOnDvarStringValue	claude-gap
 5358e0	Script_ExecOnDvarIntValue	claude-gap
 535900	Script_ExecOnDvarFloatValue	claude-gap
@@ -405,7 +405,7 @@
 52e160	UI_ShowItemByName_52e160	claude-gap
 540670	UI_CursorInRect	claude-gap
 4bbcd0	Vec4Lerp	claude-gap
-5310d0	UI_RefreshServerPings_5310d0	claude-gap
+5310d0	UI_UpdatePendingPings	claude-gap
 439ef0	FS_RemoveCommands	claude-gap
 431a50	Com_ConfigureChecksum_431a50	claude-gap
 411b50	SHOWNET	claude-gap
