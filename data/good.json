@@ -4796,7 +4796,7 @@
 ]
 },
 {
-"name": "?CM_FreeLumpData@@YAXXZ",
+"name": "?CM_FreeLump@@YAXXZ",
 "obj": "cm_load_obj.obj",
 "size": 76,
 "hits": [
@@ -34532,7 +34532,7 @@
 ]
 },
 {
-"name": "?ROQ_Stub_4ace90@@YAXXZ",
+"name": "?RoQ_ExecAnySubsequentMovies@@YAXXZ",
 "obj": "cinematics.obj",
 "size": 1,
 "hits": [],
