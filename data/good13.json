@@ -32736,7 +32736,7 @@
 ]
 },
 {
-"name": "?FX_UpdateNewBolt@@YAXH@Z",
+"name": "?FX_UpdateAllBeforeDrawBolt@@YAXH@Z",
 "obj": "FxUtil.obj",
 "size": 192,
 "hits": [
@@ -32753,7 +32753,7 @@
 ]
 },
 {
-"name": "?FX_UpdateNewNonBolt@@YAXH@Z",
+"name": "?FX_UpdateAllBeforeDrawNonBolt@@YAXH@Z",
 "obj": "FxUtil.obj",
 "size": 192,
 "hits": [
@@ -39709,7 +39709,7 @@
 ]
 },
 {
-"name": "?CG_IsFullViewport@@YAEXZ",
+"name": "?CG_IsFullViewportRendering@@YAEXZ",
 "obj": "cg_drawtools_mp.obj",
 "size": 60,
 "hits": [
