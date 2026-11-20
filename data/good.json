@@ -30885,7 +30885,7 @@
 ]
 },
 {
-"name": "?FX_RemoveCluster@@YAXH@Z",
+"name": "?FX_FreeEffectInCluster@@YAXH@Z",
 "obj": "FxUtil.obj",
 "size": 169,
 "hits": [
