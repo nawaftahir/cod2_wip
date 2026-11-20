@@ -240,7 +240,7 @@
 4bc430	CG_DrawBigDevStringColor	callsite
 4bc450	CG_DrawSmallDevString	callsite
 4bc4a0	CG_DrawSmallDevStringColor	callsite
-4bc4c0	CG_IsFullViewport	callsite
+4bc4c0	CG_IsFullViewportRendering	callsite
 4bc500	CG_TileClear	callsite
 4c0a20	CG_DrawFieldWidth	callsite
 4cbf40	CG_RandomPerturbation	callsite
