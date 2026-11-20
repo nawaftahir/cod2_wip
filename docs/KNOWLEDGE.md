@@ -176,3 +176,4 @@ PINNED (2026-11-12, r_marks): R_MarkFragments skips surfaces whose material stat
   gives retail's pointer-IV loop and `mov ax,[eax]` return; the indexed spelling was 10 B larger.
 - PINNED 2026-11-20 R_SetupDpvsForPoint (1000a3c0/389): fog-plane coeffs via VectorNegate(axis[0], coeffs) (retail fst+fmul reuse); three hand-written negations reloaded.
 - PINNED 2026-11-20 R_CreateWaterMap takes unsigned short width/height: the caller's xor eax,eax; mov ax,[M] / mov di,[N] form (R_CreateWaterSetup 1002cd00 matched); int params + casts gave movzx.
+- PINNED 2026-11-20 R_AddPointLightSurfaces (10014d90/184): radiusSq hoisted before the loop; test is !(dist > radiusSq) (test ah,41h; je). <= gives jp.
