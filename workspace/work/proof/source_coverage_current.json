@@ -428,7 +428,7 @@
     "gfx_d3d/r_refapi.h": "c4785fadac5897e34089812c0fda3b4ddfd0966c65a428c42628f25e2fd2c8d8",
     "gfx_d3d/r_water.cpp": "241258a218de57e45f242bb2ba7130a36fc27d589c5d31d7d6caf3292e694e93",
     "gfx_d3d/r_image_load_obj.cpp": "914e3f5b1a4f4e8b8ff5e0726a98d013fa15dc311ec4af9f73e259dfc84dc26b",
-    "gfx_d3d/r_shadowcookie.cpp": "d28cbe717373fc416898ecd89a1ae9ee20c9c66e05fdf21e5bf80782622e445b",
+    "gfx_d3d/r_shadowcookie.cpp": "d2bb8bce38488e4ab1df755e460338365dfe3312e9a50d76011fd8d4625c7b91",
     "gfx_d3d/r_bsp_load_obj.cpp": "af4c32db7ae6b2bfb5a448b9b42a040ba1f70d23ddcc418c1232572c329acdb9",
     "gfx_d3d/r_fog.cpp": "09d978e3651600344bbdcde84bd489c5111d3bb445bc685e72ca6e45b38ad322",
     "gfx_d3d/r_buffers.cpp": "09a0c0eb10c18b87f88b00dd8cd0fad8be482b4a33bdcf6baf47c93d0ab26d3c",
