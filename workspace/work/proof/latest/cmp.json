@@ -3363,8 +3363,10 @@
 {
 "name": "?R_AddPointLightSurfaces@@YAXPBMMPBUGfxDrawSurf@@H@Z",
 "obj": "r_light.obj",
-"size": 189,
-"hits": []
+"size": 184,
+"hits": [
+"0x10014d90"
+]
 },
 {
 "name": "?R_PointLightRanksBefore@@YAEPBUGfxLight@@0@Z",

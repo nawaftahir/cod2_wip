@@ -1727,6 +1727,12 @@
 "obj": "r_jpeg.obj",
 "why": []
 },
+"?R_AddPointLightSurfaces@@YAXPBMMPBUGfxDrawSurf@@H@Z": {
+"t": "0x10014d90",
+"n": 184,
+"obj": "r_light.obj",
+"why": []
+},
 "?R_GetPointLightPartitions@@YAHPBUGfxDrawSurf@@HPAUPointLightPartition@@H@Z": {
 "t": "0x10014fc0",
 "n": 193,

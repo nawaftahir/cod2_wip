@@ -1,8 +1,8 @@
 {
-  "functions": 940,
-  "bytes": 140190,
+  "functions": 941,
+  "bytes": 140374,
   "total": 253580,
-  "percent": 55.28432841706759,
+  "percent": 55.35688934458553,
   "baseline_lost": [],
   "gains": [
     {
@@ -1090,6 +1090,12 @@
       "bytes": 785,
       "name": "?R_LoadJpg@@YAXPBDPAPAE1PAH2PAW4_D3DFORMAT@@@Z",
       "object": "r_jpeg.obj"
+    },
+    {
+      "target": "0x10014d90",
+      "bytes": 184,
+      "name": "?R_AddPointLightSurfaces@@YAXPBMMPBUGfxDrawSurf@@H@Z",
+      "object": "r_light.obj"
     },
     {
       "target": "0x10015190",

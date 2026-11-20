@@ -66,11 +66,12 @@ float PointToBoxDistSq(const vec3_t point, const vec3_t mins, const vec3_t maxs)
 void R_AddPointLightSurfaces(const vec_t *origin, float radius,
     const GfxDrawSurf *drawSurfs, int drawSurfCount)
 {
+    float radiusSq = radius * radius;
     for (int i = drawSurfCount - 1; i >= 0; --i)
     {
         const GfxDrawSurf *surf = &drawSurfs[i];
         const vec_t *bounds = R_BoundsForDrawSurf(surf);
-        if (bounds && PointToBoxDistSq(origin, bounds, bounds + 3) <= radius * radius)
+        if (bounds && !(PointToBoxDistSq(origin, bounds, bounds + 3) > radiusSq))
         {
             scene.drawSurfs[scene.drawSurfCount] = *surf;
             ++scene.drawSurfCount;

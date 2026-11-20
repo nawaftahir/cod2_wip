@@ -2,10 +2,10 @@
   "status": "authored-assembly attribution; not whole-file identity",
   "policy": "Entire containing bodies excluded; C/C++ intrinsics and calls to out-of-line helpers remain C/C++.",
   "game_denominator": 253580,
-  "mixed_executable_bytes": 140190,
-  "cpp_executable_bytes": 129866,
-  "cpp_percent": 51.21302941872388,
-  "cpp_game_bodies": 898,
+  "mixed_executable_bytes": 140374,
+  "cpp_executable_bytes": 130050,
+  "cpp_percent": 51.28559034624182,
+  "cpp_game_bodies": 899,
   "bytes_needed_for_40_percent": 0,
   "excluded_assembly_bodies": [
     {
@@ -351,7 +351,7 @@
   "scope": "current authored source tree; original compiler/SDK/library internals are dependencies",
   "counter_sha256": "b6192c4cc0bbaafeb3a36d8375f989a459e1cef97b86de72c302ce458d9a9701",
   "regression_sha256": "32da10a32ed82034fa426b13ec6a2450de3797f8f01079d8169a57efbde348b9",
-  "bind_sha256": "d43b3eed8f6d69ab61635f1534c7fd321a73cb5066e74620b979890fd9364e0c",
+  "bind_sha256": "677467219a96483f17613e0bf8fea4dd76c898011887cd12b1a5c40184dac46b",
   "source_sha256": {
     "profile.mk": "cb981d9704c9e21c2d7fe47947d69e60ea1592d1b3239a8c16f65e3259d3b3bf",
     "roots.txt": "8153ca31ad8fab1b079a93d17f61a7689479539fb37b6f612bc99879a42da7ad",
@@ -389,7 +389,7 @@
     "gfx_d3d/r_scene.cpp": "4c0362930d52cd2991fe5ad336ede5a9a86383f481c7242d3aef1f5e463a9223",
     "gfx_d3d/rb_fog.cpp": "564757c35ea2dad5a35bee7f3415de41f9421284bd729d61bb41bfb888c45f24",
     "gfx_d3d/r_model.cpp": "2af8a938856e870138268645d037a39c9517c2fc50406e3e6784a7101245e60c",
-    "gfx_d3d/r_light.cpp": "0e54c9878ba3126740fd662930bb24c0008139b66e6b84d59817ac1dba6e9f6f",
+    "gfx_d3d/r_light.cpp": "71ee205c5d00d85e82a2ddd4195d15df13e0a7a8e9c26ab0110687c59b6d88dd",
     "gfx_d3d/r_utils.cpp": "40dd665cc714dc2a1c42457d4052073c1ce2062a69235bdc7f022e3e8c84bc83",
     "gfx_d3d/r_outdoor.cpp": "faaeb75a489cbd885820a23fcdee201297ad2a40df6227dff0a8073da5c4a3dd",
     "gfx_d3d/r_texturemem.cpp": "0994b84f9fd23c3435ad935e0f2ff66ec788e02bbf6ae6953e7e5884ebb4103f",
