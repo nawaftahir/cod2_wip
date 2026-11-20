@@ -4680,3 +4680,7 @@ gfx/w-skin22 inline lead: retest both there once R_SkinXModel fits.
 with the NotBehind arm first = retail control flow, jle entry test and frame; 32 diff lines left = pointer bias (ours +8,
 retail +0x11) and dot-product term order (ours y,x,z; retail x,y,z). Kept (gate neutral). (2) `plane = &planes[i]` unrolls 4x,
 92 lines, reverted. Next lever: the shared inline R_DpvsPlaneFarCornerDist term spelling affects every caller: test in one build.
+2026-11-20 R_CreateOccluderEdgePlane (10005d70/362, ours 366): first branch as Vec3Cross(delta1, delta0, plane->coeffs)
+(LTCG inlines the com_math copy) = retail's cross-product schedule, 42 -> 34 diff lines; but same-offset -11 (the fn is 16 B
+off retail, coincidental bytes), reverted. Left: coeffs[3] dot terms (retail c1*v0[1], v0[0]*c0, c2*v0[2] computed before the
+side setle; ours schedules c2 first) and one fmul operand swap. Reapply with the dot fix once offsets ahead of it are aligned.
