@@ -204,7 +204,7 @@ static int R_PreSkinStaticSurface(GfxSceneEntity *sceneEnt, GfxEntity *ent, int 
     qboolean *needSkinningSurf, byte *surfPos);
 static void R_DebugModelSurfaces(const DObj *obj, const GfxEntity *ent, const GfxSceneEntity *sceneEnt);
 void R_SkinSceneDObj(GfxSceneEntity *sceneEnt, GfxEntity *ent);
-static void R_SkinXModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex);
+void R_SkinXModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex);
 void R_SkinStaticModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex);
 void R_SkinSceneEnt(GfxSceneEntity *sceneEnt, GfxEntity *ent);
 void R_ConvertAnimMatToSkelMat(const DObjAnimMat *in, DObjSkelMat *out);
@@ -255,7 +255,7 @@ static __declspec(noinline) void R_ConvertSurfaceBones(const SkinXModelCmd *cmd,
 void R_SkinXModelCmd(SkinXModelCmd *cmd, int context);
 const DObj *R_GetSceneEntDObj(const GfxSceneEntity *sceneEnt, const GfxEntity *ent);
 void R_UpdateXModelBounds(GfxSceneEntity *sceneEnt, const GfxEntity *ent);
-static void R_SkinXModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex);
+void R_SkinXModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex);
 void R_SkinStaticModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex);
 void R_SkinSceneEnt(GfxSceneEntity *sceneEnt, GfxEntity *ent);
 void R_SkinSceneDObj(GfxSceneEntity *sceneEnt, GfxEntity *ent);
@@ -319,7 +319,7 @@ static __declspec(noinline) void R_ConvertSurfaceBones(const SkinXModelCmd *cmd,
 void R_SkinXModelCmd(SkinXModelCmd *cmd, int context);
 const DObj *R_GetSceneEntDObj(const GfxSceneEntity *sceneEnt, const GfxEntity *ent);
 void R_UpdateXModelBounds(GfxSceneEntity *sceneEnt, const GfxEntity *ent);
-static void R_SkinXModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex);
+void R_SkinXModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex);
 void R_SkinStaticModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex);
 void R_SkinSceneEnt(GfxSceneEntity *sceneEnt, GfxEntity *ent);
 void R_SkinSceneDObj(GfxSceneEntity *sceneEnt, GfxEntity *ent);
@@ -1188,7 +1188,7 @@ void R_SetSceneEntSkinned(GfxSceneEntity *sceneEnt)
     sceneEnt->cullState = 4;
 }
 
-static void R_SkinXModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex)
+void R_SkinXModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex)
 {
     static int skinWarnFrame;
     long volatile *state = (long volatile *)&sceneEnt->cullState;
@@ -1402,7 +1402,7 @@ void R_SkinSceneDObj(GfxSceneEntity *sceneEnt, GfxEntity *ent)
     R_SetSceneEntSkinned(sceneEnt);
 }
 
-void R_SkinSceneEnt(GfxSceneEntity *sceneEnt, GfxEntity *ent)
+inline void R_SkinSceneEnt(GfxSceneEntity *sceneEnt, GfxEntity *ent)
 {
     if (ent->reType == 1)
         R_SkinXModel(sceneEnt, ent, -1);

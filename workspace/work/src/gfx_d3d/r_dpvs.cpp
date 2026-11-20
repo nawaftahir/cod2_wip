@@ -130,7 +130,15 @@ extern const dvar_t *r_showPortals;
 
 // PINNED PC scene model drawing, 10008330/112.
 void R_UpdateXModelBounds(GfxSceneEntity *sceneEnt, const GfxEntity *ent);
-void R_SkinSceneEnt(GfxSceneEntity *sceneEnt, GfxEntity *ent);
+void R_SkinXModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex);
+void R_SkinSceneDObj(GfxSceneEntity *sceneEnt, GfxEntity *ent);
+inline void R_SkinSceneEnt(GfxSceneEntity *sceneEnt, GfxEntity *ent)
+{
+    if (ent->reType == 1)
+        R_SkinXModel(sceneEnt, ent, -1);
+    else
+        R_SkinSceneDObj(sceneEnt, ent);
+}
 void R_AddXModelSurfaces(int entIndex);
 
 // PINNED 1000a840/129: tangency and unordered plane distances remain visible.
