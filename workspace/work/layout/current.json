@@ -1,10 +1,10 @@
 {
   "anchor_sha256": "4553b22daff76e1f628d7ba16fda840b8ba415ae5024072b279fe8b820f634f6",
-  "candidate_sha256": "57b3d47c5eed73c347259a95eab98125bbf2fec5a5c0d282e67732942ecb415a",
+  "candidate_sha256": "541afc72136f4c3cc4da2daaaaf73e0410fed02749d428b3b1d276afc12b731c",
   "whole_file_identical": false,
-  "same_file_offset_equal_bytes": 1282729,
+  "same_file_offset_equal_bytes": 1282730,
   "compared_bytes": 1851392,
-  "same_file_offset_percent": 69.28457074460731,
+  "same_file_offset_percent": 69.28462475801992,
   "caveat": "Raw file offsets, including headers/data/debug; NOT reconstructed-source coverage.",
   "retail_sections": [
     {
@@ -55,7 +55,7 @@
       "file_offset": "0x10c000",
       "raw_bytes": 598016,
       "virtual_bytes": 594740,
-      "sha256": "760257837c1865fb1259d9972bc23c00a0434f41bd167ebb147afb968ff13335"
+      "sha256": "2837a44418e38c248da147b94fa89351b14ac1dd4a583d902ba6708968362d2f"
     },
     {
       "name": ".data",
@@ -739,7 +739,7 @@
   "candidate_image": {
     "file_bytes": 1851392,
     "machine": "0x14c",
-    "timestamp": 1795196684,
+    "timestamp": 1795196889,
     "image_base": "0x10000000",
     "entrypoint_rva": "0xf7857",
     "image_bytes": 7880704,
@@ -1390,11 +1390,11 @@
     "debug": [
       {
         "type": 2,
-        "timestamp": 1795196684,
+        "timestamp": 1795196889,
         "bytes": 71,
         "rva": "0x19c748",
         "file_offset": "0x19c748",
-        "data_sha256": "dc2f7bc7b7cd212964aa69ea0b993742d5a9ee52d9930f2fccfae7d555d3c455"
+        "data_sha256": "2c74c594683a0ab6acf0c7e8cefbc8927b10694def325f51403e234c598eaccd"
       }
     ]
   },

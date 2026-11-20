@@ -193,12 +193,8 @@ static void RB_AddQuadStamp(const float *origin, const float *left, const float 
     tess.indices[tess.indexCount + 5] = (unsigned short)(base + 2);
     GfxVertex *vertices = (GfxVertex *)tess.vertexData + (unsigned short)base;
     float sum[3], difference[3], normal[3], tangent[3];
-    sum[0] = left[0] + up[0];
-    sum[1] = left[1] + up[1];
-    sum[2] = left[2] + up[2];
-    difference[0] = left[0] - up[0];
-    difference[1] = left[1] - up[1];
-    difference[2] = left[2] - up[2];
+    VectorAdd(left, up, sum);
+    VectorSubtract(left, up, difference);
     for (int c = 0; c < 3; ++c)
     {
         vertices[0].xyzw[c] = sum[c] + origin[c];
@@ -208,9 +204,7 @@ static void RB_AddQuadStamp(const float *origin, const float *left, const float 
     }
     for (int corner = 0; corner < 4; ++corner)
         vertices[corner].xyzw[3] = 1.0f;
-    normal[0] = -backEnd.viewParms->axis[0][0];
-    normal[1] = -backEnd.viewParms->axis[0][1];
-    normal[2] = -backEnd.viewParms->axis[0][2];
+    VectorNegate(backEnd.viewParms->axis[0], normal);
     for (int corner = 0; corner < 4; ++corner)
     {
         vertices[corner].normal[0] = normal[0];
@@ -223,9 +217,7 @@ static void RB_AddQuadStamp(const float *origin, const float *left, const float 
         vertices[corner].binormal[1] = up[1];
         vertices[corner].binormal[2] = up[2];
     }
-    tangent[0] = -left[0];
-    tangent[1] = -left[1];
-    tangent[2] = -left[2];
+    VectorNegate(left, tangent);
     for (int corner = 0; corner < 4; ++corner)
     {
         vertices[corner].tangent[0] = tangent[0];
@@ -261,12 +253,8 @@ static void RB_AddQuadStampDx7(const float *origin, const float *left, const flo
     tess.indices[tess.indexCount + 5] = (unsigned short)(base + 2);
     GfxVertexDx7 *vertices = (GfxVertexDx7 *)tess.vertexData + (unsigned short)base;
     float sum[3], difference[3], normal[3];
-    sum[0] = left[0] + up[0];
-    sum[1] = left[1] + up[1];
-    sum[2] = left[2] + up[2];
-    difference[0] = left[0] - up[0];
-    difference[1] = left[1] - up[1];
-    difference[2] = left[2] - up[2];
+    VectorAdd(left, up, sum);
+    VectorSubtract(left, up, difference);
     for (int c = 0; c < 3; ++c)
         vertices[0].xyz[c] = sum[c] + origin[c];
     for (int c = 0; c < 3; ++c)
@@ -275,9 +263,7 @@ static void RB_AddQuadStampDx7(const float *origin, const float *left, const flo
         vertices[2].xyz[c] = origin[c] - sum[c];
     for (int c = 0; c < 3; ++c)
         vertices[3].xyz[c] = difference[c] + origin[c];
-    normal[0] = -backEnd.viewParms->axis[0][0];
-    normal[1] = -backEnd.viewParms->axis[0][1];
-    normal[2] = -backEnd.viewParms->axis[0][2];
+    VectorNegate(backEnd.viewParms->axis[0], normal);
     for (int corner = 0; corner < 4; ++corner)
     {
         vertices[corner].normal[0] = normal[0];
