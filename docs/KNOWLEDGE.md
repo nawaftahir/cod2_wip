@@ -172,3 +172,5 @@ PINNED (2026-11-12, r_marks): R_MarkFragments skips surfaces whose material stat
   current objects with the logging c2 (client-1.0/tools/oracle/cave_rd.s, every function) -> workspace/build/ra/TAG.txt; the
   game .text is identical to the normal link (4 bytes differ, all in LIBCMT at 100fe214..). Read one function with
   client-1.0/tools/oracle/split_all.py + cpick.py; local-pick rotation rules: client-1.3 KNOWLEDGE 20.
+- PINNED 2026-11-20 R_GetSurfaceSortGroup (100027c0/113): a `const GfxSurface *surface = &surfaces[index]` local
+  gives retail's pointer-IV loop and `mov ax,[eax]` return; the indexed spelling was 10 B larger.
