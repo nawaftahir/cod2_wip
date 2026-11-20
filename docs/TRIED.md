@@ -4647,3 +4647,7 @@ aligned 8-byte local of its own (retail +4 frame); fixing it fixes both callers.
   (head and duplicated free/ret tail now line up), 44 diff lines, but the function grows to 954 B: .text 0x10a0a0, whole file
   722,191 (d3dx slides). Left: retail keeps mark in edi across the init, drain loop has an entry test (cmp/je) in retail.
   Next: find the 0x20 the duplicated tail adds (retail slot 0x3a0) before landing; reverted.
+2026-11-20 R_IsOccluderOutsideView 10007a20 (inlined R_OccluderBehindPlane): only element 0 of the dot product swaps
+(retail fld plane[0]; fmul vert[0]). 3 builds: vertex pointer local = no change; plane->coeffs local (in loop) = elements
+1/2 also flip (6 diffs); coeffs hoisted + vertex local = same 6. Reverted. Same class in R_Furthest/NearestPointOnWinding (element 1).
+2026-11-20 R_SkinSceneEnt __forceinline (to test retail's cross-TU inlining at all 8 R_SkinXModel sites): link fails, no exported body for r_dpvs/r_shadowcookie. Reverted. Retail inlines it everywhere AND keeps the 1001fd70 body; R_SkinXModel then self-aligns.

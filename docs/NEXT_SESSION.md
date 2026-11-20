@@ -1,3 +1,26 @@
+# Renderer next session (2026-11-20)
+
+## State: gfx/w-rdata22 = 1,282,621 / 1,851,392 same-offset, game C/C++ 129,155 B (clean gate). .text 0x10a090.
+Session: +3 same-offset, +223 game (R_PrepareStaticModelLightingCache bound: write the size math on the smodelLoadGlob
+fields). ~20 builds, 10 functions probed; most unmatched game fns are already in TRIED.
+
+## Tools (~/gfx_tools/scripts)
+- unmatched.py [tree]: every unmatched game fn, retail addr/size vs our size, paired via the nearest matched anchor.
+- rawdiff.py NAME VA: cmp.py-style masked byte diff (fdiff.py also masks internal branch targets and hides real diffs).
+- Root finder (inline in the session): a fn without cmp hits blocks every caller whose bind why = "call X"; rank roots by
+  bytes unblocked. Top roots: RB_GetLightingAtPoint 3.2 KB, RB_Set2D 3.1 KB, Image_TrackFullscreenTexture 2.8 KB,
+  Material_Register 1.7 KB, Material_ParseRuleSetCondition 1.4 KB, RB_UpdateViewportConstants 1.3 KB (all already in TRIED).
+- cod2-unbound docs/fidelity/modules/functions.json: Mac-checked behaviour notes for 188 of our 409 unmatched fns
+  (/tmp/refnotes.txt join). The checked ones were already in our source.
+
+## Leads
+1. R_SkinXModel (906 vs 886): retail self-aligns (and esp,-8, frame 0xeb4) and R_SkinSceneEnt is inlined at all 8
+   call sites (r_dpvs x5, r_model x2, r_shadowcookie) with a NOREF body at 1001fd70. Ours: callers align, SkinSceneEnt is
+   not inlined. Fixing it fixes R_DrawCellEntities (287/288) and the r_dpvs entity cullers. Shrinks .text: pair it.
+2. R_VisitPortals + static portal colour: head and duplicated free/ret tail are retail shapes but the fn grows to 954 B
+   (retail slot 0x3a0); find the extra 0x20 (TRIED 2026-11-20).
+3. R_WaterNormalMap: 22 diff lines left, dz vs previousX stack slot swap.
+
 # Renderer next session (updated 2026-11-15 night)
 
 ## State: gfx/w-rdata21 d34f1d33 = 1,282,616 / 1,851,392 = 69.28% whole-file same-offset (local clean
