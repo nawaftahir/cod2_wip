@@ -4655,3 +4655,7 @@ aligned 8-byte local of its own (retail +4 frame); fixing it fixes both callers.
 3 builds: projected[1] assigned before [0] = load order flips, products don't (146 lines); + macro terms reordered =
 byte-identical to that (spelling is inert); macro reads projectedY then projectedX locals = component 0 now in retail order,
 components 1-3 still x-first, 190 lines. Lead: per-component naming (first reference) decides it. Reverted.
+2026-11-20 RB_ApplyGlowFilter 10035620 (285/281): retail frame 0x9a0, no ebx, loads source image then target width/height
+into ecx/eax/edx right after the radius math, swaps source/target regs (retail esi=source). 3 builds: no width/height locals
+= frame right (60 lines) but the early loads move; locals after filter.sourceImage = worse (74); locals only in the if
+block + direct reads in the chain call = same as no locals (60). Reverted.
