@@ -318,3 +318,13 @@ r_image 1000c8e0 (hash & 0x7ff), 1000ccb0, 1000ccf0.
   r_specularityimage reports -101136: placed far from retail, check its link position first.
 - gfx/w-specpos cb9338d9 (local, off the best stack): r_specularityimage moved to its retail link
   slot after r_sky_load_obj; 279,531 alone. Stack it with gfx/w-guid once upstream drift is fixed.
+
+## 2026-11-20 late (gfx/w-rdata22)
+- Matched this session: R_GetSurfaceSortGroup, R_SetupDpvsForPoint, R_CreateWaterSetup (R_CreateWaterMap ushort params),
+  R_IsPortalCulled, R_AddPointLightSurfaces (game 129,155 -> 130,050).
+- Parked size pairs: gfx/w-skin22 (+0x30, R_SkinXModel 18 B over), gfx/w-popmin (R_PortalQueuePopMin matched, -0x20).
+  skin22 + popmin = +0x10; one more -0x10 shrink (or R_SkinXModel to 886) lands both.
+- Ranking tool: fdiff each unmatched fn with "?NAME@" (exact symbol) and drop int3 lines; ~60 are shape-identical
+  and wait only on callee binding (roots: RB_Set2D, RB_GetLightingAtPoint, Image_TrackFullscreenTexture, Material_Register).
+- Paying levers today: retail compare form (!(a > b), < with arms swapped), separate early returns, Q3 vector helpers
+  (VectorNegate/Add/Subtract), hoisted loop invariants, global counters read directly (no local copy).
