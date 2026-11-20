@@ -1756,8 +1756,8 @@ void FX_UpdateAllNonBolt()
 	FX_FreeRemovedNonBolt();
 }
 
-// Original name unknown.
-void FX_UpdateNewBolt( int start )
+// Name from the Mac demo symbols.
+void FX_UpdateAllBeforeDrawBolt( int start )
 {
 	Effect *fx;
 	bool keep;
@@ -1801,8 +1801,8 @@ static void FX_CollectVisibleBolt()
 	cullEffectCountBolt = privateEffectActiveCountBolt;
 }
 
-// Original name unknown.
-void FX_UpdateNewNonBolt( int start )
+// Name from the Mac demo symbols.
+void FX_UpdateAllBeforeDrawNonBolt( int start )
 {
 	Effect *fx;
 	bool keep;
@@ -2516,7 +2516,7 @@ void FX_UpdateScheduledEffectsNonBolt()
 		return;
 	cullEffectCountNonBolt = 0;
 	visibleEffectCountNonBolt = 0;
-	FX_UpdateNewNonBolt(0);
+	FX_UpdateAllBeforeDrawNonBolt(0);
 	FX_CollectVisibleNonBolt();
 }
 
@@ -2527,7 +2527,7 @@ void FX_UpdateScheduledEffectsBolt()
 		return;
 	cullEffectCountBolt = 0;
 	visibleEffectCountBolt = 0;
-	FX_UpdateNewBolt(0);
+	FX_UpdateAllBeforeDrawBolt(0);
 	FX_CollectVisibleBolt();
 }
 
@@ -2543,11 +2543,11 @@ void FX_DrawScheduledEffects()
 	FX_AddScheduledEffects();
 	count = privateEffectActiveCountNonBolt;
 	privateEffectActiveCountNonBolt = effectActiveCountNonBolt;
-	FX_UpdateNewNonBolt(count);
+	FX_UpdateAllBeforeDrawNonBolt(count);
 	FX_FreeRemovedNonBolt();
 	count = privateEffectActiveCountBolt;
 	privateEffectActiveCountBolt = effectActiveCountBolt;
-	FX_UpdateNewBolt(count);
+	FX_UpdateAllBeforeDrawBolt(count);
 	FX_FreeRemovedBolt();
 	FX_DrawAll();
 }
