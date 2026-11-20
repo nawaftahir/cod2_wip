@@ -4659,3 +4659,8 @@ components 1-3 still x-first, 190 lines. Lead: per-component naming (first refer
 into ecx/eax/edx right after the radius math, swaps source/target regs (retail esi=source). 3 builds: no width/height locals
 = frame right (60 lines) but the early loads move; locals after filter.sourceImage = worse (74); locals only in the if
 block + direct reads in the chain call = same as no locals (60). Reverted.
+2026-11-20 R_SkinXModel lead CONFIRMED (branch gfx/w-skin22): R_SkinSceneEnt as an inline definition visible in r_dpvs,
+r_shadowcookie and r_model (R_SkinXModel non-static) -> LTCG inlines it at the call sites as retail does, R_SkinXModel aligns
+itself with retail's frame (and esp,-8; sub esp,0xeb4) and R_DrawCellEntities becomes byte-identical. But R_SkinXModel is
+923 B (retail 886) and .text grows 0x30 (whole file 714,017). Left in R_SkinXModel: surface cursor in esi (ours a stack slot),
+loop top aligned with a jmp in ours, retail duplicates the cullState=4/return tails. Fix its size, then land with the pair.
