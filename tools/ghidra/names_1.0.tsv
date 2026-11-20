@@ -700,7 +700,7 @@
 446900	NET_GetLoopPacket_Real	exact
 4469c0	NET_SendLoopPacket	located
 446ad0	NET_OutOfBandPrint	located
-446d10	NET_OutOfBandPbPacket	located
+446d10	NET_OutOfBandVoiceData	located
 446df0	NET_StringToAdr	located
 446f10	Com_InitParseInfo	exact
 446f60	Com_BeginParseSession	exact

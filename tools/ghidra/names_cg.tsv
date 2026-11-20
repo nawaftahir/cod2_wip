@@ -842,7 +842,7 @@
 4469c0	NET_SendLoopPacket	known
 446a30	NET_SendPacket	callgraph
 446ad0	NET_OutOfBandPrint	known
-446d10	NET_OutOfBandPbPacket	known
+446d10	NET_OutOfBandVoiceData	known
 446df0	NET_StringToAdr	known
 446f10	Com_InitParseInfo	known
 446f60	Com_BeginParseSession	known
