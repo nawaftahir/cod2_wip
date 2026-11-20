@@ -1249,9 +1249,8 @@ void R_SkinXModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex)
         }
         cursor += bytes;
     }
-    int size = cursor - surfBuffer;
-    int offset = InterlockedExchangeAdd((long *)&frontEndDataOut->surfPos, size);
-    if ((unsigned int)(offset + size) > 0x20000)
+    int offset = InterlockedExchangeAdd((long *)&frontEndDataOut->surfPos, cursor - surfBuffer);
+    if ((unsigned int)(offset + (cursor - surfBuffer)) > 0x20000)
     {
         frontEndDataOut->surfPos = 0x20000;
         if (skinWarnFrame != frontEndDataOut->frameCount)
@@ -1263,7 +1262,7 @@ void R_SkinXModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex)
         return;
     }
     sceneEnt->surfs = (surfaceType_t *)(frontEndDataOut->surfsBuffer + offset);
-    memcpy(sceneEnt->surfs, surfBuffer, size);
+    memcpy(sceneEnt->surfs, surfBuffer, cursor - surfBuffer);
     sceneEnt->surfCount = surfaceCount;
     if (r_xdebug->current.integer)
     {
