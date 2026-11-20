@@ -728,7 +728,7 @@ snd_alias_t *CL_PickSoundAlias(const char *aliasname)
     return Com_PickSoundAlias(aliasname);
 }
 
-// retail 0x402040, unreferenced; name unknown
+// retail 0x402040, unreferenced. Name from the Mac symbols.
 void CL_DObjCreate(struct DObjModel_s *dobjModels, unsigned short numModels, struct XAnimTree_s *tree, struct DObj_s *obj)
 {
     DObjCreate(dobjModels, numModels, tree, obj, 0);
@@ -749,7 +749,7 @@ void CL_FinishLoadingModels(void)
     RE->FinishLoadingModels();
 }
 
-// retail 0x402090, unreferenced; name unknown
+// retail 0x402090, unreferenced. Name from the Mac symbols.
 void CL_SetIgnorePrecacheErrors(qboolean ignore)
 {
     RE->SetIgnorePrecacheErrors(ignore);
@@ -999,7 +999,7 @@ void CL_CapTurnRate(float maxPitchSpeed, float maxYawSpeed)
     cl->cgameMaxYawSpeed = maxYawSpeed;
 }
 
-// retail 0x4025e0, unreferenced; name unknown
+// retail 0x4025e0, unreferenced. Name from the Mac symbols.
 void CL_SetViewAngles(const vec_t *angles)
 {
     clientActive_t *cl = CL_LOCAL;
