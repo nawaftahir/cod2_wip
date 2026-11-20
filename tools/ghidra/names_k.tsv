@@ -536,7 +536,7 @@
 40ea20	CL_ClearRendererAssets_40ea20	claude-gap
 44ab50	SND_ChannelEntchannelAtMost_44ab50	claude-gap
 4afbc0	ROQ_DrawRect_4afbc0	claude-gap
-44c030	SND_UpdatePause_44c030	claude-gap
+44c030	SND_UpdatePause	claude-gap
 538d40	Item_GetFont_538d40	claude-gap
 402010	CL_GetConfigString	claude-gapsearch
 406a90	Con_Bottom	claude-gapsearch
