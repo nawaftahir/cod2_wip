@@ -1139,7 +1139,7 @@ void Script_SetDvar(displayContextDef_t *dc, itemDef_t *item, const char **args)
 }
 
 // retail 0x535660, unreferenced; name unknown
-void Script_ExecHandler_535660(int execWhen, const char **args)
+void Script_ExecHandler(int execWhen, const char **args)
 {
     char val[0x400];
     if (String_Parse(args, val, 0x400)) {

@@ -2138,7 +2138,7 @@ static void UI_SelectCurrentGameType(void)
 
 // retail 0x52fd50; name unknown
 // retail 0x52fd30, unreferenced; name unknown
-bool UI_IsMapActive_52fd30(int map)
+bool UI_IsMapActive(int map)
 {
     return sharedUiInfo.mapList[map].active != 0;
 }

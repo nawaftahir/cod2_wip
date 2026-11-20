@@ -996,7 +996,7 @@ void CL_CapTurnRate(float maxPitchSpeed, float maxYawSpeed)
 }
 
 // retail 0x4025e0, unreferenced; name unknown
-void CL_SetViewAngles_4025e0(const vec_t *angles)
+void CL_SetViewAngles(const vec_t *angles)
 {
     clientActive_t *cl = CL_LOCAL;
     vec_t *dst = cl->viewangles;

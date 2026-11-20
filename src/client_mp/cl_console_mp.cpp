@@ -309,19 +309,19 @@ toggle:
 }
 
 // retail 0x4038a0/0x4038b0/0x4038d0, unreferenced; names unknown
-void Con_Open_4038a0(void)
+void Con_OpenConsole(void)
 {
     if (!(clients[0].keyCatchers & 1))
         Con_ToggleConsole_f();
 }
 
-void Con_ShowOutput_4038b0(void)
+void Con_OpenConsoleOutput(void)
 {
     if (clients[0].keyCatchers & 1)
         con.outputVisible = 1;
 }
 
-void Con_Hide_4038d0(void)
+void Con_CloseConsole(void)
 {
     if (clients[0].keyCatchers & 1)
         Con_ToggleConsole_f();

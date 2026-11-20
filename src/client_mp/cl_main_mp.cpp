@@ -2024,7 +2024,7 @@ bool Voice_SendVoiceData(void)
 }
 
 // retail 0x40e6b0, unreferenced; name unknown
-void CL_VoiceFrame_40e6b0(void)
+void CL_VoiceFrame(void)
 {
     Voice_GetLocalVoiceData((ClientVoicePacket_t *)&clients[0]);
     Voice_Playback();
