@@ -1696,7 +1696,7 @@
 49bc20	Emitter::SetBoltOffset	exact
 49bcd0	??_H@YGXPAXIHP6EPAX0@Z@Z	exact
 49bcf0	FX_GetCluster	located
-49bdb0	FX_RemoveCluster	exact
+49bdb0	FX_FreeEffectInCluster	exact
 49be70	FX_KillAllEffects	exact
 49bef0	FX_Free	exact
 49bf30	FX_Reset	exact

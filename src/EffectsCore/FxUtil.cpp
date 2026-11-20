@@ -1125,7 +1125,7 @@ int FX_GetCluster( const vec3_t origin )
 	return effectClusterCount - 1;
 }
 
-void FX_RemoveCluster( int clusterId )
+void FX_FreeEffectInCluster( int clusterId )
 {
 	int i;
 
@@ -1442,7 +1442,7 @@ static void FX_FreeRemovedBolt()
 	for ( i = privateEffectActiveCountBolt; i < initialEffectActiveCountBolt; i++, effectActiveCount-- )
 	{
 		fx = effectListBolt[i];
-		FX_RemoveCluster(fx->mClusterId);
+		FX_FreeEffectInCluster(fx->mClusterId);
 		delete fx;
 		effectActiveCountBolt--;
 		effectListBolt[i] = effectListBolt[effectActiveCountBolt];
@@ -1458,7 +1458,7 @@ static void FX_FreeRemovedNonBolt()
 	for ( i = privateEffectActiveCountNonBolt; i < initialEffectActiveCountNonBolt; i++, effectActiveCount-- )
 	{
 		fx = effectListNonBolt[i];
-		FX_RemoveCluster(fx->mClusterId);
+		FX_FreeEffectInCluster(fx->mClusterId);
 		delete fx;
 		effectActiveCountNonBolt--;
 		effectListNonBolt[i] = effectListNonBolt[effectActiveCountNonBolt];
