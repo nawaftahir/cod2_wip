@@ -1470,7 +1470,9 @@ bool R_IsPortalCulled(const GfxPortal *portal, const DpvsPlane *planes, int plan
         return true;
     if (R_PortalBehindAnyPlane(portal, planes, planeCount))
         return true;
-    return R_IsPortalOccluded(portal);
+    if (R_IsPortalOccluded(portal))
+        return true;
+    return false;
 }
 
 static int R_ChopPortal(const GfxPortal *portal, const DpvsPlane *parentPlane,

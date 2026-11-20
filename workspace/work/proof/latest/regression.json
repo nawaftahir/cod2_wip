@@ -1,8 +1,8 @@
 {
-  "functions": 939,
-  "bytes": 140098,
+  "functions": 940,
+  "bytes": 140190,
   "total": 253580,
-  "percent": 55.24804795330862,
+  "percent": 55.28432841706759,
   "baseline_lost": [],
   "gains": [
     {
@@ -399,6 +399,12 @@
       "target": "0x10009910",
       "bytes": 253,
       "name": "?R_AddVertToPortalHullPoints@@YAXPAUGfxPortal@@PBM@Z",
+      "object": "r_dpvs.obj"
+    },
+    {
+      "target": "0x10009a10",
+      "bytes": 92,
+      "name": "?R_IsPortalCulled@@YA_NPBUGfxPortal@@PBUDpvsPlane@@H@Z",
       "object": "r_dpvs.obj"
     },
     {

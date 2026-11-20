@@ -1211,8 +1211,10 @@
 {
 "name": "?R_IsPortalCulled@@YA_NPBUGfxPortal@@PBUDpvsPlane@@H@Z",
 "obj": "r_dpvs.obj",
-"size": 87,
-"hits": []
+"size": 92,
+"hits": [
+"0x10009a10"
+]
 },
 {
 "name": "?R_ChopPortal@@YAHPBUGfxPortal@@PBUDpvsPlane@@1HQAY1IA@2MPAPAY02$$CBM@Z",
