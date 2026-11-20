@@ -1845,15 +1845,15 @@
 ]
 },
 {
-"name": "?R_SetPicmip@@YAXXZ",
-"obj": "r_image.obj",
-"size": 511,
-"hits": []
-},
-{
 "name": "?R_RegisterBuiltinImages@@YAXXZ",
 "obj": "r_image.obj",
 "size": 274,
+"hits": []
+},
+{
+"name": "?R_SetPicmip@@YAXXZ",
+"obj": "r_image.obj",
+"size": 511,
 "hits": []
 },
 {
