@@ -423,7 +423,7 @@ int Com_GetSoundAliasRandomSeed()
 }
 
 // retail 0x42cd10, unreferenced; name unknown
-void Com_SetSoundAliasRandomSeed_42cd10(int seed)
+void Com_SetSoundAliasSeed(int seed)
 {
 	g_sa.randSeed = seed;
 }

@@ -725,7 +725,7 @@ snd_alias_t *CL_PickSoundAlias(const char *aliasname)
 }
 
 // retail 0x402040, unreferenced; name unknown
-void CL_DObjCreate_402040(struct DObjModel_s *dobjModels, unsigned short numModels, struct XAnimTree_s *tree, struct DObj_s *obj)
+void CL_DObjCreate(struct DObjModel_s *dobjModels, unsigned short numModels, struct XAnimTree_s *tree, struct DObj_s *obj)
 {
     DObjCreate(dobjModels, numModels, tree, obj, 0);
 }
@@ -746,7 +746,7 @@ void CL_FinishLoadingModels(void)
 }
 
 // retail 0x402090, unreferenced; name unknown
-void CL_SetIgnorePrecacheErrors_402090(qboolean ignore)
+void CL_SetIgnorePrecacheErrors(qboolean ignore)
 {
     RE->SetIgnorePrecacheErrors(ignore);
 }
