@@ -4651,3 +4651,7 @@ aligned 8-byte local of its own (retail +4 frame); fixing it fixes both callers.
 (retail fld plane[0]; fmul vert[0]). 3 builds: vertex pointer local = no change; plane->coeffs local (in loop) = elements
 1/2 also flip (6 diffs); coeffs hoisted + vertex local = same 6. Reverted. Same class in R_Furthest/NearestPointOnWinding (element 1).
 2026-11-20 R_SkinSceneEnt __forceinline (to test retail's cross-TU inlining at all 8 R_SkinXModel sites): link fails, no exported body for r_dpvs/r_shadowcookie. Reverted. Retail inlines it everywhere AND keeps the 1001fd70 body; R_SkinXModel then self-aligns.
+2026-11-20 R_AddBevelPlanes 10007000 (1061/1065): retail computes y*m[1][k] before x*m[0][k] in the unrolled unproject.
+3 builds: projected[1] assigned before [0] = load order flips, products don't (146 lines); + macro terms reordered =
+byte-identical to that (spelling is inert); macro reads projectedY then projectedX locals = component 0 now in retail order,
+components 1-3 still x-first, 190 lines. Lead: per-component naming (first reference) decides it. Reverted.
