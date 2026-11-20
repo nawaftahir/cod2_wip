@@ -1340,8 +1340,8 @@ static Effect **FX_AllocNonBolt()
 	return 0;
 }
 
-// Name from the Mac 1.3 symbols.
-float FX_GetServerVisibility( const vec3_t start, const vec3_t end )
+// Original name unknown.
+float FX_GetEffectVisibility( const vec3_t start, const vec3_t end )
 {
 	Effect *fx;
 	int i;
@@ -1396,7 +1396,7 @@ void FX_AddVisibility()
 	}
 }
 
-float FX_GetVisibility( const vec3_t start, const vec3_t end )
+float FX_GetServerVisibility( const vec3_t start, const vec3_t end )
 {
 	int i;
 	vec3_t dir;

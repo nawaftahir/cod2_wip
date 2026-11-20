@@ -1917,7 +1917,7 @@
 49c110	FX_Init	known
 49c250	FX_RemoveEffect	known
 49c310	FX_AddPrimitive	callgraph
-49c3f1	FX_GetServerVisibility	known
+49c3f1	FX_GetEffectVisibility	known
 49c530	FX_AddVisibility	known
 49cbe0	FX_Rewind	known
 49cd20	FX_Save	known

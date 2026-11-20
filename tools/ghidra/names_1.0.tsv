@@ -1702,7 +1702,7 @@
 49bf30	FX_Reset	exact
 49c110	FX_Init	located
 49c250	FX_RemoveEffect	exact
-49c3f1	FX_GetServerVisibility	located
+49c3f1	FX_GetEffectVisibility	located
 49c530	FX_AddVisibility	exact
 49cbe0	FX_Rewind	exact
 49cd20	FX_Save	located
