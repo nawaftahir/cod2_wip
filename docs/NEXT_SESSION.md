@@ -13,6 +13,15 @@ fields). ~20 builds, 10 functions probed; most unmatched game fns are already in
 - cod2-unbound docs/fidelity/modules/functions.json: Mac-checked behaviour notes for 188 of our 409 unmatched fns
   (/tmp/refnotes.txt join). The checked ones were already in our source.
 
+## Front-to-back .text drift steps (matched anchors, 2026-11-20; each step = the fns between two bound anchors)
+- 10001a20..100025d0 -16: R_BuildLightmapMergability 611/620, R_CombineLightmapsForDx7 364/372, R_LoadLightmaps 1537/1542
+- 10004870..10004dc0 +64: R_LoadWorldInternal 1261/1297
+- 100051e0..100052c0 -32: no unbound fn between (matched-fn padding / function set: check r_caps head)
+- 100063e0..100079d0 +16: r_dpvs winding/portal block (FrustumClipPlanes 446/386, ProjectPortal 595/578, PortalClipPlanes 1439/1513)
+- 100079d0..10007d60 -16 and 10007ef0..10008570 -16: back to 0 at R_LinkEntityToCell
+Drift is 0 again from 10008570; zeroing 100025d0..10008570 = ~24 KB of .text same-offset once the steps cancel.
+Tool: python3 ~/gfx_tools/scripts/unmatched.py, then the anchor-step snippet (bind.json + gfx.map).
+
 ## Leads
 1. R_SkinXModel (906 vs 886): retail self-aligns (and esp,-8, frame 0xeb4) and R_SkinSceneEnt is inlined at all 8
    call sites (r_dpvs x5, r_model x2, r_shadowcookie) with a NOREF body at 1001fd70. Ours: callers align, SkinSceneEnt is
