@@ -22,6 +22,8 @@ fields). ~20 builds, 10 functions probed; most unmatched game fns are already in
 Drift is 0 again from 10008570; zeroing 100025d0..10008570 = ~24 KB of .text same-offset once the steps cancel.
 Tool: python3 ~/gfx_tools/scripts/unmatched.py, then the anchor-step snippet (bind.json + gfx.map).
 
+## Oracle: tools/ra_gfx.sh (KNOWLEDGE 2026-11-20) logs c2 colour picks for every gfx function; use it on the RA residues before more blind probes.
+
 ## Leads
 1. R_SkinXModel (906 vs 886): retail self-aligns (and esp,-8, frame 0xeb4) and R_SkinSceneEnt is inlined at all 8
    call sites (r_dpvs x5, r_model x2, r_shadowcookie) with a NOREF body at 1001fd70. Ours: callers align, SkinSceneEnt is

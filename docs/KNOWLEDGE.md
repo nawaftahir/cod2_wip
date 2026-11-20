@@ -168,3 +168,7 @@ PINNED (2026-11-12, r_material head, no callers): Vector4Compare copy 10016240/6
 PINNED (2026-11-12, r_marks): R_MarkFragments skips surfaces whose material stateBits[1] (material+0x30) has 0x30 set (retail 10015ba0+0x24e; Mac r_marks.cpp agrees). r_marks head = Vec2Lerp 10015190/29, Vec3Lerp 100151b0/45 (header copies, first user R_LerpMarkPoints). Retail 10016240..10016390 is r_material head (Material_Alloc 100162b0/11 = ri.Hunk_AllocInternal thunk), not r_marks.
 - SUPPORTED (Mac STABS + retail bytes): vec3_colorintensity = {0.299,0.587,0.114} is an unreferenced const in r_bsp at retail 101825c8; without it LTCG emits r_bsp_load_obj/r_buffers/r_caps code strings at the start of game .rdata (w-rdata19).
 - PINNED (2026-11-20, R_PrepareStaticModelLightingCache 1002a780/223): size math written on the smodelLoadGlob fields (width loop, height = width, halve) gives retail's height store from the copy register; locals form stored the width register. Bound.
+- PINNED (2026-11-20): the gfx image's c2.dll is the client oracle's c2.dll (sha256 bcd28f39...). tools/ra_gfx.sh relinks the
+  current objects with the logging c2 (client-1.0/tools/oracle/cave_rd.s, every function) -> workspace/build/ra/TAG.txt; the
+  game .text is identical to the normal link (4 bytes differ, all in LIBCMT at 100fe214..). Read one function with
+  client-1.0/tools/oracle/split_all.py + cpick.py; local-pick rotation rules: client-1.3 KNOWLEDGE 20.
