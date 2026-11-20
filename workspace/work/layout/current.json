@@ -1,10 +1,10 @@
 {
   "anchor_sha256": "4553b22daff76e1f628d7ba16fda840b8ba415ae5024072b279fe8b820f634f6",
-  "candidate_sha256": "0c455930e7f4b0c3de1a4feb2a36700be5e27c1aaf613563a618de92f2f052ac",
+  "candidate_sha256": "5a6c741d8070ad51d3f7cb50492727ad5a9d9d1bdd9c09e69a41a6fad97d7247",
   "whole_file_identical": false,
-  "same_file_offset_equal_bytes": 1282620,
+  "same_file_offset_equal_bytes": 1282621,
   "compared_bytes": 1851392,
-  "same_file_offset_percent": 69.27868328263274,
+  "same_file_offset_percent": 69.27873729604535,
   "caveat": "Raw file offsets, including headers/data/debug; NOT reconstructed-source coverage.",
   "retail_sections": [
     {
@@ -47,7 +47,7 @@
       "file_offset": "0x1000",
       "raw_bytes": 1093632,
       "virtual_bytes": 1089680,
-      "sha256": "d7f500d31272f7759589edc53182c596704e65f017acd614b4be8fa59703d5a0"
+      "sha256": "21f959ed1d5dea9effb9aa7732efc7f9034ffe684fb295aeb76aa34ec7b32a13"
     },
     {
       "name": ".rdata",
@@ -55,7 +55,7 @@
       "file_offset": "0x10c000",
       "raw_bytes": 598016,
       "virtual_bytes": 594740,
-      "sha256": "e24cba42b4bcfa22e2475b6350ce38eeb550ac0afbb0925f8076705c60957a63"
+      "sha256": "77878a1f6af386ed64653b5ca42f6c6b9e8728a81e472aa931ea8afedf96cf32"
     },
     {
       "name": ".data",
@@ -71,7 +71,7 @@
       "file_offset": "0x1ac000",
       "raw_bytes": 98304,
       "virtual_bytes": 95646,
-      "sha256": "907840de363a33f9c431848589e06db6964bace2e24955a4b33dd9df10a27ef9"
+      "sha256": "a9b40c58eeea34849e72684f53bf64c47773b6ed7cc457c78606bbc8ee019cff"
     }
   ],
   "retail_image": {
@@ -739,7 +739,7 @@
   "candidate_image": {
     "file_bytes": 1851392,
     "machine": "0x14c",
-    "timestamp": 1795193243,
+    "timestamp": 1795193937,
     "image_base": "0x10000000",
     "entrypoint_rva": "0xf7857",
     "image_bytes": 7880704,
@@ -1390,11 +1390,11 @@
     "debug": [
       {
         "type": 2,
-        "timestamp": 1795193243,
+        "timestamp": 1795193937,
         "bytes": 71,
         "rva": "0x19c748",
         "file_offset": "0x19c748",
-        "data_sha256": "423695009bea50dbf2a74826bdb26746c99d784e861587dc9be0dfa40f53a1c2"
+        "data_sha256": "1a8851a30e5c3855bbd1ee293cb88effe25d94e4850c3f25ca4916edb467504d"
       }
     ]
   },

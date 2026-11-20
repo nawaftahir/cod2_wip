@@ -4631,3 +4631,19 @@ Base gfx/w-stack9: drift -96 (head) -128 -80 -32 -48 -32 -208 -176 -144; biggest
 - w-rdata21: rb_state tables defined in retail order (defaultSamplerStateTable first, s_filterTable after s_cullTable) and s_textureArgTable[7] (retail 10190860, next table pinned at 1019087c; index 7 reads the next table's 0 as retail does): 1,273,706 -> 1,280,004 together with refEntIsInWorldSpace function-local (which loses alone).
 - w-rdata21 LEAD (parked): r_dpvs R_VisitPortals portal colour {0,1,1,0.25} is static in retail (push 10192528 at 1000a30c). static const lands exactly at 10192528, but .text shrinks 0x20 (VisitPortals 0x38a vs retail 0x39a; retail keeps the hull-pool head in edi and a different loop tail). Needs a +0x20 retail-true growth in game code first.
 - 11-20 r_image: moved R_RegisterBuiltinImages definition above R_SetPicmip (retail code order) to put its strings after SetPicmip's: 1,282,618 -> 1,279,409 (-3,209), reverted. String order there is not definition order.
+2026-11-20 R_WaterNormalMap 1002c620 (396/397, untried before): 3 builds. (1) first loop bound water->M*water->N: worse, reverted.
+(2) dzSq = (float)count * (float)count (CSE'd fild, square from st0) fixes the head (fld st0; fmul st1; no loop jmp): kept.
+(3) height = H[index].real local shared by dx/dy gives retail's fld st0: kept. Left (22 diff lines): M load order
+(retail ebx = M, then N), dz vs previousX slot swap (retail dz at +0x30, previousX at +0x14). Next: slot packer / scope of dz.
+2026-11-20 R_DrawCellEntities 100083a0 (287/288): ours has an and esp,-8 frame retail lacks. Cause: our R_SkinSceneEnt (1001fd90)
+aligns for R_SkinXModel; retail R_SkinXModel 1001f6f0 aligns itself (frame 0xeb4 + align, ours 0xeb0, 906 vs 886 B) and
+R_SkinSceneEnt 1001fd70 does not. Probe: R_SkinXModel non-static = no change (LTCG still local). Lead: R_SkinXModel needs an
+aligned 8-byte local of its own (retail +4 frame); fixing it fixes both callers.
+2026-11-20 RB_StretchPicRotateCmd 1002ec00: vertex without the (unsigned short) cast = no change (retail frame 0x2c vs 0x24, index stores re-read tess.indices). 1 build.
+2026-11-20 R_LoadWorld/R_ResetShadowCookies: plain memset intrinsic folds to two zero dword stores (retail: dead xor ecx/mov eax,8/mov edi,&glob, no stores). Reverted; Com_Memset call stays as the stand-in.
+2026-11-20 R_VisitPortals 1000a020 + static portal colour (.rdata lead 1): 3 builds. Static alone: 930 B, 54 diff lines.
++ pool head published after the init loop (nextFreeHullPoints = pool) and an explicit
+  `if (!portalQueueCount) { ri.HiSetOffset(mark); return; }` before the drain loop: both are retail shapes
+  (head and duplicated free/ret tail now line up), 44 diff lines, but the function grows to 954 B: .text 0x10a0a0, whole file
+  722,191 (d3dx slides). Left: retail keeps mark in edi across the init, drain loop has an entry test (cmp/je) in retail.
+  Next: find the 0x20 the duplicated tail adds (retail slot 0x3a0) before landing; reverted.

@@ -68,10 +68,10 @@ __declspec(noinline) void R_WaterNormalMap(complex_t *H, byte *pixels, water_t *
 {
     int count = water->M * water->N;
     float dz = (float)count;
-    float dzSq = dz * dz;
+    float dzSq = (float)count * (float)count;
     int i, x, y;
     int previousX, previousRow, index;
-    float dx, dy, scale;
+    float dx, dy, scale, height;
     for (i = 0; i < count; ++i)
         H[i].real = I_sqrt(H[i].real * H[i].real + H[i].imag * H[i].imag);
     previousX = water->M - 1;
@@ -81,8 +81,9 @@ __declspec(noinline) void R_WaterNormalMap(complex_t *H, byte *pixels, water_t *
     {
         for (x = 0; x < water->M; ++x)
         {
-            dx = H[index].real - H[previousX].real;
-            dy = H[index].real - H[previousRow].real;
+            height = H[index].real;
+            dx = height - H[previousX].real;
+            dy = height - H[previousRow].real;
             scale = 127.5f / I_sqrt(dx * dx + dy * dy + dzSq);
             pixels[2] = (byte)I_fround(dx * scale + 127.5f);
             pixels[1] = (byte)I_fround(dy * scale + 127.5f);
