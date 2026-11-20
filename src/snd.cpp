@@ -1149,8 +1149,8 @@ static void SND_UnpauseSounds(void)
     g_snd.pausetime = 0;
 }
 
-// retail 0x44c030, unreferenced; name unknown
-void SND_UpdatePause_44c030(void)
+// Name from the Mac Steam symbols.
+void SND_UpdatePause(void)
 {
     Bool paused;
 
