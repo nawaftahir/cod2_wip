@@ -4676,3 +4676,7 @@ move the cursor into a register; ours still spills it ([esp+0x24]) and keeps the
 ours aligns (and esp,-8; via R_SkinSceneEnt -> R_SkinXModel) and gets an LTCG register arg (entIndex in esi, 2 pushes);
 retail does not align, takes all 3 args on the stack and computes sceneEnt/ent (imul 0x34/0x74) at entry. Same root as the
 gfx/w-skin22 inline lead: retest both there once R_SkinXModel fits.
+2026-11-20 R_AabbNeedsChildClipping (100065c0/157), 3 builds: (1) `plane = planes; for (i = 0; i < planeCount; ++i, ++plane)`
+with the NotBehind arm first = retail control flow, jle entry test and frame; 32 diff lines left = pointer bias (ours +8,
+retail +0x11) and dot-product term order (ours y,x,z; retail x,y,z). Kept (gate neutral). (2) `plane = &planes[i]` unrolls 4x,
+92 lines, reverted. Next lever: the shared inline R_DpvsPlaneFarCornerDist term spelling affects every caller: test in one build.
