@@ -357,9 +357,9 @@ __declspec(noinline) bool R_IsBoundsOutsideView(DpvsPlane *planes, int planeCoun
 // PINNED 100063e0/205: this path does not inspect ignoreStackLevel.
 bool R_IsBoundsOutsideViewNoStack(DpvsPlane *planes, int planeCount, const float *bounds)
 {
-    for (int planeIndex = 0; planeIndex < planeCount; ++planeIndex)
+    DpvsPlane *plane = planes;
+    for (int planeIndex = 0; planeIndex < planeCount; ++planeIndex, ++plane)
     {
-        DpvsPlane *plane = &planes[planeIndex];
         plane->u.frontal = 255;
         float distance = *(const float *)((const byte *)bounds + plane->side[0]) * plane->coeffs[0];
         distance += *(const float *)((const byte *)bounds + plane->side[1]) * plane->coeffs[1];
@@ -434,15 +434,15 @@ __declspec(noinline) bool R_AabbNeedsChildClipping(DpvsPlane *planes, int planeC
     const float *bounds, int stackLevel)
 {
     bool partial = false;
-    for (; planeCount; --planeCount, ++planes)
+    DpvsPlane *plane = planes;
+    for (int planeIndex = 0; planeIndex < planeCount; ++planeIndex, ++plane)
     {
-        DpvsPlane *plane = planes;
         if (stackLevel > plane->u.frontal)
             continue;
-        if (!R_DpvsPlaneFarCornerNotBehind(plane, bounds))
-            partial = true;
-        else
+        if (R_DpvsPlaneFarCornerNotBehind(plane, bounds))
             plane->u.frontal = (byte)stackLevel;
+        else
+            partial = true;
     }
     if (partial)
         return true;
