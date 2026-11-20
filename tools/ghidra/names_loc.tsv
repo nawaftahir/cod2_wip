@@ -309,7 +309,7 @@
 4206f0	FS_FCloseFile	callalign
 49cb00	FX_FreeRemovedBolt	callalign
 49cb70	FX_FreeRemovedNonBolt	callalign
-49c5c0	FX_GetVisibility	callalign
+49c5c0	FX_GetServerVisibility	callalign
 497680	Free	callalign
 508fc0	G_DObjCalcPose	callalign
 50d850	G_FindItem	callalign
