@@ -32476,7 +32476,7 @@
 ]
 },
 {
-"name": "?FX_RemoveCluster@@YAXH@Z",
+"name": "?FX_FreeEffectInCluster@@YAXH@Z",
 "obj": "FxUtil.obj",
 "size": 169,
 "hits": [
@@ -38593,7 +38593,7 @@
 ]
 },
 {
-"name": "?fn_4bb450@@YAPADPAD0@Z",
+"name": "?stristr@@YAPADPAD0@Z",
 "obj": "pbcl.obj",
 "size": 263,
 "hits": [
