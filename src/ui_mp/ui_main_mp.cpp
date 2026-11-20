@@ -2774,7 +2774,7 @@ static int UI_GetIndexFromSelection(int actual)
 }
 
 // retail 0x5310d0, unreferenced; name unknown
-void UI_RefreshServerPings_5310d0(void)
+void UI_UpdatePendingPings(void)
 {
     LAN_ResetPings((ui_netSource)->current.integer);
     sharedUiInfo.serverStatus.refreshActive = 1;

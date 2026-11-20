@@ -14,7 +14,7 @@ void UI_FillRectPhysical(float x, float y, float width, float height, const vec_
 void UI_FillRect(float x, float y, float width, float height, int horzAlign, int vertAlign, const vec_t *color);
 
 // retail 0x5403a0, unreferenced; name unknown (clamp val to [min, max])
-float UI_ClampFloat_5403a0(float min, float max, float val)
+float UI_ClampCvar(float min, float max, float val)
 {
     if (val < min)
         return min;
@@ -26,7 +26,7 @@ float UI_ClampFloat_5403a0(float min, float max, float val)
 void Cbuf_AddText(const char *text);
 
 // Original name unknown; unreferenced in retail.
-void UI_AddD1Cmd_5403d0(void)
+void UI_StartDemoLoop(void)
 {
     Cbuf_AddText("d1\n");
 }

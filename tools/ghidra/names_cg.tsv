@@ -27,7 +27,7 @@
 4043b0	Con_OneTimeInit	known
 4047b0	CL_ConsolePrint	known
 404930	Sys_Error	callgraph
-405030	ConDrawInput_DrawText	known
+405030	ConDrawInput_TextLimitChars	known
 405110	ConDraw_Box	known
 405710	ConDrawInput_DetailedDvarMatch	callgraph
 405770	ConDrawInput_DvarMatch	known

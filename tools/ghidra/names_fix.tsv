@@ -439,7 +439,7 @@
 533890	Window_Getter_533890	fix	# unreferenced field getter
 5338a0	Window_Getter_5338a0	fix	# unreferenced field getter
 5338b0	Menu_Getter_5338b0	fix	# unreferenced field getter
-5338c0	Item_Getter_5338c0	fix	# unreferenced field getter
+5338c0	Item_GetTextRect	fix	# unreferenced field getter
 406b60	Con_IsActive	fix	# keyCatchers & 1
 4038a0	Con_OpenConsole	fix	# unreferenced
 4038b0	Con_OpenConsoleOutput	fix	# unreferenced
@@ -499,7 +499,7 @@
 533600	UI_AnyFullScreenMenuVisible	fix	# twin, before UI_ReplaceConversionString
 501da0	GScr_getStartTime	fix	# level.startTime 0x17c58f8; 0x4fef40 = GScr_GetTime
 42cef0	Com_AllocateTempSoundMemory	fix	# Hunk_AllocateTempMemoryInternal wrapper; 0x42a9c0 = Z_MallocRaw
-5403d0	UI_AddD1Cmd_5403d0	fix	# dead retail fn
+5403d0	UI_StartDemoLoop	fix	# dead retail fn
 52d200	UI_GetPlayerClientNum_52d200	fix	# dead retail fn
 497d90	FX_StripExtensionLower_497d90	fix	# dead retail fn
 449a60	ScrPlace_ViewableWidth_449a60	fix	# dead retail fn
