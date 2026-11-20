@@ -174,3 +174,4 @@ PINNED (2026-11-12, r_marks): R_MarkFragments skips surfaces whose material stat
   client-1.0/tools/oracle/split_all.py + cpick.py; local-pick rotation rules: client-1.3 KNOWLEDGE 20.
 - PINNED 2026-11-20 R_GetSurfaceSortGroup (100027c0/113): a `const GfxSurface *surface = &surfaces[index]` local
   gives retail's pointer-IV loop and `mov ax,[eax]` return; the indexed spelling was 10 B larger.
+- PINNED 2026-11-20 R_SetupDpvsForPoint (1000a3c0/389): fog-plane coeffs via VectorNegate(axis[0], coeffs) (retail fst+fmul reuse); three hand-written negations reloaded.
