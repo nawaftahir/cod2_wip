@@ -625,6 +625,12 @@
 "obj": "r_dpvs.obj",
 "why": []
 },
+"?R_SetupDpvsForPoint@@YAXPBUGfxViewParms@@@Z": {
+"t": "0x1000a3c0",
+"n": 389,
+"obj": "r_dpvs.obj",
+"why": []
+},
 "?R_SetupDpvsForDir@@YAXPBUGfxViewParms@@@Z": {
 "t": "0x1000a550",
 "n": 194,

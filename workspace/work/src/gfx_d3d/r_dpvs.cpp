@@ -1708,9 +1708,7 @@ void R_SetupDpvsForPoint(const GfxViewParms *viewParms)
         portalFarPlane = 0;
     else
     {
-        portalFogPlane.coeffs[0] = -viewParms->axis[0][0];
-        portalFogPlane.coeffs[1] = -viewParms->axis[0][1];
-        portalFogPlane.coeffs[2] = -viewParms->axis[0][2];
+        VectorNegate(viewParms->axis[0], portalFogPlane.coeffs);
         portalFogPlane.coeffs[3] = zfar - DotProduct(portalFogPlane.coeffs, dpvsViewOrg);
         portalFogPlane.side[0] = FloatAsInt(portalFogPlane.coeffs[0]) > 0 ? 12 : 0;
         portalFogPlane.side[1] = FloatAsInt(portalFogPlane.coeffs[1]) > 0 ? 16 : 4;

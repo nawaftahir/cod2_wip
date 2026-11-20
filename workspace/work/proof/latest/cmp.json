@@ -867,7 +867,7 @@
 {
 "name": "?R_CreateOccluderEdgePlane@@YAXPBM0PAUDpvsPlane@@@Z",
 "obj": "r_dpvs.obj",
-"size": 362,
+"size": 366,
 "hits": []
 },
 {
@@ -1297,8 +1297,10 @@
 {
 "name": "?R_SetupDpvsForPoint@@YAXPBUGfxViewParms@@@Z",
 "obj": "r_dpvs.obj",
-"size": 395,
-"hits": []
+"size": 389,
+"hits": [
+"0x1000a3c0"
+]
 },
 {
 "name": "?R_SetupDpvsForDir@@YAXPBUGfxViewParms@@@Z",

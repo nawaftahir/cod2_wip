@@ -2,10 +2,10 @@
   "status": "authored-assembly attribution; not whole-file identity",
   "policy": "Entire containing bodies excluded; C/C++ intrinsics and calls to out-of-line helpers remain C/C++.",
   "game_denominator": 253580,
-  "mixed_executable_bytes": 139592,
-  "cpp_executable_bytes": 129268,
-  "cpp_percent": 50.97720640429056,
-  "cpp_game_bodies": 895,
+  "mixed_executable_bytes": 139981,
+  "cpp_executable_bytes": 129657,
+  "cpp_percent": 51.1306096695323,
+  "cpp_game_bodies": 896,
   "bytes_needed_for_40_percent": 0,
   "excluded_assembly_bodies": [
     {
@@ -351,7 +351,7 @@
   "scope": "current authored source tree; original compiler/SDK/library internals are dependencies",
   "counter_sha256": "b6192c4cc0bbaafeb3a36d8375f989a459e1cef97b86de72c302ce458d9a9701",
   "regression_sha256": "32da10a32ed82034fa426b13ec6a2450de3797f8f01079d8169a57efbde348b9",
-  "bind_sha256": "c4e270370eeba0f451a293626153722d26838d79d1d0bdfe443b52ae1bdf15e9",
+  "bind_sha256": "742d1d11f2121fb63dbf1d7ef8b4e9dcf9673c6306387021bda527ae6395bff5",
   "source_sha256": {
     "profile.mk": "cb981d9704c9e21c2d7fe47947d69e60ea1592d1b3239a8c16f65e3259d3b3bf",
     "roots.txt": "8153ca31ad8fab1b079a93d17f61a7689479539fb37b6f612bc99879a42da7ad",
@@ -447,7 +447,7 @@
     "gfx_d3d/rb_imagefilter.cpp": "24748e9478646cfbf06a694312a5d271dba3c04f2bfdbd7425bd93a7a70976ba",
     "gfx_d3d/rb_imagetouch.cpp": "cc498ca68c36cebd3708a6be5d6fffc596ac89fd35d33189c5f1582cea2a3bef",
     "gfx_d3d/r_image_registry.h": "2a8e2a52d01467b040d822a60e728642c0d2f0a81ce9213eaa65bd615986357d",
-    "gfx_d3d/r_dpvs.cpp": "31101e6b03b0340e97c43c1d7b068173123892c692c380ccf31594d1040a5db7",
+    "gfx_d3d/r_dpvs.cpp": "bfdc343739f8ebf339c813adfac2dc77f31b4c0b0f34482e53d8d2cbc90b204b",
     "gfx_d3d/rb_debug.cpp": "233394ef7b459da49da8aa794932910561902e4070300d41498517ac3767ff33",
     "gfx_d3d/r_material_globals.h": "c167c5fa166909ae5e0d2753682a816391f8cbbfe6def24fff049368197a2614",
     "gfx_d3d/r_material_shader.h": "89dc8465f4eaf73e18ee1750b84773a73129a67d356d478d0de9618513eb1dbb",
