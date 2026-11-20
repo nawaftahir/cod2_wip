@@ -2501,7 +2501,7 @@
 ]
 },
 {
-"name": "?R_CreateWaterMap@@YAPAUGfxImage@@PADHH@Z",
+"name": "?R_CreateWaterMap@@YAPAUGfxImage@@PADGG@Z",
 "obj": "r_image_load_obj.obj",
 "size": 99,
 "hits": [
@@ -7892,8 +7892,10 @@
 {
 "name": "?R_CreateWaterSetup@@YAXPBUwater_t@@HPAU1@@Z",
 "obj": "r_water_load_obj.obj",
-"size": 115,
-"hits": []
+"size": 117,
+"hits": [
+"0x1002cd00"
+]
 },
 {
 "name": "?XSurfaceTransformPos@@YAXPBMPBUDObjSkelMat_s@@PAM@Z",

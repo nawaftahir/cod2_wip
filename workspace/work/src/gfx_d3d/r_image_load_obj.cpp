@@ -35,7 +35,7 @@ void Image_GenerateSunHalfAngle(GfxImage *image);
 static unsigned int Image_CountMipmapsForFile(const GfxImageFileHeader *fileHeader);
 void Image_LoadWavelet(GfxImage *image, const GfxImageFileHeader *fileHeader,
     const byte *data, D3DFORMAT format, int bytesPerPixel);
-GfxImage *R_CreateWaterMap(char *name, int imageWidth, int imageHeight);
+GfxImage *R_CreateWaterMap(char *name, unsigned short imageWidth, unsigned short imageHeight);
 static void Image_ExpandBgr(const byte *src, unsigned int count, byte *dst);
 void Image_LoadBitmap(GfxImage *image, const GfxImageFileHeader *fileHeader,
     const byte *data, D3DFORMAT format, int bytesPerPixel);
@@ -65,7 +65,7 @@ void Image_LoadBitmap(GfxImage *image, const GfxImageFileHeader *fileHeader,
 void Image_LoadDxtc(GfxImage *image, const GfxImageFileHeader *fileHeader,
     const byte *data, D3DFORMAT format, int bytesPerBlock);
 void Image_LoadFromData(GfxImage *image, const GfxImageFileHeader *fileHeader, const byte *data);
-GfxImage *R_CreateWaterMap(char *name, int imageWidth, int imageHeight);
+GfxImage *R_CreateWaterMap(char *name, unsigned short imageWidth, unsigned short imageHeight);
 Bool Image_ValidateHeader(const GfxImageFileHeader *fileHeader, const char *filepath);
 Bool Image_LoadFromFile(GfxImage *image);
 void R_GetLightmapWeightsForDir(const float *dir, float *weights);
@@ -93,7 +93,7 @@ void Image_GenerateCubemapFunction(GfxImage *image, byte *pixels, int resolution
     int userData, CubemapPixelCallback callback);
 void Image_GenerateLightGridWeights(GfxImage *image, int subMap);
 void Image_GenerateSunHalfAngle(GfxImage *image);
-GfxImage *R_CreateWaterMap(char *name, int imageWidth, int imageHeight);
+GfxImage *R_CreateWaterMap(char *name, unsigned short imageWidth, unsigned short imageHeight);
 
 float FresnelTerm(float n0, float n1, float cosIncidentAngle);
 
@@ -768,7 +768,7 @@ void Image_BuildWaterMap(GfxImage *image)
 }
 
 
-GfxImage *R_CreateWaterMap(char *name, int imageWidth, int imageHeight)
+GfxImage *R_CreateWaterMap(char *name, unsigned short imageWidth, unsigned short imageHeight)
 {
     GfxImage *image;
 

@@ -1,8 +1,8 @@
 {
-  "functions": 938,
-  "bytes": 139981,
+  "functions": 939,
+  "bytes": 140098,
   "total": 253580,
-  "percent": 55.20190866787602,
+  "percent": 55.24804795330862,
   "baseline_lost": [],
   "gains": [
     {
@@ -776,7 +776,7 @@
     {
       "target": "0x10010b30",
       "bytes": 99,
-      "name": "?R_CreateWaterMap@@YAPAUGfxImage@@PADHH@Z",
+      "name": "?R_CreateWaterMap@@YAPAUGfxImage@@PADGG@Z",
       "object": "r_image_load_obj.obj"
     },
     {
@@ -2116,6 +2116,12 @@
       "bytes": 160,
       "name": "?R_WaterHeightMap@@YAXPAUcomplex_s@@PAEPAUwater_t@@@Z",
       "object": "r_water.obj"
+    },
+    {
+      "target": "0x1002cd00",
+      "bytes": 117,
+      "name": "?R_CreateWaterSetup@@YAXPBUwater_t@@HPAU1@@Z",
+      "object": "r_water_load_obj.obj"
     },
     {
       "target": "0x1002ce20",

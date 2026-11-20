@@ -1,6 +1,6 @@
  gfx
 
- Timestamp is 6b0087d9 (Fri Nov 20 17:48:09 2026)
+ Timestamp is 6b00897e (Fri Nov 20 17:55:10 2026)
 
  Preferred load address is 10000000
 
@@ -316,7 +316,7 @@
  0001:0000f860       ?Image_LoadBuiltin@@YAPAUGfxImage@@PBDHH@Z 10010860 f   r_image_load_obj.obj
  0001:0000fa70       ?Image_Load@@YAPAUGfxImage@@PBDHH@Z 10010a70 f   r_image_load_obj.obj
  0001:0000faa0       ?Image_BuildWaterMap@@YAXPAUGfxImage@@@Z 10010aa0 f   r_image_load_obj.obj
- 0001:0000faf0       ?R_CreateWaterMap@@YAPAUGfxImage@@PADHH@Z 10010af0 f   r_image_load_obj.obj
+ 0001:0000faf0       ?R_CreateWaterMap@@YAPAUGfxImage@@PADGG@Z 10010af0 f   r_image_load_obj.obj
  0001:0000fd00       ?Wavelet_DecompressLevel@@YAXPAE0PAUWaveletDecode@@@Z 10010d00 f   r_image_wavelet.obj
  0001:000102c0       _powf                      100112c0 f i r_init.obj
  0001:000102d0       _sinf                      100112d0 f i r_init.obj

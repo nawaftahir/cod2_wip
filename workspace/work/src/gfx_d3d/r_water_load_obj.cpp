@@ -7,7 +7,7 @@
 // R_CreateWaterSetup / R_LoadWaterSetup (0x1002cd00 / 0x1000dd70) wait for R_CreateWaterMap (r_image, 0x10010b30).
 
 void GaussianRandom(float *f0, float *f1);
-GfxImage *R_CreateWaterMap(char *name, int imageWidth, int imageHeight);
+GfxImage *R_CreateWaterMap(char *name, unsigned short imageWidth, unsigned short imageHeight);
 
 // PINNED 101d5d28/101d5d2c: these records belong to rg, not a second allocation.
 typedef char waterSetupOwnershipCheck[(sizeof(water_t) == 68 &&
@@ -111,5 +111,5 @@ void R_CreateWaterSetup(const water_t *source, int waterMapSetupIndex, water_t *
 	destination->wTerm = (float *)ri.Hunk_AllocInternal(elementCount * sizeof(*destination->wTerm));
 	R_PickWaterFrequencies(destination);
 	destination->image = R_CreateWaterMap(va("watersetup%i", waterMapSetupIndex),
-		(unsigned short)source->M, (unsigned short)source->N);
+		source->M, source->N);
 }

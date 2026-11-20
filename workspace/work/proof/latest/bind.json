@@ -1233,7 +1233,7 @@
 "obj": "r_image_load_obj.obj",
 "why": []
 },
-"?R_CreateWaterMap@@YAPAUGfxImage@@PADHH@Z": {
+"?R_CreateWaterMap@@YAPAUGfxImage@@PADGG@Z": {
 "t": "0x10010b30",
 "n": 99,
 "obj": "r_image_load_obj.obj",
@@ -4052,6 +4052,12 @@
 "?R_PickWaterFrequencies@@YAXPAUwater_t@@@Z": {
 "t": "0x1002cb40",
 "n": 445,
+"obj": "r_water_load_obj.obj",
+"why": []
+},
+"?R_CreateWaterSetup@@YAXPBUwater_t@@HPAU1@@Z": {
+"t": "0x1002cd00",
+"n": 117,
 "obj": "r_water_load_obj.obj",
 "why": []
 },
