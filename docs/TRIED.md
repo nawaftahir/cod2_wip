@@ -4686,3 +4686,4 @@ off retail, coincidental bytes), reverted. Left: coeffs[3] dot terms (retail c1*
 side setle; ours schedules c2 first) and one fmul operand swap. Reapply with the dot fix once offsets ahead of it are aligned.
 2026-11-20 R_CombineLightmapsForDx7 (same size, 14 diff lines: retail pushes esi / zeroes sunRow after the jle): sunRow declared in the for header = no change. Same-size residue, parked.
 2026-11-20 R_CreateWorldVertexBuffer (10001050/472, ours 477; 4x-unrolled DX7 copy, ours biased one element further + loop-align jmp): (1) dst++/src++ pointer walk = 230 lines (callee convention flips, vertices to stack), (2) &((Dx7*)dataPtr)[i] = no change. Parked.
+2026-11-20 R_DrawFurtherCells (10009cf0/167, ours 174; retail keeps cells[i] in esi across the call, ours reloads): named furtherCell local = 66 lines (frame grows 8, planes param no longer cached in ebp), reverted.
