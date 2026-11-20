@@ -448,7 +448,7 @@
 4bf300	CompassIconSize_4bf300	fix	# unreferenced twin
 48ea60	XModelReadSurface_48ea60	fix	# unreferenced re wrapper
 48ea80	XModelLoadXSkins_48ea80	fix	# unreferenced re wrapper
-402090	CL_SetIgnorePrecacheErrors_402090	fix	# unreferenced re wrapper
+402090	CL_SetIgnorePrecacheErrors	fix	# unreferenced re wrapper
 404fc0	ConDrawInput_TextHeight_404fc0	fix	# unreferenced re wrapper
 411490	CL_RegisterMaterial_411490	fix	# unreferenced re wrapper
 40e6b0	CL_VoiceFrame	fix	# unreferenced
@@ -516,7 +516,7 @@
 449a90	ScrPlace_RealViewableHeight_449a90	fix	# dead retail fn
 4c2c40	CG_CrosshairDisabled_4c2c40	fix	# dead retail fn
 4cb840	CG_SetDrawHud	fix	# dead retail fn
-42cd10	Com_SetSoundAliasRandomSeed_42cd10	fix	# dead retail fn
+42cd10	Com_SetSoundAliasSeed	fix	# dead retail fn
 461ea0	IN_ClearStates	fix	# dead retail fn, Q3 name
 406e50	IN_UpUp	fix	# KeyUp kb12,kb10; twin 407860
 407860	IN_GoStandUp	fix	# twin of IN_UpUp
