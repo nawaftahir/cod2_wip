@@ -1090,7 +1090,7 @@ void NET_OutOfBandPbPacket( netsrc_t sock, netadr_t adr, byte *format, int len )
 		CL_Netchan_AddOOBProfilePacket(iLen);
 }
 
-// Original name unknown. Twin of NET_OutOfBandPbPacket, used by SV_SendClientVoiceData.
+// Name from the Mac 1.3 symbols.
 void NET_OutOfBandVoiceData( netsrc_t sock, netadr_t adr, byte *format, int len )
 {
 	LargeLocal stringLarge( MAX_MSGLEN + 4 );

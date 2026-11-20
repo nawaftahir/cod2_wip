@@ -99,7 +99,7 @@
 416950	CMod_LoadBrushRelated	located
 416bd0	CM_InitBoxHull	exact
 416d42	CM_LoadLumpFromFile	located
-416ed0	CM_FreeLumpData	exact
+416ed0	CM_FreeLump	exact
 416f20	Vector2Subtract	exact
 416f30	Dot2Product	exact
 416f40	Vec2Multiply	exact
