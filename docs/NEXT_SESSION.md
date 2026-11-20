@@ -5,7 +5,7 @@ Session: +3 same-offset, +223 game (R_PrepareStaticModelLightingCache bound: wri
 fields). ~20 builds, 10 functions probed; most unmatched game fns are already in TRIED.
 
 ## Tools (~/gfx_tools/scripts)
-- unmatched.py [tree]: every unmatched game fn, retail addr/size vs our size, paired via the nearest matched anchor.
+- unmatched.py [tree]: every unmatched game fn, retail addr/size vs our size (nearest-anchor pairing), opencod2 draft file, Mac file (1.3 STABS / Steam MP). 191 of 408 Mac-named; the other 217 names are ours.
 - rawdiff.py NAME VA: cmp.py-style masked byte diff (fdiff.py also masks internal branch targets and hides real diffs).
 - Root finder (inline in the session): a fn without cmp hits blocks every caller whose bind why = "call X"; rank roots by
   bytes unblocked. Top roots: RB_GetLightingAtPoint 3.2 KB, RB_Set2D 3.1 KB, Image_TrackFullscreenTexture 2.8 KB,
