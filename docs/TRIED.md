@@ -4668,3 +4668,7 @@ loop top aligned with a jmp in ours, retail duplicates the cullState=4/return ta
 `int size` and spelling each use as cursor - surfBuffer puts the cursor in a register and removes the loop-top jmp/align
 (276 -> 234 diff lines), size still 923. Retail: index edi, cursor esi reused for size (sub esi,ecx), sceneEnt reloaded in the
 loop. Committed on the branch.
+2026-11-20 gfx/w-skin22 95a5aa3e R_SkinXModel: matOffset zeroing as a for loop (retail has the loop->memset guard
+test/jle) = 132 diff lines, 904 B (real extent; retail 886 = 0x1001f6f0..fa66). Correction: the cursor-spelling step did NOT
+move the cursor into a register; ours still spills it ([esp+0x24]) and keeps the loop-top jmp + lea esp pad (~9 B). Left
+18 B: the loop shape (retail: index edi, cursor esi, no jmp) and the merged tails. Build limit reached; next session starts here.

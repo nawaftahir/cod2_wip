@@ -25,7 +25,7 @@ Tool: python3 ~/gfx_tools/scripts/unmatched.py, then the anchor-step snippet (bi
 ## Oracle: tools/ra_gfx.sh (KNOWLEDGE 2026-11-20) logs c2 colour picks for every gfx function; use it on the RA residues before more blind probes.
 
 ## Leads
-1. R_SkinXModel (906 vs 886): retail self-aligns (and esp,-8, frame 0xeb4) and R_SkinSceneEnt is inlined at all 8
+1. R_SkinXModel: branch gfx/w-skin22 (95a5aa3e) is 904/886 with the inline R_SkinSceneEnt; 18 B left (TRIED 11-20). Was (906 vs 886): retail self-aligns (and esp,-8, frame 0xeb4) and R_SkinSceneEnt is inlined at all 8
    call sites (r_dpvs x5, r_model x2, r_shadowcookie) with a NOREF body at 1001fd70. Ours: callers align, SkinSceneEnt is
    not inlined. Fixing it fixes R_DrawCellEntities (287/288) and the r_dpvs entity cullers. Shrinks .text: pair it.
 2. R_VisitPortals + static portal colour: head and duplicated free/ret tail are retail shapes but the fn grows to 954 B
