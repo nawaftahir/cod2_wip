@@ -1011,7 +1011,7 @@
 ]
 },
 {
-"name": "?CL_VectorScale4_403660@@YAXQBMMQAM@Z",
+"name": "?Vec4Scale@@YAXQBMMQAM@Z",
 "obj": "cl_console_mp.obj",
 "size": 39,
 "hits": [
@@ -1359,7 +1359,7 @@
 ]
 },
 {
-"name": "?ConDrawInput_DrawText@@YAXPBDHPBM@Z",
+"name": "?ConDrawInput_TextLimitChars@@YAXPBDHPBM@Z",
 "obj": "cl_console_mp.obj",
 "size": 63,
 "hits": [
@@ -2421,7 +2421,7 @@
 ]
 },
 {
-"name": "?CL_CmdButton_407bd0@@YAXPAHHH@Z",
+"name": "?CL_UpdateCmdButton@@YAXPAHHH@Z",
 "obj": "cl_input.obj",
 "size": 34,
 "hits": [
@@ -40586,7 +40586,7 @@
 ]
 },
 {
-"name": "?CG_PlayEquipmentSound_4da2e0@@YAXH_N0@Z",
+"name": "?CG_EquipmentSound@@YAXH_N0@Z",
 "obj": "cg_event_mp.obj",
 "size": 78,
 "hits": [
@@ -51362,7 +51362,7 @@
 ]
 },
 {
-"name": "?UI_RefreshServerPings_5310d0@@YAXXZ",
+"name": "?UI_UpdatePendingPings@@YAXXZ",
 "obj": "ui_main_mp.obj",
 "size": 45,
 "hits": [
@@ -51676,7 +51676,7 @@
 "paired": 1
 },
 {
-"name": "?Item_Getter_5338c0@@YAPAUrectDef_s@@PAUitemDef_s@@@Z",
+"name": "?Item_GetTextRect@@YAPAUrectDef_s@@PAUitemDef_s@@@Z",
 "obj": "ui_shared_mp.obj",
 "size": 6,
 "hits": [
@@ -53990,7 +53990,7 @@
 ]
 },
 {
-"name": "?UI_ClampFloat_5403a0@@YAMMMM@Z",
+"name": "?UI_ClampCvar@@YAMMMM@Z",
 "obj": "ui_atoms.obj",
 "size": 45,
 "hits": [
@@ -53998,7 +53998,7 @@
 ]
 },
 {
-"name": "?UI_AddD1Cmd_5403d0@@YAXXZ",
+"name": "?UI_StartDemoLoop@@YAXXZ",
 "obj": "ui_atoms.obj",
 "size": 10,
 "hits": [
