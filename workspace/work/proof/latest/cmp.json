@@ -313,8 +313,10 @@
 {
 "name": "?R_GetSurfaceSortGroup@@YAGPBUMaterial@@PBUGfxSurface@@HPBUsrfTriangles_t@@@Z",
 "obj": "r_bsp_load_obj.obj",
-"size": 123,
-"hits": []
+"size": 113,
+"hits": [
+"0x100027c0"
+]
 },
 {
 "name": "?R_CalculateWorldBounds@@YAXPAM0@Z",

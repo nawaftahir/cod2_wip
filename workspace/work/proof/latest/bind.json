@@ -169,6 +169,12 @@
 "obj": "r_bsp_load_obj.obj",
 "why": []
 },
+"?R_GetSurfaceSortGroup@@YAGPBUMaterial@@PBUGfxSurface@@HPBUsrfTriangles_t@@@Z": {
+"t": "0x100027c0",
+"n": 113,
+"obj": "r_bsp_load_obj.obj",
+"why": []
+},
 "?R_CalculateWorldBounds@@YAXPAM0@Z": {
 "t": "0x10002840",
 "n": 246,

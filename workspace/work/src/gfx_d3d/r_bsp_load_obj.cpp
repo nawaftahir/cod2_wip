@@ -433,13 +433,14 @@ static unsigned short R_GetSurfaceSortGroup(const Material *material, const GfxS
     unsigned short sortGroup = 0;
     for (int index = 0; index < surfCount; ++index)
     {
-        if (surfaces[index].material != material)
+        const GfxSurface *surface = &surfaces[index];
+        if (surface->material != material)
             continue;
-        if (surfaces[index].tris->firstVertex == tris->firstVertex
-            && surfaces[index].tris->vertexCount == tris->vertexCount)
-            return surfaces[index].sortGroup;
-        if (sortGroup <= surfaces[index].sortGroup)
-            sortGroup = surfaces[index].sortGroup + 1;
+        if (surface->tris->firstVertex == tris->firstVertex
+            && surface->tris->vertexCount == tris->vertexCount)
+            return surface->sortGroup;
+        if (sortGroup <= surface->sortGroup)
+            sortGroup = surface->sortGroup + 1;
     }
     if (sortGroup >= 0x800)
         Com_Error(ERR_DROP, "Material %s has more than %i sort groups\n", material->info.name, 0x800);

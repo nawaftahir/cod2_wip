@@ -1,8 +1,8 @@
 {
-  "functions": 936,
-  "bytes": 139479,
+  "functions": 937,
+  "bytes": 139592,
   "total": 253580,
-  "percent": 55.00394352866945,
+  "percent": 55.04850540263428,
   "baseline_lost": [],
   "gains": [
     {
@@ -81,6 +81,12 @@
       "target": "0x100026c0",
       "bytes": 244,
       "name": "?R_SetSurfaceBoundsAndLmapCoords@@YAXPAUsrfTriangles_t@@PAUGfxWorldVertex@@PBUDiskGfxVertex@@PBUr_lightmapMerge_t@@@Z",
+      "object": "r_bsp_load_obj.obj"
+    },
+    {
+      "target": "0x100027c0",
+      "bytes": 113,
+      "name": "?R_GetSurfaceSortGroup@@YAGPBUMaterial@@PBUGfxSurface@@HPBUsrfTriangles_t@@@Z",
       "object": "r_bsp_load_obj.obj"
     },
     {
