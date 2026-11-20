@@ -702,7 +702,7 @@
 ]
 },
 {
-"name": "?CL_SetViewAngles_4025e0@@YAXPBM@Z",
+"name": "?CL_SetViewAngles@@YAXPBM@Z",
 "obj": "cl_cgame_mp.obj",
 "size": 26,
 "hits": [
@@ -1176,7 +1176,7 @@
 ]
 },
 {
-"name": "?Con_Open_4038a0@@YAXXZ",
+"name": "?Con_OpenConsole@@YAXXZ",
 "obj": "cl_console_mp.obj",
 "size": 15,
 "hits": [
@@ -1185,7 +1185,7 @@
 "scan": 1
 },
 {
-"name": "?Con_ShowOutput_4038b0@@YAXXZ",
+"name": "?Con_OpenConsoleOutput@@YAXXZ",
 "obj": "cl_console_mp.obj",
 "size": 18,
 "hits": [
@@ -1194,7 +1194,7 @@
 "scan": 1
 },
 {
-"name": "?Con_Hide_4038d0@@YAXXZ",
+"name": "?Con_CloseConsole@@YAXXZ",
 "obj": "cl_console_mp.obj",
 "size": 15,
 "hits": [
@@ -3381,7 +3381,7 @@
 ]
 },
 {
-"name": "?fn_40d310@@YAXXZ",
+"name": "?CL_CheckForUpdateKeyAuth@@YAXXZ",
 "obj": "cl_main_mp.obj",
 "size": 104,
 "hits": [
@@ -3660,7 +3660,7 @@
 ]
 },
 {
-"name": "?CL_VoiceFrame_40e6b0@@YAXXZ",
+"name": "?CL_VoiceFrame@@YAXXZ",
 "obj": "cl_main_mp.obj",
 "size": 10,
 "hits": [
@@ -15994,7 +15994,7 @@
 ]
 },
 {
-"name": "?SND_Is2DChannelPlaying_44cd50@@YAHH@Z",
+"name": "?SND_Is2DChannelPlaying@@YAHH@Z",
 "obj": "snd.obj",
 "size": 72,
 "hits": [
@@ -16003,7 +16003,7 @@
 ]
 },
 {
-"name": "?SND_Is3DChannelPlaying_44cda0@@YAHH@Z",
+"name": "?SND_Is3DChannelPlaying@@YAHH@Z",
 "obj": "snd.obj",
 "size": 72,
 "hits": [
@@ -16012,7 +16012,7 @@
 ]
 },
 {
-"name": "?SND_IsStreamChannelPlaying_44cdf0@@YAHH@Z",
+"name": "?SND_IsStreamChannelPlaying@@YAHH@Z",
 "obj": "snd.obj",
 "size": 39,
 "hits": [
@@ -18416,7 +18416,7 @@
 "scan": 1
 },
 {
-"name": "?Sys_SuspendOtherThreads_462600@@YAXXZ",
+"name": "?Sys_SuspendOtherThreads@@YAXXZ",
 "obj": "win_threads.obj",
 "size": 58,
 "hits": [
@@ -37224,7 +37224,7 @@
 ]
 },
 {
-"name": "?MSS_OpenDigitalDriver_4b2670@@YAKHHH@Z",
+"name": "?MSS_open_digital_driver@@YAKHHH@Z",
 "obj": "snd_driver.obj",
 "size": 34,
 "hits": [
@@ -41649,7 +41649,7 @@
 ]
 },
 {
-"name": "?CG_SetTeamScore_4cb300@@YAXHH@Z",
+"name": "?CG_SetTeamScore@@YAXHH@Z",
 "obj": "cg_servercmds_mp.obj",
 "size": 8,
 "hits": [
@@ -41698,7 +41698,7 @@
 ]
 },
 {
-"name": "?CG_SetObjectiveText_4cb820@@YAXPBD@Z",
+"name": "?CG_SetObjectiveText@@YAXPBD@Z",
 "obj": "cg_servercmds_mp.obj",
 "size": 27,
 "hits": [
@@ -41707,7 +41707,7 @@
 "scan": 1
 },
 {
-"name": "?CG_SetDrawHud_4cb840@@YAXH@Z",
+"name": "?CG_SetDrawHud@@YAXH@Z",
 "obj": "cg_servercmds_mp.obj",
 "size": 6,
 "hits": [
@@ -41716,7 +41716,7 @@
 "sameva": 1
 },
 {
-"name": "?CG_SetScriptMainMenu_4cb850@@YAXPBD@Z",
+"name": "?CG_SetScriptMainMenu@@YAXPBD@Z",
 "obj": "cg_servercmds_mp.obj",
 "size": 27,
 "hits": [
@@ -54127,7 +54127,7 @@
 ]
 },
 {
-"name": "?UI_IsMapActive_52fd30@@YA_NH@Z",
+"name": "?UI_IsMapActive@@YA_NH@Z",
 "obj": "ui_main_mp.obj",
 "size": 22,
 "hits": [
@@ -54979,7 +54979,7 @@
 ]
 },
 {
-"name": "?Script_ExecHandler_535660@@YAXHPAPBD@Z",
+"name": "?Script_ExecHandler@@YAXHPAPBD@Z",
 "obj": "ui_shared_mp.obj",
 "size": 67,
 "hits": [
@@ -56994,7 +56994,7 @@
 ]
 },
 {
-"name": "?UI_CursorInRect_540670@@YAHHHHH@Z",
+"name": "?UI_CursorInRect@@YAHHHHH@Z",
 "obj": "ui_atoms.obj",
 "size": 50,
 "hits": [
