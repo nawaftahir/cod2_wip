@@ -370,3 +370,22 @@ r_image 1000c8e0 (hash & 0x7ff), 1000ccb0, 1000ccf0.
   one rule per class; (2) cross-TU conv cases (R_AddDrawSurf, R_ProcessFrontendCmdInternal); (3) paired size fixes
   (gfx/w-pairs R_EndRegistration -0x50, gfx/a1 CreateOccluderEdgePlane, RB_DrawText +0x40); (4) fix unmatched.py
   jump-table sizing; (5) labelled if(0) compile-slot stand-ins where only LTCG budget differs.
+
+## 2026-11-21 night: size pair landed, parse copies found
+- Landed 9bd68a35 (make check clean): same-offset 1,320,758 -> 1,330,291, .text 0x10a090.
+  Pair = R_DrawShadowCookies +0x80 (for + early continue lets LTCG inline the post-loop SetRenderTarget
+  and group-section emits, 840 vs retail 839), R_SkinCachedVertices/Dx7 -0x30 each (MatrixTransformVector43,
+  exact retail sizes), R_FinishStaticModelLightingCache -0x10 (memset glob), R_EndRegistration inline -0x50
+  (from gfx/w-pairs), RB_DrawText +0x40 (uncalled wrapper after RB_DrawTextWithCursor). rb_backend hash refreshed
+  (no asm line touched).
+- unmatched.py (~/gfx_tools/scripts): rows whose cmp 'hits' contain the retail address are marked *J and sized as
+  retail (137 rows: code identical, wait on binding only).
+- Parked gfx/w-parse: Com_Parse/Com_UngetToken as plain single functions (retail binds them == the Internal
+  bodies). Removes every private copy (material head +176 drift gone) but .text -0x160 and loses
+  Material_LoadPassVertexDecl (587 -> 586). Land it together with +0x160 of real missing code.
+- R_AddDrawSurf: RA log shows the eax/ecx swap = material/entIndex pop tie (n3 equal, n17 = param order).
+  Needs an n3 change, not order/locals (TRIED). Still blocks R_AddCullGroup / R_CopyRefEntityToScene.
+- Open pair candidates (slot deltas, ~/gfx_tools: unmatched.py then round sizes to 16): R_CreateShadowCookie -0x30
+  (aligned frame / x87 spills, retail keeps size on the FPU stack), R_LightCachedVertex +0x10, R_CubemapLighting +0x30
+  (fidiv height, int faceIndex, stack-only args), R_BuildShadowCookieList -0x10 (retail shape in TRIED).
+- 1.3 renderer: different build (.text +0x4e0, .data bigger); port after 1.0 is done.
