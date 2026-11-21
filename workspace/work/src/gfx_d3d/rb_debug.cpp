@@ -118,6 +118,19 @@ static void RB_DrawPolyOutlines()
     ri.Z_FreeInternal(vertices);
 }
 
+// Mac name; PINNED 100344c0/58, inlined into RB_DrawDebug.
+void RB_DrawDebugPolys()
+{
+    if (backEndData->debugGlobals.polyCount)
+    {
+        if (backEnd.projection2D)
+            RB_Set3D();
+        RB_DrawPolyInteriors();
+        RB_DrawPolyOutlines();
+        backEndData->debugGlobals.polyCount = 0;
+    }
+}
+
 // PINNED 10034500: flush whenever depth testing changes between lines.
 static void RB_DrawDebugLines(trDebugLine_t *lines, int count)
 {
@@ -190,14 +203,7 @@ static void RB_DrawDebugPlumes(const GfxViewParms *view)
 void RB_DrawDebug(const GfxViewParms *view)
 {
     RB_DrawDebugPlumes(view);
-    if (backEndData->debugGlobals.polyCount)
-    {
-        if (backEnd.projection2D)
-            RB_Set3D();
-        RB_DrawPolyInteriors();
-        RB_DrawPolyOutlines();
-        backEndData->debugGlobals.polyCount = 0;
-    }
+    RB_DrawDebugPolys();
     RB_DrawDebugLines(backEndData->debugGlobals.lines, backEndData->debugGlobals.lineCount);
     RB_DrawDebugLines(backEndData->debugGlobals.externLines, backEndData->debugGlobals.externLineCount);
     backEndData->debugGlobals.lineCount = 0;
