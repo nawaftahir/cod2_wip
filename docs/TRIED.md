@@ -4738,3 +4738,4 @@ side setle; ours schedules c2 first) and one fmul operand swap. Reapply with the
 2026-11-22 gfx/w-parse2 Material_LoadPassVertexDecl (586 vs retail 587 with the parse copies removed): retail calls the destination Com_Parse out of line (mov ecx, ebp; call) and inlines Com_UngetToken at the end branch; ours inlines that Com_Parse and calls Com_UngetToken. Probe A: end branch moved after the loop via break: identical code, reverted.
 Probe B: __forceinline on the Com_UngetToken definition drops the out-of-line body retail keeps (link fails, unresolved). Rejected.
 Probe C: || chain split into separate ifs with token locals: identical code, reverted. Probe B shows r_material_load_obj is the only object still calling Com_UngetToken out of line; the choice is LTCG-side and survived three source shapes.
+2026-11-22 Material_CodeSamplerSource_r as tail recursion with a break-search and explicit not-found test: 353 B (retail 303), worse than the loop (347). Reverted.
