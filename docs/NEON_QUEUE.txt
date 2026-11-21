@@ -1,1 +1,273 @@
-# retail_addr retail_size inventory_name candidate_tu status (unmatched game fns, front to back; generated 2026-11-21 from bind.json at 7fd0ff2e)
+# retail_addr retail_size inventory_name candidate_tu status (unmatched game fns, front to back, 2026-11-21)
+10001050   472 FUN_10001050                                                NO_SOURCE_OWNER
+10001280     5 thunk_FUN_100013d0             gfx_d3d/r_bsp.cpp            PINNED_SOURCE_CANDIDATE
+100015b0   217 FUN_100015b0                                                NO_SOURCE_OWNER
+10001690   168 R_LoadWorld                    gfx_d3d/r_bsp.cpp            PINNED_SOURCE_CANDIDATE
+10001bc0   611 FUN_10001bc0                   gfx_d3d/r_bsp_load_obj.cpp   PINNED_SOURCE_CANDIDATE
+10001e30   364 FUN_10001e30                   gfx_d3d/r_bsp_load_obj.cpp   PINNED_SOURCE_CANDIDATE
+10001fb0  1537 FUN_10001fb0                   gfx_d3d/r_bsp_load_obj.cpp   PINNED_SOURCE_CANDIDATE
+100029c0  1000 FUN_100029c0                   gfx_d3d/r_bsp_load_obj.cpp   PINNED_SOURCE_CANDIDATE
+100031b0   626 FUN_100031b0                   gfx_d3d/r_bsp_load_obj.cpp   BYTE_HIT_ONLY
+10003d40   400 FUN_10003d40                   gfx_d3d/r_bsp_load_obj.cpp   PINNED_SOURCE_CANDIDATE
+10004170   389 FUN_10004170                   gfx_d3d/r_bsp_load_obj.cpp   PINNED_SOURCE_CANDIDATE
+10004430   568 FUN_10004430                   gfx_d3d/r_bsp_load_obj.cpp   PINNED_SOURCE_CANDIDATE
+10004730   315 FUN_10004730                   gfx_d3d/r_bsp_load_obj.cpp   PINNED_SOURCE_CANDIDATE
+10004890  1261 FUN_10004890                   gfx_d3d/r_bsp_load_obj.cpp   PINNED_SOURCE_CANDIDATE
+10005970    13 R_AddPlume                                                  NO_SOURCE_OWNER
+10005d70   362 FUN_10005d70                                                NO_SOURCE_OWNER
+10006300   214 FUN_10006300                   gfx_d3d/r_dpvs.cpp           PINNED_SOURCE_CANDIDATE
+100064b0   264 FUN_100064b0                   gfx_d3d/r_dpvs.cpp           PINNED_SOURCE_CANDIDATE
+100065c0   157 FUN_100065c0                   gfx_d3d/r_dpvs.cpp           PINNED_SOURCE_CANDIDATE
+10006660   672 FUN_10006660                                                NO_SOURCE_OWNER
+10006900   672 FUN_10006900                                                NO_SOURCE_OWNER
+10006be0   446 FUN_10006be0                   gfx_d3d/r_dpvs.cpp           PINNED_SOURCE_CANDIDATE
+10006da0   595 FUN_10006da0                   gfx_d3d/r_dpvs.cpp           PINNED_SOURCE_CANDIDATE
+10007000  1065 FUN_10007000                                                NO_SOURCE_OWNER
+10007430  1439 FUN_10007430                   gfx_d3d/r_dpvs.cpp           PINNED_SOURCE_CANDIDATE
+10007a20   113 FUN_10007a20                                                NO_SOURCE_OWNER
+10007aa0   687 FUN_10007aa0                                                NO_SOURCE_OWNER
+100080d0   130 FUN_100080d0                   gfx_d3d/r_dpvs.cpp           PINNED_SOURCE_CANDIDATE
+10008160   451 FUN_10008160                   gfx_d3d/r_dpvs.cpp           PINNED_SOURCE_CANDIDATE
+10008330   112 FUN_10008330                                                NO_SOURCE_OWNER
+100083a0   288 FUN_100083a0                   gfx_d3d/r_dpvs.cpp           PINNED_SOURCE_CANDIDATE
+100084c0   161 FUN_100084c0                   gfx_d3d/r_dpvs.cpp           PINNED_SOURCE_CANDIDATE
+10008600   335 FUN_10008600                   gfx_d3d/r_dpvs.cpp           PINNED_SOURCE_CANDIDATE
+100087a0   283 FUN_100087a0                   gfx_d3d/r_dpvs.cpp           PINNED_SOURCE_CANDIDATE
+10009250    88 FUN_10009250                   gfx_d3d/r_dpvs.cpp           PINNED_SOURCE_CANDIDATE
+100092b0   234 FUN_100092b0                   gfx_d3d/r_dpvs.cpp           PINNED_SOURCE_CANDIDATE
+100093a0   217 FUN_100093a0                   gfx_d3d/r_dpvs.cpp           PINNED_SOURCE_CANDIDATE
+10009480   234 FUN_10009480                   gfx_d3d/r_dpvs.cpp           PINNED_SOURCE_CANDIDATE
+10009570   283 FUN_10009570                                                NO_SOURCE_OWNER
+10009690    55 FUN_10009690                   gfx_d3d/r_dpvs.cpp           PINNED_SOURCE_CANDIDATE
+10009770   161 FUN_10009770                                                NO_SOURCE_OWNER
+10009820   156 FUN_10009820                                                NO_SOURCE_OWNER
+10009cf0   167 FUN_10009cf0                   gfx_d3d/r_dpvs.cpp           PINNED_SOURCE_CANDIDATE
+10009df0   547 FUN_10009df0                   gfx_d3d/r_dpvs.cpp           PINNED_SOURCE_CANDIDATE
+1000a020   919 FUN_1000a020                   gfx_d3d/r_dpvs.cpp           PINNED_SOURCE_CANDIDATE
+1000a680   248 FUN_1000a680                   gfx_d3d/r_dpvs.cpp           PINNED_SOURCE_CANDIDATE
+1000a840   129 FUN_1000a840                                                NO_SOURCE_OWNER
+1000a8d0   399 FUN_1000a8d0                   gfx_d3d/r_dpvs.cpp           PINNED_SOURCE_CANDIDATE
+1000bce0   221 R_PickMaterial                 gfx_d3d/r_font.cpp           PINNED_SOURCE_CANDIDATE
+1000c0f0   345 FUN_1000c0f0                   gfx_d3d/r_font.cpp           PINNED_SOURCE_CANDIDATE
+1000c250   280 FUN_1000c250                   gfx_d3d/r_font.cpp           PINNED_SOURCE_CANDIDATE
+1000c4b0   483 R_ConsoleTextWidth             gfx_d3d/r_font.cpp           PINNED_SOURCE_CANDIDATE
+1000c6a0   228 FUN_1000c6a0                                                NO_SOURCE_OWNER
+1000c9d0   149 FUN_1000c9d0                                                NO_SOURCE_OWNER
+1000cd10   331 FUN_1000cd10                   gfx_d3d/r_image.cpp          PINNED_SOURCE_CANDIDATE
+1000d200    94 FUN_1000d200                   gfx_d3d/r_image.cpp          PINNED_SOURCE_CANDIDATE
+1000d560   276 FUN_1000d560                   gfx_d3d/r_image.cpp          PINNED_SOURCE_CANDIDATE
+1000d680   510 FUN_1000d680                                                NO_SOURCE_OWNER
+1000d880   124 FUN_1000d880                   gfx_d3d/r_image.cpp          PINNED_SOURCE_CANDIDATE
+1000de10   340 FUN_1000de10                                                NO_SOURCE_OWNER
+1000f380   537 FUN_1000f380                   gfx_d3d/r_image_load_obj.cpp PINNED_SOURCE_CANDIDATE
+1000fbd0    86 FUN_1000fbd0                   gfx_d3d/r_image_load_obj.cpp PINNED_SOURCE_CANDIDATE
+10010160   780 FUN_10010160                   gfx_d3d/r_image_load_obj.cpp PINNED_SOURCE_CANDIDATE
+10010850    70 FUN_10010850                   gfx_d3d/r_image_load_obj.cpp PINNED_SOURCE_CANDIDATE
+10012198   109 FUN_10012198                                                NO_SOURCE_OWNER
+100123d0   738 FUN_100123d0                                                NO_SOURCE_OWNER
+10013250     5 thunk_FUN_10029560                                          NO_SOURCE_OWNER
+100137f0   203 FUN_100137f0                   gfx_d3d/r_init.cpp           PINNED_SOURCE_CANDIDATE
+10013fd0    71 FUN_10013fd0                                                NO_SOURCE_OWNER
+100141e0    71 FUN_100141e0                                                NO_SOURCE_OWNER
+10014c60   235 FUN_10014c60                   gfx_d3d/r_light.cpp          PINNED_SOURCE_CANDIDATE
+10014e50   212 FUN_10014e50                   gfx_d3d/r_light.cpp          PINNED_SOURCE_CANDIDATE
+10014f30   131 FUN_10014f30                   gfx_d3d/r_light.cpp          PINNED_SOURCE_CANDIDATE
+10015090    68 FUN_10015090                   gfx_d3d/r_light_load_obj.cpp PINNED_SOURCE_CANDIDATE
+100150e0   172 FUN_100150e0                   gfx_d3d/r_light_load_obj.cpp PINNED_SOURCE_CANDIDATE
+100155a0   412 FUN_100155a0                                                NO_SOURCE_OWNER
+10015ba0  1686 R_SetViewport                                               NO_SOURCE_OWNER
+10017100   144 FUN_10017100                   gfx_d3d/r_material.cpp       PINNED_SOURCE_CANDIDATE
+100173e0   124 FUN_100173e0                   gfx_d3d/r_material.cpp       PINNED_SOURCE_CANDIDATE
+100185b0   346 FUN_100185b0                                                NO_SOURCE_OWNER
+100194f0   303 FUN_100194f0                                                NO_SOURCE_OWNER
+10019a80   540 FUN_10019a80                                                NO_SOURCE_OWNER
+1001a160   856 FUN_1001a160                   gfx_d3d/r_material_load_obj. PINNED_SOURCE_CANDIDATE
+1001a4c0   705 FUN_1001a4c0                   gfx_d3d/r_material_load_obj. PINNED_SOURCE_CANDIDATE
+1001a920   217 FUN_1001a920                   gfx_d3d/r_material_load_obj. PINNED_SOURCE_CANDIDATE
+1001acb0    91 FUN_1001acb0                                                NO_SOURCE_OWNER
+1001b270   137 FUN_1001b270                                                NO_SOURCE_OWNER
+1001b360   764 FUN_1001b360                                                NO_SOURCE_OWNER
+1001b670   320 FUN_1001b670                                                NO_SOURCE_OWNER
+1001b810   588 FUN_1001b810                   gfx_d3d/r_material_load_obj. PINNED_SOURCE_CANDIDATE
+1001ba70   569 FUN_1001ba70                   gfx_d3d/r_material_load_obj. PINNED_SOURCE_CANDIDATE
+1001c010   543 FUN_1001c010                   gfx_d3d/r_material_load_obj. PINNED_SOURCE_CANDIDATE
+1001c400   149 FUN_1001c400                                                NO_SOURCE_OWNER
+1001c4e0   603 FUN_1001c4e0                   gfx_d3d/r_material_load_obj. PINNED_SOURCE_CANDIDATE
+1001c740   171 FUN_1001c740                   gfx_d3d/r_material_load_obj. PINNED_SOURCE_CANDIDATE
+1001c7f0   173 FUN_1001c7f0                   gfx_d3d/r_material_load_obj. PINNED_SOURCE_CANDIDATE
+1001c930   282 FUN_1001c930                   gfx_d3d/r_material_load_obj. PINNED_SOURCE_CANDIDATE
+1001d120    45 FUN_1001d120                                                NO_SOURCE_OWNER
+1001d2f0    45 FUN_1001d2f0                                                NO_SOURCE_OWNER
+1001da80   985 FUN_1001da80                                                NO_SOURCE_OWNER
+1001de60   959 FUN_1001de60                                                NO_SOURCE_OWNER
+1001e220    50 FUN_1001e220                   gfx_d3d/r_model.cpp          PINNED_SOURCE_CANDIDATE
+1001e260   310 FUN_1001e260                                                NO_SOURCE_OWNER
+1001e3a0   151 FUN_1001e3a0                                                NO_SOURCE_OWNER
+1001e6e0   552 FUN_1001e6e0                   gfx_d3d/r_model.cpp          PINNED_SOURCE_CANDIDATE
+1001e920   337 FUN_1001e920                   gfx_d3d/r_model.cpp          PINNED_SOURCE_CANDIDATE
+1001ea80   408 FUN_1001ea80                   gfx_d3d/r_model.cpp          PINNED_SOURCE_CANDIDATE
+1001ec20   324 FUN_1001ec20                                                NO_SOURCE_OWNER
+1001ed70   137 FUN_1001ed70                                                NO_SOURCE_OWNER
+1001ee00   105 FUN_1001ee00                                                NO_SOURCE_OWNER
+1001f030   195 FUN_1001f030                                                NO_SOURCE_OWNER
+1001f120   347 FUN_1001f120                   gfx_d3d/r_model.cpp          PINNED_SOURCE_CANDIDATE
+1001f2a0   479 FUN_1001f2a0                   gfx_d3d/r_model.cpp          PINNED_SOURCE_CANDIDATE
+1001f480    65 FUN_1001f480                   gfx_d3d/r_model.cpp          PINNED_SOURCE_CANDIDATE
+1001f520   135 FUN_1001f520                   gfx_d3d/r_model.cpp          PINNED_SOURCE_CANDIDATE
+1001f5b0    84 FUN_1001f5b0                                                NO_SOURCE_OWNER
+1001f610   152 FUN_1001f610                   gfx_d3d/r_model.cpp          PINNED_SOURCE_CANDIDATE
+1001f6f0   886 FUN_1001f6f0                   gfx_d3d/r_model.cpp          PINNED_SOURCE_CANDIDATE
+1001fa70   766 FUN_1001fa70                   gfx_d3d/r_model.cpp          PINNED_SOURCE_CANDIDATE
+10020400   278 R_LoadXModelSurfsSurface       gfx_d3d/r_model.cpp          PINNED_SOURCE_CANDIDATE
+100208b0    77 FUN_100208b0                                                NO_SOURCE_OWNER
+10020900    78 FUN_10020900                                                NO_SOURCE_OWNER
+10020950   201 FUN_10020950                   gfx_d3d/r_outdoor.cpp        PINNED_SOURCE_CANDIDATE
+10020be0   153 FUN_10020be0                   gfx_d3d/r_rendercmds.cpp     PINNED_SOURCE_CANDIDATE
+10020ce0    12 R_AddPolyToScene               gfx_d3d/r_rendercmds.cpp     PINNED_SOURCE_CANDIDATE
+10021040   143 FUN_10021040                   gfx_d3d/r_rendercmds.cpp     PINNED_SOURCE_CANDIDATE
+10021770   195 FUN_10021770                   gfx_d3d/r_rendercmds.cpp     PINNED_SOURCE_CANDIDATE
+100227e1    65 FUN_100227e1                                                NO_SOURCE_OWNER
+10023780   128 FUN_10023780                   gfx_d3d/r_scene.cpp          PINNED_SOURCE_CANDIDATE
+10023920   442 FUN_10023920                                                NO_SOURCE_OWNER
+10023cc0   128 FUN_10023cc0                   gfx_d3d/r_scene.cpp          PINNED_SOURCE_CANDIDATE
+10023db0   209 R_AddRefEntityToScene          gfx_d3d/r_scene.cpp          PINNED_SOURCE_CANDIDATE
+10023ed0   245 R_DefaultVertexFrames                                       NO_SOURCE_OWNER
+10024380   117 FUN_10024380                                                NO_SOURCE_OWNER
+10024610    99 FUN_10024610                   gfx_d3d/r_scene.cpp          PINNED_SOURCE_CANDIDATE
+10024680   286 FUN_10024680                                                NO_SOURCE_OWNER
+100247f0   296 FUN_100247f0                   gfx_d3d/r_scene.cpp          PINNED_SOURCE_CANDIDATE
+100249c0    97 FUN_100249c0                   gfx_d3d/r_scene.cpp          PINNED_SOURCE_CANDIDATE
+10024a90   456 FUN_10024a90                   gfx_d3d/r_scene.cpp          PINNED_SOURCE_CANDIDATE
+10024c80   261 FUN_10024c80                   gfx_d3d/r_scene.cpp          PINNED_SOURCE_CANDIDATE
+10024d90   451 FUN_10024d90                   gfx_d3d/r_scene.cpp          PINNED_SOURCE_CANDIDATE
+10024f60   217 FUN_10024f60                   gfx_d3d/r_scene.cpp          PINNED_SOURCE_CANDIDATE
+10025040   694 FUN_10025040                   gfx_d3d/r_scene.cpp          PINNED_SOURCE_CANDIDATE
+10025380   386 FUN_10025380                   gfx_d3d/r_scene.cpp          PINNED_SOURCE_CANDIDATE
+100257a0   371 R_ResetSunLightOverride        gfx_d3d/r_scene.cpp          PINNED_SOURCE_CANDIDATE
+100259a0   363 FUN_100259a0                                                NO_SOURCE_OWNER
+10025d10   360 FUN_10025d10                                                NO_SOURCE_OWNER
+100265e0   266 FUN_100265e0                                                NO_SOURCE_OWNER
+100267e0    89 FUN_100267e0                                                NO_SOURCE_OWNER
+10026b30   805 FUN_10026b30                                                NO_SOURCE_OWNER
+10026e60   369 FUN_10026e60                                                NO_SOURCE_OWNER
+100270e0   139 R_SaveCubemapShot                                           NO_SOURCE_OWNER
+100271b0   220 FUN_100271b0                   gfx_d3d/r_shadowcookie.cpp   PINNED_SOURCE_CANDIDATE
+10027290   673 FUN_10027290                   gfx_d3d/r_shadowcookie.cpp   PINNED_SOURCE_CANDIDATE
+10027540    69 FUN_10027540                   gfx_d3d/r_shadowcookie.cpp   PINNED_SOURCE_CANDIDATE
+10027590   303 FUN_10027590                   gfx_d3d/r_shadowcookie.cpp   PINNED_SOURCE_CANDIDATE
+100276d0   499 FUN_100276d0                   gfx_d3d/r_shadowcookie.cpp   PINNED_SOURCE_CANDIDATE
+10027930   839 FUN_10027930                   gfx_d3d/r_shadowcookie.cpp   PINNED_SOURCE_CANDIDATE
+10027f40   408 FUN_10027f40                   gfx_d3d/r_shadowcookie.cpp   PINNED_SOURCE_CANDIDATE
+1002a200    69 FUN_1002a200                                                NO_SOURCE_OWNER
+1002a250   271 FUN_1002a250                                                NO_SOURCE_OWNER
+1002a360   438 FUN_1002a360                   gfx_d3d/r_staticmodel_load_o PINNED_SOURCE_CANDIDATE
+1002a860   214 FUN_1002a860                   gfx_d3d/r_staticmodel_load_o PINNED_SOURCE_CANDIDATE
+1002adb0   777 FUN_1002adb0                   gfx_d3d/r_staticmodelcache.c PINNED_SOURCE_CANDIDATE
+1002b0c0   764 FUN_1002b0c0                   gfx_d3d/r_staticmodelcache.c PINNED_SOURCE_CANDIDATE
+1002b3c0   623 FUN_1002b3c0                   gfx_d3d/r_staticmodelcache.c PINNED_SOURCE_CANDIDATE
+1002b630    82 FUN_1002b630                                                NO_SOURCE_OWNER
+1002b690   254 FUN_1002b690                                                NO_SOURCE_OWNER
+1002b7f0   193 FUN_1002b7f0                   gfx_d3d/r_staticmodelcache.c PINNED_SOURCE_CANDIDATE
+1002c060    71 FUN_1002c060                   gfx_d3d/r_utils.cpp          PINNED_SOURCE_CANDIDATE
+1002c370   201 FUN_1002c370                                                NO_SOURCE_OWNER
+1002c470   252 FUN_1002c470                                                NO_SOURCE_OWNER
+1002c570   165 FUN_1002c570                                                NO_SOURCE_OWNER
+1002c620   397 FUN_1002c620                                                NO_SOURCE_OWNER
+1002c850   183 FUN_1002c850                                                NO_SOURCE_OWNER
+1002c910   234 FUN_1002c910                   gfx_d3d/r_water.cpp          PINNED_SOURCE_CANDIDATE
+1002ca50   240 FUN_1002ca50                                                NO_SOURCE_OWNER
+1002cee0   726 R_RegisterXModelSurfs                                       NO_SOURCE_OWNER
+1002d4a0  1519 FUN_1002d4a0                                                NO_SOURCE_OWNER
+1002da90   186 FUN_1002da90                                                NO_SOURCE_OWNER
+1002dcf0   162 FUN_1002dcf0                                                NO_SOURCE_OWNER
+1002e020   847 FUN_1002e020                   gfx_d3d/rb_backend.cpp       PINNED_SOURCE_CANDIDATE
+1002e470   217 FUN_1002e470                   gfx_d3d/rb_backend.cpp       PINNED_SOURCE_CANDIDATE
+1002e550   229 FUN_1002e550                   gfx_d3d/rb_backend.cpp       PINNED_SOURCE_CANDIDATE
+1002e640   255 FUN_1002e640                   gfx_d3d/rb_backend.cpp       PINNED_SOURCE_CANDIDATE
+1002e740   270 FUN_1002e740                   gfx_d3d/rb_backend.cpp       PINNED_SOURCE_CANDIDATE
+1002ec00   628 FUN_1002ec00                   gfx_d3d/rb_backend.cpp       PINNED_SOURCE_CANDIDATE
+1002ee80   368 FUN_1002ee80                   gfx_d3d/rb_backend.cpp       PINNED_SOURCE_CANDIDATE
+1002eff0   204 FUN_1002eff0                   gfx_d3d/rb_backend.cpp       PINNED_SOURCE_CANDIDATE
+1002f110   331 FUN_1002f110                   gfx_d3d/rb_backend.cpp       PINNED_SOURCE_CANDIDATE
+1002f330   187 FUN_1002f330                   gfx_d3d/rb_backend.cpp       PINNED_SOURCE_CANDIDATE
+1002f430  1184 FUN_1002f430                   gfx_d3d/rb_backend.cpp       PINNED_SOURCE_CANDIDATE
+1002f900   108 FUN_1002f900                   gfx_d3d/rb_backend.cpp       PINNED_SOURCE_CANDIDATE
+1002faf0   619 FUN_1002faf0                   gfx_d3d/rb_backend.cpp       PINNED_SOURCE_CANDIDATE
+1002ff80   525 FUN_1002ff80                   gfx_d3d/rb_backend.cpp       PINNED_SOURCE_CANDIDATE
+10030190   286 FUN_10030190                   gfx_d3d/rb_backend.cpp       PINNED_SOURCE_CANDIDATE
+100302b0   271 FUN_100302b0                   gfx_d3d/rb_backend.cpp       PINNED_SOURCE_CANDIDATE
+100303c0   258 FUN_100303c0                   gfx_d3d/rb_backend.cpp       PINNED_SOURCE_CANDIDATE
+100305d0   212 FUN_100305d0                   gfx_d3d/rb_backend.cpp       PINNED_SOURCE_CANDIDATE
+10030710   202 FUN_10030710                   gfx_d3d/rb_backend.cpp       PINNED_SOURCE_CANDIDATE
+10030de0   655 FUN_10030de0                   gfx_d3d/rb_backend.cpp       PINNED_SOURCE_CANDIDATE
+10031070   931 FUN_10031070                   gfx_d3d/rb_backend.cpp       PINNED_SOURCE_CANDIDATE
+10031470   760 FUN_10031470                   gfx_d3d/rb_backend.cpp       PINNED_SOURCE_CANDIDATE
+10031780  1332 FUN_10031780                   gfx_d3d/rb_backend.cpp       PINNED_SOURCE_CANDIDATE
+10031cc0    91 FUN_10031cc0                   gfx_d3d/rb_backend.cpp       PINNED_SOURCE_CANDIDATE
+10032370    76 FUN_10032370                                                NO_SOURCE_OWNER
+10032560   740 FUN_10032560                                                NO_SOURCE_OWNER
+10032890   440 FUN_10032890                                                NO_SOURCE_OWNER
+10032a50   442 FUN_10032a50                                                NO_SOURCE_OWNER
+100331d0  1009 FUN_100331d0                   gfx_d3d/rb_backend.cpp       PINNED_SOURCE_CANDIDATE
+100339b0   214 FUN_100339b0                   gfx_d3d/rb_backend.cpp       PINNED_SOURCE_CANDIDATE
+10033d20   608 FUN_10033d20                   gfx_d3d/rb_backend.cpp       PINNED_SOURCE_CANDIDATE
+10034010   184 FUN_10034010                   gfx_d3d/rb_debug.cpp         PINNED_SOURCE_CANDIDATE
+100340f0   211 FUN_100340f0                   gfx_d3d/rb_debug.cpp         PINNED_SOURCE_CANDIDATE
+100341d0   510 FUN_100341d0                   gfx_d3d/rb_debug.cpp         PINNED_SOURCE_CANDIDATE
+100343d0   233 FUN_100343d0                   gfx_d3d/rb_debug.cpp         PINNED_SOURCE_CANDIDATE
+10034500   215 FUN_10034500                   gfx_d3d/rb_debug.cpp         PINNED_SOURCE_CANDIDATE
+100345e0   277 FUN_100345e0                   gfx_d3d/rb_debug.cpp         PINNED_SOURCE_CANDIDATE
+10034700   297 FUN_10034700                   gfx_d3d/rb_debug.cpp         PINNED_SOURCE_CANDIDATE
+10034fe0   448 FUN_10034fe0                                                NO_SOURCE_OWNER
+100351a0   543 FUN_100351a0                                                NO_SOURCE_OWNER
+100353c0   110 FUN_100353c0                   gfx_d3d/rb_imagefilter.cpp   PINNED_SOURCE_CANDIDATE
+10035560   177 FUN_10035560                   gfx_d3d/rb_imagefilter.cpp   PINNED_SOURCE_CANDIDATE
+10035620   281 FUN_10035620                   gfx_d3d/rb_imagefilter.cpp   PINNED_SOURCE_CANDIDATE
+10035740   202 FUN_10035740                   gfx_d3d/rb_imagefilter.cpp   PINNED_SOURCE_CANDIDATE
+100359c0   142 FUN_100359c0                   gfx_d3d/rb_light.cpp         PINNED_SOURCE_CANDIDATE
+10035bd0   111 FUN_10035bd0                   gfx_d3d/rb_light.cpp         PINNED_SOURCE_CANDIDATE
+10035cd0   670 FUN_10035cd0                                                NO_SOURCE_OWNER
+100363a0   784 FUN_100363a0                   gfx_d3d/rb_light.cpp         PINNED_SOURCE_CANDIDATE
+10037790    94 FUN_10037790                                                NO_SOURCE_OWNER
+100387d0   282 FUN_100387d0                   gfx_d3d/rb_shade.cpp         PINNED_SOURCE_CANDIDATE
+10038920    97 FUN_10038920                   gfx_d3d/rb_shade.cpp         PINNED_SOURCE_CANDIDATE
+100389a0   512 FUN_100389a0                                                NO_SOURCE_OWNER
+100393b0   226 FUN_100393b0                   gfx_d3d/rb_shade.cpp         PINNED_SOURCE_CANDIDATE
+100394a0   326 FUN_100394a0                   gfx_d3d/rb_shade.cpp         PINNED_SOURCE_CANDIDATE
+100396d0   680 FUN_100396d0                   gfx_d3d/rb_shade.cpp         PINNED_SOURCE_CANDIDATE
+10039980    71 FUN_10039980                   gfx_d3d/rb_shade.cpp         PINNED_SOURCE_CANDIDATE
+10039b40  1124 FUN_10039b40                   gfx_d3d/rb_shade.cpp         PINNED_SOURCE_CANDIDATE
+1003aed0   494 FUN_1003aed0                   gfx_d3d/rb_sky.cpp           PINNED_SOURCE_CANDIDATE
+1003b0c0   580 FUN_1003b0c0                   gfx_d3d/rb_sky.cpp           PINNED_SOURCE_CANDIDATE
+1003b310   407 FUN_1003b310                                                NO_SOURCE_OWNER
+1003b550   506 FUN_1003b550                   gfx_d3d/rb_sky.cpp           PINNED_SOURCE_CANDIDATE
+1003b750   570 FUN_1003b750                   gfx_d3d/rb_sky.cpp           PINNED_SOURCE_CANDIDATE
+1003b990   582 FUN_1003b990                   gfx_d3d/rb_sky.cpp           PINNED_SOURCE_CANDIDATE
+1003de30   344 FUN_1003de30                                                NO_SOURCE_OWNER
+1003e130   220 FUN_1003e130                                                NO_SOURCE_OWNER
+1003e300   364 FUN_1003e300                                                NO_SOURCE_OWNER
+1003e690   366 FUN_1003e690                                                NO_SOURCE_OWNER
+1003ee10    62 FUN_1003ee10                                                NO_SOURCE_OWNER
+1003ef30   477 FUN_1003ef30                   gfx_d3d/rb_tess.cpp          PINNED_SOURCE_CANDIDATE
+1003f120   752 FUN_1003f120                   gfx_d3d/rb_tess.cpp          PINNED_SOURCE_CANDIDATE
+1003f410   515 FUN_1003f410                   gfx_d3d/rb_tess.cpp          PINNED_SOURCE_CANDIDATE
+1003f620   145 FUN_1003f620                   gfx_d3d/rb_tess.cpp          PINNED_SOURCE_CANDIDATE
+1003f6c0   488 FUN_1003f6c0                   gfx_d3d/rb_tess.cpp          PINNED_SOURCE_CANDIDATE
+1003f930   120 FUN_1003f930                   gfx_d3d/rb_tess.cpp          PINNED_SOURCE_CANDIDATE
+1003f9b0   250 FUN_1003f9b0                   gfx_d3d/rb_tess.cpp          PINNED_SOURCE_CANDIDATE
+1003fae0   105 FUN_1003fae0                   gfx_d3d/rb_tess.cpp          PINNED_SOURCE_CANDIDATE
+1003fb50    72 FUN_1003fb50                   gfx_d3d/rb_tess.cpp          BYTE_HIT_ONLY
+1003fba0   519 FUN_1003fba0                   gfx_d3d/rb_tess.cpp          PINNED_SOURCE_CANDIDATE
+1003fdb0  1005 FUN_1003fdb0                   gfx_d3d/rb_tess.cpp          PINNED_SOURCE_CANDIDATE
+100401a0   986 FUN_100401a0                   gfx_d3d/rb_tess.cpp          PINNED_SOURCE_CANDIDATE
+10040580   916 FUN_10040580                   gfx_d3d/rb_tess.cpp          PINNED_SOURCE_CANDIDATE
+10040920   721 FUN_10040920                   gfx_d3d/rb_tess.cpp          PINNED_SOURCE_CANDIDATE
+10040c00   153 FUN_10040c00                   gfx_d3d/rb_tess.cpp          PINNED_SOURCE_CANDIDATE
+10040ca0   158 FUN_10040ca0                   gfx_d3d/rb_tess.cpp          PINNED_SOURCE_CANDIDATE
+10040d40   161 FUN_10040d40                   gfx_d3d/rb_tess.cpp          PINNED_SOURCE_CANDIDATE
+10040df0   318 FUN_10040df0                   gfx_d3d/rb_tess.cpp          PINNED_SOURCE_CANDIDATE
+10041030   121 FUN_10041030                   gfx_d3d/rb_tess.cpp          PINNED_SOURCE_CANDIDATE
+100410b0    92 FUN_100410b0                   gfx_d3d/rb_tess.cpp          PINNED_SOURCE_CANDIDATE
+10041140   276 FUN_10041140                                                NO_SOURCE_OWNER
+10041260   304 FUN_10041260                                                NO_SOURCE_OWNER
+100413c0   326 FUN_100413c0                   gfx_d3d/rb_tess.cpp          PINNED_SOURCE_CANDIDATE
