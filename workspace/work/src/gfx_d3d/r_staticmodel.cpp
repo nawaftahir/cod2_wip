@@ -16,3 +16,13 @@ int R_GetMaxModelSurfaceCount(const XModel *model)
     }
     return maxSurfaces;
 }
+
+// Mac name (r_staticmodel.c); PINNED 100296f0/87, uncalled here (R_InitWorldDynamicData inlines it).
+void R_InitStaticModelDynamicData(int smodelIndex)
+{
+    GfxStaticModelInstance *instance = &rgp.world->smodelInsts[smodelIndex];
+    GfxStaticModelDynamic *dynamic = &rg.smodelDyncs[smodelIndex];
+    int size = R_GetMaxModelSurfaceCount(instance->model) * sizeof(GfxStaticSurface);
+    dynamic->staticSurfs = (GfxStaticSurface *)ri.Hunk_AllocAlignInternal(size, 4);
+    memset(dynamic->staticSurfs, 0, size);
+}
