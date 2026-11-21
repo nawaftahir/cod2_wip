@@ -1045,3 +1045,9 @@ void R_AddCmdDrawTriangles(Material *material, MaterialTechniqueType techType,
     memcpy((byte *)cmd + stOffset, st, stBytes);
     memcpy((byte *)cmd + indexOffset, indices, indexBytes);
 }
+
+// PINNED 100226c0/79: queues the header-only touch-all-images command; uncalled here (R_EndRegistration inlines it).
+void R_AddCmdTouchAllImages()
+{
+    R_GetCommandBuffer(0x21, sizeof(GfxCmdHeader));
+}
