@@ -1542,18 +1542,35 @@ static void RB_DrawResolvedChannelDebug()
     backEnd.currentFeedbackImage = dx.renderTargets[R_RENDERTARGET_DYNAMICSHADOWS].image;
     float quarterWidth = width * 0.5f, quarterHeight = height * 0.5f;
     RB_SetRenderTarget(R_RENDERTARGET_FRAME_BUFFER);
-    for (int channel = 0; channel < 4; ++channel)
-    {
-        for (int component = 0; component < 4; ++component)
-            backEnd.codeConsts[27][component] = component == channel ? 1.0f : 0.0f;
-        float x = channel & 1 ? width : quarterWidth;
-        float y = channel & 2 ? height : quarterHeight;
-        float s = channel & 1 ? 0.5f : 0.25f;
-        float t = channel & 2 ? 0.5f : 0.25f;
-        RB_DrawStretchPic(rgp.colorChannelMixerMaterial, x, y, quarterWidth, quarterHeight,
-            s, t, s + 0.25f, t + 0.25f, 0xffffffff);
-        RB_EndSurface();
-    }
+    // retail writes the four draws out, one channel each
+    backEnd.codeConsts[27][0] = 1.0f;
+    backEnd.codeConsts[27][1] = 0.0f;
+    backEnd.codeConsts[27][2] = 0.0f;
+    backEnd.codeConsts[27][3] = 0.0f;
+    RB_DrawStretchPic(rgp.colorChannelMixerMaterial, quarterWidth, quarterHeight, quarterWidth, quarterHeight,
+        0.25f, 0.25f, 0.5f, 0.5f, 0xffffffff);
+    RB_EndSurface();
+    backEnd.codeConsts[27][0] = 0.0f;
+    backEnd.codeConsts[27][1] = 1.0f;
+    backEnd.codeConsts[27][2] = 0.0f;
+    backEnd.codeConsts[27][3] = 0.0f;
+    RB_DrawStretchPic(rgp.colorChannelMixerMaterial, width, quarterHeight, quarterWidth, quarterHeight,
+        0.5f, 0.25f, 0.75f, 0.5f, 0xffffffff);
+    RB_EndSurface();
+    backEnd.codeConsts[27][0] = 0.0f;
+    backEnd.codeConsts[27][1] = 0.0f;
+    backEnd.codeConsts[27][2] = 1.0f;
+    backEnd.codeConsts[27][3] = 0.0f;
+    RB_DrawStretchPic(rgp.colorChannelMixerMaterial, quarterWidth, height, quarterWidth, quarterHeight,
+        0.25f, 0.5f, 0.5f, 0.75f, 0xffffffff);
+    RB_EndSurface();
+    backEnd.codeConsts[27][0] = 0.0f;
+    backEnd.codeConsts[27][1] = 0.0f;
+    backEnd.codeConsts[27][2] = 0.0f;
+    backEnd.codeConsts[27][3] = 1.0f;
+    RB_DrawStretchPic(rgp.colorChannelMixerMaterial, width, height, quarterWidth, quarterHeight,
+        0.5f, 0.5f, 0.75f, 0.75f, 0xffffffff);
+    RB_EndSurface();
     memcpy(backEnd.codeConsts[27], saved, sizeof(saved));
 }
 
