@@ -408,3 +408,22 @@ Open to land it:
 2. -0x10 somewhere, or: fix R_LoadWorldInternal (-0x30) and add the two tiny r_material_load retail bodies at
    10018320 (ret) / 10018330 (add eax,ecx; ret) once they are named (+0x20).
 Tools: ~/gfx_tools/scripts/gaps.py (bound-pair span deltas, sorted) , win.py <lo> <hi> (retail vs ours window), rdis.py.
+
+### 2026-11-22 later (gfx/w-parse2, continued)
+More real structure, each at its retail address (bound unless noted):
+- R_SetSunLightVectors param order (64 B, retail eax/ecx/esi/edx) + Image_Register `byte semantic`:
+  R_RegisterBuiltinImages now has retail's inline pattern (2 inlined, 6 calls). __declspec(noinline) on
+  Image_Register is WRONG (retail inlines it in RegisterBuiltin x2 and Material_FixupBinary); only
+  R_LoadWorldInternal still inlines it where retail calls (10004d60) -> LoadWorldInternal +0x20.
+- R_AddCmdTouchAllImages restored at 100226c0 (9bd68a35 had deleted it; retail keeps it AND the inlined
+  R_EndRegistration copy).
+- RB_DrawResolvedChannelDebug: four explicit draws (slot 0x210 = retail).
+- ConvertQuatToMat out-of-line copy now from r_model (retail 1001d660) via new xanim/xanim_quat.h.
+- RB_DrawDebugPolys (Mac name) 100344c0, inlined into RB_DrawDebug (binding waits on RB_Set3D like RB_DrawDebug).
+State: .text 0x10a160 = +0xd0 over retail. Only lost match: Material_LoadPassVertexDecl (LTCG inline swap).
+The remaining work is now EXCESS in our own code (ours bigger than retail), biggest known:
+R_LoadWorldInternal +0x20 (Image_Register inlined), Material_CodeSamplerSource_r +0x30 (rotated loop, 4 probes in
+TRIED), R_PortalClipPlanes, R_SkinSceneDObj, RB_TessCylinderDx7, R_CreateShadowCookie; plus RB_SetupPassDx7 0x50
+short and R_CubemapLighting 0x30 short on the other side. Next: per-object drift (objdelta) still shows
+r_material_load +0x70, rb_light +0x30, rb_tess +0x30 inside; gaps.py / rstarts2.py find misplaced bodies fast.
+Both LTCG inline mismatches (VertexDecl, LoadWorldInternal) may share one cause: our inliner budget differs.
