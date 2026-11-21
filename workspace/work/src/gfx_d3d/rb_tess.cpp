@@ -560,7 +560,8 @@ static void RB_TessCylinderDx7(const GfxEntity *ent)
         segments = 8;
     else if (segments > 32)
         segments = 32;
-    if (tess.vertexCount + segments * 2 + 2 > 5450
+    int vertCount = segments * 2;
+    if (tess.vertexCount + vertCount + 2 > 5450
         || tess.indexCount + segments * 6 > 0x100000)
         RB_TessOverflow();
     float direction[3], right[3], up[3];
@@ -579,9 +580,9 @@ static void RB_TessCylinderDx7(const GfxEntity *ent)
     float sine, cosine;
     FastSinCos(inverseSegments * 6.2831855f, &sine, &cosine);
     float x = 1.0f, y = 0.0f;
-    for (int segment = 0; segment < segments; ++segment)
+    int first;
+    for (first = 0; first < vertCount; first += 2)
     {
-        int first = segment * 2;
         VectorMA(ent->origin, y * ent->radius[1], right, vertices[first].xyz);
         VectorMA(vertices[first].xyz, x * ent->radius[1], up, vertices[first].xyz);
         VectorMA(ent->endpos, y * ent->radius[0], right, vertices[first + 1].xyz);
@@ -604,13 +605,13 @@ static void RB_TessCylinderDx7(const GfxEntity *ent)
         tess.indices[tess.indexCount + 2] = (unsigned short)(tess.vertexCount + first);
         tess.indexCount += 3;
     }
-    VectorCopy(vertices[0].xyz, vertices[segments * 2].xyz);
-    VectorCopy(vertices[1].xyz, vertices[segments * 2 + 1].xyz);
-    vertices[segments * 2].color.packed = vertices[segments * 2 + 1].color.packed = color;
-    vertices[segments * 2].texCoord[0] = vertices[segments * 2 + 1].texCoord[0] = 1.0f;
-    vertices[segments * 2].texCoord[1] = 1.0f;
-    vertices[segments * 2 + 1].texCoord[1] = 0.0f;
-    tess.vertexCount += segments * 2 + 2;
+    VectorCopy(vertices[0].xyz, vertices[vertCount].xyz);
+    VectorCopy(vertices[1].xyz, vertices[vertCount + 1].xyz);
+    vertices[vertCount].color.packed = vertices[vertCount + 1].color.packed = color;
+    vertices[vertCount].texCoord[0] = vertices[vertCount + 1].texCoord[0] = 1.0f;
+    vertices[vertCount].texCoord[1] = 1.0f;
+    vertices[vertCount + 1].texCoord[1] = 0.0f;
+    tess.vertexCount += vertCount + 2;
 }
 
 // Line and rail geometry.

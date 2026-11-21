@@ -24,8 +24,10 @@ typedef char debugDrawLayoutCheck[(sizeof(GfxPointVertex) == 16
     && sizeof(GfxDebugPlume) == 40 && offsetof(GfxBackEndData, debugGlobals) == 0x249d18
     && sizeof(GfxVertex) == 64 && sizeof(GfxVertexDx7) == 36) ? 1 : -1];
 
+void R_ConvertColorToBytes(const vec_t *colorFloat, byte *colorBytes);
+
 // PINNED 10034010: null means white; non-null color truncates in BGRA order.
-static int RB_AddDebugLine(const float *start, const float *end, const float *color,
+__declspec(noinline) static int RB_AddDebugLine(const float *start, const float *end, const float *color,
     bool depthTest, int count, int limit, GfxPointVertex *vertices)
 {
     if (count + 2 > limit)
@@ -33,43 +35,39 @@ static int RB_AddDebugLine(const float *start, const float *end, const float *co
         RB_DrawLines3D(count / 2, 1, vertices, depthTest);
         count = 0;
     }
-    GfxPointVertex *vertex = &vertices[count];
-    if (!color)
-        memset(vertex[0].color, 255, 4);
-    else
-    {
-        vertex[0].color[0] = (byte)(int)(color[2] * 255.0f);
-        vertex[0].color[1] = (byte)(int)(color[1] * 255.0f);
-        vertex[0].color[2] = (byte)(int)(color[0] * 255.0f);
-        vertex[0].color[3] = (byte)(int)(color[3] * 255.0f);
-    }
-    memcpy(vertex[1].color, vertex[0].color, 4);
-    memcpy(vertex[0].xyz, start, 12);
-    memcpy(vertex[1].xyz, end, 12);
+    R_ConvertColorToBytes(color, vertices[count].color);
+    memcpy(vertices[count + 1].color, vertices[count].color, 4);
+    VectorCopy(start, vertices[count].xyz);
+    VectorCopy(end, vertices[count + 1].xyz);
     return count + 2;
 }
 
+int RB_EndDebugLines(bool depthTest, int count, const GfxPointVertex *vertices)
+{
+    if (count)
+        RB_DrawLines3D(count, 1, vertices, depthTest);
+    return 0;
+}
+
 // PINNED 100340f0: the two physical vertex formats keep the same debug frame.
-static void RB_SetDebugVertex(int index, const float *xyz, unsigned int color)
+static void RB_SetDebugVertex(int index, const float *xyz, GfxColor color)
 {
     if (r_rendererInUse->current.integer == 2)
     {
-        GfxVertexDx7 *vertex = (GfxVertexDx7 *)tess.vertexData + index;
-        memcpy(vertex->xyz, xyz, 12);
-        VectorSet(vertex->normal, 0.0f, 0.0f, 1.0f);
-        vertex->color.packed = color;
-        Vector2Set(vertex->texCoord, 0.0f, 0.0f);
+        VectorCopy(xyz, ((GfxVertexDx7 *)tess.vertexData)[index].xyz);
+        VectorSet(((GfxVertexDx7 *)tess.vertexData)[index].normal, 0.0f, 0.0f, 1.0f);
+        ((GfxVertexDx7 *)tess.vertexData)[index].color = color;
+        Vector2Set(((GfxVertexDx7 *)tess.vertexData)[index].texCoord, 0.0f, 0.0f);
     }
     else
     {
-        GfxVertex *vertex = (GfxVertex *)tess.vertexData + index;
-        memcpy(vertex->xyzw, xyz, 12);
-        vertex->xyzw[3] = 1.0f;
-        VectorSet(vertex->normal, 0.0f, 0.0f, 1.0f);
-        vertex->color.packed = color;
-        VectorSet(vertex->binormal, 0.0f, 1.0f, 0.0f);
-        VectorSet(vertex->tangent, 1.0f, 0.0f, 0.0f);
-        Vector2Set(vertex->texCoord, 0.0f, 0.0f);
+        VectorCopy(xyz, ((GfxVertex *)tess.vertexData)[index].xyzw);
+        ((GfxVertex *)tess.vertexData)[index].xyzw[3] = 1.0f;
+        VectorSet(((GfxVertex *)tess.vertexData)[index].normal, 0.0f, 0.0f, 1.0f);
+        ((GfxVertex *)tess.vertexData)[index].color = color;
+        VectorSet(((GfxVertex *)tess.vertexData)[index].binormal, 0.0f, 1.0f, 0.0f);
+        VectorSet(((GfxVertex *)tess.vertexData)[index].tangent, 1.0f, 0.0f, 0.0f);
+        Vector2Set(((GfxVertex *)tess.vertexData)[index].texCoord, 0.0f, 0.0f);
     }
 }
 
@@ -81,12 +79,8 @@ static void RB_DrawPolyInteriors()
     {
         GfxDebugPoly *poly = &backEndData->debugGlobals.polys[index];
         vec3_t *vertices = &backEndData->debugGlobals.verts[poly->firstVert];
-        byte bytes[4];
-        bytes[0] = (byte)(int)(poly->color[2] * 255.0f);
-        bytes[1] = (byte)(int)(poly->color[1] * 255.0f);
-        bytes[2] = (byte)(int)(poly->color[0] * 255.0f);
-        bytes[3] = (byte)(int)(poly->color[3] * 255.0f);
-        unsigned int color; memcpy(&color, bytes, 4);
+        GfxColor color;
+        R_ConvertColorToBytes(poly->color, color.array);
         if (poly->vertCount + tess.vertexCount > 5450
             || tess.indexCount + (poly->vertCount - 2) * 3 > 0x100000)
             RB_TessOverflow();
@@ -116,12 +110,11 @@ static void RB_DrawPolyOutlines()
         int previous = poly->vertCount - 1;
         for (int vertex = 0; vertex < poly->vertCount; ++vertex)
         {
-            count = RB_AddDebugLine(points[previous], points[vertex], 0, false, count, 2725, vertices);
+            count = RB_AddDebugLine(points[previous], points[vertex], poly->color, false, count, 2725, vertices);
             previous = vertex;
         }
     }
-    if (count / 2)
-        RB_DrawLines3D(count / 2, 1, vertices, false);
+    RB_EndDebugLines(false, count / 2, vertices);
     ri.Z_FreeInternal(vertices);
 }
 
@@ -140,16 +133,13 @@ static void RB_DrawDebugLines(trDebugLine_t *lines, int count)
         bool nextDepthTest = lines[index].depthTest != 0;
         if (depthTest != nextDepthTest)
         {
-            if (vertexCount / 2)
-                RB_DrawLines3D(vertexCount / 2, 1, vertices, depthTest);
+            vertexCount = RB_EndDebugLines(depthTest, vertexCount / 2, vertices);
             depthTest = nextDepthTest;
-            vertexCount = 0;
         }
         vertexCount = RB_AddDebugLine(lines[index].start, lines[index].end,
             lines[index].color, depthTest, vertexCount, 2725, vertices);
     }
-    if (vertexCount / 2)
-        RB_DrawLines3D(vertexCount / 2, 1, vertices, depthTest);
+    RB_EndDebugLines(depthTest, vertexCount / 2, vertices);
     ri.Z_FreeInternal(vertices);
 }
 
@@ -163,21 +153,12 @@ static void RB_DrawDebugStrings(trDebugString_t *strings, int count)
     for (int index = 0; index < count; ++index)
     {
         trDebugString_t *string = &strings[index];
-        byte bytes[4];
-        bytes[0] = (byte)(int)(string->color[2] * 255.0f);
-        bytes[1] = (byte)(int)(string->color[1] * 255.0f);
-        bytes[2] = (byte)(int)(string->color[0] * 255.0f);
-        bytes[3] = (byte)(int)(string->color[3] * 255.0f);
-        unsigned int color; memcpy(&color, bytes, 4);
-        float scale = -string->scale;
-        const GfxViewParms *view = backEnd.viewParms;
+        GfxColor color;
+        R_ConvertColorToBytes(string->color, color.array);
         vec3_t xStep, yStep;
-        for (int axis = 0; axis < 3; ++axis)
-        {
-            xStep[axis] = scale * view->axis[1][axis];
-            yStep[axis] = scale * view->axis[2][axis];
-        }
-        RB_DrawTextInSpace(string->text, (Font_s *)backEnd.debugFont, string->xyz, xStep, yStep, color);
+        VectorScale(backEnd.viewParms->axis[1], -string->scale, xStep);
+        VectorScale(backEnd.viewParms->axis[2], -string->scale, yStep);
+        RB_DrawTextInSpace(string->text, (Font_s *)backEnd.debugFont, string->xyz, xStep, yStep, color.packed);
     }
     if (tess.indexCount || tess.optimizedIndexCount)
         RB_EndSurface();
@@ -188,23 +169,20 @@ static void RB_DrawDebugPlumes(const GfxViewParms *view)
 {
     for (int index = 0; index < backEndData->debugGlobals.plumeCount; ++index)
     {
-        GfxDebugPlume *plume = &backEndData->debugGlobals.plumes[index];
-        int elapsed = backEnd.sceneDef.time - plume->startTime;
-        if (elapsed < 0 || elapsed > plume->duration)
+        int elapsed = backEnd.sceneDef.time - backEndData->debugGlobals.plumes[index].startTime;
+        if (elapsed < 0 || elapsed > backEndData->debugGlobals.plumes[index].duration)
             continue;
-        plume->color[3] = 1.0f;
-        plume = &backEndData->debugGlobals.plumes[index];
-        if (elapsed * 2 > plume->duration)
-            plume->color[3] = 2.0f - (float)(elapsed * 2) / plume->duration;
-        plume = &backEndData->debugGlobals.plumes[index];
+        backEndData->debugGlobals.plumes[index].color[3] = 1.0f;
+        if (elapsed * 2 > backEndData->debugGlobals.plumes[index].duration)
+            backEndData->debugGlobals.plumes[index].color[3] = 2.0f
+                - (float)elapsed * 2.0f / backEndData->debugGlobals.plumes[index].duration;
         float shift = sin((float)elapsed * 0.012566371f + index) * 4.0f;
         vec3_t origin;
-        origin[0] = shift * view->axis[1][0] + plume->origin[0];
-        origin[1] = shift * view->axis[1][1] + plume->origin[1];
-        origin[2] = shift * view->axis[1][2] + plume->origin[2] + (float)elapsed * 0.064f;
-        const char *text = va("%i", plume->score);
+        VectorMA(backEndData->debugGlobals.plumes[index].origin, shift, view->axis[1], origin);
+        origin[2] += (float)elapsed * 0.064f;
         R_AddDebugString(&backEndData->debugGlobals, origin,
-            backEndData->debugGlobals.plumes[index].color, 0.5f, text);
+            backEndData->debugGlobals.plumes[index].color, 0.5f,
+            va("%i", backEndData->debugGlobals.plumes[index].score));
     }
 }
 

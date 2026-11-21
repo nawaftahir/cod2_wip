@@ -25,7 +25,7 @@ int R_HashString(const char *string);
 mnode_t *R_PointInLeaf(const vec_t *point);
 int R_CullPointAndRadius(const vec_t *origin, float radius,
     const DpvsPlane *planes, int planeCount);
-__declspec(noinline) void R_ConvertColorToBytes(const vec_t *colorFloat, byte *colorBytes);
+void R_ConvertColorToBytes(const vec_t *colorFloat, byte *colorBytes);
 int R_PickMaterial(const vec_t *org, const vec_t *dir, char *name, char *surfaceFlags, char *contents, size_t charLimit);
 bool R_ValidXModelName(const char *name);
 float FresnelTerm(float n0, float n1, float cosIncidentAngle);
@@ -91,7 +91,7 @@ int R_CullPointAndRadius(const vec_t *origin, float radius,
 }
 
 // D3DCOLOR byte order (B, G, R, A); a null color means opaque white.
-__declspec(noinline) void R_ConvertColorToBytes(const vec_t *colorFloat, byte *colorBytes)
+void R_ConvertColorToBytes(const vec_t *colorFloat, byte *colorBytes)
 {
     if (!colorFloat)
     {

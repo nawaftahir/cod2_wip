@@ -152,17 +152,17 @@ static void R_CopyParseParamsToDvars(const SunLightParseParams *sunParse)
 // PINNED100015b0/217; descriptive name for world dynamic-array initialization.
 void R_InitWorldDynamicData()
 {
-    rg.smodelDyncs = (GfxStaticModelDynamic *)ri.Hunk_AllocInternal(
-        rgp.world->smodelCount * sizeof(GfxStaticModelDynamic));
-    rg.surfaces = (GfxSurfaceDynamic *)ri.Hunk_AllocInternal(
-        rgp.world->surfaceCount * sizeof(GfxSurfaceDynamic));
-    rg.cullGroups = (GfxCullGroupDynamic *)ri.Hunk_AllocInternal(
-        rgp.world->cullGroupCount * sizeof(GfxCullGroupDynamic));
+    int size = rgp.world->smodelCount * sizeof(GfxStaticModelDynamic);
+    rg.smodelDyncs = (GfxStaticModelDynamic *)ri.Hunk_AllocInternal(size);
+    size = rgp.world->surfaceCount * sizeof(GfxSurfaceDynamic);
+    rg.surfaces = (GfxSurfaceDynamic *)ri.Hunk_AllocInternal(size);
+    size = rgp.world->cullGroupCount * sizeof(GfxCullGroupDynamic);
+    rg.cullGroups = (GfxCullGroupDynamic *)ri.Hunk_AllocInternal(size);
     for (int index = 0; index < rgp.world->smodelCount; ++index)
     {
         GfxStaticModelDynamic *dynamic = &rg.smodelDyncs[index];
         GfxStaticModelInstance *instance = &rgp.world->smodelInsts[index];
-        int size = R_GetMaxModelSurfaceCount(instance->model)
+        size = R_GetMaxModelSurfaceCount(instance->model)
             * sizeof(GfxStaticSurface);
         dynamic->staticSurfs = (GfxStaticSurface *)ri.Hunk_AllocAlignInternal(size, 4);
         memset(dynamic->staticSurfs, 0, size);
