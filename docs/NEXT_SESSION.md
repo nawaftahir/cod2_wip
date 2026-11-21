@@ -352,3 +352,21 @@ r_image 1000c8e0 (hash & 0x7ff), 1000ccb0, 1000ccf0.
 - Later 11-21: pair landed (e3c119f9): Image_AllocTemp + RB_IsDecalHidden/RB_HasTechnique, uncalled RB_WritePointVertex removed. Clean gate same-offset 1,320,758, game 133,005, .text 0x10a090.
 - Still parked: R_EndRegistration inline (gfx/w-pairs r_init/r_rendercmds, -0x50); alone it gives 812,625. Its +0x50 partner should be real missing code after r_rendercmds: R_DrawShadowCookies is 720 vs 839 (retail inlines the R_EndDrawGroupLoop/Section command emits: id 0xe value 3 and id 1 value 0, and passes the lookup matrix without the 64 B stack copy).
 - Tool: /tmp/rbo/combo.sh <label> builds and prints whole-file same-offset + .text size (recreate if /tmp is gone: build.sh, then byte-compare against the anchor).
+
+## 2026-11-21 late: approach to 100% + Mac/compiler research check
+- State: same-offset 1,320,758 / 1,851,392 (gate clean, .text 0x10a090). 391 unmatched game fns (125 KB);
+  15 "wrong-size" rows are jump-table artifacts (0 masked diffs, wait on callees; see TRIED).
+- Agent round (r_dpvs, r_material_load_obj, r_model/r_bsp_load_obj, 45 min each, ~257K tok) = 0 B. No more blind rounds.
+- Mac Steam MP (`refrences/Call of Duty 2.app/.../Call of Duty 2 Multiplayer`) compiles Source/PC/gfx_d3d with STABS:
+  per-file function lists. ~/gfx_tools/scripts/macset.py = Mac set vs our map per TU. Result: every gfx TU's Mac
+  names exist in ours except ~45, and the ones checked are renames (R_Cmd_Screenshot = our R_ScreenShot_f), not
+  missing code. Mac pays NAMES (194 "unconfirmed" markers), not bytes. Mac 1.3 is not 1.0: confirm by body.
+- tucount.py (retail slots vs ours per TU) is noisy: functions_gfx10.json misses starts; don't trust negatives.
+- Compiler research (client-1.0/docs/archive/w200 *_notes.txt, oracle/REGALLOC.md, SCHED.md) applies as-is:
+  same c2.dll. tools/ra_gfx.sh works (workspace/build/ra/base.txt, split_all.py + cpick.py from
+  client-1.0/tools/oracle). Register-param entry regs come from the callee's own RA (conv_notes), so
+  R_AddDrawSurf's material eax/ecx swap is a body RA question: next = compare cpick order vs retail per mechanism.
+- Plan: (1) classify unmatched fns by c2 mechanism (RA tie, sched, inline budget, loop rotation) using the oracle,
+  one rule per class; (2) cross-TU conv cases (R_AddDrawSurf, R_ProcessFrontendCmdInternal); (3) paired size fixes
+  (gfx/w-pairs R_EndRegistration -0x50, gfx/a1 CreateOccluderEdgePlane, RB_DrawText +0x40); (4) fix unmatched.py
+  jump-table sizing; (5) labelled if(0) compile-slot stand-ins where only LTCG budget differs.
