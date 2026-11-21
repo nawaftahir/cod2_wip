@@ -960,45 +960,6 @@ void RB_SetLitVertex4D(int index, float x, float y, float z, float w,
     }
 }
 
-// name unconfirmed: write a lit +Z-facing 3D point into tess vertex slot vertIndex.
-void RB_WritePointVertex(int vertIndex, const float *xyz, GfxColor color)
-{
-	if (r_rendererInUse->current.integer == 2)
-	{
-		GfxVertexDx7 *v = (GfxVertexDx7 *)(tess.vertexData + vertIndex * sizeof(GfxVertexDx7));
-
-		v->xyz[0] = xyz[0];
-		v->xyz[1] = xyz[1];
-		v->xyz[2] = xyz[2];
-		v->normal[0] = 0.0f;
-		v->normal[1] = 0.0f;
-		v->normal[2] = 1.0f;
-		v->color = color;
-		v->texCoord[0] = 0.0f;
-		v->texCoord[1] = 0.0f;
-	}
-	else
-	{
-		GfxVertex *v = (GfxVertex *)(tess.vertexData + vertIndex * sizeof(GfxVertex));
-
-		v->xyzw[0] = xyz[0];
-		v->xyzw[1] = xyz[1];
-		v->xyzw[2] = xyz[2];
-		v->xyzw[3] = 1.0f;
-		v->normal[0] = 0.0f;
-		v->normal[1] = 0.0f;
-		v->normal[2] = 1.0f;
-		v->color = color;
-		v->binormal[0] = 0.0f;
-		v->binormal[1] = 1.0f;
-		v->binormal[2] = 0.0f;
-		v->tangent[0] = 1.0f;
-		v->tangent[1] = 0.0f;
-		v->tangent[2] = 0.0f;
-		v->texCoord[0] = 0.0f;
-		v->texCoord[1] = 0.0f;
-	}
-}
 
 // PINNED 1002e850: PC has eight float arguments and a packed color, no stats arg.
 void RB_DrawStretchPic(const Material *material, float x, float y, float width, float height,
@@ -1273,6 +1234,22 @@ static int RB_DrawSurfTechnique(int technique, int entityIndex, int lightmap)
     return technique;
 }
 
+// Name unconfirmed; PINNED 1002f3f0/32, out-of-line copy of the decal filter.
+bool RB_IsDecalHidden(const GfxDrawMaterialView *view)
+{
+    if (!r_drawDecals->current.enabled && (view->stateBits[1] & 0x30))
+        return true;
+    return false;
+}
+
+// Name unconfirmed; PINNED 1002f410/32, out-of-line copy of the technique check.
+static bool RB_HasTechnique(const GfxDrawMaterialView *view, int technique)
+{
+    if (technique == -1)
+        return false;
+    return view->techniqueSet->techniques[technique] ? true : false;
+}
+
 // PINNED 1002f430: sorted runs share surfaces only across compatible entities.
 static void RB_RenderDrawSurfList(GfxDrawSurf *drawSurfs, int count, int technique, int order)
 {
@@ -1302,8 +1279,7 @@ static void RB_RenderDrawSurfList(GfxDrawSurf *drawSurfs, int count, int techniq
             int lightmap = (sort >> (extended ? 4 : 16)) & 31;
             int actualTechnique = RB_DrawSurfTechnique(technique, entityIndex, lightmap);
             const GfxDrawMaterialView *view = (const GfxDrawMaterialView *)material;
-            if ((!r_drawDecals->current.enabled && (view->stateBits[1] & 0x30))
-                || actualTechnique == -1 || !view->techniqueSet->techniques[actualTechnique])
+            if (RB_IsDecalHidden(view) || !RB_HasTechnique(view, actualTechnique))
             {
                 ignored = true;
                 continue;

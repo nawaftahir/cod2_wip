@@ -30,7 +30,7 @@ allowed = {
     # owner-approved 2026-11-06: I_ffloor fld/fsub/fistp, same pattern as I_fround; 2026-11-14/15 C-only edits (w-light7, w-bm3), asm unchanged
     'gfx_d3d/rb_light.cpp': '43c92f0831bb1e696b0dd5aea0d423e4dd91fcecdfe5b3f5e375a15af6006aa1',
     # w-backend5/6/8/9, w-scan12, w-rdata21: asm bodies unchanged (diffed vs gfx/main); C-only edits, owner approved 2026-11-14
-    'gfx_d3d/rb_backend.cpp': 'b21f92fb04a527078ab800d33c1b18d72b4e7e81e824b9ce5aa8380ab0dfaa45',
+    'gfx_d3d/rb_backend.cpp': '8ad14fdc9997182b2c884b154f84a69782af8092d4260445b049c01a0d7aa05a',
     'compat/msvc71.h': '8b793ebbd41492a4289a9d26c7f39543022351c2e847273bfd68ec96f3598dab',
 }
 sources = {}

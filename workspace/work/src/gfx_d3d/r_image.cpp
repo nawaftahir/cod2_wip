@@ -374,6 +374,19 @@ void Image_Free(GfxImage *image)
     Image_Release(image);
 }
 
+/* Name unconfirmed; PINNED 1000ccb0/53, uncalled. Retail sizes the block from
+   a field read through a null image and copies "$temp" into the unset name. */
+GfxImage *Image_AllocTemp()
+{
+    GfxImage *image = 0;
+    image = (GfxImage *)ri.Z_MallocInternal((int)image->name + 6);
+    strcpy((char *)image->name, "$temp");
+    image->category = 7;
+    image->semantic = 0;
+    image->track = 0;
+    return image;
+}
+
 // Name unconfirmed; PINNED 1000ccf0/20. Uncalled retail release of a Z_Malloc image.
 void Image_FreeZ(GfxImage *image)
 {
