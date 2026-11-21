@@ -447,3 +447,48 @@ qboolean Com_Memcmp( const void *src0, const void *src1, const unsigned int coun
 
 	return qtrue;
 }
+
+typedef enum
+{
+	PRE_READ,			// prefetch assuming that buffer is used for reading only
+	PRE_WRITE,			// prefetch assuming that buffer is used for writing only
+	PRE_READ_WRITE		// prefetch assuming that buffer is used for both reading and writing
+} e_prefetch;
+
+// Q3 common.c; PINNED 1005ed70/59, uncalled retail copy.
+void Com_Prefetch( const void *s, const unsigned int bytes, e_prefetch type )
+{
+	// write buffer prefetching is performed only if
+	// the processor benefits from it. Read and read/write
+	// prefetching is always performed.
+
+	switch ( type )
+	{
+		case PRE_WRITE : break;
+		case PRE_READ:
+		case PRE_READ_WRITE:
+
+		__asm
+		{
+			mov		ebx,s
+			mov		ecx,bytes
+			cmp		ecx,4096				// clamp to 4kB
+			jle		skipClamp
+			mov		ecx,4096
+skipClamp:
+			add		ecx,0x1f
+			shr		ecx,5					// number of cache lines
+			jz		skip
+			jmp		loopie
+
+			align 16
+	loopie:	test	byte ptr [ebx],al
+			add		ebx,32
+			dec		ecx
+			jnz		loopie
+	skip:
+		}
+
+		break;
+	}
+}
