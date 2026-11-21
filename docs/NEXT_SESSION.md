@@ -335,3 +335,7 @@ r_image 1000c8e0 (hash & 0x7ff), 1000ccb0, 1000ccf0.
 - Queue of every unmatched game fn: docs/NEON_QUEUE.txt. Drift map: python3 on bind.json + gfx.map (steps script logic in this file's history; recreate: per bound symbol, our addr - retail addr, print where it changes).
 - Lesson 11-20: one-off register/operand probes paid 0 B over ~15 builds. Remaining 272 fns (~100 KB) are named; the gap is big bodies. Work sizes/missing code front to back; use the recon-drafter (Sonnet) agent for mechanical drafts from opencod2 bodies.
 - Open: R_AddDrawSurf lead (TRIED 11-20), parked gfx/w-skin22 + gfx/w-popmin (need R_FrustumClipPlanes +60, R_AddCullGroup +28, R_ProjectPortal +17), .rdata item 1 (R_VisitPortals -0x20), LIBCMT reorder = owner decision.
+
+## 2026-11-21 Gemini Neon merged (42f9a0bd)
+- Clean gate on gfx/neon: same-offset 1,297,761 (+15,015), game C/C++ 132,903 / 253,580 = 52.41% (+2,853). 4 commits: rb_tess 15 fns, r_scene/r_rendercmds 6, rb_debug all 9 + R_InitWorldDynamicData.
+- Gemini paid far better than solo near-miss probing; next Neon round: continue docs/NEON_QUEUE.txt (regenerate it first) on files it has not touched.
