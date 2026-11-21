@@ -1,4 +1,11 @@
-# Renderer handoff for Gemini workers (2026-11-07)
+# Renderer handoff for Gemini workers (updated 2026-11-21 for the Neon trial)
+
+NEON TRIAL (overrides older setup/assignment below): worktree `.worktrees/gfx-neon`, branch
+`gfx/neon` from `gfx/w-rdata22` (7fd0ff2e). Gate at the worktree root:
+`export DXSDK=$(realpath ../../../sdk/sum2004) && make check`, then read `build/meter.json`
+(baseline: same-offset ~1,282,746 / 1,851,392, game C/C++ 130,050 / 253,580).
+Queue: `docs/NEON_QUEUE.txt` (every unmatched game function, front to back). Assignment:
+`rb_tess.cpp` rows first, then `r_bsp_load_obj.cpp`. .text must stay exactly 0x10a090.
 
 You are reconstructing C++ for the CoD2 1.0 renderer DLL `gfx_d3d_mp_x86_s.dll` so that MSVC 7.1
 (`/O2 /GL`, `link /LTCG`) rebuilds it byte-identical. Read `CLAUDE.md` (this worktree) and

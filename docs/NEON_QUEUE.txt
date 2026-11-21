@@ -1,0 +1,1 @@
+# retail_addr retail_size inventory_name candidate_tu status (unmatched game fns, front to back; generated 2026-11-21 from bind.json at 7fd0ff2e)
