@@ -389,3 +389,22 @@ r_image 1000c8e0 (hash & 0x7ff), 1000ccb0, 1000ccf0.
   (aligned frame / x87 spills, retail keeps size on the FPU stack), R_LightCachedVertex +0x10, R_CubemapLighting +0x30
   (fidiv height, int faceIndex, stack-only args), R_BuildShadowCookieList -0x10 (retail shape in TRIED).
 - 1.3 renderer: different build (.text +0x4e0, .data bigger); port after 1.0 is done.
+
+## 2026-11-22: gfx/w-parse2 (parse copies + real missing code), not landed
+Branch gfx/w-parse2 = gfx/w-rdata22 + parked parse commit (384b0d5d) + 4 commits. Every new body below is
+byte-identical and bound at its retail address:
+- R_InitStaticModelDynamicData (Mac name) 100296f0/87, r_staticmodel.cpp (uncalled; R_InitWorldDynamicData inlines it).
+- Vec3Avg header copy 10029750/43 at the head of r_staticmodel_load_obj (R_GetStaticModelLightingFromGrid now uses Vec3Avg).
+- Com_Memcmp 1005ecd0/148 and Com_Prefetch 1005ed70/59 (Q3 common.c, asm) after Com_Memset; com_memory.h's
+  "#define Com_Memcmp memcmp" replaced by the real prototype.
+- R_ScreenShot_f/R_ScreenShotJpeg_f moved from r_screenshot to r_cmds (their pinned 100052a0/b0 slots): r_cmds
+  drift fixed; it exposes r_bsp_load_obj +0x30 (R_LoadWorldInternal, TRIED 11-09).
+State: .text 0x10a0a0 (+0x10 over 0x10a090); only lost match Material_LoadPassVertexDecl 100191a0 (586/587).
+Same-offset is not meaningful until .text is exact (719,317 now).
+Open to land it:
+1. Material_LoadPassVertexDecl: one LTCG inline swap. Retail inlines parse#1, parse#2 and the end-branch
+   Com_UngetToken, calls parse#3 (source, 100192d1) out of line; ours inlines parse#3 and calls unget. All other
+   unget/Com_Parse call sites already match retail (5 / 6 out-of-line calls). Probes A/B in TRIED.
+2. -0x10 somewhere, or: fix R_LoadWorldInternal (-0x30) and add the two tiny r_material_load retail bodies at
+   10018320 (ret) / 10018330 (add eax,ecx; ret) once they are named (+0x20).
+Tools: ~/gfx_tools/scripts/gaps.py (bound-pair span deltas, sorted) , win.py <lo> <hi> (retail vs ours window), rdis.py.
