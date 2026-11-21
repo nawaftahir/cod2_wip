@@ -35,7 +35,7 @@ extern const dvar_t *r_optimizeXModels;
 // PC 1.0 model bounds/debug cohort, 1001d9f0--100201a3.
 extern "C" __declspec(dllimport) long __stdcall InterlockedCompareExchange(long volatile *, long, long);
 extern const dvar_t *developer;
-void ConvertQuatToMat(const DObjAnimMat *mat, vec3_t axis[3]);
+#include "../xanim/xanim_quat.h"
 void TransformVectorByAnimMat(const float *in, const DObjAnimMat *mat, float *out);
 void R_AddDebugLine(DebugGlobals *debug, const float *start, const float *end, const float *color);
 
