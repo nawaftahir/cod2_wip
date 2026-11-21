@@ -10,34 +10,7 @@ typedef char parse_previous_token_offset[(offsetof(ParseThreadInfo, prevTokenPos
 ParseThreadInfo *Com_GetParseThreadInfo();
 void Com_ScriptErrorDrop(const char *message, ...);
 
-// Shared source for retail's inline pushback and public entry.
-static __forceinline void Com_UngetTokenInternal()
-{
-    ParseThreadInfo *parse = Com_GetParseThreadInfo();
-    parseInfo_t *info = &parse->parseInfo[parse->parseInfoNum];
-    if (info->ungetToken)
-        Com_ScriptErrorDrop("UngetToken called twice");
-    info->ungetToken = true;
-    parse->tokenPos = parse->prevTokenPos;
-}
-
+// Defined in q_parse.cpp; LTCG inlines them per call site.
+void Com_UngetToken();
 char *Com_ParseExt(const char **text, int allowLineBreaks);
-
-static __forceinline char *Com_ParseInternal( const char **data_p )
-{
-	ParseThreadInfo *parse;
-	parseInfo_t *pi;
-
-	parse = Com_GetParseThreadInfo();
-	pi = &parse->parseInfo[parse->parseInfoNum];
-
-	if ( pi->ungetToken )
-	{
-		pi->ungetToken = false;
-		*data_p = pi->backup_text;
-		pi->lines = pi->backup_lines;
-	}
-
-	return Com_ParseExt( data_p, 1 );
-}
-
+char *Com_Parse(const char **data_p);

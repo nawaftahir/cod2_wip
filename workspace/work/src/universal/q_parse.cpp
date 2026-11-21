@@ -201,7 +201,12 @@ the current token instead of advancing the pointer
 */
 void Com_UngetToken()
 {
-    Com_UngetTokenInternal();
+    ParseThreadInfo *parse = Com_GetParseThreadInfo();
+    parseInfo_t *info = &parse->parseInfo[parse->parseInfoNum];
+    if (info->ungetToken)
+        Com_ScriptErrorDrop("UngetToken called twice");
+    info->ungetToken = true;
+    parse->tokenPos = parse->prevTokenPos;
 }
 
 void Com_ParseSetMark( const char **text, com_parse_mark_t *mark )
@@ -740,9 +745,22 @@ restart:
 	return pi->token;
 }
 
-__declspec(noinline) char *Com_Parse( const char **data_p )
+char *Com_Parse( const char **data_p )
 {
-    return Com_ParseInternal( data_p );
+	ParseThreadInfo *parse;
+	parseInfo_t *pi;
+
+	parse = Com_GetParseThreadInfo();
+	pi = &parse->parseInfo[parse->parseInfoNum];
+
+	if ( pi->ungetToken )
+	{
+		pi->ungetToken = false;
+		*data_p = pi->backup_text;
+		pi->lines = pi->backup_lines;
+	}
+
+	return Com_ParseExt( data_p, 1 );
 }
 
 char *Com_ParseOnLine( const char **data_p )
@@ -773,7 +791,7 @@ __declspec(noinline) qboolean Com_MatchToken( const char **buf_p, const char *ma
 {
 	const char *token;
 
-	token = Com_ParseInternal( buf_p );
+	token = Com_Parse( buf_p );
 
 	if ( !strcmp( token, match ) )
 	{
@@ -808,7 +826,7 @@ qboolean Com_SkipBracedSection( const char **program, int maxNesting )
 
 	do
 	{
-		token = Com_ParseInternal( program );
+		token = Com_Parse( program );
 
 		if ( token[1] == 0 )
 		{
@@ -920,7 +938,7 @@ float Com_ParseFloat( const char **buf_p )
 {
 	const char *token;
 
-	token = Com_ParseInternal( buf_p );
+	token = Com_Parse( buf_p );
 	return atof( token );
 }
 
@@ -936,7 +954,7 @@ int Com_ParseInt( const char **buf_p )
 {
 	const char *token;
 
-	token = Com_ParseInternal( buf_p );
+	token = Com_Parse( buf_p );
 	return atoi( token );
 }
 
@@ -957,11 +975,11 @@ void Com_Parse1DMatrix( const char **buf_p, int x, float *m )
 
 	for ( i = 0; i < x; i++ )
 	{
-		token = Com_ParseInternal( buf_p );
+		token = Com_Parse( buf_p );
 		m[i] = atof( token );
 	}
 
-	token = Com_ParseInternal( buf_p );
+	token = Com_Parse( buf_p );
 	if (strcmp(token, ")"))
 		Com_ScriptErrorDrop("MatchToken: %s != %s\n", token, ")");
 }
@@ -978,7 +996,7 @@ void Com_Parse2DMatrix( const char **buf_p, int y, int x, float *m )
 		Com_Parse1DMatrix( buf_p, x, m + i * x );
 	}
 
-	token = Com_ParseInternal( buf_p );
+	token = Com_Parse( buf_p );
 	if (strcmp(token, ")"))
 		Com_ScriptErrorDrop("MatchToken: %s != %s\n", token, ")");
 }
@@ -995,7 +1013,7 @@ void Com_Parse3DMatrix( const char **buf_p, int z, int y, int x, float *m )
 		Com_Parse2DMatrix( buf_p, y, x, m + i * x * y );
 	}
 
-	token = Com_ParseInternal( buf_p );
+	token = Com_Parse( buf_p );
 	if (strcmp(token, ")"))
 		Com_ScriptErrorDrop("MatchToken: %s != %s\n", token, ")");
 }

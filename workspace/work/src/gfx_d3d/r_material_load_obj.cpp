@@ -520,7 +520,7 @@ Bool Material_ParseNamedIndex(const char **text, const char *name, int expected)
 static const MtlStateMapBitName *Material_ParseStateValue(const char **text,
     const MtlStateMapBitName *bitNames)
 {
-    const char *token = Com_ParseInternal(text);
+    const char *token = Com_Parse(text);
     int index;
     for (index = 0; bitNames[index].name; ++index)
     {
@@ -571,7 +571,7 @@ static MtlParseSuccess Material_ParseRuleSetCondition(const char **text, const c
     {
         do
         {
-            token = Com_ParseInternal(text);
+            token = Com_Parse(text);
             if (!strcmp(token, ":"))
                 return MTL_PARSE_SUCCESS;
             if (strcmp(token, "&&"))
@@ -579,7 +579,7 @@ static MtlParseSuccess Material_ParseRuleSetCondition(const char **text, const c
                 Com_ScriptWarning("expected ':' or '&&', found '%s'\n", token);
                 return MTL_PARSE_ERROR;
             }
-            token = Com_ParseInternal(text);
+            token = Com_Parse(text);
             result = Material_ParseRuleSetConditionTest(text, token, rule);
         } while (result == MTL_PARSE_SUCCESS);
         if (result == MTL_PARSE_NO_MATCH)
@@ -612,7 +612,7 @@ static Bool Material_ParseRuleSetValue(const char **text, const char *token,
             ++groupIndex;
             if (stateSet[groupIndex].name)
             {
-                separator = Com_ParseInternal(text);
+                separator = Com_Parse(text);
                 if (strcmp(separator, ","))
                 {
                     Com_ScriptWarning("MatchToken: %s != %s\n", separator, ",");
@@ -659,7 +659,7 @@ static Bool Material_ParseRuleSet(const char **text, const char *name,
     ruleCount = 0;
     do
     {
-        token = Com_ParseInternal(text);
+        token = Com_Parse(text);
         if (*token == '}')
         {
             if (!ruleCount)
@@ -835,7 +835,7 @@ Bool Material_LoadPassStateMap(const char **text, MaterialStateMap **stateMap)
 {
     if (!Com_MatchToken(text, "stateMap", 1))
         return 0;
-    const char *name = Com_ParseInternal(text);
+    const char *name = Com_Parse(text);
     if (!name[0] || name[0] == ';')
     {
         Com_ScriptWarning("missing stateMap filename\n");
@@ -922,10 +922,10 @@ Bool Material_LoadPassVertexDecl(const char **text, MaterialPassDx9 *pass)
     int count = 0;
     for (;;)
     {
-        const char *token = Com_ParseInternal(text);
+        const char *token = Com_Parse(text);
         if (strcmp(token, "vertex"))
         {
-            Com_UngetTokenInternal();
+            Com_UngetToken();
             Bool existing;
             pass->vertexDecl = Material_AllocVertexDecl(routing, count, &existing);
             if (!existing)
@@ -935,7 +935,7 @@ Bool Material_LoadPassVertexDecl(const char **text, MaterialPassDx9 *pass)
         byte destination;
         byte source;
         if (!Com_MatchToken(text, ".", 1)
-            || !Material_ParseStreamDestination(text, Com_ParseInternal(text), &destination)
+            || !Material_ParseStreamDestination(text, Com_Parse(text), &destination)
             || !Com_MatchToken(text, "=", 1) || !Com_MatchToken(text, "code", 1)
             || !Com_MatchToken(text, ".", 1)
             || !Material_ParseStreamSource(text, Com_Parse(text), &source)
@@ -1001,7 +1001,7 @@ static __declspec(noinline) Bool Material_CodeSamplerSource_r(const char **text,
     int index;
     while (Com_MatchToken(text, ".", 1))
     {
-        const char *token = Com_ParseInternal(text);
+        const char *token = Com_Parse(text);
         for (index = 0; sources[index].name; ++index)
             if (!strcmp(token, sources[index].name))
                 goto found;
@@ -1030,7 +1030,7 @@ found:
 // PINNED 10019620: material names are interned; code samplers traverse typed tables.
 Bool Material_ParseSamplerSource(const char **text, MaterialShaderArgument *argument)
 {
-    const char *token = Com_ParseInternal(text);
+    const char *token = Com_Parse(text);
     if (!strcmp(token, "sampler"))
     {
         argument->type = 3;
@@ -1083,7 +1083,7 @@ Bool Material_ParseVector(const char **text, int elemCount, float *vector)
         vector[index] = Com_ParseFloat(text);
         if (++index == elemCount)
             return Com_MatchToken(text, ")", 1) != 0;
-        token = Com_ParseInternal(text);
+        token = Com_Parse(text);
         if (strcmp(token, ","))
         {
             Com_ScriptWarning("MatchToken: %s != %s\n", token, ",");
@@ -1126,7 +1126,7 @@ Bool Material_ParseLiteralVector(const char **text, const char *type, float *lit
 __declspec(noinline) Bool Material_ParseConstantArrayOffset(const char **text, const ShaderConstantRouting *routing,
     const CodeConstantSource *source, int *offset)
 {
-    const char *token = Com_ParseInternal(text);
+    const char *token = Com_Parse(text);
     if (token[0] != '[')
     {
         Com_UngetToken();
@@ -1167,7 +1167,7 @@ static __declspec(noinline) Bool Material_ParseCodeConstantSource_r(const char *
 {
     if (!Com_MatchToken(text, ".", 1))
         return 0;
-    const char *token = Com_ParseInternal(text);
+    const char *token = Com_Parse(text);
     int index;
     for (index = 0; sources[index].name; ++index)
         if (!strcmp(token, sources[index].name))
@@ -1232,7 +1232,7 @@ Bool Material_ParseConstantSource(const char **text, const ShaderConstantRouting
     MaterialShaderArgument *argument)
 {
     float literal[4];
-    const char *token = Com_ParseInternal(text);
+    const char *token = Com_Parse(text);
     if (Material_ParseLiteralVector(text, token, literal))
     {
         if (routing->elemCount > 1)
@@ -1307,7 +1307,7 @@ Bool Material_FindDefaultConstantSource(const char *name, const ShaderConstantRo
 // PINNED 10019f10: the first index is narrowed before its range test.
 Bool Material_ParseShaderArgumentArray(const char **text, ShaderConstantRouting *routing)
 {
-    const char *token = Com_ParseInternal(text);
+    const char *token = Com_Parse(text);
     if (token[0] != '[')
     {
         Com_UngetToken();
@@ -1415,7 +1415,7 @@ Bool Material_ParseShaderArguments(const char **text, const char *shaderName,
         return 0;
     for (;;)
     {
-        const char *token = Com_ParseInternal(text);
+        const char *token = Com_Parse(text);
         if (!token[0])
         {
             Com_ScriptWarning("unexpected end-of-file\n");
@@ -1585,7 +1585,7 @@ MaterialShader *Material_RegisterShader(const char *name, int shaderType, int sh
 MaterialShader *Material_LoadPassShader(const char **text, int shaderType)
 {
     int version = I_fround(Com_ParseFloat(text) * 10.0f);
-    const char *name = Com_ParseInternal(text);
+    const char *name = Com_Parse(text);
     return Material_RegisterShader(name, shaderType, version);
 }
 
@@ -1672,7 +1672,7 @@ void Material_InitPassOptionsDx7(MaterialPassDx7 *pass)
 static void Material_ParsePassOptionDx7(const char **text, MaterialPassDx7 *pass,
     Bool *finished, Bool *error)
 {
-    const char *token = Com_ParseInternal(text);
+    const char *token = Com_Parse(text);
     for (int index = 0; index != 5; ++index)
     {
         if (!strcmp(s_passOptionsDx7[index].name, token))
@@ -1721,7 +1721,7 @@ Bool Material_ParseTextureArgumentDx7(const char **text, int samplerIndex, int *
     *argument = 0;
     for (;;)
     {
-        const char *token = Com_ParseInternal(text);
+        const char *token = Com_Parse(text);
         if (!strcmp(token, "complement"))
             *argument |= 8;
         else if (!strcmp(token, "alphaReplicate"))
@@ -1788,7 +1788,7 @@ Bool Material_ParseTextureArgumentsDx7(const char **text, int samplerIndex,
 Bool Material_ParseTextureFunctionDx7(const char **text, int samplerIndex,
     int validTest, int *stageBits)
 {
-    const char *token = Com_ParseInternal(text);
+    const char *token = Com_Parse(text);
     unsigned int index;
     for (index = 0; index < 21; ++index)
         if (!strcmp(token, s_textureFuncsDx7[index].name))
@@ -1819,7 +1819,7 @@ found:
 Bool Material_LoadPassTexCoordDx7(const char **text, int samplerIndex, byte *generator)
 {
     *generator = 0;
-    const char *token = Com_ParseInternal(text);
+    const char *token = Com_Parse(text);
     if (strcmp(token, "texcoord"))
     {
         Com_UngetToken();
@@ -1880,10 +1880,10 @@ Bool Material_LoadPassSamplersDx7(const char **text, MaterialPassDx7 *pass)
     const char *token;
     do
     {
-        token = Com_ParseInternal(text);
+        token = Com_Parse(text);
         if (strcmp(token, "texture"))
             goto expected_texture;
-        token = Com_ParseInternal(text);
+        token = Com_Parse(text);
         if (strcmp(token, "["))
             goto expected_index;
         int index = Com_ParseInt(text);
@@ -1894,7 +1894,7 @@ Bool Material_LoadPassSamplersDx7(const char **text, MaterialPassDx7 *pass)
         }
         if (!Material_MatchToken(text, "]"))
             return 0;
-        token = Com_ParseInternal(text);
+        token = Com_Parse(text);
         if (strcmp(token, "="))
             goto expected_assignment;
         if (!Material_ParseSamplerSource(text, &pass->samplers[samplerIndex])
@@ -1905,7 +1905,7 @@ Bool Material_LoadPassSamplersDx7(const char **text, MaterialPassDx7 *pass)
         ++samplerIndex;
         if (samplerIndex == 2)
             break;
-        token = Com_ParseInternal(text);
+        token = Com_Parse(text);
         Bool another = strcmp(token, "texture") == 0;
         Com_UngetToken();
         if (!another)
@@ -1942,7 +1942,7 @@ Bool Material_LoadPassStagesDx7(const char **text, MaterialPassDx7 *pass)
         ++stageIndex;
         if (stageIndex == 8)
             break;
-        Bool another = Com_ParseInternal(text)[0] != '}';
+        Bool another = Com_Parse(text)[0] != '}';
         Com_UngetToken();
         if (!another)
             break;
@@ -1986,7 +1986,7 @@ MaterialTechnique *Material_LoadTechniqueDx9(const char *name)
     Bool error = 0;
     do
     {
-        const char *token = Com_ParseInternal(&text);
+        const char *token = Com_Parse(&text);
         if (!token[0])
             break;
         if (token[0] != '{')
@@ -2043,7 +2043,7 @@ MaterialTechnique *Material_LoadTechniqueDx7(const char *name)
     Bool error = 0;
     do
     {
-        const char *token = Com_ParseInternal(&text);
+        const char *token = Com_Parse(&text);
         if (!token[0])
             break;
         if (token[0] != '{')
@@ -2228,7 +2228,7 @@ MaterialTechniqueSet *Material_LoadTechniqueSet(const char *name)
     Bool used = 0;
     for (;;)
     {
-        const char *token = Com_ParseInternal(&text);
+        const char *token = Com_Parse(&text);
         const char *separator;
         if (!token[0])
             break;
