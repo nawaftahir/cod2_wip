@@ -26,236 +26,29 @@ inline int RB_ClampNonNegative(int value)
     return value & ~(value >> 31);
 }
 
-inline void RB_EndTessSurface()
-{
-    if (tess.indexCount || tess.optimizedIndexCount)
-        RB_EndSurface();
-}
 
-inline void RB_SetTessTechnique(const Material *material, int techType, int lmapIndex)
-{
-    if (tess.material != material || tess.techType != techType)
-    {
-        RB_EndTessSurface();
-        RB_BeginSurface(material, techType, lmapIndex);
-    }
-}
 
-inline void RB_SetTessDeclType(int declType)
-{
-    if (tess.declType != declType)
-    {
-        RB_EndTessSurface();
-        tess.declType = declType;
-    }
-}
 
 /* Uncalled retail head copies, names unconfirmed: PINNED 1002ddf0/19 vec2 scale,
    1002de10/35 RGBA->BGRA swap, 1002de40/25 byte pack, 1002de90/34 and 1002dec0/12 code const. */
-void RB_Vec2Scale(const float *v, float s, float *out)
-{
-    out[0] = s * v[0];
-    out[1] = s * v[1];
-}
 
-void RB_SwapColorBytes(const unsigned char *in, unsigned char *out)
-{
-    unsigned char r = in[0], g = in[1], b = in[2], a = in[3];
-    out[2] = r;
-    out[1] = g;
-    out[0] = b;
-    out[3] = a;
-}
 
-unsigned int RB_PackColorBytes(unsigned char r, unsigned char g, unsigned char b, unsigned char a)
-{
-    unsigned char color[4];
-    color[2] = r;
-    color[1] = g;
-    color[0] = b;
-    color[3] = a;
-    return *(unsigned int *)color;
-}
 
-void RB_SetCodeConstantVec4(int constant, const float *value)
-{
-    float *dst = backEnd.codeConsts[constant - 128];
-    dst[0] = value[0];
-    dst[1] = value[1];
-    dst[2] = value[2];
-    dst[3] = value[3];
-}
 
-float *RB_GetCodeConstant(int constant)
-{
-    return backEnd.codeConsts[constant - 128];
-}
 
-// PINNED 1002df40: resume the current material while preserving declaration type.
-void RB_TessOverflow()
-{
-    int declaration = tess.declType;
-    RB_EndSurface();
-    RB_BeginSurface(tess.material, tess.techType, tess.lmapIndex);
-    RB_SetTessDeclType(declaration);
-}
 
-// Name SUPPORTED (Quake III / coduomp); PINNED out-of-line copy 1002dfa0.
-void RB_CheckOverflow(int vertexCount, int indexCount)
-{
-    if (tess.vertexCount + vertexCount > 5450 || tess.indexCount + indexCount > 0x100000)
-        RB_TessOverflow();
-}
 
 /* Uncalled retail copies, names unconfirmed: PINNED 1002dfd0/6 feedback image set,
    1002dfe0/18 index buffer change. */
-void RB_SetFeedbackImage(GfxImage *image)
-{
-    backEnd.currentFeedbackImage = image;
-}
 
 void RB_ChangeIndices(IDirect3DIndexBuffer9 *ib);
-void RB_SetIndices(IDirect3DIndexBuffer9 *ib)
-{
-    if (dxState.indexBuffer != ib)
-        RB_ChangeIndices(ib);
-}
 
-#pragma optimize("p", on)
-// PINNED 1002e020: preserve unused cache fields and use live state after flush.
-void RB_Set2D()
-{
-    RB_EndTessSurface();
-    backEnd.projection2D = 1;
-    GfxViewport viewport;
-    if (dxState.viewportBehavior == 1)
-    {
-        viewport.width = dxState.renderTargetWidth;
-        viewport.height = dxState.renderTargetHeight;
-    }
-    else
-    {
-        viewport = backEnd.sceneViewport;
-    }
-    D3DMATRIX transform, identity;
-    memset(&transform, 0, sizeof(transform));
-    memcpy(&identity, identityMatrix44, sizeof(identity));
-    float inverseWidth = 1.0f / (float)viewport.width;
-    float inverseHeight = 1.0f / (float)viewport.height;
-    transform._11 = inverseWidth + inverseWidth;
-    transform._22 = inverseHeight * -2.0f;
-    transform._41 = -1.0f - inverseWidth;
-    transform._42 = inverseHeight + 1.0f;
-    transform._44 = 1.0f;
-    GfxCodeMatrices *matrices = &backEnd.codeMatrixStack[backEnd.codeMatrixStackLevel];
-    matrices->projection.valid[0] = 1;
-    matrices->projection.matrix[0] = transform;
-    *(unsigned short *)&matrices->projection.valid[1] = 0;
-    matrices->projection.valid[3] = 0;
-    for (int index = 0; index <= 3; ++index)
-    {
-        matrices->world.matrix[index] = identity;
-        matrices->world.valid[index] = 1;
-    }
-    matrices->view = matrices->world;
-    matrices->worldView = matrices->world;
-    matrices->viewProjection = matrices->projection;
-    matrices->worldViewProjection = matrices->projection;
-    matrices->normalizedWorld = matrices->world;
-    matrices->normalizedWorldView = matrices->world;
-    matrices->normalizedWorldViewProjection = matrices->world;
-    if (r_rendererInUse->current.integer == 2)
-    {
-        R_DX_CALL(dx.device->SetTransform( (D3DTRANSFORMSTATETYPE)(0 + 256), &identity ));
-        R_DX_CALL(dx.device->SetTransform( D3DTS_VIEW, &identity ));
-        R_DX_CALL(dx.device->SetTransform( D3DTS_PROJECTION, &transform ));
-    }
-    backEnd.codeConsts[11][0] = 0.0f;
-    backEnd.codeConsts[11][1] = 0.0f;
-    backEnd.codeConsts[12][0] = 0.0f;
-    backEnd.codeConsts[12][1] = 0.0f;
-    backEnd.codeConsts[12][3] = 0.0f;
-    backEnd.codeConsts[13][1] = 0.0f;
-    backEnd.codeConsts[13][2] = 0.0f;
-    backEnd.codeConsts[13][3] = 0.0f;
-    backEnd.codeConsts[14][0] = 0.0f;
-    backEnd.codeConsts[14][2] = 0.0f;
-    backEnd.codeConsts[14][3] = 0.0f;
-    backEnd.codeConsts[11][2] = 1.0f;
-    backEnd.codeConsts[11][3] = 1.0f;
-    backEnd.codeConsts[12][2] = 1.0f;
-    backEnd.codeConsts[13][0] = 1.0f;
-    backEnd.codeConsts[14][1] = 1.0f;
-}
-#pragma optimize("", on)
 
-// PINNED 1002e850: PC has eight float arguments and a packed color, no stats arg.
-void RB_DrawStretchPic(const Material *material, float x, float y, float width, float height,
-    float s0, float t0, float s1, float t1, unsigned int color)
-{
-    if (!backEnd.projection2D)
-        RB_Set2D();
-    RB_SetTessTechnique(material, 3, 31);
-    RB_CheckOverflow(4, 6);
-    int vertex = tess.vertexCount;
-    tess.indices[tess.indexCount] = (unsigned short)(vertex + 3);
-    tess.indices[tess.indexCount + 1] = (unsigned short)vertex;
-    tess.indices[tess.indexCount + 2] = (unsigned short)(vertex + 2);
-    tess.indices[tess.indexCount + 3] = (unsigned short)(vertex + 2);
-    tess.indices[tess.indexCount + 4] = (unsigned short)vertex;
-    tess.indices[tess.indexCount + 5] = (unsigned short)(vertex + 1);
-    RB_SetVertex2D(tess.vertexCount, x, y, s0, t0, color);
-    float right = x + width;
-    RB_SetVertex2D(tess.vertexCount + 1, right, y, s1, t0, color);
-    float bottom = y + height;
-    RB_SetVertex2D(tess.vertexCount + 2, right, bottom, s1, t1, color);
-    RB_SetVertex2D(tess.vertexCount + 3, x, bottom, s0, t1, color);
-    tess.vertexCount += 4;
-    tess.indexCount += 6;
-}
 
-// PINNED out-of-line copies 1002e9e0/1002ea20/1002ea60 (KisakCOD names): whole-target quads.
-void RB_DrawFullScreenColoredQuad(const Material *material, float s0, float t0, float s1, float t1,
-    unsigned int color)
-{
-    RB_DrawStretchPic(material, 0.0f, 0.0f, (float)dxState.renderTargetWidth,
-        (float)dxState.renderTargetHeight, s0, t0, s1, t1, color);
-}
 
-void RB_FullScreenColoredFilter(const Material *material, unsigned int color)
-{
-    RB_DrawStretchPic(material, 0.0f, 0.0f, (float)dxState.renderTargetWidth,
-        (float)dxState.renderTargetHeight, 0.0f, 0.0f, 1.0f, 1.0f, color);
-}
 
-void RB_FullScreenFilter(const Material *material)
-{
-    RB_DrawStretchPic(material, 0.0f, 0.0f, (float)dxState.renderTargetWidth,
-        (float)dxState.renderTargetHeight, 0.0f, 0.0f, 1.0f, 1.0f, 0xffffffff);
-}
 
-// Backend frame driver.
-// Mac source places this shared setter in rb_backend, not an inline header.
-void RB_SetCodeConstant(int constant, float x, float y, float z, float w)
-{
-	backEnd.codeConsts[constant][0] = x;
-	backEnd.codeConsts[constant][1] = y;
-	backEnd.codeConsts[constant][2] = z;
-	backEnd.codeConsts[constant][3] = w;
-}
 
-// PINNED 100307e0: replicate the one-channel table for the target swap chain.
-void RB_SetGammaRamp(const GfxGammaRamp *gammaTable)
-{
-	D3DGAMMARAMP ramp;
-	for (int index = 0; index < 256; ++index)
-	{
-		ramp.red[index] = gammaTable->entries[index];
-		ramp.green[index] = gammaTable->entries[index];
-		ramp.blue[index] = gammaTable->entries[index];
-	}
-	dx.device->SetGammaRamp(dx.targetWindowIndex, 0, &ramp);
-}
 
 // PINNED 106d3194, distinct from frontEndDataOut at 101da9c8.
 struct GfxBackEndData;
@@ -266,50 +59,13 @@ GfxBackEndData *backEndData;
 
 /* Header-style command walkers; retail keeps out-of-line copies at 1002e000/1002e010.
    Names unconfirmed. */
-inline const GfxCmdHeader *RB_NextCmdHeader(const GfxCmdHeader *header)
-{
-    return (const GfxCmdHeader *)((const byte *)header + header->byteCount);
-}
 
-inline void RB_AdvanceCmd(GfxRenderCommandExecState *state)
-{
-    state->cmd = (const byte *)RB_NextCmdHeader((const GfxCmdHeader *)state->cmd);
-}
 
 
 void RB_SetViewport(const GfxViewport *viewport);
 void R_QuantizeCachedColor(const float *color, byte *out);
 
-// PINNED 1002fe70: full-target viewport and BGRA color conversion.
-void RB_ClearScreen(byte whichToClear, const float *color, float depth, byte stencil)
-{
-	DWORD clearFlags = 0;
-	if (whichToClear & 2)
-		clearFlags |= D3DCLEAR_ZBUFFER;
-	if (whichToClear & 4)
-		clearFlags |= D3DCLEAR_STENCIL;
-	if (whichToClear & 1)
-		clearFlags |= D3DCLEAR_TARGET;
-	GfxViewport viewport;
-	viewport.x = 0;
-	viewport.y = 0;
-	viewport.width = dxState.renderTargetWidth;
-	viewport.height = dxState.renderTargetHeight;
-	RB_SetViewport(&viewport);
-	backEnd.viewportIsDirty = 1;
-	union { DWORD packed; byte array[4]; } nativeColor;
-	R_QuantizeCachedColor(color, nativeColor.array);
-	R_DX_CALL(dx.device->Clear( 0, 0, clearFlags, nativeColor.packed, depth, stencil ));
-}
 
-// PINNED 1002ff50: advance using the possibly updated execution-state pointer.
-void RB_ClearScreenCmd(GfxRenderCommandExecState *execState)
-{
-	const GfxCmdClearScreen *cmd = (const GfxCmdClearScreen *)execState->cmd;
-	RB_ClearScreen(cmd->whichToClear, cmd->color, cmd->depth, cmd->stencil);
-	const GfxCmdHeader *header = (const GfxCmdHeader *)execState->cmd;
-	execState->cmd = (const byte *)header + header->byteCount;
-}
 
 #pragma warning(disable: 4035)
 static __forceinline __int64 RB_Rdtsc();
@@ -426,10 +182,633 @@ static void RB_DrawRawSurface(int x, int y, int w, int h, int cols, int rows,
     const byte *data);
 static void RB_StretchRawCmd(GfxRenderCommandExecState *state);
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#include "r_permanent.h"
+#include <math.h>
+extern const dvar_t *sc_blur;
+extern const dvar_t *r_distortion;
+IDirect3DSurface9 *Image_GetSurface(GfxImage *image);
+
+typedef char screenCopyStateLayoutCheck[(offsetof(r_global_permanent_t, savedScreenTime) == 0x10e0
+    && offsetof(r_global_permanent_t, shadowCookieBlurMaterial) == 0x1054
+    && offsetof(r_global_permanent_t, shellShockMaterial) == 0x10d0) ? 1 : -1];
+
+// Backend point geometry.
+void RB_ProjectionMatrixChanged();
+void RB_SetViewMatrix(const D3DMATRIX *matrix);
+
+// Backend line geometry.
+struct GfxLineMaterialStateView
+{
+    byte prefix[0x2c];
+    unsigned int stateBits[2];
+};
+typedef char lineMaterialStateLayoutCheck[(offsetof(GfxLineMaterialStateView, stateBits) + sizeof(unsigned int) == 0x30) ? 1 : -1];
+
+// Backend presentation.
+extern const dvar_t *r_gamma;
+extern const dvar_t *r_ignoreHwGamma;
+void R_FlushStaticModelCache();
+void RB_UpdateLogging();
+void R_SetColorMappings();
+
+typedef char framePresentationLayoutCheck[(offsetof(r_backEndGlobals_t, projection2D) == 0x4bd
+    && offsetof(DxGlobals, dynamicIndexBuffer) == 0x2d8c
+    && offsetof(vidConfig_t, deviceSupportsGamma) == 0x28) ? 1 : -1];
+
+// PINNED PC backend dvar updates, 10033c50/207.
+extern const dvar_t *r_textureMode;
+extern const dvar_t *r_anisotropy;
+extern const dvar_t *r_cosinePowerMapShift;
+extern const dvar_t *r_outdoorFeather;
+extern const dvar_t *r_aaAlpha;
+void RB_DecideDefaultSamplerState();
+void RB_SetAnisotropy();
+void RB_SetAlphaAntiAliasingState(int stateBits0);
+void Image_RebuildCosinePowerMap(float shift);
+
+typedef char backendDvarFieldsCheck[(offsetof(r_backEndGlobals_t, codeConsts) + 50 * 16 == 0x320
+    && offsetof(DxGlobals, hasTransparencyMsaa) == 0x2d7e
+    && offsetof(DxState, activeStateBits) == 0x2008) ? 1 : -1];
+
+// PINNED PC text drawing, 10032370..10032c92.
+
+static void RB_CopyBackBufferToSurface(GfxImage *image);
+static void RB_ApplyEarlyPostEffectsCmd(GfxRenderCommandExecState *state);
+static void RB_SaveScreenCmd(GfxRenderCommandExecState *state);
+static void RB_BlurShadowCookiePass(float minCoord, float maxCoord);
+static void RB_BlurShadowCookieCmd(GfxRenderCommandExecState *state);
+static void RB_BlendSavedScreenCmd(GfxRenderCommandExecState *state);
+static void RB_StencilPlanesCmd(GfxRenderCommandExecState *state);
+static void RB_DrawTriangles(const Material *material, int technique, short indexCount,
+    const unsigned short *indices, short vertexCount, const float (*xyzw)[4],
+    const float (*normals)[3], const GfxColor *colors, const float (*texCoords)[2]);
+static void RB_DrawTrianglesCmd(GfxRenderCommandExecState *state);
+static void RB_DrawPoints2D(const GfxCmdDrawPoints *cmd);
+static void RB_DrawPoints3D(const GfxCmdDrawPoints *cmd);
+static void RB_DrawPointsCmd(GfxRenderCommandExecState *state);
+static void RB_DrawLines2D(int count, const GfxPointVertex *verts);
+void RB_DrawLines3D(int count, int width, const GfxPointVertex *verts, bool depthTest);
+static void RB_DrawLinesCmd(GfxRenderCommandExecState *state);
+void RB_EndFrame();
+void RB_UpdateBackendDvars();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#include "r_font.h"
+struct GfxCmdDrawText
+{
+    GfxCmdHeader header;
+    float x, y;
+    Font_s *font;
+    float xScale, yScale;
+    unsigned int color;
+    int style, cursorPos;
+    char cursor;
+    int maxChars;
+    char text[3];
+};
+struct GfxCmdDrawTextInSpace
+{
+    GfxCmdHeader header;
+    float org[3];
+    Font_s *font;
+    float xPixelStep[3], yPixelStep[3];
+    unsigned int color;
+    char text[4];
+};
+typedef char commandTextLayoutCheck[(sizeof(Glyph) == 24 && sizeof(Font_s) == 20
+    && offsetof(Glyph, s0) == 8 && offsetof(Font_s, material) == 12
+    && offsetof(GfxCmdDrawText, color) == 24 && offsetof(GfxCmdDrawText, maxChars) == 40
+    && offsetof(GfxCmdDrawText, text) == 44
+    && offsetof(GfxCmdDrawTextInSpace, font) == 16
+    && offsetof(GfxCmdDrawTextInSpace, color) == 44
+    && offsetof(GfxCmdDrawTextInSpace, text) == 48) ? 1 : -1];
+
+
+
+
+
+
+
+
+
+// Backend sprite command.
+void RB_TessEntity(const GfxEntity *ent);
+
+
+// Backend draw-surface dispatch.
+struct GfxDrawSurf
+{
+    unsigned int sort;
+    const surfaceType_t *surface;
+};
+struct GfxDrawMaterialView
+{
+    byte beforeState[0x2c];
+    unsigned int stateBits[2];
+    unsigned short textureCount, constantCount;
+    struct TechniqueSet { const char *name; const void *techniques[34]; } *techniqueSet;
+};
+typedef char drawMaterialLayoutCheck[(offsetof(GfxDrawMaterialView, techniqueSet) == 0x38
+    && sizeof(GfxDrawSurf) == 8) ? 1 : -1];
+enum GfxFogOffset { FOG_OFFSET_NONE, FOG_OFFSET_LINEAR, FOG_OFFSET_EXP, FOG_OFFSET_COUNT };
+GfxFogOffset RB_FogOffset();
+extern const dvar_t *r_depthPrepassModels, *r_drawDecals;
+void RB_PushMatrixStack();
+void RB_PopMatrixStack();
+void RB_SetDepthRange(float nearValue, float farValue);
+void RB_SetDepthHackNearClip(float nearClip);
+void RB_ProjectionMatrixChanged();
+void RB_UpdateViewport();
+void MatrixSet44(float out[4][4], const vec3_t origin, const vec3_t axis[3], float scale);
+
+
+
+
+
+// Backend sun commands.
+struct GfxCmdSunView { GfxCmdHeader header; int viewIndex; };
+void RB_DrawSun(int viewIndex);
+void RB_DrawSunPostEffects(int viewIndex);
+
+
+
+// Backend late-post effects.
+extern const dvar_t *r_glowRadius[2], *r_glowSkyBleedIntensity[2], *r_glowBloomIntensity[2];
+extern const dvar_t *r_glowBloomCutoff, *r_glowBloomDesaturation, *r_showFloatZDebug, *sc_showDebug;
+void RB_GlowFilterImage(float radius[2]);
+void RB_GaussianFilterImage(float radius, GfxRenderTargetId target);
+struct GfxPostWorldView { byte beforeSky[0x20]; GfxImage *skyImage; };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+struct GfxCmdLatePost { GfxCmdHeader header; float blurRadius; };
+
+
+// Complete retail command dispatch.
+typedef void (*GfxRenderCommandFunction)(GfxRenderCommandExecState *state);
+extern GfxRenderCommandFunction const RB_RenderCommandTable[34];
+inline void RB_EndTessSurface();
+inline void RB_SetTessTechnique(const Material *material, int techType, int lmapIndex);
+inline void RB_SetTessDeclType(int declType);
+void RB_Vec2Scale(const float *v, float s, float *out);
+void RB_SwapColorBytes(const unsigned char *in, unsigned char *out);
+unsigned int RB_PackColorBytes(unsigned char r, unsigned char g, unsigned char b, unsigned char a);
+void RB_SetCodeConstantVec4(int constant, const float *value);
+float *RB_GetCodeConstant(int constant);
+void RB_TessOverflow();
+void RB_CheckOverflow(int vertexCount, int indexCount);
+void RB_SetFeedbackImage(GfxImage *image);
+void RB_SetIndices(IDirect3DIndexBuffer9 *ib);
+void RB_Set2D();
+void RB_DrawStretchPic(const Material *material, float x, float y, float width, float height, float s0, float t0, float s1, float t1, unsigned int color);
+void RB_DrawFullScreenColoredQuad(const Material *material, float s0, float t0, float s1, float t1, unsigned int color);
+void RB_FullScreenColoredFilter(const Material *material, unsigned int color);
+void RB_FullScreenFilter(const Material *material);
+void RB_SetCodeConstant(int constant, float x, float y, float z, float w);
+void RB_SetGammaRamp(const GfxGammaRamp *gammaTable);
+inline const GfxCmdHeader *RB_NextCmdHeader(const GfxCmdHeader *header);
+inline void RB_AdvanceCmd(GfxRenderCommandExecState *state);
+void RB_ClearScreen(byte whichToClear, const float *color, float depth, byte stencil);
+void RB_ClearScreenCmd(GfxRenderCommandExecState *execState);
+static __forceinline __int64 RB_Rdtsc();
+void RB_SetVertex2D(int index, float x, float y, float s, float t, GfxColor color);
+void RB_SetVertex3D(int index, float x, float y, float z, float s, float t, const GfxColor *color);
+void RB_SetVertex4D(int index, float x, float y, float z, float w, float s, float t, const GfxColor *color);
+void RB_SetLitVertex4D(int index, float x, float y, float z, float w, float nx, float ny, float nz, float s, float t, const GfxColor *color);
+void RB_WritePointVertex(int vertIndex, const float *xyz, GfxColor color);
+static void RB_GotoCmd(GfxRenderCommandExecState *state);
+static void RB_CallCmd(GfxRenderCommandExecState *state);
+static void RB_ReturnCmd(GfxRenderCommandExecState *state);
+static void RB_StretchPicRotateCmd(GfxRenderCommandExecState *state);
+static void RB_DrawQuadPicCmd(GfxRenderCommandExecState *state);
+static void RB_DrawRawSurface(int x, int y, int w, int h, int cols, int rows, const byte *data);
+static void RB_StretchRawCmd(GfxRenderCommandExecState *state);
+static void RB_SetShadowCookieCmd(GfxRenderCommandExecState *state);
+static void RB_SetClipPlanesCmd(GfxRenderCommandExecState *state);
+void RB_Set3D();
+unsigned char RB_NeedsSceneCopy(float blurRadius);
+static void RB_SetMaterialColorCmd(GfxRenderCommandExecState *state);
+static void RB_SetRenderTargetCmd(GfxRenderCommandExecState *state);
+static void RB_SetViewportCmd(GfxRenderCommandExecState *state);
+static void RB_StretchPicCmd(GfxRenderCommandExecState *state);
+static void RB_DrawFullScreenColoredQuadCmd(GfxRenderCommandExecState *state);
+static void RB_SetLightPropertiesCmd(GfxRenderCommandExecState *state);
+static void RB_SetStencilRefValueCmd(GfxRenderCommandExecState *state);
+void RB_SetFrustumConstants();
+static void RB_BeginViewCmd(GfxRenderCommandExecState *state);
+static void RB_TouchAllImagesCmd(GfxRenderCommandExecState *state);
+static void RB_UpdateColorInternal(const float *floatColor, unsigned char *color);
+void RB_UpdateColor(const float *color_allies, const float *color_axis);
+static Bool RB_IsGpuFinished();
+void R_FinishGpuFence();
+void R_InsertGpuFence();
+void RB_GpuWaited(int ticks);
+void RB_AdaptiveGpuSyncWait();
+void RB_AdaptiveGpuSyncTarget();
+void RB_AbandonGpuFence();
+void RB_AdaptiveGpuSyncFinal();
+int RB_IsGpuFenceFinished();
+void R_HW_FinishGpu();
+void RB_BeginBenchmarkGpu(LARGE_INTEGER *time);
+void RB_EndBenchmarkGpu(LARGE_INTEGER *time);
+double RB_BenchmarkSeconds(const LARGE_INTEGER *start, const LARGE_INTEGER *end);
+void RB_BeginScene();
+static void RB_CopyBackBufferToSurface(GfxImage *image);
+static void RB_ApplyEarlyPostEffectsCmd(GfxRenderCommandExecState *state);
+static void RB_SaveScreenCmd(GfxRenderCommandExecState *state);
+static void RB_BlurShadowCookiePass(float minCoord, float maxCoord);
+static void RB_BlurShadowCookieCmd(GfxRenderCommandExecState *state);
+static void RB_StencilPlanesCmd(GfxRenderCommandExecState *state);
+static void RB_DrawTriangles(const Material *material, int technique, short indexCount, const unsigned short *indices, short vertexCount, const float (*xyzw)[4], const float (*normals)[3], const GfxColor *colors, const float (*texCoords)[2]);
+static void RB_BlendSavedScreenCmd(GfxRenderCommandExecState *state);
+static void RB_DrawPoints2D(const GfxCmdDrawPoints *cmd);
+static void RB_DrawPoints3D(const GfxCmdDrawPoints *cmd);
+static void RB_DrawPointsCmd(GfxRenderCommandExecState *state);
+static void RB_DrawLines2D(int count, const GfxPointVertex *verts);
+void RB_SetLineMaterialDepthBits(GfxLineMaterialStateView *material, unsigned int bits);
+void RB_DrawLines3D(int count, int width, const GfxPointVertex *verts, bool depthTest);
+static void RB_DrawLinesCmd(GfxRenderCommandExecState *state);
+static void RB_DrawTrianglesCmd(GfxRenderCommandExecState *state);
+void RB_EndFrame();
+void RB_UpdateOutdoorFeather();
+void RB_UpdateBackendDvars();
+void RB_LookupColor(byte c, byte *color);
+void RB_DrawGlyphStretchPic(const Material *material, float x, float y, float w, float h, const Glyph *glyph, unsigned int color);
+static void RB_DrawTextCursor(const Material *material, char cursor, float x, float y, Font_s *font, float xScale, float yScale, GfxColor color);
+static void RB_DrawTextWithCursor(const char *text, int maxChars, Font_s *font, float x, float y, float xScale, float yScale, GfxColor color, int style, int cursorPos, char cursor);
+static void RB_DrawTextCmd(GfxRenderCommandExecState *execState);
+static void RB_DrawTextQuad(const Material *material, const float *org, const float *width, const float *height, const Glyph *glyph, GfxColor color);
+void RB_DrawTextInSpace(const char *text, Font_s *font, const float *org, const float *xPixelStep, const float *yPixelStep, GfxColor color);
+static void RB_DrawTextInSpaceCmd(GfxRenderCommandExecState *execState);
+static void RB_DrawSpriteCmd(GfxRenderCommandExecState *state);
+static void RB_SetMaterialTime(float time);
+static int RB_DrawSurfTechnique(int technique, int entityIndex, int lightmap);
+static void RB_RenderDrawSurfList(GfxDrawSurf *drawSurfs, int count, int technique, int order);
+static void RB_DrawSurfsCmd(GfxRenderCommandExecState *state);
+static void RB_DrawSunCmd(GfxRenderCommandExecState *state);
+static void RB_DrawSunPostEffectsCmd(GfxRenderCommandExecState *state);
+static void RB_DrawResolvedChannelDebug();
+static void RB_DrawFrameColorDebug();
+static void RB_DrawFloatZDebug();
+static void RB_DrawShadowDebug();
+static void RB_DrawGlowImage(int index, GfxImage *image);
+static void RB_DrawGlowImages();
+static int RB_GetGlowRadii(float radius[2]);
+static void RB_GenerateGlowImages();
+static void RB_DrawBlur(float radius);
+static void RB_DrawPostDebug();
+unsigned char RB_NeedsBlur(float blurRadius);
+unsigned char RB_NeedsGlow();
+float RB_GetBlurRadius(float blurRadius);
+static void RB_ApplyLatePostEffects(float blurRadius);
+static void RB_ApplyLatePostEffectsCmd(GfxRenderCommandExecState *state);
+static float RB_Benchmark2D(const Material *material, float width, float height, int count);
+float RB_TestFillPass2D(const Material *material);
+static float RB_Benchmark3D(const Material *material, int technique);
+static void RB_TestFill();
+float RB_TestTransformStatic();
+float RB_TestTransformSkinned();
+float RB_TestTransformDynamic(const Material *material);
+static void RB_TestTransform();
+void RB_ExecuteRenderCommands(const void *data);
+void RB_InitBackendGlobalStructs();
+void RB_RegisterBackendAssets();
+void RB_SetCodeConstantFromArgs(int constant, float x, float y, float z, float w);
+
+// PINNED 10190518: command0 terminates; every other slot is a real handler.
+GfxRenderCommandFunction const RB_RenderCommandTable[34] =
+{
+    0,
+    RB_GotoCmd,
+    RB_CallCmd,
+    RB_ReturnCmd,
+    RB_SetMaterialColorCmd,
+    RB_SetLightPropertiesCmd,
+    RB_StencilPlanesCmd,
+    RB_SetStencilRefValueCmd,
+    RB_SetShadowCookieCmd,
+    RB_SetClipPlanesCmd,
+    RB_SaveScreenCmd,
+    RB_ClearScreenCmd,
+    RB_BeginViewCmd,
+    RB_SetViewportCmd,
+    RB_SetRenderTargetCmd,
+    RB_StretchPicCmd,
+    RB_StretchPicRotateCmd,
+    RB_StretchRawCmd,
+    RB_DrawQuadPicCmd,
+    RB_DrawSpriteCmd,
+    RB_DrawFullScreenColoredQuadCmd,
+    RB_DrawTextCmd,
+    RB_DrawTextInSpaceCmd,
+    RB_DrawSurfsCmd,
+    RB_DrawSunCmd,
+    RB_ApplyEarlyPostEffectsCmd,
+    RB_ApplyLatePostEffectsCmd,
+    RB_DrawSunPostEffectsCmd,
+    RB_BlurShadowCookieCmd,
+    RB_BlendSavedScreenCmd,
+    RB_DrawTrianglesCmd,
+    RB_DrawLinesCmd,
+    RB_DrawPointsCmd,
+    RB_TouchAllImagesCmd
+};
+
+// GPU fill and transform benchmarks.
+extern const dvar_t *r_testFill, *r_testFillEnable, *r_testTransform;
+Bool Material_IsDefault(const Material *material);
+void MatrixForViewer(float matrix[4][4], const vec3_t origin, const vec3_t axis[3]);
+void InfinitePerspectiveMatrix(float matrix[4][4], float fovX, float fovY, float nearClip);
+
+
+/* Name unconfirmed. PINNED 10033190 (64 B): uncalled copy of the 2D fill pass that
+   RB_TestFill inlines. */
+
+// PINNED 100331d0: retail writes all four setup corners to vertex ZERO.
+
+
+
+/* Names unconfirmed. PINNED 10033970/10033980/10033990: uncalled copies of the vertex
+   rate passes RB_TestTransform inlines. */
+
+
+
+
+// Render-command execution.
+// Role name from the reference; PINNED standalone zero-initialized word101d0a8c.
+int g_disableRendering;
+extern const dvar_t *r_skipBackEnd, *developer;
+Bool R_RecoverLostDevice();
+void RB_DrawDebug(const GfxViewParms *view);
+void RB_ChangeIndices(IDirect3DIndexBuffer9 *indices);
+void RB_ClearAllStreamSources();
+
+
+
+struct Font_s;
+Font_s *R_RegisterFont(const char *name, int imageTrack);
+
+
+
+void RB_Vec2Scale(const float *v, float s, float *out)
+{
+    out[0] = s * v[0];
+    out[1] = s * v[1];
+}
+
+void RB_SwapColorBytes(const unsigned char *in, unsigned char *out)
+{
+    unsigned char r = in[0], g = in[1], b = in[2], a = in[3];
+    out[2] = r;
+    out[1] = g;
+    out[0] = b;
+    out[3] = a;
+}
+
+unsigned int RB_PackColorBytes(unsigned char r, unsigned char g, unsigned char b, unsigned char a)
+{
+    unsigned char color[4];
+    color[2] = r;
+    color[1] = g;
+    color[0] = b;
+    color[3] = a;
+    return *(unsigned int *)color;
+}
+
 // Mac rdtsc_lo; retail inlines a raw rdtsc and keeps edx:eax.
 static __forceinline __int64 RB_Rdtsc()
 {
 	__asm rdtsc
+}
+
+inline void RB_EndTessSurface()
+{
+    if (tess.indexCount || tess.optimizedIndexCount)
+        RB_EndSurface();
+}
+
+void RB_SetCodeConstantVec4(int constant, const float *value)
+{
+    float *dst = backEnd.codeConsts[constant - 128];
+    dst[0] = value[0];
+    dst[1] = value[1];
+    dst[2] = value[2];
+    dst[3] = value[3];
+}
+
+float *RB_GetCodeConstant(int constant)
+{
+    return backEnd.codeConsts[constant - 128];
+}
+
+inline void RB_SetTessTechnique(const Material *material, int techType, int lmapIndex)
+{
+    if (tess.material != material || tess.techType != techType)
+    {
+        RB_EndTessSurface();
+        RB_BeginSurface(material, techType, lmapIndex);
+    }
+}
+
+inline void RB_SetTessDeclType(int declType)
+{
+    if (tess.declType != declType)
+    {
+        RB_EndTessSurface();
+        tess.declType = declType;
+    }
+}
+
+// PINNED 1002df40: resume the current material while preserving declaration type.
+void RB_TessOverflow()
+{
+    int declaration = tess.declType;
+    RB_EndSurface();
+    RB_BeginSurface(tess.material, tess.techType, tess.lmapIndex);
+    RB_SetTessDeclType(declaration);
+}
+
+// Name SUPPORTED (Quake III / coduomp); PINNED out-of-line copy 1002dfa0.
+void RB_CheckOverflow(int vertexCount, int indexCount)
+{
+    if (tess.vertexCount + vertexCount > 5450 || tess.indexCount + indexCount > 0x100000)
+        RB_TessOverflow();
+}
+
+void RB_SetFeedbackImage(GfxImage *image)
+{
+    backEnd.currentFeedbackImage = image;
+}
+
+void RB_SetIndices(IDirect3DIndexBuffer9 *ib)
+{
+    if (dxState.indexBuffer != ib)
+        RB_ChangeIndices(ib);
+}
+
+inline const GfxCmdHeader *RB_NextCmdHeader(const GfxCmdHeader *header)
+{
+    return (const GfxCmdHeader *)((const byte *)header + header->byteCount);
+}
+
+inline void RB_AdvanceCmd(GfxRenderCommandExecState *state)
+{
+    state->cmd = (const byte *)RB_NextCmdHeader((const GfxCmdHeader *)state->cmd);
+}
+
+#pragma optimize("p", on)
+// PINNED 1002e020: preserve unused cache fields and use live state after flush.
+void RB_Set2D()
+{
+    RB_EndTessSurface();
+    backEnd.projection2D = 1;
+    GfxViewport viewport;
+    if (dxState.viewportBehavior == 1)
+    {
+        viewport.width = dxState.renderTargetWidth;
+        viewport.height = dxState.renderTargetHeight;
+    }
+    else
+    {
+        viewport = backEnd.sceneViewport;
+    }
+    D3DMATRIX transform, identity;
+    memset(&transform, 0, sizeof(transform));
+    memcpy(&identity, identityMatrix44, sizeof(identity));
+    float inverseWidth = 1.0f / (float)viewport.width;
+    float inverseHeight = 1.0f / (float)viewport.height;
+    transform._11 = inverseWidth + inverseWidth;
+    transform._22 = inverseHeight * -2.0f;
+    transform._41 = -1.0f - inverseWidth;
+    transform._42 = inverseHeight + 1.0f;
+    transform._44 = 1.0f;
+    GfxCodeMatrices *matrices = &backEnd.codeMatrixStack[backEnd.codeMatrixStackLevel];
+    matrices->projection.valid[0] = 1;
+    matrices->projection.matrix[0] = transform;
+    *(unsigned short *)&matrices->projection.valid[1] = 0;
+    matrices->projection.valid[3] = 0;
+    for (int index = 0; index <= 3; ++index)
+    {
+        matrices->world.matrix[index] = identity;
+        matrices->world.valid[index] = 1;
+    }
+    matrices->view = matrices->world;
+    matrices->worldView = matrices->world;
+    matrices->viewProjection = matrices->projection;
+    matrices->worldViewProjection = matrices->projection;
+    matrices->normalizedWorld = matrices->world;
+    matrices->normalizedWorldView = matrices->world;
+    matrices->normalizedWorldViewProjection = matrices->world;
+    if (r_rendererInUse->current.integer == 2)
+    {
+        R_DX_CALL(dx.device->SetTransform( (D3DTRANSFORMSTATETYPE)(0 + 256), &identity ));
+        R_DX_CALL(dx.device->SetTransform( D3DTS_VIEW, &identity ));
+        R_DX_CALL(dx.device->SetTransform( D3DTS_PROJECTION, &transform ));
+    }
+    backEnd.codeConsts[11][0] = 0.0f;
+    backEnd.codeConsts[11][1] = 0.0f;
+    backEnd.codeConsts[12][0] = 0.0f;
+    backEnd.codeConsts[12][1] = 0.0f;
+    backEnd.codeConsts[12][3] = 0.0f;
+    backEnd.codeConsts[13][1] = 0.0f;
+    backEnd.codeConsts[13][2] = 0.0f;
+    backEnd.codeConsts[13][3] = 0.0f;
+    backEnd.codeConsts[14][0] = 0.0f;
+    backEnd.codeConsts[14][2] = 0.0f;
+    backEnd.codeConsts[14][3] = 0.0f;
+    backEnd.codeConsts[11][2] = 1.0f;
+    backEnd.codeConsts[11][3] = 1.0f;
+    backEnd.codeConsts[12][2] = 1.0f;
+    backEnd.codeConsts[13][0] = 1.0f;
+    backEnd.codeConsts[14][1] = 1.0f;
+}
+#pragma optimize("", on)
+
+// PINNED 1002e380: restore 3D matrices before publishing fresh view vectors.
+void RB_Set3D()
+{
+    RB_EndTessSurface();
+    backEnd.projection2D = 0;
+    MatrixIdentity44(backEnd.codeMatrixStack[backEnd.codeMatrixStackLevel].world.matrix[0].m);
+    RB_ChangedWorldMatrix(1.0f);
+    RB_SetMatricesForView(backEnd.viewParms);
+    const GfxViewParms *viewParms = backEnd.viewParms;
+    RB_SetCodeConstant(11, viewParms->origin[0], viewParms->origin[1], viewParms->origin[2], 1.0f);
+    RB_SetCodeConstant(12, viewParms->axis[0][0], viewParms->axis[0][1], viewParms->axis[0][2], 0.0f);
+    RB_SetCodeConstant(13, viewParms->axis[1][0], viewParms->axis[1][1], viewParms->axis[1][2], 0.0f);
+    RB_SetCodeConstant(14, viewParms->axis[2][0], viewParms->axis[2][1], viewParms->axis[2][2], 0.0f);
 }
 
 // PINNED 1002e470: packed color is passed by value on the 2D path.
@@ -621,6 +1000,59 @@ void RB_WritePointVertex(int vertIndex, const float *xyz, GfxColor color)
 	}
 }
 
+// PINNED 1002e850: PC has eight float arguments and a packed color, no stats arg.
+void RB_DrawStretchPic(const Material *material, float x, float y, float width, float height,
+    float s0, float t0, float s1, float t1, unsigned int color)
+{
+    if (!backEnd.projection2D)
+        RB_Set2D();
+    RB_SetTessTechnique(material, 3, 31);
+    RB_CheckOverflow(4, 6);
+    int vertex = tess.vertexCount;
+    tess.indices[tess.indexCount] = (unsigned short)(vertex + 3);
+    tess.indices[tess.indexCount + 1] = (unsigned short)vertex;
+    tess.indices[tess.indexCount + 2] = (unsigned short)(vertex + 2);
+    tess.indices[tess.indexCount + 3] = (unsigned short)(vertex + 2);
+    tess.indices[tess.indexCount + 4] = (unsigned short)vertex;
+    tess.indices[tess.indexCount + 5] = (unsigned short)(vertex + 1);
+    RB_SetVertex2D(tess.vertexCount, x, y, s0, t0, color);
+    float right = x + width;
+    RB_SetVertex2D(tess.vertexCount + 1, right, y, s1, t0, color);
+    float bottom = y + height;
+    RB_SetVertex2D(tess.vertexCount + 2, right, bottom, s1, t1, color);
+    RB_SetVertex2D(tess.vertexCount + 3, x, bottom, s0, t1, color);
+    tess.vertexCount += 4;
+    tess.indexCount += 6;
+}
+
+// PINNED out-of-line copies 1002e9e0/1002ea20/1002ea60 (KisakCOD names): whole-target quads.
+void RB_DrawFullScreenColoredQuad(const Material *material, float s0, float t0, float s1, float t1,
+    unsigned int color)
+{
+    RB_DrawStretchPic(material, 0.0f, 0.0f, (float)dxState.renderTargetWidth,
+        (float)dxState.renderTargetHeight, s0, t0, s1, t1, color);
+}
+
+void RB_FullScreenColoredFilter(const Material *material, unsigned int color)
+{
+    RB_DrawStretchPic(material, 0.0f, 0.0f, (float)dxState.renderTargetWidth,
+        (float)dxState.renderTargetHeight, 0.0f, 0.0f, 1.0f, 1.0f, color);
+}
+
+void RB_FullScreenFilter(const Material *material)
+{
+    RB_DrawStretchPic(material, 0.0f, 0.0f, (float)dxState.renderTargetWidth,
+        (float)dxState.renderTargetHeight, 0.0f, 0.0f, 1.0f, 1.0f, 0xffffffff);
+}
+
+// PINNED 1002eaa0: both the copy and the release use the original retry path.
+static void RB_CopyBackBufferToSurface(GfxImage *image)
+{
+    IDirect3DSurface9 *imageSurface = Image_GetSurface(image);
+    R_DX_CALL(dx.device->StretchRect( dxState.renderTargetSurface, 0, imageSurface, 0, D3DTEXF_LINEAR ));
+    R_DX_CALL(imageSurface->Release());
+}
+
 // PINNED 1002eb60: jump without touching the return stack.
 static void RB_GotoCmd(GfxRenderCommandExecState *state)
 {
@@ -641,6 +1073,16 @@ static void RB_ReturnCmd(GfxRenderCommandExecState *state)
 {
     --state->stackPos;
     state->cmd = state->retCmd[state->stackPos];
+}
+
+// PINNED 1002ebb0: arguments are captured before the drawing helper runs.
+static void RB_StretchPicCmd(GfxRenderCommandExecState *state)
+{
+    const GfxCmdStretchPic *cmd = (const GfxCmdStretchPic *)state->cmd;
+    RB_DrawStretchPic(cmd->material, cmd->x, cmd->y, cmd->w, cmd->h,
+        cmd->s0, cmd->t0, cmd->s1, cmd->t1, cmd->color);
+    const GfxCmdHeader *header = (const GfxCmdHeader *)state->cmd;
+    state->cmd = (const byte *)header + header->byteCount;
 }
 
 // PINNED 1002ec00: reuse the existing FSINCOS helper; no new authored assembly.
@@ -707,6 +1149,40 @@ static void RB_DrawQuadPicCmd(GfxRenderCommandExecState *state)
     RB_AdvanceCmd(state);
 }
 
+// PINNED 1002eff0: capture packet, read fields after callbacks, advance live cursor.
+static void RB_DrawSpriteCmd(GfxRenderCommandExecState *state)
+{
+    const GfxCmdDrawSprite *cmd = (const GfxCmdDrawSprite *)state->cmd;
+    if (backEnd.projection2D)
+        RB_Set3D();
+    const Material *material = cmd->material;
+    RB_SetTessTechnique(material, 3, 31);
+    GfxEntity entity;
+    memset(&entity, 0, sizeof(entity));
+    entity.reType = RT_SPRITE;
+    entity.renderFxFlags = cmd->renderFxFlags;
+    for (int axis = 0; axis < 3; ++axis)
+        entity.origin[axis] = cmd->pos[axis];
+    entity.customMaterial = cmd->material;
+    memcpy(entity.materialRGBA, &cmd->rgbaColor, sizeof(entity.materialRGBA));
+    entity.radius[0] = entity.radius[1] = cmd->radius;
+    entity.minScreenRadius = cmd->minScreenRadius;
+    RB_TessEntity(&entity);
+    const byte *next = (const byte *)state->cmd;
+    state->cmd = next + ((const GfxCmdHeader *)next)->byteCount;
+}
+
+// PINNED 1002f0c0: use the current target extent, not the scene viewport.
+static void RB_DrawFullScreenColoredQuadCmd(GfxRenderCommandExecState *state)
+{
+    const GfxCmdDrawFullScreenColoredQuad *cmd = (const GfxCmdDrawFullScreenColoredQuad *)state->cmd;
+    RB_DrawStretchPic(cmd->material, 0.0f, 0.0f,
+        (float)dxState.renderTargetWidth, (float)dxState.renderTargetHeight,
+        cmd->s0, cmd->t0, cmd->s1, cmd->t1, cmd->color);
+    const GfxCmdHeader *header = (const GfxCmdHeader *)state->cmd;
+    state->cmd = (const byte *)header + header->byteCount;
+}
+
 // Backend raw-frame command.
 // PINNED 1002f110: role name; PC creates a surface rather than a texture.
 static void RB_DrawRawSurface(int x, int y, int w, int h, int cols, int rows,
@@ -755,6 +1231,206 @@ static void RB_StretchRawCmd(GfxRenderCommandExecState *state)
     state->cmd = (const byte *)header + header->byteCount;
 }
 
+// PINNED 1002f2a0: keep the fractional frame time for both render paths.
+static void RB_SetMaterialTime(float time)
+{
+    float fraction = time - floor(time);
+    if (r_rendererInUse->current.integer == 2)
+        backEnd.texScrollAmountDx7 = fraction;
+    else
+    {
+        float sine, cosine;
+        FastSinCos(fraction * 6.2831855f, &sine, &cosine);
+        backEnd.codeConsts[2][0] = sine;
+        backEnd.codeConsts[2][1] = cosine;
+        backEnd.codeConsts[2][2] = fraction;
+        backEnd.codeConsts[2][3] = time;
+    }
+}
+
+// PINNED 1002f330: choose the light source and filter model depth passes.
+static int RB_DrawSurfTechnique(int technique, int entityIndex, int lightmap)
+{
+    if (technique == 6 && lightmap == 31)
+    {
+        if (entityIndex == 2046)
+            technique = 9;
+        else if (entityIndex == 2047)
+            technique = 15;
+        else
+            technique = backEnd.sceneDef.entities[entityIndex].reType == RT_STATICMODEL ? 12 : 9;
+        return technique + RB_FogOffset();
+    }
+    if (!r_depthPrepassModels->current.enabled && (technique == 0 || technique == 2))
+    {
+        if (entityIndex == 2047 || (entityIndex < 2046
+            && backEnd.sceneDef.entities[entityIndex].reType <= RT_STATICMODEL
+            && !(backEnd.sceneDef.entities[entityIndex].renderFxFlags & 0x100)))
+            return -1;
+    }
+    if (technique >= 3 && technique <= 26)
+        technique += RB_FogOffset();
+    return technique;
+}
+
+// PINNED 1002f430: sorted runs share surfaces only across compatible entities.
+static void RB_RenderDrawSurfList(GfxDrawSurf *drawSurfs, int count, int technique, int order)
+{
+    // PINNED 1019806c: entity types whose vertices already use world coordinates.
+    static const Bool refEntIsInWorldSpace[10] = {0,0,0,0,1,1,0,1,1,1};
+    const Material *previousMaterial = 0;
+    int previousLightmap = 31, previousTechnique = technique, previousEntity = 2046;
+    unsigned int previousSort = 0xffffffff;
+    float materialTime = 0.0f, previousTime = 3.402823466e+38F;
+    bool ignored = false, previousWorldSpace = true, worldSpace = true;
+    int depthRange = 0;
+    backEnd.currentEntity = (GfxEntity *)&backEnd.worldEntityReType;
+    backEnd.currentEntityLighting = 0;
+    GfxDrawSurf *drawSurf = order ? drawSurfs + count - 1 : drawSurfs;
+    int step = order ? -1 : 1;
+    for (int remaining = count; remaining > 0; --remaining, drawSurf += step)
+    {
+        unsigned int sort = drawSurf->sort;
+        if (sort != previousSort)
+        {
+            previousSort = sort;
+            bool extended = (sort & 0x80000000) != 0;
+            int entityIndex = (sort >> (extended ? 19 : 4)) & 0xfff;
+            if (entityIndex >= 2048)
+                entityIndex = 2046;
+            const Material *material = rgp.sortedMaterials[(sort >> (extended ? 9 : 21)) & 0x3ff];
+            int lightmap = (sort >> (extended ? 4 : 16)) & 31;
+            int actualTechnique = RB_DrawSurfTechnique(technique, entityIndex, lightmap);
+            const GfxDrawMaterialView *view = (const GfxDrawMaterialView *)material;
+            if ((!r_drawDecals->current.enabled && (view->stateBits[1] & 0x30))
+                || actualTechnique == -1 || !view->techniqueSet->techniques[actualTechnique])
+            {
+                ignored = true;
+                continue;
+            }
+            ignored = false;
+            bool mergeable = true;
+            if (entityIndex != previousEntity)
+            {
+                worldSpace = entityIndex == 2046 || entityIndex == 2047
+                    || refEntIsInWorldSpace[backEnd.sceneDef.entities[entityIndex].reType] != 0;
+                mergeable = worldSpace && previousWorldSpace;
+                materialTime = entityIndex == 2046 ? 0.0f
+                    : backEnd.sceneDef.entities[entityIndex].materialTime;
+            }
+            if (material != previousMaterial || lightmap != previousLightmap
+                || actualTechnique != previousTechnique || materialTime != previousTime || !mergeable)
+            {
+                RB_EndTessSurface();
+                if (materialTime != previousTime)
+                    RB_SetMaterialTime(backEnd.sceneDef.floatTime - materialTime);
+                RB_BeginSurface(material, actualTechnique, lightmap);
+                previousMaterial = material;
+                previousLightmap = lightmap;
+                previousTechnique = actualTechnique;
+                previousTime = materialTime;
+            }
+            if (entityIndex != previousEntity)
+            {
+                if (entityIndex == 2046 || entityIndex == 2047)
+                {
+                    backEnd.currentEntity = (GfxEntity *)&backEnd.worldEntityReType;
+                    backEnd.currentEntityLighting = 0;
+                }
+                else
+                {
+                    backEnd.currentEntity = &backEnd.sceneDef.entities[entityIndex];
+                    backEnd.currentEntityLighting = backEnd.currentEntity->reType <= RT_XMODEL
+                        ? &backEnd.entityLighting[entityIndex] : 0;
+                }
+                if (worldSpace)
+                {
+                    if (!previousWorldSpace)
+                        RB_PopMatrixStack();
+                    if (depthRange)
+                    {
+                        RB_SetDepthRange(0.0f, 1.0f);
+                        depthRange = 0;
+                    }
+                }
+                else
+                {
+                    if (previousWorldSpace)
+                        RB_PushMatrixStack();
+                    GfxEntity *entity = backEnd.currentEntity;
+                    MatrixSet44(backEnd.codeMatrixStack[backEnd.codeMatrixStackLevel].world.matrix[0].m,
+                        entity->origin, entity->axis, entity->scale);
+                    RB_ChangedWorldMatrix(entity->scale);
+                    int nextDepth = backEnd.currentEntity->renderFxFlags & 0x18;
+                    if (nextDepth != depthRange)
+                    {
+                        if (tess.indexCount || tess.optimizedIndexCount)
+                            RB_TessOverflow();
+                        switch (nextDepth)
+                        {
+                        case 0: RB_SetDepthRange(0.0f, 1.0f); break;
+                        case 8:
+                            RB_SetDepthHackNearClip(backEnd.viewParms->depthHackNearClip);
+                            RB_SetDepthRange(0.0f, 0.2f);
+                            break;
+                        case 16: case 24: RB_SetDepthRange(0.0f, 0.5f); break;
+                        }
+                        if (depthRange == 8)
+                        {
+                            backEnd.codeMatrixStack[backEnd.codeMatrixStackLevel].projection.matrix[0]._43 =
+                                backEnd.viewParms->projectionMatrix._43;
+                            RB_ProjectionMatrixChanged();
+                        }
+                        depthRange = nextDepth;
+                    }
+                }
+                previousWorldSpace = worldSpace;
+                previousEntity = entityIndex;
+            }
+        }
+        if (!ignored)
+            rb_tessTable[*drawSurf->surface](drawSurf->surface);
+    }
+    RB_EndTessSurface();
+    if (depthRange)
+    {
+        RB_SetDepthRange(0.0f, 1.0f);
+        if (depthRange == 8)
+        {
+            backEnd.codeMatrixStack[backEnd.codeMatrixStackLevel].projection.matrix[0]._43 =
+                backEnd.viewParms->projectionMatrix._43;
+            RB_ProjectionMatrixChanged();
+        }
+    }
+    if (!previousWorldSpace)
+        RB_PopMatrixStack();
+    backEnd.currentEntity = 0;
+    backEnd.currentEntityLighting = 0;
+}
+
+// PINNED 1002f900: advance the packet before any render callbacks.
+static void RB_DrawSurfsCmd(GfxRenderCommandExecState *state)
+{
+    const GfxCmdDrawSurfs *cmd = (const GfxCmdDrawSurfs *)state->cmd;
+    state->cmd = (const byte *)cmd + cmd->header.byteCount;
+    RB_EndTessSurface();
+    if (backEnd.projection2D)
+        RB_Set3D();
+    if (backEnd.viewportIsDirty)
+        RB_UpdateViewport();
+    if (!dxState.viewportIsNull)
+        RB_RenderDrawSurfList(cmd->drawSurfs, cmd->drawSurfCount, cmd->techType, cmd->order);
+}
+
+// PINNED 1002f970: draw directly, then advance the live packet.
+static void RB_DrawSunCmd(GfxRenderCommandExecState *state)
+{
+    const GfxCmdSunView *cmd = (const GfxCmdSunView *)state->cmd;
+    RB_DrawSun(cmd->viewIndex);
+    const byte *next = (const byte *)state->cmd;
+    state->cmd = next + ((const GfxCmdHeader *)next)->byteCount;
+}
+
 // PINNED 1002f990: invalidate stack zero, regardless of the active stack level.
 static void RB_SetShadowCookieCmd(GfxRenderCommandExecState *state)
 {
@@ -776,128 +1452,14 @@ static void RB_SetShadowCookieCmd(GfxRenderCommandExecState *state)
     state->cmd = (const byte *)header + header->byteCount;
 }
 
-// PINNED 1002fd60: no surface flush; counts are reloaded after device callbacks.
-static void RB_SetClipPlanesCmd(GfxRenderCommandExecState *state)
+// Backend frame driver.
+// Mac source places this shared setter in rb_backend, not an inline header.
+void RB_SetCodeConstant(int constant, float x, float y, float z, float w)
 {
-    const GfxCmdSetClipPlanes *cmd = (const GfxCmdSetClipPlanes *)state->cmd;
-    if (dxState.clipPlaneCount != cmd->clipPlaneCount)
-    {
-        R_DX_CALL(dx.device->SetRenderState( D3DRS_CLIPPLANEENABLE,
-            (1u << (cmd->clipPlaneCount & 31)) - 1 ));
-        dxState.clipPlaneCount = cmd->clipPlaneCount;
-    }
-    const float *plane = &cmd->clipPlanes[0][0];
-    for (int index = 0; index < cmd->clipPlaneCount; ++index, plane += 4)
-        R_DX_CALL(dx.device->SetClipPlane( index, plane ));
-    const GfxCmdHeader *header = (const GfxCmdHeader *)state->cmd;
-    state->cmd = (const byte *)header + header->byteCount;
-}
-
-// PINNED 1002e380: restore 3D matrices before publishing fresh view vectors.
-void RB_Set3D()
-{
-    RB_EndTessSurface();
-    backEnd.projection2D = 0;
-    MatrixIdentity44(backEnd.codeMatrixStack[backEnd.codeMatrixStackLevel].world.matrix[0].m);
-    RB_ChangedWorldMatrix(1.0f);
-    RB_SetMatricesForView(backEnd.viewParms);
-    const GfxViewParms *viewParms = backEnd.viewParms;
-    RB_SetCodeConstant(11, viewParms->origin[0], viewParms->origin[1], viewParms->origin[2], 1.0f);
-    RB_SetCodeConstant(12, viewParms->axis[0][0], viewParms->axis[0][1], viewParms->axis[0][2], 0.0f);
-    RB_SetCodeConstant(13, viewParms->axis[1][0], viewParms->axis[1][1], viewParms->axis[1][2], 0.0f);
-    RB_SetCodeConstant(14, viewParms->axis[2][0], viewParms->axis[2][1], viewParms->axis[2][2], 0.0f);
-}
-
-// name unconfirmed: needCopy test from the late post-effects command
-unsigned char RB_NeedsSceneCopy(float blurRadius)
-{
-	int renderer;
-
-	renderer = r_rendererInUse->current.integer;
-	if (renderer != 2 && dx.hasSeparateAlphaBlend && r_glow->current.enabled && !r_fullbright->current.enabled)
-		return 1;
-	if (r_showFbColorDebug->current.integer == 2)
-		return 1;
-	if (renderer == 2)
-		return 0;
-	if (r_blur->current.value > 0.0f)
-		return 1;
-	if (blurRadius > 0.0f)
-		return 1;
-	return 0;
-}
-
-// PINNED 10031f10: capture the payload before flushing; advance from live state.
-static void RB_SetMaterialColorCmd(GfxRenderCommandExecState *state)
-{
-    const GfxCmdSetMaterialColor *cmd = (const GfxCmdSetMaterialColor *)state->cmd;
-    RB_EndTessSurface();
-    memcpy(backEnd.codeConsts[27], cmd->color, sizeof(cmd->color));
-    const GfxCmdHeader *header = (const GfxCmdHeader *)state->cmd;
-    state->cmd = (const byte *)header + header->byteCount;
-}
-
-// PINNED 100320e0: target selection can change the live command pointer.
-static void RB_SetRenderTargetCmd(GfxRenderCommandExecState *state)
-{
-    const GfxCmdSetRenderTarget *cmd = (const GfxCmdSetRenderTarget *)state->cmd;
-    RB_EndTessSurface();
-    RB_SetRenderTarget(cmd->renderTargetId);
-    const GfxCmdHeader *header = (const GfxCmdHeader *)state->cmd;
-    state->cmd = (const byte *)header + header->byteCount;
-}
-
-// PINNED 10032310: copy the captured rectangle, then update constants.
-static void RB_SetViewportCmd(GfxRenderCommandExecState *state)
-{
-    const GfxCmdSetViewport *cmd = (const GfxCmdSetViewport *)state->cmd;
-    RB_EndTessSurface();
-    backEnd.sceneViewport = cmd->viewport;
-    backEnd.viewportIsDirty = 1;
-    RB_UpdateViewportConstants();
-    const GfxCmdHeader *header = (const GfxCmdHeader *)state->cmd;
-    state->cmd = (const byte *)header + header->byteCount;
-}
-
-// PINNED 1002ebb0: arguments are captured before the drawing helper runs.
-static void RB_StretchPicCmd(GfxRenderCommandExecState *state)
-{
-    const GfxCmdStretchPic *cmd = (const GfxCmdStretchPic *)state->cmd;
-    RB_DrawStretchPic(cmd->material, cmd->x, cmd->y, cmd->w, cmd->h,
-        cmd->s0, cmd->t0, cmd->s1, cmd->t1, cmd->color);
-    const GfxCmdHeader *header = (const GfxCmdHeader *)state->cmd;
-    state->cmd = (const byte *)header + header->byteCount;
-}
-
-// PINNED 1002f0c0: use the current target extent, not the scene viewport.
-static void RB_DrawFullScreenColoredQuadCmd(GfxRenderCommandExecState *state)
-{
-    const GfxCmdDrawFullScreenColoredQuad *cmd = (const GfxCmdDrawFullScreenColoredQuad *)state->cmd;
-    RB_DrawStretchPic(cmd->material, 0.0f, 0.0f,
-        (float)dxState.renderTargetWidth, (float)dxState.renderTargetHeight,
-        cmd->s0, cmd->t0, cmd->s1, cmd->t1, cmd->color);
-    const GfxCmdHeader *header = (const GfxCmdHeader *)state->cmd;
-    state->cmd = (const byte *)header + header->byteCount;
-}
-
-// Backend light, stencil, shadow and clip commands.
-// PINNED 10031f60: keep the original payload across the surface flush.
-static void RB_SetLightPropertiesCmd(GfxRenderCommandExecState *state)
-{
-    const GfxCmdSetLightProperties *cmd = (const GfxCmdSetLightProperties *)state->cmd;
-    RB_EndTessSurface();
-    GfxBackEndLightSettings *light = &backEnd.light[cmd->lightIndex];
-    memcpy(light->ambient, cmd->ambient, sizeof(light->ambient));
-    memcpy(light->color, cmd->color, sizeof(light->color));
-    memcpy(light->specular, cmd->specular, sizeof(light->specular));
-    light->def = cmd->lightDef;
-    memcpy(light->position, cmd->position, sizeof(light->position));
-    memcpy(backEnd.codeConsts[3 + cmd->lightIndex], light->position, 16);
-    memcpy(backEnd.codeConsts[7 + cmd->lightIndex], light->ambient, 16);
-    memcpy(backEnd.codeConsts[5 + cmd->lightIndex], light->color, 16);
-    memcpy(backEnd.codeConsts[9 + cmd->lightIndex], light->specular, 16);
-    const GfxCmdHeader *header = (const GfxCmdHeader *)state->cmd;
-    state->cmd = (const byte *)header + header->byteCount;
+	backEnd.codeConsts[constant][0] = x;
+	backEnd.codeConsts[constant][1] = y;
+	backEnd.codeConsts[constant][2] = z;
+	backEnd.codeConsts[constant][3] = w;
 }
 
 // PINNED 1002fa50: cache publication follows the retried device call.
@@ -909,355 +1471,6 @@ static void RB_SetStencilRefValueCmd(GfxRenderCommandExecState *state)
     {
         R_DX_CALL(dx.device->SetRenderState( D3DRS_STENCILREF, cmd->refValue ));
         dxState.stencilRefValue = cmd->refValue;
-    }
-    const GfxCmdHeader *header = (const GfxCmdHeader *)state->cmd;
-    state->cmd = (const byte *)header + header->byteCount;
-}
-
-// name unconfirmed: frustum vectors from RB_BeginViewCmd
-void RB_SetFrustumConstants()
-{
-	const GfxViewParms *viewParms;
-	float invProjDist;
-	float twoInvProjDist;
-
-	viewParms = backEnd.viewParms;
-	invProjDist = 1.0f / viewParms->inverseViewProjectionMatrix._44;
-	RB_SetCodeConstant(15, invProjDist * viewParms->inverseViewProjectionMatrix._41 - viewParms->origin[0], invProjDist * viewParms->inverseViewProjectionMatrix._42 - viewParms->origin[1], invProjDist * viewParms->inverseViewProjectionMatrix._43 - viewParms->origin[2], 0.0f);
-	twoInvProjDist = invProjDist * 2.0f;
-	RB_SetCodeConstant(16, twoInvProjDist * viewParms->inverseViewProjectionMatrix._11, twoInvProjDist * viewParms->inverseViewProjectionMatrix._12, twoInvProjDist * viewParms->inverseViewProjectionMatrix._13, 0.0f);
-	RB_SetCodeConstant(17, -(twoInvProjDist * viewParms->inverseViewProjectionMatrix._21), -(twoInvProjDist * viewParms->inverseViewProjectionMatrix._22), -(twoInvProjDist * viewParms->inverseViewProjectionMatrix._23), 0.0f);
-}
-
-// PINNED 100321f0: retain packet across flush, then use shared viewport/matrix code.
-static void RB_BeginViewCmd(GfxRenderCommandExecState *state)
-{
-    const GfxCmdBeginView *cmd = (const GfxCmdBeginView *)state->cmd;
-    RB_EndTessSurface();
-    backEnd.viewCount = cmd->viewCount;
-    backEnd.sceneDef = cmd->sceneDef;
-    backEnd.viewParms = cmd->viewParms;
-    backEnd.lodParms = cmd->lodParms;
-    backEnd.sceneViewport.x = backEnd.viewParms->viewport.X;
-    backEnd.sceneViewport.y = backEnd.viewParms->viewport.Y;
-    backEnd.sceneViewport.width = backEnd.viewParms->viewport.Width;
-    backEnd.sceneViewport.height = backEnd.viewParms->viewport.Height;
-    backEnd.viewProjectionMatrix = backEnd.viewParms->viewProjectionMatrix;
-    backEnd.tileIndex = 0;
-    backEnd.tileCount = 1;
-    backEnd.width = vidConfig.width;
-    backEnd.height = vidConfig.height;
-    if (!dxState.viewportBehavior)
-        RB_UpdateViewportConstants();
-    RB_SetFrustumConstants();
-    RB_Set3D();
-    const GfxCmdHeader *header = (const GfxCmdHeader *)state->cmd;
-    state->cmd = (const byte *)header + header->byteCount;
-}
-
-// PINNED 10031ef0: image traversal may replace the live command cursor.
-static void RB_TouchAllImagesCmd(GfxRenderCommandExecState *state)
-{
-    RB_TouchAllImages();
-    const GfxCmdHeader *header = (const GfxCmdHeader *)state->cmd;
-    state->cmd = (const byte *)header + header->byteCount;
-}
-
-// Mac name RB_UpdateColorInternal.
-static void RB_UpdateColorInternal(const float *floatColor, unsigned char *color)
-{
-	color[0] = (unsigned char)I_fround(floatColor[0] * 255.0f);
-	color[1] = (unsigned char)I_fround(floatColor[1] * 255.0f);
-	color[2] = (unsigned char)I_fround(floatColor[2] * 255.0f);
-	color[3] = (unsigned char)I_fround(floatColor[3] * 255.0f);
-}
-
-// Retail symbol R_ShutdownDebug is a Ghidra mislabel; Mac name RB_UpdateColor.
-void RB_UpdateColor(const float *color_allies, const float *color_axis)
-{
-	RB_UpdateColorInternal(color_allies, (unsigned char *)&backEnd.color_allies);
-	RB_UpdateColorInternal(color_axis, (unsigned char *)&backEnd.color_axis);
-}
-
-// Kisak name (r_setstate_d3d.cpp); always inlined in retail.
-static Bool RB_IsGpuFinished()
-{
-	HRESULT hr;
-
-	hr = dx.flushGpuQuery->GetData( 0, 0, D3DGETDATA_FLUSH );
-	if (hr == D3DERR_DEVICELOST)
-		return true;
-	return hr != S_FALSE;
-}
-
-// Kisak name.
-void R_FinishGpuFence()
-{
-	while (!RB_IsGpuFenceFinished())
-		;
-}
-
-// Kisak name.
-void R_InsertGpuFence()
-{
-	R_DX_CALL(dx.flushGpuQuery->Issue( D3DISSUE_END ));
-	dx.flushGpuQueryIssued = 1;
-}
-
-// refexport slot 106.
-void RB_GpuWaited(int ticks)
-{
-	dx.gpuSyncAlreadyWaited = ticks;
-}
-
-// refexport slot 105.
-void RB_AdaptiveGpuSyncWait()
-{
-	__int64 startTime;
-	__int64 waitedTime;
-
-	if (dx.gpuSync != 3)
-	{
-		R_FinishGpuFence();
-		return;
-	}
-	waitedTime = 0;
-	startTime = RB_Rdtsc() - dx.gpuSyncAlreadyWaited;
-	dx.gpuSyncAlreadyWaited = 0;
-	while (!RB_IsGpuFenceFinished())
-	{
-		waitedTime = RB_Rdtsc() - startTime;
-		if (waitedTime > 0x7fffffff)
-			return;
-	}
-	dx.gpuSyncDelay -= (dx.gpuSyncDelay - (int)waitedTime) / 2;
-}
-
-void RB_AdaptiveGpuSyncTarget()
-{
-	int delay;
-
-	if (!RB_IsGpuFenceFinished())
-		return;
-	delay = dx.gpuSyncDelay - 20000;
-	dx.gpuSyncDelay = RB_ClampNonNegative(delay);
-}
-
-// Kisak name.
-void RB_AbandonGpuFence()
-{
-	dx.flushGpuQueryIssued = 0;
-}
-
-// Kisak name; CoD2 abandons the fence once the wait exceeds gpuSyncDelay.
-void RB_AdaptiveGpuSyncFinal()
-{
-	__int64 startTime;
-
-	if (RB_IsGpuFenceFinished())
-		return;
-	startTime = RB_Rdtsc();
-	while (!RB_IsGpuFenceFinished())
-	{
-		if ((int)(RB_Rdtsc() - startTime) > dx.gpuSyncDelay)
-		{
-			RB_AbandonGpuFence();
-			break;
-		}
-	}
-	dx.gpuSyncDelay += (int)(RB_Rdtsc() - startTime) * 3 / 4;
-}
-
-// refexport slot 104 (Mac RB_IsGpuFenceFinished follows AbortRenderCommands).
-int RB_IsGpuFenceFinished()
-{
-	if (!dx.flushGpuQueryIssued)
-		return true;
-	if (!RB_IsGpuFinished())
-		return false;
-	dx.flushGpuQueryIssued = 0;
-	return true;
-}
-
-// PINNED 10032f80/15, uncalled copy; name from KisakCOD rb_pixelcost.cpp.
-void R_HW_FinishGpu()
-{
-	R_FinishGpuFence();
-	R_InsertGpuFence();
-	R_FinishGpuFence();
-}
-
-void RB_BeginBenchmarkGpu(LARGE_INTEGER *time)
-{
-	R_FinishGpuFence();
-	R_InsertGpuFence();
-	R_FinishGpuFence();
-	QueryPerformanceCounter(time);
-	dx.inScene = 1;
-	R_DX_CALL(dx.device->BeginScene());
-}
-
-void RB_EndBenchmarkGpu(LARGE_INTEGER *time)
-{
-	R_DX_CALL(dx.device->EndScene());
-	dx.inScene = 0;
-	R_FinishGpuFence();
-	R_InsertGpuFence();
-	R_FinishGpuFence();
-	QueryPerformanceCounter(time);
-}
-
-// name unconfirmed: seconds between two QueryPerformanceCounter samples.
-double RB_BenchmarkSeconds(const LARGE_INTEGER *start, const LARGE_INTEGER *end)
-{
-	LARGE_INTEGER frequency;
-
-	QueryPerformanceFrequency(&frequency);
-	__int64 startTicks = start->QuadPart;
-	__int64 endTicks = end->QuadPart;
-
-	return (double)(endTicks - startTicks) / (double)frequency.QuadPart;
-}
-
-// name unconfirmed: BeginScene tail of RB_ExecuteRenderCommands
-void RB_BeginScene()
-{
-	if (dx.gpuSync == 3)
-		RB_AdaptiveGpuSyncFinal();
-	else if (dx.gpuSync == 1)
-	{
-		R_FinishGpuFence();
-		R_InsertGpuFence();
-	}
-	dx.inScene = 1;
-	R_DX_CALL(dx.device->BeginScene());
-	backEnd.frameCount++;
-}
-
-#include "r_permanent.h"
-#include <math.h>
-extern const dvar_t *sc_blur;
-extern const dvar_t *r_distortion;
-IDirect3DSurface9 *Image_GetSurface(GfxImage *image);
-
-typedef char screenCopyStateLayoutCheck[(offsetof(r_global_permanent_t, savedScreenTime) == 0x10e0
-    && offsetof(r_global_permanent_t, shadowCookieBlurMaterial) == 0x1054
-    && offsetof(r_global_permanent_t, shellShockMaterial) == 0x10d0) ? 1 : -1];
-
-// Backend point geometry.
-void RB_ProjectionMatrixChanged();
-void RB_SetViewMatrix(const D3DMATRIX *matrix);
-
-// Backend line geometry.
-struct GfxLineMaterialStateView
-{
-    byte prefix[0x2c];
-    unsigned int stateBits[2];
-};
-typedef char lineMaterialStateLayoutCheck[(offsetof(GfxLineMaterialStateView, stateBits) + sizeof(unsigned int) == 0x30) ? 1 : -1];
-
-// Backend presentation.
-extern const dvar_t *r_gamma;
-extern const dvar_t *r_ignoreHwGamma;
-void R_FlushStaticModelCache();
-void RB_UpdateLogging();
-void R_SetColorMappings();
-
-typedef char framePresentationLayoutCheck[(offsetof(r_backEndGlobals_t, projection2D) == 0x4bd
-    && offsetof(DxGlobals, dynamicIndexBuffer) == 0x2d8c
-    && offsetof(vidConfig_t, deviceSupportsGamma) == 0x28) ? 1 : -1];
-
-// PINNED PC backend dvar updates, 10033c50/207.
-extern const dvar_t *r_textureMode;
-extern const dvar_t *r_anisotropy;
-extern const dvar_t *r_cosinePowerMapShift;
-extern const dvar_t *r_outdoorFeather;
-extern const dvar_t *r_aaAlpha;
-void RB_DecideDefaultSamplerState();
-void RB_SetAnisotropy();
-void RB_SetAlphaAntiAliasingState(int stateBits0);
-void Image_RebuildCosinePowerMap(float shift);
-
-typedef char backendDvarFieldsCheck[(offsetof(r_backEndGlobals_t, codeConsts) + 50 * 16 == 0x320
-    && offsetof(DxGlobals, hasTransparencyMsaa) == 0x2d7e
-    && offsetof(DxState, activeStateBits) == 0x2008) ? 1 : -1];
-
-// PINNED PC text drawing, 10032370..10032c92.
-
-static void RB_CopyBackBufferToSurface(GfxImage *image);
-static void RB_ApplyEarlyPostEffectsCmd(GfxRenderCommandExecState *state);
-static void RB_SaveScreenCmd(GfxRenderCommandExecState *state);
-static void RB_BlurShadowCookiePass(float minCoord, float maxCoord);
-static void RB_BlurShadowCookieCmd(GfxRenderCommandExecState *state);
-static void RB_BlendSavedScreenCmd(GfxRenderCommandExecState *state);
-static void RB_StencilPlanesCmd(GfxRenderCommandExecState *state);
-static void RB_DrawTriangles(const Material *material, int technique, short indexCount,
-    const unsigned short *indices, short vertexCount, const float (*xyzw)[4],
-    const float (*normals)[3], const GfxColor *colors, const float (*texCoords)[2]);
-static void RB_DrawTrianglesCmd(GfxRenderCommandExecState *state);
-static void RB_DrawPoints2D(const GfxCmdDrawPoints *cmd);
-static void RB_DrawPoints3D(const GfxCmdDrawPoints *cmd);
-static void RB_DrawPointsCmd(GfxRenderCommandExecState *state);
-static void RB_DrawLines2D(int count, const GfxPointVertex *verts);
-void RB_DrawLines3D(int count, int width, const GfxPointVertex *verts, bool depthTest);
-static void RB_DrawLinesCmd(GfxRenderCommandExecState *state);
-void RB_EndFrame();
-void RB_UpdateBackendDvars();
-
-// PINNED 1002eaa0: both the copy and the release use the original retry path.
-static void RB_CopyBackBufferToSurface(GfxImage *image)
-{
-    IDirect3DSurface9 *imageSurface = Image_GetSurface(image);
-    R_DX_CALL(dx.device->StretchRect( dxState.renderTargetSurface, 0, imageSurface, 0, D3DTEXF_LINEAR ));
-    R_DX_CALL(imageSurface->Release());
-}
-
-// PINNED 10030c10, command25: publish the resolved target only after copying.
-static void RB_ApplyEarlyPostEffectsCmd(GfxRenderCommandExecState *state)
-{
-    RB_EndTessSurface();
-    backEnd.resolvedPostSunTarget = R_RENDERTARGET_NONE;
-    if (r_distortion->current.enabled || (r_rendererInUse->current.integer != 2
-        && dx.hasSeparateAlphaBlend && r_glow->current.enabled && !r_fullbright->current.enabled))
-    {
-        RB_CopyBackBufferToSurface(dx.renderTargets[R_RENDERTARGET_RESOLVED_POST_SUN].image);
-        backEnd.resolvedPostSunTarget = R_RENDERTARGET_RESOLVED_POST_SUN;
-    }
-    const GfxCmdHeader *header = (const GfxCmdHeader *)state->cmd;
-    state->cmd = (const byte *)header + header->byteCount;
-}
-
-// PINNED 10030c90: publish current scene time after the surface callbacks.
-static void RB_SaveScreenCmd(GfxRenderCommandExecState *state)
-{
-    RB_EndTessSurface();
-    RB_CopyBackBufferToSurface(dx.renderTargets[R_RENDERTARGET_SAVED_SCREEN].image);
-    rgp.savedScreenTime = backEnd.sceneDef.time;
-    const GfxCmdHeader *header = (const GfxCmdHeader *)state->cmd;
-    state->cmd = (const byte *)header + header->byteCount;
-}
-
-// PINNED 10030920: role name; dimensions/image precede copy, material follows it.
-static void RB_BlurShadowCookiePass(float minCoord, float maxCoord)
-{
-    float width = (float)dxState.renderTargetWidth;
-    float height = (float)dxState.renderTargetHeight;
-    GfxImage *image = dx.renderTargets[R_RENDERTARGET_SHADOWCOOKIE_BLUR].image;
-    RB_CopyBackBufferToSurface(image);
-    backEnd.currentFeedbackImage = image;
-    RB_DrawStretchPic(rgp.shadowCookieBlurMaterial, 1.0f, 1.0f, width - 2.0f, height - 2.0f,
-        minCoord, minCoord, maxCoord, maxCoord, 0xffffffff);
-    RB_EndSurface();
-}
-
-// PINNED 100309a0, command28: complete both passes before reloading sc_blur.
-static void RB_BlurShadowCookieCmd(GfxRenderCommandExecState *state)
-{
-    RB_EndTessSurface();
-    for (int iteration = 0; iteration < sc_blur->current.integer; ++iteration)
-    {
-        RB_BlurShadowCookiePass(0.01171875f, 0.99609375f);
-        RB_BlurShadowCookiePass(0.00390625f, 0.98828125f);
     }
     const GfxCmdHeader *header = (const GfxCmdHeader *)state->cmd;
     state->cmd = (const byte *)header + header->byteCount;
@@ -1296,26 +1509,388 @@ static void RB_StencilPlanesCmd(GfxRenderCommandExecState *state)
     state->cmd = (const byte *)header + header->byteCount;
 }
 
-// PINNED 10031d20: role name; retain packet arrays/counts across surface callbacks.
-static void RB_DrawTriangles(const Material *material, int technique, short indexCount,
-    const unsigned short *indices, short vertexCount, const float (*xyzw)[4],
-    const float (*normals)[3], const GfxColor *colors, const float (*texCoords)[2])
+// Backend light, stencil, shadow and clip commands.
+// PINNED 10031f60: keep the original payload across the surface flush.
+static void RB_SetLightPropertiesCmd(GfxRenderCommandExecState *state)
+{
+    const GfxCmdSetLightProperties *cmd = (const GfxCmdSetLightProperties *)state->cmd;
+    RB_EndTessSurface();
+    GfxBackEndLightSettings *light = &backEnd.light[cmd->lightIndex];
+    memcpy(light->ambient, cmd->ambient, sizeof(light->ambient));
+    memcpy(light->color, cmd->color, sizeof(light->color));
+    memcpy(light->specular, cmd->specular, sizeof(light->specular));
+    light->def = cmd->lightDef;
+    memcpy(light->position, cmd->position, sizeof(light->position));
+    memcpy(backEnd.codeConsts[3 + cmd->lightIndex], light->position, 16);
+    memcpy(backEnd.codeConsts[7 + cmd->lightIndex], light->ambient, 16);
+    memcpy(backEnd.codeConsts[5 + cmd->lightIndex], light->color, 16);
+    memcpy(backEnd.codeConsts[9 + cmd->lightIndex], light->specular, 16);
+    const GfxCmdHeader *header = (const GfxCmdHeader *)state->cmd;
+    state->cmd = (const byte *)header + header->byteCount;
+}
+
+// PINNED 1002fe70: full-target viewport and BGRA color conversion.
+void RB_ClearScreen(byte whichToClear, const float *color, float depth, byte stencil)
+{
+	DWORD clearFlags = 0;
+	if (whichToClear & 2)
+		clearFlags |= D3DCLEAR_ZBUFFER;
+	if (whichToClear & 4)
+		clearFlags |= D3DCLEAR_STENCIL;
+	if (whichToClear & 1)
+		clearFlags |= D3DCLEAR_TARGET;
+	GfxViewport viewport;
+	viewport.x = 0;
+	viewport.y = 0;
+	viewport.width = dxState.renderTargetWidth;
+	viewport.height = dxState.renderTargetHeight;
+	RB_SetViewport(&viewport);
+	backEnd.viewportIsDirty = 1;
+	union { DWORD packed; byte array[4]; } nativeColor;
+	R_QuantizeCachedColor(color, nativeColor.array);
+	R_DX_CALL(dx.device->Clear( 0, 0, clearFlags, nativeColor.packed, depth, stencil ));
+}
+
+// PINNED 1002ff50: advance using the possibly updated execution-state pointer.
+void RB_ClearScreenCmd(GfxRenderCommandExecState *execState)
+{
+	const GfxCmdClearScreen *cmd = (const GfxCmdClearScreen *)execState->cmd;
+	RB_ClearScreen(cmd->whichToClear, cmd->color, cmd->depth, cmd->stencil);
+	const GfxCmdHeader *header = (const GfxCmdHeader *)execState->cmd;
+	execState->cmd = (const byte *)header + header->byteCount;
+}
+
+// PINNED 1002ff80: preserve constant27 across four channel mixer draws.
+static void RB_DrawResolvedChannelDebug()
+{
+    float width = dxState.renderTargetWidth * 0.5f;
+    float height = dxState.renderTargetHeight * 0.5f;
+    float saved[4]; memcpy(saved, backEnd.codeConsts[27], sizeof(saved));
+    backEnd.currentFeedbackImage = dx.renderTargets[R_RENDERTARGET_DYNAMICSHADOWS].image;
+    float quarterWidth = width * 0.5f, quarterHeight = height * 0.5f;
+    RB_SetRenderTarget(R_RENDERTARGET_FRAME_BUFFER);
+    for (int channel = 0; channel < 4; ++channel)
+    {
+        for (int component = 0; component < 4; ++component)
+            backEnd.codeConsts[27][component] = component == channel ? 1.0f : 0.0f;
+        float x = channel & 1 ? width : quarterWidth;
+        float y = channel & 2 ? height : quarterHeight;
+        float s = channel & 1 ? 0.5f : 0.25f;
+        float t = channel & 2 ? 0.5f : 0.25f;
+        RB_DrawStretchPic(rgp.colorChannelMixerMaterial, x, y, quarterWidth, quarterHeight,
+            s, t, s + 0.25f, t + 0.25f, 0xffffffff);
+        RB_EndSurface();
+    }
+    memcpy(backEnd.codeConsts[27], saved, sizeof(saved));
+}
+
+// PINNED 10030190: three color quadrants and a separate alpha quadrant.
+static void RB_DrawFrameColorDebug()
+{
+    float width = dxState.renderTargetWidth * 0.5f;
+    float height = dxState.renderTargetHeight * 0.5f;
+    float quarterWidth = width * 0.5f, quarterHeight = height * 0.5f;
+    // PINNED 10030190/286: retail builds each color byte by byte
+    byte color[4];
+    color[0] = 0; color[1] = 0; color[2] = 255; color[3] = 255;
+    RB_DrawStretchPic(rgp.frameColorDebugMaterial, quarterWidth, quarterHeight, quarterWidth,
+        quarterHeight, 0.0f, 0.0f, 1.0f, 1.0f, *(unsigned int *)color);
+    color[0] = 0; color[1] = 255; color[2] = 0; color[3] = 255;
+    RB_DrawStretchPic(rgp.frameColorDebugMaterial, width, quarterHeight, quarterWidth,
+        quarterHeight, 0.0f, 0.0f, 1.0f, 1.0f, *(unsigned int *)color);
+    color[0] = 255; color[1] = 0; color[2] = 0; color[3] = 255;
+    RB_DrawStretchPic(rgp.frameColorDebugMaterial, quarterWidth, height, quarterWidth,
+        quarterHeight, 0.0f, 0.0f, 1.0f, 1.0f, *(unsigned int *)color);
+    color[0] = 255; color[1] = 255; color[2] = 255; color[3] = 255;
+    RB_DrawStretchPic(rgp.frameAlphaDebugMaterial, width, height, quarterWidth,
+        quarterHeight, 0.0f, 0.0f, 1.0f, 1.0f, *(unsigned int *)color);
+    RB_EndSurface();
+}
+
+// PINNED 100302b0: the existence check tests the float-Z SURFACE, not its image.
+static void RB_DrawFloatZDebug()
+{
+    if (!dx.renderTargets[R_RENDERTARGET_FLOAT_Z].colorSurface)
+        return;
+    float width = dxState.renderTargetWidth * 0.5f;
+    float height = dxState.renderTargetHeight * 0.5f;
+    float saved[4]; memcpy(saved, backEnd.codeConsts[27], sizeof(saved));
+    RB_SetRenderTarget(R_RENDERTARGET_FRAME_BUFFER);
+    backEnd.currentFeedbackImage = dx.renderTargets[R_RENDERTARGET_FLOAT_Z].image;
+    backEnd.codeConsts[27][0] = 0.001f;
+    backEnd.codeConsts[27][1] = backEnd.codeConsts[27][2] = backEnd.codeConsts[27][3] = 0.0f;
+    RB_DrawStretchPic(rgp.colorChannelMixerMaterial, width * 0.5f, height * 0.5f,
+        width, height, 0.25f, 0.25f, 0.75f, 0.75f, 0xffffffff);
+    RB_EndSurface();
+    memcpy(backEnd.codeConsts[27], saved, sizeof(saved));
+}
+
+// PINNED 100303c0: the dynamic-shadow RGB view uses the original luminance mix.
+static void RB_DrawShadowDebug()
+{
+    float width = dxState.renderTargetWidth * 0.5f;
+    float height = dxState.renderTargetHeight * 0.5f;
+    float saved[4]; memcpy(saved, backEnd.codeConsts[27], sizeof(saved));
+    RB_SetRenderTarget(R_RENDERTARGET_FRAME_BUFFER);
+    backEnd.currentFeedbackImage = dx.renderTargets[R_RENDERTARGET_DYNAMICSHADOWS].image;
+    backEnd.codeConsts[27][0] = 0.333f;
+    backEnd.codeConsts[27][1] = 0.334f;
+    backEnd.codeConsts[27][2] = 0.333f;
+    backEnd.codeConsts[27][3] = 0.0f;
+    RB_DrawStretchPic(rgp.colorChannelMixerMaterial, width * 0.5f, height * 0.5f,
+        width, height, 0.25f, 0.25f, 0.75f, 0.75f, 0xffffffff);
+    RB_EndSurface();
+    memcpy(backEnd.codeConsts[27], saved, sizeof(saved));
+}
+
+// PINNED 100304d0: intensity indexing follows the sorted glow radius index.
+static void RB_DrawGlowImage(int index, GfxImage *image)
+{
+    float sky = ((const GfxPostWorldView *)rgp.world)->skyImage
+        ? r_glowSkyBleedIntensity[index]->current.value : 0.0f;
+    float bloom = r_glowBloomIntensity[index]->current.value;
+    const Material *material = sky == 0.0f ? rgp.glowApplyBloomMaterial : rgp.glowApplySkyBleedMaterial;
+    backEnd.codeConsts[33][0] = sky;
+    backEnd.codeConsts[33][1] = 0.0f;
+    backEnd.codeConsts[33][2] = 0.0f;
+    backEnd.codeConsts[33][3] = bloom;
+    backEnd.currentFeedbackImage = image;
+    RB_DrawStretchPic(material, 0.0f, 0.0f, (float)dxState.renderTargetWidth,
+        (float)dxState.renderTargetHeight, 0.0f, 0.0f, 1.0f, 1.0f, 0xffffffff);
+    RB_EndSurface();
+}
+
+// PINNED 10030580: images stay in filter order; intensity index alternates.
+static void RB_DrawGlowImages()
+{
+    int index = backEnd.glowIndexFirst;
+    for (int pass = 0; pass < backEnd.glowCount; ++pass)
+    {
+        RB_DrawGlowImage(index, backEnd.glowImage[pass]);
+        index = 1 - index;
+    }
+    backEnd.glowCount = 0;
+}
+
+// PINNED 100305d0: ascending active radii and their original intensity ordering.
+static int RB_GetGlowRadii(float radius[2])
+{
+    radius[0] = 0.0f;
+    if (r_glowBloomIntensity[0]->current.value > 0.0f
+        || (((const GfxPostWorldView *)rgp.world)->skyImage && r_glowSkyBleedIntensity[0]->current.value > 0.0f))
+        radius[0] = r_glowRadius[0]->current.value;
+    radius[1] = 0.0f;
+    if (r_glowBloomIntensity[1]->current.value > 0.0f
+        || (((const GfxPostWorldView *)rgp.world)->skyImage && r_glowSkyBleedIntensity[1]->current.value > 0.0f))
+        radius[1] = r_glowRadius[1]->current.value;
+    if (radius[1] != 0.0f && (radius[0] == 0.0f || radius[0] > radius[1]))
+    {
+        float swap = radius[0]; radius[0] = radius[1]; radius[1] = swap;
+        return 1;
+    }
+    return 0;
+}
+
+// PINNED 100306b0: float desaturation, no invented pass counters.
+static void RB_GenerateGlowImages()
+{
+    float cutoff = r_glowBloomCutoff->current.value;
+    float desaturation = r_glowBloomDesaturation->current.value;
+    backEnd.codeConsts[32][0] = cutoff;
+    backEnd.codeConsts[32][1] = 1.0f / (1.0f - cutoff);
+    backEnd.codeConsts[32][2] = 0.0f;
+    backEnd.codeConsts[32][3] = desaturation;
+    float radius[2];
+    backEnd.glowIndexFirst = RB_GetGlowRadii(radius);
+    RB_GlowFilterImage(radius);
+}
+
+// PINNED 10030710: small radii use a fixed filter with reduced HIGH alpha.
+static void RB_DrawBlur(float radius)
+{
+    float minimum = ri.GetVirtualWidthFromRealWidth(3.0f);
+    unsigned int color = 0xffffffff;
+    if (radius < minimum)
+    {
+        byte alpha = (byte)I_fround(radius / minimum * 255.0f);
+        color = (color & 0xffffff) | ((unsigned int)alpha << 24);
+        radius = minimum;
+    }
+    RB_GaussianFilterImage(radius, R_RENDERTARGET_BLURRED_SCREEN);
+    RB_SetRenderTarget(R_RENDERTARGET_FRAME_BUFFER);
+    backEnd.currentFeedbackImage = dx.renderTargets[R_RENDERTARGET_BLURRED_SCREEN].image;
+    RB_DrawStretchPic(rgp.feedbackBlendMaterial, 0.0f, 0.0f, (float)dxState.renderTargetWidth,
+        (float)dxState.renderTargetHeight, 0.0f, 0.0f, 1.0f, 1.0f, color);
+    RB_EndSurface();
+}
+
+// PINNED 100307e0: replicate the one-channel table for the target swap chain.
+void RB_SetGammaRamp(const GfxGammaRamp *gammaTable)
+{
+	D3DGAMMARAMP ramp;
+	for (int index = 0; index < 256; ++index)
+	{
+		ramp.red[index] = gammaTable->entries[index];
+		ramp.green[index] = gammaTable->entries[index];
+		ramp.blue[index] = gammaTable->entries[index];
+	}
+	dx.device->SetGammaRamp(dx.targetWindowIndex, 0, &ramp);
+}
+
+// Name unconfirmed; PINNED out-of-line copy 10030840.
+unsigned char RB_NeedsBlur(float blurRadius)
+{
+    return r_rendererInUse->current.integer != 2
+        && (r_blur->current.value > 0.0f || blurRadius > 0.0f);
+}
+
+// Name unconfirmed; PINNED out-of-line copy 10030880.
+unsigned char RB_NeedsGlow()
+{
+    return r_rendererInUse->current.integer != 2 && dx.hasSeparateAlphaBlend
+        && r_glow->current.enabled && !r_fullbright->current.enabled;
+}
+
+// PINNED 100308c0: debug paths are mutually exclusive and ordered.
+static void RB_DrawPostDebug()
+{
+    int debug = r_showFbColorDebug->current.integer;
+    if (debug == 1)
+        RB_DrawFrameColorDebug();
+    else if (r_rendererInUse->current.integer != 2)
+    {
+        if (debug == 2)
+            RB_DrawResolvedChannelDebug();
+        else if (r_showFloatZDebug->current.enabled)
+            RB_DrawFloatZDebug();
+        else if (sc_showDebug->current.enabled)
+            RB_DrawShadowDebug();
+    }
+}
+
+// PINNED 10030920: role name; dimensions/image precede copy, material follows it.
+static void RB_BlurShadowCookiePass(float minCoord, float maxCoord)
+{
+    float width = (float)dxState.renderTargetWidth;
+    float height = (float)dxState.renderTargetHeight;
+    GfxImage *image = dx.renderTargets[R_RENDERTARGET_SHADOWCOOKIE_BLUR].image;
+    RB_CopyBackBufferToSurface(image);
+    backEnd.currentFeedbackImage = image;
+    RB_DrawStretchPic(rgp.shadowCookieBlurMaterial, 1.0f, 1.0f, width - 2.0f, height - 2.0f,
+        minCoord, minCoord, maxCoord, maxCoord, 0xffffffff);
+    RB_EndSurface();
+}
+
+// PINNED 100309a0, command28: complete both passes before reloading sc_blur.
+static void RB_BlurShadowCookieCmd(GfxRenderCommandExecState *state)
 {
     RB_EndTessSurface();
-    if (backEnd.projection2D)
-        RB_Set3D();
-    RB_SetTessTechnique(material, technique, 31);
-    if (tess.vertexCount + vertexCount > 5450 || tess.indexCount + indexCount > 0x100000)
-        RB_TessOverflow();
-    for (int index = 0; index < indexCount; ++index)
-        tess.indices[tess.indexCount + index] = (unsigned short)(tess.vertexCount + indices[index]);
-    for (int vertex = 0; vertex < vertexCount; ++vertex)
-        RB_SetLitVertex4D(tess.vertexCount + vertex, xyzw[vertex][0], xyzw[vertex][1],
-            xyzw[vertex][2], xyzw[vertex][3], normals[vertex][0], normals[vertex][1],
-            normals[vertex][2], texCoords[vertex][0], texCoords[vertex][1], colors + vertex);
-    tess.indexCount += indexCount;
-    tess.vertexCount += vertexCount;
-    RB_EndSurface();
+    for (int iteration = 0; iteration < sc_blur->current.integer; ++iteration)
+    {
+        RB_BlurShadowCookiePass(0.01171875f, 0.99609375f);
+        RB_BlurShadowCookiePass(0.00390625f, 0.98828125f);
+    }
+    const GfxCmdHeader *header = (const GfxCmdHeader *)state->cmd;
+    state->cmd = (const byte *)header + header->byteCount;
+}
+
+// Name unconfirmed; PINNED out-of-line copy 10030a20.
+float RB_GetBlurRadius(float blurRadius)
+{
+    float blur = r_blur->current.value;
+    return sqrtf(blur * blur + blurRadius * blurRadius);
+}
+
+// name unconfirmed: needCopy test from the late post-effects command
+unsigned char RB_NeedsSceneCopy(float blurRadius)
+{
+	int renderer;
+
+	renderer = r_rendererInUse->current.integer;
+	if (renderer != 2 && dx.hasSeparateAlphaBlend && r_glow->current.enabled && !r_fullbright->current.enabled)
+		return 1;
+	if (r_showFbColorDebug->current.integer == 2)
+		return 1;
+	if (renderer == 2)
+		return 0;
+	if (r_blur->current.value > 0.0f)
+		return 1;
+	if (blurRadius > 0.0f)
+		return 1;
+	return 0;
+}
+
+// PINNED 10030ab0: resolve once, glow first, blur second.
+static void RB_ApplyLatePostEffects(float blurRadius)
+{
+    if (backEnd.resolvedSceneTarget == R_RENDERTARGET_NONE)
+    {
+        RB_CopyBackBufferToSurface(dx.renderTargets[R_RENDERTARGET_RESOLVED_SCENE].image);
+        backEnd.resolvedSceneTarget = R_RENDERTARGET_RESOLVED_SCENE;
+    }
+    if (r_rendererInUse->current.integer != 2 && dx.hasSeparateAlphaBlend
+        && r_glow->current.enabled && !r_fullbright->current.enabled)
+    {
+        RB_GenerateGlowImages();
+        RB_SetRenderTarget(R_RENDERTARGET_FRAME_BUFFER);
+        RB_DrawGlowImages();
+    }
+    if (r_rendererInUse->current.integer != 2
+        && (r_blur->current.value > 0.0f || blurRadius > 0.0f))
+    {
+        float blur = r_blur->current.value;
+        RB_DrawBlur(sqrtf(blur * blur + blurRadius * blurRadius));
+    }
+}
+
+// PINNED 10030b60: capture packet before the flush; advance live state after effects.
+static void RB_DrawSunPostEffectsCmd(GfxRenderCommandExecState *state)
+{
+    const GfxCmdSunView *cmd = (const GfxCmdSunView *)state->cmd;
+    RB_EndTessSurface();
+    RB_DrawSunPostEffects(cmd->viewIndex);
+    const byte *next = (const byte *)state->cmd;
+    state->cmd = next + ((const GfxCmdHeader *)next)->byteCount;
+}
+
+// PINNED 10030ba0: capture packet before flush, target after it; advance live cursor.
+static void RB_ApplyLatePostEffectsCmd(GfxRenderCommandExecState *state)
+{
+    const GfxCmdLatePost *cmd = (const GfxCmdLatePost *)state->cmd;
+    RB_EndTessSurface();
+    GfxRenderTargetId target = dxState.renderTargetId;
+    backEnd.resolvedSceneTarget = R_RENDERTARGET_NONE;
+    if (RB_NeedsSceneCopy(cmd->blurRadius))
+        RB_ApplyLatePostEffects(cmd->blurRadius);
+    RB_SetRenderTarget(target);
+    RB_DrawPostDebug();
+    const byte *next = (const byte *)state->cmd;
+    state->cmd = next + ((const GfxCmdHeader *)next)->byteCount;
+}
+
+// PINNED 10030c10, command25: publish the resolved target only after copying.
+static void RB_ApplyEarlyPostEffectsCmd(GfxRenderCommandExecState *state)
+{
+    RB_EndTessSurface();
+    backEnd.resolvedPostSunTarget = R_RENDERTARGET_NONE;
+    if (r_distortion->current.enabled || (r_rendererInUse->current.integer != 2
+        && dx.hasSeparateAlphaBlend && r_glow->current.enabled && !r_fullbright->current.enabled))
+    {
+        RB_CopyBackBufferToSurface(dx.renderTargets[R_RENDERTARGET_RESOLVED_POST_SUN].image);
+        backEnd.resolvedPostSunTarget = R_RENDERTARGET_RESOLVED_POST_SUN;
+    }
+    const GfxCmdHeader *header = (const GfxCmdHeader *)state->cmd;
+    state->cmd = (const byte *)header + header->byteCount;
+}
+
+// PINNED 10030c90: publish current scene time after the surface callbacks.
+static void RB_SaveScreenCmd(GfxRenderCommandExecState *state)
+{
+    RB_EndTessSurface();
+    RB_CopyBackBufferToSurface(dx.renderTargets[R_RENDERTARGET_SAVED_SCREEN].image);
+    rgp.savedScreenTime = backEnd.sceneDef.time;
+    const GfxCmdHeader *header = (const GfxCmdHeader *)state->cmd;
+    state->cmd = (const byte *)header + header->byteCount;
 }
 
 // PINNED 10030cd0: alpha is the high byte; existing I_fround stays uncredited.
@@ -1564,6 +2139,28 @@ static void RB_DrawLinesCmd(GfxRenderCommandExecState *state)
     state->cmd = (const byte *)header + header->byteCount;
 }
 
+// PINNED 10031d20: role name; retain packet arrays/counts across surface callbacks.
+static void RB_DrawTriangles(const Material *material, int technique, short indexCount,
+    const unsigned short *indices, short vertexCount, const float (*xyzw)[4],
+    const float (*normals)[3], const GfxColor *colors, const float (*texCoords)[2])
+{
+    RB_EndTessSurface();
+    if (backEnd.projection2D)
+        RB_Set3D();
+    RB_SetTessTechnique(material, technique, 31);
+    if (tess.vertexCount + vertexCount > 5450 || tess.indexCount + indexCount > 0x100000)
+        RB_TessOverflow();
+    for (int index = 0; index < indexCount; ++index)
+        tess.indices[tess.indexCount + index] = (unsigned short)(tess.vertexCount + indices[index]);
+    for (int vertex = 0; vertex < vertexCount; ++vertex)
+        RB_SetLitVertex4D(tess.vertexCount + vertex, xyzw[vertex][0], xyzw[vertex][1],
+            xyzw[vertex][2], xyzw[vertex][3], normals[vertex][0], normals[vertex][1],
+            normals[vertex][2], texCoords[vertex][0], texCoords[vertex][1], colors + vertex);
+    tess.indexCount += indexCount;
+    tess.vertexCount += vertexCount;
+    RB_EndSurface();
+}
+
 // PINNED 10031e90, command32: signed short counts determine the five packed arrays.
 static void RB_DrawTrianglesCmd(GfxRenderCommandExecState *state)
 {
@@ -1583,6 +2180,590 @@ static void RB_DrawTrianglesCmd(GfxRenderCommandExecState *state)
         (const GfxColor *)colors, (const float (*)[2])texCoords);
     const GfxCmdHeader *header = (const GfxCmdHeader *)state->cmd;
     state->cmd = (const byte *)header + header->byteCount;
+}
+
+// PINNED 10031ef0: image traversal may replace the live command cursor.
+static void RB_TouchAllImagesCmd(GfxRenderCommandExecState *state)
+{
+    RB_TouchAllImages();
+    const GfxCmdHeader *header = (const GfxCmdHeader *)state->cmd;
+    state->cmd = (const byte *)header + header->byteCount;
+}
+
+// PINNED 10031f10: capture the payload before flushing; advance from live state.
+static void RB_SetMaterialColorCmd(GfxRenderCommandExecState *state)
+{
+    const GfxCmdSetMaterialColor *cmd = (const GfxCmdSetMaterialColor *)state->cmd;
+    RB_EndTessSurface();
+    memcpy(backEnd.codeConsts[27], cmd->color, sizeof(cmd->color));
+    const GfxCmdHeader *header = (const GfxCmdHeader *)state->cmd;
+    state->cmd = (const byte *)header + header->byteCount;
+}
+
+// PINNED 1002fd60: no surface flush; counts are reloaded after device callbacks.
+static void RB_SetClipPlanesCmd(GfxRenderCommandExecState *state)
+{
+    const GfxCmdSetClipPlanes *cmd = (const GfxCmdSetClipPlanes *)state->cmd;
+    if (dxState.clipPlaneCount != cmd->clipPlaneCount)
+    {
+        R_DX_CALL(dx.device->SetRenderState( D3DRS_CLIPPLANEENABLE,
+            (1u << (cmd->clipPlaneCount & 31)) - 1 ));
+        dxState.clipPlaneCount = cmd->clipPlaneCount;
+    }
+    const float *plane = &cmd->clipPlanes[0][0];
+    for (int index = 0; index < cmd->clipPlaneCount; ++index, plane += 4)
+        R_DX_CALL(dx.device->SetClipPlane( index, plane ));
+    const GfxCmdHeader *header = (const GfxCmdHeader *)state->cmd;
+    state->cmd = (const byte *)header + header->byteCount;
+}
+
+// PINNED 100320e0: target selection can change the live command pointer.
+static void RB_SetRenderTargetCmd(GfxRenderCommandExecState *state)
+{
+    const GfxCmdSetRenderTarget *cmd = (const GfxCmdSetRenderTarget *)state->cmd;
+    RB_EndTessSurface();
+    RB_SetRenderTarget(cmd->renderTargetId);
+    const GfxCmdHeader *header = (const GfxCmdHeader *)state->cmd;
+    state->cmd = (const byte *)header + header->byteCount;
+}
+
+// name unconfirmed: frustum vectors from RB_BeginViewCmd
+void RB_SetFrustumConstants()
+{
+	const GfxViewParms *viewParms;
+	float invProjDist;
+	float twoInvProjDist;
+
+	viewParms = backEnd.viewParms;
+	invProjDist = 1.0f / viewParms->inverseViewProjectionMatrix._44;
+	RB_SetCodeConstant(15, invProjDist * viewParms->inverseViewProjectionMatrix._41 - viewParms->origin[0], invProjDist * viewParms->inverseViewProjectionMatrix._42 - viewParms->origin[1], invProjDist * viewParms->inverseViewProjectionMatrix._43 - viewParms->origin[2], 0.0f);
+	twoInvProjDist = invProjDist * 2.0f;
+	RB_SetCodeConstant(16, twoInvProjDist * viewParms->inverseViewProjectionMatrix._11, twoInvProjDist * viewParms->inverseViewProjectionMatrix._12, twoInvProjDist * viewParms->inverseViewProjectionMatrix._13, 0.0f);
+	RB_SetCodeConstant(17, -(twoInvProjDist * viewParms->inverseViewProjectionMatrix._21), -(twoInvProjDist * viewParms->inverseViewProjectionMatrix._22), -(twoInvProjDist * viewParms->inverseViewProjectionMatrix._23), 0.0f);
+}
+
+// PINNED 100321f0: retain packet across flush, then use shared viewport/matrix code.
+static void RB_BeginViewCmd(GfxRenderCommandExecState *state)
+{
+    const GfxCmdBeginView *cmd = (const GfxCmdBeginView *)state->cmd;
+    RB_EndTessSurface();
+    backEnd.viewCount = cmd->viewCount;
+    backEnd.sceneDef = cmd->sceneDef;
+    backEnd.viewParms = cmd->viewParms;
+    backEnd.lodParms = cmd->lodParms;
+    backEnd.sceneViewport.x = backEnd.viewParms->viewport.X;
+    backEnd.sceneViewport.y = backEnd.viewParms->viewport.Y;
+    backEnd.sceneViewport.width = backEnd.viewParms->viewport.Width;
+    backEnd.sceneViewport.height = backEnd.viewParms->viewport.Height;
+    backEnd.viewProjectionMatrix = backEnd.viewParms->viewProjectionMatrix;
+    backEnd.tileIndex = 0;
+    backEnd.tileCount = 1;
+    backEnd.width = vidConfig.width;
+    backEnd.height = vidConfig.height;
+    if (!dxState.viewportBehavior)
+        RB_UpdateViewportConstants();
+    RB_SetFrustumConstants();
+    RB_Set3D();
+    const GfxCmdHeader *header = (const GfxCmdHeader *)state->cmd;
+    state->cmd = (const byte *)header + header->byteCount;
+}
+
+// PINNED 10032310: copy the captured rectangle, then update constants.
+static void RB_SetViewportCmd(GfxRenderCommandExecState *state)
+{
+    const GfxCmdSetViewport *cmd = (const GfxCmdSetViewport *)state->cmd;
+    RB_EndTessSurface();
+    backEnd.sceneViewport = cmd->viewport;
+    backEnd.viewportIsDirty = 1;
+    RB_UpdateViewportConstants();
+    const GfxCmdHeader *header = (const GfxCmdHeader *)state->cmd;
+    state->cmd = (const byte *)header + header->byteCount;
+}
+
+void RB_LookupColor(byte c, byte *color)
+{
+    static const byte color_table[8][4] = {
+        {0, 0, 0, 255}, {255, 0, 0, 255}, {0, 255, 0, 255}, {255, 255, 0, 255},
+        {0, 0, 255, 255}, {0, 255, 255, 255}, {255, 0, 255, 255}, {255, 255, 255, 255}
+    };
+    unsigned int index = (byte)(c - '0');
+    if (index >= 10)
+        index = 7;
+    if (index < 8)
+        memcpy(color, color_table[index], 4);
+    else if (c == '8')
+        memcpy(color, &backEnd.color_allies, 4);
+    else if (c == '9')
+        memcpy(color, &backEnd.color_axis, 4);
+    else
+        color[0] = color[1] = color[2] = color[3] = 255;
+}
+
+// Name unconfirmed; PINNED 100323c0/49: uncalled glyph quad draw through RB_DrawStretchPic.
+void RB_DrawGlyphStretchPic(const Material *material, float x, float y, float w, float h,
+    const Glyph *glyph, unsigned int color)
+{
+    RB_DrawStretchPic(material, x, y, w, h, glyph->s0, glyph->t0, glyph->s1, glyph->t1, color);
+}
+
+// Private name unconfirmed; the PC cursor has one pass and signed time division.
+static void RB_DrawTextCursor(const Material *material, char cursor, float x, float y,
+    Font_s *font, float xScale, float yScale, GfxColor color)
+{
+    if ((ri.Milliseconds() / 256) & 1)
+        return;
+    Glyph *glyph = R_GetCharacterGlyph(font, (byte)cursor);
+    RB_DrawStretchPic(material, x, glyph->y0 * yScale + y,
+        glyph->pixelWidth * xScale, glyph->pixelHeight * yScale,
+        glyph->s0, glyph->t0, glyph->s1, glyph->t1, color);
+}
+
+// Mac name RB_UpdateColorInternal.
+static void RB_UpdateColorInternal(const float *floatColor, unsigned char *color)
+{
+	color[0] = (unsigned char)I_fround(floatColor[0] * 255.0f);
+	color[1] = (unsigned char)I_fround(floatColor[1] * 255.0f);
+	color[2] = (unsigned char)I_fround(floatColor[2] * 255.0f);
+	color[3] = (unsigned char)I_fround(floatColor[3] * 255.0f);
+}
+
+// Retail symbol R_ShutdownDebug is a Ghidra mislabel; Mac name RB_UpdateColor.
+void RB_UpdateColor(const float *color_allies, const float *color_axis)
+{
+	RB_UpdateColorInternal(color_allies, (unsigned char *)&backEnd.color_allies);
+	RB_UpdateColorInternal(color_axis, (unsigned char *)&backEnd.color_axis);
+}
+
+static void RB_DrawTextWithCursor(const char *text, int maxChars, Font_s *font,
+    float x, float y, float xScale, float yScale, GfxColor color,
+    int style, int cursorPos, char cursor)
+{
+    const Material *material = font->material;
+    GfxColor newColor = color;
+    GfxColor black = color & 0xff000000;
+    x -= xScale * 0.5f;
+    y -= yScale * 0.5f;
+    float startX = x;
+    float xOffset = 0.0f;
+    int count = 0;
+    while (*text && maxChars)
+    {
+        unsigned int letter = ri.SEH_ReadCharFromString(&text, 0);
+        if (letter == '^' && text && *text != '^' && *text >= '0' && *text <= '9')
+        {
+            if ((byte)(*text - '0') == 7)
+                newColor = color;
+            else
+            {
+                byte rgba[4];
+                RB_LookupColor((byte)*text, rgba);
+                newColor = (color & 0xff000000) | (rgba[0] << 16) | (rgba[1] << 8) | rgba[2];
+            }
+            ++text;
+            count += 2;
+            continue;
+        }
+        if (letter == '\n')
+        {
+            y += font->pixelHeight * yScale;
+            x = startX;
+            continue;
+        }
+        if (letter == '\r')
+        {
+            x = startX;
+            continue;
+        }
+        Glyph *glyph = R_GetCharacterGlyph(font, letter);
+        xOffset = glyph->x0 * xScale;
+        float yOffset = glyph->y0 * yScale;
+        if (style == 3 || style == 6)
+        {
+            float offset = (float)(byte)((style != 3) + 1);
+            RB_DrawStretchPic(material, offset + xOffset + x, yOffset + offset + y,
+                glyph->pixelWidth * xScale, glyph->pixelHeight * yScale,
+                glyph->s0, glyph->t0, glyph->s1, glyph->t1, black);
+        }
+        float glyphX = xOffset + x;
+        RB_DrawStretchPic(material, glyphX, yOffset + y,
+            glyph->pixelWidth * xScale, glyph->pixelHeight * yScale,
+            glyph->s0, glyph->t0, glyph->s1, glyph->t1, newColor);
+        if (count == cursorPos)
+            RB_DrawTextCursor(material, cursor, glyphX, y, font, xScale, yScale, newColor);
+        ++count;
+        --maxChars;
+        x += glyph->dx * xScale;
+    }
+    if (count == cursorPos)
+        RB_DrawTextCursor(material, cursor, xOffset + x, y, font, xScale, yScale, newColor);
+}
+
+// Private name unconfirmed; PC 10032890 uses a 16-bit index write cursor.
+static void RB_DrawTextQuad(const Material *material, const float *org,
+    const float *width, const float *height, const Glyph *glyph, GfxColor color)
+{
+    RB_SetTessTechnique(material, 3, 31);
+    if (tess.vertexCount + 4 > 5450 || tess.indexCount + 6 > 0x100000)
+        RB_TessOverflow();
+    int vertex = tess.vertexCount;
+    unsigned short index = (unsigned short)tess.indexCount;
+    tess.vertexCount += 4;
+    tess.indexCount += 6;
+    tess.indices[index] = (unsigned short)(vertex + 3);
+    tess.indices[index + 1] = (unsigned short)vertex;
+    tess.indices[index + 2] = (unsigned short)(vertex + 2);
+    tess.indices[index + 3] = (unsigned short)(vertex + 2);
+    tess.indices[index + 4] = (unsigned short)vertex;
+    tess.indices[index + 5] = (unsigned short)(vertex + 1);
+    vertex = (unsigned short)vertex;
+    RB_SetVertex3D(vertex, org[0], org[1], org[2], glyph->s0, glyph->t0, &color);
+    RB_SetVertex3D(vertex + 1, org[0] + width[0], width[1] + org[1], org[2] + width[2],
+        glyph->s1, glyph->t0, &color);
+    RB_SetVertex3D(vertex + 2, org[0] + width[0] + height[0], width[1] + org[1] + height[1],
+        org[2] + width[2] + height[2], glyph->s1, glyph->t1, &color);
+    RB_SetVertex3D(vertex + 3, org[0] + height[0], org[1] + height[1], org[2] + height[2],
+        glyph->s0, glyph->t1, &color);
+}
+
+void RB_DrawTextInSpace(const char *text, Font_s *font, const float *org,
+    const float *xPixelStep, const float *yPixelStep, GfxColor color)
+{
+    const Material *material = font->material;
+    RB_SetMatricesForView(backEnd.viewParms);
+    float start[3];
+    start[0] = org[0] - xPixelStep[0] * 0.5f - yPixelStep[0] * 0.5f;
+    start[1] = org[1] - xPixelStep[1] * 0.5f - yPixelStep[1] * 0.5f;
+    start[2] = org[2] - xPixelStep[2] * 0.5f - yPixelStep[2] * 0.5f;
+    while (*text)
+    {
+        unsigned int letter = ri.SEH_ReadCharFromString(&text, 0);
+        Glyph *glyph = R_GetCharacterGlyph(font, letter);
+        float pos[3], width[3], height[3];
+        for (int axis = 0; axis < 3; ++axis)
+        {
+            pos[axis] = glyph->x0 * xPixelStep[axis] + start[axis] + glyph->y0 * yPixelStep[axis];
+            width[axis] = glyph->pixelWidth * xPixelStep[axis];
+            height[axis] = glyph->pixelHeight * yPixelStep[axis];
+        }
+        RB_DrawTextQuad(material, pos, width, height, glyph, color);
+        for (int axis = 0; axis < 3; ++axis)
+            start[axis] += glyph->dx * xPixelStep[axis];
+    }
+}
+
+static void RB_DrawTextCmd(GfxRenderCommandExecState *execState)
+{
+    const GfxCmdDrawText *cmd = (const GfxCmdDrawText *)execState->cmd;
+    RB_DrawTextWithCursor(cmd->text, cmd->maxChars, cmd->font, cmd->x, cmd->y,
+        cmd->xScale, cmd->yScale, cmd->color, cmd->style, cmd->cursorPos, cmd->cursor);
+    const byte *next = (const byte *)execState->cmd;
+    execState->cmd = next + ((const GfxCmdHeader *)next)->byteCount;
+}
+
+static void RB_DrawTextInSpaceCmd(GfxRenderCommandExecState *execState)
+{
+    const GfxCmdDrawTextInSpace *cmd = (const GfxCmdDrawTextInSpace *)execState->cmd;
+    RB_DrawTextInSpace(cmd->text, cmd->font, cmd->org, cmd->xPixelStep, cmd->yPixelStep, cmd->color);
+    const byte *next = (const byte *)execState->cmd;
+    execState->cmd = next + ((const GfxCmdHeader *)next)->byteCount;
+}
+
+// Kisak name (r_setstate_d3d.cpp); always inlined in retail.
+static Bool RB_IsGpuFinished()
+{
+	HRESULT hr;
+
+	hr = dx.flushGpuQuery->GetData( 0, 0, D3DGETDATA_FLUSH );
+	if (hr == D3DERR_DEVICELOST)
+		return true;
+	return hr != S_FALSE;
+}
+
+// Kisak name.
+void R_FinishGpuFence()
+{
+	while (!RB_IsGpuFenceFinished())
+		;
+}
+
+// Kisak name.
+void R_InsertGpuFence()
+{
+	R_DX_CALL(dx.flushGpuQuery->Issue( D3DISSUE_END ));
+	dx.flushGpuQueryIssued = 1;
+}
+
+// refexport slot 106.
+void RB_GpuWaited(int ticks)
+{
+	dx.gpuSyncAlreadyWaited = ticks;
+}
+
+// refexport slot 105.
+void RB_AdaptiveGpuSyncWait()
+{
+	__int64 startTime;
+	__int64 waitedTime;
+
+	if (dx.gpuSync != 3)
+	{
+		R_FinishGpuFence();
+		return;
+	}
+	waitedTime = 0;
+	startTime = RB_Rdtsc() - dx.gpuSyncAlreadyWaited;
+	dx.gpuSyncAlreadyWaited = 0;
+	while (!RB_IsGpuFenceFinished())
+	{
+		waitedTime = RB_Rdtsc() - startTime;
+		if (waitedTime > 0x7fffffff)
+			return;
+	}
+	dx.gpuSyncDelay -= (dx.gpuSyncDelay - (int)waitedTime) / 2;
+}
+
+void RB_AdaptiveGpuSyncTarget()
+{
+	int delay;
+
+	if (!RB_IsGpuFenceFinished())
+		return;
+	delay = dx.gpuSyncDelay - 20000;
+	dx.gpuSyncDelay = RB_ClampNonNegative(delay);
+}
+
+// Kisak name.
+void RB_AbandonGpuFence()
+{
+	dx.flushGpuQueryIssued = 0;
+}
+
+// Kisak name; CoD2 abandons the fence once the wait exceeds gpuSyncDelay.
+void RB_AdaptiveGpuSyncFinal()
+{
+	__int64 startTime;
+
+	if (RB_IsGpuFenceFinished())
+		return;
+	startTime = RB_Rdtsc();
+	while (!RB_IsGpuFenceFinished())
+	{
+		if ((int)(RB_Rdtsc() - startTime) > dx.gpuSyncDelay)
+		{
+			RB_AbandonGpuFence();
+			break;
+		}
+	}
+	dx.gpuSyncDelay += (int)(RB_Rdtsc() - startTime) * 3 / 4;
+}
+
+// refexport slot 104 (Mac RB_IsGpuFenceFinished follows AbortRenderCommands).
+int RB_IsGpuFenceFinished()
+{
+	if (!dx.flushGpuQueryIssued)
+		return true;
+	if (!RB_IsGpuFinished())
+		return false;
+	dx.flushGpuQueryIssued = 0;
+	return true;
+}
+
+// PINNED 10032f80/15, uncalled copy; name from KisakCOD rb_pixelcost.cpp.
+void R_HW_FinishGpu()
+{
+	R_FinishGpuFence();
+	R_InsertGpuFence();
+	R_FinishGpuFence();
+}
+
+void RB_BeginBenchmarkGpu(LARGE_INTEGER *time)
+{
+	R_FinishGpuFence();
+	R_InsertGpuFence();
+	R_FinishGpuFence();
+	QueryPerformanceCounter(time);
+	dx.inScene = 1;
+	R_DX_CALL(dx.device->BeginScene());
+}
+
+void RB_EndBenchmarkGpu(LARGE_INTEGER *time)
+{
+	R_DX_CALL(dx.device->EndScene());
+	dx.inScene = 0;
+	R_FinishGpuFence();
+	R_InsertGpuFence();
+	R_FinishGpuFence();
+	QueryPerformanceCounter(time);
+}
+
+// name unconfirmed: seconds between two QueryPerformanceCounter samples.
+double RB_BenchmarkSeconds(const LARGE_INTEGER *start, const LARGE_INTEGER *end)
+{
+	LARGE_INTEGER frequency;
+
+	QueryPerformanceFrequency(&frequency);
+	__int64 startTicks = start->QuadPart;
+	__int64 endTicks = end->QuadPart;
+
+	return (double)(endTicks - startTicks) / (double)frequency.QuadPart;
+}
+
+// PINNED 100330c0: count is captured before timing; default aliases return zero.
+static float RB_Benchmark2D(const Material *material, float width, float height, int count)
+{
+    if (Material_IsDefault(material))
+        return 0.0f;
+    LARGE_INTEGER start, end;
+    RB_BeginBenchmarkGpu(&start);
+    for (int index = 0; index < count; ++index)
+        RB_DrawStretchPic(material, 0.0f, 0.0f, width, height, 0.0f, 0.0f, 1.0f, 1.0f, 0xffffffff);
+    RB_EndSurface();
+    RB_EndBenchmarkGpu(&end);
+    return count / RB_BenchmarkSeconds(&start, &end);
+}
+
+float RB_TestFillPass2D(const Material *material)
+{
+    return RB_Benchmark2D(material, (float)dxState.renderTargetWidth, (float)dxState.renderTargetHeight,
+        r_testFill->current.integer) * 0.016666668f;
+}
+
+#pragma optimize("p", on)
+static float RB_Benchmark3D(const Material *material, int technique)
+{
+    vec3_t origin = {0.0f, 0.0f, 0.0f};
+    vec3_t axis[3] = {{1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, {0.0f, 0.0f, 1.0f}};
+    D3DMATRIX view, projection;
+    MatrixForViewer(view.m, origin, axis);
+    InfinitePerspectiveMatrix(projection.m, 90.0f, 90.0f, 0.9f);
+    RB_Set3D();
+    RB_PushMatrixStack();
+    memcpy(&backEnd.codeMatrixStack[backEnd.codeMatrixStackLevel].world.matrix[0], identityMatrix44, 64);
+    RB_ChangedWorldMatrix(1.0f);
+    RB_SetViewMatrix(&view);
+    backEnd.codeMatrixStack[backEnd.codeMatrixStackLevel].projection.matrix[0] = projection;
+    RB_ProjectionMatrixChanged();
+    backEnd.currentEntity = (GfxEntity *)&backEnd.worldEntityReType;
+    backEnd.currentEntityLighting = 0;
+    RB_SetCodeConstant(5, 1.0f, 1.0f, 1.0f, 1.0f);
+    RB_SetCodeConstant(3, 0.0f, 0.0f, 0.0f, 1.0f);
+    RB_SetCodeConstant(11, 0.0f, 0.0f, 0.0f, 1.0f);
+    RB_BeginSurface(material, technique, 0);
+    vec3_t center;
+    for (int component = 0; component < 3; ++component)
+        center[component] = origin[component] + axis[0][component];
+    GfxColor color = 0xffffffff;
+    RB_SetVertex3D(0, center[0] + axis[1][0] + axis[2][0],
+        center[1] + axis[1][1] + axis[2][1], center[2] + axis[1][2] + axis[2][2], 0.0f, 0.0f, &color);
+    RB_SetVertex3D(0, center[0] - axis[1][0] + axis[2][0],
+        center[1] - axis[1][1] + axis[2][1], center[2] - axis[1][2] + axis[2][2], 1.0f, 0.0f, &color);
+    RB_SetVertex3D(0, center[0] - axis[1][0] - axis[2][0],
+        center[1] - axis[1][1] - axis[2][1], center[2] - axis[1][2] - axis[2][2], 1.0f, 1.0f, &color);
+    RB_SetVertex3D(0, center[0] + axis[1][0] - axis[2][0],
+        center[1] + axis[1][1] - axis[2][1], center[2] + axis[1][2] - axis[2][2], 0.0f, 1.0f, &color);
+    tess.vertexCount = 4;
+    int count = r_testFill->current.integer;
+    for (int index = 0; index < count; ++index)
+    {
+        tess.indices[tess.indexCount] = 3;
+        tess.indices[tess.indexCount + 1] = 0;
+        tess.indices[tess.indexCount + 2] = 2;
+        tess.indices[tess.indexCount + 3] = 2;
+        tess.indices[tess.indexCount + 4] = 0;
+        tess.indices[tess.indexCount + 5] = 1;
+        tess.indexCount += 6;
+    }
+    LARGE_INTEGER start, end;
+    RB_BeginBenchmarkGpu(&start);
+    RB_EndSurface();
+    RB_EndBenchmarkGpu(&end);
+    RB_PopMatrixStack();
+    return (float)(count / RB_BenchmarkSeconds(&start, &end) / 60.0);
+}
+#pragma optimize("", on)
+
+// PINNED 100335d0: preserve the live iteration count and original report order.
+static void RB_TestFill()
+{
+    if (!r_testFillEnable->current.enabled)
+    {
+        ri.Printf(0, "Fill testing uses extra textures and materials, so it is usually unavailable.\n");
+        ri.Printf(0, "You must set 'r_testFillEnable' to 1 and vid_restart to test fill rates.\n");
+        return;
+    }
+    ri.Printf(0, "-----------------------------------------------\n");
+    ri.Printf(0, "normal fill                 %4.1f overdraw @ 60Hz\n", RB_Benchmark2D(rgp.normalFillMaterial,
+        (float)dxState.renderTargetWidth, (float)dxState.renderTargetHeight, r_testFill->current.integer) * 0.016666668f);
+    ri.Printf(0, "alpha blend fill            %4.1f overdraw @ 60Hz\n", RB_Benchmark2D(rgp.alphaBlendFillMaterial,
+        (float)dxState.renderTargetWidth, (float)dxState.renderTargetHeight, r_testFill->current.integer) * 0.016666668f);
+    ri.Printf(0, "alpha test pass fill        %4.1f overdraw @ 60Hz\n", RB_Benchmark2D(rgp.alphaTestPassFillMaterial,
+        (float)dxState.renderTargetWidth, (float)dxState.renderTargetHeight, r_testFill->current.integer) * 0.016666668f);
+    ri.Printf(0, "alpha test fail fill        %4.1f overdraw @ 60Hz\n", RB_Benchmark2D(rgp.alphaTestFailFillMaterial,
+        (float)dxState.renderTargetWidth, (float)dxState.renderTargetHeight, r_testFill->current.integer) * 0.016666668f);
+    ri.Printf(0, "additive fill               %4.1f overdraw @ 60Hz\n", RB_Benchmark2D(rgp.additiveFillMaterial,
+        (float)dxState.renderTargetWidth, (float)dxState.renderTargetHeight, r_testFill->current.integer) * 0.016666668f);
+    ri.Printf(0, "depth only fill             %4.1f overdraw @ 60Hz\n", RB_Benchmark2D(rgp.depthOnlyFillMaterial,
+        (float)dxState.renderTargetWidth, (float)dxState.renderTargetHeight, r_testFill->current.integer) * 0.016666668f);
+    ri.Printf(0, "1-sided stencil keep fill   %4.1f overdraw @ 60Hz\n", RB_Benchmark2D(rgp.stencilOneSideKeepFillMaterial,
+        (float)dxState.renderTargetWidth, (float)dxState.renderTargetHeight, r_testFill->current.integer) * 0.016666668f);
+    ri.Printf(0, "1-sided stencil reject fill %4.1f overdraw @ 60Hz\n", RB_Benchmark2D(rgp.stencilOneSideRejectFillMaterial,
+        (float)dxState.renderTargetWidth, (float)dxState.renderTargetHeight, r_testFill->current.integer) * 0.016666668f);
+    if (dx.stencilTwoSided)
+    {
+        ri.Printf(0, "2-sided stencil keep fill   %4.1f overdraw @ 60Hz\n", RB_Benchmark2D(rgp.stencilTwoSideKeepFillMaterial,
+            (float)dxState.renderTargetWidth, (float)dxState.renderTargetHeight, r_testFill->current.integer) * 0.016666668f);
+        ri.Printf(0, "2-sided stencil reject fill %4.1f overdraw @ 60Hz\n", RB_Benchmark2D(rgp.stencilTwoSideRejectFillMaterial,
+            (float)dxState.renderTargetWidth, (float)dxState.renderTargetHeight, r_testFill->current.integer) * 0.016666668f);
+    }
+    ri.Printf(0, "phong point bump fill       %4.1f overdraw @ 60Hz\n", (double)RB_Benchmark3D(rgp.phongBumpFillMaterial, 18));
+    ri.Printf(0, "phong point bump+spec fill  %4.1f overdraw @ 60Hz\n", (double)RB_Benchmark3D(rgp.phongBumpSpecFillMaterial, 18));
+    ri.Printf(0, "phong dir bump fill         %4.1f overdraw @ 60Hz\n", (double)RB_Benchmark3D(rgp.phongBumpFillMaterial, 9));
+    ri.Printf(0, "phong dir bump+spec fill    %4.1f overdraw @ 60Hz\n", (double)RB_Benchmark3D(rgp.phongBumpSpecFillMaterial, 9));
+    ri.Printf(0, "-----------------------------------------------\n");
+}
+
+float RB_TestTransformStatic()
+{
+    return 0.0f;
+}
+
+float RB_TestTransformSkinned()
+{
+    return 0.0f;
+}
+
+float RB_TestTransformDynamic(const Material *material)
+{
+    return RB_Benchmark2D(material, 0.0f, 0.0f, 1362) / 60.0f;
+}
+
+// PINNED 100339b0: four static/skinned report values are genuinely zero.
+static void RB_TestTransform()
+{
+    float result = RB_Benchmark2D(rgp.whiteMaterial, 0.0f, 0.0f, 1362) / 60.0f;
+    ri.Printf(0, "-----------------------------------------------\n");
+    ri.Printf(0, "static vertex data    %8.0f verts/sec @ 60Hz\n", 0.0);
+    ri.Printf(0, "static vertex data    %8.0f tris/sec @ 60Hz\n", 0.0);
+    ri.Printf(0, "skinned vertex data   %8.0f verts/sec @ 60Hz\n", 0.0);
+    ri.Printf(0, "skinned vertex data   %8.0f tris/sec @ 60Hz\n", 0.0);
+    ri.Printf(0, "dynamic vertex data   %8.0f verts/sec @ 60Hz\n", result * 4.0f);
+    ri.Printf(0, "dynamic vertex data   %8.0f tris/sec @ 60Hz\n", result * 2.0f);
+    ri.Printf(0, "-----------------------------------------------\n");
+}
+
+// name unconfirmed: BeginScene tail of RB_ExecuteRenderCommands
+void RB_BeginScene()
+{
+	if (dx.gpuSync == 3)
+		RB_AdaptiveGpuSyncFinal();
+	else if (dx.gpuSync == 1)
+	{
+		R_FinishGpuFence();
+		R_InsertGpuFence();
+	}
+	dx.inScene = 1;
+	R_DX_CALL(dx.device->BeginScene());
+	backEnd.frameCount++;
 }
 
 // PINNED 10033b20: present once; a returning fatal error still takes the lost path.
@@ -1653,929 +2834,6 @@ void RB_UpdateBackendDvars()
             RB_SetAlphaAntiAliasingState(dxState.activeStateBits[0]);
     }
 }
-#include "r_font.h"
-struct GfxCmdDrawText
-{
-    GfxCmdHeader header;
-    float x, y;
-    Font_s *font;
-    float xScale, yScale;
-    unsigned int color;
-    int style, cursorPos;
-    char cursor;
-    int maxChars;
-    char text[3];
-};
-struct GfxCmdDrawTextInSpace
-{
-    GfxCmdHeader header;
-    float org[3];
-    Font_s *font;
-    float xPixelStep[3], yPixelStep[3];
-    unsigned int color;
-    char text[4];
-};
-typedef char commandTextLayoutCheck[(sizeof(Glyph) == 24 && sizeof(Font_s) == 20
-    && offsetof(Glyph, s0) == 8 && offsetof(Font_s, material) == 12
-    && offsetof(GfxCmdDrawText, color) == 24 && offsetof(GfxCmdDrawText, maxChars) == 40
-    && offsetof(GfxCmdDrawText, text) == 44
-    && offsetof(GfxCmdDrawTextInSpace, font) == 16
-    && offsetof(GfxCmdDrawTextInSpace, color) == 44
-    && offsetof(GfxCmdDrawTextInSpace, text) == 48) ? 1 : -1];
-
-void RB_LookupColor(byte c, byte *color)
-{
-    static const byte color_table[8][4] = {
-        {0, 0, 0, 255}, {255, 0, 0, 255}, {0, 255, 0, 255}, {255, 255, 0, 255},
-        {0, 0, 255, 255}, {0, 255, 255, 255}, {255, 0, 255, 255}, {255, 255, 255, 255}
-    };
-    unsigned int index = (byte)(c - '0');
-    if (index >= 10)
-        index = 7;
-    if (index < 8)
-        memcpy(color, color_table[index], 4);
-    else if (c == '8')
-        memcpy(color, &backEnd.color_allies, 4);
-    else if (c == '9')
-        memcpy(color, &backEnd.color_axis, 4);
-    else
-        color[0] = color[1] = color[2] = color[3] = 255;
-}
-
-// Name unconfirmed; PINNED 100323c0/49: uncalled glyph quad draw through RB_DrawStretchPic.
-void RB_DrawGlyphStretchPic(const Material *material, float x, float y, float w, float h,
-    const Glyph *glyph, unsigned int color)
-{
-    RB_DrawStretchPic(material, x, y, w, h, glyph->s0, glyph->t0, glyph->s1, glyph->t1, color);
-}
-
-// Private name unconfirmed; the PC cursor has one pass and signed time division.
-static void RB_DrawTextCursor(const Material *material, char cursor, float x, float y,
-    Font_s *font, float xScale, float yScale, GfxColor color)
-{
-    if ((ri.Milliseconds() / 256) & 1)
-        return;
-    Glyph *glyph = R_GetCharacterGlyph(font, (byte)cursor);
-    RB_DrawStretchPic(material, x, glyph->y0 * yScale + y,
-        glyph->pixelWidth * xScale, glyph->pixelHeight * yScale,
-        glyph->s0, glyph->t0, glyph->s1, glyph->t1, color);
-}
-
-static void RB_DrawTextWithCursor(const char *text, int maxChars, Font_s *font,
-    float x, float y, float xScale, float yScale, GfxColor color,
-    int style, int cursorPos, char cursor)
-{
-    const Material *material = font->material;
-    GfxColor newColor = color;
-    GfxColor black = color & 0xff000000;
-    x -= xScale * 0.5f;
-    y -= yScale * 0.5f;
-    float startX = x;
-    float xOffset = 0.0f;
-    int count = 0;
-    while (*text && maxChars)
-    {
-        unsigned int letter = ri.SEH_ReadCharFromString(&text, 0);
-        if (letter == '^' && text && *text != '^' && *text >= '0' && *text <= '9')
-        {
-            if ((byte)(*text - '0') == 7)
-                newColor = color;
-            else
-            {
-                byte rgba[4];
-                RB_LookupColor((byte)*text, rgba);
-                newColor = (color & 0xff000000) | (rgba[0] << 16) | (rgba[1] << 8) | rgba[2];
-            }
-            ++text;
-            count += 2;
-            continue;
-        }
-        if (letter == '\n')
-        {
-            y += font->pixelHeight * yScale;
-            x = startX;
-            continue;
-        }
-        if (letter == '\r')
-        {
-            x = startX;
-            continue;
-        }
-        Glyph *glyph = R_GetCharacterGlyph(font, letter);
-        xOffset = glyph->x0 * xScale;
-        float yOffset = glyph->y0 * yScale;
-        if (style == 3 || style == 6)
-        {
-            float offset = (float)(byte)((style != 3) + 1);
-            RB_DrawStretchPic(material, offset + xOffset + x, yOffset + offset + y,
-                glyph->pixelWidth * xScale, glyph->pixelHeight * yScale,
-                glyph->s0, glyph->t0, glyph->s1, glyph->t1, black);
-        }
-        float glyphX = xOffset + x;
-        RB_DrawStretchPic(material, glyphX, yOffset + y,
-            glyph->pixelWidth * xScale, glyph->pixelHeight * yScale,
-            glyph->s0, glyph->t0, glyph->s1, glyph->t1, newColor);
-        if (count == cursorPos)
-            RB_DrawTextCursor(material, cursor, glyphX, y, font, xScale, yScale, newColor);
-        ++count;
-        --maxChars;
-        x += glyph->dx * xScale;
-    }
-    if (count == cursorPos)
-        RB_DrawTextCursor(material, cursor, xOffset + x, y, font, xScale, yScale, newColor);
-}
-
-static void RB_DrawTextCmd(GfxRenderCommandExecState *execState)
-{
-    const GfxCmdDrawText *cmd = (const GfxCmdDrawText *)execState->cmd;
-    RB_DrawTextWithCursor(cmd->text, cmd->maxChars, cmd->font, cmd->x, cmd->y,
-        cmd->xScale, cmd->yScale, cmd->color, cmd->style, cmd->cursorPos, cmd->cursor);
-    const byte *next = (const byte *)execState->cmd;
-    execState->cmd = next + ((const GfxCmdHeader *)next)->byteCount;
-}
-
-// Private name unconfirmed; PC 10032890 uses a 16-bit index write cursor.
-static void RB_DrawTextQuad(const Material *material, const float *org,
-    const float *width, const float *height, const Glyph *glyph, GfxColor color)
-{
-    RB_SetTessTechnique(material, 3, 31);
-    if (tess.vertexCount + 4 > 5450 || tess.indexCount + 6 > 0x100000)
-        RB_TessOverflow();
-    int vertex = tess.vertexCount;
-    unsigned short index = (unsigned short)tess.indexCount;
-    tess.vertexCount += 4;
-    tess.indexCount += 6;
-    tess.indices[index] = (unsigned short)(vertex + 3);
-    tess.indices[index + 1] = (unsigned short)vertex;
-    tess.indices[index + 2] = (unsigned short)(vertex + 2);
-    tess.indices[index + 3] = (unsigned short)(vertex + 2);
-    tess.indices[index + 4] = (unsigned short)vertex;
-    tess.indices[index + 5] = (unsigned short)(vertex + 1);
-    vertex = (unsigned short)vertex;
-    RB_SetVertex3D(vertex, org[0], org[1], org[2], glyph->s0, glyph->t0, &color);
-    RB_SetVertex3D(vertex + 1, org[0] + width[0], width[1] + org[1], org[2] + width[2],
-        glyph->s1, glyph->t0, &color);
-    RB_SetVertex3D(vertex + 2, org[0] + width[0] + height[0], width[1] + org[1] + height[1],
-        org[2] + width[2] + height[2], glyph->s1, glyph->t1, &color);
-    RB_SetVertex3D(vertex + 3, org[0] + height[0], org[1] + height[1], org[2] + height[2],
-        glyph->s0, glyph->t1, &color);
-}
-
-void RB_DrawTextInSpace(const char *text, Font_s *font, const float *org,
-    const float *xPixelStep, const float *yPixelStep, GfxColor color)
-{
-    const Material *material = font->material;
-    RB_SetMatricesForView(backEnd.viewParms);
-    float start[3];
-    start[0] = org[0] - xPixelStep[0] * 0.5f - yPixelStep[0] * 0.5f;
-    start[1] = org[1] - xPixelStep[1] * 0.5f - yPixelStep[1] * 0.5f;
-    start[2] = org[2] - xPixelStep[2] * 0.5f - yPixelStep[2] * 0.5f;
-    while (*text)
-    {
-        unsigned int letter = ri.SEH_ReadCharFromString(&text, 0);
-        Glyph *glyph = R_GetCharacterGlyph(font, letter);
-        float pos[3], width[3], height[3];
-        for (int axis = 0; axis < 3; ++axis)
-        {
-            pos[axis] = glyph->x0 * xPixelStep[axis] + start[axis] + glyph->y0 * yPixelStep[axis];
-            width[axis] = glyph->pixelWidth * xPixelStep[axis];
-            height[axis] = glyph->pixelHeight * yPixelStep[axis];
-        }
-        RB_DrawTextQuad(material, pos, width, height, glyph, color);
-        for (int axis = 0; axis < 3; ++axis)
-            start[axis] += glyph->dx * xPixelStep[axis];
-    }
-}
-
-static void RB_DrawTextInSpaceCmd(GfxRenderCommandExecState *execState)
-{
-    const GfxCmdDrawTextInSpace *cmd = (const GfxCmdDrawTextInSpace *)execState->cmd;
-    RB_DrawTextInSpace(cmd->text, cmd->font, cmd->org, cmd->xPixelStep, cmd->yPixelStep, cmd->color);
-    const byte *next = (const byte *)execState->cmd;
-    execState->cmd = next + ((const GfxCmdHeader *)next)->byteCount;
-}
-
-// Backend sprite command.
-void RB_TessEntity(const GfxEntity *ent);
-
-// PINNED 1002eff0: capture packet, read fields after callbacks, advance live cursor.
-static void RB_DrawSpriteCmd(GfxRenderCommandExecState *state)
-{
-    const GfxCmdDrawSprite *cmd = (const GfxCmdDrawSprite *)state->cmd;
-    if (backEnd.projection2D)
-        RB_Set3D();
-    const Material *material = cmd->material;
-    RB_SetTessTechnique(material, 3, 31);
-    GfxEntity entity;
-    memset(&entity, 0, sizeof(entity));
-    entity.reType = RT_SPRITE;
-    entity.renderFxFlags = cmd->renderFxFlags;
-    for (int axis = 0; axis < 3; ++axis)
-        entity.origin[axis] = cmd->pos[axis];
-    entity.customMaterial = cmd->material;
-    memcpy(entity.materialRGBA, &cmd->rgbaColor, sizeof(entity.materialRGBA));
-    entity.radius[0] = entity.radius[1] = cmd->radius;
-    entity.minScreenRadius = cmd->minScreenRadius;
-    RB_TessEntity(&entity);
-    const byte *next = (const byte *)state->cmd;
-    state->cmd = next + ((const GfxCmdHeader *)next)->byteCount;
-}
-
-// Backend draw-surface dispatch.
-struct GfxDrawSurf
-{
-    unsigned int sort;
-    const surfaceType_t *surface;
-};
-struct GfxDrawMaterialView
-{
-    byte beforeState[0x2c];
-    unsigned int stateBits[2];
-    unsigned short textureCount, constantCount;
-    struct TechniqueSet { const char *name; const void *techniques[34]; } *techniqueSet;
-};
-typedef char drawMaterialLayoutCheck[(offsetof(GfxDrawMaterialView, techniqueSet) == 0x38
-    && sizeof(GfxDrawSurf) == 8) ? 1 : -1];
-enum GfxFogOffset { FOG_OFFSET_NONE, FOG_OFFSET_LINEAR, FOG_OFFSET_EXP, FOG_OFFSET_COUNT };
-GfxFogOffset RB_FogOffset();
-extern const dvar_t *r_depthPrepassModels, *r_drawDecals;
-void RB_PushMatrixStack();
-void RB_PopMatrixStack();
-void RB_SetDepthRange(float nearValue, float farValue);
-void RB_SetDepthHackNearClip(float nearClip);
-void RB_ProjectionMatrixChanged();
-void RB_UpdateViewport();
-void MatrixSet44(float out[4][4], const vec3_t origin, const vec3_t axis[3], float scale);
-
-// PINNED 1002f2a0: keep the fractional frame time for both render paths.
-static void RB_SetMaterialTime(float time)
-{
-    float fraction = time - floor(time);
-    if (r_rendererInUse->current.integer == 2)
-        backEnd.texScrollAmountDx7 = fraction;
-    else
-    {
-        float sine, cosine;
-        FastSinCos(fraction * 6.2831855f, &sine, &cosine);
-        backEnd.codeConsts[2][0] = sine;
-        backEnd.codeConsts[2][1] = cosine;
-        backEnd.codeConsts[2][2] = fraction;
-        backEnd.codeConsts[2][3] = time;
-    }
-}
-
-// PINNED 1002f330: choose the light source and filter model depth passes.
-static int RB_DrawSurfTechnique(int technique, int entityIndex, int lightmap)
-{
-    if (technique == 6 && lightmap == 31)
-    {
-        if (entityIndex == 2046)
-            technique = 9;
-        else if (entityIndex == 2047)
-            technique = 15;
-        else
-            technique = backEnd.sceneDef.entities[entityIndex].reType == RT_STATICMODEL ? 12 : 9;
-        return technique + RB_FogOffset();
-    }
-    if (!r_depthPrepassModels->current.enabled && (technique == 0 || technique == 2))
-    {
-        if (entityIndex == 2047 || (entityIndex < 2046
-            && backEnd.sceneDef.entities[entityIndex].reType <= RT_STATICMODEL
-            && !(backEnd.sceneDef.entities[entityIndex].renderFxFlags & 0x100)))
-            return -1;
-    }
-    if (technique >= 3 && technique <= 26)
-        technique += RB_FogOffset();
-    return technique;
-}
-
-// PINNED 1002f430: sorted runs share surfaces only across compatible entities.
-static void RB_RenderDrawSurfList(GfxDrawSurf *drawSurfs, int count, int technique, int order)
-{
-    // PINNED 1019806c: entity types whose vertices already use world coordinates.
-    static const Bool refEntIsInWorldSpace[10] = {0,0,0,0,1,1,0,1,1,1};
-    const Material *previousMaterial = 0;
-    int previousLightmap = 31, previousTechnique = technique, previousEntity = 2046;
-    unsigned int previousSort = 0xffffffff;
-    float materialTime = 0.0f, previousTime = 3.402823466e+38F;
-    bool ignored = false, previousWorldSpace = true, worldSpace = true;
-    int depthRange = 0;
-    backEnd.currentEntity = (GfxEntity *)&backEnd.worldEntityReType;
-    backEnd.currentEntityLighting = 0;
-    GfxDrawSurf *drawSurf = order ? drawSurfs + count - 1 : drawSurfs;
-    int step = order ? -1 : 1;
-    for (int remaining = count; remaining > 0; --remaining, drawSurf += step)
-    {
-        unsigned int sort = drawSurf->sort;
-        if (sort != previousSort)
-        {
-            previousSort = sort;
-            bool extended = (sort & 0x80000000) != 0;
-            int entityIndex = (sort >> (extended ? 19 : 4)) & 0xfff;
-            if (entityIndex >= 2048)
-                entityIndex = 2046;
-            const Material *material = rgp.sortedMaterials[(sort >> (extended ? 9 : 21)) & 0x3ff];
-            int lightmap = (sort >> (extended ? 4 : 16)) & 31;
-            int actualTechnique = RB_DrawSurfTechnique(technique, entityIndex, lightmap);
-            const GfxDrawMaterialView *view = (const GfxDrawMaterialView *)material;
-            if ((!r_drawDecals->current.enabled && (view->stateBits[1] & 0x30))
-                || actualTechnique == -1 || !view->techniqueSet->techniques[actualTechnique])
-            {
-                ignored = true;
-                continue;
-            }
-            ignored = false;
-            bool mergeable = true;
-            if (entityIndex != previousEntity)
-            {
-                worldSpace = entityIndex == 2046 || entityIndex == 2047
-                    || refEntIsInWorldSpace[backEnd.sceneDef.entities[entityIndex].reType] != 0;
-                mergeable = worldSpace && previousWorldSpace;
-                materialTime = entityIndex == 2046 ? 0.0f
-                    : backEnd.sceneDef.entities[entityIndex].materialTime;
-            }
-            if (material != previousMaterial || lightmap != previousLightmap
-                || actualTechnique != previousTechnique || materialTime != previousTime || !mergeable)
-            {
-                RB_EndTessSurface();
-                if (materialTime != previousTime)
-                    RB_SetMaterialTime(backEnd.sceneDef.floatTime - materialTime);
-                RB_BeginSurface(material, actualTechnique, lightmap);
-                previousMaterial = material;
-                previousLightmap = lightmap;
-                previousTechnique = actualTechnique;
-                previousTime = materialTime;
-            }
-            if (entityIndex != previousEntity)
-            {
-                if (entityIndex == 2046 || entityIndex == 2047)
-                {
-                    backEnd.currentEntity = (GfxEntity *)&backEnd.worldEntityReType;
-                    backEnd.currentEntityLighting = 0;
-                }
-                else
-                {
-                    backEnd.currentEntity = &backEnd.sceneDef.entities[entityIndex];
-                    backEnd.currentEntityLighting = backEnd.currentEntity->reType <= RT_XMODEL
-                        ? &backEnd.entityLighting[entityIndex] : 0;
-                }
-                if (worldSpace)
-                {
-                    if (!previousWorldSpace)
-                        RB_PopMatrixStack();
-                    if (depthRange)
-                    {
-                        RB_SetDepthRange(0.0f, 1.0f);
-                        depthRange = 0;
-                    }
-                }
-                else
-                {
-                    if (previousWorldSpace)
-                        RB_PushMatrixStack();
-                    GfxEntity *entity = backEnd.currentEntity;
-                    MatrixSet44(backEnd.codeMatrixStack[backEnd.codeMatrixStackLevel].world.matrix[0].m,
-                        entity->origin, entity->axis, entity->scale);
-                    RB_ChangedWorldMatrix(entity->scale);
-                    int nextDepth = backEnd.currentEntity->renderFxFlags & 0x18;
-                    if (nextDepth != depthRange)
-                    {
-                        if (tess.indexCount || tess.optimizedIndexCount)
-                            RB_TessOverflow();
-                        switch (nextDepth)
-                        {
-                        case 0: RB_SetDepthRange(0.0f, 1.0f); break;
-                        case 8:
-                            RB_SetDepthHackNearClip(backEnd.viewParms->depthHackNearClip);
-                            RB_SetDepthRange(0.0f, 0.2f);
-                            break;
-                        case 16: case 24: RB_SetDepthRange(0.0f, 0.5f); break;
-                        }
-                        if (depthRange == 8)
-                        {
-                            backEnd.codeMatrixStack[backEnd.codeMatrixStackLevel].projection.matrix[0]._43 =
-                                backEnd.viewParms->projectionMatrix._43;
-                            RB_ProjectionMatrixChanged();
-                        }
-                        depthRange = nextDepth;
-                    }
-                }
-                previousWorldSpace = worldSpace;
-                previousEntity = entityIndex;
-            }
-        }
-        if (!ignored)
-            rb_tessTable[*drawSurf->surface](drawSurf->surface);
-    }
-    RB_EndTessSurface();
-    if (depthRange)
-    {
-        RB_SetDepthRange(0.0f, 1.0f);
-        if (depthRange == 8)
-        {
-            backEnd.codeMatrixStack[backEnd.codeMatrixStackLevel].projection.matrix[0]._43 =
-                backEnd.viewParms->projectionMatrix._43;
-            RB_ProjectionMatrixChanged();
-        }
-    }
-    if (!previousWorldSpace)
-        RB_PopMatrixStack();
-    backEnd.currentEntity = 0;
-    backEnd.currentEntityLighting = 0;
-}
-
-// PINNED 1002f900: advance the packet before any render callbacks.
-static void RB_DrawSurfsCmd(GfxRenderCommandExecState *state)
-{
-    const GfxCmdDrawSurfs *cmd = (const GfxCmdDrawSurfs *)state->cmd;
-    state->cmd = (const byte *)cmd + cmd->header.byteCount;
-    RB_EndTessSurface();
-    if (backEnd.projection2D)
-        RB_Set3D();
-    if (backEnd.viewportIsDirty)
-        RB_UpdateViewport();
-    if (!dxState.viewportIsNull)
-        RB_RenderDrawSurfList(cmd->drawSurfs, cmd->drawSurfCount, cmd->techType, cmd->order);
-}
-
-// Backend sun commands.
-struct GfxCmdSunView { GfxCmdHeader header; int viewIndex; };
-void RB_DrawSun(int viewIndex);
-void RB_DrawSunPostEffects(int viewIndex);
-
-// PINNED 1002f970: draw directly, then advance the live packet.
-static void RB_DrawSunCmd(GfxRenderCommandExecState *state)
-{
-    const GfxCmdSunView *cmd = (const GfxCmdSunView *)state->cmd;
-    RB_DrawSun(cmd->viewIndex);
-    const byte *next = (const byte *)state->cmd;
-    state->cmd = next + ((const GfxCmdHeader *)next)->byteCount;
-}
-
-// PINNED 10030b60: capture packet before the flush; advance live state after effects.
-static void RB_DrawSunPostEffectsCmd(GfxRenderCommandExecState *state)
-{
-    const GfxCmdSunView *cmd = (const GfxCmdSunView *)state->cmd;
-    RB_EndTessSurface();
-    RB_DrawSunPostEffects(cmd->viewIndex);
-    const byte *next = (const byte *)state->cmd;
-    state->cmd = next + ((const GfxCmdHeader *)next)->byteCount;
-}
-
-// Backend late-post effects.
-extern const dvar_t *r_glowRadius[2], *r_glowSkyBleedIntensity[2], *r_glowBloomIntensity[2];
-extern const dvar_t *r_glowBloomCutoff, *r_glowBloomDesaturation, *r_showFloatZDebug, *sc_showDebug;
-void RB_GlowFilterImage(float radius[2]);
-void RB_GaussianFilterImage(float radius, GfxRenderTargetId target);
-struct GfxPostWorldView { byte beforeSky[0x20]; GfxImage *skyImage; };
-
-// PINNED 1002ff80: preserve constant27 across four channel mixer draws.
-static void RB_DrawResolvedChannelDebug()
-{
-    float width = dxState.renderTargetWidth * 0.5f;
-    float height = dxState.renderTargetHeight * 0.5f;
-    float saved[4]; memcpy(saved, backEnd.codeConsts[27], sizeof(saved));
-    backEnd.currentFeedbackImage = dx.renderTargets[R_RENDERTARGET_DYNAMICSHADOWS].image;
-    float quarterWidth = width * 0.5f, quarterHeight = height * 0.5f;
-    RB_SetRenderTarget(R_RENDERTARGET_FRAME_BUFFER);
-    for (int channel = 0; channel < 4; ++channel)
-    {
-        for (int component = 0; component < 4; ++component)
-            backEnd.codeConsts[27][component] = component == channel ? 1.0f : 0.0f;
-        float x = channel & 1 ? width : quarterWidth;
-        float y = channel & 2 ? height : quarterHeight;
-        float s = channel & 1 ? 0.5f : 0.25f;
-        float t = channel & 2 ? 0.5f : 0.25f;
-        RB_DrawStretchPic(rgp.colorChannelMixerMaterial, x, y, quarterWidth, quarterHeight,
-            s, t, s + 0.25f, t + 0.25f, 0xffffffff);
-        RB_EndSurface();
-    }
-    memcpy(backEnd.codeConsts[27], saved, sizeof(saved));
-}
-
-// PINNED 10030190: three color quadrants and a separate alpha quadrant.
-static void RB_DrawFrameColorDebug()
-{
-    float width = dxState.renderTargetWidth * 0.5f;
-    float height = dxState.renderTargetHeight * 0.5f;
-    float quarterWidth = width * 0.5f, quarterHeight = height * 0.5f;
-    // PINNED 10030190/286: retail builds each color byte by byte
-    byte color[4];
-    color[0] = 0; color[1] = 0; color[2] = 255; color[3] = 255;
-    RB_DrawStretchPic(rgp.frameColorDebugMaterial, quarterWidth, quarterHeight, quarterWidth,
-        quarterHeight, 0.0f, 0.0f, 1.0f, 1.0f, *(unsigned int *)color);
-    color[0] = 0; color[1] = 255; color[2] = 0; color[3] = 255;
-    RB_DrawStretchPic(rgp.frameColorDebugMaterial, width, quarterHeight, quarterWidth,
-        quarterHeight, 0.0f, 0.0f, 1.0f, 1.0f, *(unsigned int *)color);
-    color[0] = 255; color[1] = 0; color[2] = 0; color[3] = 255;
-    RB_DrawStretchPic(rgp.frameColorDebugMaterial, quarterWidth, height, quarterWidth,
-        quarterHeight, 0.0f, 0.0f, 1.0f, 1.0f, *(unsigned int *)color);
-    color[0] = 255; color[1] = 255; color[2] = 255; color[3] = 255;
-    RB_DrawStretchPic(rgp.frameAlphaDebugMaterial, width, height, quarterWidth,
-        quarterHeight, 0.0f, 0.0f, 1.0f, 1.0f, *(unsigned int *)color);
-    RB_EndSurface();
-}
-
-// PINNED 100302b0: the existence check tests the float-Z SURFACE, not its image.
-static void RB_DrawFloatZDebug()
-{
-    if (!dx.renderTargets[R_RENDERTARGET_FLOAT_Z].colorSurface)
-        return;
-    float width = dxState.renderTargetWidth * 0.5f;
-    float height = dxState.renderTargetHeight * 0.5f;
-    float saved[4]; memcpy(saved, backEnd.codeConsts[27], sizeof(saved));
-    RB_SetRenderTarget(R_RENDERTARGET_FRAME_BUFFER);
-    backEnd.currentFeedbackImage = dx.renderTargets[R_RENDERTARGET_FLOAT_Z].image;
-    backEnd.codeConsts[27][0] = 0.001f;
-    backEnd.codeConsts[27][1] = backEnd.codeConsts[27][2] = backEnd.codeConsts[27][3] = 0.0f;
-    RB_DrawStretchPic(rgp.colorChannelMixerMaterial, width * 0.5f, height * 0.5f,
-        width, height, 0.25f, 0.25f, 0.75f, 0.75f, 0xffffffff);
-    RB_EndSurface();
-    memcpy(backEnd.codeConsts[27], saved, sizeof(saved));
-}
-
-// PINNED 100303c0: the dynamic-shadow RGB view uses the original luminance mix.
-static void RB_DrawShadowDebug()
-{
-    float width = dxState.renderTargetWidth * 0.5f;
-    float height = dxState.renderTargetHeight * 0.5f;
-    float saved[4]; memcpy(saved, backEnd.codeConsts[27], sizeof(saved));
-    RB_SetRenderTarget(R_RENDERTARGET_FRAME_BUFFER);
-    backEnd.currentFeedbackImage = dx.renderTargets[R_RENDERTARGET_DYNAMICSHADOWS].image;
-    backEnd.codeConsts[27][0] = 0.333f;
-    backEnd.codeConsts[27][1] = 0.334f;
-    backEnd.codeConsts[27][2] = 0.333f;
-    backEnd.codeConsts[27][3] = 0.0f;
-    RB_DrawStretchPic(rgp.colorChannelMixerMaterial, width * 0.5f, height * 0.5f,
-        width, height, 0.25f, 0.25f, 0.75f, 0.75f, 0xffffffff);
-    RB_EndSurface();
-    memcpy(backEnd.codeConsts[27], saved, sizeof(saved));
-}
-
-// PINNED 100304d0: intensity indexing follows the sorted glow radius index.
-static void RB_DrawGlowImage(int index, GfxImage *image)
-{
-    float sky = ((const GfxPostWorldView *)rgp.world)->skyImage
-        ? r_glowSkyBleedIntensity[index]->current.value : 0.0f;
-    float bloom = r_glowBloomIntensity[index]->current.value;
-    const Material *material = sky == 0.0f ? rgp.glowApplyBloomMaterial : rgp.glowApplySkyBleedMaterial;
-    backEnd.codeConsts[33][0] = sky;
-    backEnd.codeConsts[33][1] = 0.0f;
-    backEnd.codeConsts[33][2] = 0.0f;
-    backEnd.codeConsts[33][3] = bloom;
-    backEnd.currentFeedbackImage = image;
-    RB_DrawStretchPic(material, 0.0f, 0.0f, (float)dxState.renderTargetWidth,
-        (float)dxState.renderTargetHeight, 0.0f, 0.0f, 1.0f, 1.0f, 0xffffffff);
-    RB_EndSurface();
-}
-
-// PINNED 10030580: images stay in filter order; intensity index alternates.
-static void RB_DrawGlowImages()
-{
-    int index = backEnd.glowIndexFirst;
-    for (int pass = 0; pass < backEnd.glowCount; ++pass)
-    {
-        RB_DrawGlowImage(index, backEnd.glowImage[pass]);
-        index = 1 - index;
-    }
-    backEnd.glowCount = 0;
-}
-
-// PINNED 100305d0: ascending active radii and their original intensity ordering.
-static int RB_GetGlowRadii(float radius[2])
-{
-    radius[0] = 0.0f;
-    if (r_glowBloomIntensity[0]->current.value > 0.0f
-        || (((const GfxPostWorldView *)rgp.world)->skyImage && r_glowSkyBleedIntensity[0]->current.value > 0.0f))
-        radius[0] = r_glowRadius[0]->current.value;
-    radius[1] = 0.0f;
-    if (r_glowBloomIntensity[1]->current.value > 0.0f
-        || (((const GfxPostWorldView *)rgp.world)->skyImage && r_glowSkyBleedIntensity[1]->current.value > 0.0f))
-        radius[1] = r_glowRadius[1]->current.value;
-    if (radius[1] != 0.0f && (radius[0] == 0.0f || radius[0] > radius[1]))
-    {
-        float swap = radius[0]; radius[0] = radius[1]; radius[1] = swap;
-        return 1;
-    }
-    return 0;
-}
-
-// PINNED 100306b0: float desaturation, no invented pass counters.
-static void RB_GenerateGlowImages()
-{
-    float cutoff = r_glowBloomCutoff->current.value;
-    float desaturation = r_glowBloomDesaturation->current.value;
-    backEnd.codeConsts[32][0] = cutoff;
-    backEnd.codeConsts[32][1] = 1.0f / (1.0f - cutoff);
-    backEnd.codeConsts[32][2] = 0.0f;
-    backEnd.codeConsts[32][3] = desaturation;
-    float radius[2];
-    backEnd.glowIndexFirst = RB_GetGlowRadii(radius);
-    RB_GlowFilterImage(radius);
-}
-
-// PINNED 10030710: small radii use a fixed filter with reduced HIGH alpha.
-static void RB_DrawBlur(float radius)
-{
-    float minimum = ri.GetVirtualWidthFromRealWidth(3.0f);
-    unsigned int color = 0xffffffff;
-    if (radius < minimum)
-    {
-        byte alpha = (byte)I_fround(radius / minimum * 255.0f);
-        color = (color & 0xffffff) | ((unsigned int)alpha << 24);
-        radius = minimum;
-    }
-    RB_GaussianFilterImage(radius, R_RENDERTARGET_BLURRED_SCREEN);
-    RB_SetRenderTarget(R_RENDERTARGET_FRAME_BUFFER);
-    backEnd.currentFeedbackImage = dx.renderTargets[R_RENDERTARGET_BLURRED_SCREEN].image;
-    RB_DrawStretchPic(rgp.feedbackBlendMaterial, 0.0f, 0.0f, (float)dxState.renderTargetWidth,
-        (float)dxState.renderTargetHeight, 0.0f, 0.0f, 1.0f, 1.0f, color);
-    RB_EndSurface();
-}
-
-// PINNED 100308c0: debug paths are mutually exclusive and ordered.
-static void RB_DrawPostDebug()
-{
-    int debug = r_showFbColorDebug->current.integer;
-    if (debug == 1)
-        RB_DrawFrameColorDebug();
-    else if (r_rendererInUse->current.integer != 2)
-    {
-        if (debug == 2)
-            RB_DrawResolvedChannelDebug();
-        else if (r_showFloatZDebug->current.enabled)
-            RB_DrawFloatZDebug();
-        else if (sc_showDebug->current.enabled)
-            RB_DrawShadowDebug();
-    }
-}
-
-// Name unconfirmed; PINNED out-of-line copy 10030840.
-unsigned char RB_NeedsBlur(float blurRadius)
-{
-    return r_rendererInUse->current.integer != 2
-        && (r_blur->current.value > 0.0f || blurRadius > 0.0f);
-}
-
-// Name unconfirmed; PINNED out-of-line copy 10030880.
-unsigned char RB_NeedsGlow()
-{
-    return r_rendererInUse->current.integer != 2 && dx.hasSeparateAlphaBlend
-        && r_glow->current.enabled && !r_fullbright->current.enabled;
-}
-
-// Name unconfirmed; PINNED out-of-line copy 10030a20.
-float RB_GetBlurRadius(float blurRadius)
-{
-    float blur = r_blur->current.value;
-    return sqrtf(blur * blur + blurRadius * blurRadius);
-}
-
-// PINNED 10030ab0: resolve once, glow first, blur second.
-static void RB_ApplyLatePostEffects(float blurRadius)
-{
-    if (backEnd.resolvedSceneTarget == R_RENDERTARGET_NONE)
-    {
-        RB_CopyBackBufferToSurface(dx.renderTargets[R_RENDERTARGET_RESOLVED_SCENE].image);
-        backEnd.resolvedSceneTarget = R_RENDERTARGET_RESOLVED_SCENE;
-    }
-    if (r_rendererInUse->current.integer != 2 && dx.hasSeparateAlphaBlend
-        && r_glow->current.enabled && !r_fullbright->current.enabled)
-    {
-        RB_GenerateGlowImages();
-        RB_SetRenderTarget(R_RENDERTARGET_FRAME_BUFFER);
-        RB_DrawGlowImages();
-    }
-    if (r_rendererInUse->current.integer != 2
-        && (r_blur->current.value > 0.0f || blurRadius > 0.0f))
-    {
-        float blur = r_blur->current.value;
-        RB_DrawBlur(sqrtf(blur * blur + blurRadius * blurRadius));
-    }
-}
-
-struct GfxCmdLatePost { GfxCmdHeader header; float blurRadius; };
-
-// PINNED 10030ba0: capture packet before flush, target after it; advance live cursor.
-static void RB_ApplyLatePostEffectsCmd(GfxRenderCommandExecState *state)
-{
-    const GfxCmdLatePost *cmd = (const GfxCmdLatePost *)state->cmd;
-    RB_EndTessSurface();
-    GfxRenderTargetId target = dxState.renderTargetId;
-    backEnd.resolvedSceneTarget = R_RENDERTARGET_NONE;
-    if (RB_NeedsSceneCopy(cmd->blurRadius))
-        RB_ApplyLatePostEffects(cmd->blurRadius);
-    RB_SetRenderTarget(target);
-    RB_DrawPostDebug();
-    const byte *next = (const byte *)state->cmd;
-    state->cmd = next + ((const GfxCmdHeader *)next)->byteCount;
-}
-
-// Complete retail command dispatch.
-typedef void (*GfxRenderCommandFunction)(GfxRenderCommandExecState *state);
-extern GfxRenderCommandFunction const RB_RenderCommandTable[34];
-// PINNED 10190518: command0 terminates; every other slot is a real handler.
-GfxRenderCommandFunction const RB_RenderCommandTable[34] =
-{
-    0,
-    RB_GotoCmd,
-    RB_CallCmd,
-    RB_ReturnCmd,
-    RB_SetMaterialColorCmd,
-    RB_SetLightPropertiesCmd,
-    RB_StencilPlanesCmd,
-    RB_SetStencilRefValueCmd,
-    RB_SetShadowCookieCmd,
-    RB_SetClipPlanesCmd,
-    RB_SaveScreenCmd,
-    RB_ClearScreenCmd,
-    RB_BeginViewCmd,
-    RB_SetViewportCmd,
-    RB_SetRenderTargetCmd,
-    RB_StretchPicCmd,
-    RB_StretchPicRotateCmd,
-    RB_StretchRawCmd,
-    RB_DrawQuadPicCmd,
-    RB_DrawSpriteCmd,
-    RB_DrawFullScreenColoredQuadCmd,
-    RB_DrawTextCmd,
-    RB_DrawTextInSpaceCmd,
-    RB_DrawSurfsCmd,
-    RB_DrawSunCmd,
-    RB_ApplyEarlyPostEffectsCmd,
-    RB_ApplyLatePostEffectsCmd,
-    RB_DrawSunPostEffectsCmd,
-    RB_BlurShadowCookieCmd,
-    RB_BlendSavedScreenCmd,
-    RB_DrawTrianglesCmd,
-    RB_DrawLinesCmd,
-    RB_DrawPointsCmd,
-    RB_TouchAllImagesCmd
-};
-
-// GPU fill and transform benchmarks.
-extern const dvar_t *r_testFill, *r_testFillEnable, *r_testTransform;
-Bool Material_IsDefault(const Material *material);
-void MatrixForViewer(float matrix[4][4], const vec3_t origin, const vec3_t axis[3]);
-void InfinitePerspectiveMatrix(float matrix[4][4], float fovX, float fovY, float nearClip);
-
-// PINNED 100330c0: count is captured before timing; default aliases return zero.
-static float RB_Benchmark2D(const Material *material, float width, float height, int count)
-{
-    if (Material_IsDefault(material))
-        return 0.0f;
-    LARGE_INTEGER start, end;
-    RB_BeginBenchmarkGpu(&start);
-    for (int index = 0; index < count; ++index)
-        RB_DrawStretchPic(material, 0.0f, 0.0f, width, height, 0.0f, 0.0f, 1.0f, 1.0f, 0xffffffff);
-    RB_EndSurface();
-    RB_EndBenchmarkGpu(&end);
-    return count / RB_BenchmarkSeconds(&start, &end);
-}
-
-/* Name unconfirmed. PINNED 10033190 (64 B): uncalled copy of the 2D fill pass that
-   RB_TestFill inlines. */
-float RB_TestFillPass2D(const Material *material)
-{
-    return RB_Benchmark2D(material, (float)dxState.renderTargetWidth, (float)dxState.renderTargetHeight,
-        r_testFill->current.integer) * 0.016666668f;
-}
-
-// PINNED 100331d0: retail writes all four setup corners to vertex ZERO.
-#pragma optimize("p", on)
-static float RB_Benchmark3D(const Material *material, int technique)
-{
-    vec3_t origin = {0.0f, 0.0f, 0.0f};
-    vec3_t axis[3] = {{1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, {0.0f, 0.0f, 1.0f}};
-    D3DMATRIX view, projection;
-    MatrixForViewer(view.m, origin, axis);
-    InfinitePerspectiveMatrix(projection.m, 90.0f, 90.0f, 0.9f);
-    RB_Set3D();
-    RB_PushMatrixStack();
-    memcpy(&backEnd.codeMatrixStack[backEnd.codeMatrixStackLevel].world.matrix[0], identityMatrix44, 64);
-    RB_ChangedWorldMatrix(1.0f);
-    RB_SetViewMatrix(&view);
-    backEnd.codeMatrixStack[backEnd.codeMatrixStackLevel].projection.matrix[0] = projection;
-    RB_ProjectionMatrixChanged();
-    backEnd.currentEntity = (GfxEntity *)&backEnd.worldEntityReType;
-    backEnd.currentEntityLighting = 0;
-    RB_SetCodeConstant(5, 1.0f, 1.0f, 1.0f, 1.0f);
-    RB_SetCodeConstant(3, 0.0f, 0.0f, 0.0f, 1.0f);
-    RB_SetCodeConstant(11, 0.0f, 0.0f, 0.0f, 1.0f);
-    RB_BeginSurface(material, technique, 0);
-    vec3_t center;
-    for (int component = 0; component < 3; ++component)
-        center[component] = origin[component] + axis[0][component];
-    GfxColor color = 0xffffffff;
-    RB_SetVertex3D(0, center[0] + axis[1][0] + axis[2][0],
-        center[1] + axis[1][1] + axis[2][1], center[2] + axis[1][2] + axis[2][2], 0.0f, 0.0f, &color);
-    RB_SetVertex3D(0, center[0] - axis[1][0] + axis[2][0],
-        center[1] - axis[1][1] + axis[2][1], center[2] - axis[1][2] + axis[2][2], 1.0f, 0.0f, &color);
-    RB_SetVertex3D(0, center[0] - axis[1][0] - axis[2][0],
-        center[1] - axis[1][1] - axis[2][1], center[2] - axis[1][2] - axis[2][2], 1.0f, 1.0f, &color);
-    RB_SetVertex3D(0, center[0] + axis[1][0] - axis[2][0],
-        center[1] + axis[1][1] - axis[2][1], center[2] + axis[1][2] - axis[2][2], 0.0f, 1.0f, &color);
-    tess.vertexCount = 4;
-    int count = r_testFill->current.integer;
-    for (int index = 0; index < count; ++index)
-    {
-        tess.indices[tess.indexCount] = 3;
-        tess.indices[tess.indexCount + 1] = 0;
-        tess.indices[tess.indexCount + 2] = 2;
-        tess.indices[tess.indexCount + 3] = 2;
-        tess.indices[tess.indexCount + 4] = 0;
-        tess.indices[tess.indexCount + 5] = 1;
-        tess.indexCount += 6;
-    }
-    LARGE_INTEGER start, end;
-    RB_BeginBenchmarkGpu(&start);
-    RB_EndSurface();
-    RB_EndBenchmarkGpu(&end);
-    RB_PopMatrixStack();
-    return (float)(count / RB_BenchmarkSeconds(&start, &end) / 60.0);
-}
-
-#pragma optimize("", on)
-
-// PINNED 100335d0: preserve the live iteration count and original report order.
-static void RB_TestFill()
-{
-    if (!r_testFillEnable->current.enabled)
-    {
-        ri.Printf(0, "Fill testing uses extra textures and materials, so it is usually unavailable.\n");
-        ri.Printf(0, "You must set 'r_testFillEnable' to 1 and vid_restart to test fill rates.\n");
-        return;
-    }
-    ri.Printf(0, "-----------------------------------------------\n");
-    ri.Printf(0, "normal fill                 %4.1f overdraw @ 60Hz\n", RB_Benchmark2D(rgp.normalFillMaterial,
-        (float)dxState.renderTargetWidth, (float)dxState.renderTargetHeight, r_testFill->current.integer) * 0.016666668f);
-    ri.Printf(0, "alpha blend fill            %4.1f overdraw @ 60Hz\n", RB_Benchmark2D(rgp.alphaBlendFillMaterial,
-        (float)dxState.renderTargetWidth, (float)dxState.renderTargetHeight, r_testFill->current.integer) * 0.016666668f);
-    ri.Printf(0, "alpha test pass fill        %4.1f overdraw @ 60Hz\n", RB_Benchmark2D(rgp.alphaTestPassFillMaterial,
-        (float)dxState.renderTargetWidth, (float)dxState.renderTargetHeight, r_testFill->current.integer) * 0.016666668f);
-    ri.Printf(0, "alpha test fail fill        %4.1f overdraw @ 60Hz\n", RB_Benchmark2D(rgp.alphaTestFailFillMaterial,
-        (float)dxState.renderTargetWidth, (float)dxState.renderTargetHeight, r_testFill->current.integer) * 0.016666668f);
-    ri.Printf(0, "additive fill               %4.1f overdraw @ 60Hz\n", RB_Benchmark2D(rgp.additiveFillMaterial,
-        (float)dxState.renderTargetWidth, (float)dxState.renderTargetHeight, r_testFill->current.integer) * 0.016666668f);
-    ri.Printf(0, "depth only fill             %4.1f overdraw @ 60Hz\n", RB_Benchmark2D(rgp.depthOnlyFillMaterial,
-        (float)dxState.renderTargetWidth, (float)dxState.renderTargetHeight, r_testFill->current.integer) * 0.016666668f);
-    ri.Printf(0, "1-sided stencil keep fill   %4.1f overdraw @ 60Hz\n", RB_Benchmark2D(rgp.stencilOneSideKeepFillMaterial,
-        (float)dxState.renderTargetWidth, (float)dxState.renderTargetHeight, r_testFill->current.integer) * 0.016666668f);
-    ri.Printf(0, "1-sided stencil reject fill %4.1f overdraw @ 60Hz\n", RB_Benchmark2D(rgp.stencilOneSideRejectFillMaterial,
-        (float)dxState.renderTargetWidth, (float)dxState.renderTargetHeight, r_testFill->current.integer) * 0.016666668f);
-    if (dx.stencilTwoSided)
-    {
-        ri.Printf(0, "2-sided stencil keep fill   %4.1f overdraw @ 60Hz\n", RB_Benchmark2D(rgp.stencilTwoSideKeepFillMaterial,
-            (float)dxState.renderTargetWidth, (float)dxState.renderTargetHeight, r_testFill->current.integer) * 0.016666668f);
-        ri.Printf(0, "2-sided stencil reject fill %4.1f overdraw @ 60Hz\n", RB_Benchmark2D(rgp.stencilTwoSideRejectFillMaterial,
-            (float)dxState.renderTargetWidth, (float)dxState.renderTargetHeight, r_testFill->current.integer) * 0.016666668f);
-    }
-    ri.Printf(0, "phong point bump fill       %4.1f overdraw @ 60Hz\n", (double)RB_Benchmark3D(rgp.phongBumpFillMaterial, 18));
-    ri.Printf(0, "phong point bump+spec fill  %4.1f overdraw @ 60Hz\n", (double)RB_Benchmark3D(rgp.phongBumpSpecFillMaterial, 18));
-    ri.Printf(0, "phong dir bump fill         %4.1f overdraw @ 60Hz\n", (double)RB_Benchmark3D(rgp.phongBumpFillMaterial, 9));
-    ri.Printf(0, "phong dir bump+spec fill    %4.1f overdraw @ 60Hz\n", (double)RB_Benchmark3D(rgp.phongBumpSpecFillMaterial, 9));
-    ri.Printf(0, "-----------------------------------------------\n");
-}
-
-/* Names unconfirmed. PINNED 10033970/10033980/10033990: uncalled copies of the vertex
-   rate passes RB_TestTransform inlines. */
-float RB_TestTransformStatic()
-{
-    return 0.0f;
-}
-
-float RB_TestTransformSkinned()
-{
-    return 0.0f;
-}
-
-float RB_TestTransformDynamic(const Material *material)
-{
-    return RB_Benchmark2D(material, 0.0f, 0.0f, 1362) / 60.0f;
-}
-
-// PINNED 100339b0: four static/skinned report values are genuinely zero.
-static void RB_TestTransform()
-{
-    float result = RB_Benchmark2D(rgp.whiteMaterial, 0.0f, 0.0f, 1362) / 60.0f;
-    ri.Printf(0, "-----------------------------------------------\n");
-    ri.Printf(0, "static vertex data    %8.0f verts/sec @ 60Hz\n", 0.0);
-    ri.Printf(0, "static vertex data    %8.0f tris/sec @ 60Hz\n", 0.0);
-    ri.Printf(0, "skinned vertex data   %8.0f verts/sec @ 60Hz\n", 0.0);
-    ri.Printf(0, "skinned vertex data   %8.0f tris/sec @ 60Hz\n", 0.0);
-    ri.Printf(0, "dynamic vertex data   %8.0f verts/sec @ 60Hz\n", result * 4.0f);
-    ri.Printf(0, "dynamic vertex data   %8.0f tris/sec @ 60Hz\n", result * 2.0f);
-    ri.Printf(0, "-----------------------------------------------\n");
-}
-
-// Render-command execution.
-// Role name from the reference; PINNED standalone zero-initialized word101d0a8c.
-int g_disableRendering;
-extern const dvar_t *r_skipBackEnd, *developer;
-Bool R_RecoverLostDevice();
-void RB_DrawDebug(const GfxViewParms *view);
-void RB_ChangeIndices(IDirect3DIndexBuffer9 *indices);
-void RB_ClearAllStreamSources();
 
 // PINNED 10033d20: recover, begin, dispatch, clean up, benchmark, then fence.
 void RB_ExecuteRenderCommands(const void *data)
@@ -2646,8 +2904,6 @@ void RB_InitBackendGlobalStructs()
 	RB_InitSceneViewport();
 }
 
-struct Font_s;
-Font_s *R_RegisterFont(const char *name, int imageTrack);
 // Name SUPPORTED (KisakBlack); PINNED 10033fc0/21, uncalled (R_Init inlines it).
 void RB_RegisterBackendAssets()
 {
