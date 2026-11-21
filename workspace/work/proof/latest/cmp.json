@@ -4866,7 +4866,9 @@
 "name": "?Material_CacheShaderTextList@@YAXPAPADHPBDPAUGfxCachedShaderText@@@Z",
 "obj": "r_material_load_obj.obj",
 "size": 45,
-"hits": []
+"hits": [
+"0x1001c8a0"
+]
 },
 {
 "name": "?Material_CompareShaderText@@YA_NABUGfxCachedShaderText@@0@Z",
@@ -5871,7 +5873,9 @@
 "name": "?R_AddCmdLightProperties@@YAXHPBUGfxLight@@@Z",
 "obj": "r_rendercmds.obj",
 "size": 195,
-"hits": []
+"hits": [
+"0x10021770"
+]
 },
 {
 "name": "?R_AddCmdSetRenderTarget@@YAXW4GfxRenderTargetId@@@Z",
@@ -6532,7 +6536,7 @@
 "hits": []
 },
 {
-"name": "?R_GetClearColor@@YAPAMPAM@Z",
+"name": "?R_GetClearColor@@YAXPAM@Z",
 "obj": "r_scene.obj",
 "size": 156,
 "hits": [
@@ -6542,8 +6546,10 @@
 {
 "name": "?R_AddClearCommandsForFrameBuffer@@YAXH@Z",
 "obj": "r_scene.obj",
-"size": 95,
-"hits": []
+"size": 97,
+"hits": [
+"0x100249c0"
+]
 },
 {
 "name": "?R_AddClearCommandsForFrameBufferCopy@@YAXH@Z",
@@ -6582,20 +6588,26 @@
 {
 "name": "?R_RenderSceneDx7@@YAXHPBUGfxViewParms@@PAUGfxDrawSurf@@H@Z",
 "obj": "r_scene.obj",
-"size": 259,
-"hits": []
+"size": 261,
+"hits": [
+"0x10024c80"
+]
 },
 {
 "name": "?R_RenderSceneFullbright@@YAXHPBUGfxViewParms@@PAUGfxDrawSurf@@H@Z",
 "obj": "r_scene.obj",
-"size": 448,
-"hits": []
+"size": 451,
+"hits": [
+"0x10024d90"
+]
 },
 {
 "name": "?R_RenderSceneDebugShader@@YAXPBUGfxViewParms@@PAUGfxDrawSurf@@H@Z",
 "obj": "r_scene.obj",
-"size": 215,
-"hits": []
+"size": 217,
+"hits": [
+"0x10024f60"
+]
 },
 {
 "name": "?R_RenderSceneNormal@@YAXHPBUGfxViewParms@@PBUGfxSceneRenderOptions@@PAUGfxDrawSurf@@HHPBUShadowCookieList@@PBUPointLightPartition@@H@Z",
@@ -6614,7 +6626,7 @@
 {
 "name": "?R_GenerateSceneCommands@@YAXPBUGfxViewParms@@H0PBUGfxSceneRenderOptions@@@Z",
 "obj": "r_scene.obj",
-"size": 379,
+"size": 377,
 "hits": []
 },
 {
@@ -6934,13 +6946,13 @@
 {
 "name": "?R_AddShadowReceivers@@YAXPAUShadowCookie@@HH@Z",
 "obj": "r_shadowcookie.obj",
-"size": 321,
+"size": 309,
 "hits": []
 },
 {
 "name": "?R_CreateShadowCookie@@YAXPBUGfxViewParms@@HHMPAUShadowCookieList@@@Z",
 "obj": "r_shadowcookie.obj",
-"size": 551,
+"size": 550,
 "hits": []
 },
 {
@@ -6976,16 +6988,14 @@
 {
 "name": "?R_BuildShadowCookieList@@YAXPBUGfxViewParms@@PBUShadowCandidate@@PAUShadowCookieList@@@Z",
 "obj": "r_shadowcookie.obj",
-"size": 434,
+"size": 419,
 "hits": []
 },
 {
 "name": "?R_GenerateShadowCookies@@YAXPBUGfxViewParms@@PAUShadowCookieList@@@Z",
 "obj": "r_shadowcookie.obj",
-"size": 59,
-"hits": [
-"0x100280e0"
-]
+"size": 58,
+"hits": []
 },
 {
 "name": "?R_ResetShadowCookies@@YAXXZ",

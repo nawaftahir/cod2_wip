@@ -1,8 +1,8 @@
 {
-  "functions": 945,
-  "bytes": 140975,
+  "functions": 950,
+  "bytes": 142196,
   "total": 253580,
-  "percent": 55.593895417619684,
+  "percent": 56.07540026815995,
   "baseline_lost": [],
   "gains": [
     {
@@ -1632,6 +1632,12 @@
       "object": "r_rendercmds.obj"
     },
     {
+      "target": "0x10021770",
+      "bytes": 195,
+      "name": "?R_AddCmdLightProperties@@YAXHPBUGfxLight@@@Z",
+      "object": "r_rendercmds.obj"
+    },
+    {
       "target": "0x10021840",
       "bytes": 79,
       "name": "?R_AddCmdSetRenderTarget@@YAXW4GfxRenderTargetId@@@Z",
@@ -1886,7 +1892,13 @@
     {
       "target": "0x10024920",
       "bytes": 156,
-      "name": "?R_GetClearColor@@YAPAMPAM@Z",
+      "name": "?R_GetClearColor@@YAXPAM@Z",
+      "object": "r_scene.obj"
+    },
+    {
+      "target": "0x100249c0",
+      "bytes": 97,
+      "name": "?R_AddClearCommandsForFrameBuffer@@YAXH@Z",
       "object": "r_scene.obj"
     },
     {
@@ -1899,6 +1911,24 @@
       "target": "0x10024a80",
       "bytes": 14,
       "name": "?R_SceneNoMultiSample@@YAHXZ",
+      "object": "r_scene.obj"
+    },
+    {
+      "target": "0x10024c80",
+      "bytes": 261,
+      "name": "?R_RenderSceneDx7@@YAXHPBUGfxViewParms@@PAUGfxDrawSurf@@H@Z",
+      "object": "r_scene.obj"
+    },
+    {
+      "target": "0x10024d90",
+      "bytes": 451,
+      "name": "?R_RenderSceneFullbright@@YAXHPBUGfxViewParms@@PAUGfxDrawSurf@@H@Z",
+      "object": "r_scene.obj"
+    },
+    {
+      "target": "0x10024f60",
+      "bytes": 217,
+      "name": "?R_RenderSceneDebugShader@@YAXPBUGfxViewParms@@PAUGfxDrawSurf@@H@Z",
       "object": "r_scene.obj"
     },
     {

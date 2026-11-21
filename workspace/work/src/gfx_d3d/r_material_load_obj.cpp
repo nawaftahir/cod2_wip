@@ -2479,8 +2479,8 @@ void Material_CacheShaderText(const char *name, const char *prefix, GfxCachedSha
 // Name unconfirmed. PINNED 1001c8a0 (45 B), inlined twice into Material_PreloadShaderText.
 void Material_CacheShaderTextList(char **names, int count, const char *prefix, GfxCachedShaderText *cached)
 {
-    for (int index = 0; index < count; ++index, ++cached)
-        Material_CacheShaderText(names[index], prefix, cached);
+    for (int index = 0; index < count; ++index)
+        Material_CacheShaderText(names[index], prefix, &cached[index]);
 }
 
 // PINNED 1001c8d0/83: sort is case-sensitive although cache lookup uses _stricmp.

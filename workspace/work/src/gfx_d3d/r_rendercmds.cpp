@@ -658,14 +658,9 @@ void R_AddCmdLightProperties(int lightIndex, const GfxLight *light)
     cmd->position[1] = light->position[1];
     cmd->position[2] = light->position[2];
     cmd->position[3] = light->position[3];
-    cmd->color[0] = light->color[0];
-    cmd->color[1] = light->color[1];
-    cmd->color[2] = light->color[2];
-    cmd->color[3] = 1.0f;
-    cmd->ambient[0] = light->u.dir.ambientColor[0];
-    cmd->ambient[1] = light->u.dir.ambientColor[1];
-    cmd->ambient[2] = light->u.dir.ambientColor[2];
-    cmd->ambient[3] = 1.0f;
+    Vector4Set(cmd->color, light->color[0], light->color[1], light->color[2], 1.0f);
+    Vector4Set(cmd->ambient, light->u.dir.ambientColor[0], light->u.dir.ambientColor[1],
+        light->u.dir.ambientColor[2], 1.0f);
     float scale = r_specularColorScale->current.value;
     for (int i = 0; i < 4; ++i)
         cmd->specular[i] = scale * cmd->color[i];

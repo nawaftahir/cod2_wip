@@ -2517,6 +2517,14 @@
 "call ?Material_ValidateTechnique@@YA_NPBUMaterial@@PBDPBUMaterialTechnique@@@Z"
 ]
 },
+"?Material_CacheShaderTextList@@YAXPAPADHPBDPAUGfxCachedShaderText@@@Z": {
+"t": "0x1001c8a0",
+"n": 45,
+"obj": "r_material_load_obj.obj",
+"why": [
+"call ?Material_CacheShaderText@@YAXPBD0PAUGfxCachedShaderText@@@Z"
+]
+},
 "?Material_CompareShaderText@@YA_NABUGfxCachedShaderText@@0@Z": {
 "t": "0x1001c8d0",
 "n": 83,
@@ -2967,6 +2975,12 @@
 "obj": "r_rendercmds.obj",
 "why": []
 },
+"?R_AddCmdLightProperties@@YAXHPBUGfxLight@@@Z": {
+"t": "0x10021770",
+"n": 195,
+"obj": "r_rendercmds.obj",
+"why": []
+},
 "?R_AddCmdSetRenderTarget@@YAXW4GfxRenderTargetId@@@Z": {
 "t": "0x10021840",
 "n": 79,
@@ -3383,9 +3397,15 @@
 "obj": "r_scene.obj",
 "why": []
 },
-"?R_GetClearColor@@YAPAMPAM@Z": {
+"?R_GetClearColor@@YAXPAM@Z": {
 "t": "0x10024920",
 "n": 156,
+"obj": "r_scene.obj",
+"why": []
+},
+"?R_AddClearCommandsForFrameBuffer@@YAXH@Z": {
+"t": "0x100249c0",
+"n": 97,
 "obj": "r_scene.obj",
 "why": []
 },
@@ -3401,12 +3421,30 @@
 "obj": "r_scene.obj",
 "why": []
 },
+"?R_RenderSceneDx7@@YAXHPBUGfxViewParms@@PAUGfxDrawSurf@@H@Z": {
+"t": "0x10024c80",
+"n": 261,
+"obj": "r_scene.obj",
+"why": []
+},
+"?R_RenderSceneFullbright@@YAXHPBUGfxViewParms@@PAUGfxDrawSurf@@H@Z": {
+"t": "0x10024d90",
+"n": 451,
+"obj": "r_scene.obj",
+"why": []
+},
+"?R_RenderSceneDebugShader@@YAXPBUGfxViewParms@@PAUGfxDrawSurf@@H@Z": {
+"t": "0x10024f60",
+"n": 217,
+"obj": "r_scene.obj",
+"why": []
+},
 "?R_RenderSceneMode@@YAXHPBUGfxViewParms@@PBUGfxSceneRenderOptions@@PAUGfxDrawSurf@@HHPBUShadowCookieList@@PBUPointLightPartition@@H@Z": {
 "t": "0x10025300",
 "n": 126,
 "obj": "r_scene.obj",
 "why": [
-"call ?R_RenderSceneFullbright@@YAXHPBUGfxViewParms@@PAUGfxDrawSurf@@H@Z"
+"call ?R_RenderSceneNormal@@YAXHPBUGfxViewParms@@PBUGfxSceneRenderOptions@@PAUGfxDrawSurf@@HHPBUShadowCookieList@@PBUPointLightPartition@@H@Z"
 ]
 },
 "?R_ClearScene@@YAXXZ": {
@@ -3614,14 +3652,6 @@
 "n": 573,
 "obj": "r_shadowcookie.obj",
 "why": []
-},
-"?R_GenerateShadowCookies@@YAXPBUGfxViewParms@@PAUShadowCookieList@@@Z": {
-"t": "0x100280e0",
-"n": 59,
-"obj": "r_shadowcookie.obj",
-"why": [
-"call ?R_BuildShadowCookieList@@YAXPBUGfxViewParms@@PBUShadowCandidate@@PAUShadowCookieList@@@Z"
-]
 },
 "??$sort@PAUShadowCandidate@@P6A_NABU1@0@Z@std@@YAXPAUShadowCandidate@@0P6A_NABU1@1@Z@Z": {
 "t": "0x10028150",

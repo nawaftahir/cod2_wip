@@ -158,7 +158,7 @@ GfxEntity *R_AddRefEntityToScene(const GfxEntity *refEnt, GfxModel sceneModel,
     const centity_s *cent);
 void R_ShortSortDrawSurfs(GfxDrawSurf *lo, GfxDrawSurf *hi);
 void qsortDrawSurfs(GfxDrawSurf *drawSurfs, int drawSurfCount);
-float *R_GetClearColor(float *color);
+void R_GetClearColor(float *color);
 void R_AddClearCommandsForFrameBuffer(int dynamicShadowType);
 void R_RenderSceneDx7(int viewIndex, const GfxViewParms *viewParms,
     GfxDrawSurf *drawSurfs, int drawSurfCount);
@@ -846,7 +846,7 @@ void R_DrawPointLightSurfs(int lightCount, const PointLightPartition *partitions
 }
 
 // PINNED 10024920/156: fog is BGRA; the clear-color dvar is RGBA.
-float *R_GetClearColor(float *color)
+void R_GetClearColor(float *color)
 {
     if (rg.fogSettings[2].registered)
     {
@@ -861,7 +861,6 @@ float *R_GetClearColor(float *color)
         color[2] = r_clearColor->current.color[2] * 0.0039215689f;
     }
     color[3] = 1.0f;
-    return color;
 }
 
 // PINNED 100249c0/97: shadow type1 permits a color-only multisampled clear.
@@ -875,8 +874,8 @@ void R_AddClearCommandsForFrameBuffer(int dynamicShadowType)
     else
         flags = 7;
     float color[4];
-    const float *clearColor = R_GetClearColor(color);
-    R_AddCmdClearScreen(flags, clearColor, 1.0f, 0);
+    R_GetClearColor(color);
+    R_AddCmdClearScreen(flags, color, 1.0f, 0);
 }
 
 // Name unconfirmed; retail 10024a30/9, uncalled copy forwarding to R_AddClearCommandsForFrameBuffer.
