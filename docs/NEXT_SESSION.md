@@ -328,3 +328,10 @@ r_image 1000c8e0 (hash & 0x7ff), 1000ccb0, 1000ccf0.
   and wait only on callee binding (roots: RB_Set2D, RB_GetLightingAtPoint, Image_TrackFullscreenTexture, Material_Register).
 - Paying levers today: retail compare form (!(a > b), < with arms swapped), separate early returns, Q3 vector helpers
   (VectorNegate/Add/Subtract), hoisted loop invariants, global counters read directly (no local copy).
+
+## 2026-11-21 handoff (read this first)
+- Gate last clean: same-offset 1,282,746 / 1,851,392; game C/C++ 130,050 / 253,580. HEAD gfx/w-rdata22, nothing pushed.
+- Gemini Neon trial runs in .worktrees/gfx-neon (branch gfx/neon): rb_tess then r_bsp_load_obj. Review + gate its commits before merging; don't work those two files meanwhile.
+- Queue of every unmatched game fn: docs/NEON_QUEUE.txt. Drift map: python3 on bind.json + gfx.map (steps script logic in this file's history; recreate: per bound symbol, our addr - retail addr, print where it changes).
+- Lesson 11-20: one-off register/operand probes paid 0 B over ~15 builds. Remaining 272 fns (~100 KB) are named; the gap is big bodies. Work sizes/missing code front to back; use the recon-drafter (Sonnet) agent for mechanical drafts from opencod2 bodies.
+- Open: R_AddDrawSurf lead (TRIED 11-20), parked gfx/w-skin22 + gfx/w-popmin (need R_FrustumClipPlanes +60, R_AddCullGroup +28, R_ProjectPortal +17), .rdata item 1 (R_VisitPortals -0x20), LIBCMT reorder = owner decision.
