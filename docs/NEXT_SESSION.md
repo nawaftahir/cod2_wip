@@ -339,3 +339,13 @@ r_image 1000c8e0 (hash & 0x7ff), 1000ccb0, 1000ccf0.
 ## 2026-11-21 Gemini Neon merged (42f9a0bd)
 - Clean gate on gfx/neon: same-offset 1,297,761 (+15,015), game C/C++ 132,903 / 253,580 = 52.41% (+2,853). 4 commits: rb_tess 15 fns, r_scene/r_rendercmds 6, rb_debug all 9 + R_InitWorldDynamicData.
 - Gemini paid far better than solo near-miss probing; next Neon round: continue docs/NEON_QUEUE.txt (regenerate it first) on files it has not touched.
+
+## 2026-11-21 evening (gfx/w-rdata22, solo after Gemini)
+- Clean gate: same-offset 1,301,995 / 1,851,392 (+14,234 vs 1,297,761), game C/C++ 132,903 unchanged. Commits 39ec45dd, feeb6d79.
+- Paid: rb_backend.cpp definitions reordered to retail order (tool /tmp/rbo/reorder2.py idea: hoist declarations, keep the optimize pragmas on their functions, prototypes before RB_RenderCommandTable). Order inversions across all objs now 0 except com_math/r_image_load_obj/r_marks (1 each).
+- Build note: run builds with DXSDK=/home/nawaf/cod2/test/dev/sdk/sum2004 inline; workspace/work/tools/build.sh exits 2 silently when the docker make fails (read build/codex_boundsoutside_1016_02/build.log).
+- Parked, all match in place but unbalance .text (must stay 0x10a090):
+  gfx/w-alloctemp: Image_AllocTemp 1000ccb0/53 (+0x40).
+  gfx/w-pairs: + R_EndRegistration with the touch-all command inline (drops R_AddCmdTouchAllImages, -0x50) + RB_IsDecalHidden 1002f3f0 / static RB_HasTechnique 1002f410 (+0x40, both 100%).
+  Without AllocTemp .text is exact but same-offset 1,292,296: big regions (jpeg/rb_tess tail 82 KB, LIBCMT) sit at drift 0 only because errors cancel. Next: pair each fix with a nearby opposite fix in the same stretch, measure with whole-file same-offset, not .text size alone.
+- Known excess still in ours: Com_ParseInternal/Com_UngetTokenInternal copies at the r_material_load_obj head (+176) and in q_parse; uncalled RB_WritePointVertex (144 B, no retail copy found).
