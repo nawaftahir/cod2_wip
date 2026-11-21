@@ -2517,6 +2517,14 @@
 "call ?Material_ValidateTechnique@@YA_NPBUMaterial@@PBDPBUMaterialTechnique@@@Z"
 ]
 },
+"?Material_CacheShaderTextList@@YAXPAPADHPBDPAUGfxCachedShaderText@@@Z": {
+"t": "0x1001c8a0",
+"n": 45,
+"obj": "r_material_load_obj.obj",
+"why": [
+"call ?Material_CacheShaderText@@YAXPBD0PAUGfxCachedShaderText@@@Z"
+]
+},
 "?Material_CompareShaderText@@YA_NABUGfxCachedShaderText@@0@Z": {
 "t": "0x1001c8d0",
 "n": 83,
@@ -2967,6 +2975,12 @@
 "obj": "r_rendercmds.obj",
 "why": []
 },
+"?R_AddCmdLightProperties@@YAXHPBUGfxLight@@@Z": {
+"t": "0x10021770",
+"n": 195,
+"obj": "r_rendercmds.obj",
+"why": []
+},
 "?R_AddCmdSetRenderTarget@@YAXW4GfxRenderTargetId@@@Z": {
 "t": "0x10021840",
 "n": 79,
@@ -3383,9 +3397,15 @@
 "obj": "r_scene.obj",
 "why": []
 },
-"?R_GetClearColor@@YAPAMPAM@Z": {
+"?R_GetClearColor@@YAXPAM@Z": {
 "t": "0x10024920",
 "n": 156,
+"obj": "r_scene.obj",
+"why": []
+},
+"?R_AddClearCommandsForFrameBuffer@@YAXH@Z": {
+"t": "0x100249c0",
+"n": 97,
 "obj": "r_scene.obj",
 "why": []
 },
@@ -3401,12 +3421,30 @@
 "obj": "r_scene.obj",
 "why": []
 },
+"?R_RenderSceneDx7@@YAXHPBUGfxViewParms@@PAUGfxDrawSurf@@H@Z": {
+"t": "0x10024c80",
+"n": 261,
+"obj": "r_scene.obj",
+"why": []
+},
+"?R_RenderSceneFullbright@@YAXHPBUGfxViewParms@@PAUGfxDrawSurf@@H@Z": {
+"t": "0x10024d90",
+"n": 451,
+"obj": "r_scene.obj",
+"why": []
+},
+"?R_RenderSceneDebugShader@@YAXPBUGfxViewParms@@PAUGfxDrawSurf@@H@Z": {
+"t": "0x10024f60",
+"n": 217,
+"obj": "r_scene.obj",
+"why": []
+},
 "?R_RenderSceneMode@@YAXHPBUGfxViewParms@@PBUGfxSceneRenderOptions@@PAUGfxDrawSurf@@HHPBUShadowCookieList@@PBUPointLightPartition@@H@Z": {
 "t": "0x10025300",
 "n": 126,
 "obj": "r_scene.obj",
 "why": [
-"call ?R_RenderSceneFullbright@@YAXHPBUGfxViewParms@@PAUGfxDrawSurf@@H@Z"
+"call ?R_RenderSceneNormal@@YAXHPBUGfxViewParms@@PBUGfxSceneRenderOptions@@PAUGfxDrawSurf@@HHPBUShadowCookieList@@PBUPointLightPartition@@H@Z"
 ]
 },
 "?R_ClearScene@@YAXXZ": {
@@ -3614,14 +3652,6 @@
 "n": 573,
 "obj": "r_shadowcookie.obj",
 "why": []
-},
-"?R_GenerateShadowCookies@@YAXPBUGfxViewParms@@PAUShadowCookieList@@@Z": {
-"t": "0x100280e0",
-"n": 59,
-"obj": "r_shadowcookie.obj",
-"why": [
-"call ?R_BuildShadowCookieList@@YAXPBUGfxViewParms@@PBUShadowCandidate@@PAUShadowCookieList@@@Z"
-]
 },
 "??$sort@PAUShadowCandidate@@P6A_NABU1@0@Z@std@@YAXPAUShadowCandidate@@0P6A_NABU1@1@Z@Z": {
 "t": "0x10028150",
@@ -5489,6 +5519,94 @@
 "call ?RB_ChangedWorldMatrix@@YAXM@Z"
 ]
 },
+"?RB_AddQuadStamp@@YAXPBM00IMMMM@Z": {
+"t": "0x1003f120",
+"n": 752,
+"obj": "rb_tess.obj",
+"why": [
+"call ?RB_TessOverflow@@YAXXZ"
+]
+},
+"?RB_AddQuadStampDx7@@YAXPBM00IMMMM@Z": {
+"t": "0x1003f410",
+"n": 515,
+"obj": "rb_tess.obj",
+"why": [
+"call ?RB_TessOverflow@@YAXXZ"
+]
+},
+"?RB_GetEntityAtlasCoords@@YAXPBUGfxEntity@@PAM@Z": {
+"t": "0x1003f620",
+"n": 145,
+"obj": "rb_tess.obj",
+"why": []
+},
+"?RB_TransformPointClipW@@YAXPBMPAM@Z": {
+"t": "0x1003f8b0",
+"n": 48,
+"obj": "rb_tess.obj",
+"why": []
+},
+"?RB_WorldRadiusToScreen@@YA_NPBM0PAM@Z": {
+"t": "0x1003f9b0",
+"n": 250,
+"obj": "rb_tess.obj",
+"why": []
+},
+"?RB_TessScreenSprite@@YAXPBUGfxEntity@@@Z": {
+"t": "0x1003fab0",
+"n": 48,
+"obj": "rb_tess.obj",
+"why": [
+"call ?RB_ScreenRadiusToWorld@@YA_NPBMMPAM@Z"
+]
+},
+"?RB_TessWorldSprite@@YAXPBUGfxEntity@@@Z": {
+"t": "0x1003fae0",
+"n": 105,
+"obj": "rb_tess.obj",
+"why": [
+"call ?RB_BuildSprite@@YAXPBUGfxEntity@@PBM@Z"
+]
+},
+"?RB_TessSprite@@YAXPBUGfxEntity@@@Z": {
+"t": "0x1003fb50",
+"n": 72,
+"obj": "rb_tess.obj",
+"why": [
+"call ?RB_ScreenRadiusToWorld@@YA_NPBMMPAM@Z"
+]
+},
+"?RB_TessOrientedQuad@@YAXPBUGfxEntity@@@Z": {
+"t": "0x1003fba0",
+"n": 519,
+"obj": "rb_tess.obj",
+"why": [
+"call ?RB_AddQuadStampDx7@@YAXPBM00IMMMM@Z"
+]
+},
+"?RB_AddLine@@YAXPBM0MIMMMM@Z": {
+"t": "0x10040580",
+"n": 916,
+"obj": "rb_tess.obj",
+"why": [
+"call ?RB_TessOverflow@@YAXXZ"
+]
+},
+"?RB_AddLineDx7@@YAXPBM0MIMMMM@Z": {
+"t": "0x10040920",
+"n": 721,
+"obj": "rb_tess.obj",
+"why": [
+"call ?RB_TessOverflow@@YAXXZ"
+]
+},
+"?RB_RotateParticleCloudDirection@@YAXPBMPAM@Z": {
+"t": "0x10040ca0",
+"n": 158,
+"obj": "rb_tess.obj",
+"why": []
+},
 "?RB_TessParticleCloud@@YAXPBUGfxEntity@@@Z": {
 "t": "0x10040f30",
 "n": 245,
@@ -5497,12 +5615,36 @@
 "call ?RB_EndSurface@@YAXXZ"
 ]
 },
+"?RB_TessLine@@YAXPBUGfxEntity@@@Z": {
+"t": "0x10041030",
+"n": 121,
+"obj": "rb_tess.obj",
+"why": [
+"call ?RB_AddLineDx7@@YAXPBM0MIMMMM@Z"
+]
+},
+"?RB_TessEntity@@YAXPBUGfxEntity@@@Z": {
+"t": "0x100410b0",
+"n": 116,
+"obj": "rb_tess.obj",
+"why": [
+"call ?RB_TessSprite@@YAXPBUGfxEntity@@@Z"
+]
+},
 "?RB_TessXModelSkinned@@YAXPBW4surfaceType_t@@@Z": {
 "t": "0x10041390",
 "n": 38,
 "obj": "rb_tess.obj",
 "why": [
 "call ?RB_TessXModelSkinnedCached@@YAXPBUGfxModelSkinnedSurface@@@Z"
+]
+},
+"?RB_TessXModelRigid@@YAXPBW4surfaceType_t@@@Z": {
+"t": "0x100413c0",
+"n": 326,
+"obj": "rb_tess.obj",
+"why": [
+"call ?RB_EndSurface@@YAXXZ"
 ]
 },
 "?RB_TessStaticModelCached@@YAXPBW4surfaceType_t@@@Z": {

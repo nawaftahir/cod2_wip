@@ -1,10 +1,10 @@
 {
   "anchor_sha256": "4553b22daff76e1f628d7ba16fda840b8ba415ae5024072b279fe8b820f634f6",
-  "candidate_sha256": "1ae84183efb92a13908ef51fb613bbcdfb18f26f98d3f0c4f51dde2f3f9112a4",
+  "candidate_sha256": "a8513e17cbdb436595be9300534bd9634091c39783bea4451ff433034402fb08",
   "whole_file_identical": false,
-  "same_file_offset_equal_bytes": 1282766,
+  "same_file_offset_equal_bytes": 1297761,
   "compared_bytes": 1851392,
-  "same_file_offset_percent": 69.28656924087389,
+  "same_file_offset_percent": 70.09650036297013,
   "caveat": "Raw file offsets, including headers/data/debug; NOT reconstructed-source coverage.",
   "retail_sections": [
     {
@@ -47,7 +47,7 @@
       "file_offset": "0x1000",
       "raw_bytes": 1093632,
       "virtual_bytes": 1089680,
-      "sha256": "d335e97cdebbf42dd94f30a05af178a6b277ebfc6ce985219b1df4f89b2fe2a6"
+      "sha256": "ca1eab6a3981c819f10a3b37ac9085d510b412ecf2f53f5f0f703f0f8b639e1a"
     },
     {
       "name": ".rdata",
@@ -55,7 +55,7 @@
       "file_offset": "0x10c000",
       "raw_bytes": 598016,
       "virtual_bytes": 594740,
-      "sha256": "f58502b4e7222b116da38c34b76c54f65457ee85c455784779ec7e20e263f6f2"
+      "sha256": "016bf584ec71a1bd3ac4038592426eb2afeba1fd0471fc2d103707708a07cafa"
     },
     {
       "name": ".data",
@@ -70,8 +70,8 @@
       "rva": "0x76c000",
       "file_offset": "0x1ac000",
       "raw_bytes": 98304,
-      "virtual_bytes": 95644,
-      "sha256": "618d1f4d381382c5799ad533e8934fcead43d0fb8685cfb7926d402d91419294"
+      "virtual_bytes": 95700,
+      "sha256": "a3a699d92d95512721d4455afd84386721b708556adce2e9dc05bcf31d5d5f66"
     }
   ],
   "retail_image": {
@@ -739,7 +739,7 @@
   "candidate_image": {
     "file_bytes": 1851392,
     "machine": "0x14c",
-    "timestamp": 1795198638,
+    "timestamp": 1795256271,
     "image_base": "0x10000000",
     "entrypoint_rva": "0xf7857",
     "image_bytes": 7880704,
@@ -1390,11 +1390,11 @@
     "debug": [
       {
         "type": 2,
-        "timestamp": 1795198638,
+        "timestamp": 1795256271,
         "bytes": 71,
         "rva": "0x19c748",
         "file_offset": "0x19c748",
-        "data_sha256": "d986d74d6f90ff54bfb1ed71f7e57dafb4816a36de5d68e6f16166d37186c252"
+        "data_sha256": "4fe84623e4ed2bd6ce42250b1547e5a1b6962099d81dbc691f0b6673c2184c3d"
       }
     ]
   },

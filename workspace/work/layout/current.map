@@ -1,6 +1,6 @@
  gfx
 
- Timestamp is 6b008eae (Fri Nov 20 18:17:18 2026)
+ Timestamp is 6b016fcf (Sat Nov 21 10:17:51 2026)
 
  Preferred load address is 10000000
 
@@ -750,48 +750,48 @@
  0001:000237b0       ?R_SceneAddWorldSurfaces@@YAXPBUGfxViewParms@@H@Z 100247b0 f   r_scene.obj
  0001:000237d0       ?R_SceneLitTechnique@@YA?AW4MaterialTechniqueType@@XZ 100247d0 f   r_scene.obj
  0001:000237f0       ?R_DrawPointLightSurfs@@YAXHPBUPointLightPartition@@@Z 100247f0 f   r_scene.obj
- 0001:00023920       ?R_GetClearColor@@YAPAMPAM@Z 10024920 f   r_scene.obj
+ 0001:00023920       ?R_GetClearColor@@YAXPAM@Z 10024920 f   r_scene.obj
  0001:000239c0       ?R_AddClearCommandsForFrameBuffer@@YAXH@Z 100249c0 f   r_scene.obj
- 0001:00023a20       ?R_AddClearCommandsForFrameBufferCopy@@YAXH@Z 10024a20 f   r_scene.obj
- 0001:00023a30       ?R_ClearFloatZ@@YAXXZ      10024a30 f   r_scene.obj
- 0001:00023a70       ?R_SceneNoMultiSample@@YAHXZ 10024a70 f   r_scene.obj
- 0001:00023a80       ?R_RenderSceneDepth@@YAXHPBUGfxViewParms@@PAUGfxDrawSurf@@HH@Z 10024a80 f   r_scene.obj
- 0001:00023c30       ?R_ScenePointLightsEnabled@@YA_NXZ 10024c30 f   r_scene.obj
- 0001:00023c50       ?R_RenderSceneDx7@@YAXHPBUGfxViewParms@@PAUGfxDrawSurf@@H@Z 10024c50 f   r_scene.obj
- 0001:00023d60       ?R_RenderSceneFullbright@@YAXHPBUGfxViewParms@@PAUGfxDrawSurf@@H@Z 10024d60 f   r_scene.obj
- 0001:00023f20       ?R_RenderSceneDebugShader@@YAXPBUGfxViewParms@@PAUGfxDrawSurf@@H@Z 10024f20 f   r_scene.obj
- 0001:00024000       ?R_RenderSceneNormal@@YAXHPBUGfxViewParms@@PBUGfxSceneRenderOptions@@PAUGfxDrawSurf@@HHPBUShadowCookieList@@PBUPointLightPartition@@H@Z 10025000 f   r_scene.obj
- 0001:000242c0       ?R_RenderSceneMode@@YAXHPBUGfxViewParms@@PBUGfxSceneRenderOptions@@PAUGfxDrawSurf@@HHPBUShadowCookieList@@PBUPointLightPartition@@H@Z 100252c0 f   r_scene.obj
- 0001:000244c0       ?R_ClearScene@@YAXXZ       100254c0 f   r_scene.obj
- 0001:00024640       ?R_SetSceneRenderOptions@@YAXPBUrefdef_s@@PAUGfxSceneRenderOptions@@@Z 10025640 f   r_scene.obj
- 0001:00024670       ?R_SetLodOrigin@@YAXPBUrefdef_s@@@Z 10025670 f   r_scene.obj
- 0001:00024750       ?R_RenderScene@@YAXPBUrefdef_s@@@Z 10025750 f   r_scene.obj
- 0001:000248d0       ?I_fmin@@YAMMM@Z           100258d0 f i r_screenshot.obj
- 0001:000248f0       ?Vec3Mul@@YAXQBM0QAM@Z     100258f0 f i r_screenshot.obj
- 0001:00024910       ?R_ScreenShot_f@@YAXXZ     10025910 f   r_screenshot.obj
- 0001:00024920       ?R_ScreenShotJpeg_f@@YAXXZ 10025920 f   r_screenshot.obj
- 0001:00024930       ?R_ScreenshotFilename@@YAXHPBDPAD@Z 10025930 f   r_screenshot.obj
- 0001:00024970       ?R_DownsamplePixelData@@YAXHHHHPAE0@Z 10025970 f   r_screenshot.obj
- 0001:00024ae0       ?R_UpsamplePixelData@@YAXHHHHPAE0@Z 10025ae0 f   r_screenshot.obj
- 0001:00024ce0       ?R_ResampleImage@@YAXHHHHHPAE@Z 10025ce0 f   r_screenshot.obj
- 0001:00024e50       ?R_GetFrontBufferData@@YAEHHHHHPAE@Z 10025e50 f   r_screenshot.obj
- 0001:000250e0       ?R_TakeResampledScreenshot@@YAPAEHHHH@Z 100260e0 f   r_screenshot.obj
- 0001:00025180       ?R_TakeScreenshotTga@@YAXHHHHPBD@Z 10026180 f   r_screenshot.obj
- 0001:00025260       ?R_LevelShot@@YAXXZ        10026260 f   r_screenshot.obj
- 0001:00025300       ?R_SaveGameShot@@YAXPBD@Z  10026300 f   r_screenshot.obj
- 0001:00025370       ?R_ScreenShotCmd@@YAXH@Z   10026370 f   r_screenshot.obj
- 0001:00025a20       ?R_BeginCubemapShot@@YAXHH@Z 10026a20 f   r_screenshot.obj
- 0001:00025a40       ?R_EndCubemapShot@@YAXH@Z  10026a40 f   r_screenshot.obj
- 0001:00025a60       ?R_SaveCubemapShot@@YAXPBDHMM@Z 10026a60 f   r_screenshot.obj
- 0001:00025b00       ?R_CubemapLightingForDir@@YAXPAPAY02MHHPBM1PAE@Z 10026b00 f   r_screenshot.obj
- 0001:00025e20       ?R_CubemapLighting@@YAXPAPAY02MHHPBMPAPAE@Z 10026e20 f   r_screenshot.obj
- 0001:00026070       ?R_LightingFromCubemapShots@@YAXPBM@Z 10027070 f   r_screenshot.obj
- 0001:00026120       ?R_EmitShadowCookieSurfs@@YAXPAUGfxDrawSurf@@HW4MaterialTechniqueType@@@Z 10027120 f   r_shadowcookie.obj
- 0001:000268b0       ?R_ClearShadowReceiverTarget@@YAXXZ 100278b0 f   r_shadowcookie.obj
- 0001:000268f0       ?R_DrawShadowCookies@@YAXHPBUGfxViewParms@@PBUShadowCookieList@@@Z 100278f0 f   r_shadowcookie.obj
- 0001:00026bc0       ?R_DrawShadowCookieOverlay@@YAXXZ 10027bc0 f   r_shadowcookie.obj
- 0001:00026c40       ?R_PopulateCandidates@@YAXPBMPAUShadowCandidate@@@Z 10027c40 f   r_shadowcookie.obj
- 0001:00026e80       ?R_BuildShadowCookieList@@YAXPBUGfxViewParms@@PBUShadowCandidate@@PAUShadowCookieList@@@Z 10027e80 f   r_shadowcookie.obj
+ 0001:00023a30       ?R_AddClearCommandsForFrameBufferCopy@@YAXH@Z 10024a30 f   r_scene.obj
+ 0001:00023a40       ?R_ClearFloatZ@@YAXXZ      10024a40 f   r_scene.obj
+ 0001:00023a80       ?R_SceneNoMultiSample@@YAHXZ 10024a80 f   r_scene.obj
+ 0001:00023a90       ?R_RenderSceneDepth@@YAXHPBUGfxViewParms@@PAUGfxDrawSurf@@HH@Z 10024a90 f   r_scene.obj
+ 0001:00023c40       ?R_ScenePointLightsEnabled@@YA_NXZ 10024c40 f   r_scene.obj
+ 0001:00023c60       ?R_RenderSceneDx7@@YAXHPBUGfxViewParms@@PAUGfxDrawSurf@@H@Z 10024c60 f   r_scene.obj
+ 0001:00023d70       ?R_RenderSceneFullbright@@YAXHPBUGfxViewParms@@PAUGfxDrawSurf@@H@Z 10024d70 f   r_scene.obj
+ 0001:00023f40       ?R_RenderSceneDebugShader@@YAXPBUGfxViewParms@@PAUGfxDrawSurf@@H@Z 10024f40 f   r_scene.obj
+ 0001:00024020       ?R_RenderSceneNormal@@YAXHPBUGfxViewParms@@PBUGfxSceneRenderOptions@@PAUGfxDrawSurf@@HHPBUShadowCookieList@@PBUPointLightPartition@@H@Z 10025020 f   r_scene.obj
+ 0001:000242e0       ?R_RenderSceneMode@@YAXHPBUGfxViewParms@@PBUGfxSceneRenderOptions@@PAUGfxDrawSurf@@HHPBUShadowCookieList@@PBUPointLightPartition@@H@Z 100252e0 f   r_scene.obj
+ 0001:000244e0       ?R_ClearScene@@YAXXZ       100254e0 f   r_scene.obj
+ 0001:00024660       ?R_SetSceneRenderOptions@@YAXPBUrefdef_s@@PAUGfxSceneRenderOptions@@@Z 10025660 f   r_scene.obj
+ 0001:00024690       ?R_SetLodOrigin@@YAXPBUrefdef_s@@@Z 10025690 f   r_scene.obj
+ 0001:00024770       ?R_RenderScene@@YAXPBUrefdef_s@@@Z 10025770 f   r_scene.obj
+ 0001:000248f0       ?I_fmin@@YAMMM@Z           100258f0 f i r_screenshot.obj
+ 0001:00024910       ?Vec3Mul@@YAXQBM0QAM@Z     10025910 f i r_screenshot.obj
+ 0001:00024930       ?R_ScreenShot_f@@YAXXZ     10025930 f   r_screenshot.obj
+ 0001:00024940       ?R_ScreenShotJpeg_f@@YAXXZ 10025940 f   r_screenshot.obj
+ 0001:00024950       ?R_ScreenshotFilename@@YAXHPBDPAD@Z 10025950 f   r_screenshot.obj
+ 0001:00024990       ?R_DownsamplePixelData@@YAXHHHHPAE0@Z 10025990 f   r_screenshot.obj
+ 0001:00024b00       ?R_UpsamplePixelData@@YAXHHHHPAE0@Z 10025b00 f   r_screenshot.obj
+ 0001:00024d00       ?R_ResampleImage@@YAXHHHHHPAE@Z 10025d00 f   r_screenshot.obj
+ 0001:00024e70       ?R_GetFrontBufferData@@YAEHHHHHPAE@Z 10025e70 f   r_screenshot.obj
+ 0001:00025100       ?R_TakeResampledScreenshot@@YAPAEHHHH@Z 10026100 f   r_screenshot.obj
+ 0001:000251a0       ?R_TakeScreenshotTga@@YAXHHHHPBD@Z 100261a0 f   r_screenshot.obj
+ 0001:00025280       ?R_LevelShot@@YAXXZ        10026280 f   r_screenshot.obj
+ 0001:00025320       ?R_SaveGameShot@@YAXPBD@Z  10026320 f   r_screenshot.obj
+ 0001:00025390       ?R_ScreenShotCmd@@YAXH@Z   10026390 f   r_screenshot.obj
+ 0001:00025a40       ?R_BeginCubemapShot@@YAXHH@Z 10026a40 f   r_screenshot.obj
+ 0001:00025a60       ?R_EndCubemapShot@@YAXH@Z  10026a60 f   r_screenshot.obj
+ 0001:00025a80       ?R_SaveCubemapShot@@YAXPBDHMM@Z 10026a80 f   r_screenshot.obj
+ 0001:00025b20       ?R_CubemapLightingForDir@@YAXPAPAY02MHHPBM1PAE@Z 10026b20 f   r_screenshot.obj
+ 0001:00025e40       ?R_CubemapLighting@@YAXPAPAY02MHHPBMPAPAE@Z 10026e40 f   r_screenshot.obj
+ 0001:00026090       ?R_LightingFromCubemapShots@@YAXPBM@Z 10027090 f   r_screenshot.obj
+ 0001:00026140       ?R_EmitShadowCookieSurfs@@YAXPAUGfxDrawSurf@@HW4MaterialTechniqueType@@@Z 10027140 f   r_shadowcookie.obj
+ 0001:000268c0       ?R_ClearShadowReceiverTarget@@YAXXZ 100278c0 f   r_shadowcookie.obj
+ 0001:00026900       ?R_DrawShadowCookies@@YAXHPBUGfxViewParms@@PBUShadowCookieList@@@Z 10027900 f   r_shadowcookie.obj
+ 0001:00026bd0       ?R_DrawShadowCookieOverlay@@YAXXZ 10027bd0 f   r_shadowcookie.obj
+ 0001:00026c50       ?R_PopulateCandidates@@YAXPBMPAUShadowCandidate@@@Z 10027c50 f   r_shadowcookie.obj
+ 0001:00026e90       ?R_BuildShadowCookieList@@YAXPBUGfxViewParms@@PBUShadowCandidate@@PAUShadowCookieList@@@Z 10027e90 f   r_shadowcookie.obj
  0001:00027040       ?R_GenerateShadowCookies@@YAXPBUGfxViewParms@@PAUShadowCookieList@@@Z 10028040 f   r_shadowcookie.obj
  0001:00027080       ?R_ResetShadowCookies@@YAXXZ 10028080 f   r_shadowcookie.obj
  0001:000270b0       ??$sort@PAUShadowCandidate@@P6A_NABU1@0@Z@std@@YAXPAUShadowCandidate@@0P6A_NABU1@1@Z@Z 100280b0 f i r_shadowcookie.obj
@@ -983,147 +983,151 @@
  0001:00032ef0       ?RB_InitBackendGlobalStructs@@YAXXZ 10033ef0 f   rb_backend.obj
  0001:00032f30       ?RB_RegisterBackendAssets@@YAXXZ 10033f30 f   rb_backend.obj
  0001:00032f50       ?RB_SetCodeConstantFromArgs@@YAXHMMMM@Z 10033f50 f   rb_backend.obj
- 0001:00033760       ?RB_DrawDebug@@YAXPBUGfxViewParms@@@Z 10034760 f   rb_debug.obj
- 0001:00033820       ?RB_FogOffset@@YA?AW4GfxFogOffset@@XZ 10034820 f   rb_fog.obj
- 0001:00033840       ?RB_SetIteratorFog@@YAXXZ  10034840 f   rb_fog.obj
- 0001:00033ae0       ?RB_UpdateFogColor@@YAXW4FogColorSrcEnum@@@Z 10034ae0 f   rb_fog.obj
- 0001:00034090       ?RB_GenerateGaussianFilterChain@@YAHMMHHHHPAUGfxImageFilterPass@@@Z 10035090 f   rb_imagefilter.obj
- 0001:00034320       ?RB_BindFilterPassTarget@@YAXPAUGfxImageFilter@@H@Z 10035320 f   rb_imagefilter.obj
- 0001:00034370       ?RB_FilterNoOp@@YAXXZ      10035370 f   rb_imagefilter.obj
- 0001:00034450       ?RB_GaussianFilterImage@@YAXMW4GfxRenderTargetId@@@Z 10035450 f   rb_imagefilter.obj
- 0001:00034630       ?RB_GlowFilterImage@@YAXQAM@Z 10035630 f   rb_imagefilter.obj
- 0001:00034780       ?RB_TouchAllImages@@YAXXZ  10035780 f   rb_imagetouch.obj
- 0001:00034860       ?RB_DrawGridSampleBox@@YAXPBM@Z 10035860 f   rb_light.obj
- 0001:000348e0       ?RB_DrawGridCellBox@@YAXHHH@Z 100358e0 f   rb_light.obj
- 0001:00034970       ?RB_DrawGridPointBox@@YAXPBMM0@Z 10035970 f   rb_light.obj
- 0001:000349e0       ?RB_IsGridPointVisible@@YA_NPBUGfxLightGridPoint@@IPBM1@Z 100359e0 f   rb_light.obj
- 0001:00034af0       ?RB_InsertGridVisLog@@YA_NHGGG@Z 10035af0 f   rb_light.obj
- 0001:00034b60       ?RB_GridVisLogIndex@@YAHHHHH@Z 10035b60 f   rb_light.obj
- 0001:00034bf0       ?RB_ShowLightVisCachePoints@@YAXPBUGfxViewParms@@PBUDpvsPlane@@H@Z 10035bf0 f   rb_light.obj
- 0001:00034e90       ?RB_PackGridKey@@YAXHHHPAIPAE@Z 10035e90 f   rb_light.obj
- 0001:00034ed0       ?RB_FindGridPoint@@YA_NPBUGfxLightGrid@@HHHPAH@Z 10035ed0 f   rb_light.obj
- 0001:00034f60       ?RB_GetValidGridPoint@@YAPBUGfxLightGridPoint@@PBUGfxLightGrid@@HHHIPBM@Z 10035f60 f   rb_light.obj
- 0001:00035020       ?RB_AccumulateGridColors@@YAXPAY03MPBUGfxLightGridColors@@M@Z 10036020 f   rb_light.obj
- 0001:00035100       ?RB_ScaleGridColors@@YAXPAY03MM@Z 10036100 f   rb_light.obj
- 0001:000351f0       ?RB_DefaultGridColors@@YAXPAY03M@Z 100361f0 f   rb_light.obj
- 0001:00035240       ?RB_GetNearestGridColors@@YA_NPBUGfxLightGrid@@HHHPAY03MPAM@Z 10036240 f   rb_light.obj
- 0001:000352c0       ?RB_GetLightingAtPoint@@YAMPBUGfxLightGrid@@PBMPAY03M@Z 100362c0 f   rb_light.obj
- 0001:000355d0       ?RB_SetupEntityLighting@@YAXPBUGfxEntity@@PAUGfxEntityLighting@@@Z 100365d0 f   rb_light.obj
- 0001:00036300       ?RB_MaterialUsesAmbientLighting@@YA_NPBUMaterial@@@Z 10037300 f   rb_light.obj
- 0001:00036320       ?RB_SetAmbientLight@@YAXPAU_D3DLIGHT9@@PBM@Z 10037320 f   rb_light.obj
- 0001:00036570       ?RB_DeriveEntityLights@@YAHPAY03MMPBUMaterial@@PAU_D3DLIGHT9@@H@Z 10037570 f   rb_light.obj
- 0001:00036600       ?RB_InitLightVisHistory@@YAXPBD@Z 10037600 f   rb_light.obj
- 0001:000366d0       ?RB_SaveLightVisHistory@@YAXXZ 100376d0 f   rb_light.obj
- 0001:00036740       ?RB_CloseLogFile@@YAXXZ    10037740 f   rb_logfile.obj
- 0001:000367c0       ?RB_IsLogging@@YA_NXZ      100377c0 f   rb_logfile.obj
- 0001:000367e0       ?RB_UpdateLogging@@YAXXZ   100377e0 f   rb_logfile.obj
- 0001:00036840       ?RB_LogPrint@@YAXPBD@Z     10037840 f   rb_logfile.obj
- 0001:00036880       ?RB_TechniqueName@@YAPBDH@Z 10037880 f   rb_logfile.obj
- 0001:000369b0       ?RB_LogBlend@@YAXPBDH@Z    100379b0 f   rb_logfile.obj
- 0001:00036a70       ?RB_LogBlendOp@@YAXPBDH@Z  10037a70 f   rb_logfile.obj
- 0001:00036af0       ?RB_LogBool@@YAXPBDHHH00@Z 10037af0 f   rb_logfile.obj
- 0001:00036b60       ?RB_LogFromTable@@YAXPBDHHHPBUStateBitsTable@@H@Z 10037b60 f   rb_logfile.obj
- 0001:00036c30       ?RB_LogPrintState_0@@YAXHH@Z 10037c30 f   rb_logfile.obj
- 0001:00037060       ?RB_LogPrintState_1@@YAXHH@Z 10038060 f   rb_logfile.obj
- 0001:00037140       ?Vec4Add@@YAXPBM0PAM@Z     10038140 f i rb_shade.obj
- 0001:00037170       ?Vec4Lerp@@YAXPBM0MPAM@Z   10038170 f i rb_shade.obj
- 0001:000371b0       ?RB_GetSModelCacheVb@@YAPAUIDirect3DVertexBuffer9@@XZ 100381b0 f i rb_shade.obj
- 0001:000371c0       ?RB_GetSModelCacheVertexSize@@YAHXZ 100381c0 f i rb_shade.obj
- 0001:000371e0       ?RB_SetCodeConstantFromVec3@@YAXHPBM@Z 100381e0 f i rb_shade.obj
- 0001:00037210       ?RB_CheckDynamicVbSpace@@YAXH@Z 10038210 f i rb_shade.obj
- 0001:00037230       ?RB_SetStateBits@@YAXPBH@Z 10038230 f i rb_shade.obj
- 0001:00037270       ?RB_SetGenTexCoords@@YAXHE@Z 10038270 f i rb_shade.obj
- 0001:00037290       ?RB_SetColorStageState@@YAXHH@Z 10038290 f i rb_shade.obj
- 0001:000372e0       ?RB_SetAlphaStageState@@YAXHH@Z 100382e0 f i rb_shade.obj
- 0001:00037330       ?RB_SetStreamSource@@YAXHPAUIDirect3DVertexBuffer9@@HH@Z 10038330 f i rb_shade.obj
- 0001:00037370       ?RB_ChangePixelShader@@YAXPAUIDirect3DPixelShader9@@@Z 10038370 f   rb_shade.obj
- 0001:000373e0       ?RB_ChangeVertexShader@@YAXPAUIDirect3DVertexShader9@@@Z 100383e0 f   rb_shade.obj
- 0001:00037450       ?RB_ChangeVertexDeclaration@@YAXPAUIDirect3DVertexDeclaration9@@@Z 10038450 f   rb_shade.obj
- 0001:000374d0       ?RB_SetFVF@@YAXK@Z         100384d0 f   rb_shade.obj
- 0001:00037550       ?RB_DrawIndexedPrimitive@@YAXPBUGfxDrawPrimArgs@@@Z 10038550 f   rb_shade.obj
- 0001:000375f0       ?RB_SetIndexData@@YAHPBGH@Z 100385f0 f   rb_shade.obj
- 0001:00037710       ?RB_SetVertexData@@YAXIPBXHH@Z 10038710 f   rb_shade.obj
- 0001:00037830       ?RB_ApplyImageOverride@@YAXPBUdvar_s@@PAPAUGfxImage@@PAE@Z 10038830 f   rb_shade.obj
- 0001:00037860       ?RB_ApplyMaterialImageOverride@@YAXPBUMaterialTextureDef@@PAPAUGfxImage@@PAE@Z 10038860 f   rb_shade.obj
- 0001:00037b60       ?RB_GetMaterialImage@@YAXPBDPAPAUGfxImage@@PAE@Z 10038b60 f i rb_shade.obj
- 0001:00037c50       ?RB_GetCodeMatrix@@YAPBMIHH@Z 10038c50 f   rb_shade.obj
- 0001:00038000       ?RB_GetShaderCodeConstant@@YAXPBUMaterialArgumentCodeConst@@PAPBMPAI@Z 10039000 f   rb_shade.obj
- 0001:00038050       ?RB_GetMaterialConstant@@YAXPBDPAPBMPAI@Z 10039050 f   rb_shade.obj
- 0001:00038090       ?RB_ChangeVertexShaderConstants@@YAXHPBMI@Z 10039090 f   rb_shade.obj
- 0001:000381d0       ?RB_ChangePixelShaderConstants@@YAXHPBMI@Z 100391d0 f   rb_shade.obj
- 0001:00038310       ?RB_SetVertexShaderArguments@@YAXHPBUMaterialShaderArgument@@@Z 10039310 f   rb_shade.obj
- 0001:00038400       ?RB_SetPixelShaderArguments@@YAXHPBUMaterialShaderArgument@@@Z 10039400 f   rb_shade.obj
- 0001:00038590       ?RB_ApplyStateMapRules@@YAEPBUMaterialStateMapRuleSet@@PBHPAH@Z 10039590 f   rb_shade.obj
- 0001:000385f0       ?RB_EvaluateStateMap@@YAXPBHPBUMaterialStateMap@@PAH@Z 100395f0 f   rb_shade.obj
- 0001:00038650       ?RB_SetupPass@@YAXPBUGfxStateOverride@@PBUMaterialPassDx9@@H@Z 10039650 f   rb_shade.obj
- 0001:00038900       ?RB_SetSamplerFromArgument@@YAXPBUMaterialShaderArgument@@H@Z 10039900 f   rb_shade.obj
- 0001:00038990       ?RB_GetObjectiveColorDx7@@YAXPAE@Z 10039990 f   rb_shade.obj
- 0001:00038b00       ?RB_SetupPassDx7@@YAXPBUGfxStateOverride@@PBUMaterialPassDx7@@H@Z 10039b00 f   rb_shade.obj
- 0001:00038f70       ?RB_DrawSingleTechnique@@YAXHHPBUGfxDrawPrimArgs@@PBUGfxStateOverride@@@Z 10039f70 f   rb_shade.obj
- 0001:00039110       ?RB_SetEntityHwLightsDx7@@YAXPAY03MM@Z 1003a110 f   rb_shade.obj
- 0001:000392b0       ?RB_SetupLighting@@YAXXZ   1003a2b0 f   rb_shade.obj
- 0001:000394f0       ?RB_DrawTechnique@@YAXHPBUGfxDrawPrimArgs@@@Z 1003a4f0 f   rb_shade.obj
- 0001:00039560       ?RB_BeginSurface@@YAXPBUMaterial@@HH@Z 1003a560 f   rb_shade.obj
- 0001:00039600       ?RB_DrawOptimizedTessSurface@@YAXXZ 1003a600 f   rb_shade.obj
- 0001:00039720       ?RB_DrawTessSurface@@YAXXZ 1003a720 f   rb_shade.obj
- 0001:00039840       ?RB_EndSurface@@YAXXZ      1003a840 f   rb_shade.obj
- 0001:00039910       ?RB_CreateDynamicBuffers@@YAXXZ 1003a910 f   rb_shade.obj
- 0001:00039940       ?RB_CalcSunSpriteSamples@@YAHXZ 1003a940 f   rb_sky.obj
- 0001:00039b40       ?RB_FadeToGoal@@YAMMMHHH@Z 1003ab40 f   rb_sky.obj
- 0001:00039bb0       ?RB_SetTessQuadDx7@@YAPAUGfxVertexDx7@@TGfxColor@@@Z 1003abb0 f   rb_sky.obj
- 0001:00039cb0       ?RB_SetTessQuad@@YAPAUGfxVertex@@TGfxColor@@@Z 1003acb0 f   rb_sky.obj
- 0001:0003a2a0       ?RB_SunSpriteScreenFraction@@YAMHH@Z 1003b2a0 f   rb_sky.obj
- 0001:0003af40       ?RB_DrawSun@@YAXH@Z        1003bf40 f   rb_sky.obj
- 0001:0003afa0       ?RB_DrawSunPostEffects@@YAXH@Z 1003bfa0 f   rb_sky.obj
- 0001:0003b060       ?RB_SetInitialDx7State@@YAXXZ 1003c060 f   rb_state.obj
- 0001:0003b200       ?RB_SetInitialState@@YAXXZ 1003c200 f   rb_state.obj
- 0001:0003b300       ?RB_SetAlphaAntiAliasingState@@YAXH@Z 1003c300 f   rb_state.obj
- 0001:0003b390       ?RB_ChangeState_0@@YAXH@Z  1003c390 f   rb_state.obj
- 0001:0003bbc0       ?RB_ChangeState_1@@YAXH@Z  1003cbc0 f   rb_state.obj
- 0001:0003c330       ?RB_ChangeColorStageState@@YAXHH@Z 1003d330 f   rb_state.obj
- 0001:0003c370       ?RB_ChangeAlphaStageState@@YAXHH@Z 1003d370 f   rb_state.obj
- 0001:0003c3b0       ?RB_SetSamplerConstantDx7@@YAXI@Z 1003d3b0 f   rb_state.obj
- 0001:0003c420       ?RB_ChangeGenTexCoords@@YAXHH@Z 1003d420 f   rb_state.obj
- 0001:0003c7a0       ?RB_DecideDefaultSamplerState@@YAXXZ 1003d7a0 f   rb_state.obj
- 0001:0003c7c0       ?RB_SetAnisotropy@@YAXXZ   1003d7c0 f   rb_state.obj
- 0001:0003c8b0       ?RB_SetSampler@@YAXHEPAUGfxImage@@@Z 1003d8b0 f   rb_state.obj
- 0001:0003ccd0       ?RB_UnbindImage@@YAXPBUGfxImage@@@Z 1003dcd0 f   rb_state.obj
- 0001:0003cd10       ?RB_InitImages@@YAXXZ      1003dd10 f   rb_state.obj
- 0001:0003cd40       ?RB_SetWorldMatrixForEntity@@YAXPBUGfxEntity@@@Z 1003dd40 f   rb_state.obj
- 0001:0003cd90       ?RB_ChangedWorldMatrix@@YAXM@Z 1003dd90 f   rb_state.obj
- 0001:0003cef0       ?RB_SetViewMatrix@@YAXPBU_D3DMATRIX@@@Z 1003def0 f   rb_state.obj
- 0001:0003d010       ?RB_SetViewMatrixForWDx7@@YAXM@Z 1003e010 f   rb_state.obj
- 0001:0003d090       ?RB_ProjectionMatrixChanged@@YAXXZ 1003e090 f   rb_state.obj
- 0001:0003d180       ?RB_SetProjectionMatrix@@YAXPBU_D3DMATRIX@@@Z 1003e180 f   rb_state.obj
- 0001:0003d1b0       ?RB_SetDepthHackNearClip@@YAXM@Z 1003e1b0 f   rb_state.obj
- 0001:0003d1d0       ?RB_SetShadowLookupMatrix@@YAXPBU_D3DMATRIX@@@Z 1003e1d0 f   rb_state.obj
- 0001:0003d260       ?RB_SetMatricesForView@@YAXPBUGfxViewParms@@@Z 1003e260 f   rb_state.obj
- 0001:0003d3e0       ?RB_PushMatrixStack@@YAXXZ 1003e3e0 f   rb_state.obj
- 0001:0003d410       ?RB_PopMatrixStack@@YAXXZ  1003e410 f   rb_state.obj
- 0001:0003d570       ?RB_InitSceneViewport@@YAXXZ 1003e570 f   rb_state.obj
- 0001:0003d590       ?RB_GetViewport@@YA_NPAUGfxViewport@@@Z 1003e590 f   rb_state.obj
- 0001:0003d5f0       ?RB_UpdateViewportConstants@@YAXXZ 1003e5f0 f   rb_state.obj
- 0001:0003d750       ?RB_SetDepthRange@@YAXMM@Z 1003e750 f   rb_state.obj
- 0001:0003d7f0       ?RB_SetViewport@@YAXPBUGfxViewport@@@Z 1003e7f0 f   rb_state.obj
- 0001:0003d900       ?RB_UpdateViewport@@YAXXZ  1003e900 f   rb_state.obj
- 0001:0003d970       ?RB_GetViewportBehavior@@YA?AW4GfxViewportBehavior@@XZ 1003e970 f   rb_state.obj
- 0001:0003d980       ?RB_SetRenderTarget@@YAXW4GfxRenderTargetId@@@Z 1003e980 f   rb_state.obj
- 0001:0003db70       ?RB_ClearPixelShader@@YAXXZ 1003eb70 f   rb_state.obj
- 0001:0003db80       ?RB_ClearVertexShader@@YAXXZ 1003eb80 f   rb_state.obj
- 0001:0003db90       ?RB_ClearFVF@@YAXXZ        1003eb90 f   rb_state.obj
- 0001:0003dba0       ?RB_BindWhiteImages@@YAXXZ 1003eba0 f   rb_state.obj
- 0001:0003dbd0       ?RB_BindDefaultImages@@YAXXZ 1003ebd0 f   rb_state.obj
- 0001:0003dc00       ?RB_ChangeIndices@@YAXPAUIDirect3DIndexBuffer9@@@Z 1003ec00 f   rb_state.obj
- 0001:0003dc70       ?RB_ChangeStreamSource@@YAXHPAUIDirect3DVertexBuffer9@@HH@Z 1003ec70 f   rb_state.obj
- 0001:0003dd00       ?RB_ClearAllStreamSources@@YAXXZ 1003ed00 f   rb_state.obj
- 0001:0003dd50       ?Vec2Length@@YAMQBM@Z      1003ed50 f i rb_tess.obj
- 0001:0003ddc0       ?XSurfaceGetIndexBuffer@@YAPAUIDirect3DIndexBuffer9@@PBUXSurface_s@@@Z 1003edc0 f i rb_tess.obj
- 0001:0003ddd0       ?RB_GetModelSurfaceXSurface@@YAPBUXSurface_s@@PBUGfxModelSurface@@@Z 1003edd0 f i rb_tess.obj
- 0001:0003dde0       ?RB_CheckOptimizedIndexOverflow@@YAXH@Z 1003ede0 f i rb_tess.obj
- 0001:0003de80       ?RB_TessBad@@YAXPBW4surfaceType_t@@@Z 1003ee80 f   rb_tess.obj
- 0001:0003de90       ?RB_TessPoly@@YAXPBW4surfaceType_t@@@Z 1003ee90 f   rb_tess.obj
- 0001:0003e9a0       ?RB_TessSprite@@YAXPBUGfxEntity@@@Z 1003f9a0 f   rb_tess.obj
- 0001:0003e9f0       ?RB_TessOrientedQuad@@YAXPBUGfxEntity@@@Z 1003f9f0 f   rb_tess.obj
+ 0001:00033040       ?RB_EndDebugLines@@YAH_NHPBUGfxPointVertex@@@Z 10034040 f   rb_debug.obj
+ 0001:00033770       ?RB_DrawDebug@@YAXPBUGfxViewParms@@@Z 10034770 f   rb_debug.obj
+ 0001:00033830       ?RB_FogOffset@@YA?AW4GfxFogOffset@@XZ 10034830 f   rb_fog.obj
+ 0001:00033850       ?RB_SetIteratorFog@@YAXXZ  10034850 f   rb_fog.obj
+ 0001:00033af0       ?RB_UpdateFogColor@@YAXW4FogColorSrcEnum@@@Z 10034af0 f   rb_fog.obj
+ 0001:000340a0       ?RB_GenerateGaussianFilterChain@@YAHMMHHHHPAUGfxImageFilterPass@@@Z 100350a0 f   rb_imagefilter.obj
+ 0001:00034330       ?RB_BindFilterPassTarget@@YAXPAUGfxImageFilter@@H@Z 10035330 f   rb_imagefilter.obj
+ 0001:00034380       ?RB_FilterNoOp@@YAXXZ      10035380 f   rb_imagefilter.obj
+ 0001:00034460       ?RB_GaussianFilterImage@@YAXMW4GfxRenderTargetId@@@Z 10035460 f   rb_imagefilter.obj
+ 0001:00034640       ?RB_GlowFilterImage@@YAXQAM@Z 10035640 f   rb_imagefilter.obj
+ 0001:00034790       ?RB_TouchAllImages@@YAXXZ  10035790 f   rb_imagetouch.obj
+ 0001:00034870       ?RB_DrawGridSampleBox@@YAXPBM@Z 10035870 f   rb_light.obj
+ 0001:000348f0       ?RB_DrawGridCellBox@@YAXHHH@Z 100358f0 f   rb_light.obj
+ 0001:00034980       ?RB_DrawGridPointBox@@YAXPBMM0@Z 10035980 f   rb_light.obj
+ 0001:000349f0       ?RB_IsGridPointVisible@@YA_NPBUGfxLightGridPoint@@IPBM1@Z 100359f0 f   rb_light.obj
+ 0001:00034b00       ?RB_InsertGridVisLog@@YA_NHGGG@Z 10035b00 f   rb_light.obj
+ 0001:00034b70       ?RB_GridVisLogIndex@@YAHHHHH@Z 10035b70 f   rb_light.obj
+ 0001:00034c00       ?RB_ShowLightVisCachePoints@@YAXPBUGfxViewParms@@PBUDpvsPlane@@H@Z 10035c00 f   rb_light.obj
+ 0001:00034ea0       ?RB_PackGridKey@@YAXHHHPAIPAE@Z 10035ea0 f   rb_light.obj
+ 0001:00034ee0       ?RB_FindGridPoint@@YA_NPBUGfxLightGrid@@HHHPAH@Z 10035ee0 f   rb_light.obj
+ 0001:00034f70       ?RB_GetValidGridPoint@@YAPBUGfxLightGridPoint@@PBUGfxLightGrid@@HHHIPBM@Z 10035f70 f   rb_light.obj
+ 0001:00035030       ?RB_AccumulateGridColors@@YAXPAY03MPBUGfxLightGridColors@@M@Z 10036030 f   rb_light.obj
+ 0001:00035110       ?RB_ScaleGridColors@@YAXPAY03MM@Z 10036110 f   rb_light.obj
+ 0001:00035200       ?RB_DefaultGridColors@@YAXPAY03M@Z 10036200 f   rb_light.obj
+ 0001:00035250       ?RB_GetNearestGridColors@@YA_NPBUGfxLightGrid@@HHHPAY03MPAM@Z 10036250 f   rb_light.obj
+ 0001:000352d0       ?RB_GetLightingAtPoint@@YAMPBUGfxLightGrid@@PBMPAY03M@Z 100362d0 f   rb_light.obj
+ 0001:000355e0       ?RB_SetupEntityLighting@@YAXPBUGfxEntity@@PAUGfxEntityLighting@@@Z 100365e0 f   rb_light.obj
+ 0001:00036310       ?RB_MaterialUsesAmbientLighting@@YA_NPBUMaterial@@@Z 10037310 f   rb_light.obj
+ 0001:00036330       ?RB_SetAmbientLight@@YAXPAU_D3DLIGHT9@@PBM@Z 10037330 f   rb_light.obj
+ 0001:00036580       ?RB_DeriveEntityLights@@YAHPAY03MMPBUMaterial@@PAU_D3DLIGHT9@@H@Z 10037580 f   rb_light.obj
+ 0001:00036610       ?RB_InitLightVisHistory@@YAXPBD@Z 10037610 f   rb_light.obj
+ 0001:000366e0       ?RB_SaveLightVisHistory@@YAXXZ 100376e0 f   rb_light.obj
+ 0001:00036750       ?RB_CloseLogFile@@YAXXZ    10037750 f   rb_logfile.obj
+ 0001:000367d0       ?RB_IsLogging@@YA_NXZ      100377d0 f   rb_logfile.obj
+ 0001:000367f0       ?RB_UpdateLogging@@YAXXZ   100377f0 f   rb_logfile.obj
+ 0001:00036850       ?RB_LogPrint@@YAXPBD@Z     10037850 f   rb_logfile.obj
+ 0001:00036890       ?RB_TechniqueName@@YAPBDH@Z 10037890 f   rb_logfile.obj
+ 0001:000369c0       ?RB_LogBlend@@YAXPBDH@Z    100379c0 f   rb_logfile.obj
+ 0001:00036a80       ?RB_LogBlendOp@@YAXPBDH@Z  10037a80 f   rb_logfile.obj
+ 0001:00036b00       ?RB_LogBool@@YAXPBDHHH00@Z 10037b00 f   rb_logfile.obj
+ 0001:00036b70       ?RB_LogFromTable@@YAXPBDHHHPBUStateBitsTable@@H@Z 10037b70 f   rb_logfile.obj
+ 0001:00036c40       ?RB_LogPrintState_0@@YAXHH@Z 10037c40 f   rb_logfile.obj
+ 0001:00037070       ?RB_LogPrintState_1@@YAXHH@Z 10038070 f   rb_logfile.obj
+ 0001:00037150       ?Vec4Add@@YAXPBM0PAM@Z     10038150 f i rb_shade.obj
+ 0001:00037180       ?Vec4Lerp@@YAXPBM0MPAM@Z   10038180 f i rb_shade.obj
+ 0001:000371c0       ?RB_GetSModelCacheVb@@YAPAUIDirect3DVertexBuffer9@@XZ 100381c0 f i rb_shade.obj
+ 0001:000371d0       ?RB_GetSModelCacheVertexSize@@YAHXZ 100381d0 f i rb_shade.obj
+ 0001:000371f0       ?RB_SetCodeConstantFromVec3@@YAXHPBM@Z 100381f0 f i rb_shade.obj
+ 0001:00037220       ?RB_CheckDynamicVbSpace@@YAXH@Z 10038220 f i rb_shade.obj
+ 0001:00037240       ?RB_SetStateBits@@YAXPBH@Z 10038240 f i rb_shade.obj
+ 0001:00037280       ?RB_SetGenTexCoords@@YAXHE@Z 10038280 f i rb_shade.obj
+ 0001:000372a0       ?RB_SetColorStageState@@YAXHH@Z 100382a0 f i rb_shade.obj
+ 0001:000372f0       ?RB_SetAlphaStageState@@YAXHH@Z 100382f0 f i rb_shade.obj
+ 0001:00037340       ?RB_SetStreamSource@@YAXHPAUIDirect3DVertexBuffer9@@HH@Z 10038340 f i rb_shade.obj
+ 0001:00037380       ?RB_ChangePixelShader@@YAXPAUIDirect3DPixelShader9@@@Z 10038380 f   rb_shade.obj
+ 0001:000373f0       ?RB_ChangeVertexShader@@YAXPAUIDirect3DVertexShader9@@@Z 100383f0 f   rb_shade.obj
+ 0001:00037460       ?RB_ChangeVertexDeclaration@@YAXPAUIDirect3DVertexDeclaration9@@@Z 10038460 f   rb_shade.obj
+ 0001:000374e0       ?RB_SetFVF@@YAXK@Z         100384e0 f   rb_shade.obj
+ 0001:00037560       ?RB_DrawIndexedPrimitive@@YAXPBUGfxDrawPrimArgs@@@Z 10038560 f   rb_shade.obj
+ 0001:00037600       ?RB_SetIndexData@@YAHPBGH@Z 10038600 f   rb_shade.obj
+ 0001:00037720       ?RB_SetVertexData@@YAXIPBXHH@Z 10038720 f   rb_shade.obj
+ 0001:00037840       ?RB_ApplyImageOverride@@YAXPBUdvar_s@@PAPAUGfxImage@@PAE@Z 10038840 f   rb_shade.obj
+ 0001:00037870       ?RB_ApplyMaterialImageOverride@@YAXPBUMaterialTextureDef@@PAPAUGfxImage@@PAE@Z 10038870 f   rb_shade.obj
+ 0001:00037b70       ?RB_GetMaterialImage@@YAXPBDPAPAUGfxImage@@PAE@Z 10038b70 f i rb_shade.obj
+ 0001:00037c60       ?RB_GetCodeMatrix@@YAPBMIHH@Z 10038c60 f   rb_shade.obj
+ 0001:00038010       ?RB_GetShaderCodeConstant@@YAXPBUMaterialArgumentCodeConst@@PAPBMPAI@Z 10039010 f   rb_shade.obj
+ 0001:00038060       ?RB_GetMaterialConstant@@YAXPBDPAPBMPAI@Z 10039060 f   rb_shade.obj
+ 0001:000380a0       ?RB_ChangeVertexShaderConstants@@YAXHPBMI@Z 100390a0 f   rb_shade.obj
+ 0001:000381e0       ?RB_ChangePixelShaderConstants@@YAXHPBMI@Z 100391e0 f   rb_shade.obj
+ 0001:00038320       ?RB_SetVertexShaderArguments@@YAXHPBUMaterialShaderArgument@@@Z 10039320 f   rb_shade.obj
+ 0001:00038410       ?RB_SetPixelShaderArguments@@YAXHPBUMaterialShaderArgument@@@Z 10039410 f   rb_shade.obj
+ 0001:000385a0       ?RB_ApplyStateMapRules@@YAEPBUMaterialStateMapRuleSet@@PBHPAH@Z 100395a0 f   rb_shade.obj
+ 0001:00038600       ?RB_EvaluateStateMap@@YAXPBHPBUMaterialStateMap@@PAH@Z 10039600 f   rb_shade.obj
+ 0001:00038660       ?RB_SetupPass@@YAXPBUGfxStateOverride@@PBUMaterialPassDx9@@H@Z 10039660 f   rb_shade.obj
+ 0001:00038910       ?RB_SetSamplerFromArgument@@YAXPBUMaterialShaderArgument@@H@Z 10039910 f   rb_shade.obj
+ 0001:000389a0       ?RB_GetObjectiveColorDx7@@YAXPAE@Z 100399a0 f   rb_shade.obj
+ 0001:00038b10       ?RB_SetupPassDx7@@YAXPBUGfxStateOverride@@PBUMaterialPassDx7@@H@Z 10039b10 f   rb_shade.obj
+ 0001:00038f80       ?RB_DrawSingleTechnique@@YAXHHPBUGfxDrawPrimArgs@@PBUGfxStateOverride@@@Z 10039f80 f   rb_shade.obj
+ 0001:00039120       ?RB_SetEntityHwLightsDx7@@YAXPAY03MM@Z 1003a120 f   rb_shade.obj
+ 0001:000392c0       ?RB_SetupLighting@@YAXXZ   1003a2c0 f   rb_shade.obj
+ 0001:00039500       ?RB_DrawTechnique@@YAXHPBUGfxDrawPrimArgs@@@Z 1003a500 f   rb_shade.obj
+ 0001:00039570       ?RB_BeginSurface@@YAXPBUMaterial@@HH@Z 1003a570 f   rb_shade.obj
+ 0001:00039610       ?RB_DrawOptimizedTessSurface@@YAXXZ 1003a610 f   rb_shade.obj
+ 0001:00039730       ?RB_DrawTessSurface@@YAXXZ 1003a730 f   rb_shade.obj
+ 0001:00039850       ?RB_EndSurface@@YAXXZ      1003a850 f   rb_shade.obj
+ 0001:00039920       ?RB_CreateDynamicBuffers@@YAXXZ 1003a920 f   rb_shade.obj
+ 0001:00039950       ?RB_CalcSunSpriteSamples@@YAHXZ 1003a950 f   rb_sky.obj
+ 0001:00039b50       ?RB_FadeToGoal@@YAMMMHHH@Z 1003ab50 f   rb_sky.obj
+ 0001:00039bc0       ?RB_SetTessQuadDx7@@YAPAUGfxVertexDx7@@TGfxColor@@@Z 1003abc0 f   rb_sky.obj
+ 0001:00039cc0       ?RB_SetTessQuad@@YAPAUGfxVertex@@TGfxColor@@@Z 1003acc0 f   rb_sky.obj
+ 0001:0003a2b0       ?RB_SunSpriteScreenFraction@@YAMHH@Z 1003b2b0 f   rb_sky.obj
+ 0001:0003af50       ?RB_DrawSun@@YAXH@Z        1003bf50 f   rb_sky.obj
+ 0001:0003afb0       ?RB_DrawSunPostEffects@@YAXH@Z 1003bfb0 f   rb_sky.obj
+ 0001:0003b070       ?RB_SetInitialDx7State@@YAXXZ 1003c070 f   rb_state.obj
+ 0001:0003b210       ?RB_SetInitialState@@YAXXZ 1003c210 f   rb_state.obj
+ 0001:0003b310       ?RB_SetAlphaAntiAliasingState@@YAXH@Z 1003c310 f   rb_state.obj
+ 0001:0003b3a0       ?RB_ChangeState_0@@YAXH@Z  1003c3a0 f   rb_state.obj
+ 0001:0003bbd0       ?RB_ChangeState_1@@YAXH@Z  1003cbd0 f   rb_state.obj
+ 0001:0003c340       ?RB_ChangeColorStageState@@YAXHH@Z 1003d340 f   rb_state.obj
+ 0001:0003c380       ?RB_ChangeAlphaStageState@@YAXHH@Z 1003d380 f   rb_state.obj
+ 0001:0003c3c0       ?RB_SetSamplerConstantDx7@@YAXI@Z 1003d3c0 f   rb_state.obj
+ 0001:0003c430       ?RB_ChangeGenTexCoords@@YAXHH@Z 1003d430 f   rb_state.obj
+ 0001:0003c7b0       ?RB_DecideDefaultSamplerState@@YAXXZ 1003d7b0 f   rb_state.obj
+ 0001:0003c7d0       ?RB_SetAnisotropy@@YAXXZ   1003d7d0 f   rb_state.obj
+ 0001:0003c8c0       ?RB_SetSampler@@YAXHEPAUGfxImage@@@Z 1003d8c0 f   rb_state.obj
+ 0001:0003cce0       ?RB_UnbindImage@@YAXPBUGfxImage@@@Z 1003dce0 f   rb_state.obj
+ 0001:0003cd20       ?RB_InitImages@@YAXXZ      1003dd20 f   rb_state.obj
+ 0001:0003cd50       ?RB_SetWorldMatrixForEntity@@YAXPBUGfxEntity@@@Z 1003dd50 f   rb_state.obj
+ 0001:0003cda0       ?RB_ChangedWorldMatrix@@YAXM@Z 1003dda0 f   rb_state.obj
+ 0001:0003cf00       ?RB_SetViewMatrix@@YAXPBU_D3DMATRIX@@@Z 1003df00 f   rb_state.obj
+ 0001:0003d020       ?RB_SetViewMatrixForWDx7@@YAXM@Z 1003e020 f   rb_state.obj
+ 0001:0003d0a0       ?RB_ProjectionMatrixChanged@@YAXXZ 1003e0a0 f   rb_state.obj
+ 0001:0003d190       ?RB_SetProjectionMatrix@@YAXPBU_D3DMATRIX@@@Z 1003e190 f   rb_state.obj
+ 0001:0003d1c0       ?RB_SetDepthHackNearClip@@YAXM@Z 1003e1c0 f   rb_state.obj
+ 0001:0003d1e0       ?RB_SetShadowLookupMatrix@@YAXPBU_D3DMATRIX@@@Z 1003e1e0 f   rb_state.obj
+ 0001:0003d270       ?RB_SetMatricesForView@@YAXPBUGfxViewParms@@@Z 1003e270 f   rb_state.obj
+ 0001:0003d3f0       ?RB_PushMatrixStack@@YAXXZ 1003e3f0 f   rb_state.obj
+ 0001:0003d420       ?RB_PopMatrixStack@@YAXXZ  1003e420 f   rb_state.obj
+ 0001:0003d580       ?RB_InitSceneViewport@@YAXXZ 1003e580 f   rb_state.obj
+ 0001:0003d5a0       ?RB_GetViewport@@YA_NPAUGfxViewport@@@Z 1003e5a0 f   rb_state.obj
+ 0001:0003d600       ?RB_UpdateViewportConstants@@YAXXZ 1003e600 f   rb_state.obj
+ 0001:0003d760       ?RB_SetDepthRange@@YAXMM@Z 1003e760 f   rb_state.obj
+ 0001:0003d800       ?RB_SetViewport@@YAXPBUGfxViewport@@@Z 1003e800 f   rb_state.obj
+ 0001:0003d910       ?RB_UpdateViewport@@YAXXZ  1003e910 f   rb_state.obj
+ 0001:0003d980       ?RB_GetViewportBehavior@@YA?AW4GfxViewportBehavior@@XZ 1003e980 f   rb_state.obj
+ 0001:0003d990       ?RB_SetRenderTarget@@YAXW4GfxRenderTargetId@@@Z 1003e990 f   rb_state.obj
+ 0001:0003db80       ?RB_ClearPixelShader@@YAXXZ 1003eb80 f   rb_state.obj
+ 0001:0003db90       ?RB_ClearVertexShader@@YAXXZ 1003eb90 f   rb_state.obj
+ 0001:0003dba0       ?RB_ClearFVF@@YAXXZ        1003eba0 f   rb_state.obj
+ 0001:0003dbb0       ?RB_BindWhiteImages@@YAXXZ 1003ebb0 f   rb_state.obj
+ 0001:0003dbe0       ?RB_BindDefaultImages@@YAXXZ 1003ebe0 f   rb_state.obj
+ 0001:0003dc10       ?RB_ChangeIndices@@YAXPAUIDirect3DIndexBuffer9@@@Z 1003ec10 f   rb_state.obj
+ 0001:0003dc80       ?RB_ChangeStreamSource@@YAXHPAUIDirect3DVertexBuffer9@@HH@Z 1003ec80 f   rb_state.obj
+ 0001:0003dd10       ?RB_ClearAllStreamSources@@YAXXZ 1003ed10 f   rb_state.obj
+ 0001:0003dd60       ?Vec2Length@@YAMQBM@Z      1003ed60 f i rb_tess.obj
+ 0001:0003ddd0       ?XSurfaceGetIndexBuffer@@YAPAUIDirect3DIndexBuffer9@@PBUXSurface_s@@@Z 1003edd0 f i rb_tess.obj
+ 0001:0003dde0       ?RB_GetModelSurfaceXSurface@@YAPBUXSurface_s@@PBUGfxModelSurface@@@Z 1003ede0 f i rb_tess.obj
+ 0001:0003ddf0       ?RB_CheckOptimizedIndexOverflow@@YAXH@Z 1003edf0 f i rb_tess.obj
+ 0001:0003de90       ?RB_TessBad@@YAXPBW4surfaceType_t@@@Z 1003ee90 f   rb_tess.obj
+ 0001:0003dea0       ?RB_TessPoly@@YAXPBW4surfaceType_t@@@Z 1003eea0 f   rb_tess.obj
+ 0001:0003e820       ?RB_TransformPointClipW@@YAXPBMPAM@Z 1003f820 f i rb_tess.obj
+ 0001:0003e850       ?RB_TransformPointClipXY@@YAXPBMPAM@Z 1003f850 f i rb_tess.obj
+ 0001:0003ea20       ?RB_TessScreenSprite@@YAXPBUGfxEntity@@@Z 1003fa20 f i rb_tess.obj
+ 0001:0003eac0       ?RB_TessSprite@@YAXPBUGfxEntity@@@Z 1003fac0 f   rb_tess.obj
+ 0001:0003eb10       ?RB_TessOrientedQuad@@YAXPBUGfxEntity@@@Z 1003fb10 f   rb_tess.obj
  0001:0003fbc0       ?RB_TessRailCore@@YAXPBUGfxEntity@@@Z 10040bc0 f   rb_tess.obj
  0001:0003fee0       ?RB_TessParticleCloud@@YAXPBUGfxEntity@@@Z 10040ee0 f   rb_tess.obj
  0001:0003ffe0       ?RB_TessLine@@YAXPBUGfxEntity@@@Z 10040fe0 f   rb_tess.obj
@@ -1922,21 +1926,21 @@
  0001:00080a84       ?GetBufferSize@CBuffer@D3DXCore@@UAGKXZ 10081a84 f   d3dx9:cbuffer.obj
  0001:00080a93       ?Grow@CBuffer@D3DXCore@@QAEJK@Z 10081a93 f   d3dx9:cbuffer.obj
  0001:00080aef       ??1CBufferA16@D3DXCore@@UAE@XZ 10081aef f   d3dx9:cbuffer.obj
- 0001:00080b0a       ??_ECBufferA16@D3DXCore@@UAEPAXI@Z 10081b0a f i d3dx9:cbuffer.obj
  0001:00080b0a       ??_GCBufferA16@D3DXCore@@UAEPAXI@Z 10081b0a f i d3dx9:cbuffer.obj
+ 0001:00080b0a       ??_ECBufferA16@D3DXCore@@UAEPAXI@Z 10081b0a f i d3dx9:cbuffer.obj
  0001:00080b2b       ?Init@CBufferA16@D3DXCore@@UAEJK@Z 10081b2b f   d3dx9:cbuffer.obj
  0001:00080b61       ?Init@CStringBuffer@D3DXCore@@UAEJK@Z 10081b61 f   d3dx9:cbuffer.obj
  0001:00080b8a       ?AddString@CStringBuffer@D3DXCore@@UAEJPAD@Z 10081b8a f   d3dx9:cbuffer.obj
- 0001:00080c99       ??_ECBuffer@D3DXCore@@UAEPAXI@Z 10081c99 f i d3dx9:cbuffer.obj
  0001:00080c99       ??_GCBuffer@D3DXCore@@UAEPAXI@Z 10081c99 f i d3dx9:cbuffer.obj
+ 0001:00080c99       ??_ECBuffer@D3DXCore@@UAEPAXI@Z 10081c99 f i d3dx9:cbuffer.obj
  0001:00080cba       ??0ID3DXBuffer@@QAE@XZ     10081cba f i d3dx9:cbuffer.obj
  0001:00080cbd       ?QueryInterface@CBuffer@D3DXCore@@UAGJABU_GUID@@PAPAX@Z 10081cbd f   d3dx9:cbuffer.obj
  0001:00080d06       ??0CBuffer@D3DXCore@@QAE@XZ 10081d06 f   d3dx9:cbuffer.obj
  0001:00080d1e       ?Create@CBuffer@D3DXCore@@SGJKPAPAV12@@Z 10081d1e f   d3dx9:cbuffer.obj
  0001:00080d80       ??0CBufferA16@D3DXCore@@QAE@XZ 10081d80 f i d3dx9:cbuffer.obj
  0001:00080d8e       ??0CStringBuffer@D3DXCore@@QAE@XZ 10081d8e f   d3dx9:cbuffer.obj
- 0001:00080da4       ??_GCStringBuffer@D3DXCore@@UAEPAXI@Z 10081da4 f i d3dx9:cbuffer.obj
  0001:00080da4       ??_ECStringBuffer@D3DXCore@@UAEPAXI@Z 10081da4 f i d3dx9:cbuffer.obj
+ 0001:00080da4       ??_GCStringBuffer@D3DXCore@@UAEPAXI@Z 10081da4 f i d3dx9:cbuffer.obj
  0001:00080dc5       ?Create@CStringBuffer@D3DXCore@@SGJKPAPAV12@@Z 10081dc5 f   d3dx9:cbuffer.obj
  0001:00080e27       _D3DXCreateBuffer@8        10081e27 f   d3dx9:cbuffer.obj
  0001:00080e32       ?Create@CBufferA16@D3DXCore@@SGJKPAPAV12@@Z 10081e32 f   d3dx9:cbuffer.obj
@@ -2154,8 +2158,8 @@
  0001:00085309       ??1CBaseProgram@D3DXShader@@UAE@XZ 10086309 f   d3dx9:cbaseprogram.obj
  0001:000853a0       ?Initialize@CBaseProgram@D3DXShader@@QAEJPAV12@@Z 100863a0 f   d3dx9:cbaseprogram.obj
  0001:00085472       ?CreateArgumentErrorString@CBaseProgram@D3DXShader@@IAEJPAVCArgument@2@PADH@Z 10086472 f   d3dx9:cbaseprogram.obj
- 0001:000854c8       ??_GCBaseProgram@D3DXShader@@UAEPAXI@Z 100864c8 f i d3dx9:cbaseprogram.obj
  0001:000854c8       ??_ECBaseProgram@D3DXShader@@UAEPAXI@Z 100864c8 f i d3dx9:cbaseprogram.obj
+ 0001:000854c8       ??_GCBaseProgram@D3DXShader@@UAEPAXI@Z 100864c8 f i d3dx9:cbaseprogram.obj
  0001:00085920       ?HeapSort@D3DXShader@@YGXP6GHIIPBX@ZPAII0@Z 10086920 f   d3dx9:cprogram.obj
  0001:00085a37       ??0CProgram@D3DXShader@@QAE@XZ 10086a37 f   d3dx9:cprogram.obj
  0001:00085add       ??1CProgram@D3DXShader@@UAE@XZ 10086add f   d3dx9:cprogram.obj
@@ -2239,8 +2243,8 @@
  0001:0008a023       ?GetArgumentName@CProgram@D3DXShader@@MAEXPAVCArgument@2@PADI@Z 1008b023 f   d3dx9:cprogram.obj
  0001:0008a0b5       ?Error@CProgram@D3DXShader@@IAAJPAVCNode@2@IPBDZZ 1008b0b5 f   d3dx9:cprogram.obj
  0001:0008a13a       ?Warning@CProgram@D3DXShader@@IAAJPAVCNode@2@IPBDZZ 1008b13a f   d3dx9:cprogram.obj
- 0001:0008a37e       ??_ECProgram@D3DXShader@@UAEPAXI@Z 1008b37e f i d3dx9:cprogram.obj
  0001:0008a37e       ??_GCProgram@D3DXShader@@UAEPAXI@Z 1008b37e f i d3dx9:cprogram.obj
+ 0001:0008a37e       ??_ECProgram@D3DXShader@@UAEPAXI@Z 1008b37e f i d3dx9:cprogram.obj
  0001:0008a39f       ?Initialize@CProgram@D3DXShader@@QAEJPAVCNode@2@PAVCTErrors@2@KK@Z 1008b39f f   d3dx9:cprogram.obj
  0001:0008a5d4       ?Initialize@CProgram@D3DXShader@@QAEJPAV12@KK@Z 1008b5d4 f   d3dx9:cprogram.obj
  0001:0008a71d       ?Validate@CProgram@D3DXShader@@IAEJXZ 1008b71d f   d3dx9:cprogram.obj
@@ -2249,8 +2253,8 @@
  0001:0008ae66       ?RemoveDeadCode_Reference@CProgram@D3DXShader@@AAEXII@Z 1008be66 f   d3dx9:cprogram.obj
  0001:0008aec4       ?RemoveDeadCode@CProgram@D3DXShader@@IAEJXZ 1008bec4 f   d3dx9:cprogram.obj
  0001:0008b376       ?MergeInstructions@CProgram@D3DXShader@@IAEJXZ 1008c376 f   d3dx9:cprogram.obj
- 0001:0008b825       ??_ECTReorderInstructions@D3DXShader@@UAEPAXI@Z 1008c825 f i d3dx9:cprogram.obj
  0001:0008b825       ??_GCTReorderInstructions@D3DXShader@@UAEPAXI@Z 1008c825 f i d3dx9:cprogram.obj
+ 0001:0008b825       ??_ECTReorderInstructions@D3DXShader@@UAEPAXI@Z 1008c825 f i d3dx9:cprogram.obj
  0001:0008b847       ?SimplifyAddresses@CProgram@D3DXShader@@IAEJXZ 1008c847 f   d3dx9:cprogram.obj
  0001:0008bb4b       ?SimplifyPredicates@CProgram@D3DXShader@@IAEJXZ 1008cb4b f   d3dx9:cprogram.obj
  0001:0008c26d       ?CompactOutputs@CProgram@D3DXShader@@IAEJXZ 1008d26d f   d3dx9:cprogram.obj
@@ -2518,8 +2522,8 @@
  0001:000b3147       ?RemapOutputMov@CPSProgram@D3DXShader@@IAEJAAPAVCInstruction@2@I@Z 100b4147 f   d3dx9:cpsprogram.obj
  0001:000b3266       ?Unswizzle@CPSProgram@D3DXShader@@IAEJXZ 100b4266 f   d3dx9:cpsprogram.obj
  0001:000b3e8f       ?SrcSwizzle@CPSProgram@D3DXShader@@MAEJPAIIKPAK@Z 100b4e8f f   d3dx9:cpsprogram.obj
- 0001:000b4017       ??_GCPSProgram@D3DXShader@@UAEPAXI@Z 100b5017 f i d3dx9:cpsprogram.obj
  0001:000b4017       ??_ECPSProgram@D3DXShader@@UAEPAXI@Z 100b5017 f i d3dx9:cpsprogram.obj
+ 0001:000b4017       ??_GCPSProgram@D3DXShader@@UAEPAXI@Z 100b5017 f i d3dx9:cpsprogram.obj
  0001:000b403e       ?Constrain@CPSProgram@D3DXShader@@MAEJXZ 100b503e f   d3dx9:cpsprogram.obj
  0001:000b40b6       ?IsDPNoSwizzle@CPSProgram@D3DXShader@@MAEHPAVCInstruction@2@@Z 100b50b6 f   d3dx9:cpsprogram.obj
  0001:000b417f       ?EmitInstructions@CPSProgram@D3DXShader@@MAEJXZ 100b517f f   d3dx9:cpsprogram.obj
@@ -2558,8 +2562,8 @@
  0001:000b766d       ?EmitPool@CFXLProgram@D3DXShader@@QAEJPAVCArgument@2@@Z 100b866d f   d3dx9:cfxlprogram.obj
  0001:000b772e       ?EmitDouble@CFXLProgram@D3DXShader@@QAEJN@Z 100b872e f   d3dx9:cfxlprogram.obj
  0001:000b7766       ?IndexSemantic@CFXLProgram@D3DXShader@@UAEJPAVCArgument@2@H@Z 100b8766 f   d3dx9:cfxlprogram.obj
- 0001:000b7937       ??_GCFXLProgram@D3DXShader@@UAEPAXI@Z 100b8937 f i d3dx9:cfxlprogram.obj
  0001:000b7937       ??_ECFXLProgram@D3DXShader@@UAEPAXI@Z 100b8937 f i d3dx9:cfxlprogram.obj
+ 0001:000b7937       ??_GCFXLProgram@D3DXShader@@UAEPAXI@Z 100b8937 f i d3dx9:cfxlprogram.obj
  0001:000b795e       ?EmitAddress@CFXLProgram@D3DXShader@@QAEJIK@Z 100b895e f   d3dx9:cfxlprogram.obj
  0001:000b79c5       ?GenerateCode@CFXLProgram@D3DXShader@@UAEJPAPAUID3DXBuffer@@@Z 100b89c5 f   d3dx9:cfxlprogram.obj
  0001:000b8777       ?MakeSemantic@CShaderProgram@D3DXShader@@MAEKKK@Z 100b9777 f   d3dx9:cshaderprogram.obj
@@ -2877,8 +2881,8 @@
  0001:000f7885       ___toascii                 100f8885 f   LIBCMT:_ctype.obj
  0001:000f788d       ___iscsymf                 100f888d f   LIBCMT:_ctype.obj
  0001:000f78a7       ___iscsym                  100f88a7 f   LIBCMT:_ctype.obj
- 0001:000f78d0       __chkstk                   100f88d0 f   LIBCMT:chkstk.obj
  0001:000f78d0       __alloca_probe             100f88d0     LIBCMT:chkstk.obj
+ 0001:000f78d0       __chkstk                   100f88d0 f   LIBCMT:chkstk.obj
  0001:000f790d       __copysign                 100f890d f   LIBCMT:ieeemisc.obj
  0001:000f792e       __chgsign                  100f892e f   LIBCMT:ieeemisc.obj
  0001:000f7954       __scalb                    100f8954 f   LIBCMT:ieeemisc.obj
@@ -15653,27 +15657,27 @@
  0001:00022810       ?R_CompareDumpSceneEntities@@YAHPBX0@Z 10023810 f   r_scene.obj
  0001:00022b00       ?R_AllocSceneEntity@@YAHXZ 10023b00 f   r_scene.obj
  0001:00022cd0       ?R_AddModelRefEntity@@YAPAUGfxEntity@@PBU1@TGfxModel@@PBUcentity_s@@@Z 10023cd0 f   r_scene.obj
- 0001:00024340       ?R_GenerateSceneCommands@@YAXPBUGfxViewParms@@H0PBUGfxSceneRenderOptions@@@Z 10025340 f   r_scene.obj
- 0001:00024520       ?R_SetViewParmsForScene@@YAXPAUGfxViewParms@@PBUrefdef_s@@@Z 10025520 f   r_scene.obj
- 0001:00025210       ?R_TakeScreenshotJpeg@@YAXHHHHPBD@Z 10026210 f   r_screenshot.obj
- 0001:000255b0       ?R_CubemapShotAlpha@@YAEHHHMM@Z 100265b0 f   r_screenshot.obj
- 0001:000256c0       ?R_FlipCubemapShot@@YAXPAE@Z 100266c0 f   r_screenshot.obj
- 0001:00025730       ?R_FinishCubemapShotCapture@@YAXHPAE@Z 10026730 f   r_screenshot.obj
- 0001:00025780       ?R_InitCubemapShotHeader@@YAXPAEH@Z 10026780 f   r_screenshot.obj
- 0001:000257b0       ?R_CopyCubemapShot@@YAXPBEPAE@Z 100267b0 f   r_screenshot.obj
- 0001:00025810       ?R_WriteCubemapShotAlpha@@YAXHMMPAE@Z 10026810 f   r_screenshot.obj
- 0001:00025880       ?R_CaptureCubemapShot@@YAXH@Z 10026880 f   r_screenshot.obj
- 0001:000258f0       ?R_WriteCubemapShot@@YAXHPBDMM@Z 100268f0 f   r_screenshot.obj
- 0001:00025990       ?R_ClearForCubemapShot@@YAXXZ 10026990 f   r_screenshot.obj
- 0001:00025a10       ?R_RestoreFrameBufferTarget@@YAXXZ 10026a10 f   r_screenshot.obj
- 0001:00025a80       ?R_GetDirForCubemapPixel@@YAXHMMPAM@Z 10026a80 f   r_screenshot.obj
- 0001:00025f70       ?R_CubemapShotExtractLinearLight@@YAXPAPAEHHPAPAY02M@Z 10026f70 f   r_screenshot.obj
- 0001:00026100       ?R_CompareShadowCandidates@@YA_NABUShadowCandidate@@0@Z 10027100 f   r_shadowcookie.obj
- 0001:00026140       ?R_GetShadowLightAxis@@YAXPAY02M@Z 10027140 f   r_shadowcookie.obj
- 0001:00026220       ?R_SetShadowViewParms@@YAXPAUGfxViewParms@@PBM1@Z 10027220 f   r_shadowcookie.obj
- 0001:000264e0       ?R_IsShadowReceiverOutside@@YA_NPBMPBUDpvsPlane@@@Z 100274e0 f   r_shadowcookie.obj
- 0001:00026530       ?R_AddShadowReceivers@@YAXPAUShadowCookie@@HH@Z 10027530 f   r_shadowcookie.obj
- 0001:00026680       ?R_CreateShadowCookie@@YAXPBUGfxViewParms@@HHMPAUShadowCookieList@@@Z 10027680 f   r_shadowcookie.obj
+ 0001:00024360       ?R_GenerateSceneCommands@@YAXPBUGfxViewParms@@H0PBUGfxSceneRenderOptions@@@Z 10025360 f   r_scene.obj
+ 0001:00024540       ?R_SetViewParmsForScene@@YAXPAUGfxViewParms@@PBUrefdef_s@@@Z 10025540 f   r_scene.obj
+ 0001:00025230       ?R_TakeScreenshotJpeg@@YAXHHHHPBD@Z 10026230 f   r_screenshot.obj
+ 0001:000255d0       ?R_CubemapShotAlpha@@YAEHHHMM@Z 100265d0 f   r_screenshot.obj
+ 0001:000256e0       ?R_FlipCubemapShot@@YAXPAE@Z 100266e0 f   r_screenshot.obj
+ 0001:00025750       ?R_FinishCubemapShotCapture@@YAXHPAE@Z 10026750 f   r_screenshot.obj
+ 0001:000257a0       ?R_InitCubemapShotHeader@@YAXPAEH@Z 100267a0 f   r_screenshot.obj
+ 0001:000257d0       ?R_CopyCubemapShot@@YAXPBEPAE@Z 100267d0 f   r_screenshot.obj
+ 0001:00025830       ?R_WriteCubemapShotAlpha@@YAXHMMPAE@Z 10026830 f   r_screenshot.obj
+ 0001:000258a0       ?R_CaptureCubemapShot@@YAXH@Z 100268a0 f   r_screenshot.obj
+ 0001:00025910       ?R_WriteCubemapShot@@YAXHPBDMM@Z 10026910 f   r_screenshot.obj
+ 0001:000259b0       ?R_ClearForCubemapShot@@YAXXZ 100269b0 f   r_screenshot.obj
+ 0001:00025a30       ?R_RestoreFrameBufferTarget@@YAXXZ 10026a30 f   r_screenshot.obj
+ 0001:00025aa0       ?R_GetDirForCubemapPixel@@YAXHMMPAM@Z 10026aa0 f   r_screenshot.obj
+ 0001:00025f90       ?R_CubemapShotExtractLinearLight@@YAXPAPAEHHPAPAY02M@Z 10026f90 f   r_screenshot.obj
+ 0001:00026120       ?R_CompareShadowCandidates@@YA_NABUShadowCandidate@@0@Z 10027120 f   r_shadowcookie.obj
+ 0001:00026160       ?R_GetShadowLightAxis@@YAXPAY02M@Z 10027160 f   r_shadowcookie.obj
+ 0001:00026240       ?R_SetShadowViewParms@@YAXPAUGfxViewParms@@PBM1@Z 10027240 f   r_shadowcookie.obj
+ 0001:00026500       ?R_IsShadowReceiverOutside@@YA_NPBMPBUDpvsPlane@@@Z 10027500 f   r_shadowcookie.obj
+ 0001:00026550       ?R_AddShadowReceivers@@YAXPAUShadowCookie@@HH@Z 10027550 f   r_shadowcookie.obj
+ 0001:00026690       ?R_CreateShadowCookie@@YAXPBUGfxViewParms@@HHMPAUShadowCookieList@@@Z 10027690 f   r_shadowcookie.obj
  0001:000286f0       ?R_QuantizeStaticModelColor@@YAXPAEPBM@Z 100296f0 f   r_staticmodel_load_obj.obj
  0001:00028880       ?R_SortGfxAabbTreeChildren@@YAHPAUGfxWorld@@PBM1PAHH@Z 10029880 f   r_staticmodel_load_obj.obj
  0001:00028b50       ?R_CompareStaticModelIndex@@YAHPBX0@Z 10029b50 f   r_staticmodel_load_obj.obj
@@ -15758,71 +15762,71 @@
  0001:000327d0       ?RB_TestFill@@YAXXZ        100337d0 f   rb_backend.obj
  0001:00032bb0       ?RB_TestTransform@@YAXXZ   10033bb0 f   rb_backend.obj
  0001:00032f80       ?RB_AddDebugLine@@YAHPBM00_NHHPAUGfxPointVertex@@@Z 10033f80 f   rb_debug.obj
- 0001:00033040       ?RB_SetDebugVertex@@YAXHPBMI@Z 10034040 f   rb_debug.obj
- 0001:000330d0       ?RB_DrawPolyInteriors@@YAXXZ 100340d0 f   rb_debug.obj
- 0001:000332d0       ?RB_DrawPolyOutlines@@YAXXZ 100342d0 f   rb_debug.obj
+ 0001:00033060       ?RB_SetDebugVertex@@YAXHPBMTGfxColor@@@Z 10034060 f   rb_debug.obj
+ 0001:00033140       ?RB_DrawPolyInteriors@@YAXXZ 10034140 f   rb_debug.obj
+ 0001:00033340       ?RB_DrawPolyOutlines@@YAXXZ 10034340 f   rb_debug.obj
  0001:00033430       ?RB_DrawDebugLines@@YAXPAUtrDebugLine_t@@H@Z 10034430 f   rb_debug.obj
  0001:00033510       ?RB_DrawDebugStrings@@YAXPAUtrDebugString_t@@H@Z 10034510 f   rb_debug.obj
- 0001:00033620       ?RB_DrawDebugPlumes@@YAXPBUGfxViewParms@@@Z 10034620 f   rb_debug.obj
- 0001:00033810       ?FloatAsInt@@YAKPBM@Z      10034810 f   rb_state.obj
- 0001:00033b90       ?RB_GaussianFilterPoints1D@@YAHMHHHPAM0@Z 10034b90 f   rb_imagefilter.obj
- 0001:00033db0       ?RB_GenerateGaussianFilter1D@@YAXMPAHHPAUGfxImageFilterPass@@@Z 10034db0 f   rb_imagefilter.obj
- 0001:00033ed0       ?RB_GenerateGaussianFilter2D@@YAXMHHHHPAUGfxImageFilterPass@@@Z 10034ed0 f   rb_imagefilter.obj
- 0001:000342b0       ?RB_SetFilterConstants@@YAXPBUGfxImageFilterPass@@@Z 100352b0 f   rb_imagefilter.obj
- 0001:00034380       ?RB_ApplyFilterPasses@@YAXPAUGfxImageFilter@@@Z 10035380 f   rb_imagefilter.obj
- 0001:00034510       ?RB_ApplyGlowFilter@@YA?AW4GfxRenderTargetId@@W41@0M@Z 10035510 f   rb_imagefilter.obj
- 0001:00034700       ?RB_TouchImage@@YAXPAUGfxImage@@@Z 10035700 f   rb_imagetouch.obj
- 0001:00034740       ?RB_CompareTouchImages@@YAHPBX0@Z 10035740 f   rb_imagetouch.obj
- 0001:00034830       ?I_ffloor@@YAHM@Z          10035830 f   rb_light.obj
- 0001:00035640       ?RB_InterleaveLightColors@@YAXPBMPAY02M@Z 10036640 f   rb_light.obj
- 0001:000356d0       ?RB_AverageLightColors@@YAXPBMPAM@Z 100366d0 f   rb_light.obj
- 0001:000357c0       ?RB_LightErrorIntensity@@YAMPBM@Z 100367c0 f   rb_light.obj
- 0001:000357e0       ?RB_FitDirectionalLight@@YA_NHPAY02MPAU_D3DLIGHT9@@@Z 100367e0 f   rb_light.obj
- 0001:00036360       ?RB_DeriveAmbientEntityLights@@YAHPBMMPAU_D3DLIGHT9@@H@Z 10037360 f   rb_light.obj
- 0001:00036440       ?RB_DeriveDirectionalEntityLights@@YAHPBMMPAU_D3DLIGHT9@@H@Z 10037440 f   rb_light.obj
- 0001:000365b0       ?BuildGridFilename@@YAXPBDPAD@Z 100375b0 f   rb_light.obj
- 0001:00036760       ?RB_OpenLogFile@@YAXXZ     10037760 f   rb_logfile.obj
- 0001:000378e0       ?RB_GetCodeImage@@YAXHPAPAUGfxImage@@PAE@Z 100388e0 f   rb_shade.obj
- 0001:00037bc0       ?RB_ScaleCodeMatrix@@YAXMPBMPAM@Z 10038bc0 f   rb_shade.obj
- 0001:00037f30       ?RB_DeriveOutdoorLookupMatrix@@YAXQAY03M@Z 10038f30 f   rb_shade.obj
- 0001:00038f30       ?RB_SetupTechniquePass@@YAXPBUGfxStateOverride@@PBUMaterialTechnique@@HH@Z 10039f30 f   rb_shade.obj
- 0001:000397f0       ?RB_IsTechniqueDrawable@@YA_NPBUSurfaceTechniqueView@@@Z 1003a7f0 f   rb_shade.obj
- 0001:00039e40       ?RB_TessSunBillboardDx7@@YAXMMTGfxColor@@@Z 1003ae40 f   rb_sky.obj
- 0001:0003a040       ?RB_TessSunBillboard@@YAXMMTGfxColor@@@Z 1003b040 f   rb_sky.obj
- 0001:0003a440       ?RB_TraceSunVisibility@@YAXPAUSunFlareDynamic@@@Z 1003b440 f   rb_sky.obj
- 0001:0003a4e0       ?RB_QuerySunVisibility@@YAXPAUSunFlareDynamic@@@Z 1003b4e0 f   rb_sky.obj
- 0001:0003a6c0       ?RB_DrawSunSpriteDx7@@YAXXZ 1003b6c0 f   rb_sky.obj
- 0001:0003a8f0       ?RB_DrawSunSprite@@YAXXZ   1003b8f0 f   rb_sky.obj
- 0001:0003ab30       ?RB_DrawSunFlare@@YAXMM@Z  1003bb30 f   rb_sky.obj
- 0001:0003ac30       ?RB_UpdateSunFlare@@YAXPAUSunFlareDynamic@@H@Z 1003bc30 f   rb_sky.obj
- 0001:0003acf0       ?RB_CalcSunBlindGlare@@YAXPAUSunFlareDynamic@@HPAM1@Z 1003bcf0 f   rb_sky.obj
- 0001:0003ae50       ?RB_DrawSunSpriteForView@@YAXPAUSunFlareDynamic@@@Z 1003be50 f   rb_sky.obj
- 0001:0003aeb0       ?RB_DrawSunBlindGlare@@YAXPAUSunFlareDynamic@@H@Z 1003beb0 f   rb_sky.obj
- 0001:0003b000       ?RB_InvalidateCodeMatrix@@YAXPAUGfxCodeMatrix@@@Z 1003c000 f   rb_state.obj
- 0001:0003b020       ?RB_ValidatePrimaryCodeMatrix@@YAXPAUGfxCodeMatrix@@@Z 1003c020 f   rb_state.obj
- 0001:0003b040       ?RB_UsingDx7Renderer@@YA_NXZ 1003c040 f   rb_state.obj
- 0001:0003c170       ?RB_DecodeTextureStageArg@@YAKH@Z 1003d170 f   rb_state.obj
- 0001:0003c190       ?RB_ChangeTextureStageState@@YAXHPBUDxTextureStageEnums@@HPAH@Z 1003d190 f   rb_state.obj
- 0001:0003c880       ?RB_GetSamplerFilterModes@@YAXEPAK0@Z 1003d880 f   rb_state.obj
- 0001:0003cd70       ?RB_GetActiveCodeMatrices@@YAPAUGfxCodeMatrices@@XZ 1003dd70 f   rb_state.obj
- 0001:0003d200       ?RB_CopyViewParmsMatrices@@YAXPBUGfxViewParms@@@Z 1003e200 f   rb_state.obj
- 0001:0003dd40       ?FloatAsInt@@YAKPBM@Z      1003ed40 f   rb_state.obj
- 0001:0003dd70       ?RB_ParticleCloudOriginsMatch@@YAHPBM0@Z 1003ed70 f   rb_tess.obj
- 0001:0003de00       ?RB_SetWorldMatrixFromBoneAxis@@YAXPBUGfxModelRigidSurface@@PBUGfxEntity@@@Z 1003ee00 f   rb_tess.obj
- 0001:0003e050       ?RB_AddQuadStamp@@YAXPBM00IMMMM@Z 1003f050 f   rb_tess.obj
- 0001:0003e340       ?RB_AddQuadStampDx7@@YAXPBM00IMMMM@Z 1003f340 f   rb_tess.obj
- 0001:0003e550       ?RB_GetEntityAtlasCoords@@YAXPBUGfxEntity@@PAM@Z 1003f550 f   rb_tess.obj
- 0001:0003e5e0       ?RB_BuildSprite@@YAXPBUGfxEntity@@PBM@Z 1003f5e0 f   rb_tess.obj
- 0001:0003e7c0       ?RB_ScreenRadiusToWorld@@YA_NPBMMPAM@Z 1003f7c0 f   rb_tess.obj
- 0001:0003e840       ?RB_WorldRadiusToScreen@@YA_NPBM0PAM@Z 1003f840 f   rb_tess.obj
- 0001:0003e930       ?RB_TessWorldSprite@@YAXPBUGfxEntity@@@Z 1003f930 f   rb_tess.obj
- 0001:0003ec10       ?RB_TessCylinder@@YAXPBUGfxEntity@@@Z 1003fc10 f   rb_tess.obj
- 0001:0003f070       ?RB_TessCylinderDx7@@YAXPBUGfxEntity@@@Z 10040070 f   rb_tess.obj
- 0001:0003f4a0       ?RB_AddLine@@YAXPBM0MIMMMM@Z 100404a0 f   rb_tess.obj
- 0001:0003f890       ?RB_AddLineDx7@@YAXPBM0MIMMMM@Z 10040890 f   rb_tess.obj
- 0001:0003fc80       ?RB_RotateParticleCloudDirection@@YAXPBMPAM@Z 10040c80 f   rb_tess.obj
- 0001:0003fd10       ?RB_ProjectParticleCloudAxis@@YAXPBUGfxEntity@@PBMPAM@Z 10040d10 f   rb_tess.obj
- 0001:0003fdb0       ?RB_SetParticleCloudConstants@@YAXPBUGfxEntity@@@Z 10040db0 f   rb_tess.obj
+ 0001:00033630       ?RB_DrawDebugPlumes@@YAXPBUGfxViewParms@@@Z 10034630 f   rb_debug.obj
+ 0001:00033820       ?FloatAsInt@@YAKPBM@Z      10034820 f   rb_state.obj
+ 0001:00033ba0       ?RB_GaussianFilterPoints1D@@YAHMHHHPAM0@Z 10034ba0 f   rb_imagefilter.obj
+ 0001:00033dc0       ?RB_GenerateGaussianFilter1D@@YAXMPAHHPAUGfxImageFilterPass@@@Z 10034dc0 f   rb_imagefilter.obj
+ 0001:00033ee0       ?RB_GenerateGaussianFilter2D@@YAXMHHHHPAUGfxImageFilterPass@@@Z 10034ee0 f   rb_imagefilter.obj
+ 0001:000342c0       ?RB_SetFilterConstants@@YAXPBUGfxImageFilterPass@@@Z 100352c0 f   rb_imagefilter.obj
+ 0001:00034390       ?RB_ApplyFilterPasses@@YAXPAUGfxImageFilter@@@Z 10035390 f   rb_imagefilter.obj
+ 0001:00034520       ?RB_ApplyGlowFilter@@YA?AW4GfxRenderTargetId@@W41@0M@Z 10035520 f   rb_imagefilter.obj
+ 0001:00034710       ?RB_TouchImage@@YAXPAUGfxImage@@@Z 10035710 f   rb_imagetouch.obj
+ 0001:00034750       ?RB_CompareTouchImages@@YAHPBX0@Z 10035750 f   rb_imagetouch.obj
+ 0001:00034840       ?I_ffloor@@YAHM@Z          10035840 f   rb_light.obj
+ 0001:00035650       ?RB_InterleaveLightColors@@YAXPBMPAY02M@Z 10036650 f   rb_light.obj
+ 0001:000356e0       ?RB_AverageLightColors@@YAXPBMPAM@Z 100366e0 f   rb_light.obj
+ 0001:000357d0       ?RB_LightErrorIntensity@@YAMPBM@Z 100367d0 f   rb_light.obj
+ 0001:000357f0       ?RB_FitDirectionalLight@@YA_NHPAY02MPAU_D3DLIGHT9@@@Z 100367f0 f   rb_light.obj
+ 0001:00036370       ?RB_DeriveAmbientEntityLights@@YAHPBMMPAU_D3DLIGHT9@@H@Z 10037370 f   rb_light.obj
+ 0001:00036450       ?RB_DeriveDirectionalEntityLights@@YAHPBMMPAU_D3DLIGHT9@@H@Z 10037450 f   rb_light.obj
+ 0001:000365c0       ?BuildGridFilename@@YAXPBDPAD@Z 100375c0 f   rb_light.obj
+ 0001:00036770       ?RB_OpenLogFile@@YAXXZ     10037770 f   rb_logfile.obj
+ 0001:000378f0       ?RB_GetCodeImage@@YAXHPAPAUGfxImage@@PAE@Z 100388f0 f   rb_shade.obj
+ 0001:00037bd0       ?RB_ScaleCodeMatrix@@YAXMPBMPAM@Z 10038bd0 f   rb_shade.obj
+ 0001:00037f40       ?RB_DeriveOutdoorLookupMatrix@@YAXQAY03M@Z 10038f40 f   rb_shade.obj
+ 0001:00038f40       ?RB_SetupTechniquePass@@YAXPBUGfxStateOverride@@PBUMaterialTechnique@@HH@Z 10039f40 f   rb_shade.obj
+ 0001:00039800       ?RB_IsTechniqueDrawable@@YA_NPBUSurfaceTechniqueView@@@Z 1003a800 f   rb_shade.obj
+ 0001:00039e50       ?RB_TessSunBillboardDx7@@YAXMMTGfxColor@@@Z 1003ae50 f   rb_sky.obj
+ 0001:0003a050       ?RB_TessSunBillboard@@YAXMMTGfxColor@@@Z 1003b050 f   rb_sky.obj
+ 0001:0003a450       ?RB_TraceSunVisibility@@YAXPAUSunFlareDynamic@@@Z 1003b450 f   rb_sky.obj
+ 0001:0003a4f0       ?RB_QuerySunVisibility@@YAXPAUSunFlareDynamic@@@Z 1003b4f0 f   rb_sky.obj
+ 0001:0003a6d0       ?RB_DrawSunSpriteDx7@@YAXXZ 1003b6d0 f   rb_sky.obj
+ 0001:0003a900       ?RB_DrawSunSprite@@YAXXZ   1003b900 f   rb_sky.obj
+ 0001:0003ab40       ?RB_DrawSunFlare@@YAXMM@Z  1003bb40 f   rb_sky.obj
+ 0001:0003ac40       ?RB_UpdateSunFlare@@YAXPAUSunFlareDynamic@@H@Z 1003bc40 f   rb_sky.obj
+ 0001:0003ad00       ?RB_CalcSunBlindGlare@@YAXPAUSunFlareDynamic@@HPAM1@Z 1003bd00 f   rb_sky.obj
+ 0001:0003ae60       ?RB_DrawSunSpriteForView@@YAXPAUSunFlareDynamic@@@Z 1003be60 f   rb_sky.obj
+ 0001:0003aec0       ?RB_DrawSunBlindGlare@@YAXPAUSunFlareDynamic@@H@Z 1003bec0 f   rb_sky.obj
+ 0001:0003b010       ?RB_InvalidateCodeMatrix@@YAXPAUGfxCodeMatrix@@@Z 1003c010 f   rb_state.obj
+ 0001:0003b030       ?RB_ValidatePrimaryCodeMatrix@@YAXPAUGfxCodeMatrix@@@Z 1003c030 f   rb_state.obj
+ 0001:0003b050       ?RB_UsingDx7Renderer@@YA_NXZ 1003c050 f   rb_state.obj
+ 0001:0003c180       ?RB_DecodeTextureStageArg@@YAKH@Z 1003d180 f   rb_state.obj
+ 0001:0003c1a0       ?RB_ChangeTextureStageState@@YAXHPBUDxTextureStageEnums@@HPAH@Z 1003d1a0 f   rb_state.obj
+ 0001:0003c890       ?RB_GetSamplerFilterModes@@YAXEPAK0@Z 1003d890 f   rb_state.obj
+ 0001:0003cd80       ?RB_GetActiveCodeMatrices@@YAPAUGfxCodeMatrices@@XZ 1003dd80 f   rb_state.obj
+ 0001:0003d210       ?RB_CopyViewParmsMatrices@@YAXPBUGfxViewParms@@@Z 1003e210 f   rb_state.obj
+ 0001:0003dd50       ?FloatAsInt@@YAKPBM@Z      1003ed50 f   rb_state.obj
+ 0001:0003dd80       ?RB_ParticleCloudOriginsMatch@@YAHPBM0@Z 1003ed80 f   rb_tess.obj
+ 0001:0003de10       ?RB_SetWorldMatrixFromBoneAxis@@YAXPBUGfxModelRigidSurface@@PBUGfxEntity@@@Z 1003ee10 f   rb_tess.obj
+ 0001:0003e090       ?RB_AddQuadStamp@@YAXPBM00IMMMM@Z 1003f090 f   rb_tess.obj
+ 0001:0003e380       ?RB_AddQuadStampDx7@@YAXPBM00IMMMM@Z 1003f380 f   rb_tess.obj
+ 0001:0003e590       ?RB_GetEntityAtlasCoords@@YAXPBUGfxEntity@@PAM@Z 1003f590 f   rb_tess.obj
+ 0001:0003e630       ?RB_BuildSprite@@YAXPBUGfxEntity@@PBM@Z 1003f630 f   rb_tess.obj
+ 0001:0003e8a0       ?RB_ScreenRadiusToWorld@@YA_NPBMMPAM@Z 1003f8a0 f   rb_tess.obj
+ 0001:0003e920       ?RB_WorldRadiusToScreen@@YA_NPBM0PAM@Z 1003f920 f   rb_tess.obj
+ 0001:0003ea50       ?RB_TessWorldSprite@@YAXPBUGfxEntity@@@Z 1003fa50 f   rb_tess.obj
+ 0001:0003ed20       ?RB_TessCylinder@@YAXPBUGfxEntity@@@Z 1003fd20 f   rb_tess.obj
+ 0001:0003f120       ?RB_TessCylinderDx7@@YAXPBUGfxEntity@@@Z 10040120 f   rb_tess.obj
+ 0001:0003f540       ?RB_AddLine@@YAXPBM0MIMMMM@Z 10040540 f   rb_tess.obj
+ 0001:0003f8e0       ?RB_AddLineDx7@@YAXPBM0MIMMMM@Z 100408e0 f   rb_tess.obj
+ 0001:0003fc60       ?RB_RotateParticleCloudDirection@@YAXPBMPAM@Z 10040c60 f   rb_tess.obj
+ 0001:0003fd00       ?RB_ProjectParticleCloudAxis@@YAXPBUGfxEntity@@PBMPAM@Z 10040d00 f   rb_tess.obj
+ 0001:0003fda0       ?RB_SetParticleCloudConstants@@YAXPBUGfxEntity@@@Z 10040da0 f   rb_tess.obj
  0001:000400f0       ?RB_TessXModelSkinnedCached@@YAXPBUGfxModelSkinnedSurface@@@Z 100410f0 f   rb_tess.obj
  0001:00040210       ?RB_TessXModelSkinnedUncached@@YAXPBUGfxModelSkinnedSurface@@@Z 10041210 f   rb_tess.obj
  0001:00040d00       _start_iMCU_row            10041d00 f   jdcoefct.obj

@@ -189,15 +189,15 @@ static void R_AddShadowReceivers(ShadowCookie *cookie, int sourceCount, int cast
 {
     cookie->firstReceiverDrawSurf = cookie->firstUnusedDrawSurf = scene.drawSurfCount;
     DpvsPlane planes[5];
-    R_FrustumClipPlanes(&cookie->shadowViewParms->viewProjectionMatrix, shadowFrustumSidePlanes, 5, planes);
-    for (int i = 0; i < sourceCount; ++i)
+    R_FrustumClipPlanes(&cookie->shadowViewParms->viewMatrix, shadowFrustumSidePlanes, 5, planes);
+    for (int i = 0; i != sourceCount; ++i)
     {
         const GfxDrawSurf *surf = &scene.drawSurfs[i];
         unsigned int key = surf->sort;
-        int entIndex = (key >> (key & 0x80000000u ? 19 : 4)) & 0xfff;
-        if (entIndex > 2047)
-            entIndex = 2046;
-        const Material *material = rgp.sortedMaterials[(key >> (key & 0x80000000u ? 9 : 21)) & 0x3ff];
+        int entIndex = (key & 0x80000000u) ? (key >> 19) & 0xfff : (key >> 4) & 0xfff;
+        if (entIndex >= 0x800)
+            entIndex = 0x7fe;
+        const Material *material = rgp.sortedMaterials[(key & 0x80000000u) ? (key >> 9) & 0x3ff : (key >> 21) & 0x3ff];
         if (!material->techniqueSet->techniques[32] || entIndex == casterIndex)
             continue;
         const float *bounds;
@@ -388,40 +388,40 @@ void R_BuildShadowCookieList(const GfxViewParms *viewParms, const ShadowCandidat
     shadows->cookieCount = 0;
     int sourceCount = scene.drawSurfCount;
     float fullFade = (1.0f - sc_fadeRange->current.value) * shadowCookieGlob.weightCap;
-    float fadeSpan = shadowCookieGlob.weightCap * sc_fadeRange->current.value;
     int change = 0;
-    int i;
-    for (i = 0; i < 24; ++i)
+    for (int i = 0; ; ++i)
     {
+        if (i == 24)
+        {
+            change = -1;
+            break;
+        }
         int entIndex = candidates[i].entIndex;
         if (entIndex == -1)
             break;
-        float weight = candidates[i].weight;
-        if (shadowCookieGlob.weightCap < weight)
+        if (candidates[i].weight > shadowCookieGlob.weightCap)
         {
-            if (sc_wantCount->current.integer + sc_wantCountMargin->current.integer < i)
+            if (i > sc_wantCount->current.integer + sc_wantCountMargin->current.integer)
                 change = -1;
             else if (i < sc_wantCount->current.integer - sc_wantCountMargin->current.integer)
                 change = 1;
             break;
         }
-        float fade = weight <= fullFade || weight == 0.0f ? 1.0f
-            : (shadowCookieGlob.weightCap - weight) * (1.0f / fadeSpan);
+        float fade;
+        if (!(candidates[i].weight > fullFade) || !(candidates[i].weight > 0.0f))
+            fade = 1.0f;
+        else
+            fade = (shadowCookieGlob.weightCap - candidates[i].weight)
+                * (1.0f / (shadowCookieGlob.weightCap * sc_fadeRange->current.value));
         R_CreateShadowCookie(viewParms, sourceCount, entIndex, fade, shadows);
     }
-    if (i == 24)
-        change = -1;
-    float seconds = 0.0f;
-    if (shadowCookieGlob.lastTime != -1)
-    {
-        seconds = (float)(int)((unsigned int)scene.def.time - (unsigned int)shadowCookieGlob.lastTime) * 0.001f;
-        if (seconds < 0.0f)
-            seconds = 0.0f;
-    }
+    float seconds = (float)(scene.def.time - shadowCookieGlob.lastTime) * 0.001f;
+    if (seconds < 0.0f)
+        seconds = 0.0f;
     shadowCookieGlob.lastTime = scene.def.time;
     if (change > 0)
         shadowCookieGlob.weightCap += seconds * sc_shadowOutRate->current.value;
-    else if (change < 0)
+    if (change < 0)
         shadowCookieGlob.weightCap -= seconds * sc_shadowInRate->current.value;
     if (shadowCookieGlob.weightCap < 0.0001f)
         shadowCookieGlob.weightCap = 0.0001f;
