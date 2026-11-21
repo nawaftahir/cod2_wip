@@ -242,7 +242,7 @@ MaterialTechnique *Material_LoadCachedTechnique(const char *name);
 MaterialTechniqueSet *Material_LoadTechniqueSet(const char *name);
 MaterialTechniqueSet *Material_LoadCachedTechniqueSet(const char *name);
 
-GfxImage *Image_Register(const char *name, int semantic, int imageTrack);
+GfxImage *Image_Register(const char *name, byte semantic, int imageTrack);
 water_t *R_LoadWaterSetup(const water_t *water);
 
 typedef char materialBinaryLayoutCheck[(sizeof(Material) == 68 &&

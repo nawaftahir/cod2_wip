@@ -154,7 +154,7 @@ void R_GenerateOutdoorLookup()
     }
 }
 
-GfxImage *Image_Register(const char *name, int semantic, int imageTrack);
+GfxImage *Image_Register(const char *name, byte semantic, int imageTrack);
 
 // PINNED 10020a20: DX7 has no outdoor image.
 void R_RegisterOutdoorImage(GfxWorld *world)

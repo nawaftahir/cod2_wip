@@ -2,7 +2,7 @@
 #include "r_local.h"
 #include "r_light.h"
 
-GfxImage *Image_Register(const char *name, int semantic, int imageTrack);
+GfxImage *Image_Register(const char *name, byte semantic, int imageTrack);
 char *I_strlwr(char *text);
 
 // PINNED 10015090/68: packed sampler byte and a NUL-terminated image name.

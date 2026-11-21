@@ -174,7 +174,7 @@ GfxWorld *R_LoadWorldInternal(const char *name);
 void R_FlushSun();
 void R_ResetShadowCookies();
 void R_InitStaticModelIndexCache();
-GfxImage *Image_Register(const char *name, int semantic, int imageTrack);
+GfxImage *Image_Register(const char *name, byte semantic, int imageTrack);
 
 typedef char loadWorldChecksumCheck[offsetof(GfxWorld, checksum) == 0x154 ? 1 : -1];
 

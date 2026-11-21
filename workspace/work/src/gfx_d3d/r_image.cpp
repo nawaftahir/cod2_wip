@@ -125,7 +125,7 @@ void R_ReleaseLostImages();
 void R_ReloadLostImages();
 void Image_Reload(GfxImage *image);
 void Image_GetPicmip(const GfxImage *image, Picmip *picmip);
-GfxImage *Image_Register(const char *name, int semantic, int imageTrack);
+GfxImage *Image_Register(const char *name, byte semantic, int imageTrack);
 IDirect3DSurface9 *Image_GetSurface(GfxImage *image);
 void R_SetPicmip();
 void R_RegisterBuiltinImages();
@@ -548,13 +548,13 @@ GfxImage *Image_FindExisting(const char *name)
 }
 
 // PINNED 1000d200/94; also inlined in Material_FixupBinary at1001c4e0.
-GfxImage *Image_Register(const char *name, int semantic, int imageTrack)
+GfxImage *Image_Register(const char *name, byte semantic, int imageTrack)
 {
     GfxImage *image = Image_FindExisting(name);
     if (image)
         return image;
     if (name[0] == '$')
-        image = Image_LoadBuiltin(name, (byte)semantic, imageTrack);
+        image = Image_LoadBuiltin(name, semantic, imageTrack);
     else
     {
         image = Image_Alloc(name, 3, semantic, imageTrack);
