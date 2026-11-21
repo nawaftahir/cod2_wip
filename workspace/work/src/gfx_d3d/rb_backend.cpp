@@ -1509,22 +1509,19 @@ static void RB_StencilPlanesCmd(GfxRenderCommandExecState *state)
     state->cmd = (const byte *)header + header->byteCount;
 }
 
-// Backend light, stencil, shadow and clip commands.
-// PINNED 10031f60: keep the original payload across the surface flush.
-static void RB_SetLightPropertiesCmd(GfxRenderCommandExecState *state)
+// PINNED 1002fd60: no surface flush; counts are reloaded after device callbacks.
+static void RB_SetClipPlanesCmd(GfxRenderCommandExecState *state)
 {
-    const GfxCmdSetLightProperties *cmd = (const GfxCmdSetLightProperties *)state->cmd;
-    RB_EndTessSurface();
-    GfxBackEndLightSettings *light = &backEnd.light[cmd->lightIndex];
-    memcpy(light->ambient, cmd->ambient, sizeof(light->ambient));
-    memcpy(light->color, cmd->color, sizeof(light->color));
-    memcpy(light->specular, cmd->specular, sizeof(light->specular));
-    light->def = cmd->lightDef;
-    memcpy(light->position, cmd->position, sizeof(light->position));
-    memcpy(backEnd.codeConsts[3 + cmd->lightIndex], light->position, 16);
-    memcpy(backEnd.codeConsts[7 + cmd->lightIndex], light->ambient, 16);
-    memcpy(backEnd.codeConsts[5 + cmd->lightIndex], light->color, 16);
-    memcpy(backEnd.codeConsts[9 + cmd->lightIndex], light->specular, 16);
+    const GfxCmdSetClipPlanes *cmd = (const GfxCmdSetClipPlanes *)state->cmd;
+    if (dxState.clipPlaneCount != cmd->clipPlaneCount)
+    {
+        R_DX_CALL(dx.device->SetRenderState( D3DRS_CLIPPLANEENABLE,
+            (1u << (cmd->clipPlaneCount & 31)) - 1 ));
+        dxState.clipPlaneCount = cmd->clipPlaneCount;
+    }
+    const float *plane = &cmd->clipPlanes[0][0];
+    for (int index = 0; index < cmd->clipPlaneCount; ++index, plane += 4)
+        R_DX_CALL(dx.device->SetClipPlane( index, plane ));
     const GfxCmdHeader *header = (const GfxCmdHeader *)state->cmd;
     state->cmd = (const byte *)header + header->byteCount;
 }
@@ -2200,19 +2197,22 @@ static void RB_SetMaterialColorCmd(GfxRenderCommandExecState *state)
     state->cmd = (const byte *)header + header->byteCount;
 }
 
-// PINNED 1002fd60: no surface flush; counts are reloaded after device callbacks.
-static void RB_SetClipPlanesCmd(GfxRenderCommandExecState *state)
+// Backend light, stencil, shadow and clip commands.
+// PINNED 10031f60: keep the original payload across the surface flush.
+static void RB_SetLightPropertiesCmd(GfxRenderCommandExecState *state)
 {
-    const GfxCmdSetClipPlanes *cmd = (const GfxCmdSetClipPlanes *)state->cmd;
-    if (dxState.clipPlaneCount != cmd->clipPlaneCount)
-    {
-        R_DX_CALL(dx.device->SetRenderState( D3DRS_CLIPPLANEENABLE,
-            (1u << (cmd->clipPlaneCount & 31)) - 1 ));
-        dxState.clipPlaneCount = cmd->clipPlaneCount;
-    }
-    const float *plane = &cmd->clipPlanes[0][0];
-    for (int index = 0; index < cmd->clipPlaneCount; ++index, plane += 4)
-        R_DX_CALL(dx.device->SetClipPlane( index, plane ));
+    const GfxCmdSetLightProperties *cmd = (const GfxCmdSetLightProperties *)state->cmd;
+    RB_EndTessSurface();
+    GfxBackEndLightSettings *light = &backEnd.light[cmd->lightIndex];
+    memcpy(light->ambient, cmd->ambient, sizeof(light->ambient));
+    memcpy(light->color, cmd->color, sizeof(light->color));
+    memcpy(light->specular, cmd->specular, sizeof(light->specular));
+    light->def = cmd->lightDef;
+    memcpy(light->position, cmd->position, sizeof(light->position));
+    memcpy(backEnd.codeConsts[3 + cmd->lightIndex], light->position, 16);
+    memcpy(backEnd.codeConsts[7 + cmd->lightIndex], light->ambient, 16);
+    memcpy(backEnd.codeConsts[5 + cmd->lightIndex], light->color, 16);
+    memcpy(backEnd.codeConsts[9 + cmd->lightIndex], light->specular, 16);
     const GfxCmdHeader *header = (const GfxCmdHeader *)state->cmd;
     state->cmd = (const byte *)header + header->byteCount;
 }
