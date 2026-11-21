@@ -1,8 +1,7 @@
 // Renderer console commands.
 #include "r_local.h"
 
-void R_ScreenShot_f();
-void R_ScreenShotJpeg_f();
+void R_ScreenShotCmd(int type);
 void R_ImageList_f();
 void R_ApplyPicmip();
 void Material_ReloadTextures_f();
@@ -15,6 +14,18 @@ void R_StaticModelCacheFlush_f();
 void R_ApplyPicmip_f()
 {
     R_ApplyPicmip();
+}
+
+// PINNED 100052a0/9: type1 is TGA.
+void R_ScreenShot_f()
+{
+    R_ScreenShotCmd(1);
+}
+
+// PINNED 100052b0/9: type0 is JPEG.
+void R_ScreenShotJpeg_f()
+{
+    R_ScreenShotCmd(0);
 }
 
 // PINNED 100052c0/151: every callback has real source in its owning module.
