@@ -15,9 +15,8 @@ void R_SkinGfxEntityCmd(GfxEntity *ent);
 void R_IssueRenderCommands();
 void R_AbortRenderCommands();
 void R_SyncRenderThread();
-static GfxCmdHeader *R_GetCommandBuffer(int renderCmd, int bytes);
+GfxCmdHeader *R_GetCommandBuffer(int renderCmd, int bytes);
 static void *R_GrowCommandBuffer(int bytes);
-void R_AddCmdTouchAllImages();
 void R_AddCmdEndOfList();
 int R_BeginDelayedDrawing();
 void R_EndDelayedDrawing(int marker);
@@ -183,9 +182,8 @@ extern SkinBuffers g_skinBuffers[1];
 
 // Scene command producers.
 extern const dvar_t *r_specularColorScale;
-static GfxCmdHeader *R_GetCommandBuffer(int renderCmd, int bytes);
+GfxCmdHeader *R_GetCommandBuffer(int renderCmd, int bytes);
 static void *R_GrowCommandBuffer(int bytes);
-void R_AddCmdTouchAllImages();
 static bool R_ClearModifiedDvar(const dvar_t *dvar);
 bool R_ClearModifiedLightDvars();
 void R_AddCmdEndOfList();
@@ -360,7 +358,7 @@ void R_AbortRenderCommands()
 }
 
 // Non-critical commands leave 0x2000 bytes reserved for critical ones.
-static GfxCmdHeader *R_GetCommandBuffer(int renderCmd, int bytes)
+GfxCmdHeader *R_GetCommandBuffer(int renderCmd, int bytes)
 {
     GfxCmdHeader *header;
     int sizeLimit;
@@ -389,11 +387,6 @@ static void *R_GrowCommandBuffer(int bytes)
     void *result = &s_cmdList->cmds[s_cmdList->usedTotal];
     s_cmdList->usedTotal = (unsigned char *)lastCmd - s_cmdList->cmds;
     return R_GetCommandBuffer(lastCmd->id, lastCmd->byteCount + bytes) ? result : 0;
-}
-
-void R_AddCmdTouchAllImages()
-{
-    R_GetCommandBuffer(0x21, sizeof(GfxCmdHeader));
 }
 
 // name unconfirmed: header-only command id 0 (end of list)

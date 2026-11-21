@@ -558,11 +558,7 @@ void R_FinishStaticModelLightingCache(GfxWorld *world)
     world->smodelLightingLookupScale[0] = 0.5f * smodelLoadGlob.texelScaleX;
     world->smodelLightingLookupScale[1] = scaleY;
     world->smodelLightingLookupScale[2] = 0.25f;
-    smodelLoadGlob.width = 0;
-    smodelLoadGlob.height = 0;
-    smodelLoadGlob.texelScaleX = 0.0f;
-    smodelLoadGlob.texelScaleY = 0.0f;
-    smodelLoadGlob.pixels = 0;
+    memset(&smodelLoadGlob, 0, sizeof(smodelLoadGlob));
 }
 
 bool R_ValidateStaticModel(XModel *model)

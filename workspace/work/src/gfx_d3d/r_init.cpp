@@ -1165,12 +1165,13 @@ void R_BeginRegistration(vidConfig_t *config)
 	*config = vidConfig;
 }
 
-void R_AddCmdTouchAllImages();
+#include "rb_commands.h"
+GfxCmdHeader *R_GetCommandBuffer(int renderCmd, int bytes);
 
-// PINNED 100131b0/79
+// PINNED 100131b0/79: queues the header-only touch-all-images command (id 0x21).
 void R_EndRegistration()
 {
-	R_AddCmdTouchAllImages();
+	R_GetCommandBuffer(0x21, sizeof(GfxCmdHeader));
 }
 
 int R_EndDrawGroupLoop(int group, int view);

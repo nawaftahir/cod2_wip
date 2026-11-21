@@ -271,15 +271,14 @@ void R_DrawShadowCookies(int viewIndex, const GfxViewParms *viewParms,
     bool first = !R_BeginDrawGroupSection(1);
     R_BeginDrawGroupLoop(1, viewIndex);
     const float clearColor[4] = {0.5f, 0.5f, 0.5f, 0.0f};
-    int i = 0;
-    if (shadows->cookieCount)
+    for (int i = 0; i < shadows->cookieCount; ++i)
     {
-        do
         {
             const ShadowCookie *cookie = &shadows->cookies[i];
             int casterCount = cookie->firstReceiverDrawSurf - cookie->firstCasterDrawSurf;
             int receiverCount = cookie->firstUnusedDrawSurf - cookie->firstReceiverDrawSurf;
-            if (receiverCount && casterCount && i < sc_debugCasterCount->current.integer)
+            if (!receiverCount || !casterCount || i >= sc_debugCasterCount->current.integer)
+                continue;
             {
                 RcWords16 matrix;
                 int fade;
@@ -308,7 +307,7 @@ void R_DrawShadowCookies(int viewIndex, const GfxViewParms *viewParms,
                     R_EmitShadowCookieSurfs(drawSurfs, receiverCount, (MaterialTechniqueType)0x20);
                 }
             }
-        } while (++i != shadows->cookieCount);
+        }
     }
     if (first)
     {
