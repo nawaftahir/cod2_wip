@@ -1,8 +1,8 @@
 {
-  "functions": 941,
-  "bytes": 140374,
+  "functions": 945,
+  "bytes": 140975,
   "total": 253580,
-  "percent": 55.35688934458553,
+  "percent": 55.593895417619684,
   "baseline_lost": [],
   "gains": [
     {
@@ -2631,6 +2631,30 @@
       "target": "0x1003edf0",
       "bytes": 22,
       "name": "?Vec2Length@@YAMQBM@Z",
+      "object": "rb_tess.obj"
+    },
+    {
+      "target": "0x1003f620",
+      "bytes": 145,
+      "name": "?RB_GetEntityAtlasCoords@@YAXPBUGfxEntity@@PAM@Z",
+      "object": "rb_tess.obj"
+    },
+    {
+      "target": "0x1003f8b0",
+      "bytes": 48,
+      "name": "?RB_TransformPointClipW@@YAXPBMPAM@Z",
+      "object": "rb_tess.obj"
+    },
+    {
+      "target": "0x1003f9b0",
+      "bytes": 250,
+      "name": "?RB_WorldRadiusToScreen@@YA_NPBM0PAM@Z",
+      "object": "rb_tess.obj"
+    },
+    {
+      "target": "0x10040ca0",
+      "bytes": 158,
+      "name": "?RB_RotateParticleCloudDirection@@YAXPBMPAM@Z",
       "object": "rb_tess.obj"
     },
     {

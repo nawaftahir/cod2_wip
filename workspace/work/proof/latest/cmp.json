@@ -10412,31 +10412,51 @@
 {
 "name": "?RB_TessPoly@@YAXPBW4surfaceType_t@@@Z",
 "obj": "rb_tess.obj",
-"size": 439,
+"size": 489,
 "hits": []
 },
 {
 "name": "?RB_AddQuadStamp@@YAXPBM00IMMMM@Z",
 "obj": "rb_tess.obj",
-"size": 744,
-"hits": []
+"size": 752,
+"hits": [
+"0x1003f120"
+]
 },
 {
 "name": "?RB_AddQuadStampDx7@@YAXPBM00IMMMM@Z",
 "obj": "rb_tess.obj",
 "size": 515,
-"hits": []
+"hits": [
+"0x1003f410"
+]
 },
 {
 "name": "?RB_GetEntityAtlasCoords@@YAXPBUGfxEntity@@PAM@Z",
 "obj": "rb_tess.obj",
-"size": 137,
-"hits": []
+"size": 145,
+"hits": [
+"0x1003f620"
+]
 },
 {
 "name": "?RB_BuildSprite@@YAXPBUGfxEntity@@PBM@Z",
 "obj": "rb_tess.obj",
-"size": 473,
+"size": 488,
+"hits": []
+},
+{
+"name": "?RB_TransformPointClipW@@YAXPBMPAM@Z",
+"obj": "rb_tess.obj",
+"size": 48,
+"hits": [
+"0x1003f8b0"
+]
+},
+{
+"name": "?RB_TransformPointClipXY@@YAXPBMPAM@Z",
+"obj": "rb_tess.obj",
+"size": 66,
 "hits": []
 },
 {
@@ -10448,62 +10468,84 @@
 {
 "name": "?RB_WorldRadiusToScreen@@YA_NPBM0PAM@Z",
 "obj": "rb_tess.obj",
-"size": 231,
-"hits": []
+"size": 250,
+"hits": [
+"0x1003f9b0"
+]
+},
+{
+"name": "?RB_TessScreenSprite@@YAXPBUGfxEntity@@@Z",
+"obj": "rb_tess.obj",
+"size": 48,
+"hits": [
+"0x1003fab0"
+]
 },
 {
 "name": "?RB_TessWorldSprite@@YAXPBUGfxEntity@@@Z",
 "obj": "rb_tess.obj",
 "size": 105,
-"hits": []
+"hits": [
+"0x1003fae0"
+]
 },
 {
 "name": "?RB_TessSprite@@YAXPBUGfxEntity@@@Z",
 "obj": "rb_tess.obj",
 "size": 72,
-"hits": []
+"hits": [
+"0x1003fb50"
+]
 },
 {
 "name": "?RB_TessOrientedQuad@@YAXPBUGfxEntity@@@Z",
 "obj": "rb_tess.obj",
-"size": 530,
-"hits": []
+"size": 519,
+"hits": [
+"0x1003fba0"
+]
 },
 {
 "name": "?RB_TessCylinder@@YAXPBUGfxEntity@@@Z",
 "obj": "rb_tess.obj",
-"size": 1108,
+"size": 1017,
 "hits": []
 },
 {
 "name": "?RB_TessCylinderDx7@@YAXPBUGfxEntity@@@Z",
 "obj": "rb_tess.obj",
-"size": 1070,
+"size": 1060,
 "hits": []
 },
 {
 "name": "?RB_AddLine@@YAXPBM0MIMMMM@Z",
 "obj": "rb_tess.obj",
-"size": 1000,
-"hits": []
+"size": 916,
+"hits": [
+"0x10040580"
+]
 },
 {
 "name": "?RB_AddLineDx7@@YAXPBM0MIMMMM@Z",
 "obj": "rb_tess.obj",
-"size": 804,
-"hits": []
+"size": 721,
+"hits": [
+"0x10040920"
+]
 },
 {
 "name": "?RB_TessRailCore@@YAXPBUGfxEntity@@@Z",
 "obj": "rb_tess.obj",
-"size": 189,
+"size": 153,
 "hits": []
 },
 {
 "name": "?RB_RotateParticleCloudDirection@@YAXPBMPAM@Z",
 "obj": "rb_tess.obj",
-"size": 134,
-"hits": []
+"size": 158,
+"hits": [
+"0x10040ca0"
+]
 },
 {
 "name": "?RB_ProjectParticleCloudAxis@@YAXPBUGfxEntity@@PBMPAM@Z",
@@ -10514,7 +10556,7 @@
 {
 "name": "?RB_SetParticleCloudConstants@@YAXPBUGfxEntity@@@Z",
 "obj": "rb_tess.obj",
-"size": 301,
+"size": 320,
 "hits": []
 },
 {
@@ -10528,14 +10570,18 @@
 {
 "name": "?RB_TessLine@@YAXPBUGfxEntity@@@Z",
 "obj": "rb_tess.obj",
-"size": 126,
-"hits": []
+"size": 121,
+"hits": [
+"0x10041030"
+]
 },
 {
 "name": "?RB_TessEntity@@YAXPBUGfxEntity@@@Z",
 "obj": "rb_tess.obj",
 "size": 116,
-"hits": []
+"hits": [
+"0x100410b0"
+]
 },
 {
 "name": "?RB_TessBackEndEntity@@YAXPBW4surfaceType_t@@@Z",
@@ -10566,8 +10612,10 @@
 {
 "name": "?RB_TessXModelRigid@@YAXPBW4surfaceType_t@@@Z",
 "obj": "rb_tess.obj",
-"size": 329,
-"hits": []
+"size": 326,
+"hits": [
+"0x100413c0"
+]
 },
 {
 "name": "?RB_TessStaticModelCached@@YAXPBW4surfaceType_t@@@Z",

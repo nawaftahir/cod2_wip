@@ -1,6 +1,6 @@
  gfx
 
- Timestamp is 6b008eae (Fri Nov 20 18:17:18 2026)
+ Timestamp is 6b0153c6 (Sat Nov 21 08:18:14 2026)
 
  Preferred load address is 10000000
 
@@ -1122,8 +1122,11 @@
  0001:0003dde0       ?RB_CheckOptimizedIndexOverflow@@YAXH@Z 1003ede0 f i rb_tess.obj
  0001:0003de80       ?RB_TessBad@@YAXPBW4surfaceType_t@@@Z 1003ee80 f   rb_tess.obj
  0001:0003de90       ?RB_TessPoly@@YAXPBW4surfaceType_t@@@Z 1003ee90 f   rb_tess.obj
- 0001:0003e9a0       ?RB_TessSprite@@YAXPBUGfxEntity@@@Z 1003f9a0 f   rb_tess.obj
- 0001:0003e9f0       ?RB_TessOrientedQuad@@YAXPBUGfxEntity@@@Z 1003f9f0 f   rb_tess.obj
+ 0001:0003e810       ?RB_TransformPointClipW@@YAXPBMPAM@Z 1003f810 f i rb_tess.obj
+ 0001:0003e840       ?RB_TransformPointClipXY@@YAXPBMPAM@Z 1003f840 f i rb_tess.obj
+ 0001:0003ea10       ?RB_TessScreenSprite@@YAXPBUGfxEntity@@@Z 1003fa10 f i rb_tess.obj
+ 0001:0003eab0       ?RB_TessSprite@@YAXPBUGfxEntity@@@Z 1003fab0 f   rb_tess.obj
+ 0001:0003eb00       ?RB_TessOrientedQuad@@YAXPBUGfxEntity@@@Z 1003fb00 f   rb_tess.obj
  0001:0003fbc0       ?RB_TessRailCore@@YAXPBUGfxEntity@@@Z 10040bc0 f   rb_tess.obj
  0001:0003fee0       ?RB_TessParticleCloud@@YAXPBUGfxEntity@@@Z 10040ee0 f   rb_tess.obj
  0001:0003ffe0       ?RB_TessLine@@YAXPBUGfxEntity@@@Z 10040fe0 f   rb_tess.obj
@@ -1922,8 +1925,8 @@
  0001:00080a84       ?GetBufferSize@CBuffer@D3DXCore@@UAGKXZ 10081a84 f   d3dx9:cbuffer.obj
  0001:00080a93       ?Grow@CBuffer@D3DXCore@@QAEJK@Z 10081a93 f   d3dx9:cbuffer.obj
  0001:00080aef       ??1CBufferA16@D3DXCore@@UAE@XZ 10081aef f   d3dx9:cbuffer.obj
- 0001:00080b0a       ??_ECBufferA16@D3DXCore@@UAEPAXI@Z 10081b0a f i d3dx9:cbuffer.obj
  0001:00080b0a       ??_GCBufferA16@D3DXCore@@UAEPAXI@Z 10081b0a f i d3dx9:cbuffer.obj
+ 0001:00080b0a       ??_ECBufferA16@D3DXCore@@UAEPAXI@Z 10081b0a f i d3dx9:cbuffer.obj
  0001:00080b2b       ?Init@CBufferA16@D3DXCore@@UAEJK@Z 10081b2b f   d3dx9:cbuffer.obj
  0001:00080b61       ?Init@CStringBuffer@D3DXCore@@UAEJK@Z 10081b61 f   d3dx9:cbuffer.obj
  0001:00080b8a       ?AddString@CStringBuffer@D3DXCore@@UAEJPAD@Z 10081b8a f   d3dx9:cbuffer.obj
@@ -2181,8 +2184,8 @@
  0001:00085d08       ??0CTransform@D3DXShader@@QAE@PAVCProgram@1@@Z 10086d08 f i d3dx9:cprogram.obj
  0001:00085d1f       ??1CTransform@D3DXShader@@UAE@XZ 10086d1f f i d3dx9:cprogram.obj
  0001:00085d26       ?Apply@CTransform@D3DXShader@@UAEJXZ 10086d26 f i d3dx9:cprogram.obj
- 0001:00085d2c       ??_GCTransform@D3DXShader@@UAEPAXI@Z 10086d2c f i d3dx9:cprogram.obj
  0001:00085d2c       ??_ECTransform@D3DXShader@@UAEPAXI@Z 10086d2c f i d3dx9:cprogram.obj
+ 0001:00085d2c       ??_GCTransform@D3DXShader@@UAEPAXI@Z 10086d2c f i d3dx9:cprogram.obj
  0001:00085d4e       ??0CTReorderInstructions@D3DXShader@@QAE@PAVCProgram@1@@Z 10086d4e f i d3dx9:cprogram.obj
  0001:00085d65       ??1CTReorderInstructions@D3DXShader@@UAE@XZ 10086d65 f i d3dx9:cprogram.obj
  0001:00085d6c       ?SimplifyPredicates_IsEqual@CProgram@D3DXShader@@AAEHII@Z 10086d6c f   d3dx9:cprogram.obj
@@ -2239,8 +2242,8 @@
  0001:0008a023       ?GetArgumentName@CProgram@D3DXShader@@MAEXPAVCArgument@2@PADI@Z 1008b023 f   d3dx9:cprogram.obj
  0001:0008a0b5       ?Error@CProgram@D3DXShader@@IAAJPAVCNode@2@IPBDZZ 1008b0b5 f   d3dx9:cprogram.obj
  0001:0008a13a       ?Warning@CProgram@D3DXShader@@IAAJPAVCNode@2@IPBDZZ 1008b13a f   d3dx9:cprogram.obj
- 0001:0008a37e       ??_ECProgram@D3DXShader@@UAEPAXI@Z 1008b37e f i d3dx9:cprogram.obj
  0001:0008a37e       ??_GCProgram@D3DXShader@@UAEPAXI@Z 1008b37e f i d3dx9:cprogram.obj
+ 0001:0008a37e       ??_ECProgram@D3DXShader@@UAEPAXI@Z 1008b37e f i d3dx9:cprogram.obj
  0001:0008a39f       ?Initialize@CProgram@D3DXShader@@QAEJPAVCNode@2@PAVCTErrors@2@KK@Z 1008b39f f   d3dx9:cprogram.obj
  0001:0008a5d4       ?Initialize@CProgram@D3DXShader@@QAEJPAV12@KK@Z 1008b5d4 f   d3dx9:cprogram.obj
  0001:0008a71d       ?Validate@CProgram@D3DXShader@@IAEJXZ 1008b71d f   d3dx9:cprogram.obj
@@ -2395,8 +2398,8 @@
  0001:000a49c7       ?GetArgumentName@C30Program@D3DXShader@@MAEXPAVCArgument@2@PADI@Z 100a59c7 f   d3dx9:c30program.obj
  0001:000a4a4f       ?ConstrainPortsArgumentTest@C30Program@D3DXShader@@MAEJPAVCInstruction@2@I@Z 100a5a4f f   d3dx9:c30program.obj
  0001:000a4ae2       ?IsDPNoSwizzle@CShaderProgram@D3DXShader@@MAEHPAVCInstruction@2@@Z 100a5ae2 f i d3dx9:c30program.obj
- 0001:000a4ae7       ??_EC30Program@D3DXShader@@UAEPAXI@Z 100a5ae7 f i d3dx9:c30program.obj
  0001:000a4ae7       ??_GC30Program@D3DXShader@@UAEPAXI@Z 100a5ae7 f i d3dx9:c30program.obj
+ 0001:000a4ae7       ??_EC30Program@D3DXShader@@UAEPAXI@Z 100a5ae7 f i d3dx9:c30program.obj
  0001:000a4b0e       ?ValidateArguments@C30Program@D3DXShader@@MAEJXZ 100a5b0e f   d3dx9:c30program.obj
  0001:000a4b26       ?MatchVFace@C30Program@D3DXShader@@IAEJXZ 100a5b26 f   d3dx9:c30program.obj
  0001:000a4d6e       ?ViolatesPortConstraints@C30Program@D3DXShader@@MAEHPAVCInstruction@2@PAI@Z 100a5d6e f   d3dx9:c30program.obj
@@ -2558,8 +2561,8 @@
  0001:000b766d       ?EmitPool@CFXLProgram@D3DXShader@@QAEJPAVCArgument@2@@Z 100b866d f   d3dx9:cfxlprogram.obj
  0001:000b772e       ?EmitDouble@CFXLProgram@D3DXShader@@QAEJN@Z 100b872e f   d3dx9:cfxlprogram.obj
  0001:000b7766       ?IndexSemantic@CFXLProgram@D3DXShader@@UAEJPAVCArgument@2@H@Z 100b8766 f   d3dx9:cfxlprogram.obj
- 0001:000b7937       ??_GCFXLProgram@D3DXShader@@UAEPAXI@Z 100b8937 f i d3dx9:cfxlprogram.obj
  0001:000b7937       ??_ECFXLProgram@D3DXShader@@UAEPAXI@Z 100b8937 f i d3dx9:cfxlprogram.obj
+ 0001:000b7937       ??_GCFXLProgram@D3DXShader@@UAEPAXI@Z 100b8937 f i d3dx9:cfxlprogram.obj
  0001:000b795e       ?EmitAddress@CFXLProgram@D3DXShader@@QAEJIK@Z 100b895e f   d3dx9:cfxlprogram.obj
  0001:000b79c5       ?GenerateCode@CFXLProgram@D3DXShader@@UAEJPAPAUID3DXBuffer@@@Z 100b89c5 f   d3dx9:cfxlprogram.obj
  0001:000b8777       ?MakeSemantic@CShaderProgram@D3DXShader@@MAEKKK@Z 100b9777 f   d3dx9:cshaderprogram.obj
@@ -15809,20 +15812,20 @@
  0001:0003dd40       ?FloatAsInt@@YAKPBM@Z      1003ed40 f   rb_state.obj
  0001:0003dd70       ?RB_ParticleCloudOriginsMatch@@YAHPBM0@Z 1003ed70 f   rb_tess.obj
  0001:0003de00       ?RB_SetWorldMatrixFromBoneAxis@@YAXPBUGfxModelRigidSurface@@PBUGfxEntity@@@Z 1003ee00 f   rb_tess.obj
- 0001:0003e050       ?RB_AddQuadStamp@@YAXPBM00IMMMM@Z 1003f050 f   rb_tess.obj
- 0001:0003e340       ?RB_AddQuadStampDx7@@YAXPBM00IMMMM@Z 1003f340 f   rb_tess.obj
- 0001:0003e550       ?RB_GetEntityAtlasCoords@@YAXPBUGfxEntity@@PAM@Z 1003f550 f   rb_tess.obj
- 0001:0003e5e0       ?RB_BuildSprite@@YAXPBUGfxEntity@@PBM@Z 1003f5e0 f   rb_tess.obj
- 0001:0003e7c0       ?RB_ScreenRadiusToWorld@@YA_NPBMMPAM@Z 1003f7c0 f   rb_tess.obj
- 0001:0003e840       ?RB_WorldRadiusToScreen@@YA_NPBM0PAM@Z 1003f840 f   rb_tess.obj
- 0001:0003e930       ?RB_TessWorldSprite@@YAXPBUGfxEntity@@@Z 1003f930 f   rb_tess.obj
- 0001:0003ec10       ?RB_TessCylinder@@YAXPBUGfxEntity@@@Z 1003fc10 f   rb_tess.obj
- 0001:0003f070       ?RB_TessCylinderDx7@@YAXPBUGfxEntity@@@Z 10040070 f   rb_tess.obj
- 0001:0003f4a0       ?RB_AddLine@@YAXPBM0MIMMMM@Z 100404a0 f   rb_tess.obj
- 0001:0003f890       ?RB_AddLineDx7@@YAXPBM0MIMMMM@Z 10040890 f   rb_tess.obj
- 0001:0003fc80       ?RB_RotateParticleCloudDirection@@YAXPBMPAM@Z 10040c80 f   rb_tess.obj
- 0001:0003fd10       ?RB_ProjectParticleCloudAxis@@YAXPBUGfxEntity@@PBMPAM@Z 10040d10 f   rb_tess.obj
- 0001:0003fdb0       ?RB_SetParticleCloudConstants@@YAXPBUGfxEntity@@@Z 10040db0 f   rb_tess.obj
+ 0001:0003e080       ?RB_AddQuadStamp@@YAXPBM00IMMMM@Z 1003f080 f   rb_tess.obj
+ 0001:0003e370       ?RB_AddQuadStampDx7@@YAXPBM00IMMMM@Z 1003f370 f   rb_tess.obj
+ 0001:0003e580       ?RB_GetEntityAtlasCoords@@YAXPBUGfxEntity@@PAM@Z 1003f580 f   rb_tess.obj
+ 0001:0003e620       ?RB_BuildSprite@@YAXPBUGfxEntity@@PBM@Z 1003f620 f   rb_tess.obj
+ 0001:0003e890       ?RB_ScreenRadiusToWorld@@YA_NPBMMPAM@Z 1003f890 f   rb_tess.obj
+ 0001:0003e910       ?RB_WorldRadiusToScreen@@YA_NPBM0PAM@Z 1003f910 f   rb_tess.obj
+ 0001:0003ea40       ?RB_TessWorldSprite@@YAXPBUGfxEntity@@@Z 1003fa40 f   rb_tess.obj
+ 0001:0003ed10       ?RB_TessCylinder@@YAXPBUGfxEntity@@@Z 1003fd10 f   rb_tess.obj
+ 0001:0003f110       ?RB_TessCylinderDx7@@YAXPBUGfxEntity@@@Z 10040110 f   rb_tess.obj
+ 0001:0003f540       ?RB_AddLine@@YAXPBM0MIMMMM@Z 10040540 f   rb_tess.obj
+ 0001:0003f8e0       ?RB_AddLineDx7@@YAXPBM0MIMMMM@Z 100408e0 f   rb_tess.obj
+ 0001:0003fc60       ?RB_RotateParticleCloudDirection@@YAXPBMPAM@Z 10040c60 f   rb_tess.obj
+ 0001:0003fd00       ?RB_ProjectParticleCloudAxis@@YAXPBUGfxEntity@@PBMPAM@Z 10040d00 f   rb_tess.obj
+ 0001:0003fda0       ?RB_SetParticleCloudConstants@@YAXPBUGfxEntity@@@Z 10040da0 f   rb_tess.obj
  0001:000400f0       ?RB_TessXModelSkinnedCached@@YAXPBUGfxModelSkinnedSurface@@@Z 100410f0 f   rb_tess.obj
  0001:00040210       ?RB_TessXModelSkinnedUncached@@YAXPBUGfxModelSkinnedSurface@@@Z 10041210 f   rb_tess.obj
  0001:00040d00       _start_iMCU_row            10041d00 f   jdcoefct.obj

@@ -8,6 +8,8 @@
 
 void RB_EndSurface();
 void RB_TessOverflow();
+void RB_CheckOverflow(int vertexCount, int indexCount);
+void RB_SetCodeConstantVec4(int constant, const float *value);
 extern "C" void Com_Memcpy(void *out, const void *in, int count);
 
 typedef char tessSurfaceLayoutCheck[(sizeof(srfPoly_t) == 16
@@ -153,21 +155,21 @@ void RB_TessPoly(const surfaceType_t *surfType)
     {
         for (int index = 0; index < poly->vertCount; ++index)
         {
-            GfxWorldVertexDx7 *out = (GfxWorldVertexDx7 *)tess.vertexData + tess.vertexCount + index;
-            out->xyz[0] = poly->verts[index].xyz[0];
-            out->xyz[1] = poly->verts[index].xyz[1];
-            out->xyz[2] = poly->verts[index].xyz[2];
-            out->color = poly->verts[index].color;
-            out->texCoord[0] = poly->verts[index].texCoord[0];
-            out->texCoord[1] = poly->verts[index].texCoord[1];
-            out->lmapCoord[0] = poly->verts[index].lmapCoord[0];
-            out->lmapCoord[1] = poly->verts[index].lmapCoord[1];
+            VectorCopy(poly->verts[index].xyz,
+                ((GfxWorldVertexDx7 *)tess.vertexData)[tess.vertexCount + index].xyz);
+            ((GfxWorldVertexDx7 *)tess.vertexData)[tess.vertexCount + index].color
+                = poly->verts[index].color;
+            Vector2Copy(poly->verts[index].texCoord,
+                ((GfxWorldVertexDx7 *)tess.vertexData)[tess.vertexCount + index].texCoord);
+            Vector2Copy(poly->verts[index].lmapCoord,
+                ((GfxWorldVertexDx7 *)tess.vertexData)[tess.vertexCount + index].lmapCoord);
         }
     }
     else
         memcpy((GfxWorldVertex *)tess.vertexData + tess.vertexCount,
             poly->verts, poly->vertCount * sizeof(GfxWorldVertex));
-    for (int triangle = 0; triangle < poly->vertCount - 2; ++triangle)
+    int triCount = poly->vertCount - 2;
+    for (int triangle = 0; triangle < triCount; ++triangle)
     {
         tess.indices[tess.indexCount] = (unsigned short)tess.vertexCount;
         tess.indices[tess.indexCount + 1] = (unsigned short)(tess.vertexCount + triangle + 1);
@@ -192,46 +194,38 @@ static void RB_AddQuadStamp(const float *origin, const float *left, const float 
     tess.indices[tess.indexCount + 4] = (unsigned short)(base + 1);
     tess.indices[tess.indexCount + 5] = (unsigned short)(base + 2);
     GfxVertex *vertices = (GfxVertex *)tess.vertexData + (unsigned short)base;
-    float sum[3], difference[3], normal[3], tangent[3];
+    float sum[3], difference[3], normal[3], binormal[3], tangent[3];
     VectorAdd(left, up, sum);
     VectorSubtract(left, up, difference);
     for (int c = 0; c < 3; ++c)
-    {
         vertices[0].xyzw[c] = sum[c] + origin[c];
+    for (int c = 0; c < 3; ++c)
         vertices[1].xyzw[c] = origin[c] - difference[c];
+    for (int c = 0; c < 3; ++c)
         vertices[2].xyzw[c] = origin[c] - sum[c];
+    for (int c = 0; c < 3; ++c)
         vertices[3].xyzw[c] = difference[c] + origin[c];
-    }
     for (int corner = 0; corner < 4; ++corner)
         vertices[corner].xyzw[3] = 1.0f;
     VectorNegate(backEnd.viewParms->axis[0], normal);
-    for (int corner = 0; corner < 4; ++corner)
-    {
-        vertices[corner].normal[0] = normal[0];
-        vertices[corner].normal[1] = normal[1];
-        vertices[corner].normal[2] = normal[2];
-    }
-    for (int corner = 0; corner < 4; ++corner)
-    {
-        vertices[corner].binormal[0] = up[0];
-        vertices[corner].binormal[1] = up[1];
-        vertices[corner].binormal[2] = up[2];
-    }
+    VectorCopy(normal, vertices[0].normal);
+    VectorCopy(normal, vertices[1].normal);
+    VectorCopy(normal, vertices[2].normal);
+    VectorCopy(normal, vertices[3].normal);
+    VectorCopy(up, binormal);
+    VectorCopy(binormal, vertices[0].binormal);
+    VectorCopy(binormal, vertices[1].binormal);
+    VectorCopy(binormal, vertices[2].binormal);
+    VectorCopy(binormal, vertices[3].binormal);
     VectorNegate(left, tangent);
-    for (int corner = 0; corner < 4; ++corner)
-    {
-        vertices[corner].tangent[0] = tangent[0];
-        vertices[corner].tangent[1] = tangent[1];
-        vertices[corner].tangent[2] = tangent[2];
-    }
-    vertices[0].texCoord[0] = s0;
-    vertices[0].texCoord[1] = t0;
-    vertices[1].texCoord[0] = s1;
-    vertices[1].texCoord[1] = t0;
-    vertices[2].texCoord[0] = s1;
-    vertices[2].texCoord[1] = t1;
-    vertices[3].texCoord[0] = s0;
-    vertices[3].texCoord[1] = t1;
+    VectorCopy(tangent, vertices[0].tangent);
+    VectorCopy(tangent, vertices[1].tangent);
+    VectorCopy(tangent, vertices[2].tangent);
+    VectorCopy(tangent, vertices[3].tangent);
+    Vector2Set(vertices[0].texCoord, s0, t0);
+    Vector2Set(vertices[1].texCoord, s1, t0);
+    Vector2Set(vertices[2].texCoord, s1, t1);
+    Vector2Set(vertices[3].texCoord, s0, t1);
     for (int corner = 0; corner < 4; ++corner)
         vertices[corner].color.packed = color;
     tess.vertexCount += 4;
@@ -264,20 +258,14 @@ static void RB_AddQuadStampDx7(const float *origin, const float *left, const flo
     for (int c = 0; c < 3; ++c)
         vertices[3].xyz[c] = difference[c] + origin[c];
     VectorNegate(backEnd.viewParms->axis[0], normal);
-    for (int corner = 0; corner < 4; ++corner)
-    {
-        vertices[corner].normal[0] = normal[0];
-        vertices[corner].normal[1] = normal[1];
-        vertices[corner].normal[2] = normal[2];
-    }
-    vertices[0].texCoord[0] = s0;
-    vertices[0].texCoord[1] = t0;
-    vertices[1].texCoord[0] = s1;
-    vertices[1].texCoord[1] = t0;
-    vertices[2].texCoord[0] = s1;
-    vertices[2].texCoord[1] = t1;
-    vertices[3].texCoord[0] = s0;
-    vertices[3].texCoord[1] = t1;
+    VectorCopy(normal, vertices[0].normal);
+    VectorCopy(normal, vertices[1].normal);
+    VectorCopy(normal, vertices[2].normal);
+    VectorCopy(normal, vertices[3].normal);
+    Vector2Set(vertices[0].texCoord, s0, t0);
+    Vector2Set(vertices[1].texCoord, s1, t0);
+    Vector2Set(vertices[2].texCoord, s1, t1);
+    Vector2Set(vertices[3].texCoord, s0, t1);
     for (int corner = 0; corner < 4; ++corner)
         vertices[corner].color.packed = color;
     tess.vertexCount += 4;
@@ -287,18 +275,21 @@ static void RB_AddQuadStampDx7(const float *origin, const float *left, const flo
 // PINNED 1003f620: signed frame division; the column byte is at material+0xf.
 static void RB_GetEntityAtlasCoords(const GfxEntity *ent, float *uv)
 {
-    int rows = ent->customMaterial->info.textureAtlasRowCount;
-    int columns = ent->customMaterial->info.textureAtlasColumnCount;
-    if (rows * columns == 1)
+    const Material *material = ent->customMaterial;
+    int rows = material->info.textureAtlasRowCount;
+    if (material->info.textureAtlasColumnCount * rows == 1)
     {
-        uv[0] = uv[1] = 0.0f;
-        uv[2] = uv[3] = 1.0f;
+        uv[0] = 0.0f;
+        uv[1] = 0.0f;
+        uv[2] = 1.0f;
+        uv[3] = 1.0f;
         return;
     }
-    float inverseColumns = 1.0f / columns;
+    int colIndex = ent->materialSubimageIndex % material->info.textureAtlasColumnCount;
+    float inverseColumns = 1.0f / material->info.textureAtlasColumnCount;
     float inverseRows = 1.0f / rows;
-    uv[0] = (ent->materialSubimageIndex % columns) * inverseColumns;
-    uv[1] = (ent->materialSubimageIndex / columns) * inverseRows;
+    uv[0] = colIndex * inverseColumns;
+    uv[1] = (ent->materialSubimageIndex / material->info.textureAtlasColumnCount) * inverseRows;
     uv[2] = uv[0] + inverseColumns;
     uv[3] = uv[1] + inverseRows;
 }
@@ -306,31 +297,26 @@ static void RB_GetEntityAtlasCoords(const GfxEntity *ent, float *uv)
 // PINNED 1003f6c0: lifted origin, BGRA color and optional camera-plane rotation.
 static void RB_BuildSprite(const GfxEntity *ent, const float *radius)
 {
-    float origin[3] = {ent->origin[0], ent->origin[1], ent->origin[2]};
+    float origin[3];
+    float left[3], up[3];
+    float sine, cosine;
+    VectorCopy(ent->origin, origin);
     if (ent->renderFxFlags & 0x1000)
         origin[2] += radius[1];
-    const GfxViewParms *view = backEnd.viewParms;
-    float left[3], up[3];
     if (ent->rotation == 0.0f)
     {
-        for (int component = 0; component < 3; ++component)
-        {
-            left[component] = radius[0] * view->axis[1][component];
-            up[component] = radius[1] * view->axis[2][component];
-        }
+        VectorScale(backEnd.viewParms->axis[1], radius[0], left);
+        VectorScale(backEnd.viewParms->axis[2], radius[1], up);
     }
     else
     {
         float radians = ent->rotation * 0.017453292f;
-        float sine, cosine;
         FastSinCos(radians, &sine, &cosine);
-        float leftCos = cosine * radius[0], leftSin = -(sine * radius[0]);
-        float upCos = cosine * radius[1], upSin = sine * radius[1];
-        for (int component = 0; component < 3; ++component)
-        {
-            left[component] = leftSin * view->axis[2][component] + leftCos * view->axis[1][component];
-            up[component] = upSin * view->axis[1][component] + upCos * view->axis[2][component];
-        }
+        float scale = cosine * radius[0];
+        VectorScale(backEnd.viewParms->axis[1], scale, left);
+        VectorMA(left, -(sine * radius[0]), backEnd.viewParms->axis[2], left);
+        VectorScale(backEnd.viewParms->axis[2], cosine * radius[1], up);
+        VectorMA(up, sine * radius[1], backEnd.viewParms->axis[1], up);
     }
     GfxColor rgba;
     rgba.array[2] = ent->materialRGBA[0];
@@ -346,13 +332,30 @@ static void RB_BuildSprite(const GfxEntity *ent, const float *radius)
         RB_AddQuadStamp(origin, left, up, color, uv[0], uv[1], uv[2], uv[3]);
 }
 
+// Name unconfirmed; PINNED out-of-line copy 1003f8b0/48, inlined by radius projection helpers.
+inline void RB_TransformPointClipW(const float *point, float *outW)
+{
+    const D3DMATRIX *matrix = &backEnd.viewParms->viewProjectionMatrix;
+    *outW = point[2] * matrix->m[2][3] + point[1] * matrix->m[1][3]
+        + point[0] * matrix->m[0][3] + matrix->m[3][3];
+}
+
+// Name unconfirmed; PINNED out-of-line copy 1003f8e0/66, inlined by RB_WorldRadiusToScreen.
+inline void RB_TransformPointClipXY(const float *point, float *outXy)
+{
+    const D3DMATRIX *matrix = &backEnd.viewParms->viewProjectionMatrix;
+    outXy[0] = (matrix->m[2][0] * point[2] + matrix->m[1][0] * point[1])
+        + matrix->m[0][0] * point[0] + matrix->m[3][0];
+    outXy[1] = (matrix->m[2][1] * point[2] + matrix->m[0][1] * point[0])
+        + matrix->m[1][1] * point[1] + matrix->m[3][1];
+}
+
 // PINNED 1003f930: reject ordered W<=0, while unordered enters the projection.
 static bool RB_ScreenRadiusToWorld(const float *origin, float height, float *radius)
 {
     const GfxViewParms *view = backEnd.viewParms;
-    const D3DMATRIX *matrix = &view->viewProjectionMatrix;
-    float w = origin[2] * matrix->m[2][3] + origin[1] * matrix->m[1][3]
-        + origin[0] * matrix->m[0][3] + matrix->m[3][3];
+    float w;
+    RB_TransformPointClipW(origin, &w);
     if (w <= 0.0f)
         return false;
     height += height;
@@ -369,39 +372,48 @@ static bool RB_ScreenRadiusToWorld(const float *origin, float height, float *rad
 static bool RB_WorldRadiusToScreen(const float *origin, const float *radius, float *screen)
 {
     const GfxViewParms *view = backEnd.viewParms;
-    const D3DMATRIX *matrix = &view->viewProjectionMatrix;
-    float w = origin[2] * matrix->m[2][3] + origin[1] * matrix->m[1][3]
-        + origin[0] * matrix->m[0][3] + matrix->m[3][3];
+    float w;
+    RB_TransformPointClipW(origin, &w);
     if (w <= 0.0f)
         return false;
     float point[3];
-    for (int component = 0; component < 3; ++component)
-        point[component] = -radius[0] * view->axis[1][component] + view->origin[component]
-            + radius[1] * view->axis[2][component];
-    float x = point[2] * matrix->m[2][0] + point[1] * matrix->m[1][0]
-        + point[0] * matrix->m[0][0] + matrix->m[3][0];
-    float y = point[2] * matrix->m[2][1] + point[0] * matrix->m[0][1]
-        + point[1] * matrix->m[1][1] + matrix->m[3][1];
+    VectorMA(view->origin, -radius[0], view->axis[1], point);
+    VectorMA(point, radius[1], view->axis[2], point);
+    float xy[2];
+    RB_TransformPointClipXY(point, xy);
     float inverseW = 1.0f / w;
-    screen[0] = x * inverseW * 0.5f;
-    screen[1] = y * inverseW * 0.5f;
+    xy[0] *= inverseW;
+    xy[1] *= inverseW;
+    screen[0] = xy[0] * 0.5f;
+    screen[1] = xy[1] * 0.5f;
     return true;
+}
+
+// Name unconfirmed; PINNED out-of-line copy 1003fab0/48, inlined by RB_TessSprite.
+inline void RB_TessScreenSprite(const GfxEntity *ent)
+{
+    float radius[2];
+    if (!RB_ScreenRadiusToWorld(ent->origin, ent->radius[1], &radius[1]))
+        return;
+    radius[0] = radius[1];
+    RB_BuildSprite(ent, radius);
 }
 
 // PINNED 1003fae0: NaN minimum size skips the ordered-positive clamp path.
 static void RB_TessWorldSprite(const GfxEntity *ent)
 {
-    float radius[2] = {ent->radius[0], ent->radius[1]};
+    const float *entRadius = ent->radius;
+    float radius[2] = {entRadius[0], entRadius[1]};
     if (ent->minScreenRadius > 0.0f)
     {
         float screen[2];
-        if (!RB_WorldRadiusToScreen(ent->origin, ent->radius, screen))
+        if (!RB_WorldRadiusToScreen(ent->origin, entRadius, screen))
             return;
         if (screen[1] < ent->minScreenRadius)
         {
             float scale = ent->minScreenRadius / screen[1];
-            radius[0] = scale * ent->radius[0];
-            radius[1] = scale * ent->radius[1];
+            radius[0] = scale * entRadius[0];
+            radius[1] = scale * entRadius[1];
         }
     }
     RB_BuildSprite(ent, radius);
@@ -411,13 +423,7 @@ static void RB_TessWorldSprite(const GfxEntity *ent)
 void RB_TessSprite(const GfxEntity *ent)
 {
     if (ent->renderFxFlags & 0x2000)
-    {
-        float radius[2];
-        if (!RB_ScreenRadiusToWorld(ent->origin, ent->radius[1], &radius[1]))
-            return;
-        radius[0] = radius[1];
-        RB_BuildSprite(ent, radius);
-    }
+        RB_TessScreenSprite(ent);
     else
         RB_TessWorldSprite(ent);
 }
@@ -425,41 +431,25 @@ void RB_TessSprite(const GfxEntity *ent)
 // PINNED 1003fba0: oriented quads use entity axis0, without sprite size/lift flags.
 void RB_TessOrientedQuad(const GfxEntity *ent)
 {
-    float radius[2] = {ent->radius[0], ent->radius[1]};
     float right[3], left[3], up[3];
+    float sine, cosine;
+    float width = ent->radius[0];
+    float height = ent->radius[1];
     if (ent->rotation == 0.0f)
     {
         MakeNormalVectors(ent->axis[0], left, up);
-        left[0] *= radius[0];
-        left[1] *= radius[0];
-        left[2] *= radius[0];
-        up[0] *= radius[1];
-        up[1] *= radius[1];
-        up[2] *= radius[1];
+        VectorScale(left, width, left);
+        VectorScale(up, height, up);
     }
     else
     {
-        // up starts as the second basis vector and is rotated in place
         MakeNormalVectors(ent->axis[0], right, up);
         float radians = ent->rotation * 0.017453292f;
-        float sine, cosine;
         FastSinCos(radians, &sine, &cosine);
-        float scale = cosine * radius[0];
-        left[0] = right[0] * scale;
-        left[1] = right[1] * scale;
-        left[2] = right[2] * scale;
-        radius[0] = -(sine * radius[0]);
-        left[0] = up[0] * radius[0] + left[0];
-        left[1] = up[1] * radius[0] + left[1];
-        left[2] = up[2] * radius[0] + left[2];
-        scale = cosine * radius[1];
-        up[0] = up[0] * scale;
-        up[1] = up[1] * scale;
-        up[2] = up[2] * scale;
-        radius[1] = sine * radius[1];
-        up[0] = right[0] * radius[1] + up[0];
-        up[1] = right[1] * radius[1] + up[1];
-        up[2] = right[2] * radius[1] + up[2];
+        VectorScale(right, cosine * width, left);
+        VectorMA(left, -(sine * width), up, left);
+        VectorScale(up, cosine * height, up);
+        VectorMA(up, sine * height, right, up);
     }
     GfxColor rgba;
     rgba.array[2] = ent->materialRGBA[0];
@@ -480,9 +470,10 @@ void RB_TessOrientedQuad(const GfxEntity *ent)
 static void RB_TessCylinder(const GfxEntity *ent)
 {
     float center[3];
-    for (int component = 0; component < 3; ++component)
-        center[component] = (ent->origin[component] + ent->endpos[component]) * 0.5f
-            - backEnd.lodParms.origin[component];
+    center[0] = (ent->origin[0] + ent->endpos[0]) * 0.5f;
+    center[1] = (ent->origin[1] + ent->endpos[1]) * 0.5f;
+    center[2] = (ent->origin[2] + ent->endpos[2]) * 0.5f;
+    VectorSubtract(center, backEnd.lodParms.origin, center);
     float distance = Vec3Normalize(center);
     float desired = (1.0f - (distance * backEnd.lodParms.scale + backEnd.lodParms.bias)
         * 0.0009765625f) * 32.0f;
@@ -491,69 +482,67 @@ static void RB_TessCylinder(const GfxEntity *ent)
         segments = 8;
     else if (segments > 32)
         segments = 32;
-    if (tess.vertexCount + segments * 2 + 2 > 5450
+    int vertCount = segments * 2;
+    if (tess.vertexCount + vertCount + 2 > 5450
         || tess.indexCount + segments * 6 > 0x100000)
         RB_TessOverflow();
     float direction[3], right[3], up[3];
-    for (int component = 0; component < 3; ++component)
-        direction[component] = ent->origin[component] - ent->endpos[component];
+    VectorSubtract(ent->origin, ent->endpos, direction);
     Vec3Normalize(direction);
     MakeNormalVectors(direction, right, up);
-    int base = tess.vertexCount;
-    GfxVertex *vertices = (GfxVertex *)tess.vertexData + base;
+    GfxVertex *vertices = (GfxVertex *)tess.vertexData + tess.vertexCount;
     GfxColor rgba;
     rgba.array[2] = ent->materialRGBA[0];
     rgba.array[1] = ent->materialRGBA[1];
     rgba.array[0] = ent->materialRGBA[2];
     rgba.array[3] = ent->materialRGBA[3];
     unsigned int color = rgba.packed;
-    float inverseSegments = 1.0f / segments, coordinate = 0.0f;
+    float coordinate = 0.0f;
+    float inverseSegments = 1.0f / segments;
     float sine, cosine;
     FastSinCos(inverseSegments * 6.2831855f, &sine, &cosine);
     float x = 1.0f, y = 0.0f;
-    for (int segment = 0; segment < segments; ++segment)
+    int vert;
+    for (vert = 0; vert < vertCount; vert += 2)
     {
-        int first = segment * 2;
-        for (int component = 0; component < 3; ++component)
-        {
-            vertices[first].xyzw[component] = right[component] * (y * ent->radius[1])
-                + ent->origin[component];
-            vertices[first].xyzw[component] += up[component] * (x * ent->radius[1]);
-            vertices[first + 1].xyzw[component] = right[component] * (y * ent->radius[0])
-                + ent->endpos[component];
-            vertices[first + 1].xyzw[component] += up[component] * (x * ent->radius[0]);
-        }
-        vertices[first].xyzw[3] = vertices[first + 1].xyzw[3] = 1.0f;
-        vertices[first].color.packed = vertices[first + 1].color.packed = color;
-        vertices[first].texCoord[0] = vertices[first + 1].texCoord[0] = coordinate;
-        vertices[first].texCoord[1] = 1.0f;
-        vertices[first + 1].texCoord[1] = 0.0f;
+        VectorMA(ent->origin, y * ent->radius[1], right, vertices[vert].xyzw);
+        VectorMA(vertices[vert].xyzw, x * ent->radius[1], up, vertices[vert].xyzw);
+        vertices[vert].xyzw[3] = 1.0f;
+        vertices[vert].texCoord[1] = 1.0f;
+        vertices[vert].color.packed = color;
+        vertices[vert].texCoord[0] = coordinate;
+
+        VectorMA(ent->endpos, y * ent->radius[0], right, vertices[vert + 1].xyzw);
+        VectorMA(vertices[vert + 1].xyzw, x * ent->radius[0], up, vertices[vert + 1].xyzw);
+        vertices[vert + 1].xyzw[3] = 1.0f;
+        vertices[vert + 1].texCoord[1] = 0.0f;
+        vertices[vert + 1].color.packed = color;
+        vertices[vert + 1].texCoord[0] = coordinate;
+
         coordinate += inverseSegments;
+        float nextY = x * sine + y * cosine;
         float nextX = x * cosine - y * sine;
-        float nextY = y * cosine + x * sine;
         x = nextX;
         y = nextY;
-        int index = tess.indexCount;
-        tess.indices[index] = (unsigned short)(base + first);
-        tess.indices[index + 1] = (unsigned short)(base + first + 1);
-        tess.indices[index + 2] = (unsigned short)(base + first + 3);
+
+        tess.indices[tess.indexCount] = (unsigned short)(tess.vertexCount + vert);
+        tess.indices[tess.indexCount + 1] = (unsigned short)(tess.vertexCount + vert + 1);
+        tess.indices[tess.indexCount + 2] = (unsigned short)(tess.vertexCount + vert + 3);
         tess.indexCount += 3;
-        index = tess.indexCount;
-        tess.indices[index] = (unsigned short)(base + first + 3);
-        tess.indices[index + 1] = (unsigned short)(base + first + 2);
-        tess.indices[index + 2] = (unsigned short)(base + first);
+        tess.indices[tess.indexCount] = (unsigned short)(tess.vertexCount + vert + 3);
+        tess.indices[tess.indexCount + 1] = (unsigned short)(tess.vertexCount + vert + 2);
+        tess.indices[tess.indexCount + 2] = (unsigned short)(tess.vertexCount + vert);
         tess.indexCount += 3;
     }
-    for (int component = 0; component < 4; ++component)
-    {
-        vertices[segments * 2].xyzw[component] = vertices[0].xyzw[component];
-        vertices[segments * 2 + 1].xyzw[component] = vertices[1].xyzw[component];
-    }
-    vertices[segments * 2].color.packed = vertices[segments * 2 + 1].color.packed = color;
-    vertices[segments * 2].texCoord[0] = vertices[segments * 2 + 1].texCoord[0] = 1.0f;
-    vertices[segments * 2].texCoord[1] = 1.0f;
-    vertices[segments * 2 + 1].texCoord[1] = 0.0f;
-    tess.vertexCount += segments * 2 + 2;
+    VectorCopy4(vertices[0].xyzw, vertices[vert].xyzw);
+    vertices[vert].texCoord[0] = 1.0f;
+    vertices[vert].texCoord[1] = 1.0f;
+    vertices[vert].color.packed = color;
+    VectorCopy4(vertices[1].xyzw, vertices[vert + 1].xyzw);
+    vertices[vert + 1].texCoord[0] = 1.0f;
+    vertices[vert + 1].texCoord[1] = 0.0f;
+    vertices[vert + 1].color.packed = color;
+    tess.vertexCount += vertCount + 2;
 }
 
 // PINNED 100401a0: LOD count before overflow, basis/radii afterward; normals untouched.
@@ -579,8 +568,7 @@ static void RB_TessCylinderDx7(const GfxEntity *ent)
         direction[component] = ent->origin[component] - ent->endpos[component];
     Vec3Normalize(direction);
     MakeNormalVectors(direction, right, up);
-    int base = tess.vertexCount;
-    GfxVertexDx7 *vertices = (GfxVertexDx7 *)tess.vertexData + base;
+    GfxVertexDx7 *vertices = (GfxVertexDx7 *)tess.vertexData + tess.vertexCount;
     GfxColor rgba;
     rgba.array[2] = ent->materialRGBA[0];
     rgba.array[1] = ent->materialRGBA[1];
@@ -594,15 +582,10 @@ static void RB_TessCylinderDx7(const GfxEntity *ent)
     for (int segment = 0; segment < segments; ++segment)
     {
         int first = segment * 2;
-        for (int component = 0; component < 3; ++component)
-        {
-            vertices[first].xyz[component] = right[component] * (y * ent->radius[1])
-                + ent->origin[component];
-            vertices[first].xyz[component] += up[component] * (x * ent->radius[1]);
-            vertices[first + 1].xyz[component] = right[component] * (y * ent->radius[0])
-                + ent->endpos[component];
-            vertices[first + 1].xyz[component] += up[component] * (x * ent->radius[0]);
-        }
+        VectorMA(ent->origin, y * ent->radius[1], right, vertices[first].xyz);
+        VectorMA(vertices[first].xyz, x * ent->radius[1], up, vertices[first].xyz);
+        VectorMA(ent->endpos, y * ent->radius[0], right, vertices[first + 1].xyz);
+        VectorMA(vertices[first + 1].xyz, x * ent->radius[0], up, vertices[first + 1].xyz);
         vertices[first].color.packed = vertices[first + 1].color.packed = color;
         vertices[first].texCoord[0] = vertices[first + 1].texCoord[0] = coordinate;
         vertices[first].texCoord[1] = 1.0f;
@@ -612,22 +595,17 @@ static void RB_TessCylinderDx7(const GfxEntity *ent)
         float nextY = y * cosine + x * sine;
         x = nextX;
         y = nextY;
-        int index = tess.indexCount;
-        tess.indices[index] = (unsigned short)(base + first);
-        tess.indices[index + 1] = (unsigned short)(base + first + 1);
-        tess.indices[index + 2] = (unsigned short)(base + first + 3);
+        tess.indices[tess.indexCount] = (unsigned short)(tess.vertexCount + first);
+        tess.indices[tess.indexCount + 1] = (unsigned short)(tess.vertexCount + first + 1);
+        tess.indices[tess.indexCount + 2] = (unsigned short)(tess.vertexCount + first + 3);
         tess.indexCount += 3;
-        index = tess.indexCount;
-        tess.indices[index] = (unsigned short)(base + first + 3);
-        tess.indices[index + 1] = (unsigned short)(base + first + 2);
-        tess.indices[index + 2] = (unsigned short)(base + first);
+        tess.indices[tess.indexCount] = (unsigned short)(tess.vertexCount + first + 3);
+        tess.indices[tess.indexCount + 1] = (unsigned short)(tess.vertexCount + first + 2);
+        tess.indices[tess.indexCount + 2] = (unsigned short)(tess.vertexCount + first);
         tess.indexCount += 3;
     }
-    for (int component = 0; component < 3; ++component)
-    {
-        vertices[segments * 2].xyz[component] = vertices[0].xyz[component];
-        vertices[segments * 2 + 1].xyz[component] = vertices[1].xyz[component];
-    }
+    VectorCopy(vertices[0].xyz, vertices[segments * 2].xyz);
+    VectorCopy(vertices[1].xyz, vertices[segments * 2 + 1].xyz);
     vertices[segments * 2].color.packed = vertices[segments * 2 + 1].color.packed = color;
     vertices[segments * 2].texCoord[0] = vertices[segments * 2 + 1].texCoord[0] = 1.0f;
     vertices[segments * 2].texCoord[1] = 1.0f;
@@ -642,22 +620,15 @@ static void RB_AddLine(const float *start, const float *end, float width,
 {
     const float *viewOrigin = backEnd.viewParms->origin;
     float from[3], to[3], tangent[3], direction[3], normal[3], offset[3];
-    for (int component = 0; component < 3; ++component)
-    {
-        from[component] = start[component] - viewOrigin[component];
-        to[component] = end[component] - viewOrigin[component];
-    }
+    VectorSubtract(start, viewOrigin, from);
+    VectorSubtract(end, viewOrigin, to);
     Vec3Cross(from, to, tangent);
     Vec3Normalize(tangent);
-    for (int component = 0; component < 3; ++component)
-    {
-        offset[component] = tangent[component] * width;
-        direction[component] = end[component] - start[component];
-    }
+    VectorScale(tangent, width, offset);
+    VectorSubtract(end, start, direction);
     Vec3Normalize(direction);
     Vec3Cross(tangent, direction, normal);
-    if (tess.vertexCount + 4 > 5450 || tess.indexCount + 6 > 0x100000)
-        RB_TessOverflow();
+    RB_CheckOverflow(4, 6);
     GfxVertex *vertices = (GfxVertex *)tess.vertexData + tess.vertexCount;
     for (int c = 0; c < 3; ++c)
         vertices[0].xyzw[c] = offset[c] + start[c];
@@ -669,32 +640,22 @@ static void RB_AddLine(const float *start, const float *end, float width,
         vertices[3].xyzw[c] = end[c] - offset[c];
     for (int corner = 0; corner < 4; ++corner)
         vertices[corner].xyzw[3] = 1.0f;
-    for (int corner = 0; corner < 4; ++corner)
-    {
-        vertices[corner].normal[0] = normal[0];
-        vertices[corner].normal[1] = normal[1];
-        vertices[corner].normal[2] = normal[2];
-    }
-    for (int corner = 0; corner < 4; ++corner)
-    {
-        vertices[corner].binormal[0] = direction[0];
-        vertices[corner].binormal[1] = direction[1];
-        vertices[corner].binormal[2] = direction[2];
-    }
-    for (int corner = 0; corner < 4; ++corner)
-    {
-        vertices[corner].tangent[0] = tangent[0];
-        vertices[corner].tangent[1] = tangent[1];
-        vertices[corner].tangent[2] = tangent[2];
-    }
-    vertices[0].texCoord[0] = s0;
-    vertices[0].texCoord[1] = t0;
-    vertices[1].texCoord[0] = s1;
-    vertices[1].texCoord[1] = t0;
-    vertices[2].texCoord[0] = s0;
-    vertices[2].texCoord[1] = t1;
-    vertices[3].texCoord[0] = s1;
-    vertices[3].texCoord[1] = t1;
+    VectorCopy(normal, vertices[0].normal);
+    VectorCopy(normal, vertices[1].normal);
+    VectorCopy(normal, vertices[2].normal);
+    VectorCopy(normal, vertices[3].normal);
+    VectorCopy(direction, vertices[0].binormal);
+    VectorCopy(direction, vertices[1].binormal);
+    VectorCopy(direction, vertices[2].binormal);
+    VectorCopy(direction, vertices[3].binormal);
+    VectorCopy(tangent, vertices[0].tangent);
+    VectorCopy(tangent, vertices[1].tangent);
+    VectorCopy(tangent, vertices[2].tangent);
+    VectorCopy(tangent, vertices[3].tangent);
+    Vector2Set(vertices[0].texCoord, s0, t0);
+    Vector2Set(vertices[1].texCoord, s1, t0);
+    Vector2Set(vertices[2].texCoord, s0, t1);
+    Vector2Set(vertices[3].texCoord, s1, t1);
     for (int corner = 0; corner < 4; ++corner)
         vertices[corner].color.packed = color;
     int base = tess.vertexCount;
@@ -714,22 +675,15 @@ static void RB_AddLineDx7(const float *start, const float *end, float width,
 {
     const float *viewOrigin = backEnd.viewParms->origin;
     float from[3], to[3], tangent[3], direction[3], normal[3], offset[3];
-    for (int component = 0; component < 3; ++component)
-    {
-        from[component] = start[component] - viewOrigin[component];
-        to[component] = end[component] - viewOrigin[component];
-    }
+    VectorSubtract(start, viewOrigin, from);
+    VectorSubtract(end, viewOrigin, to);
     Vec3Cross(from, to, tangent);
     Vec3Normalize(tangent);
-    for (int component = 0; component < 3; ++component)
-    {
-        offset[component] = tangent[component] * width;
-        direction[component] = end[component] - start[component];
-    }
+    VectorScale(tangent, width, offset);
+    VectorSubtract(end, start, direction);
     Vec3Normalize(direction);
     Vec3Cross(tangent, direction, normal);
-    if (tess.vertexCount + 4 > 5450 || tess.indexCount + 6 > 0x100000)
-        RB_TessOverflow();
+    RB_CheckOverflow(4, 6);
     GfxVertexDx7 *vertices = (GfxVertexDx7 *)tess.vertexData + tess.vertexCount;
     for (int c = 0; c < 3; ++c)
         vertices[0].xyz[c] = offset[c] + start[c];
@@ -739,20 +693,14 @@ static void RB_AddLineDx7(const float *start, const float *end, float width,
         vertices[2].xyz[c] = offset[c] + end[c];
     for (int c = 0; c < 3; ++c)
         vertices[3].xyz[c] = end[c] - offset[c];
-    for (int corner = 0; corner < 4; ++corner)
-    {
-        vertices[corner].normal[0] = normal[0];
-        vertices[corner].normal[1] = normal[1];
-        vertices[corner].normal[2] = normal[2];
-    }
-    vertices[0].texCoord[0] = s0;
-    vertices[0].texCoord[1] = t0;
-    vertices[1].texCoord[0] = s1;
-    vertices[1].texCoord[1] = t0;
-    vertices[2].texCoord[0] = s0;
-    vertices[2].texCoord[1] = t1;
-    vertices[3].texCoord[0] = s1;
-    vertices[3].texCoord[1] = t1;
+    VectorCopy(normal, vertices[0].normal);
+    VectorCopy(normal, vertices[1].normal);
+    VectorCopy(normal, vertices[2].normal);
+    VectorCopy(normal, vertices[3].normal);
+    Vector2Set(vertices[0].texCoord, s0, t0);
+    Vector2Set(vertices[1].texCoord, s1, t0);
+    Vector2Set(vertices[2].texCoord, s0, t1);
+    Vector2Set(vertices[3].texCoord, s1, t1);
     for (int corner = 0; corner < 4; ++corner)
         vertices[corner].color.packed = color;
     int base = tess.vertexCount;
@@ -769,11 +717,12 @@ static void RB_AddLineDx7(const float *start, const float *end, float width,
 // PINNED 10040c00: rail width is the dvar; longitudinal UV is length/256.
 void RB_TessRailCore(const GfxEntity *ent)
 {
-    float x = ent->endpos[0] - ent->origin[0];
-    float y = ent->endpos[1] - ent->origin[1];
-    float z = ent->endpos[2] - ent->origin[2];
+    const float *origin = ent->origin;
+    const float *endpos = ent->endpos;
+    float x = endpos[0] - origin[0];
+    float y = endpos[1] - origin[1];
+    float z = endpos[2] - origin[2];
     float lengthSquared = z * z + y * y + x * x;
-    float longitudinal = (float)(sqrt(lengthSquared) * 0.00390625f);
     GfxColor rgba;
     rgba.array[2] = ent->materialRGBA[0];
     rgba.array[1] = ent->materialRGBA[1];
@@ -781,25 +730,22 @@ void RB_TessRailCore(const GfxEntity *ent)
     rgba.array[3] = ent->materialRGBA[3];
     unsigned int color = rgba.packed;
     if (r_rendererInUse->current.integer == 2)
-        RB_AddLineDx7(ent->origin, ent->endpos, r_railCoreWidth->current.value,
-            color, 0.0f, 0.0f, 1.0f, longitudinal);
+        RB_AddLineDx7(origin, endpos, r_railCoreWidth->current.value,
+            color, 0.0f, 0.0f, 1.0f, (float)(sqrt(lengthSquared) * 0.00390625f));
     else
-        RB_AddLine(ent->origin, ent->endpos, r_railCoreWidth->current.value,
-            color, 0.0f, 0.0f, 1.0f, longitudinal);
+        RB_AddLine(origin, endpos, r_railCoreWidth->current.value,
+            color, 0.0f, 0.0f, 1.0f, (float)(sqrt(lengthSquared) * 0.00390625f));
 }
 
 // Private name unconfirmed; PINNED 10040ca0 uses Z,Y,X accumulation order.
 static void RB_RotateParticleCloudDirection(const float *in, float *out)
 {
     const D3DMATRIX *view = &backEnd.viewParms->viewMatrix;
-    float matrix[3][3] = {
-        {view->m[0][0], view->m[0][1], view->m[0][2]},
-        {view->m[1][0], view->m[1][1], view->m[1][2]},
-        {view->m[2][0], view->m[2][1], view->m[2][2]}
-    };
-    out[0] = matrix[2][0] * in[2] + matrix[1][0] * in[1] + matrix[0][0] * in[0];
-    out[1] = matrix[2][1] * in[2] + matrix[1][1] * in[1] + matrix[0][1] * in[0];
-    out[2] = matrix[2][2] * in[2] + matrix[1][2] * in[1] + matrix[0][2] * in[0];
+    vec3_t matrix[3];
+    VectorSet(matrix[0], view->m[0][0], view->m[0][1], view->m[0][2]);
+    VectorSet(matrix[1], view->m[1][0], view->m[1][1], view->m[1][2]);
+    VectorSet(matrix[2], view->m[2][0], view->m[2][1], view->m[2][2]);
+    MatrixTransformVector(in, matrix, out);
 }
 
 // Private name unconfirmed; PINNED 10040d40 tests signed components, not fabs.
@@ -837,31 +783,27 @@ static void RB_SetParticleCloudConstants(const GfxEntity *ent)
         || RB_ParticleCloudOriginsMatch(ent->origin, ent->endpos))
     {
         axis[0] = ent->radius[0];
-        axis[1] = axis[2] = 0.0f;
+        axis[1] = 0.0f;
+        axis[2] = 0.0f;
         axis[3] = ent->radius[1];
     }
     else
     {
         float worldUp[3], scaledWorldUp[3], viewUp[3];
-        worldUp[0] = ent->endpos[0] - ent->origin[0];
-        worldUp[1] = ent->endpos[1] - ent->origin[1];
-        worldUp[2] = ent->endpos[2] - ent->origin[2];
+        VectorSubtract(ent->endpos, ent->origin, worldUp);
         Vec3Normalize(worldUp);
-        scaledWorldUp[0] = worldUp[0] * ent->radius[1];
-        scaledWorldUp[1] = worldUp[1] * ent->radius[1];
-        scaledWorldUp[2] = worldUp[2] * ent->radius[1];
+        VectorScale(worldUp, ent->radius[1], scaledWorldUp);
         RB_RotateParticleCloudDirection(scaledWorldUp, viewUp);
         RB_ProjectParticleCloudAxis(ent, viewUp, axis);
     }
-    backEnd.codeConsts[49][0] = axis[0];
-    backEnd.codeConsts[49][1] = axis[1];
-    backEnd.codeConsts[49][2] = axis[2];
-    backEnd.codeConsts[49][3] = axis[3];
+    RB_SetCodeConstantVec4(177, axis);
     const float oneOver255 = 0.003921568859368563f; // PINNED float at1019bd54.
-    backEnd.codeConsts[48][0] = ent->materialRGBA[0] * oneOver255;
-    backEnd.codeConsts[48][1] = ent->materialRGBA[1] * oneOver255;
-    backEnd.codeConsts[48][2] = ent->materialRGBA[2] * oneOver255;
-    backEnd.codeConsts[48][3] = ent->materialRGBA[3] * oneOver255;
+    float color[4];
+    color[0] = ent->materialRGBA[0] * oneOver255;
+    color[1] = ent->materialRGBA[1] * oneOver255;
+    color[2] = ent->materialRGBA[2] * oneOver255;
+    color[3] = ent->materialRGBA[3] * oneOver255;
+    RB_SetCodeConstantVec4(176, color);
 }
 
 // PINNED 10040f30/245: PC does not add the reference's DX7 early return.
@@ -992,17 +934,18 @@ void RB_TessXModelRigid(const surfaceType_t *surfType)
     const GfxModelRigidSurface *surface = (const GfxModelRigidSurface *)surfType;
     const XSurface *xsurf = RB_GetModelSurfaceXSurface(&surface->surf);
     GfxDrawPrimArgs args;
-    args.vertexCount = xsurf->vertCount;
-    args.primCount = xsurf->triCount;
     args.u.buf.baseIndex = 0;
     args.u.buf.baseVertex = 0;
     args.firstVertexFromBase = 0;
+    args.vertexCount = xsurf->vertCount;
+    args.primCount = xsurf->triCount;
     if (dxState.indexBuffer != XSurfaceGetIndexBuffer(xsurf))
         RB_ChangeIndices(XSurfaceGetIndexBuffer(xsurf));
+    IDirect3DVertexBuffer9 *vb = xsurf->surfRigid.vb;
     int stride = r_rendererInUse->current.integer == 2 ? 36 : 64;
-    if (dxState.streams[0].vb != xsurf->surfRigid.vb || dxState.streams[0].offset != 0
+    if (dxState.streams[0].vb != vb || dxState.streams[0].offset != 0
         || dxState.streams[0].stride != stride)
-        RB_ChangeStreamSource(0, xsurf->surfRigid.vb, 0, stride);
+        RB_ChangeStreamSource(0, vb, 0, stride);
     RB_PushMatrixStack();
     RB_SetWorldMatrixFromBoneAxis(surface, backEnd.currentEntity);
     RB_DrawTechnique(0, &args);

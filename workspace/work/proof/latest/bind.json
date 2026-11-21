@@ -5489,6 +5489,94 @@
 "call ?RB_ChangedWorldMatrix@@YAXM@Z"
 ]
 },
+"?RB_AddQuadStamp@@YAXPBM00IMMMM@Z": {
+"t": "0x1003f120",
+"n": 752,
+"obj": "rb_tess.obj",
+"why": [
+"call ?RB_TessOverflow@@YAXXZ"
+]
+},
+"?RB_AddQuadStampDx7@@YAXPBM00IMMMM@Z": {
+"t": "0x1003f410",
+"n": 515,
+"obj": "rb_tess.obj",
+"why": [
+"call ?RB_TessOverflow@@YAXXZ"
+]
+},
+"?RB_GetEntityAtlasCoords@@YAXPBUGfxEntity@@PAM@Z": {
+"t": "0x1003f620",
+"n": 145,
+"obj": "rb_tess.obj",
+"why": []
+},
+"?RB_TransformPointClipW@@YAXPBMPAM@Z": {
+"t": "0x1003f8b0",
+"n": 48,
+"obj": "rb_tess.obj",
+"why": []
+},
+"?RB_WorldRadiusToScreen@@YA_NPBM0PAM@Z": {
+"t": "0x1003f9b0",
+"n": 250,
+"obj": "rb_tess.obj",
+"why": []
+},
+"?RB_TessScreenSprite@@YAXPBUGfxEntity@@@Z": {
+"t": "0x1003fab0",
+"n": 48,
+"obj": "rb_tess.obj",
+"why": [
+"call ?RB_ScreenRadiusToWorld@@YA_NPBMMPAM@Z"
+]
+},
+"?RB_TessWorldSprite@@YAXPBUGfxEntity@@@Z": {
+"t": "0x1003fae0",
+"n": 105,
+"obj": "rb_tess.obj",
+"why": [
+"call ?RB_BuildSprite@@YAXPBUGfxEntity@@PBM@Z"
+]
+},
+"?RB_TessSprite@@YAXPBUGfxEntity@@@Z": {
+"t": "0x1003fb50",
+"n": 72,
+"obj": "rb_tess.obj",
+"why": [
+"call ?RB_ScreenRadiusToWorld@@YA_NPBMMPAM@Z"
+]
+},
+"?RB_TessOrientedQuad@@YAXPBUGfxEntity@@@Z": {
+"t": "0x1003fba0",
+"n": 519,
+"obj": "rb_tess.obj",
+"why": [
+"call ?RB_AddQuadStampDx7@@YAXPBM00IMMMM@Z"
+]
+},
+"?RB_AddLine@@YAXPBM0MIMMMM@Z": {
+"t": "0x10040580",
+"n": 916,
+"obj": "rb_tess.obj",
+"why": [
+"call ?RB_TessOverflow@@YAXXZ"
+]
+},
+"?RB_AddLineDx7@@YAXPBM0MIMMMM@Z": {
+"t": "0x10040920",
+"n": 721,
+"obj": "rb_tess.obj",
+"why": [
+"call ?RB_TessOverflow@@YAXXZ"
+]
+},
+"?RB_RotateParticleCloudDirection@@YAXPBMPAM@Z": {
+"t": "0x10040ca0",
+"n": 158,
+"obj": "rb_tess.obj",
+"why": []
+},
 "?RB_TessParticleCloud@@YAXPBUGfxEntity@@@Z": {
 "t": "0x10040f30",
 "n": 245,
@@ -5497,12 +5585,36 @@
 "call ?RB_EndSurface@@YAXXZ"
 ]
 },
+"?RB_TessLine@@YAXPBUGfxEntity@@@Z": {
+"t": "0x10041030",
+"n": 121,
+"obj": "rb_tess.obj",
+"why": [
+"call ?RB_AddLineDx7@@YAXPBM0MIMMMM@Z"
+]
+},
+"?RB_TessEntity@@YAXPBUGfxEntity@@@Z": {
+"t": "0x100410b0",
+"n": 116,
+"obj": "rb_tess.obj",
+"why": [
+"call ?RB_TessSprite@@YAXPBUGfxEntity@@@Z"
+]
+},
 "?RB_TessXModelSkinned@@YAXPBW4surfaceType_t@@@Z": {
 "t": "0x10041390",
 "n": 38,
 "obj": "rb_tess.obj",
 "why": [
 "call ?RB_TessXModelSkinnedCached@@YAXPBUGfxModelSkinnedSurface@@@Z"
+]
+},
+"?RB_TessXModelRigid@@YAXPBW4surfaceType_t@@@Z": {
+"t": "0x100413c0",
+"n": 326,
+"obj": "rb_tess.obj",
+"why": [
+"call ?RB_EndSurface@@YAXXZ"
 ]
 },
 "?RB_TessStaticModelCached@@YAXPBW4surfaceType_t@@@Z": {
