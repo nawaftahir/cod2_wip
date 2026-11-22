@@ -701,11 +701,13 @@ void RB_TessOverflow()
 }
 
 // Name SUPPORTED (Quake III / coduomp); PINNED out-of-line copy 1002dfa0.
+#pragma inline_depth(0)
 void RB_CheckOverflow(int vertexCount, int indexCount)
 {
     if (tess.vertexCount + vertexCount > 5450 || tess.indexCount + indexCount > 0x100000)
         RB_TessOverflow();
 }
+#pragma inline_depth()
 
 void RB_SetFeedbackImage(GfxImage *image)
 {

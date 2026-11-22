@@ -561,9 +561,7 @@ static void RB_TessCylinderDx7(const GfxEntity *ent)
     else if (segments > 32)
         segments = 32;
     int vertCount = segments * 2;
-    if (tess.vertexCount + vertCount + 2 > 5450
-        || tess.indexCount + segments * 6 > 0x100000)
-        RB_TessOverflow();
+    RB_CheckOverflow(vertCount + 2, segments * 6);
     float direction[3], right[3], up[3];
     for (int component = 0; component < 3; ++component)
         direction[component] = ent->origin[component] - ent->endpos[component];
