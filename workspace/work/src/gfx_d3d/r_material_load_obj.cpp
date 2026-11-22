@@ -999,32 +999,31 @@ static __declspec(noinline) Bool Material_CodeSamplerSource_r(const char **text,
     const CodeSamplerSource *sources, MaterialShaderArgument *argument)
 {
     int index;
-    while (Com_MatchToken(text, ".", 1))
-    {
-        const char *token = Com_Parse(text);
-        for (index = 0; sources[index].name; ++index)
-            if (!strcmp(token, sources[index].name))
-                goto found;
-        Com_ScriptWarning("unknown sampler source '%s'\n", token);
+    int arrayOffset;
+    if (!Com_MatchToken(text, ".", 1))
         return 0;
-found:
-        const CodeSamplerSource *entry = &sources[index];
-        if (entry->arrayCount)
+    const char *token = Com_Parse(text);
+    for (index = 0; ; ++index)
+    {
+        if (!sources[index].name)
         {
-            int arrayOffset;
-            if (!Material_ParseArrayOffset(text, entry->arrayCount,
-                    entry->arrayStride, &arrayOffset))
-                return 0;
-            offset += arrayOffset;
+            Com_ScriptWarning("unknown sampler source '%s'\n", token);
+            return 0;
         }
-        if (!entry->subtable)
-        {
-            argument->u.codeSampler = sources[index].source + offset;
-            return 1;
-        }
-        sources = entry->subtable;
+        if (!strcmp(token, sources[index].name))
+            break;
     }
-    return 0;
+    if (sources[index].arrayCount)
+    {
+        if (!Material_ParseArrayOffset(text, sources[index].arrayCount,
+                sources[index].arrayStride, &arrayOffset))
+            return 0;
+        offset += arrayOffset;
+    }
+    if (sources[index].subtable)
+        return Material_CodeSamplerSource_r(text, offset, sources[index].subtable, argument);
+    argument->u.codeSampler = sources[index].source + offset;
+    return 1;
 }
 
 // PINNED 10019620: material names are interned; code samplers traverse typed tables.
