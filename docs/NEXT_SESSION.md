@@ -466,3 +466,10 @@ New tool: ~/gfx_tools/scripts/drift_steps.py (gaps.py steps >= 0x10 in address o
 - New: RB_ApplyMaterialImageOverride `default: return` (retail 0..5 table), its switch written into RB_SetupPassDx7; RB_DrawSurfTechnique shared fog tail via goto (retail slot); RB_DrawFrameColorDebug retail store order + `| 0x00ffff00` (304 vs 288 slot, 3 B over).
 - Under-size to fix next: RB_SetupPassDx7 slot 1072 vs 1136 (retail spills the sampler byte and loop pointer, frame +8, 6-entry table). Over: RB_DrawFrameColorDebug +16 slot, RB_GetCodeImage, R_InitImages, R_PortalClipPlanes, rotated parsers.
 - /tmp/retcount.py (ret-count scan) is noise: bind sizes and jump tables break it.
+
+## 2026-11-22 night 3
+- .text 0x10a030 (retail 0x10a090, 0x60 under). Only loss vs checkpoint: 0x100191a0 Material_LoadPassVertexDecl.
+- New lever (PINNED, KNOWLEDGE): `#pragma inline_depth(0)` around a definition stops LTCG inlining into it everywhere. Used on RB_CheckOverflow, Image_AllocProg.
+- Matched/retail-size this round: R_InitImages, R_RenderSceneDepth (manual R_BeginDrawGroupLoop inline), RB_TessCylinderDx7, RB_QuerySunVisibility, RB_ChangeGenTexCoords byte arg.
+- Tried and reverted (see TRIED): R_LoadLightmaps image pointer forms, R_SkinSceneEnt copy placement (retail r_model 1001fd70), R_ProjectPortal no-xyz, floorf copies (ObjectiveColorDx7 tie flip).
+- Next: drift_steps.py list from r_dpvs on; under-size RB_SetupPassDx7 (-48); over-size RB_GetCodeImage +128 (register convention).
