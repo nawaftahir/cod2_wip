@@ -1325,9 +1325,9 @@ void R_SkinSceneDObj(GfxSceneEntity *sceneEnt, GfxEntity *ent)
     }
     int boneCount = ri.DObjNumBones(obj);
     DSurface_s surfaces[64];
-    int partBits[4];
+    SkinXModelCmd skinCmd;
     char lods[8];
-    int surfaceCount = R_GetSurfaceData(ent, obj, surfaces, partBits, lods);
+    int surfaceCount = R_GetSurfaceData(ent, obj, surfaces, skinCmd.surfacePartBits, lods);
     const DObjAnimMat *boneMatrix;
     if (!surfaceCount || !(boneMatrix = ri.DObjGetRotTransArray(obj)))
     {
@@ -1388,16 +1388,14 @@ void R_SkinSceneDObj(GfxSceneEntity *sceneEnt, GfxEntity *ent)
     }
     else
     {
-        SkinXModelCmd command;
         for (int index = 0; index < surfaceCount; ++index)
-            command.matOffset[index] = (byte)ri.DObjGetMatOffset(obj, surfaces[index].modelIndex);
-        command.surfs = sceneEnt->surfs;
-        command.e = ent;
-        command.mat = boneMatrix;
-        memcpy(command.surfacePartBits, partBits, sizeof(partBits));
-        command.surfCount = (byte)surfaceCount;
-        command.boneCount = (byte)boneCount;
-        R_AddFrontendCmd(surfaceCount > 10 ? 7 : 6, &command);
+            skinCmd.matOffset[index] = (byte)ri.DObjGetMatOffset(obj, surfaces[index].modelIndex);
+        skinCmd.surfs = sceneEnt->surfs;
+        skinCmd.e = ent;
+        skinCmd.mat = boneMatrix;
+        skinCmd.surfCount = (byte)surfaceCount;
+        skinCmd.boneCount = (byte)boneCount;
+        R_AddFrontendCmd(surfaceCount > 10 ? 7 : 6, &skinCmd);
     }
     R_SetSceneEntSkinned(sceneEnt);
 }
