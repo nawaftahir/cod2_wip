@@ -334,6 +334,7 @@ void Image_Construct(const char *name, int nameLen, int category, int semantic, 
     image->track = (unsigned char)imageTrack;
 }
 
+#pragma inline_depth(0)
 GfxImage *Image_AllocProg(int imageProgType, unsigned char category)
 {
     GfxImage *image = &g_imageProgs[imageProgType];
@@ -345,6 +346,7 @@ GfxImage *Image_AllocProg(int imageProgType, unsigned char category)
     imageGlobals.imageHashTable[Image_GetAvailableHashLocation(name)] = image;
     return image;
 }
+#pragma inline_depth()
 
 GfxImage *Image_Alloc(const char *name, int category, byte semantic, int imageTrack)
 {
