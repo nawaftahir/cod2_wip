@@ -369,9 +369,10 @@ static void RB_QuerySunVisibility(SunFlareDynamic *flare)
         RB_BeginSurface(material, 3, 31);
     }
     RB_PushMatrixStack();
-    GfxColor color; color.packed = 0xff000000;
+    GfxColor color;
+    color.array[2] = 0; color.array[1] = 0; color.array[0] = 0; color.array[3] = 0xff;
     RB_TessSunBillboard(16.0f / backEnd.width, 16.0f / backEnd.height, color);
-    float visibility = 0.0f;
+    float visibility;
     if (flare->sunQueryIssued[queryIndex])
     {
         DWORD samples = 0;
@@ -383,10 +384,13 @@ static void RB_QuerySunVisibility(SunFlareDynamic *flare)
         }
         if (result != S_OK)
             flare->error = 1;
-        if (samples > (unsigned int)dx.sunSpriteSamples)
+        int spriteSamples = dx.sunSpriteSamples;
+        if (samples > (unsigned int)spriteSamples)
             flare->error = 1;
-        visibility = (float)samples / (float)dx.sunSpriteSamples;
+        visibility = (float)samples / (float)spriteSamples;
     }
+    else
+        visibility = 0.0f;
     if (!backEnd.tileIndex)
         flare->cumulVisibility = 0.0f;
     flare->cumulVisibility += visibility;
