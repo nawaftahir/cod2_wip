@@ -1220,7 +1220,7 @@ static int RB_DrawSurfTechnique(int technique, int entityIndex, int lightmap)
             technique = 15;
         else
             technique = backEnd.sceneDef.entities[entityIndex].reType == RT_STATICMODEL ? 12 : 9;
-        return technique + RB_FogOffset();
+        goto addFog;
     }
     if (!r_depthPrepassModels->current.enabled && (technique == 0 || technique == 2))
     {
@@ -1229,9 +1229,10 @@ static int RB_DrawSurfTechnique(int technique, int entityIndex, int lightmap)
             && !(backEnd.sceneDef.entities[entityIndex].renderFxFlags & 0x100)))
             return -1;
     }
-    if (technique >= 3 && technique <= 26)
-        technique += RB_FogOffset();
-    return technique;
+    if (technique < 3 || technique > 26)
+        return technique;
+addFog:
+    return technique + RB_FogOffset();
 }
 
 // Name unconfirmed; PINNED 1002f3f0/32, out-of-line copy of the decal filter.
