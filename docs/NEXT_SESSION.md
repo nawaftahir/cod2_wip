@@ -427,3 +427,10 @@ TRIED), R_PortalClipPlanes, R_SkinSceneDObj, RB_TessCylinderDx7, R_CreateShadowC
 short and R_CubemapLighting 0x30 short on the other side. Next: per-object drift (objdelta) still shows
 r_material_load +0x70, rb_light +0x30, rb_tess +0x30 inside; gaps.py / rstarts2.py find misplaced bodies fast.
 Both LTCG inline mismatches (VertexDecl, LoadWorldInternal) may share one cause: our inliner budget differs.
+
+### 2026-11-22 night (gfx/w-parse2, HEAD 39cc21a8)
+Clean baseline reproduced: so=693900, .text 0x10a160 (+0xd0), only checkpoint loss Material_LoadPassVertexDecl.
+Retail 10004d43..10004d7c: R_RegisterOutdoorImage is inlined into R_LoadWorldInternal's tail, with its own
+duplicated epilogue; Image_Register is called with name in esi, track in eax (xor eax,eax) and semantic pushed
+(push 1; add esp,4). Ours inlines Image_Register there. No new probe run; next, compare our private
+Image_Register convention with that call shape before any further source probes (TRIED 11-09/11-11/11-14).
