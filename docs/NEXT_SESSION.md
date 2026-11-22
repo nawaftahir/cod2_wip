@@ -434,3 +434,22 @@ Retail 10004d43..10004d7c: R_RegisterOutdoorImage is inlined into R_LoadWorldInt
 duplicated epilogue; Image_Register is called with name in esi, track in eax (xor eax,eax) and semantic pushed
 (push 1; add esp,4). Ours inlines Image_Register there. No new probe run; next, compare our private
 Image_Register convention with that call shape before any further source probes (TRIED 11-09/11-11/11-14).
+
+### 2026-11-22 late night (gfx/w-parse2)
+Removed 0xf0 of excess; .text 0x10a160 -> 0x10a070 (now 0x20 SHORT), same-offset 693,900 -> 756,544, only loss still
+Material_LoadPassVertexDecl. Commits:
+- bf16ea96 r_model: R_TransformSkelVector/Position (separate r_skin_transform TU) had out-of-line bodies retail never has;
+  the math is now written in place in R_TransformRigidVertex(Dx7), TU dropped (-0xa0). inline/static/__forceinline
+  helpers all still emitted copies. Byte4Set moved before the gfx.h include = retail copy order (VectorAdd, Byte4Set,
+  R_QuantizeCachedColor). test_skinning.py was already failing at HEAD (stale fragment types).
+- c132d044 R_IsZFeatherActive early return (-0x10).
+- R_SkinGfxEntity __declspec(noinline): retail calls it out of line at both sites (10020c0e, 10020ce5), like
+  R_UpdateGfxEntityBounds (-0x40, R_SkinGfxEntityCmd 12 B = retail).
+Still to place (+0x40 of unnamed retail bodies, no name evidence): r_outdoor 10020b00 (zero 4 dwords at eax) and
+10020b40 (ret) between R_CreateOutdoorImage and R_HasFloatZTarget; r_material_load 10018320 (ret) and 10018330
+(add eax,ecx) after IncludeClass::Close.
+LTCG per-site inline mismatches (ours inlines where retail calls): R_LoadWorldInternal/Image_Register,
+RB_TessCylinderDx7/RB_TessOverflow (+0x40; noinline breaks other sites, see TRIED), Material_LoadPassVertexDecl.
+Ours short: R_ProcessFrontendCmdInternal (retail cdecl + push ecx frame, ours register args; static is not the
+cause), RB_SetupPassDx7 (retail 0x3c bigger in the inlined GetMaterialImage/water path), R_LoadLightmaps (3 B).
+New tool: ~/gfx_tools/scripts/drift_steps.py (gaps.py steps >= 0x10 in address order) for front-to-back work.
