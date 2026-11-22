@@ -704,14 +704,17 @@ int R_PortalClipPlanes(DpvsPlane *planes, int vertexCount, const vec3_t *winding
     bool useNormalPlanes = vertexCount <= 10;
     DpvsForceBevels forceBevels;
     bool useBevelPlanes;
-    forceBevels = DPVS_FORCE_BEVELS;
-    useBevelPlanes = true;
     if (useNormalPlanes && !r_portalBevelsOnly->current.enabled)
     {
         forceBevels = DPVS_DONT_FORCE_BEVELS;
         useBevelPlanes = false;
         if (r_portalBevels->current.value > 0.0f)
             useBevelPlanes = true;
+    }
+    else
+    {
+        forceBevels = DPVS_FORCE_BEVELS;
+        useBevelPlanes = true;
     }
     R_GetSidePlaneNormals(winding, vertexCount, normals);
     int planeCount = 0;
