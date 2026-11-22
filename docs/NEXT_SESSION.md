@@ -442,7 +442,7 @@ Material_LoadPassVertexDecl. Commits:
   the math is now written in place in R_TransformRigidVertex(Dx7), TU dropped (-0xa0). inline/static/__forceinline
   helpers all still emitted copies. Byte4Set moved before the gfx.h include = retail copy order (VectorAdd, Byte4Set,
   R_QuantizeCachedColor). test_skinning.py was already failing at HEAD (stale fragment types).
-- c132d044 R_IsZFeatherActive early return (-0x10).
+- 502463c1 R_IsZFeatherActive early return (-0x10).
 - R_SkinGfxEntity __declspec(noinline): retail calls it out of line at both sites (10020c0e, 10020ce5), like
   R_UpdateGfxEntityBounds (-0x40, R_SkinGfxEntityCmd 12 B = retail).
 Still to place (+0x40 of unnamed retail bodies, no name evidence): r_outdoor 10020b00 (zero 4 dwords at eax) and
