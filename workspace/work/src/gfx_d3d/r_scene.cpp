@@ -435,7 +435,7 @@ __declspec(noinline) void R_UpdateGfxEntityBounds(GfxEntity *ent)
 }
 
 // PINNED 10023d70/61: bounds must precede DObj surface publication.
-void R_SkinGfxEntity(GfxEntity *ent)
+__declspec(noinline) void R_SkinGfxEntity(GfxEntity *ent)
 {
     int entIndex = ent - scene.def.entities;
     GfxSceneEntity *sceneEnt = &scene.sceneEnts[entIndex];
