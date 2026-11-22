@@ -459,3 +459,10 @@ New tool: ~/gfx_tools/scripts/drift_steps.py (gaps.py steps >= 0x10 in address o
 - New this round: R_SkinSceneDObj retail frame (-0x30); rb_imagefilter RB_VirtualToSceneRadius + RB_PickSymmetricFilterMaterial (byte-identical, retail 10034c60/10034c90); RB_GetMaterialImage out of line with its body written into RB_SetupPassDx7 (SetSamplerFromArgument = retail size); R_PortalClipPlanes else-branch bevel defaults; R_FrustumClipPlanes = retail size (446) and R_SetupViewPlanes = retail slot.
 - Tool: ~/gfx_tools/scripts/rmissing.py lists retail bodies whose masked bytes occur nowhere in ours (found the filter helpers). Its named rows are truncated names, verify with the map.
 - Open size items (TRIED has details): RB_SetupPassDx7 -64 (inlined switch biased, retail frame +8), RB_GetCodeImage +120 (code in eax + ebx save), R_InitImages +80 (hash inline; noinline breaks LoadLightmaps/ShutdownImages), R_AddDrawSurf convention (blocks R_AddCullGroup), rotated tail loops, Material_LoadPassSamplersDx7 samplerIndex spill, R_PortalClipPlanes remainder-loop spills.
+
+## 2026-11-22 night 2 (gfx/w-parse2)
+- Kept the GetMaterialImage split and the FrustumClipPlanes change (sizes first).
+- .text 0x10a070 (retail 0x10a090, now 0x20 UNDER). Only loss still 0x100191a0.
+- New: RB_ApplyMaterialImageOverride `default: return` (retail 0..5 table), its switch written into RB_SetupPassDx7; RB_DrawSurfTechnique shared fog tail via goto (retail slot); RB_DrawFrameColorDebug retail store order + `| 0x00ffff00` (304 vs 288 slot, 3 B over).
+- Under-size to fix next: RB_SetupPassDx7 slot 1072 vs 1136 (retail spills the sampler byte and loop pointer, frame +8, 6-entry table). Over: RB_DrawFrameColorDebug +16 slot, RB_GetCodeImage, R_InitImages, R_PortalClipPlanes, rotated parsers.
+- /tmp/retcount.py (ret-count scan) is noise: bind sizes and jump tables break it.
