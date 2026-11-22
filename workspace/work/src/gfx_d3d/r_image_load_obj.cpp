@@ -2,9 +2,6 @@
 #include "r_local.h"
 #include <math.h>
 #include "universal/com_math.h"
-#include "r_image_wavelet_types.h"
-#include "gfx.h"
-
 // Name unconfirmed; PINNED 1000f160/20: four-byte store, out-of-line copy of the GenerateSolidColor fill.
 inline void Byte4Set(unsigned char *to, unsigned char x, unsigned char y, unsigned char z, unsigned char w)
 {
@@ -13,6 +10,9 @@ inline void Byte4Set(unsigned char *to, unsigned char x, unsigned char y, unsign
     to[2] = z;
     to[3] = w;
 }
+
+#include "r_image_wavelet_types.h"
+#include "gfx.h"
 
 GfxImage *Image_Alloc(const char *name, int category, int semantic, int imageTrack);
 void Image_Setup(GfxImage *image, int width, int height, int depth, int imageFlags, DWORD usage, D3DFORMAT imageFormat);
