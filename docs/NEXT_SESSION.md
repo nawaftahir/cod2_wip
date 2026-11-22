@@ -453,3 +453,9 @@ RB_TessCylinderDx7/RB_TessOverflow (+0x40; noinline breaks other sites, see TRIE
 Ours short: R_ProcessFrontendCmdInternal (retail cdecl + push ecx frame, ours register args; static is not the
 cause), RB_SetupPassDx7 (retail 0x3c bigger in the inlined GetMaterialImage/water path), R_LoadLightmaps (3 B).
 New tool: ~/gfx_tools/scripts/drift_steps.py (gaps.py steps >= 0x10 in address order) for front-to-back work.
+
+## 2026-11-22 late (gfx/w-parse2)
+- .text 0x10a0a0 (retail 0x10a090, +0x10). Only loss still 0x100191a0 (Material_LoadPassVertexDecl).
+- New this round: R_SkinSceneDObj retail frame (-0x30); rb_imagefilter RB_VirtualToSceneRadius + RB_PickSymmetricFilterMaterial (byte-identical, retail 10034c60/10034c90); RB_GetMaterialImage out of line with its body written into RB_SetupPassDx7 (SetSamplerFromArgument = retail size); R_PortalClipPlanes else-branch bevel defaults; R_FrustumClipPlanes = retail size (446) and R_SetupViewPlanes = retail slot.
+- Tool: ~/gfx_tools/scripts/rmissing.py lists retail bodies whose masked bytes occur nowhere in ours (found the filter helpers). Its named rows are truncated names, verify with the map.
+- Open size items (TRIED has details): RB_SetupPassDx7 -64 (inlined switch biased, retail frame +8), RB_GetCodeImage +120 (code in eax + ebx save), R_InitImages +80 (hash inline; noinline breaks LoadLightmaps/ShutdownImages), R_AddDrawSurf convention (blocks R_AddCullGroup), rotated tail loops, Material_LoadPassSamplersDx7 samplerIndex spill, R_PortalClipPlanes remainder-loop spills.
