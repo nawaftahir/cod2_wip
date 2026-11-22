@@ -4739,3 +4739,4 @@ side setle; ours schedules c2 first) and one fmul operand swap. Reapply with the
 Probe B: __forceinline on the Com_UngetToken definition drops the out-of-line body retail keeps (link fails, unresolved). Rejected.
 Probe C: || chain split into separate ifs with token locals: identical code, reverted. Probe B shows r_material_load_obj is the only object still calling Com_UngetToken out of line; the choice is LTCG-side and survived three source shapes.
 2026-11-22 Material_CodeSamplerSource_r as tail recursion with a break-search and explicit not-found test: 353 B (retail 303), worse than the loop (347). Reverted.
+2026-11-22 r_rendercmds R_ProcessFrontendCmdInternal (ours 144 B with eax/ecx/edx args and tail jmps; retail 10020be0 is cdecl with push ecx frame and no tail calls, 0xc0 + table): static removed, identical output (linkage was not the cause). Reverted.

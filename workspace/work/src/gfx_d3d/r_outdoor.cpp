@@ -193,5 +193,7 @@ bool R_HasFloatZTarget()
 // Name unconfirmed; PINNED 10020b20/24, no retail callers.
 bool R_IsZFeatherActive()
 {
-    return r_rendererInUse->current.integer != 2 && r_zFeather->current.enabled;
+    if (r_rendererInUse->current.integer == 2)
+        return false;
+    return r_zFeather->current.enabled;
 }
