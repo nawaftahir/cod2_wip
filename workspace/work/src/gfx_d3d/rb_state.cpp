@@ -168,7 +168,7 @@ static void RB_ChangeTextureStageState(int stageIndex, const DxTextureStageEnums
 void RB_ChangeColorStageState(int stageIndex, int texStageBits);
 void RB_ChangeAlphaStageState(int stageIndex, int texStageBits);
 void RB_SetSamplerConstantDx7(unsigned int color);
-void RB_ChangeGenTexCoords(int samplerIndex, int genTexCoords);
+void RB_ChangeGenTexCoords(int samplerIndex, byte genTexCoords);
 void RB_ChangedWorldMatrix(float worldScale);
 void RB_SetViewMatrix(const D3DMATRIX *matrix);
 void RB_SetViewMatrixForWDx7(float w);
@@ -582,7 +582,7 @@ void RB_SetSamplerConstantDx7(unsigned int color)
 	}
 }
 
-void RB_ChangeGenTexCoords(int samplerIndex, int genTexCoords)
+void RB_ChangeGenTexCoords(int samplerIndex, byte genTexCoords)
 {
 	D3DMATRIX transform;
 

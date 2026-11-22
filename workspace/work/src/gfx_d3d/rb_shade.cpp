@@ -204,7 +204,7 @@ void RB_ChangeState_1(int stateBits);
 void RB_UpdateFogColor(FogColorSrcEnum source);
 void RB_SetFVF(DWORD fvf);
 void RB_SetSamplerConstantDx7(unsigned int color);
-void RB_ChangeGenTexCoords(int samplerIndex, int genTexCoords);
+void RB_ChangeGenTexCoords(int samplerIndex, byte genTexCoords);
 void RB_ChangeColorStageState(int stageIndex, int bits);
 void RB_ChangeAlphaStageState(int stageIndex, int bits);
 char *va(const char *format, ...);
