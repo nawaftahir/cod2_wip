@@ -196,3 +196,12 @@ PINNED (2026-11-12, r_marks): R_MarkFragments skips surfaces whose material stat
   4. `RB_DrawPolyOutlines` passes `poly->color` (at offset `+0` of `GfxDebugPoly`, keeping `poly` in `ebx`), not `0`, to `RB_AddDebugLine`, and `RB_AddDebugLine` indexes `vertices[count]` / `vertices[count + 1]` directly with `VectorCopy`, giving `RB_AddDebugLine` retail's `(eax=vertices, stack=count)` convention and matching `RB_AddDebugLine`, `RB_DrawPolyOutlines`, and `RB_DrawDebugLines` 100%.
   5. `RB_DrawDebugStrings` uses two `VectorScale(backEnd.viewParms->axis[1..2], -string->scale, ...)` calls, matching 277 B 100%.
   6. `RB_DrawDebugPlumes` indexes `backEndData->debugGlobals.plumes[index]` directly without a `plume` local, computes `2.0f - (float)elapsed * 2.0f / ...`, and uses `VectorMA(..., origin); origin[2] += (float)elapsed * 0.064f;` with inline `va("%i", ...)`, matching and binding 307 B 100%.
+
+## LTCG per-site inline lever (PINNED 2026-11-22)
+`#pragma inline_depth(0)` ... `#pragma inline_depth()` around a function DEFINITION stops LTCG
+from inlining anything into that function, and this carries into every copy of it that is
+inlined elsewhere. Example: Image_AllocProg wrapped -> R_InitImages (which inlines
+R_InitRawImage -> Image_AllocProg) now calls Image_GetAvailableHashLocation out of line, as
+retail 1000d8cd does; R_InitImages byte-identical, nothing else moved. Use it when retail calls
+a helper from one inlined chain but inlines it elsewhere. `inline_depth(1)/(2)` around the
+outer caller had no effect.
