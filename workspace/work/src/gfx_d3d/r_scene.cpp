@@ -898,6 +898,17 @@ int R_SceneNoMultiSample()
     return !dx.multiSampleQuality;
 }
 
+struct GfxDrawGroupState
+{
+    bool isIssuingGlue;
+    int begin;
+    int perView[4];
+    int end;
+};
+extern GfxDrawGroupState delayedGroup[5];
+int R_BeginDelayedDrawing();
+void R_EndDelayedDrawing(int marker);
+
 // PINNED 10024a90/456: floatZ precedes shadow depth when available.
 void R_RenderSceneDepth(int viewIndex, const GfxViewParms *viewParms,
     GfxDrawSurf *drawSurfs, int drawSurfCount, int dynamicShadowType)
@@ -910,7 +921,13 @@ void R_RenderSceneDepth(int viewIndex, const GfxViewParms *viewParms,
             R_AddCmdSetRenderTarget((GfxRenderTargetId)6);
             R_ClearFloatZ();
         }
-        R_BeginDrawGroupLoop(0, viewIndex);
+        // Retail inlines R_BeginDrawGroupLoop here only.
+        if (delayedGroup[0].isIssuingGlue)
+        {
+            R_EndDelayedDrawing(delayedGroup[0].begin);
+            delayedGroup[0].isIssuingGlue = false;
+        }
+        delayedGroup[0].perView[viewIndex] = R_BeginDelayedDrawing();
         R_AddCmdBeginView(scene.viewCount, &scene.def, viewParms, &rg.lodParms);
         R_AddCmdDrawSurfs(drawSurfs, drawSurfCount, (MaterialTechniqueType)2, (GfxDrawSurfOrder)0);
         R_EndDrawGroupLoop(0, viewIndex);
