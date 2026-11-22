@@ -64,14 +64,14 @@ void Image_TrackFullscreenTexture(GfxImage *image, int picmip, D3DFORMAT format)
 void Image_TrackTexture(GfxImage *image, int imageFlags, D3DFORMAT format, int width, int height, int depth);
 inline bool Image_IsCodeImage(const GfxImage *image);
 GfxImage *Image_FindExisting(const char *name);
-static int Image_GetAvailableHashLocation(const char *name);
+int Image_GetAvailableHashLocation(const char *name);
 GfxImage *Image_AllocProg(int imageProgType, unsigned char category);
 void Image_Create2DTexture(GfxImage *image, unsigned short width, unsigned short height, int mipmapCount, DWORD usage, D3DFORMAT imageFormat, D3DPOOL memPool);
 void Image_Create3DTexture(GfxImage *image, int width, int height, int depth, int mipmapCount, DWORD usage, D3DFORMAT imageFormat, D3DPOOL memPool);
 void Image_CreateCubeTexture(GfxImage *image, int edgeLen, int mipmapCount, D3DFORMAT imageFormat, D3DPOOL memPool);
 void Image_SetupRenderTarget(GfxImage *image, int width, int height, D3DFORMAT format);
 void Image_SetupSystem(GfxImage *image, int width, int height, D3DFORMAT format);
-GfxImage *Image_Alloc(const char *name, int category, int semantic, int imageTrack);
+GfxImage *Image_Alloc(const char *name, int category, byte semantic, int imageTrack);
 void Image_PicmipForSemantic(unsigned char semantic, Picmip *picmip);
 void Image_Release(GfxImage *image);
 
@@ -79,7 +79,7 @@ void RB_SetSampler(int samplerIndex, unsigned char samplerState, GfxImage *image
 
 Bool Image_LoadFromFile(GfxImage *image);
 
-GfxImage *Image_LoadBuiltin(const char *name, int semantic, int imageTrack);
+GfxImage *Image_LoadBuiltin(const char *name, byte semantic, int imageTrack);
 
 qboolean R_WatersEquivalent(const water_t *w0, const water_t *w1);
 void R_CreateWaterSetup(const water_t *source, int waterMapSetupIndex, water_t *destination);
@@ -109,9 +109,9 @@ int Image_GetPlatformScreenWidth(int platform);
 int Image_GetPlatformScreenHeight(int platform);
 void Image_TrackFullscreenTexture(GfxImage *image, int picmip, D3DFORMAT format);
 void Image_TrackTexture(GfxImage *image, int imageFlags, D3DFORMAT format, int width, int height, int depth);
-static int Image_GetAvailableHashLocation(const char *name);
+int Image_GetAvailableHashLocation(const char *name);
 GfxImage *Image_AllocProg(int imageProgType, unsigned char category);
-GfxImage *Image_Alloc(const char *name, int category, int semantic, int imageTrack);
+GfxImage *Image_Alloc(const char *name, int category, byte semantic, int imageTrack);
 inline bool Image_IsCodeImage(const GfxImage *image);
 void Image_Create2DTexture(GfxImage *image, unsigned short width, unsigned short height, int mipmapCount, DWORD usage, D3DFORMAT imageFormat, D3DPOOL memPool);
 void Image_Create3DTexture(GfxImage *image, int width, int height, int depth, int mipmapCount, DWORD usage, D3DFORMAT imageFormat, D3DPOOL memPool);
@@ -129,6 +129,7 @@ GfxImage *Image_Register(const char *name, byte semantic, int imageTrack);
 IDirect3DSurface9 *Image_GetSurface(GfxImage *image);
 void R_SetPicmip();
 void R_RegisterBuiltinImages();
+void R_InitRawImage();
 void R_InitImages();
 water_t *R_LoadWaterSetup(const water_t *water);
 void Image_RebuildCosinePowerMap(float shift);
@@ -345,7 +346,7 @@ GfxImage *Image_AllocProg(int imageProgType, unsigned char category)
     return image;
 }
 
-GfxImage *Image_Alloc(const char *name, int category, int semantic, int imageTrack)
+GfxImage *Image_Alloc(const char *name, int category, byte semantic, int imageTrack)
 {
     GfxImage *image;
     int nameLen;
@@ -650,6 +651,32 @@ IDirect3DSurface9 *Image_GetSurface(GfxImage *image)
     return surface;
 }
 
+// PINNED 1000d510/80: uncalled retail copy, inlined in R_InitImages.
+void R_InitRawImage()
+{
+    rgp.rawImage = Image_AllocProg(12, 4);
+    rgp.rawTexdef.samplerState = 0x32;
+    rgp.rawTexdef.semantic = 0;
+    rgp.rawTexdef.u.image = rgp.rawImage;
+}
+
+// PINNED 1000d560/276: DX7 creates water color instead of the DX9 lookup family.
+void R_RegisterBuiltinImages()
+{
+    rgp.whiteImage = Image_Register("$white", 1, 0);
+    rgp.blackImage = Image_Register("$black", 1, 0);
+    if (r_rendererInUse->current.integer == 2)
+        rgp.waterColorImage = Image_Register("$watercolor", 1, 0);
+    else
+    {
+        rgp.identityNormalMapImage = Image_Register("$identitynormalmap", 1, 0);
+        rgp.specularityImage = Image_Register("$specularity", 1, 0);
+        rgp.lightGridWeightsImage[0] = Image_Register("$lightgridweights0", 1, 0);
+        rgp.lightGridWeightsImage[1] = Image_Register("$lightgridweights1", 1, 0);
+        rgp.lightmapWeightsImage = Image_Register("$lightmapweights", 1, 0);
+    }
+}
+
 void R_SetPicmip()
 {
     unsigned int texMemInMegs;
@@ -782,23 +809,6 @@ setDvars:
     ri.Printf(0, "Using picmip %i on most textures, %i on normal maps, and %i on specular maps\n", imageGlobals.picmip, imageGlobals.picmipBump, imageGlobals.picmipSpec);
 }
 
-// PINNED 1000d560/276: DX7 creates water color instead of the DX9 lookup family.
-void R_RegisterBuiltinImages()
-{
-    rgp.whiteImage = Image_Register("$white", 1, 0);
-    rgp.blackImage = Image_Register("$black", 1, 0);
-    if (r_rendererInUse->current.integer == 2)
-        rgp.waterColorImage = Image_Register("$watercolor", 1, 0);
-    else
-    {
-        rgp.identityNormalMapImage = Image_Register("$identitynormalmap", 1, 0);
-        rgp.specularityImage = Image_Register("$specularity", 1, 0);
-        rgp.lightGridWeightsImage[0] = Image_Register("$lightgridweights0", 1, 0);
-        rgp.lightGridWeightsImage[1] = Image_Register("$lightgridweights1", 1, 0);
-        rgp.lightmapWeightsImage = Image_Register("$lightmapweights", 1, 0);
-    }
-}
-
 // PINNED 1000d880/124: preserve raw texture-definition name and padding fields.
 void R_InitImages()
 {
@@ -806,10 +816,7 @@ void R_InitImages()
     R_RegisterBuiltinImages();
     for (int sampler = 0; sampler < 16; ++sampler)
         RB_SetSampler(sampler, dxState.samplerState[sampler], rgp.whiteImage);
-    rgp.rawImage = Image_AllocProg(12, 4);
-    rgp.rawTexdef.samplerState = 0x32;
-    rgp.rawTexdef.semantic = 0;
-    rgp.rawTexdef.u.image = rgp.rawImage;
+    R_InitRawImage();
 }
 
 // PINNED1000d900: ascending track, then ascending current-platform memory.

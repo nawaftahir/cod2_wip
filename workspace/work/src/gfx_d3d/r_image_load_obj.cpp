@@ -14,7 +14,7 @@ inline void Byte4Set(unsigned char *to, unsigned char x, unsigned char y, unsign
 #include "r_image_wavelet_types.h"
 #include "gfx.h"
 
-GfxImage *Image_Alloc(const char *name, int category, int semantic, int imageTrack);
+GfxImage *Image_Alloc(const char *name, int category, byte semantic, int imageTrack);
 void Image_Setup(GfxImage *image, int width, int height, int depth, int imageFlags, DWORD usage, D3DFORMAT imageFormat);
 void Image_UploadData(GfxImage *image, D3DFORMAT format, D3DCUBEMAP_FACES cubemapFace, unsigned int mipLevel, const unsigned char *src);
 void Image_Create2DTexture(GfxImage *image, unsigned short width, unsigned short height, int mipmapCount, DWORD usage, D3DFORMAT imageFormat, D3DPOOL memPool);
@@ -103,7 +103,7 @@ void Com_Printf(const char *format, ...);
 // Light-grid cubemap weights.
 void Image_WaterColorForDirection(const float *direction, int color, byte *pixel);
 void Image_GenerateWaterColor(GfxImage *image, byte red, byte green, byte blue);
-GfxImage *Image_LoadBuiltin(const char *name, int semantic, int imageTrack);
+GfxImage *Image_LoadBuiltin(const char *name, byte semantic, int imageTrack);
 GfxImage *Image_Load(const char *name, int semantic, int imageTrack);
 void Image_BuildWaterMap(GfxImage *image);
 int VecLargestAxis(const float vector[3]);
@@ -677,7 +677,7 @@ void Image_GenerateWaterColor(GfxImage *image, byte red, byte green, byte blue)
 
 
 // PINNED 100108a0/519: unknown builtins return null before allocating an image.
-GfxImage *Image_LoadBuiltin(const char *name, int semantic, int imageTrack)
+GfxImage *Image_LoadBuiltin(const char *name, byte semantic, int imageTrack)
 {
     GfxImage *image;
     if (!strcmp(name, "$white"))

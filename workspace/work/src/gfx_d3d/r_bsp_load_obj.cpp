@@ -43,7 +43,7 @@ extern "C" void Com_Memcpy(void *dest, const void *src, int count);
 
 extern const dvar_t *r_optimizeLightmaps;
 extern vidConfig_t vidConfig;
-GfxImage *Image_Alloc(const char *name, int category, int semantic, int imageTrack);
+GfxImage *Image_Alloc(const char *name, int category, byte semantic, int imageTrack);
 void Image_Setup(GfxImage *image, int width, int height, int depth, int imageFlags, DWORD usage, D3DFORMAT imageFormat);
 void Image_UploadData(GfxImage *image, D3DFORMAT format, D3DCUBEMAP_FACES cubemapFace, unsigned int mipLevel, const unsigned char *src);
 
