@@ -1023,7 +1023,7 @@ done:
 }
 
 // PINNED 1001f280/24: check if DX7 technique has gridLighting on pass 0.
-byte Material_UsesDx7GridLighting(const Material *material)
+__forceinline byte Material_UsesDx7GridLighting(const Material *material)
 {
     const MaterialTechnique *technique = material->techniqueSet->techniques[12];
     if (!technique || !technique->passCount)
