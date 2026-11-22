@@ -9,6 +9,20 @@ extern vidConfig_t vidConfig;
 typedef char filter_pass_size[(sizeof(GfxImageFilterPass) == 0x98) ? 1 : -1];
 typedef char filter_material_offset[(offsetof(r_global_permanent_t, symmetricFilterMaterial) == 0x10b0) ? 1 : -1];
 
+// PINNED 10034c60 (KisakCOD name): radius in 480-line virtual units to scene pixels.
+void RB_VirtualToSceneRadius(float radius, float *radiusX, float *radiusY)
+{
+    *radiusY = (float)backEnd.viewParms->viewport.Height * radius * 0.0020833334f;
+    *radiusX = *radiusY * vidConfig.aspectRatioPixel;
+}
+
+// PINNED 10034c90 (KisakCOD name).
+int RB_PickSymmetricFilterMaterial(int halfTapCount, const Material **material)
+{
+    *material = rgp.symmetricFilterMaterial[halfTapCount - 1];
+    return halfTapCount;
+}
+
 static int RB_GaussianFilterPoints1D(float pixels, int srcRes, int dstRes,
     int tapLimit, float *tapOffsets, float *tapWeights)
 {
@@ -63,8 +77,7 @@ static void RB_GenerateGaussianFilter1D(float radius, int *res, int axis,
     float tapOffsets[8], tapWeights[8];
     int tapHalfCount = RB_GaussianFilterPoints1D(radius, res[axis], res[axis],
         8, tapOffsets, tapWeights);
-    filterPass->material = rgp.symmetricFilterMaterial[tapHalfCount - 1];
-    filterPass->tapHalfCount = tapHalfCount;
+    filterPass->tapHalfCount = RB_PickSymmetricFilterMaterial(tapHalfCount, &filterPass->material);
     for (int i = 0; i < 8; ++i)
     {
         filterPass->tapOffsetsAndWeights[i][axis] = tapOffsets[i];
@@ -99,8 +112,7 @@ static void RB_GenerateGaussianFilter2D(float radius, int srcWidth, int srcHeigh
             filterPass->tapOffsetsAndWeights[2 * tapEntryIdx++ + 1][3] = tapWeightsX[ix] * tapWeightsY[iy];
         }
     }
-    filterPass->material = rgp.symmetricFilterMaterial[2 * tapEntryIdx - 1];
-    filterPass->tapHalfCount = 2 * tapEntryIdx;
+    filterPass->tapHalfCount = RB_PickSymmetricFilterMaterial(2 * tapEntryIdx, &filterPass->material);
     filterPass->srcWidth = 1.0f;
     filterPass->srcHeight = 1.0f;
     filterPass->dstWidth = dstWidth;
@@ -237,8 +249,8 @@ static void RB_ApplyFilterPasses(GfxImageFilter *filter)
 // PINNED 10035560: scale radius by viewport height and the pixel aspect ratio.
 void RB_GaussianFilterImage(float radius, GfxRenderTargetId target)
 {
-    float radiusY = (float)backEnd.viewParms->viewport.Height * radius * 0.0020833334f;
-    float radiusX = vidConfig.aspectRatioPixel * radiusY;
+    float radiusX, radiusY;
+    RB_VirtualToSceneRadius(radius, &radiusX, &radiusY);
     GfxImageFilter filter;
     filter.finalTarget = target;
     filter.pingPongTargets[0] = R_RENDERTARGET_PINGPONG_0;
@@ -256,8 +268,8 @@ static GfxRenderTargetId RB_ApplyGlowFilter(GfxRenderTargetId source, GfxRenderT
 {
     if (radius == 0.0f)
         return source;
-    float radiusY = (float)backEnd.viewParms->viewport.Height * radius * 0.0020833334f;
-    float radiusX = vidConfig.aspectRatioPixel * radiusY;
+    float radiusX, radiusY;
+    RB_VirtualToSceneRadius(radius, &radiusX, &radiusY);
     int width = dx.renderTargets[target].width, height = dx.renderTargets[target].height;
     GfxImageFilter filter;
     filter.sourceImage = dx.renderTargets[source].image;
