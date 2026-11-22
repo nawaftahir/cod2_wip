@@ -569,6 +569,8 @@ void RB_ApplyMaterialImageOverride(const MaterialTextureDef *texture,
         RB_UploadWaterTexture(*image, texture->u.water->map);
         *samplerState = 6;
         break;
+    default:
+        return;
     }
 }
 
@@ -1052,7 +1054,28 @@ void RB_SetupPassDx7(const GfxStateOverride *stateOverride,
                     else
                         image = texture->u.image;
                     samplerState = texture->samplerState;
-                    RB_ApplyMaterialImageOverride(texture, &image, &samplerState);
+                    if (image->mapType == 3)
+                    {
+                        switch (texture->semantic)
+                        {
+                        case 0: case 1: break;
+                        case 2: RB_ApplyImageOverride(r_colorMap, &image, &samplerState); break;
+                        case 4: RB_ApplyImageOverride(r_specularMap, &image, &samplerState); break;
+                        case 3:
+                            if (r_normalMap->current.integer == 1)
+                            {
+                                image = rgp.identityNormalMapImage;
+                                samplerState = 1;
+                            }
+                            break;
+                        case 5:
+                            RB_UploadWaterTexture(image, texture->u.water->map);
+                            samplerState = 6;
+                            break;
+                        default:
+                            break;
+                        }
+                    }
                     break;
                 }
             }
