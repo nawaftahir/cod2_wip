@@ -287,7 +287,7 @@ void RB_ApplyImageOverride(const dvar_t *overrideDvar, GfxImage **image, byte *s
 static void RB_GetCodeImage(int code, GfxImage **image, byte *samplerState);
 void RB_ApplyMaterialImageOverride(const MaterialTextureDef *texture,
     GfxImage **image, byte *samplerState);
-__forceinline void RB_GetMaterialImage(const char *name, GfxImage **image,
+void RB_GetMaterialImage(const char *name, GfxImage **image,
     byte *samplerState);
 void RB_SetSamplerFromArgument(const MaterialShaderArgument *argument, int samplerIndex);
 static void RB_ScaleCodeMatrix(float scale, const float *in, float *out);
@@ -323,7 +323,7 @@ void RB_ApplyImageOverride(const dvar_t *overrideDvar, GfxImage **image, byte *s
 static void RB_GetCodeImage(int code, GfxImage **image, byte *samplerState);
 void RB_ApplyMaterialImageOverride(const MaterialTextureDef *texture,
     GfxImage **image, byte *samplerState);
-__forceinline void RB_GetMaterialImage(const char *name, GfxImage **image,
+void RB_GetMaterialImage(const char *name, GfxImage **image,
     byte *samplerState);
 static void RB_ScaleCodeMatrix(float scale, const float *in, float *out);
 const float *RB_GetCodeMatrix(unsigned int code, int firstRow, int rowCount);
@@ -625,7 +625,7 @@ static void RB_GetCodeImage(int code, GfxImage **image, byte *samplerState)
 }
 
 // PINNED 10038c00: names are interned pointers; a miss leaves outputs unchanged.
-__forceinline void RB_GetMaterialImage(const char *name, GfxImage **image,
+void RB_GetMaterialImage(const char *name, GfxImage **image,
     byte *samplerState)
 {
     int count = tess.material->textureCount;
@@ -1039,7 +1039,24 @@ void RB_SetupPassDx7(const GfxStateOverride *stateOverride,
         if (pass->samplers[i].type == 3)
             RB_GetCodeImage(pass->samplers[i].u.codeSampler, &image, &samplerState);
         else
-            RB_GetMaterialImage(pass->samplers[i].u.name, &image, &samplerState);
+        {
+            const char *name = pass->samplers[i].u.name;
+            int count = tess.material->textureCount;
+            for (int t = 0; t < count; ++t)
+            {
+                const MaterialTextureDef *texture = &tess.material->textures[t];
+                if (name == texture->name)
+                {
+                    if (texture->semantic == 5)
+                        image = texture->u.water->map->image;
+                    else
+                        image = texture->u.image;
+                    samplerState = texture->samplerState;
+                    RB_ApplyMaterialImageOverride(texture, &image, &samplerState);
+                    break;
+                }
+            }
+        }
         RB_SetSampler(i, samplerState, image);
         RB_SetGenTexCoords(i, pass->genTexCoords[i]);
     }
