@@ -4802,3 +4802,4 @@ Probe C: || chain split into separate ifs with token locals: identical code, rev
 2026-11-23 RB_InsertGridVisLog: (4) plain *(ushort*)&s_vc_log[6*index(+2/+4)] stores, no volatile: retail [esi+eax] operand order but no s_vc_log reloads (99 B, like original 99); (5) same spelling via volatile ref: reloads back, order [eax+esi] again. s_vc_log address never taken in the TU, so the reload cause is still open.
 2026-11-23 Image_TrackFullscreenTexture: width switch with explicit case 0 (load) / case 1 (640): 172 B, spills width to stack, far worse. Reverted.
 2026-11-23 Image_GenerateWaterColor: all 6 store orders of color[0..2] now tried: 210 (base) 2 lines, 012 4, 102 14, 120 4, 201 6, 021 6. Store order is not the lever; next: union/GfxColor form.
+2026-11-23 RB_TessRailCore: float length = (float)sqrt(sum) hoisted before the color pack, used as length*0.00390625f in both calls -> byte-identical. Binding waits on RB_AddLineDx7 -> ...

@@ -721,7 +721,7 @@ void RB_TessRailCore(const GfxEntity *ent)
     float x = endpos[0] - origin[0];
     float y = endpos[1] - origin[1];
     float z = endpos[2] - origin[2];
-    float lengthSquared = z * z + y * y + x * x;
+    float length = (float)sqrt(z * z + y * y + x * x);
     GfxColor rgba;
     rgba.array[2] = ent->materialRGBA[0];
     rgba.array[1] = ent->materialRGBA[1];
@@ -730,10 +730,10 @@ void RB_TessRailCore(const GfxEntity *ent)
     unsigned int color = rgba.packed;
     if (r_rendererInUse->current.integer == 2)
         RB_AddLineDx7(origin, endpos, r_railCoreWidth->current.value,
-            color, 0.0f, 0.0f, 1.0f, (float)(sqrt(lengthSquared) * 0.00390625f));
+            color, 0.0f, 0.0f, 1.0f, length * 0.00390625f);
     else
         RB_AddLine(origin, endpos, r_railCoreWidth->current.value,
-            color, 0.0f, 0.0f, 1.0f, (float)(sqrt(lengthSquared) * 0.00390625f));
+            color, 0.0f, 0.0f, 1.0f, length * 0.00390625f);
 }
 
 // Private name unconfirmed; PINNED 10040ca0 uses Z,Y,X accumulation order.
