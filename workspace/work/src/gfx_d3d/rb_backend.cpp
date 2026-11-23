@@ -1063,13 +1063,13 @@ static void RB_DrawSpriteCmd(GfxRenderCommandExecState *state)
     GfxEntity entity;
     memset(&entity, 0, sizeof(entity));
     entity.reType = RT_SPRITE;
-    entity.renderFxFlags = cmd->renderFxFlags;
-    for (int axis = 0; axis < 3; ++axis)
-        entity.origin[axis] = cmd->pos[axis];
+    VectorCopy(cmd->pos, entity.origin);
     entity.customMaterial = cmd->material;
-    memcpy(entity.materialRGBA, &cmd->rgbaColor, sizeof(entity.materialRGBA));
-    entity.radius[0] = entity.radius[1] = cmd->radius;
+    entity.renderFxFlags = cmd->renderFxFlags;
+    entity.radius[0] = cmd->radius;
+    entity.radius[1] = cmd->radius;
     entity.minScreenRadius = cmd->minScreenRadius;
+    memcpy(entity.materialRGBA, &cmd->rgbaColor, sizeof(entity.materialRGBA));
     RB_TessEntity(&entity);
     const byte *next = (const byte *)state->cmd;
     state->cmd = next + ((const GfxCmdHeader *)next)->byteCount;
