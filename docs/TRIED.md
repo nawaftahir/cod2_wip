@@ -4784,3 +4784,4 @@ Probe C: || chain split into separate ifs with token locals: identical code, rev
 2026-11-23 I_ffloor moved to com_math.h (owner OK: asm as the original source has it), used by R_OutdoorWorldToTexel/R_OutdoorEncodeHeight: both 96 -> 80 = retail, the out-of-line copy now sits at the r_outdoor head (retail 10020530), rb_light head copy gone. Kept, .text 0x10a010.
 2026-11-23 SinCos as the fsincos asm form (retail copy 10058260, owner OK): VectorRotate 256 -> 288 = retail. Kept, .text 0x10a030.
 2026-11-23 R_SkinXSurfaceRigid indexed for loop (in[i]/out[i], no stepped pointers): 128 -> 160 = retail slot; R_SkinXSurfaceSkinned 208 -> 192. same-offset 725620 -> 765880, .text 0x10a040. Kept.
+2026-11-23 R_SkinXSurfaceRigidDx7 same indexed loop: 112 -> 128 (retail 112 slot), same-offset 765880 -> 737685. Reverted.
