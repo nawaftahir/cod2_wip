@@ -4814,3 +4814,4 @@ Probe C: || chain split into separate ifs with token locals: identical code, rev
 2026-11-23 VectorRotate: / 180.0 (retail fdiv qword) instead of 180.0f -> constant matches. Left: c/s stack slots swapped (decl order and second-term order have no effect, compiler normalises). Kept 180.0.
 2026-11-23 RB_TessSunBillboard: z bias fused into each vertex x/y/z group (retail order) -> still 594 B, frame 0x50 vs retail 0x64 (retail keeps an offset vec3 [y, zBias, x] + clip + identity). Reverted.
 2026-11-23 R_CullPointAndRadius: DotProduct(origin, plane->coeffs) + coeffs[3] (com_math helper, origin first) -> byte-identical; R_CullSceneLights (inlines it) also matches.
+2026-11-23 R_IsOccluderOutsideView (via R_OccluderBehindPlane): DotProduct(vertex, plane) and R_DpvsPlaneDistToPoint(plane, vertex) both leave the same single product operand swap. Reverted.
