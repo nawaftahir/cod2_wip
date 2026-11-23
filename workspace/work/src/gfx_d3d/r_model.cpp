@@ -1049,27 +1049,21 @@ static int R_PreSkinStaticSurface(GfxSceneEntity *sceneEnt, GfxEntity *ent, int 
         GfxStaticSurface *surface = &rg.smodelDyncs[smodelIndex].staticSurfs[surfaceIndex];
         if (!surface->cachedLods[lod])
             surface->cachedLods[lod] = R_CacheStaticModelSurface(surface, xsurf, smodelIndex, material);
-        GfxStaticModelSurfaceCached *cached = surface->cachedLods[lod];
-        if (cached)
+        if (surface->cachedLods[lod])
         {
-            R_UsedCachedStaticModelSurface(cached);
+            R_UsedCachedStaticModelSurface(surface->cachedLods[lod]);
             GfxStaticModelCachedSurface *out = (GfxStaticModelCachedSurface *)surfPos;
             out->surf.surfType = (surfaceType_t)5;
             out->surf.xsurf = xsurf;
-            out->surface = cached;
+            out->surface = surface->cachedLods[lod];
             out->ent = ent;
             return sizeof(GfxStaticModelCachedSurface);
         }
     }
 uncached:
     GfxModelSkinnedSurface *out = (GfxModelSkinnedSurface *)surfPos;
-    if (xsurf->surfRigid.vb)
+    if (!xsurf->surfRigid.vb)
     {
-        out->surf.xsurf = xsurf;
-        out->surf.surfType = (surfaceType_t)4;
-        *needSkinningSurf = 1;
-        return sizeof(GfxModelRigidSurface);
-    }
     if (r_skinCache->current.enabled && xsurf->indexBuffer)
     {
         out->skinnedVert.variant = 0;
@@ -1099,6 +1093,11 @@ done:
     out->surf.xsurf = xsurf;
     *needSkinningSurf = 1;
     return sizeof(GfxModelSkinnedSurface);
+    }
+    out->surf.xsurf = xsurf;
+    out->surf.surfType = (surfaceType_t)4;
+    *needSkinningSurf = 1;
+    return sizeof(GfxModelRigidSurface);
 }
 
 // PINNED 1001f480/65; the helper name is descriptive.

@@ -4787,3 +4787,4 @@ Probe C: || chain split into separate ifs with token locals: identical code, rev
 2026-11-23 R_SkinXSurfaceRigidDx7 same indexed loop: 112 -> 128 (retail 112 slot), same-offset 765880 -> 737685. Reverted.
 2026-11-23 R_PreSkinXSurface rigid block last (if (!surfRigid.vb) {...} rigid return at the end): 336 -> 352 = retail slot. same-offset 765880 -> 737712 (alignment swing, .text 0x10a050). Kept: size toward retail.
 2026-11-23 R_PreSkinStaticSurface same rigid-block-last reorder: no size change (464, retail 480). Reverted.
+2026-11-23 R_PreSkinStaticSurface: cachedLods[lod] re-read at each use plus rigid block last: 0x1d6 -> 0x1db (retail 0x1df), head and tail now byte-equal; kept. Left: retail stores lockAddr+used to a 4 B stack local before the jne; a named local (byte *cachedVerts) gives no change.
