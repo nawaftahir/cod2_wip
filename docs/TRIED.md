@@ -4779,3 +4779,4 @@ Probe C: || chain split into separate ifs with token locals: identical code, rev
 2026-11-23 rb_light I_ffloor __forceinline: identical output (copy stays at rb_light head). Reverted. Still needs owner OK to move the asm helper so r_outdoor owns the copy (fixes rb_light -48 and R_OutdoorEncodeHeight bias).
 2026-11-23 R_LoadWorldInternal: retail calls Image_Register (1000d200) from the inlined R_RegisterOutdoorImage; ours inlined it. #pragma inline_depth(0) around R_RegisterOutdoorImage: 1296 -> 1264 = retail. Kept.
 2026-11-23 R_ProjectPortal under optimize("p"): 592 -> 656 (retail 608) and R_PortalClipPlanes 1440 -> 1456. Reverted.
+2026-11-23 R_CubemapLighting (336, retail 384): yCoord inside the x loop and faceIndex != 6 loops: identical output. Reverted.
