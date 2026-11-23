@@ -4825,3 +4825,6 @@ Probe C: || chain split into separate ifs with token locals: identical code, rev
 2026-11-23 RB_StretchPicRotateCmd: no-cast vertex + halfSize[2]/center[2] arrays: frame still 0x24 (retail 0x2c), 625 B. Reverted.
 2026-11-23 RB_StretchPicRotateCmd/DrawQuadPicCmd/DrawSpriteCmd: cmd->material passed directly to RB_SetTessTechnique: no code change (so flat). Reverted.
 2026-11-23 RB_DrawQuadPicCmd: (1) no (unsigned short) cast on vertex: movzx gone, but ours still stores indexCount before vertexCount, retail stores vertexCount first and keeps index in ecx; (2) swapping the vertex/index decls: no change; (3) tess.vertexCount = vertex + 4 / tess.indexCount = index + 6: worse (360 B). Reverted.
+2026-11-23 R_DownsamplePixelData: colorScale/nextSample locals dropped, expressions written at each use: 361, stride still in edx, worse head. Reverted.
+2026-11-23 R_SkinXModelCmd: g_skinBuffers[context].matArrayBuf at both uses instead of the bones local: 152 -> 169. Reverted.
+2026-11-23 Material_ParseRuleSetCondition "default" arm (retail test/setne al, then xor/test/setne cl, dec, and 2): `?:` form = neg/sbb/and/add; `bool matched = ... != 0` gives setne al + dec/and (one conversion short, fn 346 -> 330, .text -16). Retail needs a second bool->int conversion; next try a Bool/bool round trip. Reverted.
