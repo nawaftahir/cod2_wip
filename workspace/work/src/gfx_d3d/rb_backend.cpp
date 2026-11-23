@@ -759,8 +759,8 @@ void RB_Set2D()
     GfxCodeMatrices *matrices = &backEnd.codeMatrixStack[backEnd.codeMatrixStackLevel];
     matrices->projection.valid[0] = 1;
     matrices->projection.matrix[0] = transform;
-    *(unsigned short *)&matrices->projection.valid[1] = 0;
-    matrices->projection.valid[3] = 0;
+    for (int valid = 1; valid <= 3; ++valid)
+        matrices->projection.valid[valid] = 0;
     for (int index = 0; index <= 3; ++index)
     {
         matrices->world.matrix[index] = identity;
