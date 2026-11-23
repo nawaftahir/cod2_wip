@@ -345,12 +345,12 @@ void RB_ScaleGridColors(vec4_t *out, float scale)
 // PINNED 100362d0.
 void RB_DefaultGridColors(vec4_t *out)
 {
-    out[0][0] = 0.0f; out[0][1] = 1.0f; out[0][2] = 0.0f; out[0][3] = 1.0f;
-    out[1][0] = 0.0f; out[1][1] = 1.0f; out[1][2] = 0.0f; out[1][3] = 1.0f;
-    out[2][0] = 0.0f; out[2][1] = 0.0f; out[2][2] = 1.0f; out[2][3] = 1.0f;
-    out[3][0] = 0.0f; out[3][1] = 0.0f; out[3][2] = 1.0f; out[3][3] = 1.0f;
-    out[4][0] = 0.0f; out[4][1] = 0.0f; out[4][2] = 0.0f; out[4][3] = 0.0f;
-    out[5][0] = 1.0f; out[5][1] = 1.0f; out[5][2] = 1.0f; out[5][3] = 1.0f;
+    Vector4Set(out[0], 0.0f, 1.0f, 0.0f, 1.0f);
+    Vector4Set(out[1], 0.0f, 1.0f, 0.0f, 1.0f);
+    Vector4Set(out[2], 0.0f, 0.0f, 1.0f, 1.0f);
+    Vector4Set(out[3], 0.0f, 0.0f, 1.0f, 1.0f);
+    Vector4Set(out[4], 0.0f, 0.0f, 0.0f, 0.0f);
+    Vector4Set(out[5], 1.0f, 1.0f, 1.0f, 1.0f);
 }
 
 // PINNED 10036320: retail deliberately consumes the predecessor on a miss.
