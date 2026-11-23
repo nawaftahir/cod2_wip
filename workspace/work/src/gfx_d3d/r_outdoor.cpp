@@ -157,6 +157,7 @@ void R_GenerateOutdoorLookup()
 GfxImage *Image_Register(const char *name, byte semantic, int imageTrack);
 
 // PINNED 10020a20: DX7 has no outdoor image.
+#pragma inline_depth(0)
 void R_RegisterOutdoorImage(GfxWorld *world)
 {
     if (r_rendererInUse->current.integer == 2)
@@ -169,6 +170,7 @@ void R_RegisterOutdoorImage(GfxWorld *world)
     R_ComputeOutdoorLookupMatrix(world);
     world->outdoorImage = Image_Register("$outdoor", 1, 0);
 }
+#pragma inline_depth()
 
 // PINNED 10020a70/136: the saved upload pointer and the pointer freed later differ in ownership.
 void R_CreateOutdoorImage(GfxImage *image)

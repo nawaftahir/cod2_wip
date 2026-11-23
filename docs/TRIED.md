@@ -4777,3 +4777,4 @@ Probe C: || chain split into separate ifs with token locals: identical code, rev
 2026-11-23 R_GenerateOutdoorLookup: loops written != 512 (retail jne with 512 in esi): 224 -> 208 = retail slot. Kept. Rest is the fsub-bias floor (rb_light I_ffloor asm form), not copied: new asm needs owner approval.
 2026-11-23 RB_ProjectParticleCloudAxis: split axis[1]/axis[2] = 0 stores and viewUp[0] * -1.0f: 0x9b -> 0x9f (retail 0xa1; retail copies radius[1]/viewUp[1] through x87). Kept. optimize("p") on it: 0xdf, reverted.
 2026-11-23 rb_light I_ffloor __forceinline: identical output (copy stays at rb_light head). Reverted. Still needs owner OK to move the asm helper so r_outdoor owns the copy (fixes rb_light -48 and R_OutdoorEncodeHeight bias).
+2026-11-23 R_LoadWorldInternal: retail calls Image_Register (1000d200) from the inlined R_RegisterOutdoorImage; ours inlined it. #pragma inline_depth(0) around R_RegisterOutdoorImage: 1296 -> 1264 = retail. Kept.
