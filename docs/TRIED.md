@@ -4786,3 +4786,4 @@ Probe C: || chain split into separate ifs with token locals: identical code, rev
 2026-11-23 R_SkinXSurfaceRigid indexed for loop (in[i]/out[i], no stepped pointers): 128 -> 160 = retail slot; R_SkinXSurfaceSkinned 208 -> 192. same-offset 725620 -> 765880, .text 0x10a040. Kept.
 2026-11-23 R_SkinXSurfaceRigidDx7 same indexed loop: 112 -> 128 (retail 112 slot), same-offset 765880 -> 737685. Reverted.
 2026-11-23 R_PreSkinXSurface rigid block last (if (!surfRigid.vb) {...} rigid return at the end): 336 -> 352 = retail slot. same-offset 765880 -> 737712 (alignment swing, .text 0x10a050). Kept: size toward retail.
+2026-11-23 R_PreSkinStaticSurface same rigid-block-last reorder: no size change (464, retail 480). Reverted.
