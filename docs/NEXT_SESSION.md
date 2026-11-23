@@ -473,3 +473,9 @@ New tool: ~/gfx_tools/scripts/drift_steps.py (gaps.py steps >= 0x10 in address o
 - Matched/retail-size this round: R_InitImages, R_RenderSceneDepth (manual R_BeginDrawGroupLoop inline), RB_TessCylinderDx7, RB_QuerySunVisibility, RB_ChangeGenTexCoords byte arg.
 - Tried and reverted (see TRIED): R_LoadLightmaps image pointer forms, R_SkinSceneEnt copy placement (retail r_model 1001fd70), R_ProjectPortal no-xyz, floorf copies (ObjectiveColorDx7 tie flip).
 - Next: drift_steps.py list from r_dpvs on; under-size RB_SetupPassDx7 (-48); over-size RB_GetCodeImage +128 (register convention).
+
+## 2026-11-23
+- No source change kept. .text 0x10a030, same-offset 720177 (base build), only loss still 0x100191a0.
+- Material_LoadPassVertexDecl: hand-inlined UngetToken matches retail's end branch, but LTCG inlines the source Com_Parse even when it is the only Com_Parse call left (not a budget). Retail out-of-line Com_Parse sites: 100192d1 196bf 19bef 19dca 19f91 1b1db; ours has the other five. Side note: that build had same-offset 817052 (alignment only, function grew to 0x27f), not accepted.
+- r_dpvs head: retail has no R_SkinSceneEnt copy between DpvsPlaneViewDist (10005d40) and R_CreateOccluderEdgePlane (10005d70); ours does (10005d80). All known placements already in TRIED.
+- Next: find why retail keeps 100192d1 out of line (compare the five other out-of-line sites' source shapes), then drift_steps from r_dpvs.
