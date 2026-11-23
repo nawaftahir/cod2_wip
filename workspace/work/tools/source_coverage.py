@@ -23,14 +23,16 @@ assert hashlib.sha256(anchor.read_bytes()).hexdigest() == '4553b22daff76e1f628d7
 
 # These are the only authored assembly definitions in this source snapshot.
 allowed = {
-    'universal/com_math.h': '3db79f6a1d997c939eec59d402f1435f744fe11caa6c1199d9ec451705524bcc',
+    # 2026-11-23 owner: asm as the original source has it (I_ffloor in com_math.h, fsincos SinCos,
+    # Q3 Com_Memcmp/Com_Prefetch); rb_light lost its I_ffloor copy; rb_backend C-only, rdtsc unchanged
+    'universal/com_math.h': 'fc67a1ac6d016f0cf2526409f15d1982e41f0e8a4e62eec5b2e8250ca81ecdcf',
     # w-hull: asm bodies unchanged; C-only Com_Filter group added above them, owner review pending
-    'universal/com_shared.cpp': '67c949e4ba0ebb381cde8752b302637af083190721a1fd74e81f6a32ff17733f',
+    'universal/com_shared.cpp': 'f1904ab9858449d4213b95b6d9ec2f537866f20b30a8584f07b59e389852ec89',
     'universal/box_on_plane_side_x86.inc': '01447f1d547da40d7d228d91157964b259f8ad8180074b6a95f0df332771328d',
     # owner-approved 2026-11-06: I_ffloor fld/fsub/fistp, same pattern as I_fround; 2026-11-14/15 C-only edits (w-light7, w-bm3), asm unchanged
-    'gfx_d3d/rb_light.cpp': '43c92f0831bb1e696b0dd5aea0d423e4dd91fcecdfe5b3f5e375a15af6006aa1',
+    'gfx_d3d/rb_light.cpp': 'ce551b37f93504a43cb437025a4e1ec61c5cc1d1da90b58fdbbddcc6c6875aad',
     # w-backend5/6/8/9, w-scan12, w-rdata21, w-rdata22 RB_DrawText: asm bodies unchanged (diffed vs gfx/main); C-only edits, owner approved 2026-11-14
-    'gfx_d3d/rb_backend.cpp': 'c53bc67197579abe0669d55124042e1aceabac3ac2365d2f19cdc51b8700b7af',
+    'gfx_d3d/rb_backend.cpp': '66219ffd761bd90586e56f60c2d03c6306c52fbf34e53444beac3ca2254f47ff',
     'compat/msvc71.h': '8b793ebbd41492a4289a9d26c7f39543022351c2e847273bfd68ec96f3598dab',
 }
 sources = {}
