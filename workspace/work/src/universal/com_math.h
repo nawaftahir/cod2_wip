@@ -387,10 +387,27 @@ TU_STATIC void FastSinCos(const float value, float *pSin, float *pCos)
 SinCos
 ==============
 */
+// PINNED out-of-line copy 10058260: same fsincos form as FastSinCos, double precision.
 TU_STATIC void SinCos(double value, double *pSin, double *pCos)
 {
+#ifdef _MSC_VER
+	__asm
+	{
+		push eax
+		push ecx
+		fld value
+		fsincos
+		mov ecx, pCos
+		mov eax, pSin
+		fstp qword ptr [ecx]
+		fstp qword ptr [eax]
+		pop ecx
+		pop eax
+	}
+#else
 	*pSin = sin(value);
 	*pCos = cos(value);
+#endif
 }
 
 // Vector helpers, same rule; this block follows the scalar one.
