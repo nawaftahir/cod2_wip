@@ -485,3 +485,9 @@ New tool: ~/gfx_tools/scripts/drift_steps.py (gaps.py steps >= 0x10 in address o
 - Levers that paid: TU-wide optimize("p") can be wrong per function (check x87 spills vs retail); chained a = b = c stores right to left (retail stores in order, and wrong order breaks backEnd binds); `!= N` loops; re-indexing instead of pointer locals.
 - Owner decision needed: move the I_ffloor asm helper so r_outdoor owns its copy (retail 10020530); fixes rb_light -48 and R_OutdoorEncodeHeight bias.
 - Open: Material_LoadTechniqueSet takes name on the stack (retail eax) with the same two callers; R_GetMaterialHashTable copy in r_init (retail none).
+
+## 2026-11-23 (late)
+- Owner OK for asm as the original source has it: I_ffloor in com_math.h (r_outdoor owns the copy, two outdoor fns at retail size), SinCos fsincos form (VectorRotate retail size).
+- R_SkinXSurfaceRigid indexed loop: retail size, same-offset 765880, .text 0x10a040 (retail 0x10a090, 0x50 under).
+- Still open: 0x100191a0 loss; r_model tail +32 (R_SkinXSurfaceSkinned 192 vs 208, R_PreSkinXSurface 0x150 vs 0x160 slot); r_screenshot CubemapLighting 336 vs 384.
+- Note: ~/gfx_tools/scripts/sizediff.py reads the gfx-rdata21 build, so its sizes are stale here.
