@@ -664,6 +664,7 @@ void R_CubemapLightingForDir(float (**linearColors)[3], int width, int height, c
     pixel[3] = 0xff;
 }
 
+#pragma optimize("p", on)
 void R_CubemapLighting(float (**linearColors)[3], int width, int height, const float *baseColor, unsigned char **pixels)
 {
     float dir[3];
@@ -687,6 +688,7 @@ void R_CubemapLighting(float (**linearColors)[3], int width, int height, const f
         }
     }
 }
+#pragma optimize("p", off)
 
 static void R_CubemapShotExtractLinearLight(unsigned char **pixels, int width, int height, float (**linearColors)[3])
 {
