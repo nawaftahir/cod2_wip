@@ -74,6 +74,7 @@ void R_PopulateCandidates(const float *viewOrigin, ShadowCandidate *candidates);
 void R_ResetShadowCookies();
 void R_EmitShadowCookieSurfs(GfxDrawSurf *drawSurfs, int drawSurfCount, MaterialTechniqueType technique);
 void R_ClearShadowReceiverTarget();
+void R_ClearShadowCookieTarget(const float *color);
 void R_DrawShadowCookies(int viewIndex, const GfxViewParms *viewParms,
     const ShadowCookieList *shadows);
 static bool R_CompareShadowCandidates(const ShadowCandidate &a, const ShadowCandidate &b);
@@ -265,6 +266,12 @@ static void R_CreateShadowCookie(const GfxViewParms *viewParms, int sourceCount,
     R_AddShadowReceivers(cookie, sourceCount, entIndex);
 }
 
+// Name unconfirmed; PINNED out-of-line copy 100278d0/19 (color in eax).
+void R_ClearShadowCookieTarget(const float *color)
+{
+    R_AddCmdClearScreen(7, color, 1.0f, 0);
+}
+
 // Name unconfirmed; PINNED out-of-line copy 100278f0/53.
 void R_ClearShadowReceiverTarget()
 {
@@ -294,7 +301,7 @@ void R_DrawShadowCookies(int viewIndex, const GfxViewParms *viewParms,
                 memcpy(&fade, &cookie->fade, sizeof(fade));
                 R_AddCmdId9(&matrix, fade);
                 R_AddCmdSetRenderTarget((GfxRenderTargetId)4);
-                R_AddCmdClearScreen(7, clearColor, 1.0f, 0);
+                R_ClearShadowCookieTarget(clearColor);
                 R_AddCmdBeginView(scene.viewCount, &scene.def, cookie->shadowViewParms, &rg.lodParms);
                 R_AddCmdSetViewport(1, 1, 126, 126);
                 GfxDrawSurf *drawSurfs = scene.drawSurfs + cookie->firstCasterDrawSurf;

@@ -1,8 +1,8 @@
 {
-  "functions": 964,
-  "bytes": 144110,
+  "functions": 965,
+  "bytes": 144129,
   "total": 253580,
-  "percent": 56.83019165549334,
+  "percent": 56.837684359965294,
   "baseline_lost": [],
   "gains": [
     {
@@ -2025,6 +2025,12 @@
       "target": "0x10027190",
       "bytes": 27,
       "name": "?R_EmitShadowCookieSurfs@@YAXPAUGfxDrawSurf@@HW4MaterialTechniqueType@@@Z",
+      "object": "r_shadowcookie.obj"
+    },
+    {
+      "target": "0x100278d0",
+      "bytes": 19,
+      "name": "?R_ClearShadowCookieTarget@@YAXPBM@Z",
       "object": "r_shadowcookie.obj"
     },
     {
