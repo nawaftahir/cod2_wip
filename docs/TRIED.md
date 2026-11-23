@@ -4774,3 +4774,4 @@ Probe C: || chain split into separate ifs with token locals: identical code, rev
 2026-11-23 RB_SetClipPlanesCmd: cmd count compared first and no & 31 on the shift: 256 -> 272 = retail size (only ebx push placement left). Kept.
 2026-11-23 RB_SetLightPropertiesCmd: backEnd.light[cmd->lightIndex] written out at each copy (no light pointer local): 336 -> 384 = retail slot (0x17e vs 0x173); retail copies each vec4 as four dword moves re-reading lightIndex, ours differs in copy form. Kept, .text 0x10a060.
 2026-11-23 RB_DrawLines2D non-static (retail caller pushes count and verts; ours passes verts in eax): identical output, reverted.
+2026-11-23 R_GenerateOutdoorLookup: loops written != 512 (retail jne with 512 in esi): 224 -> 208 = retail slot. Kept. Rest is the fsub-bias floor (rb_light I_ffloor asm form), not copied: new asm needs owner approval.

@@ -141,10 +141,10 @@ inline void R_OutdoorEncodeHeight(float height, byte *out)
 void R_GenerateOutdoorLookup()
 {
     byte *pixel = outdoorGlob.pic;
-    for (int row = 0; row < 512; ++row)
+    for (int row = 0; row != 512; ++row)
     {
         float y = R_OutdoorTexelToWorld(1, row);
-        for (int column = 0; column < 512; ++column)
+        for (int column = 0; column != 512; ++column)
         {
             float x = R_OutdoorTexelToWorld(0, column);
             float height = R_OutdoorTraceHeight(x, y);
