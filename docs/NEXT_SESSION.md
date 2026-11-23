@@ -491,3 +491,8 @@ New tool: ~/gfx_tools/scripts/drift_steps.py (gaps.py steps >= 0x10 in address o
 - R_SkinXSurfaceRigid indexed loop: retail size, same-offset 765880, .text 0x10a040 (retail 0x10a090, 0x50 under).
 - Still open: 0x100191a0 loss; r_model tail +32 (R_SkinXSurfaceSkinned 192 vs 208, R_PreSkinXSurface 0x150 vs 0x160 slot); r_screenshot CubemapLighting 336 vs 384.
 - Note: ~/gfx_tools/scripts/sizediff.py reads the gfx-rdata21 build, so its sizes are stale here.
+
+## 2026-11-23 (end)
+- .text 0x10a060 (retail 0x10a090, 0x30 under), same-offset 740663, only loss still 0x100191a0.
+- Kept since last note: R_PreSkinXSurface (rigid block last, retail slot), R_PreSkinStaticSurface (reload form, 0x1db vs 0x1df), RB_TessXModelSkinnedUncached byte-identical (per-renderer copies).
+- Blockers worth a dedicated attack (each unblocks several callers): R_ProcessFrontendCmdInternal stack-arg convention (R_SkinSceneDObj/R_SkinXModel), R_AddDrawSurf, which statics get stray uncalled copies (rb_light, rb_state/rb_sky seam), the VertexDecl inline choice.
