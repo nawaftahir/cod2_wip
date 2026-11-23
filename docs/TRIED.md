@@ -4818,3 +4818,5 @@ Probe C: || chain split into separate ifs with token locals: identical code, rev
 2026-11-23 Material_CacheShaderText: &buffer[nameLength + 1] and buffer + nameLength + 1 (no parens): both keep [eax+esi+1] (retail [esi+eax+1]). Reverted; 4 address spellings now tried.
 2026-11-23 RotatePointAroundVector: exact client-1.0 matched body (rad local, expanded final dot): gfx keeps the +0ce fstp scheduling diff (10 lines). The client match does not carry over; LTCG context differs. Reverted.
 2026-11-23 RB_ScreenRadiusToWorld: DotProduct(up, axis[2]) and VectorScale(m[1], height, up): unchanged (118 B, one fxch short). Reverted.
+2026-11-23 R_CubemapShotAlpha: dropped the halfSize local, dx.cubemapShotRes * 0.5f written at each use inside VectorScale/VectorMA -> byte-identical 266 (slot 272 unchanged). Lever: a hoisted local for a repeated expression changes x87 stack/temps.
+2026-11-23 IntersectPlanes: last-block v[1] as plane[1][3] * (...) (normal operand order): identical output, pop esi still one fld late. Reverted.
