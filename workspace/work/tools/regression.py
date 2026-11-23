@@ -269,9 +269,17 @@ required.update(accepted(cache_allocator))
 rigid_transform = gfx / 'workspace/work' / 'proof/rigid_transform_20261105_warm_bind.json'
 assert hashlib.sha256(rigid_transform.read_bytes()).hexdigest() == '29bcdd03011b7dae9739c22d22357df583cc7c9121bb09ab79854f921c6cc3d0'
 required.update(accepted(rigid_transform))
-lost = [hex(va) for va, row in old.items() if va not in new or new[va]['n'] != row['n']]
+# Owner-approved ties (docs/TIES.md): a listed function may stay unmatched;
+# it still counts as lost bytes, never as progress.
+ties = {
+    # Material_LoadPassVertexDecl: matches only with private Com_Parse copies (+0x160 .text);
+    # with retail's single Com_Parse, LTCG inlines the third call where retail inlines the unget.
+    0x100191a0,
+}
+lost = [hex(va) for va, row in old.items()
+        if (va not in new or new[va]['n'] != row['n']) and va not in ties]
 checkpoint_lost = [hex(va) for va, row in required.items()
-                   if va not in new or new[va]['n'] != row['n']]
+                   if (va not in new or new[va]['n'] != row['n']) and va not in ties]
 gains = [dict(target=hex(va), bytes=row['n'], name=row['name'], object=row['obj'])
          for va, row in sorted(new.items()) if va not in old]
 inventory = json.loads((gfx / 'workspace/work/proof/retail/functions_gfx10.json').read_text())['functions']
