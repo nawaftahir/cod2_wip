@@ -1,8 +1,8 @@
 {
-  "functions": 978,
-  "bytes": 146036,
+  "functions": 979,
+  "bytes": 146307,
   "total": 253580,
-  "percent": 57.58971527723006,
+  "percent": 57.696584904172255,
   "baseline_lost": [],
   "gains": [
     {
@@ -2367,6 +2367,12 @@
       "target": "0x1002f410",
       "bytes": 21,
       "name": "?RB_HasTechnique@@YA_NPBUGfxDrawMaterialView@@H@Z",
+      "object": "rb_backend.obj"
+    },
+    {
+      "target": "0x1002fd60",
+      "bytes": 271,
+      "name": "?RB_SetClipPlanesCmd@@YAXPAUGfxRenderCommandExecState@@@Z",
       "object": "rb_backend.obj"
     },
     {

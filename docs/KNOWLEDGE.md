@@ -239,3 +239,4 @@ e_lfanew 0x128 vs 0xf8 (retail Rich block has 15 entries, ours 11).
 - retail has prodid 105 build 2067 x3, 95/2179 x1, 93/2067 x2, 93/2179 x6, 93/4035 x3, 95/4035 x1;
   ours has 95/4035 x2, 93/4035 x11: some library objects in retail come from other library versions.
 - 25/9210 x2, 96/3077 x4, 15/3077 x48, 95/3077 x149, 96/4035 x30, 1/0 x120, 92/3077, 90/3077: equal.
+- Mac MP gfx_d3d file list (56) vs ours: Mac-only r_xsurface_optimize.cpp; ours-only r_skin_transform.cpp, rb_logfile.cpp. The other ~10 missing /GL objects are outside gfx_d3d (universal/qcommon or code-free TUs). HYPOTHESIS until a data-ownership or name source confirms each.
