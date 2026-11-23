@@ -1606,15 +1606,24 @@ static void RB_DrawFloatZDebug()
         return;
     float width = dxState.renderTargetWidth * 0.5f;
     float height = dxState.renderTargetHeight * 0.5f;
-    float saved[4]; memcpy(saved, backEnd.codeConsts[27], sizeof(saved));
+    float saved[4];
+    saved[0] = backEnd.codeConsts[27][0];
+    saved[1] = backEnd.codeConsts[27][1];
+    saved[2] = backEnd.codeConsts[27][2];
+    saved[3] = backEnd.codeConsts[27][3];
     RB_SetRenderTarget(R_RENDERTARGET_FRAME_BUFFER);
     backEnd.currentFeedbackImage = dx.renderTargets[R_RENDERTARGET_FLOAT_Z].image;
     backEnd.codeConsts[27][0] = 0.001f;
-    backEnd.codeConsts[27][1] = backEnd.codeConsts[27][2] = backEnd.codeConsts[27][3] = 0.0f;
+    backEnd.codeConsts[27][1] = 0.0f;
+    backEnd.codeConsts[27][2] = 0.0f;
+    backEnd.codeConsts[27][3] = 0.0f;
     RB_DrawStretchPic(rgp.colorChannelMixerMaterial, width * 0.5f, height * 0.5f,
         width, height, 0.25f, 0.25f, 0.75f, 0.75f, 0xffffffff);
     RB_EndSurface();
-    memcpy(backEnd.codeConsts[27], saved, sizeof(saved));
+    backEnd.codeConsts[27][0] = saved[0];
+    backEnd.codeConsts[27][1] = saved[1];
+    backEnd.codeConsts[27][2] = saved[2];
+    backEnd.codeConsts[27][3] = saved[3];
 }
 
 // PINNED 100303c0: the dynamic-shadow RGB view uses the original luminance mix.
@@ -1622,7 +1631,11 @@ static void RB_DrawShadowDebug()
 {
     float width = dxState.renderTargetWidth * 0.5f;
     float height = dxState.renderTargetHeight * 0.5f;
-    float saved[4]; memcpy(saved, backEnd.codeConsts[27], sizeof(saved));
+    float saved[4];
+    saved[0] = backEnd.codeConsts[27][0];
+    saved[1] = backEnd.codeConsts[27][1];
+    saved[2] = backEnd.codeConsts[27][2];
+    saved[3] = backEnd.codeConsts[27][3];
     RB_SetRenderTarget(R_RENDERTARGET_FRAME_BUFFER);
     backEnd.currentFeedbackImage = dx.renderTargets[R_RENDERTARGET_DYNAMICSHADOWS].image;
     backEnd.codeConsts[27][0] = 0.333f;
@@ -1632,7 +1645,10 @@ static void RB_DrawShadowDebug()
     RB_DrawStretchPic(rgp.colorChannelMixerMaterial, width * 0.5f, height * 0.5f,
         width, height, 0.25f, 0.25f, 0.75f, 0.75f, 0xffffffff);
     RB_EndSurface();
-    memcpy(backEnd.codeConsts[27], saved, sizeof(saved));
+    backEnd.codeConsts[27][0] = saved[0];
+    backEnd.codeConsts[27][1] = saved[1];
+    backEnd.codeConsts[27][2] = saved[2];
+    backEnd.codeConsts[27][3] = saved[3];
 }
 
 // PINNED 100304d0: intensity indexing follows the sorted glow radius index.
