@@ -983,12 +983,8 @@ static int R_PreSkinXSurface(GfxSceneEntity *sceneEnt, const DObj *obj,
     XSurface *xsurf = ri.DObjGetSurface(obj, modelIndex, surface->subMatIndex, lod);
     sceneEnt->materials[surfaceIndex] = material;
     GfxModelSkinnedSurface *out = (GfxModelSkinnedSurface *)surfPos;
-    if (xsurf->surfRigid.vb)
+    if (!xsurf->surfRigid.vb)
     {
-        out->surf.xsurf = xsurf;
-        out->surf.surfType = (surfaceType_t)4;
-        return sizeof(GfxModelRigidSurface);
-    }
     if (r_skinCache->current.enabled && xsurf->indexBuffer)
     {
         out->skinnedVert.variant = 0;
@@ -1017,6 +1013,10 @@ done:
     out->surf.xsurf = xsurf;
     out->surf.surfType = (surfaceType_t)3;
     return sizeof(GfxModelSkinnedSurface);
+    }
+    out->surf.xsurf = xsurf;
+    out->surf.surfType = (surfaceType_t)4;
+    return sizeof(GfxModelRigidSurface);
 }
 
 // PINNED 1001f280/24: check if DX7 technique has gridLighting on pass 0.
