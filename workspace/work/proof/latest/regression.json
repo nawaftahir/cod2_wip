@@ -1,8 +1,8 @@
 {
-  "functions": 970,
-  "bytes": 144644,
+  "functions": 978,
+  "bytes": 146036,
   "total": 253580,
-  "percent": 57.04077608644215,
+  "percent": 57.58971527723006,
   "baseline_lost": [],
   "gains": [
     {
@@ -465,6 +465,12 @@
       "target": "0x1000a550",
       "bytes": 194,
       "name": "?R_SetupDpvsForDir@@YAXPBUGfxViewParms@@@Z",
+      "object": "r_dpvs.obj"
+    },
+    {
+      "target": "0x1000a840",
+      "bytes": 129,
+      "name": "?R_CullSceneLights@@YAXPBUDpvsPlane@@H@Z",
       "object": "r_dpvs.obj"
     },
     {
@@ -2214,6 +2220,12 @@
       "object": "r_utils.obj"
     },
     {
+      "target": "0x1002c060",
+      "bytes": 71,
+      "name": "?R_CullPointAndRadius@@YAHPBMMPBUDpvsPlane@@H@Z",
+      "object": "r_utils.obj"
+    },
+    {
       "target": "0x1002c440",
       "bytes": 15,
       "name": "??0LargeLocal@@QAE@H@Z",
@@ -2289,6 +2301,30 @@
       "target": "0x1002e000",
       "bytes": 7,
       "name": "?RB_NextCmdHeader@@YAPBUGfxCmdHeader@@PBU1@@Z",
+      "object": "rb_backend.obj"
+    },
+    {
+      "target": "0x1002e470",
+      "bytes": 217,
+      "name": "?RB_SetVertex2D@@YAXHMMMMI@Z",
+      "object": "rb_backend.obj"
+    },
+    {
+      "target": "0x1002e550",
+      "bytes": 229,
+      "name": "?RB_SetVertex3D@@YAXHMMMMMPBI@Z",
+      "object": "rb_backend.obj"
+    },
+    {
+      "target": "0x1002e640",
+      "bytes": 255,
+      "name": "?RB_SetVertex4D@@YAXHMMMMMMPBI@Z",
+      "object": "rb_backend.obj"
+    },
+    {
+      "target": "0x1002e740",
+      "bytes": 270,
+      "name": "?RB_SetLitVertex4D@@YAXHMMMMMMMMMPBI@Z",
       "object": "rb_backend.obj"
     },
     {
@@ -2478,6 +2514,12 @@
       "object": "rb_light.obj"
     },
     {
+      "target": "0x100359c0",
+      "bytes": 142,
+      "name": "?RB_DrawGridCellBox@@YAXHHH@Z",
+      "object": "rb_light.obj"
+    },
+    {
       "target": "0x10035a50",
       "bytes": 106,
       "name": "?RB_DrawGridPointBox@@YAXPBMM0@Z",
@@ -2493,6 +2535,12 @@
       "target": "0x10035fb0",
       "bytes": 141,
       "name": "?RB_FindGridPoint@@YA_NPBUGfxLightGrid@@HHHPAH@Z",
+      "object": "rb_light.obj"
+    },
+    {
+      "target": "0x100362d0",
+      "bytes": 79,
+      "name": "?RB_DefaultGridColors@@YAXPAY03M@Z",
       "object": "rb_light.obj"
     },
     {

@@ -214,3 +214,8 @@ goes through a stack temp. Converting to helper calls made 9 functions byte-iden
 RB_DefaultGridColors, RB_GetLightingAtPoint, RB_SetVertex2D/3D/4D, RB_SetLitVertex4D,
 RB_DrawSunSprite(Dx7), RB_DrawGridCellBox (vec3 origin + VectorCopy). Index the target directly;
 a pointer local adds a lea base. Check this first on any near-miss with per-element vector code.
+
+## .rdata drift steps (PINNED 2026-11-23, retail addresses)
+- 10192528/16: r_dpvs portal colour {0,1,1,0.25} is static const in retail (R_VisitPortals passes it in eax to the debug polygon call at 1000a30c). Making it static fixes the -16 here but shrinks R_VisitPortals 922 -> 906 (.text -0x20); lands only in a balanced set.
+- 101938c4/48: r_image_load_obj has an unreferenced 4 x vec3 table after "$outdoor": (0,0,1), (0,0.816497,0.57735), (-0.707107,-0.408248,0.57735), (0.707107,-0.408248,0.57735). No .text reference. A column-permuted form of imageLightGridBasis (ours builds it on the stack in Image_GetLightGridWeightsForVector). Source form still open.
+- Later steps (from datamap): -44/-28/-32 around 10193ae8-10193e58, -48 by 10194260, ~-300 from 1019802c (float constant pool, per-constant LTCG order), .data -96 at 101ab180, -248 by 101ae580.
