@@ -4812,3 +4812,4 @@ Probe C: || chain split into separate ifs with token locals: identical code, rev
 - RB_DrawSunSprite / RB_DrawSunSpriteDx7: seed via if/else VectorSet (the -direction[0] arg goes through a temp), sum = VectorAdd(up, right), difference = VectorSubtract(right, up), vertex rows VectorAdd/VectorSubtract with direction -> both byte-identical, +16 slot each.
 2026-11-23 MatrixRotationX: three VectorSet rows -> 114 B (push esi, worse). Reverted.
 2026-11-23 VectorRotate: / 180.0 (retail fdiv qword) instead of 180.0f -> constant matches. Left: c/s stack slots swapped (decl order and second-term order have no effect, compiler normalises). Kept 180.0.
+2026-11-23 RB_TessSunBillboard: z bias fused into each vertex x/y/z group (retail order) -> still 594 B, frame 0x50 vs retail 0x64 (retail keeps an offset vec3 [y, zBias, x] + clip + identity). Reverted.
