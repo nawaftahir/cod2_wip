@@ -4791,3 +4791,4 @@ Probe C: || chain split into separate ifs with token locals: identical code, rev
 2026-11-23 R_SkinSceneDObj (800 slot, retail 768): one shared R_AddFrontendCmd(cmdType, cmdData) call: 752 (overshoots), .text 0x10a020. Retail keeps two calls that cross-jump into one call of 10020be0 with stack args (push 0/&cmd/type then jmp); ours passes eax/ecx because R_ProcessFrontendCmdInternal gets a custom LTCG convention. Fix belongs to that callee's convention. Reverted.
 2026-11-23 VertexDecl: vertex path first, unget/alloc in the else: same inline choices (ext ext ext UNGET). Reverted.
 2026-11-23 RB_TessXModelSkinnedUncached: renderer if/else with two Com_Memcpy calls (36/64 strides as constants) instead of a stride ternary, as retail branches: 288 -> 304, .text 0x10a060, same-offset 737711 -> 740663. Kept.
+2026-11-23 RB_TessCylinder center[1]/[2] written endpos + origin: identical output (commutative order is normalized). Reverted.
