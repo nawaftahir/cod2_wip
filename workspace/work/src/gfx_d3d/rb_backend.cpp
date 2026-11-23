@@ -1492,10 +1492,10 @@ static void RB_StencilPlanesCmd(GfxRenderCommandExecState *state)
 static void RB_SetClipPlanesCmd(GfxRenderCommandExecState *state)
 {
     const GfxCmdSetClipPlanes *cmd = (const GfxCmdSetClipPlanes *)state->cmd;
-    if (dxState.clipPlaneCount != cmd->clipPlaneCount)
+    if (cmd->clipPlaneCount != dxState.clipPlaneCount)
     {
         R_DX_CALL(dx.device->SetRenderState( D3DRS_CLIPPLANEENABLE,
-            (1u << (cmd->clipPlaneCount & 31)) - 1 ));
+            (1u << cmd->clipPlaneCount) - 1 ));
         dxState.clipPlaneCount = cmd->clipPlaneCount;
     }
     const float *plane = &cmd->clipPlanes[0][0];
