@@ -1400,8 +1400,7 @@ static void RB_SetStencilRefValueCmd(GfxRenderCommandExecState *state)
 static void RB_StencilPlanesCmd(GfxRenderCommandExecState *state)
 {
     const GfxCmdStencilPlanes *cmd = (const GfxCmdStencilPlanes *)state->cmd;
-    const Material *material = rgp.stencilPlaneMaterial;
-    RB_SetTessTechnique(material, 3, 31);
+    RB_SetTessTechnique(rgp.stencilPlaneMaterial, 3, 31);
     const GfxColor white = 0xffffffff;
     for (int plane = 0; plane < cmd->planeCount; ++plane)
     {
@@ -1898,8 +1897,7 @@ static void RB_DrawPoints2D(const GfxCmdDrawPoints *cmd)
 // PINNED 10031070: retain clip coordinates across overflow, restore the live view.
 static void RB_DrawPoints3D(const GfxCmdDrawPoints *cmd)
 {
-    const Material *material = rgp.pointMaterial;
-    RB_SetTessTechnique(material, 3, 31);
+    RB_SetTessTechnique(rgp.pointMaterial, 3, 31);
     D3DMATRIX identity;
     MatrixIdentity44(identity.m);
     backEnd.codeMatrixStack[backEnd.codeMatrixStackLevel].projection.matrix[0] = identity;
@@ -1913,12 +1911,17 @@ static void RB_DrawPoints3D(const GfxCmdDrawPoints *cmd)
     for (int index = 0; index < cmd->pointCount; ++index, ++point)
     {
         float clip[4];
-        for (int component = 0; component < 4; ++component)
-            clip[component] = point->xyz[2] * matrix->m[2][component]
-                + point->xyz[1] * matrix->m[1][component]
-                + point->xyz[0] * matrix->m[0][component] + matrix->m[3][component];
-        float offsetX = clip[3] * scaleX;
-        float offsetY = clip[3] * scaleY;
+        clip[0] = point->xyz[2] * matrix->m[2][0] + point->xyz[1] * matrix->m[1][0]
+            + point->xyz[0] * matrix->m[0][0] + matrix->m[3][0];
+        clip[1] = point->xyz[2] * matrix->m[2][1] + point->xyz[1] * matrix->m[1][1]
+            + point->xyz[0] * matrix->m[0][1] + matrix->m[3][1];
+        clip[2] = point->xyz[2] * matrix->m[2][2] + point->xyz[1] * matrix->m[1][2]
+            + point->xyz[0] * matrix->m[0][2] + matrix->m[3][2];
+        clip[3] = point->xyz[2] * matrix->m[2][3] + point->xyz[1] * matrix->m[1][3]
+            + point->xyz[0] * matrix->m[0][3] + matrix->m[3][3];
+        float offset[2];
+        offset[0] = clip[3] * scaleX;
+        offset[1] = clip[3] * scaleY;
         clip[2] -= clip[3] * 0.001f;
         if (tess.vertexCount + 4 > 5450 || tess.indexCount + 6 > 0x100000)
             RB_TessOverflow();
@@ -1930,13 +1933,13 @@ static void RB_DrawPoints3D(const GfxCmdDrawPoints *cmd)
         tess.indices[tess.indexCount + 5] = (unsigned short)(tess.vertexCount + 1);
         tess.indexCount += 6;
         const GfxColor *color = (const GfxColor *)point->color;
-        RB_SetVertex4D(tess.vertexCount, clip[0] - offsetX, clip[1] - offsetY,
+        RB_SetVertex4D(tess.vertexCount, clip[0] - offset[0], clip[1] - offset[1],
             clip[2], clip[3], 0.0f, 0.0f, color);
-        RB_SetVertex4D(tess.vertexCount + 1, clip[0] - offsetX, clip[1] + offsetY,
+        RB_SetVertex4D(tess.vertexCount + 1, clip[0] - offset[0], clip[1] + offset[1],
             clip[2], clip[3], 0.0f, 1.0f, color);
-        RB_SetVertex4D(tess.vertexCount + 2, clip[0] + offsetX, clip[1] + offsetY,
+        RB_SetVertex4D(tess.vertexCount + 2, clip[0] + offset[0], clip[1] + offset[1],
             clip[2], clip[3], 1.0f, 1.0f, color);
-        RB_SetVertex4D(tess.vertexCount + 3, clip[0] + offsetX, clip[1] - offsetY,
+        RB_SetVertex4D(tess.vertexCount + 3, clip[0] + offset[0], clip[1] - offset[1],
             clip[2], clip[3], 1.0f, 0.0f, color);
         tess.vertexCount += 4;
     }
@@ -1959,8 +1962,7 @@ static void RB_DrawPointsCmd(GfxRenderCommandExecState *state)
 // PINNED 10031470: PC takes no width; perpendicular offsets precede overflow.
 static void RB_DrawLines2D(int count, const GfxPointVertex *verts)
 {
-    const Material *material = rgp.whiteMaterial;
-    RB_SetTessTechnique(material, 3, 31);
+    RB_SetTessTechnique(rgp.whiteMaterial, 3, 31);
     for (; count > 0; --count, verts += 2)
     {
         float delta[2];
@@ -1999,8 +2001,7 @@ void RB_SetLineMaterialDepthBits(GfxLineMaterialStateView *material, unsigned in
 // PINNED 10031780: debug callers also pass depthTest0; command31 passes1.
 void RB_DrawLines3D(int count, int width, const GfxPointVertex *verts, bool depthTest)
 {
-    const Material *material = rgp.lineMaterial;
-    RB_SetTessTechnique(material, 3, 31);
+    RB_SetTessTechnique(rgp.lineMaterial, 3, 31);
     if (!depthTest)
     {
         // Preserve both PC stores without claiming historical volatile provenance.
