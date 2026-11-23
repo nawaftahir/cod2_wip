@@ -1868,8 +1868,7 @@ static void RB_BlendSavedScreenCmd(GfxRenderCommandExecState *state)
 // PINNED 10030de0: size stays captured; geometry follows any overflow callback.
 static void RB_DrawPoints2D(const GfxCmdDrawPoints *cmd)
 {
-    const Material *material = rgp.whiteMaterial;
-    RB_SetTessTechnique(material, 3, 31);
+    RB_SetTessTechnique(rgp.whiteMaterial, 3, 31);
     float halfSize = cmd->size * 0.5f;
     const GfxPointVertex *point = cmd->verts;
     for (int index = 0; index < cmd->pointCount; ++index, ++point)
