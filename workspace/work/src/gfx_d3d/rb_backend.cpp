@@ -1433,13 +1433,11 @@ static void RB_SetClipPlanesCmd(GfxRenderCommandExecState *state)
     const GfxCmdSetClipPlanes *cmd = (const GfxCmdSetClipPlanes *)state->cmd;
     if (cmd->clipPlaneCount != dxState.clipPlaneCount)
     {
-        R_DX_CALL(dx.device->SetRenderState( D3DRS_CLIPPLANEENABLE,
-            (1u << cmd->clipPlaneCount) - 1 ));
+        R_DX_CALL(dx.device->SetRenderState( D3DRS_CLIPPLANEENABLE, (1 << cmd->clipPlaneCount) - 1 ));
         dxState.clipPlaneCount = cmd->clipPlaneCount;
     }
-    const float *plane = &cmd->clipPlanes[0][0];
-    for (int index = 0; index < cmd->clipPlaneCount; ++index, plane += 4)
-        R_DX_CALL(dx.device->SetClipPlane( index, plane ));
+    for (int planeIndex = 0; planeIndex < cmd->clipPlaneCount; ++planeIndex)
+        R_DX_CALL(dx.device->SetClipPlane( planeIndex, cmd->clipPlanes[planeIndex] ));
     const GfxCmdHeader *header = (const GfxCmdHeader *)state->cmd;
     state->cmd = (const byte *)header + header->byteCount;
 }
