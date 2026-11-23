@@ -1,8 +1,9 @@
 // Video/texture memory detection.
+#undef WIN32_LEAN_AND_MEAN
 #include <initguid.h>
-#include "r_local.h"
-
+#include <windows.h>
 #include <ddraw.h>
+#include "r_local.h"
 
 #pragma comment(lib, "ddraw.lib")
 
