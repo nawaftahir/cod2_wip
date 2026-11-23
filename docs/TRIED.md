@@ -4799,3 +4799,4 @@ Probe C: || chain split into separate ifs with token locals: identical code, rev
 2026-11-23 RB_Set2D: projection.valid[1..3] = 0 as a loop -> byte-identical (xor cx word+byte after matrix copy). Binding still waits on RB_EndSurface->RB_DrawOptimizedTessSurface.
 2026-11-23 RB_DefaultGridColors as six Vector4Set calls -> it and RB_GetLightingAtPoint byte-identical. Chain now waits on RB_DrawGridCellBox.
 2026-11-23 RB_DrawGridCellBox: vec3 origin cell, VectorCopy to mins, maxs = origin + 32/64 -> byte-identical (float-only locals gave right size, frame 12 B short).
+2026-11-23 RB_InsertGridVisLog: (4) plain *(ushort*)&s_vc_log[6*index(+2/+4)] stores, no volatile: retail [esi+eax] operand order but no s_vc_log reloads (99 B, like original 99); (5) same spelling via volatile ref: reloads back, order [eax+esi] again. s_vc_log address never taken in the TU, so the reload cause is still open.
