@@ -205,3 +205,12 @@ R_InitRawImage -> Image_AllocProg) now calls Image_GetAvailableHashLocation out 
 retail 1000d8cd does; R_InitImages byte-identical, nothing else moved. Use it when retail calls
 a helper from one inlined chain but inlines it elsewhere. `inline_depth(1)/(2)` around the
 outer caller had no effect.
+
+## Vector helpers drive x87/store scheduling (PINNED 2026-11-23)
+Retail code was written with the com_math inline helpers (VectorSet, Vector2Set, Vector4Set, VectorAdd,
+VectorSubtract). Inlined helper calls schedule stores and x87 loads differently from the same math
+written per element or in a fused per-axis loop, and a helper argument expression (e.g. -dir[0])
+goes through a stack temp. Converting to helper calls made 9 functions byte-identical on 11-23:
+RB_DefaultGridColors, RB_GetLightingAtPoint, RB_SetVertex2D/3D/4D, RB_SetLitVertex4D,
+RB_DrawSunSprite(Dx7), RB_DrawGridCellBox (vec3 origin + VectorCopy). Index the target directly;
+a pointer local adds a lea base. Check this first on any near-miss with per-element vector code.
