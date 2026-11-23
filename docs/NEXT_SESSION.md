@@ -479,3 +479,9 @@ New tool: ~/gfx_tools/scripts/drift_steps.py (gaps.py steps >= 0x10 in address o
 - Material_LoadPassVertexDecl: hand-inlined UngetToken matches retail's end branch, but LTCG inlines the source Com_Parse even when it is the only Com_Parse call left (not a budget). Retail out-of-line Com_Parse sites: 100192d1 196bf 19bef 19dca 19f91 1b1db; ours has the other five. Side note: that build had same-offset 817052 (alignment only, function grew to 0x27f), not accepted.
 - r_dpvs head: retail has no R_SkinSceneEnt copy between DpvsPlaneViewDist (10005d40) and R_CreateOccluderEdgePlane (10005d70); ours does (10005d80). All known placements already in TRIED.
 - Next: find why retail keeps 100192d1 out of line (compare the five other out-of-line sites' source shapes), then drift_steps from r_dpvs.
+
+## 2026-11-23 (later)
+- .text 0x10a050 (retail 0x10a090), only loss still 0x100191a0. Kept: R_PortalClipPlanes 1440, r_shadowcookie 100278d0 helper (bytes identical), R_CreateShadowCookie 528 (/Op off for it), RB_DrawFloatZDebug/RB_DrawShadowDebug 272, RB_SetClipPlanesCmd 272, RB_SetLightPropertiesCmd 384, R_GenerateOutdoorLookup 208, RB_ProjectParticleCloudAxis closer.
+- Levers that paid: TU-wide optimize("p") can be wrong per function (check x87 spills vs retail); chained a = b = c stores right to left (retail stores in order, and wrong order breaks backEnd binds); `!= N` loops; re-indexing instead of pointer locals.
+- Owner decision needed: move the I_ffloor asm helper so r_outdoor owns its copy (retail 10020530); fixes rb_light -48 and R_OutdoorEncodeHeight bias.
+- Open: Material_LoadTechniqueSet takes name on the stack (retail eax) with the same two callers; R_GetMaterialHashTable copy in r_init (retail none).
