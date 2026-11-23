@@ -4823,3 +4823,5 @@ Probe C: || chain split into separate ifs with token locals: identical code, rev
 2026-11-23 RB_ParticleCloudOriginsMatch: *(b + index) - *(a + index): unchanged (esi+ecx operand order). Reverted.
 2026-11-23 RB_DrawLines2D: non-static (hoping for stack args): still eax regpass, 748 B. Reverted.
 2026-11-23 RB_StretchPicRotateCmd: no-cast vertex + halfSize[2]/center[2] arrays: frame still 0x24 (retail 0x2c), 625 B. Reverted.
+2026-11-23 RB_StretchPicRotateCmd/DrawQuadPicCmd/DrawSpriteCmd: cmd->material passed directly to RB_SetTessTechnique: no code change (so flat). Reverted.
+2026-11-23 RB_DrawQuadPicCmd: (1) no (unsigned short) cast on vertex: movzx gone, but ours still stores indexCount before vertexCount, retail stores vertexCount first and keeps index in ecx; (2) swapping the vertex/index decls: no change; (3) tess.vertexCount = vertex + 4 / tess.indexCount = index + 6: worse (360 B). Reverted.
