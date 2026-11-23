@@ -4798,3 +4798,4 @@ Probe C: || chain split into separate ifs with token locals: identical code, rev
 2026-11-23 RB_GetLightingAtPoint: int corner (retail sar) and nearest-cell coords as locals before RB_GetNearestGridColors (retail left-to-right eval): 82 -> 4 diff lines, stack frame now equal. Left: inlined RB_DefaultGridColors schedules mov eax,1.0f before the first zero store (same in the standalone copy 100362d0); row-0 store reorder gives no change.
 2026-11-23 RB_Set2D: projection.valid[1..3] = 0 as a loop -> byte-identical (xor cx word+byte after matrix copy). Binding still waits on RB_EndSurface->RB_DrawOptimizedTessSurface.
 2026-11-23 RB_DefaultGridColors as six Vector4Set calls -> it and RB_GetLightingAtPoint byte-identical. Chain now waits on RB_DrawGridCellBox.
+2026-11-23 RB_DrawGridCellBox: vec3 origin cell, VectorCopy to mins, maxs = origin + 32/64 -> byte-identical (float-only locals gave right size, frame 12 B short).

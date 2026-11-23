@@ -115,13 +115,14 @@ void RB_DrawGridSampleBox(const float *origin)
 // PINNED 100359c0: integer wrapping precedes signed conversion to float.
 void RB_DrawGridCellBox(int x, int y, int z)
 {
-    vec3_t mins, maxs;
-    mins[0] = (float)(int)(((unsigned int)x - 4096U) << 5);
-    mins[1] = (float)(int)(((unsigned int)y - 4096U) << 5);
-    mins[2] = (float)(int)(((unsigned int)z - 2048U) << 6);
-    maxs[0] = mins[0] + 32.0f;
-    maxs[1] = mins[1] + 32.0f;
-    maxs[2] = mins[2] + 64.0f;
+    vec3_t origin, mins, maxs;
+    origin[0] = (float)(int)(((unsigned int)x - 4096U) << 5);
+    origin[1] = (float)(int)(((unsigned int)y - 4096U) << 5);
+    origin[2] = (float)(int)(((unsigned int)z - 2048U) << 6);
+    VectorCopy(origin, mins);
+    maxs[0] = origin[0] + 32.0f;
+    maxs[1] = origin[1] + 32.0f;
+    maxs[2] = origin[2] + 64.0f;
     R_AddDebugBox(&backEndData->debugGlobals, mins, maxs, colorWhite);
 }
 
