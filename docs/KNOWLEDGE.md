@@ -224,3 +224,18 @@ a pointer local adds a lea base. Check this first on any near-miss with per-elem
 
 ## Mac demo STABS = source-shape oracle (PINNED 2026-11-23)
 The Mac SP demo binary (dev/refrences/Call of Duty 2 Mac Demo/.../MacOS/Call of Duty 2) has full STABS: params, locals and register locals in declaration order with line numbers, block scopes, and the locals of inlined helpers (which reveal helper calls the PC source also makes). The Steam MP Mac binary has names only. Tool: ~/cod2/lab/tn/macshape.py <macho> <names.txt> <out>; sheet for unmatched gfx fns: ~/gfx_tools/measure/macshape.txt (179 of 376).
+
+## Release link (2026-11-23)
+workspace/work/tools/release.mk + release.sh: relinks the current objects as gfx_d3d_mp_x86_s.dll with
+/PDB:c:\builds\crc6_v1\pc\cod2\pc\gfx_d3d_mp_x86_s.pdb, timestamp 0x4345dad9 (timepin.so) and PDB GUID
+{142974c2-5a6c-48f5-b39a-25c1649e5e89} age 1 (guidpin.so). PINNED: all four now equal retail.
+Wine 8 (bookworm image) needs its own shims: libfaketime from bullseye misses __clock_gettime64, and UUIDs
+come from one 192-byte getrandom() buffer, not /dev/urandom. Shims build on the host: gcc -m32 -shared -fPIC -O2.
+Release same-offset 1,366,442 (gate build 1,366,398).
+
+## Rich header (PINNED 2026-11-23, retail vs ours)
+e_lfanew 0x128 vs 0xf8 (retail Rich block has 15 entries, ours 11).
+- prodid 100 build 3077 (/GL C++ objects): retail 121, ours 110 -> 11 translation units missing or merged.
+- retail has prodid 105 build 2067 x3, 95/2179 x1, 93/2067 x2, 93/2179 x6, 93/4035 x3, 95/4035 x1;
+  ours has 95/4035 x2, 93/4035 x11: some library objects in retail come from other library versions.
+- 25/9210 x2, 96/3077 x4, 15/3077 x48, 95/3077 x149, 96/4035 x30, 1/0 x120, 92/3077, 90/3077: equal.
