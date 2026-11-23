@@ -862,35 +862,20 @@ void RB_SetVertex4D(int index, float x, float y, float z, float w,
 {
     if (r_rendererInUse->current.integer == 2)
     {
-        w = 1.0f / w;
-        ((GfxVertexDx7 *)tess.vertexData)[index].xyz[0] = x * w;
-        ((GfxVertexDx7 *)tess.vertexData)[index].xyz[1] = y * w;
-        ((GfxVertexDx7 *)tess.vertexData)[index].xyz[2] = w * z;
-        ((GfxVertexDx7 *)tess.vertexData)[index].normal[0] = 0.0f;
-        ((GfxVertexDx7 *)tess.vertexData)[index].normal[1] = 0.0f;
-        ((GfxVertexDx7 *)tess.vertexData)[index].normal[2] = 1.0f;
+        float invW = 1.0f / w;
+        VectorSet(((GfxVertexDx7 *)tess.vertexData)[index].xyz, x * invW, y * invW, invW * z);
+        VectorSet(((GfxVertexDx7 *)tess.vertexData)[index].normal, 0.0f, 0.0f, 1.0f);
         ((GfxVertexDx7 *)tess.vertexData)[index].color = *color;
-        ((GfxVertexDx7 *)tess.vertexData)[index].texCoord[0] = s;
-        ((GfxVertexDx7 *)tess.vertexData)[index].texCoord[1] = t;
+        Vector2Set(((GfxVertexDx7 *)tess.vertexData)[index].texCoord, s, t);
     }
     else
     {
-        ((GfxVertex *)tess.vertexData)[index].xyzw[0] = x;
-        ((GfxVertex *)tess.vertexData)[index].xyzw[1] = y;
-        ((GfxVertex *)tess.vertexData)[index].xyzw[2] = z;
-        ((GfxVertex *)tess.vertexData)[index].xyzw[3] = w;
-        ((GfxVertex *)tess.vertexData)[index].normal[0] = 0.0f;
-        ((GfxVertex *)tess.vertexData)[index].normal[1] = 0.0f;
-        ((GfxVertex *)tess.vertexData)[index].normal[2] = 1.0f;
+        Vector4Set(((GfxVertex *)tess.vertexData)[index].xyzw, x, y, z, w);
+        VectorSet(((GfxVertex *)tess.vertexData)[index].normal, 0.0f, 0.0f, 1.0f);
         ((GfxVertex *)tess.vertexData)[index].color = *color;
-        ((GfxVertex *)tess.vertexData)[index].texCoord[0] = s;
-        ((GfxVertex *)tess.vertexData)[index].texCoord[1] = t;
-        ((GfxVertex *)tess.vertexData)[index].tangent[0] = 1.0f;
-        ((GfxVertex *)tess.vertexData)[index].tangent[1] = 0.0f;
-        ((GfxVertex *)tess.vertexData)[index].tangent[2] = 0.0f;
-        ((GfxVertex *)tess.vertexData)[index].binormal[0] = 0.0f;
-        ((GfxVertex *)tess.vertexData)[index].binormal[1] = 1.0f;
-        ((GfxVertex *)tess.vertexData)[index].binormal[2] = 0.0f;
+        Vector2Set(((GfxVertex *)tess.vertexData)[index].texCoord, s, t);
+        VectorSet(((GfxVertex *)tess.vertexData)[index].tangent, 1.0f, 0.0f, 0.0f);
+        VectorSet(((GfxVertex *)tess.vertexData)[index].binormal, 0.0f, 1.0f, 0.0f);
     }
 }
 
@@ -900,35 +885,20 @@ void RB_SetLitVertex4D(int index, float x, float y, float z, float w,
 {
     if (r_rendererInUse->current.integer == 2)
     {
-        w = 1.0f / w;
-        ((GfxVertexDx7 *)tess.vertexData)[index].xyz[0] = x * w;
-        ((GfxVertexDx7 *)tess.vertexData)[index].xyz[1] = y * w;
-        ((GfxVertexDx7 *)tess.vertexData)[index].xyz[2] = w * z;
-        ((GfxVertexDx7 *)tess.vertexData)[index].normal[0] = nx;
-        ((GfxVertexDx7 *)tess.vertexData)[index].normal[1] = ny;
-        ((GfxVertexDx7 *)tess.vertexData)[index].normal[2] = nz;
+        float invW = 1.0f / w;
+        VectorSet(((GfxVertexDx7 *)tess.vertexData)[index].xyz, x * invW, y * invW, invW * z);
+        VectorSet(((GfxVertexDx7 *)tess.vertexData)[index].normal, nx, ny, nz);
         ((GfxVertexDx7 *)tess.vertexData)[index].color = *color;
-        ((GfxVertexDx7 *)tess.vertexData)[index].texCoord[0] = s;
-        ((GfxVertexDx7 *)tess.vertexData)[index].texCoord[1] = t;
+        Vector2Set(((GfxVertexDx7 *)tess.vertexData)[index].texCoord, s, t);
     }
     else
     {
-        ((GfxVertex *)tess.vertexData)[index].xyzw[0] = x;
-        ((GfxVertex *)tess.vertexData)[index].xyzw[1] = y;
-        ((GfxVertex *)tess.vertexData)[index].xyzw[2] = z;
-        ((GfxVertex *)tess.vertexData)[index].xyzw[3] = w;
-        ((GfxVertex *)tess.vertexData)[index].normal[0] = nx;
-        ((GfxVertex *)tess.vertexData)[index].normal[1] = ny;
-        ((GfxVertex *)tess.vertexData)[index].normal[2] = nz;
+        Vector4Set(((GfxVertex *)tess.vertexData)[index].xyzw, x, y, z, w);
+        VectorSet(((GfxVertex *)tess.vertexData)[index].normal, nx, ny, nz);
         ((GfxVertex *)tess.vertexData)[index].color = *color;
-        ((GfxVertex *)tess.vertexData)[index].texCoord[0] = s;
-        ((GfxVertex *)tess.vertexData)[index].texCoord[1] = t;
-        ((GfxVertex *)tess.vertexData)[index].tangent[0] = 1.0f;
-        ((GfxVertex *)tess.vertexData)[index].tangent[1] = 0.0f;
-        ((GfxVertex *)tess.vertexData)[index].tangent[2] = 0.0f;
-        ((GfxVertex *)tess.vertexData)[index].binormal[0] = 0.0f;
-        ((GfxVertex *)tess.vertexData)[index].binormal[1] = 1.0f;
-        ((GfxVertex *)tess.vertexData)[index].binormal[2] = 0.0f;
+        Vector2Set(((GfxVertex *)tess.vertexData)[index].texCoord, s, t);
+        VectorSet(((GfxVertex *)tess.vertexData)[index].tangent, 1.0f, 0.0f, 0.0f);
+        VectorSet(((GfxVertex *)tess.vertexData)[index].binormal, 0.0f, 1.0f, 0.0f);
     }
 }
 

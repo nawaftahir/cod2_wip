@@ -4806,3 +4806,7 @@ Probe C: || chain split into separate ifs with token locals: identical code, rev
 2026-11-23 RB_InsertGridVisLog: Mac Steam MP has a single static __ZL8s_vc_log and no count symbol (retail log 10764578, count 1076457c, no address taken anywhere in .text). Probe (6): static struct {byte *entries; int count;} s_vc_log, plain stores: [esi+eax] order but still no reloads (99 B) and loses 0x100376c0. Reverted. Reload cause still open (not escape, not struct).
 2026-11-23 RB_SetVertex2D: VectorSet/Vector4Set/Vector2Set helpers on the indexed vertex (no pointer local) -> byte-identical; scheduling followed the helper calls, as with RB_DefaultGridColors. A vertex pointer local adds a lea base (149 B).
 2026-11-23 RB_SetVertex3D: same Set-helper form -> byte-identical.
+2026-11-23 RB_UpdateViewportConstants: per-function #pragma optimize("p") -> 396 B, 129 lines, worse. Reverted.
+2026-11-23 balanced set (-32/+32, .text stays 0x10a090, same-offset 1,345,626 -> 1,364,197):
+- RB_SetVertex4D / RB_SetLitVertex4D: Set helpers + float invW = 1.0f / w local (reassigning w kept 1/w live, fstp st(0)) -> both byte-identical, -16 slot each.
+- RB_DrawSunSprite / RB_DrawSunSpriteDx7: seed via if/else VectorSet (the -direction[0] arg goes through a temp), sum = VectorAdd(up, right), difference = VectorSubtract(right, up), vertex rows VectorAdd/VectorSubtract with direction -> both byte-identical, +16 slot each.

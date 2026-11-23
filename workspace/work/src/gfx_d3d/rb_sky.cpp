@@ -424,26 +424,22 @@ static void RB_DrawSunSpriteDx7()
     GfxColor color; color.packed = 0xffffffff;
     GfxVertexDx7 *vertices = RB_SetTessQuadDx7(color);
     float scale = ((const GfxSunWorldView *)rgp.world)->sun.spriteSize * 0.001311093f;
-    vec3_t seed = {direction[1], -direction[0], 0.0f}, right, up, sum, difference;
+    vec3_t seed, right, up, sum, difference;
     if (direction[2] * direction[2] > 0.99f)
-    {
-        seed[0] = 1.0f;
-        seed[1] = 0.0f;
-    }
+        VectorSet(seed, 1.0f, 0.0f, 0.0f);
+    else
+        VectorSet(seed, direction[1], -direction[0], 0.0f);
     Vec3Cross(direction, seed, right);
     Vec3Normalize(right);
     for (int axis = 0; axis < 3; ++axis)
         right[axis] *= scale;
     Vec3Cross(right, direction, up);
-    for (int axis = 0; axis < 3; ++axis)
-    {
-        sum[axis] = right[axis] + up[axis];
-        difference[axis] = right[axis] - up[axis];
-        vertices[0].xyz[axis] = sum[axis] + direction[axis];
-        vertices[1].xyz[axis] = difference[axis] + direction[axis];
-        vertices[2].xyz[axis] = direction[axis] - sum[axis];
-        vertices[3].xyz[axis] = direction[axis] - difference[axis];
-    }
+    VectorAdd(up, right, sum);
+    VectorSubtract(right, up, difference);
+    VectorAdd(sum, direction, vertices[0].xyz);
+    VectorAdd(difference, direction, vertices[1].xyz);
+    VectorSubtract(direction, sum, vertices[2].xyz);
+    VectorSubtract(direction, difference, vertices[3].xyz);
     RB_SetViewMatrixForWDx7(0.0f);
     RB_EndSurface();
     RB_SetViewMatrixForWDx7(1.0f);
@@ -464,26 +460,22 @@ static void RB_DrawSunSprite()
     GfxColor color; color.packed = 0xffffffff;
     GfxVertex *vertices = RB_SetTessQuad(color);
     float scale = ((const GfxSunWorldView *)rgp.world)->sun.spriteSize * 0.001311093f;
-    vec3_t seed = {direction[1], -direction[0], 0.0f}, right, up, sum, difference;
+    vec3_t seed, right, up, sum, difference;
     if (direction[2] * direction[2] > 0.99f)
-    {
-        seed[0] = 1.0f;
-        seed[1] = 0.0f;
-    }
+        VectorSet(seed, 1.0f, 0.0f, 0.0f);
+    else
+        VectorSet(seed, direction[1], -direction[0], 0.0f);
     Vec3Cross(direction, seed, right);
     Vec3Normalize(right);
     for (int axis = 0; axis < 3; ++axis)
         right[axis] *= scale;
     Vec3Cross(right, direction, up);
-    for (int axis = 0; axis < 3; ++axis)
-    {
-        sum[axis] = right[axis] + up[axis];
-        difference[axis] = right[axis] - up[axis];
-        vertices[0].xyzw[axis] = sum[axis] + direction[axis];
-        vertices[1].xyzw[axis] = difference[axis] + direction[axis];
-        vertices[2].xyzw[axis] = direction[axis] - sum[axis];
-        vertices[3].xyzw[axis] = direction[axis] - difference[axis];
-    }
+    VectorAdd(up, right, sum);
+    VectorSubtract(right, up, difference);
+    VectorAdd(sum, direction, vertices[0].xyzw);
+    VectorAdd(difference, direction, vertices[1].xyzw);
+    VectorSubtract(direction, sum, vertices[2].xyzw);
+    VectorSubtract(direction, difference, vertices[3].xyzw);
     for (int index = 0; index < 4; ++index)
         vertices[index].xyzw[3] = 0.0f;
     RB_EndSurface();
