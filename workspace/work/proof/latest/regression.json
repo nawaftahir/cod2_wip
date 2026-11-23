@@ -1,8 +1,8 @@
 {
-  "functions": 950,
-  "bytes": 142196,
+  "functions": 964,
+  "bytes": 144110,
   "total": 253580,
-  "percent": 56.07540026815995,
+  "percent": 56.83019165549334,
   "baseline_lost": [],
   "gains": [
     {
@@ -27,6 +27,12 @@
       "target": "0x10001490",
       "bytes": 285,
       "name": "?R_CopyParseParamsToDvars@@YAXPBUSunLightParseParams@@@Z",
+      "object": "r_bsp.obj"
+    },
+    {
+      "target": "0x100015b0",
+      "bytes": 217,
+      "name": "?R_InitWorldDynamicData@@YAXXZ",
       "object": "r_bsp.obj"
     },
     {
@@ -573,6 +579,12 @@
       "target": "0x1000cc80",
       "bytes": 23,
       "name": "?Image_IsCodeImage@@YA_NPBUGfxImage@@@Z",
+      "object": "r_image.obj"
+    },
+    {
+      "target": "0x1000ccb0",
+      "bytes": 53,
+      "name": "?Image_AllocTemp@@YAPAUGfxImage@@XZ",
       "object": "r_image.obj"
     },
     {
@@ -1314,12 +1326,6 @@
       "object": "r_material_load_obj.obj"
     },
     {
-      "target": "0x100191a0",
-      "bytes": 587,
-      "name": "?Material_LoadPassVertexDecl@@YAEPAPBDPAUMaterialPassDx9@@@Z",
-      "object": "r_material_load_obj.obj"
-    },
-    {
       "target": "0x10019400",
       "bytes": 123,
       "name": "?Material_FindShaderConstant@@YAIPBDPBU_D3DXSHADER_CONSTANTTABLE@@PBU_D3DXSHADER_CONSTANTINFO@@0@Z",
@@ -1443,7 +1449,7 @@
       "target": "0x1001d660",
       "bytes": 181,
       "name": "?ConvertQuatToMat@@YAXPBUDObjAnimMat_s@@QAY02M@Z",
-      "object": "com_math.obj"
+      "object": "r_model.obj"
     },
     {
       "target": "0x1001d720",
@@ -1710,6 +1716,12 @@
       "object": "r_rendercmds.obj"
     },
     {
+      "target": "0x100226c0",
+      "bytes": 79,
+      "name": "?R_AddCmdTouchAllImages@@YAXXZ",
+      "object": "r_rendercmds.obj"
+    },
+    {
       "target": "0x10022710",
       "bytes": 172,
       "name": "?R_DescribeFormat@@YAPBDW4_D3DFORMAT@@@Z",
@@ -1890,6 +1902,12 @@
       "object": "r_scene.obj"
     },
     {
+      "target": "0x100247f0",
+      "bytes": 296,
+      "name": "?R_DrawPointLightSurfs@@YAXHPBUPointLightPartition@@@Z",
+      "object": "r_scene.obj"
+    },
+    {
       "target": "0x10024920",
       "bytes": 156,
       "name": "?R_GetClearColor@@YAXPAM@Z",
@@ -1911,6 +1929,12 @@
       "target": "0x10024a80",
       "bytes": 14,
       "name": "?R_SceneNoMultiSample@@YAHXZ",
+      "object": "r_scene.obj"
+    },
+    {
+      "target": "0x10024a90",
+      "bytes": 456,
+      "name": "?R_RenderSceneDepth@@YAXHPBUGfxViewParms@@PAUGfxDrawSurf@@HH@Z",
       "object": "r_scene.obj"
     },
     {
@@ -2056,6 +2080,18 @@
       "bytes": 73,
       "name": "?R_GetMaxModelSurfaceCount@@YAHPBUXModel@@@Z",
       "object": "r_staticmodel.obj"
+    },
+    {
+      "target": "0x100296f0",
+      "bytes": 87,
+      "name": "?R_InitStaticModelDynamicData@@YAXH@Z",
+      "object": "r_staticmodel.obj"
+    },
+    {
+      "target": "0x10029750",
+      "bytes": 43,
+      "name": "?Vec3Avg@@YAXQBM0QAM@Z",
+      "object": "r_staticmodel_load_obj.obj"
     },
     {
       "target": "0x10029780",
@@ -2256,6 +2292,18 @@
       "object": "rb_backend.obj"
     },
     {
+      "target": "0x1002f3f0",
+      "bytes": 28,
+      "name": "?RB_IsDecalHidden@@YA_NPBUGfxDrawMaterialView@@@Z",
+      "object": "rb_backend.obj"
+    },
+    {
+      "target": "0x1002f410",
+      "bytes": 21,
+      "name": "?RB_HasTechnique@@YA_NPBUGfxDrawMaterialView@@H@Z",
+      "object": "rb_backend.obj"
+    },
+    {
       "target": "0x1002fe70",
       "bytes": 211,
       "name": "?RB_ClearScreen@@YAXEPBMME@Z",
@@ -2334,6 +2382,18 @@
       "object": "rb_backend.obj"
     },
     {
+      "target": "0x100340f0",
+      "bytes": 211,
+      "name": "?RB_SetDebugVertex@@YAXHPBMTGfxColor@@@Z",
+      "object": "rb_debug.obj"
+    },
+    {
+      "target": "0x10034700",
+      "bytes": 307,
+      "name": "?RB_DrawDebugPlumes@@YAXPBUGfxViewParms@@@Z",
+      "object": "rb_debug.obj"
+    },
+    {
       "target": "0x100348f0",
       "bytes": 28,
       "name": "?RB_FogOffset@@YA?AW4GfxFogOffset@@XZ",
@@ -2352,6 +2412,12 @@
       "object": "rb_fog.obj"
     },
     {
+      "target": "0x10034c60",
+      "bytes": 48,
+      "name": "?RB_VirtualToSceneRadius@@YAXMPAM0@Z",
+      "object": "rb_imagefilter.obj"
+    },
+    {
       "target": "0x10034ca0",
       "bytes": 536,
       "name": "?RB_GaussianFilterPoints1D@@YAHMHHHPAM0@Z",
@@ -2361,6 +2427,12 @@
       "target": "0x10034ec0",
       "bytes": 282,
       "name": "?RB_GenerateGaussianFilter1D@@YAXMPAHHPAUGfxImageFilterPass@@@Z",
+      "object": "rb_imagefilter.obj"
+    },
+    {
+      "target": "0x10034fe0",
+      "bytes": 448,
+      "name": "?RB_GenerateGaussianFilter2D@@YAXMHHHHPAUGfxImageFilterPass@@@Z",
       "object": "rb_imagefilter.obj"
     },
     {
@@ -2814,6 +2886,18 @@
       "object": "com_shared.obj"
     },
     {
+      "target": "0x1005ecd0",
+      "bytes": 148,
+      "name": "?Com_Memcmp@@YAHPBX0I@Z",
+      "object": "com_shared.obj"
+    },
+    {
+      "target": "0x1005ed70",
+      "bytes": 59,
+      "name": "?Com_Prefetch@@YAXPBXIW4e_prefetch@@@Z",
+      "object": "com_shared.obj"
+    },
+    {
       "target": "0x1005edb0",
       "bytes": 169,
       "name": "?FFT_Init@@YAXPAHPAUcomplex_s@@@Z",
@@ -2904,7 +2988,9 @@
       "object": "common.obj"
     }
   ],
-  "checkpoint_lost": [],
+  "checkpoint_lost": [
+    "0x100191a0"
+  ],
   "excluded_new_library_functions": 93,
   "dependency_objects": [
     "jcapimin.obj",
