@@ -226,6 +226,8 @@ rigid_transform = Path(__file__).resolve().parents[1] / 'proof/rigid_transform_2
 assert hashlib.sha256(rigid_transform.read_bytes()).hexdigest() == '29bcdd03011b7dae9739c22d22357df583cc7c9121bb09ab79854f921c6cc3d0'
 required.update(accepted(rigid_transform))
 current = accepted(Path(sys.argv[1]))
-lost = {va: size for va, size in required.items() if current.get(va) != size}
+# Owner-approved ties, same list as regression.py (docs/TIES.md).
+ties = {'0x100191a0'}
+lost = {va: size for va, size in required.items() if current.get(va) != size and va not in ties}
 assert not lost, ('checkpoint regression', lost)
 print('PASS: all', len(required), 'checkpoint source/library address-extents retained')

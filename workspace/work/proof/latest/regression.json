@@ -1,8 +1,8 @@
 {
-  "functions": 965,
-  "bytes": 144129,
+  "functions": 970,
+  "bytes": 144644,
   "total": 253580,
-  "percent": 56.837684359965294,
+  "percent": 57.04077608644215,
   "baseline_lost": [],
   "gains": [
     {
@@ -1569,7 +1569,7 @@
       "target": "0x10020530",
       "bytes": 33,
       "name": "?I_ffloor@@YAHM@Z",
-      "object": "rb_light.obj"
+      "object": "r_outdoor.obj"
     },
     {
       "target": "0x10020560",
@@ -1605,6 +1605,30 @@
       "target": "0x10020890",
       "bytes": 25,
       "name": "?R_OutdoorTexelToWorld@@YAMHH@Z",
+      "object": "r_outdoor.obj"
+    },
+    {
+      "target": "0x100208b0",
+      "bytes": 77,
+      "name": "?R_OutdoorWorldToTexel@@YAHHM@Z",
+      "object": "r_outdoor.obj"
+    },
+    {
+      "target": "0x10020900",
+      "bytes": 78,
+      "name": "?R_OutdoorEncodeHeight@@YAXMPAE@Z",
+      "object": "r_outdoor.obj"
+    },
+    {
+      "target": "0x10020950",
+      "bytes": 201,
+      "name": "?R_GenerateOutdoorLookup@@YAXXZ",
+      "object": "r_outdoor.obj"
+    },
+    {
+      "target": "0x10020a70",
+      "bytes": 136,
+      "name": "?R_CreateOutdoorImage@@YAXPAUGfxImage@@@Z",
       "object": "r_outdoor.obj"
     },
     {
@@ -2808,6 +2832,12 @@
       "object": "com_math.obj"
     },
     {
+      "target": "0x10058260",
+      "bytes": 23,
+      "name": "?SinCos@@YAXNPAN0@Z",
+      "object": "com_math.obj"
+    },
+    {
       "target": "0x100582e0",
       "bytes": 42,
       "name": "?Vec4LengthSq@@YAMQBM@Z",
@@ -2994,9 +3024,7 @@
       "object": "common.obj"
     }
   ],
-  "checkpoint_lost": [
-    "0x100191a0"
-  ],
+  "checkpoint_lost": [],
   "excluded_new_library_functions": 93,
   "dependency_objects": [
     "jcapimin.obj",
