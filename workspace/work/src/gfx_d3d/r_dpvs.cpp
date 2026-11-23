@@ -731,7 +731,9 @@ int R_PortalClipPlanes(DpvsPlane *planes, int vertexCount, const vec3_t *winding
             if (VectorLengthSquared(normals[index]) != 0.0f)
             {
                 DpvsPlane *plane = &planes[planeCount];
-                memcpy(plane->coeffs, normals[index], sizeof(vec3_t));
+                plane->coeffs[0] = normals[index][0];
+                plane->coeffs[1] = normals[index][1];
+                plane->coeffs[2] = normals[index][2];
                 plane->coeffs[3] = 0.001f - DotProduct(winding[index], plane->coeffs);
                 plane->side[0] = FloatAsInt(plane->coeffs[0]) > 0 ? 12 : 0;
                 plane->side[1] = FloatAsInt(plane->coeffs[1]) > 0 ? 16 : 4;
