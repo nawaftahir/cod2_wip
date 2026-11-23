@@ -2214,16 +2214,15 @@ static void RB_SetLightPropertiesCmd(GfxRenderCommandExecState *state)
 {
     const GfxCmdSetLightProperties *cmd = (const GfxCmdSetLightProperties *)state->cmd;
     RB_EndTessSurface();
-    GfxBackEndLightSettings *light = &backEnd.light[cmd->lightIndex];
-    memcpy(light->ambient, cmd->ambient, sizeof(light->ambient));
-    memcpy(light->color, cmd->color, sizeof(light->color));
-    memcpy(light->specular, cmd->specular, sizeof(light->specular));
-    light->def = cmd->lightDef;
-    memcpy(light->position, cmd->position, sizeof(light->position));
-    memcpy(backEnd.codeConsts[3 + cmd->lightIndex], light->position, 16);
-    memcpy(backEnd.codeConsts[7 + cmd->lightIndex], light->ambient, 16);
-    memcpy(backEnd.codeConsts[5 + cmd->lightIndex], light->color, 16);
-    memcpy(backEnd.codeConsts[9 + cmd->lightIndex], light->specular, 16);
+    memcpy(backEnd.light[cmd->lightIndex].ambient, cmd->ambient, 16);
+    memcpy(backEnd.light[cmd->lightIndex].color, cmd->color, 16);
+    memcpy(backEnd.light[cmd->lightIndex].specular, cmd->specular, 16);
+    backEnd.light[cmd->lightIndex].def = cmd->lightDef;
+    memcpy(backEnd.light[cmd->lightIndex].position, cmd->position, 16);
+    memcpy(backEnd.codeConsts[3 + cmd->lightIndex], backEnd.light[cmd->lightIndex].position, 16);
+    memcpy(backEnd.codeConsts[7 + cmd->lightIndex], backEnd.light[cmd->lightIndex].ambient, 16);
+    memcpy(backEnd.codeConsts[5 + cmd->lightIndex], backEnd.light[cmd->lightIndex].color, 16);
+    memcpy(backEnd.codeConsts[9 + cmd->lightIndex], backEnd.light[cmd->lightIndex].specular, 16);
     const GfxCmdHeader *header = (const GfxCmdHeader *)state->cmd;
     state->cmd = (const byte *)header + header->byteCount;
 }
