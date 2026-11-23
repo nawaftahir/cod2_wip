@@ -226,6 +226,7 @@ static void R_AddShadowReceivers(ShadowCookie *cookie, int sourceCount, int cast
 }
 
 // PINNED 100276d0/499: degenerate caster bounds do not allocate a cookie or view.
+#pragma optimize("p", off)
 static void R_CreateShadowCookie(const GfxViewParms *viewParms, int sourceCount,
     int entIndex, float fade, ShadowCookieList *shadows)
 {
@@ -235,7 +236,7 @@ static void R_CreateShadowCookie(const GfxViewParms *viewParms, int sourceCount,
     R_UpdateXModelBounds(sceneEnt, ent);
     vec3_t size;
     VectorSubtract(sceneEnt->curMaxs, sceneEnt->curMins, size);
-    if (size[1] * size[1] + size[0] * size[0] + size[2] * size[2] == 0.0f)
+    if (size[0] * size[0] + size[1] * size[1] + size[2] * size[2] == 0.0f)
         return;
     ShadowCookie *cookie = &shadows->cookies[shadows->cookieCount++];
     GfxBackEndData *data = frontEndDataOut;
@@ -265,6 +266,7 @@ static void R_CreateShadowCookie(const GfxViewParms *viewParms, int sourceCount,
     }
     R_AddShadowReceivers(cookie, sourceCount, entIndex);
 }
+#pragma optimize("p", on)
 
 // Name unconfirmed; PINNED out-of-line copy 100278d0/19 (color in eax).
 void R_ClearShadowCookieTarget(const float *color)
