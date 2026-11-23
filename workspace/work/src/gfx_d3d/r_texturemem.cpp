@@ -31,6 +31,9 @@ static BOOL WINAPI R_DDEnumCallback(GUID *lpGUID, LPSTR lpDriverDescription, LPS
 {
     unsigned int total;
 
+    // PINNED: retail keeps this literal at 10197600 with no code reference
+    if (!lpGUID)
+        lpDriverDescription = "NULL device";
     if (hm)
         return TRUE;
     total = R_VideoMemoryForDevice(lpGUID);
