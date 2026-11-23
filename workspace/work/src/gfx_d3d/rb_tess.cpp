@@ -906,9 +906,12 @@ static void RB_TessXModelSkinnedUncached(const GfxModelSkinnedSurface *surface)
     if (tess.indexCount & 1)
         RB_TessOverflow();
     unsigned int baseVertex = tess.vertexCount;
-    int stride = r_rendererInUse->current.integer == 2 ? 36 : 64;
-    Com_Memcpy(tess.vertexData + (unsigned short)baseVertex * stride,
-        surface->skinnedVert.variant, vertCount * stride);
+    if (r_rendererInUse->current.integer == 2)
+        Com_Memcpy(tess.vertexData + (unsigned short)baseVertex * 36,
+            surface->skinnedVert.variant, vertCount * 36);
+    else
+        Com_Memcpy(tess.vertexData + (unsigned short)baseVertex * 64,
+            surface->skinnedVert.variant, vertCount * 64);
     tess.vertexCount += vertCount;
     XSurfaceGetTris(xsurf, tess.indices + tess.indexCount, (short)baseVertex);
     tess.indexCount += indexCount;
