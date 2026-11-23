@@ -753,12 +753,13 @@ static void RB_ProjectParticleCloudAxis(const GfxEntity *ent, const float *viewU
     if (viewUp[0] < 0.001f && viewUp[1] < 0.001f)
     {
         axis[0] = ent->radius[0];
-        axis[1] = axis[2] = 0.0f;
+        axis[1] = 0.0f;
+        axis[2] = 0.0f;
         axis[3] = ent->radius[1];
         return;
     }
     axis[0] = viewUp[1];
-    axis[1] = -viewUp[0];
+    axis[1] = viewUp[0] * -1.0f;
     axis[2] = viewUp[0];
     axis[3] = viewUp[1];
     float length = Vec2Length(axis);
