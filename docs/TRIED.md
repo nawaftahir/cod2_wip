@@ -4822,3 +4822,4 @@ Probe C: || chain split into separate ifs with token locals: identical code, rev
 2026-11-23 IntersectPlanes: last-block v[1] as plane[1][3] * (...) (normal operand order): identical output, pop esi still one fld late. Reverted.
 2026-11-23 RB_ParticleCloudOriginsMatch: *(b + index) - *(a + index): unchanged (esi+ecx operand order). Reverted.
 2026-11-23 RB_DrawLines2D: non-static (hoping for stack args): still eax regpass, 748 B. Reverted.
+2026-11-23 RB_StretchPicRotateCmd: no-cast vertex + halfSize[2]/center[2] arrays: frame still 0x24 (retail 0x2c), 625 B. Reverted.
