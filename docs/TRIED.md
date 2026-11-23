@@ -4810,3 +4810,4 @@ Probe C: || chain split into separate ifs with token locals: identical code, rev
 2026-11-23 balanced set (-32/+32, .text stays 0x10a090, same-offset 1,345,626 -> 1,364,197):
 - RB_SetVertex4D / RB_SetLitVertex4D: Set helpers + float invW = 1.0f / w local (reassigning w kept 1/w live, fstp st(0)) -> both byte-identical, -16 slot each.
 - RB_DrawSunSprite / RB_DrawSunSpriteDx7: seed via if/else VectorSet (the -direction[0] arg goes through a temp), sum = VectorAdd(up, right), difference = VectorSubtract(right, up), vertex rows VectorAdd/VectorSubtract with direction -> both byte-identical, +16 slot each.
+2026-11-23 MatrixRotationX: three VectorSet rows -> 114 B (push esi, worse). Reverted.
