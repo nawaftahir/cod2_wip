@@ -390,7 +390,7 @@ float RB_GetLightingAtPoint(const GfxLightGrid *grid, const float *sampleOrigin,
     memset(out, 0, 6 * sizeof(vec4_t));
     float totalWeight = 0.0f;
     float sunWeight = 0.0f;
-    for (unsigned int corner = 0; corner < 8; ++corner)
+    for (int corner = 0; corner < 8; ++corner)
     {
         const GfxLightGridPoint *point = RB_GetValidGridPoint(grid,
             cellX + (corner & 1), cellY + ((corner >> 1) & 1),
@@ -408,9 +408,10 @@ float RB_GetLightingAtPoint(const GfxLightGrid *grid, const float *sampleOrigin,
     {
         if (totalWeight == 0.0f)
         {
-            if (!RB_GetNearestGridColors(grid,
-                cellX + (weights[0][1] > 0.5f), cellY + (weights[1][1] > 0.5f),
-                cellZ + (weights[2][1] > 0.5f), out, &sunWeight))
+            int nearestX = cellX + (weights[0][1] > 0.5f);
+            int nearestY = cellY + (weights[1][1] > 0.5f);
+            int nearestZ = cellZ + (weights[2][1] > 0.5f);
+            if (!RB_GetNearestGridColors(grid, nearestX, nearestY, nearestZ, out, &sunWeight))
                 RB_DefaultGridColors(out);
         }
         else
