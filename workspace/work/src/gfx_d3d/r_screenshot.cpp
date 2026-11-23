@@ -479,11 +479,10 @@ void R_ScreenShotCmd(int type)
 // PINNED 100265e0: the ray is normalized before using its Z for Fresnel alpha.
 static __declspec(noinline) byte R_CubemapShotAlpha(int shotIndex, int column, int row, float n0, float n1)
 {
-    float halfSize = dx.cubemapShotRes * 0.5f;
     vec3_t direction;
-    VectorScale(cubemapShotAxis[shotIndex][0], halfSize, direction);
-    VectorMA(direction, column - halfSize + 0.5f, cubemapShotAxis[shotIndex][1], direction);
-    VectorMA(direction, row - halfSize + 0.5f, cubemapShotAxis[shotIndex][2], direction);
+    VectorScale(cubemapShotAxis[shotIndex][0], dx.cubemapShotRes * 0.5f, direction);
+    VectorMA(direction, column - dx.cubemapShotRes * 0.5f + 0.5f, cubemapShotAxis[shotIndex][1], direction);
+    VectorMA(direction, row - dx.cubemapShotRes * 0.5f + 0.5f, cubemapShotAxis[shotIndex][2], direction);
     Vec3Normalize(direction);
     return (byte)I_fround(FresnelTerm(n0, n1, direction[2]) * 255.0f);
 }
