@@ -548,9 +548,10 @@ static void RB_TessCylinder(const GfxEntity *ent)
 static void RB_TessCylinderDx7(const GfxEntity *ent)
 {
     float center[3];
-    for (int component = 0; component < 3; ++component)
-        center[component] = (ent->origin[component] + ent->endpos[component]) * 0.5f
-            - backEnd.lodParms.origin[component];
+    center[0] = (ent->origin[0] + ent->endpos[0]) * 0.5f;
+    center[1] = (ent->origin[1] + ent->endpos[1]) * 0.5f;
+    center[2] = (ent->origin[2] + ent->endpos[2]) * 0.5f;
+    VectorSubtract(center, backEnd.lodParms.origin, center);
     float distance = Vec3Normalize(center);
     float desired = (1.0f - (distance * backEnd.lodParms.scale + backEnd.lodParms.bias)
         * 0.0009765625f) * 32.0f;
@@ -562,8 +563,7 @@ static void RB_TessCylinderDx7(const GfxEntity *ent)
     int vertCount = segments * 2;
     RB_CheckOverflow(vertCount + 2, segments * 6);
     float direction[3], right[3], up[3];
-    for (int component = 0; component < 3; ++component)
-        direction[component] = ent->origin[component] - ent->endpos[component];
+    VectorSubtract(ent->origin, ent->endpos, direction);
     Vec3Normalize(direction);
     MakeNormalVectors(direction, right, up);
     GfxVertexDx7 *vertices = (GfxVertexDx7 *)tess.vertexData + tess.vertexCount;
@@ -573,9 +573,9 @@ static void RB_TessCylinderDx7(const GfxEntity *ent)
     rgba.array[0] = ent->materialRGBA[2];
     rgba.array[3] = ent->materialRGBA[3];
     unsigned int color = rgba.packed;
-    float inverseSegments = 1.0f / segments, coordinate = 0.0f;
+    float coordinate = 0.0f;
     float sine, cosine;
-    FastSinCos(inverseSegments * 6.2831855f, &sine, &cosine);
+    FastSinCos(1.0f / segments * 6.2831855f, &sine, &cosine);
     float x = 1.0f, y = 0.0f;
     int first;
     for (first = 0; first < vertCount; first += 2)
@@ -588,7 +588,7 @@ static void RB_TessCylinderDx7(const GfxEntity *ent)
         vertices[first].texCoord[0] = vertices[first + 1].texCoord[0] = coordinate;
         vertices[first].texCoord[1] = 1.0f;
         vertices[first + 1].texCoord[1] = 0.0f;
-        coordinate += inverseSegments;
+        coordinate += 1.0f / segments;
         float nextX = x * cosine - y * sine;
         float nextY = y * cosine + x * sine;
         x = nextX;

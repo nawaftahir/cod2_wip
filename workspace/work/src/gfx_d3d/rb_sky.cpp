@@ -269,8 +269,10 @@ static void RB_TessSunBillboard(float width, float height, GfxColor color)
     RB_ProjectionMatrixChanged();
     RB_SetViewMatrix(&identity);
     GfxVertex *vertices = RB_SetTessQuad(color);
-    float zBias = clip[3] * -0.001f;
-    float yOffset = clip[3] * height, xOffset = clip[3] * width;
+    float offset[3];
+    offset[0] = clip[3] * height;
+    offset[1] = clip[3] * -0.001f;
+    offset[2] = clip[3] * width;
     for (int index = 0; index < 4; ++index)
     {
         vertices[index].xyzw[0] = clip[0];
@@ -278,12 +280,10 @@ static void RB_TessSunBillboard(float width, float height, GfxColor color)
         vertices[index].xyzw[2] = clip[2];
         vertices[index].xyzw[3] = clip[3];
     }
-    vertices[0].xyzw[0] += xOffset; vertices[0].xyzw[1] += yOffset;
-    vertices[1].xyzw[0] += xOffset; vertices[1].xyzw[1] -= yOffset;
-    vertices[2].xyzw[0] -= xOffset; vertices[2].xyzw[1] -= yOffset;
-    vertices[3].xyzw[0] -= xOffset; vertices[3].xyzw[1] += yOffset;
-    for (int index = 0; index < 4; ++index)
-        vertices[index].xyzw[2] += zBias;
+    vertices[0].xyzw[0] += offset[2]; vertices[0].xyzw[1] += offset[0]; vertices[0].xyzw[2] += offset[1];
+    vertices[1].xyzw[0] += offset[2]; vertices[1].xyzw[1] -= offset[0]; vertices[1].xyzw[2] += offset[1];
+    vertices[2].xyzw[0] -= offset[2]; vertices[2].xyzw[1] -= offset[0]; vertices[2].xyzw[2] += offset[1];
+    vertices[3].xyzw[0] -= offset[2]; vertices[3].xyzw[1] += offset[0]; vertices[3].xyzw[2] += offset[1];
 }
 
 // Name unconfirmed; PINNED 1003b310/407: fraction of a width x height sun sprite that lands on screen
