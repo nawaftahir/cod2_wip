@@ -5026,3 +5026,6 @@ Probe C: || chain split into separate ifs with token locals: identical code, rev
 - R_MarkFragments: triangle facing dot and length in 2,1,0 term order (k1): so +1 (1,588,085); kept.
 - R_MarkFragments: dists[4] in 1,2,0 term order (k2): so 1,588,094; kept. Frame still 12 B smaller than retail (Mac has scaledNormal/scaledDot/pingPong locals).
 - XSurfaceGetVerts: helper term orders set to retail blend-path order (x1): function bytes identical to before (term order has no effect here); reverted. Gap 0x2d6 vs 0x34a is structural.
+2026-11-25 m0 (gfx/m0-cube2): RB_Benchmark3D first vertex as center + (axis1 + axis2): MATCH (1009 B), 5 fewer relocs (retail count); .reloc 0x135d8 (-4, page parity). pragma p is required (without it .text +0x200).
+2026-11-25 m0 (gfx/m0-cube2): R_CullModelEntity with sceneEnt/ent taken first and the large-bounds test as nested && / || (5 compares, retail shape): MATCH (283 B), +2 relocs on page 0x8000 -> .reloc 0x135dc == retail, .text exact, no loss, so 1601794.
+2026-11-25 m0: R_ProcessFrontendCmdInternal reloc count already equals retail (12); its diff is case block order only (retail 0,1,2,6/7,5,4,3). Not touched.

@@ -1148,17 +1148,19 @@ Bool R_BoundsTooLargeForCellSplit(const vec_t *mins, const vec_t *maxs)
 // PINNED 100087a0/283: bypass cell splitting only for two oversized dimensions.
 static void R_CullModelEntity(int entIndex, DpvsPlane *planes, int planeCount)
 {
+    GfxSceneEntity *sceneEnt = &scene.sceneEnts[entIndex];
+    GfxEntity *ent = &scene.def.entities[entIndex];
     vec3_t bounds[2];
     R_GetModelEntityBounds(entIndex, bounds[0], bounds[1]);
     if (R_IsBoundsOutsideViewNoStack(planes, planeCount, bounds[0]))
         return;
-    int large = (bounds[1][0] - bounds[0][0] > 1536.0f)
-        + (bounds[1][1] - bounds[0][1] > 1536.0f)
-        + (bounds[1][2] - bounds[0][2] > 1536.0f);
-    if (large < 2 && R_FilterEntityIntoCells_r(rgp.world->nodes, entIndex, bounds[0], bounds[1]) != -1)
+    bool large;
+    if (bounds[1][0] - bounds[0][0] > 1536.0f)
+        large = bounds[1][1] - bounds[0][1] > 1536.0f || bounds[1][2] - bounds[0][2] > 1536.0f;
+    else
+        large = bounds[1][1] - bounds[0][1] > 1536.0f && bounds[1][2] - bounds[0][2] > 1536.0f;
+    if (!large && R_FilterEntityIntoCells_r(rgp.world->nodes, entIndex, bounds[0], bounds[1]) != -1)
         return;
-    GfxSceneEntity *sceneEnt = &scene.sceneEnts[entIndex];
-    GfxEntity *ent = &scene.def.entities[entIndex];
     R_UpdateXModelBounds(sceneEnt, ent);
     ri.CG_CullIn(sceneEnt->cent);
     R_SkinSceneEnt(sceneEnt, ent);
