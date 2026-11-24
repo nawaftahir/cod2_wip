@@ -5019,3 +5019,10 @@ Probe C: || chain split into separate ifs with token locals: identical code, rev
 2026-11-25 m0: R_WatersEquivalent mag1Sq before mag0Sq alone: so -4, worse. Reverted.
 2026-11-25 m0: R_WatersEquivalent dot as running sum w0[1]w1[1] + w1[0]w0[0]: layout shift, so 1482746. Reverted.
 2026-11-25 m0: R_DpvsPlaneSetDist running sum with last term coeffs[0]*point[0]: SetDistAndSides element-0 still differs (load/mov schedule), loses R_SetupDpvsForPoint (389 B) for so +133. Reverted (net matched bytes down).
+2026-11-25 gfx/m2 R_SetShadowViewParms (10027290/673, ours 694): PINNED retail keeps the per-corner i loop rolled (edx index *4, ecx walks &axis[i][1], dot order point[2],point[0],point[1]); ours unrolls it. Retail matrix loop computes the ortho scale for every i, then for column 2 copies axis[i][row], stores (min+max)*-0.5 and multiplies the four entries by 1/sc_length in place; other columns store axis*scale and (min+max)*scale*const. Probes: dot as running sum in retail order = 0x2da (.text +0x20); matrix loop restructured to the retail column-2 branch = 0x308 (.text +0x60). Both reverted.
+- R_SetShadowViewParms: corner inner loop over a walking `dir` row pointer (j1): still 0x2b6 vs 0x2a1, so flat; reverted.
+- R_SetShadowViewParms: same with `i != 3` (j2): text 0x10a010, so 744,432, layout broken; reverted.
+- R_SetShadowViewParms: `!=` loop bounds + column-2 copy-then-scale + reversed max compare (j3): text 0x10a070, so 766,688; reverted.
+- R_MarkFragments: triangle facing dot and length in 2,1,0 term order (k1): so +1 (1,588,085); kept.
+- R_MarkFragments: dists[4] in 1,2,0 term order (k2): so 1,588,094; kept. Frame still 12 B smaller than retail (Mac has scaledNormal/scaledDot/pingPong locals).
+- XSurfaceGetVerts: helper term orders set to retail blend-path order (x1): function bytes identical to before (term order has no effect here); reverted. Gap 0x2d6 vs 0x34a is structural.
