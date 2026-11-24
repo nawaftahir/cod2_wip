@@ -229,11 +229,11 @@ void R_ClearEntityRecord(GfxEntity *ent)
 // PINNED 10023780/128; private helper name unconfirmed.
 void R_CopyRefEntityToScene(int entIndex, const GfxEntity *refEnt, GfxModel sceneModel)
 {
+    GfxSceneEntity *sceneEnt = &scene.sceneEnts[entIndex];
     GfxEntity *ent = &scene.def.entities[entIndex];
     *ent = *refEnt;
     if (refEnt->scale == 0.0f)
         ent->scale = 1.0f;
-    GfxSceneEntity *sceneEnt = &scene.sceneEnts[entIndex];
     memset(sceneEnt, 0, sizeof(*sceneEnt));
     if (refEnt->reType >= 4)
         R_AddDrawSurf(refEnt->customMaterial, entIndex, 31, &s_entitySurface);
