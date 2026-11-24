@@ -1196,14 +1196,14 @@ void R_RenderScene(const refdef_t *refdef)
     GfxViewParms *viewParms = &data->viewParms[data->viewParmCount++];
     R_SetViewParmsForScene(viewParms, refdef);
     GfxSceneRenderOptions options;
-    R_SetSceneRenderOptions(refdef, &options);
+    options.blurRadius = refdef->blurRadius;
+    options.fullScreen = refdef->width == vidConfig.width && refdef->height == vidConfig.height;
     const GfxViewParms *cullView = r_lockPvs->current.enabled ? &lockPvsViewParms : viewParms;
     R_UpdateFrameFog();
     R_GenerateSceneCommands(cullView, refdef->viewIndex, viewParms, &options);
-    const dvar_t *debugCounts = r_debugEntCounts;
-    if (debugCounts->current.integer && scene.def.entityCount > debugCounts->current.integer)
+    if (r_debugEntCounts->current.integer && scene.def.entityCount > r_debugEntCounts->current.integer)
     {
-        ri.Dvar_SetInt(debugCounts, 0);
+        ri.Dvar_SetInt(r_debugEntCounts, 0);
         R_DumpSceneEntities();
     }
 }
