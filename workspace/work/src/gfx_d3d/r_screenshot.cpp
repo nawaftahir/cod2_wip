@@ -615,8 +615,9 @@ void R_SaveCubemapShot(const char *filename, int shotIndex, float n0, float n1)
 // Name unconfirmed; PINNED 10026ab0/121: retail keeps a standalone copy.
 static __forceinline void R_GetDirForCubemapPixel(int faceIndex, float x, float y, float *dir)
 {
-    VectorMA(cubemapShotAxis[faceIndex + 1][0], x, cubemapShotAxis[faceIndex + 1][1], dir);
-    VectorMA(dir, y, cubemapShotAxis[faceIndex + 1][2], dir);
+    int shotIndex = faceIndex + 1;
+    VectorMA(cubemapShotAxis[shotIndex][0], x, cubemapShotAxis[shotIndex][1], dir);
+    VectorMA(dir, y, cubemapShotAxis[shotIndex][2], dir);
     Vec3Normalize(dir);
 }
 
@@ -638,12 +639,12 @@ void R_CubemapLightingForDir(float (**linearColors)[3], int width, int height, c
     {
         for (y = 0; y < height; ++y)
         {
-            yCoord = ((y + 0.5f) + (y + 0.5f)) / height - 1.0f;
             for (x = 0; x < width; ++x)
             {
+                yCoord = ((y + 0.5f) + (y + 0.5f)) / height - 1.0f;
                 xCoord = ((x + 0.5f) + (x + 0.5f)) / width - 1.0f;
                 R_GetDirForCubemapPixel(faceIndex, xCoord, yCoord, sourceDir);
-                facing = sourceDir[2] * dir[2] + sourceDir[1] * dir[1] + sourceDir[0] * dir[0];
+                facing = sourceDir[0] * dir[0] + sourceDir[1] * dir[1] + sourceDir[2] * dir[2];
                 if (!(facing <= 0.0f))
                 {
                     VectorMA(color, facing, linearColors[faceIndex][y * width + x], color);
@@ -663,7 +664,6 @@ void R_CubemapLightingForDir(float (**linearColors)[3], int width, int height, c
     pixel[3] = 0xff;
 }
 
-#pragma optimize("p", on)
 void R_CubemapLighting(float (**linearColors)[3], int width, int height, const float *baseColor, unsigned char **pixels)
 {
     float dir[3];
@@ -677,9 +677,9 @@ void R_CubemapLighting(float (**linearColors)[3], int width, int height, const f
     {
         for (y = 0; y < height; ++y)
         {
-            yCoord = ((y + 0.5f) + (y + 0.5f)) / height - 1.0f;
             for (x = 0; x < width; ++x)
             {
+                yCoord = ((y + 0.5f) + (y + 0.5f)) / height - 1.0f;
                 xCoord = ((x + 0.5f) + (x + 0.5f)) / width - 1.0f;
                 R_GetDirForCubemapPixel(faceIndex, xCoord, yCoord, dir);
                 R_CubemapLightingForDir(linearColors, width, height, dir, baseColor, &pixels[faceIndex][4 * (y * width + x)]);
@@ -687,7 +687,6 @@ void R_CubemapLighting(float (**linearColors)[3], int width, int height, const f
         }
     }
 }
-#pragma optimize("p", off)
 
 static void R_CubemapShotExtractLinearLight(unsigned char **pixels, int width, int height, float (**linearColors)[3])
 {
