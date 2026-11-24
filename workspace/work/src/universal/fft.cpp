@@ -36,14 +36,17 @@ void FFT(complex_s *data, unsigned long log2_count, unsigned long stride, int *b
 	int iStep;
 
 	count = 1 << log2_count;
+	int shift = 8 - log2_count;
 	for (i = 0; i < count; i++)
 	{
-		int j = bitSwap[i] >> (8 - log2_count);
+		int j = bitSwap[i] >> shift;
 		if (j < i)
 		{
-			complex_s temp = data[i * stride];
-			data[i * stride] = data[j * stride];
-			data[j * stride] = temp;
+			complex_s *a = &data[i * stride];
+			complex_s *b = &data[j * stride];
+			complex_s temp = *a;
+			*a = *b;
+			*b = temp;
 		}
 	}
 
