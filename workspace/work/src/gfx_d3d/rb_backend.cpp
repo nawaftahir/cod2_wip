@@ -2707,14 +2707,16 @@ float RB_TestTransformDynamic(const Material *material)
 // PINNED 100339b0: four static/skinned report values are genuinely zero.
 static void RB_TestTransform()
 {
-    float result = RB_Benchmark2D(rgp.whiteMaterial, 0.0f, 0.0f, 1362) / 60.0f;
+    float staticRate = RB_TestTransformStatic();
+    float skinnedRate = RB_TestTransformSkinned();
+    float dynamicRate = RB_TestTransformDynamic(rgp.whiteMaterial);
     ri.Printf(0, "-----------------------------------------------\n");
-    ri.Printf(0, "static vertex data    %8.0f verts/sec @ 60Hz\n", 0.0);
-    ri.Printf(0, "static vertex data    %8.0f tris/sec @ 60Hz\n", 0.0);
-    ri.Printf(0, "skinned vertex data   %8.0f verts/sec @ 60Hz\n", 0.0);
-    ri.Printf(0, "skinned vertex data   %8.0f tris/sec @ 60Hz\n", 0.0);
-    ri.Printf(0, "dynamic vertex data   %8.0f verts/sec @ 60Hz\n", result * 4.0f);
-    ri.Printf(0, "dynamic vertex data   %8.0f tris/sec @ 60Hz\n", result * 2.0f);
+    ri.Printf(0, "static vertex data    %8.0f verts/sec @ 60Hz\n", staticRate * 4.0f);
+    ri.Printf(0, "static vertex data    %8.0f tris/sec @ 60Hz\n", staticRate * 2.0f);
+    ri.Printf(0, "skinned vertex data   %8.0f verts/sec @ 60Hz\n", skinnedRate * 4.0f);
+    ri.Printf(0, "skinned vertex data   %8.0f tris/sec @ 60Hz\n", skinnedRate * 2.0f);
+    ri.Printf(0, "dynamic vertex data   %8.0f verts/sec @ 60Hz\n", dynamicRate * 4.0f);
+    ri.Printf(0, "dynamic vertex data   %8.0f tris/sec @ 60Hz\n", dynamicRate * 2.0f);
     ri.Printf(0, "-----------------------------------------------\n");
 }
 
