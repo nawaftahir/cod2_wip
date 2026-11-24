@@ -9,4 +9,4 @@ $(REL): $(OBJS)
 	wineserver -k 2>/dev/null; export WINESERVER=/usr/lib/wine/wineserver32 TIMEPIN=1128651481 TZ=UTC GUIDPIN=$(PDB_GUID) LD_PRELOAD="/rel/timepin.so /rel/guidpin.so"; \
 	$(LINK) /nologo /DLL /LTCG /DEBUG '/PDB:c:\builds\crc6_v1\pc\cod2\pc\gfx_d3d_mp_x86_s.pdb' /OPT:NOREF /OPT:NOICF /BASE:0x10000000 \
 	/MAP:$(subst /,\\,$(B))\\release\\gfx_d3d_mp_x86_s.map $(XL) /LIBPATH:Z:\\dxsdk\\Lib /LIBPATH:Z:\\dxsdk\\Lib\\x86 $(ROOTS) \
-	/OUT:$(subst /,\\,$(REL)) $(subst /,\\,$(OBJS)) d3d9.lib d3dx9.lib DxErr9.lib uuid.lib user32.lib gdi32.lib advapi32.lib > $(B)/release/link.log 2>&1 || { tail -10 $(B)/release/link.log; exit 1; }
+	/OUT:$(subst /,\\,$(REL)) $(subst /,\\,$(OBJS)) d3d9.lib d3dx9.lib DxErr9.lib uuid.lib ddraw.lib kernel32.lib user32.lib gdi32.lib advapi32.lib > $(B)/release/link.log 2>&1 || { tail -10 $(B)/release/link.log; exit 1; }

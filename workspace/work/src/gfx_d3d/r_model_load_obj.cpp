@@ -3,7 +3,7 @@
 #include "imports.h"
 
 Material *Material_Register(const char *name, int imageTrack);
-char *_strlwr(char *string);
+char *strlwr(char *string);
 
 // PINNED 10020400/278: API59 slot97; Mac 1.3 calls this R_LoadXSkins.
 Material ***R_LoadXModelSkins(const XModel *model)
@@ -26,7 +26,7 @@ Material ***R_LoadXModelSkins(const XModel *model)
         {
             char name[64];
             strcpy(name, ri.XModelGetSurfaceName(model, index, lod));
-            _strlwr(name);
+            strlwr(name);
             skins[lod][index] = *name ? Material_Register(name, 8) : rgp.defaultMaterial;
         }
         next = end;
