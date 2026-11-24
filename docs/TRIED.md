@@ -5008,3 +5008,6 @@ Probe C: || chain split into separate ifs with token locals: identical code, rev
 2026-11-25 m0: R_WatersEquivalent mag1Sq before mag0Sq (tested together with the edge-plane probe, which alone breaks .text): result unknown on its own; retest alone.
 2026-11-25 m0: R_IsAabbOutsideView occluder test as `dist > 0` or via R_DpvsPlaneNearCornerInFront (retail jne): .text shrinks to 0x10a050, so 749198. Reverted.
 2026-11-25 m0: R_FrustumClipPlanes plane coeff as running sum (s1m1, m3s3, m0s0, s2m2): j=0 term order now retail, j=1..3 retail starts m3s3/m1s1/m2s2/m0s0 instead, and esi bias +8 vs +0xc; so 1588105 -> 1588107. Kept.
+2026-11-25 m0: R_WatersEquivalent mag1Sq before mag0Sq alone: so -4, worse. Reverted.
+2026-11-25 m0: R_WatersEquivalent dot as running sum w0[1]w1[1] + w1[0]w0[0]: layout shift, so 1482746. Reverted.
+2026-11-25 m0: R_DpvsPlaneSetDist running sum with last term coeffs[0]*point[0]: SetDistAndSides element-0 still differs (load/mov schedule), loses R_SetupDpvsForPoint (389 B) for so +133. Reverted (net matched bytes down).
