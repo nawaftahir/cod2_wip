@@ -92,7 +92,7 @@ typedef char DxBlendOpOffset[(offsetof(DxGlobals, hasBlendOp) == 0x2d7c) ? 1 : -
 typedef char DxAlphaBlendOffset[(offsetof(DxGlobals, hasSeparateAlphaBlend) == 0x2d7d) ? 1 : -1];
 
 
-Bool Material_ParseEmptyFunctionCall(const char **text);
+bool Material_ParseEmptyFunctionCall(const char **text);
 void Material_SetPassOptionDx7(const PassOptionDx7 *option,
     MaterialPassDx7 *pass, Bool enabled);
 void Material_InitPassOptionsDx7(MaterialPassDx7 *pass);
@@ -253,7 +253,7 @@ typedef char materialBinaryLayoutCheck[(sizeof(Material) == 68 &&
     sizeof(water_t) == 68 && offsetof(water_t, image) == 64) ? 1 : -1];
 
 Bool Material_ParseVector(const char **text, int elemCount, float *vector);
-Bool Material_ParseEmptyFunctionCall(const char **text);
+bool Material_ParseEmptyFunctionCall(const char **text);
 void Material_SetPassOptionDx7(const PassOptionDx7 *option,
     MaterialPassDx7 *pass, Bool enabled);
 void Material_InitPassOptionsDx7(MaterialPassDx7 *pass);
@@ -380,7 +380,7 @@ Bool Material_ParseSamplerSource(const char **text, MaterialShaderArgument *argu
 Bool Material_FindScalarSamplerSource(const char *name, const CodeSamplerSource *sources,
     MaterialShaderArgument *argument);
 Bool Material_ParseVector(const char **text, int elemCount, float *vector);
-Bool Material_ParseEmptyFunctionCall(const char **text);
+bool Material_ParseEmptyFunctionCall(const char **text);
 void Material_SetPassOptionDx7(const PassOptionDx7 *option,
     MaterialPassDx7 *pass, Bool enabled);
 void Material_InitPassOptionsDx7(MaterialPassDx7 *pass);
@@ -1650,19 +1650,21 @@ __declspec(noinline) Bool Material_LoadPassPixelShader(const char **text, Materi
 // PINNED 1001aaa0: state, declaration, vertex shader, then pixel shader.
 Bool Material_LoadPassDx9(const char **text, MaterialPassDx9 *pass, byte *techFlags)
 {
-    if (!Material_LoadPassStateMap(text, &pass->stateMap)
-        || !Material_LoadPassVertexDecl(text, pass)
-        || !Material_LoadPassVertexShader(text, pass, techFlags))
+    if (!Material_LoadPassStateMap(text, &pass->stateMap))
         return 0;
-    return Material_LoadPassPixelShader(text, pass, techFlags) != 0;
+    if (Material_LoadPassVertexDecl(text, pass) && Material_LoadPassVertexShader(text, pass, techFlags))
+        return Material_LoadPassPixelShader(text, pass, techFlags) != 0;
+    return 0;
 }
 
 // These helper names describe the pinned1001aaf0--1001ad10 bodies.
-Bool Material_ParseEmptyFunctionCall(const char **text)
+bool Material_ParseEmptyFunctionCall(const char **text)
 {
-    if (!Com_MatchToken(text, "(", 1) || !Com_MatchToken(text, ")", 1))
-        return 0;
-    return Com_MatchToken(text, ";", 1) != 0;
+    if (!Com_MatchToken(text, "(", 1))
+        return false;
+    if (Com_MatchToken(text, ")", 1))
+        return Com_MatchToken(text, ";", 1) != 0;
+    return false;
 }
 
 void Material_SetPassOptionDx7(const PassOptionDx7 *option,
@@ -1698,11 +1700,11 @@ static void Material_ParsePassOptionDx7(const char **text, MaterialPassDx7 *pass
 
 Bool Material_LoadPassOptionsDx7(const char **text, MaterialPassDx7 *pass)
 {
-    Bool finished;
     Bool error;
+    Bool finished;
     Material_InitPassOptionsDx7(pass);
-    error = 0;
     finished = 0;
+    error = 0;
     while (!error)
     {
         Material_ParsePassOptionDx7(text, pass, &finished, &error);
@@ -1716,9 +1718,11 @@ Bool Material_LoadPassOptionsDx7(const char **text, MaterialPassDx7 *pass)
 Bool Material_LoadPassSamplerDx7(const char **text, int samplerIndex,
     MaterialShaderArgument *argument)
 {
-    if (!Material_ParseNamedIndex(text, "texture", samplerIndex)
-        || !Com_MatchToken(text, "=", 1)
-        || !Material_ParseSamplerSource(text, argument))
+    if (!Material_ParseNamedIndex(text, "texture", samplerIndex))
+        return 0;
+    if (!Com_MatchToken(text, "=", 1))
+        return 0;
+    if (!Material_ParseSamplerSource(text, argument))
         return 0;
     return Material_MatchToken(text, ";");
 }
