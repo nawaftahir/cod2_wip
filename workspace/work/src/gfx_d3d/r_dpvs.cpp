@@ -808,13 +808,12 @@ void R_SetupOccludersForCell(const GfxCell *cell, const DpvsPlane *planes, int p
         }
         for (int edgeIndex = 0; edgeIndex < occluder->edgeCount; ++edgeIndex)
         {
-            GfxOccluderEdge *edge = &occluder->edges[edgeIndex];
-            if (edge->plane[0]->u.frontal == edge->plane[1]->u.frontal)
+            if (occluder->edges[edgeIndex].plane[0]->u.frontal == occluder->edges[edgeIndex].plane[1]->u.frontal)
                 continue;
             if (r_showPortals->current.integer)
-                R_AddDebugLine(&frontEndDataOut->debugGlobals, *edge->vertex[0], *edge->vertex[1], colorMagenta);
-            int side = edge->plane[0]->u.frontal;
-            R_CreateOccluderEdgePlane(*edge->vertex[!side], *edge->vertex[side],
+                R_AddDebugLine(&frontEndDataOut->debugGlobals, *occluder->edges[edgeIndex].vertex[0], *occluder->edges[edgeIndex].vertex[1], colorMagenta);
+            int side = occluder->edges[edgeIndex].plane[0]->u.frontal;
+            R_CreateOccluderEdgePlane(*occluder->edges[edgeIndex].vertex[!side], *occluder->edges[edgeIndex].vertex[side],
                 &activeOccluderPlanes.planes[activeOccluderPlanes.count]);
             ++activeOccluderPlanes.count;
         }
