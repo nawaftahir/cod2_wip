@@ -1322,8 +1322,9 @@ static void R_AddStaticModelWithCull(int smodelIndex, DpvsPlane *planes,
 // PINNED 10009690/55.
 static void R_AddCellCullGroups(const GfxCell *cell, DpvsPlane *planes, int planeCount)
 {
+    int count = cell->cullGroupCount;
     const int *groups = cell->cullGroups;
-    for (int i = cell->cullGroupCount; i != 0; --i, ++groups)
+    for (; count != 0; --count, ++groups)
     {
         int groupIndex = *groups;
         if (rg.cullGroups[groupIndex].viewCount != scene.viewCount)
