@@ -406,6 +406,13 @@ float Image_IdentityFloat(float value)
 // Blend weights for the 32x32 lightmap-weights image (0x1000fd70); name unconfirmed (no reference names it).
 void R_GetLightmapWeightsForDir(const float *dir, float *weights)
 {
+    // Name unconfirmed. Unused basis directions, kept by retail at 101938c4.
+    static const vec3_t lightmapBasisDirs[4] = {
+        {0.0f, 0.0f, 1.0f},
+        {0.0f, 0.81649655f, 0.57735026f},
+        {-0.70710677f, -0.40824828f, 0.57735026f},
+        {0.70710677f, -0.40824828f, 0.57735026f}
+    };
     float angle;
 
     angle = atan2(dir[1], dir[0]) * 0.47746482f - 0.75f;

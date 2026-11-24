@@ -92,15 +92,6 @@ typedef char DxBlendOpOffset[(offsetof(DxGlobals, hasBlendOp) == 0x2d7c) ? 1 : -
 typedef char DxAlphaBlendOffset[(offsetof(DxGlobals, hasSeparateAlphaBlend) == 0x2d7d) ? 1 : -1];
 
 
-// PINNED10190250: five named bytes in the PC DX7 pass.
-static const PassOptionDx7 s_passOptionsDx7[] =
-{
-    { "gridLighting", offsetof(MaterialPassDx7, gridLighting) },
-    { "projectToInfinity", offsetof(MaterialPassDx7, projectToInfinity) },
-    { "ambientLighting", offsetof(MaterialPassDx7, ambientLighting) },
-    { "objectiveGlow", offsetof(MaterialPassDx7, objectiveGlow) },
-    { "fogToBlack", offsetof(MaterialPassDx7, fogToBlack) }
-};
 Bool Material_ParseEmptyFunctionCall(const char **text);
 void Material_SetPassOptionDx7(const PassOptionDx7 *option, Bool enabled,
     MaterialPassDx7 *pass);
@@ -138,6 +129,15 @@ static const MtlTextureFunctionDx7 s_textureFuncsDx7[] =
     { "dotProduct3", 20, 2, MTL_TEXFUNC_VALID_BOTH },
     { "multiplyAdd", 21, 3, MTL_TEXFUNC_VALID_BOTH },
     { "lerp", 22, 3, MTL_TEXFUNC_VALID_BOTH }
+};
+// PINNED10190250: five named bytes in the PC DX7 pass.
+static const PassOptionDx7 s_passOptionsDx7[] =
+{
+    { "gridLighting", offsetof(MaterialPassDx7, gridLighting) },
+    { "projectToInfinity", offsetof(MaterialPassDx7, projectToInfinity) },
+    { "ambientLighting", offsetof(MaterialPassDx7, ambientLighting) },
+    { "objectiveGlow", offsetof(MaterialPassDx7, objectiveGlow) },
+    { "fogToBlack", offsetof(MaterialPassDx7, fogToBlack) }
 };
 Bool Material_ParseTextureFunctionDx7(const char **text, int samplerIndex,
     int validTest, int *stageBits);
@@ -569,22 +569,28 @@ static MtlParseSuccess Material_ParseRuleSetCondition(const char **text, const c
     result = Material_ParseRuleSetConditionTest(text, token, rule);
     if (result == MTL_PARSE_SUCCESS)
     {
-        do
+        for (;;)
         {
             token = Com_Parse(text);
             if (!strcmp(token, ":"))
                 return MTL_PARSE_SUCCESS;
-            if (strcmp(token, "&&"))
+            if (!strcmp(token, "&&"))
+            {
+                token = Com_Parse(text);
+                result = Material_ParseRuleSetConditionTest(text, token, rule);
+                if (result != MTL_PARSE_SUCCESS)
+                {
+                    if (result == MTL_PARSE_NO_MATCH)
+                        Com_ScriptWarning("failed parsing conditional after '&&'\n");
+                    return MTL_PARSE_ERROR;
+                }
+            }
+            else
             {
                 Com_ScriptWarning("expected ':' or '&&', found '%s'\n", token);
                 return MTL_PARSE_ERROR;
             }
-            token = Com_Parse(text);
-            result = Material_ParseRuleSetConditionTest(text, token, rule);
-        } while (result == MTL_PARSE_SUCCESS);
-        if (result == MTL_PARSE_NO_MATCH)
-            Com_ScriptWarning("failed parsing conditional after '&&'\n");
-        return MTL_PARSE_ERROR;
+        }
     }
     return result;
 }
@@ -1170,59 +1176,61 @@ static __declspec(noinline) Bool Material_ParseCodeConstantSource_r(const char *
     int index;
     for (index = 0; sources[index].name; ++index)
         if (!strcmp(token, sources[index].name))
-            goto found;
-    Com_ScriptWarning("unknown constant source '%s'\n", token);
-    return 0;
-found:
-    const CodeConstantSource *entry = &sources[index];
-    if (entry->arrayCount)
+            break;
+    if (sources[index].name)
     {
-        int arrayOffset;
-        Bool valid;
-        if (!entry->subtable && routing->elemCount > 1)
-            valid = Material_ParseConstantArrayOffset(text, routing, entry, &arrayOffset);
-        else
-            valid = Material_ParseArrayOffset(text, entry->arrayCount, entry->arrayStride, &arrayOffset);
-        if (!valid)
-            return 0;
-        offset += arrayOffset;
-    }
-    if (entry->subtable)
-        return Material_ParseCodeConstantSource_r(text, routing, offset,
-            entry->subtable, argument);
-    int source = sources[index].source + offset;
-    if (source < 187)
-    {
-        argument->u.codeConst.index = (unsigned short)source;
-        argument->u.codeConst.firstRow = 0;
-        argument->u.codeConst.rowCount = routing->elemCount;
-        return 1;
-    }
-    if (((const D3DXSHADER_TYPEINFO *)routing->typeInfo)->Class == 3)
-        source ^= 2;
-    token = Com_Parse(text);
-    if (token[0] == ';')
-    {
-        Com_UngetToken();
-        argument->u.codeConst.index = (unsigned short)source;
-        argument->u.codeConst.firstRow = 0;
-        argument->u.codeConst.rowCount = (byte)routing->constantInfo->RegisterCount;
-        return 1;
-    }
-    if (token[0] == '[')
-    {
-        argument->u.codeConst.index = (unsigned short)source;
-        int row = Com_ParseInt(text);
-        if (row < 0 || row > 3)
+        const CodeConstantSource *entry = &sources[index];
+        if (entry->arrayCount)
         {
-            Com_ScriptWarning("row index %i should be in the range [0, 3]\n", row);
-            return 0;
+            int arrayOffset;
+            Bool valid;
+            if (!entry->subtable && routing->elemCount > 1)
+                valid = Material_ParseConstantArrayOffset(text, routing, entry, &arrayOffset);
+            else
+                valid = Material_ParseArrayOffset(text, entry->arrayCount, entry->arrayStride, &arrayOffset);
+            if (!valid)
+                return 0;
+            offset += arrayOffset;
         }
-        argument->u.codeConst.firstRow = (byte)row;
-        argument->u.codeConst.rowCount = 1;
-        return Com_MatchToken(text, "]", 1) != 0;
+        if (entry->subtable)
+            return Material_ParseCodeConstantSource_r(text, routing, offset,
+                entry->subtable, argument);
+        int source = sources[index].source + offset;
+        if (source < 187)
+        {
+            argument->u.codeConst.index = (unsigned short)source;
+            argument->u.codeConst.firstRow = 0;
+            argument->u.codeConst.rowCount = routing->elemCount;
+            return 1;
+        }
+        if (((const D3DXSHADER_TYPEINFO *)routing->typeInfo)->Class == 3)
+            source ^= 2;
+        token = Com_Parse(text);
+        if (token[0] == ';')
+        {
+            Com_UngetToken();
+            argument->u.codeConst.index = (unsigned short)source;
+            argument->u.codeConst.firstRow = 0;
+            argument->u.codeConst.rowCount = (byte)routing->constantInfo->RegisterCount;
+            return 1;
+        }
+        if (token[0] == '[')
+        {
+            argument->u.codeConst.index = (unsigned short)source;
+            int row = Com_ParseInt(text);
+            if (row < 0 || row > 3)
+            {
+                Com_ScriptWarning("row index %i should be in the range [0, 3]\n", row);
+                return 0;
+            }
+            argument->u.codeConst.firstRow = (byte)row;
+            argument->u.codeConst.rowCount = 1;
+            return Com_MatchToken(text, "]", 1) != 0;
+        }
+        Com_ScriptWarning("expected ';' or '[', found '%s' instead\n", token);
+        return 0;
     }
-    Com_ScriptWarning("expected ';' or '[', found '%s' instead\n", token);
+    Com_ScriptWarning("unknown constant source '%s'\n", token);
     return 0;
 }
 
@@ -1788,30 +1796,29 @@ Bool Material_ParseTextureFunctionDx7(const char **text, int samplerIndex,
     int validTest, int *stageBits)
 {
     const char *token = Com_Parse(text);
-    unsigned int index;
-    for (index = 0; index < 21; ++index)
+    for (unsigned int index = 0; index < 21; ++index)
+    {
         if (!strcmp(token, s_textureFuncsDx7[index].name))
-            goto found;
-    {
-        Com_ScriptWarning("expected a texture function, found '%s' instead.\n", token);
-        Com_Printf("Valid texture functions:.\n", token);
-        unsigned int listIndex = 0;
-        do
         {
-            Com_Printf("  %s\n", s_textureFuncsDx7[listIndex].name);
-            ++listIndex;
-        } while (listIndex < 21);
-        return 0;
+            if (!(validTest & s_textureFuncsDx7[index].valid))
+            {
+                Com_ScriptWarning("%s is only valid for %s", token, validTest == 1 ? "alpha" : "color");
+                return 0;
+            }
+            *stageBits = s_textureFuncsDx7[index].enumerant;
+            return Material_ParseTextureArgumentsDx7(text, samplerIndex,
+                s_textureFuncsDx7[index].argCount, stageBits) != 0;
+        }
     }
-found:
-    if (!(validTest & s_textureFuncsDx7[index].valid))
+    Com_ScriptWarning("expected a texture function, found '%s' instead.\n", token);
+    Com_Printf("Valid texture functions:.\n", token);
+    unsigned int listIndex = 0;
+    do
     {
-        Com_ScriptWarning("%s is only valid for %s", token, validTest == 1 ? "alpha" : "color");
-        return 0;
-    }
-    *stageBits = s_textureFuncsDx7[index].enumerant;
-    return Material_ParseTextureArgumentsDx7(text, samplerIndex,
-        s_textureFuncsDx7[index].argCount, stageBits) != 0;
+        Com_Printf("  %s\n", s_textureFuncsDx7[listIndex].name);
+        ++listIndex;
+    } while (listIndex < 21);
+    return 0;
 }
 
 // PINNED1001b100: the optional declaration recognizes only these two generators.
