@@ -367,19 +367,6 @@ static const MtlStateMapBitName s_StencilBitNames[] =
     { 0, 0 }
 };
 
-static const MtlStateMapBitName s_StencilFuncFrontBitNames[] =
-{
-    { "Never", 0x00000000 },
-    { "Less", 0x00020000 },
-    { "Equal", 0x00040000 },
-    { "LessEqual", 0x00060000 },
-    { "Greater", 0x00080000 },
-    { "NotEqual", 0x000a0000 },
-    { "GreaterEqual", 0x000c0000 },
-    { "Always", 0x000e0000 },
-    { 0, 0 }
-};
-
 static const MtlStateMapBitName s_StencilOpFrontPassBitNames[] =
 {
     { "Keep", 0x00000000 },
@@ -419,16 +406,16 @@ static const MtlStateMapBitName s_StencilOpFrontZFailBitNames[] =
     { 0, 0 }
 };
 
-static const MtlStateMapBitName s_StencilFuncBackBitNames[] =
+static const MtlStateMapBitName s_StencilFuncFrontBitNames[] =
 {
     { "Never", 0x00000000 },
-    { "Less", 0x20000000 },
-    { "Equal", 0x40000000 },
-    { "LessEqual", 0x60000000 },
-    { "Greater", 0x80000000 },
-    { "NotEqual", 0xa0000000 },
-    { "GreaterEqual", 0xc0000000 },
-    { "Always", 0xe0000000 },
+    { "Less", 0x00020000 },
+    { "Equal", 0x00040000 },
+    { "LessEqual", 0x00060000 },
+    { "Greater", 0x00080000 },
+    { "NotEqual", 0x000a0000 },
+    { "GreaterEqual", 0x000c0000 },
+    { "Always", 0x000e0000 },
     { 0, 0 }
 };
 
@@ -468,6 +455,19 @@ static const MtlStateMapBitName s_StencilOpBackZFailBitNames[] =
     { "Invert", 0x14000000 },
     { "Incr", 0x18000000 },
     { "Decr", 0x1c000000 },
+    { 0, 0 }
+};
+
+static const MtlStateMapBitName s_StencilFuncBackBitNames[] =
+{
+    { "Never", 0x00000000 },
+    { "Less", 0x20000000 },
+    { "Equal", 0x40000000 },
+    { "LessEqual", 0x60000000 },
+    { "Greater", 0x80000000 },
+    { "NotEqual", 0xa0000000 },
+    { "GreaterEqual", 0xc0000000 },
+    { "Always", 0xe0000000 },
     { 0, 0 }
 };
 
