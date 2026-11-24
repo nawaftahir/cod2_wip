@@ -335,4 +335,4 @@ struct DxState
 		call;                                                   \
 	} while (alwaysfails)
 
-extern DxState dxState;
+extern __declspec(align(128)) DxState dxState;

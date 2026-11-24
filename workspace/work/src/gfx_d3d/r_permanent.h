@@ -74,7 +74,7 @@ struct r_global_permanent_t
 };
 #endif
 
-extern r_global_permanent_t rgp;
+extern __declspec(align(128)) r_global_permanent_t rgp;
 typedef char permanentStateLayoutCheck[(sizeof(r_global_permanent_t) == 0x10f0
     && offsetof(r_global_permanent_t, whiteImage) == 0x1008
     && offsetof(r_global_permanent_t, defaultMaterial) == 0x102c

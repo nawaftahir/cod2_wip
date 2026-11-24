@@ -5,7 +5,7 @@
 #include <stddef.h>
 #pragma intrinsic(sin)
 
-extern r_backEndGlobals_t backEnd;
+extern __declspec(align(128)) r_backEndGlobals_t backEnd;
 extern GfxBackEndData *backEndData;
 extern const dvar_t *r_rendererInUse;
 void RB_DrawLines3D(int count, int width, const GfxPointVertex *vertices, bool depthTest);

@@ -39,7 +39,7 @@ typedef char entityLightingLayoutCheck[(offsetof(GfxEntity, renderFxFlags) == 4
     && offsetof(GfxWorld, lightGrid) == 0x11c
     && sizeof(GfxEntityLighting) == 104
     && offsetof(r_backEndGlobals_t, viewCount) == 0x3b4) ? 1 : -1];
-extern r_backEndGlobals_t backEnd;
+extern __declspec(align(128)) r_backEndGlobals_t backEnd;
 
 // PINNED Win 1.0 light fitting helpers 10036720--1003766b.
 // Names are descriptive; Mac's monolithic draft is not a PC function boundary.

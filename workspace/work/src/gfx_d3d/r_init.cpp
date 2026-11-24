@@ -10,8 +10,8 @@
 #include "r_refapi.h"
 
 refimport_t ri;
-r_globals_t rg;
-r_global_permanent_t rgp;
+__declspec(align(128)) r_globals_t rg;
+__declspec(align(128)) r_global_permanent_t rgp;
 DxGlobals dx;
 vidConfig_t vidConfig;
 
@@ -21,8 +21,8 @@ extern const dvar_t *r_gamma;
 extern const dvar_t *r_multiGpu;
 extern const dvar_t *r_gpuSync;
 extern const dvar_t *r_aspectRatio;
-extern r_backEndGlobals_t backEnd;
-extern DxState dxState;
+extern __declspec(align(128)) r_backEndGlobals_t backEnd;
+extern __declspec(align(128)) DxState dxState;
 extern DebugGlobals debugGlobals;
 
 extern "C" __declspec(dllimport) int __stdcall GetSystemMetrics(int nIndex);

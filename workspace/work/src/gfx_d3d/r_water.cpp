@@ -3,7 +3,7 @@
 #include <stddef.h>
 
 static WaterGlob waterGlob;
-extern r_backEndGlobals_t backEnd;
+extern __declspec(align(128)) r_backEndGlobals_t backEnd;
 extern GfxBackEndData *backEndData;
 extern const dvar_t *r_drawWater;
 void FFT(complex_s *data, unsigned long log2_count, unsigned long stride,

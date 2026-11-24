@@ -29,7 +29,7 @@ struct GfxVertexDx7
 	float texCoord[2];
 };
 
-GfxTess tess;
+__declspec(align(128)) GfxTess tess;
 
 // PINNED 10764590: four 48-byte per-view records, in the zero-init group after rb_logfile.
 SunFlareDynamic sunFlareState[4] = { 0 };
@@ -47,7 +47,7 @@ struct TwoDPermanentView
     const Material *whiteMaterial;
 };
 struct r_global_permanent_t;
-extern r_global_permanent_t rgp;
+extern __declspec(align(128)) r_global_permanent_t rgp;
 typedef char twoDPermanentLayoutCheck[(offsetof(TwoDPermanentView, whiteMaterial) == 0x1038) ? 1 : -1];
 
 // PINNED 1003a9d0: calibration of the sun sprite query, not a CPU benchmark.
