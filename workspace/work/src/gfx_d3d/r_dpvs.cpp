@@ -1403,22 +1403,17 @@ GfxPortal *R_PortalQueuePopMin()
     top = portalQueue[0].portal;
     *(unsigned char *)top = 0;
     portalQueueCount--;
-    count = portalQueueCount;
     hole = 0;
     index = 1;
-    if (count > 0)
+    while (index <= portalQueueCount)
     {
-        do
-        {
-            child = index;
-            if (index < count && portalQueue[index + 1].dist < portalQueue[index].dist)
-                child = index + 1;
-            if (portalQueue[count].dist <= portalQueue[child].dist)
-                break;
-            portalQueue[hole] = portalQueue[child];
-            index = child * 2 + 1;
-            hole = child;
-        } while (index <= count);
+        if (index < portalQueueCount && portalQueue[index + 1].dist < portalQueue[index].dist)
+            ++index;
+        if (portalQueue[portalQueueCount].dist <= portalQueue[index].dist)
+            break;
+        portalQueue[hole] = portalQueue[index];
+        hole = index;
+        index = index * 2 + 1;
     }
     portalQueue[hole] = portalQueue[portalQueueCount];
     return top;
@@ -1678,7 +1673,18 @@ static void R_VisitPortals(const GfxCell *cell, const DpvsPlane *parentPlane,
         if (!count)
             continue;
         if (++visited == r_portalWalkLimit->current.integer)
-            break;
+        {
+            while (portalQueueCount)
+            {
+                portal = R_PortalQueuePopMin();
+                released = (GfxHullPointsPool *)portal->hullPoints;
+                released->nextFree = nextFreeHullPoints;
+                nextFreeHullPoints = released;
+                portal->hullPoints = 0;
+            }
+            ri.HiSetOffset(mark);
+            return;
+        }
         vec3_t winding[64];
         vec3_t base;
         VectorScale(portal->plane.coeffs, -portal->plane.coeffs[3], base);
@@ -1689,21 +1695,13 @@ static void R_VisitPortals(const GfxCell *cell, const DpvsPlane *parentPlane,
         }
         if (r_showPortals->current.integer && !r_portalBevelsOnly->current.enabled)
         {
-            const float color[4] = {0.0f, 1.0f, 1.0f, 0.25f};
+            static const float color[4] = {0.0f, 1.0f, 1.0f, 0.25f};
             R_AddDebugPolygon(&frontEndDataOut->debugGlobals, color, count, winding);
         }
         DpvsPlane clipped[16];
         DpvsClipChildren clipChildren;
         int clippedCount = R_PortalClipPlanes(clipped, count, winding, &clipChildren);
         R_VisitPortalsForCell(portal->cell, portal, &portal->plane, clipped, clippedCount, clipChildren);
-    }
-    while (portalQueueCount)
-    {
-        GfxPortal *portal = R_PortalQueuePopMin();
-        GfxHullPointsPool *released = (GfxHullPointsPool *)portal->hullPoints;
-        released->nextFree = nextFreeHullPoints;
-        nextFreeHullPoints = released;
-        portal->hullPoints = 0;
     }
     ri.HiSetOffset(mark);
 }
