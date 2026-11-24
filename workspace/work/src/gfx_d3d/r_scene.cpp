@@ -953,7 +953,7 @@ bool R_ScenePointLightsEnabled()
 {
     if (r_rendererInUse->current.integer == 2)
         return false;
-    return r_dlightLimit->current.integer != 0;
+    return r_dlightLimit->current.integer;
 }
 
 // PINNED 10024c80/261: DX7 base, lighting and emissive passes share one view.
