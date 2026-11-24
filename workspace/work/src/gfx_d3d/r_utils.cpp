@@ -164,7 +164,7 @@ bool R_ValidXModelName(const char *name)
 {
     if (strlen(name) >= 0x40)
         return false;
-    if (_strnicmp(name, "xmodel", 6))
+    if (strnicmp(name, "xmodel", 6))
         return false;
     return name[6] == '/' || name[6] == '\\';
 }
