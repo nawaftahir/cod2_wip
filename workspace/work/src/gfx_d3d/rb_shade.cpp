@@ -1026,13 +1026,14 @@ void RB_SetupPassDx7(const GfxStateOverride *stateOverride,
     else
         textureFactor = ~0u;
     RB_SetSamplerConstantDx7(textureFactor);
-    for (int i = 0; i < 2; ++i)
+    const MaterialShaderArgument *sampler = pass->samplers;
+    for (int i = 0; i < 2; ++i, ++sampler)
     {
-        if (pass->samplers[i].type == 3)
-            RB_GetCodeImage(pass->samplers[i].u.codeSampler, &image, &samplerState);
+        if (sampler->type == 3)
+            RB_GetCodeImage(sampler->u.codeSampler, &image, &samplerState);
         else
         {
-            const char *name = pass->samplers[i].u.name;
+            const char *name = sampler->u.name;
             int count = tess.material->textureCount;
             for (int t = 0; t < count; ++t)
             {
