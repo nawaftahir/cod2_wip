@@ -646,7 +646,7 @@ static void BuildGridFilename(const char *baseName, char *filename)
 {
     Com_StripExtension(baseName, filename);
     if (strlen(filename) + 5 >= 64)
-        Com_Error(ERR_DROP, "light grid log filename '%s.grid' is too long\n", filename);
+        Com_Error(ERR_DROP, "\x15" "light grid log filename '%s.grid' is too long\n", filename);
     strcat(filename, ".grid");
 }
 
