@@ -1,8 +1,8 @@
 {
-  "functions": 979,
-  "bytes": 146307,
+  "functions": 980,
+  "bytes": 146463,
   "total": 253580,
-  "percent": 57.696584904172255,
+  "percent": 57.75810395141573,
   "baseline_lost": [],
   "gains": [
     {
@@ -393,6 +393,12 @@
       "target": "0x10009700",
       "bytes": 58,
       "name": "?R_IsPortalOccluded@@YA_NPBUGfxPortal@@@Z",
+      "object": "r_dpvs.obj"
+    },
+    {
+      "target": "0x10009820",
+      "bytes": 156,
+      "name": "?R_PortalQueuePopMin@@YAPAUGfxPortal@@XZ",
       "object": "r_dpvs.obj"
     },
     {

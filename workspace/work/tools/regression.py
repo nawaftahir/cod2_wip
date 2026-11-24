@@ -275,6 +275,9 @@ ties = {
     # Material_LoadPassVertexDecl: matches only with private Com_Parse copies (+0x160 .text);
     # with retail's single Com_Parse, LTCG inlines the third call where retail inlines the unget.
     0x100191a0,
+    # RB_GetObjectiveColorDx7: retail's floor(float) copy sits in com_math, so rb_shade
+    # cannot use the float overload; every other spelling schedules fsubr one slot early.
+    0x100399d0,
 }
 lost = [hex(va) for va, row in old.items()
         if (va not in new or new[va]['n'] != row['n']) and va not in ties]

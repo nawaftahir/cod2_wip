@@ -1137,7 +1137,7 @@ static void RB_StretchRawCmd(GfxRenderCommandExecState *state)
 // PINNED 1002f2a0: keep the fractional frame time for both render paths.
 static void RB_SetMaterialTime(float time)
 {
-    float fraction = time - floor(time);
+    float fraction = time - floorf(time);
     if (r_rendererInUse->current.integer == 2)
         backEnd.texScrollAmountDx7 = fraction;
     else
@@ -1275,7 +1275,11 @@ static void RB_RenderDrawSurfList(GfxDrawSurf *drawSurfs, int count, int techniq
                 else
                 {
                     if (previousWorldSpace)
-                        RB_PushMatrixStack();
+                    {
+                        backEnd.codeMatrixStack[backEnd.codeMatrixStackLevel + 1] =
+                            backEnd.codeMatrixStack[backEnd.codeMatrixStackLevel];
+                        ++backEnd.codeMatrixStackLevel;
+                    }
                     GfxEntity *entity = backEnd.currentEntity;
                     MatrixSet44(backEnd.codeMatrixStack[backEnd.codeMatrixStackLevel].world.matrix[0].m,
                         entity->origin, entity->axis, entity->scale);
@@ -2385,23 +2389,21 @@ void RB_DrawTextInSpace(const char *text, Font_s *font, const float *org,
     const Material *material = font->material;
     RB_SetMatricesForView(backEnd.viewParms);
     float start[3];
-    start[0] = org[0] - xPixelStep[0] * 0.5f - yPixelStep[0] * 0.5f;
-    start[1] = org[1] - xPixelStep[1] * 0.5f - yPixelStep[1] * 0.5f;
-    start[2] = org[2] - xPixelStep[2] * 0.5f - yPixelStep[2] * 0.5f;
+    for (int axis = 0; axis < 3; ++axis)
+        start[axis] = org[axis] - xPixelStep[axis] * 0.5f;
+    for (int axis = 0; axis < 3; ++axis)
+        start[axis] -= yPixelStep[axis] * 0.5f;
     while (*text)
     {
         unsigned int letter = ri.SEH_ReadCharFromString(&text, 0);
         Glyph *glyph = R_GetCharacterGlyph(font, letter);
         float pos[3], width[3], height[3];
-        for (int axis = 0; axis < 3; ++axis)
-        {
-            pos[axis] = glyph->x0 * xPixelStep[axis] + start[axis] + glyph->y0 * yPixelStep[axis];
-            width[axis] = glyph->pixelWidth * xPixelStep[axis];
-            height[axis] = glyph->pixelHeight * yPixelStep[axis];
-        }
+        VectorMA(start, glyph->x0, xPixelStep, pos);
+        VectorMA(pos, glyph->y0, yPixelStep, pos);
+        VectorScale(xPixelStep, glyph->pixelWidth, width);
+        VectorScale(yPixelStep, glyph->pixelHeight, height);
         RB_DrawTextQuad(material, pos, width, height, glyph, color);
-        for (int axis = 0; axis < 3; ++axis)
-            start[axis] += glyph->dx * xPixelStep[axis];
+        VectorMA(start, glyph->dx, xPixelStep, start);
     }
 }
 

@@ -498,9 +498,8 @@ static void RB_TessCylinder(const GfxEntity *ent)
     rgba.array[3] = ent->materialRGBA[3];
     unsigned int color = rgba.packed;
     float coordinate = 0.0f;
-    float inverseSegments = 1.0f / segments;
     float sine, cosine;
-    FastSinCos(inverseSegments * 6.2831855f, &sine, &cosine);
+    FastSinCos(1.0f / segments * 6.2831855f, &sine, &cosine);
     float x = 1.0f, y = 0.0f;
     int vert;
     for (vert = 0; vert < vertCount; vert += 2)
@@ -519,7 +518,7 @@ static void RB_TessCylinder(const GfxEntity *ent)
         vertices[vert + 1].color.packed = color;
         vertices[vert + 1].texCoord[0] = coordinate;
 
-        coordinate += inverseSegments;
+        coordinate += 1.0f / segments;
         float nextY = x * sine + y * cosine;
         float nextX = x * cosine - y * sine;
         x = nextX;
