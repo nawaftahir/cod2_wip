@@ -2298,17 +2298,25 @@ void RB_LookupColor(byte c, byte *color)
         {0, 0, 0, 255}, {255, 0, 0, 255}, {0, 255, 0, 255}, {255, 255, 0, 255},
         {0, 0, 255, 255}, {0, 255, 255, 255}, {255, 0, 255, 255}, {255, 255, 255, 255}
     };
-    unsigned int index = (byte)(c - '0');
-    if (index >= 10)
-        index = 7;
+    byte digit = c - '0';
+    unsigned int index = (byte)(digit < 10 ? digit : 7);
     if (index < 8)
+    {
         memcpy(color, color_table[index], 4);
-    else if (c == '8')
+        return;
+    }
+    switch (c)
+    {
+    case '8':
         memcpy(color, &backEnd.color_allies, 4);
-    else if (c == '9')
+        break;
+    case '9':
         memcpy(color, &backEnd.color_axis, 4);
-    else
-        color[0] = color[1] = color[2] = color[3] = 255;
+        break;
+    default:
+        color[3] = color[0] = color[1] = color[2] = 255;
+        break;
+    }
 }
 
 // Name unconfirmed; PINNED 100323c0/49: uncalled glyph quad draw through RB_DrawStretchPic.
