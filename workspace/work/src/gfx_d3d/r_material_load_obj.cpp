@@ -92,9 +92,9 @@ typedef char DxBlendOpOffset[(offsetof(DxGlobals, hasBlendOp) == 0x2d7c) ? 1 : -
 typedef char DxAlphaBlendOffset[(offsetof(DxGlobals, hasSeparateAlphaBlend) == 0x2d7d) ? 1 : -1];
 
 
-Bool Material_ParseEmptyFunctionCall(const char **text);
-void Material_SetPassOptionDx7(const PassOptionDx7 *option, Bool enabled,
-    MaterialPassDx7 *pass);
+bool Material_ParseEmptyFunctionCall(const char **text);
+void Material_SetPassOptionDx7(const PassOptionDx7 *option,
+    MaterialPassDx7 *pass, Bool enabled);
 void Material_InitPassOptionsDx7(MaterialPassDx7 *pass);
 static void Material_ParsePassOptionDx7(const char **text, MaterialPassDx7 *pass,
     Bool *finished, Bool *error);
@@ -253,9 +253,9 @@ typedef char materialBinaryLayoutCheck[(sizeof(Material) == 68 &&
     sizeof(water_t) == 68 && offsetof(water_t, image) == 64) ? 1 : -1];
 
 Bool Material_ParseVector(const char **text, int elemCount, float *vector);
-Bool Material_ParseEmptyFunctionCall(const char **text);
-void Material_SetPassOptionDx7(const PassOptionDx7 *option, Bool enabled,
-    MaterialPassDx7 *pass);
+bool Material_ParseEmptyFunctionCall(const char **text);
+void Material_SetPassOptionDx7(const PassOptionDx7 *option,
+    MaterialPassDx7 *pass, Bool enabled);
 void Material_InitPassOptionsDx7(MaterialPassDx7 *pass);
 Bool Material_ParseIndex(const char **text, int expected);
 Bool Material_ParseNamedIndex(const char **text, const char *name, int expected);
@@ -380,9 +380,9 @@ Bool Material_ParseSamplerSource(const char **text, MaterialShaderArgument *argu
 Bool Material_FindScalarSamplerSource(const char *name, const CodeSamplerSource *sources,
     MaterialShaderArgument *argument);
 Bool Material_ParseVector(const char **text, int elemCount, float *vector);
-Bool Material_ParseEmptyFunctionCall(const char **text);
-void Material_SetPassOptionDx7(const PassOptionDx7 *option, Bool enabled,
-    MaterialPassDx7 *pass);
+bool Material_ParseEmptyFunctionCall(const char **text);
+void Material_SetPassOptionDx7(const PassOptionDx7 *option,
+    MaterialPassDx7 *pass, Bool enabled);
 void Material_InitPassOptionsDx7(MaterialPassDx7 *pass);
 Bool Material_ParseLiteralVector(const char **text, const char *type, float *literal);
 Bool Material_FindScalarConstantSource(const char *name, const ShaderConstantRouting *routing,
@@ -1650,22 +1650,23 @@ __declspec(noinline) Bool Material_LoadPassPixelShader(const char **text, Materi
 // PINNED 1001aaa0: state, declaration, vertex shader, then pixel shader.
 Bool Material_LoadPassDx9(const char **text, MaterialPassDx9 *pass, byte *techFlags)
 {
-    if (!Material_LoadPassStateMap(text, &pass->stateMap)
-        || !Material_LoadPassVertexDecl(text, pass)
-        || !Material_LoadPassVertexShader(text, pass, techFlags))
+    if (!Material_LoadPassStateMap(text, &pass->stateMap))
         return 0;
-    return Material_LoadPassPixelShader(text, pass, techFlags) != 0;
+    if (Material_LoadPassVertexDecl(text, pass) && Material_LoadPassVertexShader(text, pass, techFlags))
+        return Material_LoadPassPixelShader(text, pass, techFlags) != 0;
+    return 0;
 }
 
 // These helper names describe the pinned1001aaf0--1001ad10 bodies.
-Bool Material_ParseEmptyFunctionCall(const char **text)
+bool Material_ParseEmptyFunctionCall(const char **text)
 {
-    return Com_MatchToken(text, "(", 1) && Com_MatchToken(text, ")", 1)
-        && Com_MatchToken(text, ";", 1);
+    if (!Com_MatchToken(text, "(", 1))
+        return false;
+    return Com_MatchToken(text, ")", 1) && Com_MatchToken(text, ";", 1);
 }
 
-void Material_SetPassOptionDx7(const PassOptionDx7 *option, Bool enabled,
-    MaterialPassDx7 *pass)
+void Material_SetPassOptionDx7(const PassOptionDx7 *option,
+    MaterialPassDx7 *pass, Bool enabled)
 {
     *((byte *)pass + option->valueOffset) = enabled;
 }
@@ -1673,7 +1674,7 @@ void Material_SetPassOptionDx7(const PassOptionDx7 *option, Bool enabled,
 void Material_InitPassOptionsDx7(MaterialPassDx7 *pass)
 {
     for (int index = 0; index != 5; ++index)
-        Material_SetPassOptionDx7(&s_passOptionsDx7[index], 0, pass);
+        Material_SetPassOptionDx7(&s_passOptionsDx7[index], pass, 0);
 }
 
 static void Material_ParsePassOptionDx7(const char **text, MaterialPassDx7 *pass,
@@ -1687,7 +1688,7 @@ static void Material_ParsePassOptionDx7(const char **text, MaterialPassDx7 *pass
             if (!Material_ParseEmptyFunctionCall(text))
                 *error = 1;
             else
-                Material_SetPassOptionDx7(&s_passOptionsDx7[index], 1, pass);
+                Material_SetPassOptionDx7(&s_passOptionsDx7[index], pass, 1);
             return;
         }
     }
@@ -1715,9 +1716,11 @@ Bool Material_LoadPassOptionsDx7(const char **text, MaterialPassDx7 *pass)
 Bool Material_LoadPassSamplerDx7(const char **text, int samplerIndex,
     MaterialShaderArgument *argument)
 {
-    if (!Material_ParseNamedIndex(text, "texture", samplerIndex)
-        || !Com_MatchToken(text, "=", 1)
-        || !Material_ParseSamplerSource(text, argument))
+    if (!Material_ParseNamedIndex(text, "texture", samplerIndex))
+        return 0;
+    if (!Com_MatchToken(text, "=", 1))
+        return 0;
+    if (!Material_ParseSamplerSource(text, argument))
         return 0;
     return Material_MatchToken(text, ";");
 }
@@ -1860,9 +1863,13 @@ Bool Material_LoadPassTexCoordDx7(const char **text, int samplerIndex, byte *gen
 Bool Material_LoadPassTextureStateDx7(const char **text, int samplerIndex,
     const char *stateName, int validTest, int *stageBits)
 {
-    if (!Material_ParseNamedIndex(text, "stage", samplerIndex)
-        || !Com_MatchToken(text, ".", 1) || !Com_MatchToken(text, stateName, 1)
-        || !Com_MatchToken(text, "=", 1))
+    if (!Material_ParseNamedIndex(text, "stage", samplerIndex))
+        return 0;
+    if (!Com_MatchToken(text, ".", 1))
+        return 0;
+    if (!Com_MatchToken(text, stateName, 1))
+        return 0;
+    if (!Com_MatchToken(text, "=", 1))
         return 0;
     if (!Material_ParseTextureFunctionDx7(text, samplerIndex, validTest, stageBits))
         return 0;
@@ -2372,9 +2379,9 @@ static bool Material_ValidateTechnique(const Material *material, const char *tec
     for (passIndex = 0; passIndex < technique->passCount; ++passIndex)
     {
         pass = &technique->passArray.dx9[passIndex];
-        if (!Material_ValidatePassArguments(material, techniqueSetName, technique->name, pass->vertexArgCount, pass->vertexArgs))
-            return false;
         if (!Material_ValidatePassArguments(material, techniqueSetName, technique->name, pass->pixelArgCount, pass->pixelArgs))
+            return false;
+        if (!Material_ValidatePassArguments(material, techniqueSetName, technique->name, pass->vertexArgCount, pass->vertexArgs))
             return false;
     }
     return true;

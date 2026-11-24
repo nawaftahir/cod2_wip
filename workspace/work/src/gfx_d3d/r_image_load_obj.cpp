@@ -359,13 +359,8 @@ void Image_GenerateCube(GfxImage *image, int resolution, const byte *pixels,
 {
     Image_Setup(image, resolution, resolution, 1, 7, 0, format);
     const byte *facePixels = pixels;
-    for (int face = 0; face < 6; )
-    {
+    for (int face = 0; face < 6; ++face, facePixels += faceBytes)
         Image_UploadData(image, format, (D3DCUBEMAP_FACES)face, 0, facePixels);
-        int stride = faceBytes;
-        ++face;
-        facePixels += stride;
-    }
 }
 
 
