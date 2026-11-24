@@ -28,98 +28,74 @@ void FFT_Init(int *fftBitswap, complex_s *fftTrigTable)
 #pragma optimize("y", off)
 void FFT(complex_s *data, unsigned long log2_count, unsigned long stride, int *bitSwap, complex_s *trigTable)
 {
-	int count;
-	int shift;
 	int i;
-	int j;
-	unsigned int blockCount;
-	unsigned int totalStride;
-	int mmax;
-	int iStep;
+	int count;
 	int bitshave;
 	int m;
-	unsigned int k;
-	unsigned int idx;
-	float wr;
-	float wi;
-	float tempr;
-	float tempi;
-	complex_s temp;
-	float savedRealA, savedImagA, savedRealC, savedImagC;
-	complex_s *pa;
-	complex_s *pb;
-	complex_s *pc;
-	complex_s *pd;
-	float t1r;
-	float t2r;
-	float t1i;
-	float t2i;
-	float dr;
-	float di;
-	float cr;
-	float ai;
+	int mmax;
+	int iStep;
 
 	count = 1 << log2_count;
-	shift = 8 - log2_count;
 	for (i = 0; i < count; i++)
 	{
-		j = bitSwap[i] >> shift;
+		int j = bitSwap[i] >> (8 - log2_count);
 		if (j < i)
 		{
-			temp = data[i * stride];
+			complex_s temp = data[i * stride];
 			data[i * stride] = data[j * stride];
 			data[j * stride] = temp;
 		}
 	}
 
 	// first two passes fused into radix-4 butterflies
-	pa = data;
-	pb = data + stride;
-	blockCount = (unsigned int)count >> 2;
-	do
 	{
-		pc = pa + 2 * stride;
-		pd = pb + 2 * stride;
-		savedRealA = pa->real;
-		savedImagA = pa->imag;
-		savedRealC = pc->real;
-		savedImagC = pc->imag;
-		t1r = pa->real + pb->real;
-		t2r = pc->real + pd->real;
-		pa->real = t1r + t2r;
-		pc->real = t1r - t2r;
-		t1i = pa->imag + pb->imag;
-		t2i = pc->imag + pd->imag;
-		pa->imag = t1i + t2i;
-		pc->imag = t1i - t2i;
-		dr = pb->real - savedRealA;
-		di = pd->imag - savedImagC;
-		pb->real = dr - di;
-		cr = pd->real - savedRealC;
-		pd->real = dr + di;
-		ai = pb->imag - savedImagA;
-		pb->imag = cr + ai;
-		pd->imag = ai - cr;
-		pa += 4 * stride;
-		pb += 4 * stride;
-	} while (--blockCount);
+		complex_s *pa = data;
+		complex_s *pb = data + stride;
+		unsigned int blockCount = (unsigned int)count >> 2;
+		do
+		{
+			complex_s *pc = pa + 2 * stride;
+			complex_s *pd = pb + 2 * stride;
+			float savedRealA = pa->real;
+			float savedImagA = pa->imag;
+			float savedRealC = pc->real;
+			float savedImagC = pc->imag;
+			float t1r = pa->real + pb->real;
+			float t2r = pc->real + pd->real;
+			pa->real = t1r + t2r;
+			pc->real = t1r - t2r;
+			float t1i = pa->imag + pb->imag;
+			float t2i = pc->imag + pd->imag;
+			pa->imag = t1i + t2i;
+			pc->imag = t1i - t2i;
+			float dr = pb->real - savedRealA;
+			float di = pd->imag - savedImagC;
+			pb->real = dr - di;
+			float cr = pd->real - savedRealC;
+			pd->real = dr + di;
+			float ai = pb->imag - savedImagA;
+			pb->imag = cr + ai;
+			pd->imag = ai - cr;
+			pa += 4 * stride;
+			pb += 4 * stride;
+		} while (--blockCount);
+	}
 
 	bitshave = 5;
 	for (mmax = 4; mmax < count; mmax = iStep)
 	{
 		iStep = mmax * 2;
-		totalStride = count * stride;
 		for (m = 0; m < mmax; m++)
 		{
-			wr = trigTable[m << bitshave].real;
-			wi = trigTable[m << bitshave].imag;
-			for (k = m * stride; k < totalStride; k += iStep * stride)
+			float wr = trigTable[m << bitshave].real;
+			float wi = trigTable[m << bitshave].imag;
+			for (unsigned long k = m * stride; k < count * stride; k += iStep * stride)
 			{
-				idx = k + mmax * stride;
-				tempr = wr * data[idx].real - wi * data[idx].imag;
-				tempi = wi * data[idx].real + wr * data[idx].imag;
-				data[idx].real = data[k].real - tempr;
-				data[idx].imag = data[k].imag - tempi;
+				complex_s *b = &data[k + mmax * stride];
+				float tempr = wr * b->real - wi * b->imag;
+				float tempi = wi * b->real + wr * b->imag;
+				b->real = data[k].real - tempr;
+				b->imag = data[k].imag - tempi;
 				data[k].real += tempr;
 				data[k].imag += tempi;
 			}
