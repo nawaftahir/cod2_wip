@@ -287,9 +287,8 @@ int R_MarkFragments(vec3_t *points, const float *origin, vec3_t *axis, float rad
     vec3_t edge;
     vec3_t edge01;
     vec3_t edge21;
-    vec3_t normal;
-    vec3_t delta;
-    float dot;
+    vec3_t scaledNormal;
+    float scaledDot;
     float texCoordScale;
     int surfCount;
     int pointIndex;
@@ -333,9 +332,9 @@ int R_MarkFragments(vec3_t *points, const float *origin, vec3_t *axis, float rad
         {
             VectorSubtract(triVerts[((unsigned short *)tris->indices)[triIndex]].xyz, triVerts[((unsigned short *)tris->indices)[triIndex + 1]].xyz, edge01);
             VectorSubtract(triVerts[((unsigned short *)tris->indices)[triIndex + 2]].xyz, triVerts[((unsigned short *)tris->indices)[triIndex + 1]].xyz, edge21);
-            Vec3Cross(edge01, edge21, normal);
-            dot = normal[2] * axis[0][2] + normal[1] * axis[0][1] + normal[0] * axis[0][0];
-            if (dot < 0.0f || dot * dot < 0.25f * (normal[2] * normal[2] + normal[1] * normal[1] + normal[0] * normal[0]))
+            Vec3Cross(edge01, edge21, scaledNormal);
+            scaledDot = scaledNormal[2] * axis[0][2] + scaledNormal[1] * axis[0][1] + scaledNormal[0] * axis[0][0];
+            if (scaledDot < 0.0f || scaledDot * scaledDot < 0.25f * (scaledNormal[2] * scaledNormal[2] + scaledNormal[1] * scaledNormal[1] + scaledNormal[0] * scaledNormal[0]))
                 continue;
             for (pointIndex = 0; pointIndex < 3; ++pointIndex)
             {
@@ -352,6 +351,7 @@ int R_MarkFragments(vec3_t *points, const float *origin, vec3_t *axis, float rad
             for (pointIndex = 0; pointIndex < fragment->pointCount; ++pointIndex)
             {
                 vert = &outVerts[pointIndex];
+                vec3_t delta;
                 VectorSubtract(vert->xyz, origin, delta);
                 vert->texCoord[0] = DotProduct(delta, axis[1]) * texCoordScale + 0.5f;
                 vert->texCoord[1] = DotProduct(delta, axis[2]) * texCoordScale + 0.5f;
