@@ -1368,14 +1368,8 @@ static void RB_SetShadowCookieCmd(GfxRenderCommandExecState *state)
     memcpy(&backEnd.shadowLookupMatrix, cmd->shadowLookupMatrix, 64);
     for (int index = 0; index < 4; ++index)
         backEnd.codeMatrixStack[0].shadowLookupMatrix.valid[index] = 0;
-    backEnd.codeConsts[44][0] = size;
-    backEnd.codeConsts[44][1] = size;
-    backEnd.codeConsts[44][2] = 1.0f / size;
-    backEnd.codeConsts[44][3] = 1.0f / size;
-    backEnd.codeConsts[45][0] = 0.0f;
-    backEnd.codeConsts[45][1] = 0.0f;
-    backEnd.codeConsts[45][2] = 0.0f;
-    backEnd.codeConsts[45][3] = cmd->fade;
+    RB_SetCodeConstant(44, size, size, 1.0f / size, 1.0f / size);
+    RB_SetCodeConstant(45, 0.0f, 0.0f, 0.0f, cmd->fade);
     const GfxCmdHeader *header = (const GfxCmdHeader *)state->cmd;
     state->cmd = (const byte *)header + header->byteCount;
 }
