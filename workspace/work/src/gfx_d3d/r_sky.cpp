@@ -2,8 +2,6 @@
 #include "gfx.h"
 #include "r_sun_state.h"
 
-// PINNED10764590: four48-byte per-view records.
-SunFlareDynamic sunFlareState[4];
 typedef char SunFlareLayoutCheck[(sizeof(SunFlareDynamic) == 48
     && offsetof(SunFlareDynamic, lastDot) == 28
     && offsetof(SunFlareDynamic, hitNum) == 32) ? 1 : -1];

@@ -4,8 +4,8 @@
 #include <stddef.h>
 #include <stdio.h>
 
-extern r_backEndGlobals_t backEnd;
-extern DxState dxState;
+extern __declspec(align(128)) r_backEndGlobals_t backEnd;
+extern __declspec(align(128)) DxState dxState;
 extern DxGlobals dx;
 extern GfxBackEndData *backEndData;
 extern const dvar_t *r_fog;

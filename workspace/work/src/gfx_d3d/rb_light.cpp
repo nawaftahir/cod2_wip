@@ -39,7 +39,7 @@ typedef char entityLightingLayoutCheck[(offsetof(GfxEntity, renderFxFlags) == 4
     && offsetof(GfxWorld, lightGrid) == 0x11c
     && sizeof(GfxEntityLighting) == 104
     && offsetof(r_backEndGlobals_t, viewCount) == 0x3b4) ? 1 : -1];
-extern r_backEndGlobals_t backEnd;
+extern __declspec(align(128)) r_backEndGlobals_t backEnd;
 
 // PINNED Win 1.0 light fitting helpers 10036720--1003766b.
 // Names are descriptive; Mac's monolithic draft is not a PC function boundary.
@@ -59,8 +59,8 @@ extern const dvar_t *r_vc_makelog;
 void Com_StripExtension(const char *in, char *out);
 
 // PINNED10764578/7c: six-byte grid-coordinate entries and entry count.
-byte *s_vc_log;
-int s_vc_logCount;
+byte *s_vc_log = 0;
+int s_vc_logCount = 0;
 
 // PINNED 10035cd0/670: display unlogged grid points in the backend debug frame.
 extern const dvar_t *r_vc_showlog;

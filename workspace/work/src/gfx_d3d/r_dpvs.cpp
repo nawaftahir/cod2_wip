@@ -21,7 +21,7 @@ static DpvsConfig dpvsConfig;
 #define activeOccluderPlanes dpvsGlob.occluderPlanes
 #define portalViewProjectionMatrix dpvsGlob.projection.viewProjectionMatrix
 #define portalInverseViewProjectionMatrix dpvsGlob.projection.inverseViewProjectionMatrix
-DpvsScene dpvsScene;
+__declspec(align(128)) DpvsScene dpvsScene;
 // PINNED retail passes this table from .rdata (10182948) instead of building it on the stack.
 extern const vec4_t standardFrustumSidePlanes[4];
 const vec4_t standardFrustumSidePlanes[4] = {{-1.0f, 0.0f, 0.0f, 1.0f}, {1.0f, 0.0f, 0.0f, 1.0f},
@@ -75,7 +75,7 @@ inline float R_DpvsPlaneViewDist(const DpvsPlane *plane)
 }
 
 // Brush entity bounds and cell routing.
-extern GfxScene scene;
+extern __declspec(align(128)) GfxScene scene;
 void R_AddBModelSurfaces(GfxSceneEntity *sceneEnt, int entIndex);
 bool R_IsBoundsOutsideViewNoStack(DpvsPlane *planes, int planeCount, const float *bounds);
 

@@ -125,7 +125,7 @@ typedef char backEndLayoutCheck[
 	&& offsetof(r_backEndGlobals_t, shadowLookupMatrix) == 0x36b18
 	&& sizeof(r_backEndGlobals_t) == 0x36b60) ? 1 : -1];
 
-extern r_backEndGlobals_t backEnd;
+extern __declspec(align(128)) r_backEndGlobals_t backEnd;
 
 void RB_SetCodeConstant(int constant, float x, float y, float z, float w);
 void RB_UpdateViewportConstants();

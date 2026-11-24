@@ -88,6 +88,8 @@ const dvar_t *r_portalWalkLimit;
 const dvar_t *r_portalMinClipArea;
 const dvar_t *r_showPortals;
 const dvar_t *r_showSModelNames;
+const dvar_t *r_mode;
+const dvar_t *r_displayRefresh;
 const dvar_t *r_showFbColorDebug;
 const dvar_t *r_showFloatZDebug;
 const dvar_t *r_showGroundLit;

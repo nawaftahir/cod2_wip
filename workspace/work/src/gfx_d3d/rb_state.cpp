@@ -8,7 +8,7 @@
 #include "r_entity.h"
 #include "universal/com_math.h"
 
-DxState dxState;
+__declspec(align(128)) DxState dxState = { 0 };
 typedef char sampler_device_lost_offset[(offsetof(DxGlobals, deviceLost) == 0x2d3c) ? 1 : -1];
 void RB_SetDepthRange(float nearValue, float farValue);
 void RB_SetAnisotropy();
@@ -98,7 +98,7 @@ extern const dvar_t *r_drawPrimFloor, *r_drawPrimCap;
 void RB_DrawIndexedPrimitive(const GfxDrawPrimArgs *args);
 void RB_SetFVF(DWORD fvf);
 
-r_backEndGlobals_t backEnd;
+__declspec(align(128)) r_backEndGlobals_t backEnd;
 
 extern const dvar_t *r_textureMode;
 

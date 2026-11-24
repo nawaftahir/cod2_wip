@@ -31,8 +31,8 @@ typedef char cachedTessLayoutCheck[(offsetof(GfxStaticModelCachedSurface, surfac
     && offsetof(XSurface, triCount) == 4
     && offsetof(DxGlobals, smodelCacheIndices) == 0x2dc8) ? 1 : -1];
 
-extern DxState dxState;
-extern r_backEndGlobals_t backEnd;
+extern __declspec(align(128)) DxState dxState;
+extern __declspec(align(128)) r_backEndGlobals_t backEnd;
 void RB_ChangeIndices(IDirect3DIndexBuffer9 *buffer);
 void RB_ChangeStreamSource(int stream, IDirect3DVertexBuffer9 *buffer, int offset, int stride);
 void RB_PushMatrixStack();

@@ -1,8 +1,5 @@
 #include "../qcommon/qcommon.h"
 
-// Always zero; the renderer reads it to keep assert-style loops alive (Mac symbol, PC home SUPPORTED).
-int alwaysfails;
-
 const vec4_t colorBlack    = { 0.0f, 0.0f, 0.0f, 1.0f };
 const vec4_t colorRed      = { 1.0f, 0.0f, 0.0f, 1.0f };
 const vec4_t colorGreen    = { 0.0f, 1.0f, 0.0f, 1.0f };
@@ -681,7 +678,9 @@ void Com_WideToNarrow( const char *in, char *out, int len )
 }
 
 // two buffers so compares work without stomping on each other
-char infoValue[2][BIG_INFO_VALUE];
+char infoValue[2][BIG_INFO_VALUE] = { 0 };
+// Always zero; the renderer reads it to keep assert-style loops alive (Mac symbol, PC home SUPPORTED).
+int alwaysfails = 0;
 
 // searches a string of the form \key\value\key\value
 const char *Info_ValueForKey( const char *s, const char *key )

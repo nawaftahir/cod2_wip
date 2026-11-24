@@ -2,7 +2,7 @@
 #include "gfx.h"
 #include <math.h>
 
-extern r_backEndGlobals_t backEnd;
+extern __declspec(align(128)) r_backEndGlobals_t backEnd;
 extern DxGlobals dx;
 extern vidConfig_t vidConfig;
 

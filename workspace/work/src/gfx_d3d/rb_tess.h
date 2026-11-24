@@ -21,7 +21,7 @@ struct GfxTess
     int optimizedVertexCount;
     int firstOptimizedVertex;
 };
-extern GfxTess tess;
+extern __declspec(align(128)) GfxTess tess;
 #ifdef _MSC_VER
 typedef char tessLayoutCheck[(offsetof(GfxTess, material) == 0x5a7bc &&
     offsetof(GfxTess, secondaryIndices) == 0x5a7b4 &&

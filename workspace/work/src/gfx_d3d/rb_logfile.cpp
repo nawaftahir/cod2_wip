@@ -2,7 +2,7 @@
 #include "r_local.h"
 #include <time.h>
 
-r_logfile_globals_t r_logFileGlob;
+r_logfile_globals_t r_logFileGlob = { 0 };
 
 // PINNED 100377f0/29, uncalled copy; name from KisakCOD rb_logfile.cpp.
 void RB_CloseLogFile()

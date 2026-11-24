@@ -1,8 +1,8 @@
 #include "common_types.h"
 #include "imports.h"
 #include <universal/com_math.h>
-extern GfxScene scene;
-extern r_global_permanent_t rgp;
+extern __declspec(align(128)) GfxScene scene;
+extern __declspec(align(128)) r_global_permanent_t rgp;
 
 // PINNED 101a5a8c: eight surface-type callbacks, with four live entries.
 const vec_t *R_BoundsForSurf_ModelInst(const GfxDrawSurf *drawSurf, int entIndex);
