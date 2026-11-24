@@ -4930,3 +4930,10 @@ Probe C: || chain split into separate ifs with token locals: identical code, rev
 2026-11-25 m0: Com_SurfaceTypeFromName: `(int)(flags & 0x1f00000) >> 20` gives retail sar -> matches (85 B). Kept.
 2026-11-25 m0: R_Furthest/NearestPointOnWinding: DotProduct(points[index], plane) in the loops is inert (same [edx]/[ecx+4] fmul swap at the y term). Reverted.
 2026-11-25 m0: RB_TessPoly DX7 loop with `const GfxWorldVertex *in = &poly->verts[index]` local: 489 -> 473 B, verts load hoisted, so -800k. Reverted.
+2026-11-25 m0: RB_BuildSprite: `const GfxViewParms *viewParms` local after `scale` in the rotation branch: inert (viewParms load still one slot early). Reverted.
+2026-11-25 m0: R_SetupOccludersForCell: R_DpvsPlaneViewDist result in a `float dist` local: inert (still 3,2,1,0 vs retail 1,2,3,0 term order). Reverted.
+2026-11-25 m0 note: ours emits the r_dpvs head inline copies (NearCornerDist, FarCornerDist, ViewDist) in descending coeff order 2,1,0 / 3,2,1,0 whatever the source order; retail follows source order there. Source spelling does not reach it.
+2026-11-25 m0: Material_Register found-first early return, material path last (if (material) AddToTable+return, then DuplicateDefault): same bytes as the current form (push esi still at entry). Reverted.
+2026-11-25 m0 SIDE NOTE: R_GetDirForCubemapPixel with `int shotIndex = faceIndex + 1` local -> retail lea [i*9+9]; shl 2 form; GetDir (120) and R_LightingFromCubemapShots (139) both MATCH, but R_CubemapLightingForDir 800 -> 832 (retail 816) and R_CubemapLighting 384 -> 400, .text +0x30. Not kept; needs a ForDir fix that gives back 16 B. ForDir diff left: ours converts height to a float temp and fdivs, retail fidiv [height] for y and a per-row float width for x.
+2026-11-25 m0: same plus #pragma optimize("p") moved from R_CubemapLighting to ForDir: ForDir 944 B, much worse. Reverted.
+2026-11-25 m0: R_ValidXModelName: length check as its own return, then one `return !strnicmp(...) && (c == '/' || c == '\\')` -> MATCH (62 B), so unchanged, .text exact. Kept.

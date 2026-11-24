@@ -164,9 +164,7 @@ bool R_ValidXModelName(const char *name)
 {
     if (strlen(name) >= 0x40)
         return false;
-    if (strnicmp(name, "xmodel", 6))
-        return false;
-    return name[6] == '/' || name[6] == '\\';
+    return !strnicmp(name, "xmodel", 6) && (name[6] == '/' || name[6] == '\\');
 }
 
 // UNACCEPTED: PC1002c370/201; one x87 cleanup instruction still differs.
