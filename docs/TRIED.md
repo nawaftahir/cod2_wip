@@ -4925,3 +4925,5 @@ Probe C: || chain split into separate ifs with token locals: identical code, rev
 2026-11-25 gfx/m2 `return A && B && C && D;` for Material_LoadPassSamplerDx7, Material_LoadPassDx9 and the tail of Material_LoadPassTextureStateDx7: each grows 1 B (setne kept, tail still shared), so 1587813 -> 1587800. Reverted.
 2026-11-25 gfx/m2 R_SkinXModelSurface params (entity, bone, cursor): identical bytes (entity still eax, bone ebx; retail entity ecx, bone eax). Reverted.
 2026-11-25 gfx/m2 not tried, noted: R_GetShadowLightAxis residue is the inlined Vec3Cross fmul operand order (shared com_math body); R_BlendSkinPosition out-of-line copy wants [1]*in[1] first while the inlined Blended copies want [2]*in[2] first (same source).
+2026-11-25 gfx/m2 Material_ValidateTechnique: PINNED retail validates pixel args (count +0x1a, args +0x20) before vertex args; swapped the two checks -> matches (149 B). Kept.
+2026-11-25 gfx/m2 Material_SetPassOptionDx7 params (option, pass, enabled): retail regs (enabled in dl, pass on stack) -> matches (11 B); InitPassOptionsDx7 / LoadPassOptionsDx7 sizes unchanged. so 1587813 flat, .text 0x10a090. Kept.
