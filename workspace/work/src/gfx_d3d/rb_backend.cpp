@@ -1167,10 +1167,14 @@ static int RB_DrawSurfTechnique(int technique, int entityIndex, int lightmap)
     }
     if (!r_depthPrepassModels->current.enabled && (technique == 0 || technique == 2))
     {
-        if (entityIndex == 2047 || (entityIndex < 2046
-            && backEnd.sceneDef.entities[entityIndex].reType <= RT_STATICMODEL
-            && !(backEnd.sceneDef.entities[entityIndex].renderFxFlags & 0x100)))
+        if (entityIndex == 2047)
             return -1;
+        if (entityIndex < 2046)
+        {
+            const GfxEntity *entity = &backEnd.sceneDef.entities[entityIndex];
+            if (entity->reType <= RT_STATICMODEL && !(entity->renderFxFlags & 0x100))
+                return -1;
+        }
     }
     if (technique < 3 || technique > 26)
         return technique;
