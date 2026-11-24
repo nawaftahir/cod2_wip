@@ -5006,3 +5006,5 @@ Probe C: || chain split into separate ifs with token locals: identical code, rev
 2026-11-25 m0: RB_ScreenRadiusToWorld radius dot as a running sum (up1*a21, up2*a22, up0*a20): MATCH (118 B), so 1587995 -> 1588021. Kept.
 2026-11-25 m0: R_CreateOccluderEdgePlane coeffs[3] as a running sum: .text +0x20, so collapses to 816387. Reverted.
 2026-11-25 m0: R_WatersEquivalent mag1Sq before mag0Sq (tested together with the edge-plane probe, which alone breaks .text): result unknown on its own; retest alone.
+2026-11-25 m0: R_IsAabbOutsideView occluder test as `dist > 0` or via R_DpvsPlaneNearCornerInFront (retail jne): .text shrinks to 0x10a050, so 749198. Reverted.
+2026-11-25 m0: R_FrustumClipPlanes plane coeff as running sum (s1m1, m3s3, m0s0, s2m2): j=0 term order now retail, j=1..3 retail starts m3s3/m1s1/m2s2/m0s0 instead, and esi bias +8 vs +0xc; so 1588105 -> 1588107. Kept.
