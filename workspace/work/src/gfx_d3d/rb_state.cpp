@@ -8,7 +8,7 @@
 #include "r_entity.h"
 #include "universal/com_math.h"
 
-DxState dxState;
+DxState dxState = { 0 };
 typedef char sampler_device_lost_offset[(offsetof(DxGlobals, deviceLost) == 0x2d3c) ? 1 : -1];
 void RB_SetDepthRange(float nearValue, float farValue);
 void RB_SetAnisotropy();

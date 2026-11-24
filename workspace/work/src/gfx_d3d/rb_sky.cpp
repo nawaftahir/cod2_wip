@@ -31,6 +31,9 @@ struct GfxVertexDx7
 
 GfxTess tess;
 
+// PINNED 10764590: four 48-byte per-view records, in the zero-init group after rb_logfile.
+SunFlareDynamic sunFlareState[4] = { 0 };
+
 // Sun sprite query calibration.
 void RB_ClearScreen(byte which, const float *color, float depth, byte stencil);
 void RB_EndSurface();
