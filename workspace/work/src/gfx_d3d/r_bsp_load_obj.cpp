@@ -230,10 +230,9 @@ static int R_BuildLightmapMergability(const GfxBspLoad *load, r_lightmapGroup_t 
 static void R_CombineLightmapsForDx7(byte **images, int height, int width, const float *sunColor)
 {
     int pixel = 0;
-    int sunRow = 0;
     for (int y = 0; y < height; ++y)
     {
-        int sunPixel = sunRow;
+        int sunPixel = y * width * 4;
         for (int x = 0; x < width; ++x)
         {
             float sunVis = images[3][sunPixel];
@@ -247,7 +246,6 @@ static void R_CombineLightmapsForDx7(byte **images, int height, int width, const
             pixel += 4;
             sunPixel += 2;
         }
-        sunRow += width * 4;
     }
 }
 

@@ -206,19 +206,16 @@ static void RB_SetFilterConstants(const GfxImageFilterPass *pass)
             backEnd.codeConsts[33 + index][component] = pass->tapOffsetsAndWeights[index][component];
 }
 
-// Pass target selection, shared by RB_ApplyFilterPasses and its uncalled retail copy.
-#define RB_BIND_PASS_TARGET(filter, index) \
-    do { \
-        backEnd.currentFeedbackImage = (index) \
-            ? dx.renderTargets[(filter)->pingPongTargets[1 - ((index) & 1)]].image : (filter)->sourceImage; \
-        RB_SetRenderTarget((index) == (filter)->passCount - 1 ? (filter)->finalTarget \
-            : (filter)->pingPongTargets[(index) & 1]); \
-    } while (0)
-
-// Name unconfirmed; PINNED 10035430/64: uncalled retail copy of the pass target selection.
+// Name unconfirmed; PINNED 10035430/73: uncalled retail copy of the RB_ApplyFilterPasses target selection.
 void RB_BindFilterPassTarget(GfxImageFilter *filter, int index)
 {
-    RB_BIND_PASS_TARGET(filter, index);
+    int pingPong = index & 1;
+    if (!index)
+        backEnd.currentFeedbackImage = filter->sourceImage;
+    else
+        backEnd.currentFeedbackImage = dx.renderTargets[filter->pingPongTargets[1 - pingPong]].image;
+    RB_SetRenderTarget(index == filter->passCount - 1 ? filter->finalTarget
+        : filter->pingPongTargets[pingPong]);
 }
 
 // Name unconfirmed; PINNED 10035480/1: uncalled retail empty function.
