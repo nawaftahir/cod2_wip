@@ -740,8 +740,8 @@ static void R_SkinXSurfaceBlendedSse(const XSurface *surface, const DObjSkelMat 
 static void R_SkinXSurfaceBlended(const XSurface *surface, const DObjSkelMat *bones, GfxVertex *out)
 {
     const XVertexInfo *in = &surface->verts->v;
-    int remaining = surface->vertCount;
-    while (remaining > 0)
+    int vertCount = surface->vertCount;
+    for (int vertIndex = 0; vertIndex < vertCount; ++vertIndex)
     {
         __declspec(align(16)) GfxVertex vertex;
         const DObjSkelMat *bone = (const DObjSkelMat *)((const byte *)bones + in->boneOffset);
@@ -762,14 +762,14 @@ static void R_SkinXSurfaceBlended(const XSurface *surface, const DObjSkelMat *bo
                 const XBlendInfo *blend = (const XBlendInfo *)in;
                 bone = (const DObjSkelMat *)((const byte *)bones + blend->boneOffset);
                 weight = (float)blend->boneWeight * (1.0f / 65536.0f);
+                --weights;
                 R_BlendSkinPosition(blend->offset, bone, weight, vertex.xyzw);
                 in = (const XVertexInfo *)(blend + 1);
-            } while (--weights);
+            } while (weights);
         }
         else
             ++in;
-        --remaining;
-        memcpy(out++, &vertex, sizeof(vertex));
+        memcpy(&out[vertIndex], &vertex, sizeof(vertex));
     }
 }
 
@@ -777,8 +777,8 @@ static void R_SkinXSurfaceBlended(const XSurface *surface, const DObjSkelMat *bo
 static void R_SkinXSurfaceBlendedDx7Sse(const XSurface *surface, const DObjSkelMat *bones, GfxVertexDx7 *out)
 {
     const XVertexInfo *in = &surface->verts->v;
-    int remaining = surface->vertCount;
-    while (remaining > 0)
+    int vertCount = surface->vertCount;
+    for (int vertIndex = 0; vertIndex < vertCount; ++vertIndex)
     {
         const DObjSkelMat *bone = (const DObjSkelMat *)((const byte *)bones + in->boneOffset);
         __m128 position = R_SkinPositionSse(_mm_load_ps(in->offset), bone);
@@ -807,16 +807,15 @@ static void R_SkinXSurfaceBlendedDx7Sse(const XSurface *surface, const DObjSkelM
         vertex.color = *(const GfxColor *)original->color;
         vertex.texCoord[0] = original->texCoordX;
         vertex.texCoord[1] = original->texCoordY;
-        memcpy(out++, &vertex, sizeof(vertex));
-        --remaining;
+        memcpy(&out[vertIndex], &vertex, sizeof(vertex));
     }
 }
 
 static void R_SkinXSurfaceBlendedDx7(const XSurface *surface, const DObjSkelMat *bones, GfxVertexDx7 *out)
 {
     const XVertexInfo *in = &surface->verts->v;
-    int remaining = surface->vertCount;
-    while (remaining > 0)
+    int vertCount = surface->vertCount;
+    for (int vertIndex = 0; vertIndex < vertCount; ++vertIndex)
     {
         GfxVertexDx7 vertex;
         const DObjSkelMat *bone = (const DObjSkelMat *)((const byte *)bones + in->boneOffset);
@@ -837,14 +836,14 @@ static void R_SkinXSurfaceBlendedDx7(const XSurface *surface, const DObjSkelMat 
                 const XBlendInfo *blend = (const XBlendInfo *)in;
                 bone = (const DObjSkelMat *)((const byte *)bones + blend->boneOffset);
                 weight = (float)blend->boneWeight * (1.0f / 65536.0f);
+                --weights;
                 R_BlendSkinPosition(blend->offset, bone, weight, vertex.xyz);
                 in = (const XVertexInfo *)(blend + 1);
-            } while (--weights);
+            } while (weights);
         }
         else
             ++in;
-        --remaining;
-        memcpy(out++, &vertex, sizeof(vertex));
+        memcpy(&out[vertIndex], &vertex, sizeof(vertex));
     }
 }
 
