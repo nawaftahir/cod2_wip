@@ -38,12 +38,6 @@ int R_ConsoleTextWidth(const short *string, int maxChars, Font_s *font);
 void R_DrawConsoleText(const short *string, int maxChars, Font_s *font, float x,
     float y, float xScale, float yScale, const float *color, int style);
 
-// PINNED in 10013080: keep stale entries; the count owns their visibility.
-void R_ShutdownFonts()
-{
-    registeredFontCount = 0;
-}
-
 Glyph *R_GetCharacterGlyph(Font_s *font, unsigned int letter)
 {
     int top;
@@ -123,8 +117,8 @@ void R_FontNoOp()
 {
 }
 
-// Name unconfirmed; PINNED 1000bf30/11. Uncalled retail copy of R_ShutdownFonts.
-void R_ResetRegisteredFonts()
+// PINNED in 10013080: keep stale entries; the count owns their visibility.
+void R_ShutdownFonts()
 {
     registeredFontCount = 0;
 }
