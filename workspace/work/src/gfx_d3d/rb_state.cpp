@@ -161,9 +161,6 @@ void RB_DrawIndexedPrimitive(const GfxDrawPrimArgs *args);
 void RB_DecideDefaultSamplerState();
 void RB_InitSceneViewport();
 static GfxCodeMatrices *RB_GetActiveCodeMatrices();
-static void RB_InvalidateCodeMatrix(GfxCodeMatrix *matrix);
-static void RB_ValidatePrimaryCodeMatrix(GfxCodeMatrix *matrix);
-static bool RB_UsingDx7Renderer();
 static void RB_ChangeTextureStageState(int stageIndex, const DxTextureStageEnums *texStageEnums, int texStageBits, int *activeTexStageBits);
 void RB_ChangeColorStageState(int stageIndex, int texStageBits);
 void RB_ChangeAlphaStageState(int stageIndex, int texStageBits);
@@ -184,26 +181,28 @@ void RB_SetInitialDx7State();
 void RB_SetInitialState();
 void RB_UpdateViewportConstants();
 
-static void RB_InvalidateCodeMatrix(GfxCodeMatrix *matrix)
+// Retail keeps no out-of-line copy of these three (byte search), so they are not functions.
+#define RB_InvalidateCodeMatrix(matrix) \
+	((matrix)->valid[0] = 0, (matrix)->valid[1] = 0, (matrix)->valid[2] = 0, (matrix)->valid[3] = 0)
+#define RB_ValidatePrimaryCodeMatrix(matrix) \
+	((matrix)->valid[1] = 0, (matrix)->valid[0] = 1, (matrix)->valid[2] = 0, (matrix)->valid[3] = 0)
+#define RB_UsingDx7Renderer() (r_rendererInUse->current.integer == 2)
+
+/* Names unconfirmed. Retail keeps uncalled copies at 1003c0d0/e0/f0 (PINNED):
+   {0x18128812, 0xe00e0007}, {[1] = 0xe00e0007, [0] = 0x19128912}, {0x18128812, 0xe00e0007}.
+   A used static helper in this TU keeps a copy where it is defined. */
+static void RB_SetDefaultRefStateBits(unsigned int *stateBits)
 {
-	matrix->valid[0] = 0;
-	matrix->valid[1] = 0;
-	matrix->valid[2] = 0;
-	matrix->valid[3] = 0;
+	stateBits[0] = 0x18128812;
+	stateBits[1] = 0xe00e0007;
 }
 
-static void RB_ValidatePrimaryCodeMatrix(GfxCodeMatrix *matrix)
+static void RB_SetDefaultActiveStateBits(unsigned int *stateBits)
 {
-	matrix->valid[1] = 0;
-	matrix->valid[0] = 1;
-	matrix->valid[2] = 0;
-	matrix->valid[3] = 0;
+	stateBits[1] = 0xe00e0007;
+	stateBits[0] = 0x19128912;
 }
-
-static bool RB_UsingDx7Renderer()
-{
-	return r_rendererInUse->current.integer == 2;
-}
+// The third retail copy (1003c0f0, same body as the first) has no known user yet: .text is 16 short.
 
 // name unconfirmed: tail of the Dx7 fixed-function state init
 void RB_SetInitialDx7State()
@@ -252,10 +251,8 @@ void RB_SetInitialState()
 	memset(&dxState, 0, sizeof(dxState));
 	RB_DecideDefaultSamplerState();
 	RB_SetAnisotropy();
-	dxState.activeStateBits[0] = 0x19128912;
-	dxState.activeStateBits[1] = 0xe00e0007;
-	dxState.refStateBits[0] = 0x18128812;
-	dxState.refStateBits[1] = 0xe00e0007;
+	RB_SetDefaultActiveStateBits((unsigned int *)dxState.activeStateBits);
+	RB_SetDefaultRefStateBits((unsigned int *)dxState.refStateBits);
 	dxState.stencilRefValue = 0;
 	backEnd.sceneViewport.x = 0;
 	backEnd.sceneViewport.y = 0;
@@ -926,6 +923,7 @@ void RB_UpdateViewportConstants()
 	float invRenderTargetSize[2];
 	float halfViewportSize[2];
 	float viewportCenter[2];
+	float viewportOffset[2];
 	float normalizedViewport[2];
 	GfxViewport viewport;
 
@@ -948,10 +946,12 @@ void RB_UpdateViewportConstants()
 	normalizedViewport[1] = viewport.height * invRenderTargetSize[1];
 	halfViewportSize[0] = normalizedViewport[0] * 0.5f;
 	halfViewportSize[1] = normalizedViewport[1] * 0.5f;
-	viewportCenter[0] = viewport.x * invRenderTargetSize[0] + halfViewportSize[0];
-	viewportCenter[1] = viewport.y * invRenderTargetSize[1] + halfViewportSize[1];
-	viewportCenter[0] += invRenderTargetSize[0] * 0.5f;
-	viewportCenter[1] += invRenderTargetSize[1] * 0.5f;
+	viewportOffset[0] = viewport.x * invRenderTargetSize[0];
+	viewportOffset[1] = viewport.y * invRenderTargetSize[1];
+	viewportCenter[0] = halfViewportSize[0] + viewportOffset[0];
+	viewportCenter[1] = halfViewportSize[1] + viewportOffset[1];
+	// The retail copy at 1003c0b0 is VectorMA2; this is its only user here.
+	VectorMA2(viewportCenter, 0.5f, invRenderTargetSize, viewportCenter);
 	RB_SetCodeConstant(43, renderTargetSize[0], renderTargetSize[1], invRenderTargetSize[0], invRenderTargetSize[1]);
 	RB_SetCodeConstant(46, halfViewportSize[0], -halfViewportSize[1], 0.0f, 1.0f);
 	RB_SetCodeConstant(47, viewportCenter[0], viewportCenter[1], 0.0f, 0.0f);
