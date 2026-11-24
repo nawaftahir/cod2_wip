@@ -4924,3 +4924,4 @@ Probe C: || chain split into separate ifs with token locals: identical code, rev
 2026-11-25 m0: RB_IsTechniqueDrawable -> RB_IsTechniqueBlocked (retail copy 1003a880 returns 1 for null/blocked): matches (66 B), RB_EndSurface stays matched. Kept.
 2026-11-25 m0: Com_SurfaceTypeFromName: `(int)(flags & 0x1f00000) >> 20` gives retail sar -> matches (85 B). Kept.
 2026-11-25 m0: R_Furthest/NearestPointOnWinding: DotProduct(points[index], plane) in the loops is inert (same [edx]/[ecx+4] fmul swap at the y term). Reverted.
+2026-11-25 m0: RB_TessPoly DX7 loop with `const GfxWorldVertex *in = &poly->verts[index]` local: 489 -> 473 B, verts load hoisted, so -800k. Reverted.
