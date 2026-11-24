@@ -137,14 +137,9 @@ opaqueAlpha:
     ((byte *)&fogColor)[3] = 255;
     if (cachedColor == fogColor)
         return;
-    // PINNED this leaf expands logging; the iterator calls RB_LogPrint.
+    // RB_LogPrint inlined by LTCG; its fprintf/fflush refs set the CRT link order.
     do {
-        if (RB_IsLogging())
-        {
-            fprintf(r_logFileGlob.fp, "%s",
-                "dx.device->SetRenderState( D3DRS_FOGCOLOR, fogColor.packed )\n");
-            fflush(r_logFileGlob.fp);
-        }
+        RB_LogPrint("dx.device->SetRenderState( D3DRS_FOGCOLOR, fogColor.packed )\n");
         void *device = (void *)dx.device;
         typedef int (__stdcall *SetState)(void *, int, DWORD);
         ((SetState)(*(void ***)device)[57])(device, 34, fogColor);
