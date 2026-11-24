@@ -1370,10 +1370,7 @@ void R_SkinSceneDObj(GfxSceneEntity *sceneEnt, GfxEntity *ent)
     {
         int bytes = R_PreSkinXSurface(sceneEnt, obj, &surfaces[index], index, lods, cursor);
         if (!bytes)
-        {
-            R_SetSceneEntSkinned(sceneEnt);
-            return;
-        }
+            goto skinned;
         cursor += bytes;
     }
     int size = cursor - surfBuffer;
@@ -1386,6 +1383,7 @@ void R_SkinSceneDObj(GfxSceneEntity *sceneEnt, GfxEntity *ent)
             skinWarnFrame = frontEndDataOut->frameCount;
             ri.Printf(2, "MAX_SCENE_SURFS_SIZE exceeded - not drawing surface\n");
         }
+skinned:
         R_SetSceneEntSkinned(sceneEnt);
         return;
     }
@@ -1417,7 +1415,7 @@ void R_SkinSceneDObj(GfxSceneEntity *sceneEnt, GfxEntity *ent)
     R_SetSceneEntSkinned(sceneEnt);
 }
 
-inline void R_SkinSceneEnt(GfxSceneEntity *sceneEnt, GfxEntity *ent)
+void R_SkinSceneEnt(GfxSceneEntity *sceneEnt, GfxEntity *ent)
 {
     if (ent->reType == 1)
         R_SkinXModel(sceneEnt, ent, -1);
