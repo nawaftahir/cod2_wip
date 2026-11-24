@@ -705,7 +705,7 @@ foundModel:
     if (!name)
         R_Error(ERR_DROP, "\x15R_LoadMiscModel: no model specified in misc_model at (%.0f %.0f %.0f)\n",
             origin[0], origin[1], origin[2]);
-    if (!_strnicmp(name, "xmodel/shadow_", 14))
+    if (!strnicmp(name, "xmodel/shadow_", 14))
         return 0;
     XModel *model = R_RegisterModel(name);
     if (!model || ri.XModelBad(model) || !R_ValidateStaticModel(model))
