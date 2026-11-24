@@ -2150,7 +2150,10 @@ static void RB_SetMaterialColorCmd(GfxRenderCommandExecState *state)
 {
     const GfxCmdSetMaterialColor *cmd = (const GfxCmdSetMaterialColor *)state->cmd;
     RB_EndTessSurface();
-    memcpy(backEnd.codeConsts[27], cmd->color, sizeof(cmd->color));
+    backEnd.codeConsts[27][0] = cmd->color[0];
+    backEnd.codeConsts[27][1] = cmd->color[1];
+    backEnd.codeConsts[27][2] = cmd->color[2];
+    backEnd.codeConsts[27][3] = cmd->color[3];
     const GfxCmdHeader *header = (const GfxCmdHeader *)state->cmd;
     state->cmd = (const byte *)header + header->byteCount;
 }
