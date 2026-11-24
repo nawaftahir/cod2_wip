@@ -417,7 +417,7 @@ inline void RB_SetGenTexCoords(int samplerIndex, byte genTexCoords)
 
 inline void RB_SetColorStageState(int stageIndex, int bits)
 {
-    if (bits != dxState.refColorStageBits[stageIndex])
+    if (dxState.refColorStageBits[stageIndex] != bits)
     {
         dxState.refColorStageBits[stageIndex] = bits;
         RB_ChangeColorStageState(stageIndex, bits);
@@ -426,7 +426,7 @@ inline void RB_SetColorStageState(int stageIndex, int bits)
 
 inline void RB_SetAlphaStageState(int stageIndex, int bits)
 {
-    if (bits != dxState.refAlphaStageBits[stageIndex])
+    if (dxState.refAlphaStageBits[stageIndex] != bits)
     {
         dxState.refAlphaStageBits[stageIndex] = bits;
         RB_ChangeAlphaStageState(stageIndex, bits);
@@ -1306,20 +1306,20 @@ void RB_DrawTessSurface()
     tess.vertexCount = 0;
 }
 
-// Descriptive name; inlined into RB_EndSurface, no PC symbol.
-static bool RB_IsTechniqueDrawable(const SurfaceTechniqueView *technique)
+// Descriptive name; inlined into RB_EndSurface, no PC symbol. Retail copy returns 1 for a null technique.
+static bool RB_IsTechniqueBlocked(const SurfaceTechniqueView *technique)
 {
     if (!technique)
-        return false;
+        return true;
     if (backEnd.viewportIsDirty)
         RB_UpdateViewport();
     if (dxState.viewportIsNull)
-        return false;
+        return true;
     if ((technique->flags & 1) && backEnd.resolvedPostSunTarget == 14)
-        return false;
+        return true;
     if ((technique->flags & 2) && backEnd.resolvedSceneTarget == 14)
-        return false;
-    return true;
+        return true;
+    return false;
 }
 
 // PINNED 1003a8d0: missing/blocked techniques clear only the three draw counts.
@@ -1327,7 +1327,7 @@ void RB_EndSurface()
 {
     const SurfaceTechniqueView *technique = ((const SurfaceMaterialView *)tess.material)
         ->techniqueSet->techniques[tess.techType];
-    if (!RB_IsTechniqueDrawable(technique))
+    if (RB_IsTechniqueBlocked(technique))
     {
         tess.optimizedIndexCount = 0;
         tess.indexCount = 0;

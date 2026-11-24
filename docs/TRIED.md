@@ -4925,3 +4925,8 @@ Probe C: || chain split into separate ifs with token locals: identical code, rev
 2026-11-25 gfx/m2 `return A && B && C && D;` for Material_LoadPassSamplerDx7, Material_LoadPassDx9 and the tail of Material_LoadPassTextureStateDx7: each grows 1 B (setne kept, tail still shared), so 1587813 -> 1587800. Reverted.
 2026-11-25 gfx/m2 R_SkinXModelSurface params (entity, bone, cursor): identical bytes (entity still eax, bone ebx; retail entity ecx, bone eax). Reverted.
 2026-11-25 gfx/m2 not tried, noted: R_GetShadowLightAxis residue is the inlined Vec3Cross fmul operand order (shared com_math body); R_BlendSkinPosition out-of-line copy wants [1]*in[1] first while the inlined Blended copies want [2]*in[2] first (same source).
+2026-11-25 m0: RB_SetColorStageState/RB_SetAlphaStageState: `ref != bits` operand order -> both match (76 B each). Kept.
+2026-11-25 m0: RB_IsTechniqueDrawable -> RB_IsTechniqueBlocked (retail copy 1003a880 returns 1 for null/blocked): matches (66 B), RB_EndSurface stays matched. Kept.
+2026-11-25 m0: Com_SurfaceTypeFromName: `(int)(flags & 0x1f00000) >> 20` gives retail sar -> matches (85 B). Kept.
+2026-11-25 m0: R_Furthest/NearestPointOnWinding: DotProduct(points[index], plane) in the loops is inert (same [edx]/[ecx+4] fmul swap at the y term). Reverted.
+2026-11-25 m0: RB_TessPoly DX7 loop with `const GfxWorldVertex *in = &poly->verts[index]` local: 489 -> 473 B, verts load hoisted, so -800k. Reverted.
