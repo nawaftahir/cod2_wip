@@ -33,7 +33,7 @@ qboolean R_WatersEquivalent(const water_t *w0, const water_t *w1)
 		return 0;
 	if (I_fabs(w0->windvel - w1->windvel) > 0.1)
 		return 0;
-	dot = w0->winddir[0] * w1->winddir[0] + w1->winddir[1] * w0->winddir[1];
+	dot = Dot2Product(w0->winddir, w1->winddir);
 	mag0Sq = Vec2Multiply(w0->winddir);
 	mag1Sq = Vec2Multiply(w1->winddir);
 	denom = I_sqrt(mag0Sq * mag1Sq);
@@ -42,11 +42,6 @@ qboolean R_WatersEquivalent(const water_t *w0, const water_t *w1)
 	if (dirAngleCos > 0.001f)
 		return 0;
 	return 1;
-}
-
-void R_ShutdownLoadWater()
-{
-    rg.sceneWaterMapSetupsCount = 0;
 }
 
 void R_PickWaterFrequencies(water_t *water)
