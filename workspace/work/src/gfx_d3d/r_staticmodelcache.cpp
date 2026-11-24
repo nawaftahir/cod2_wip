@@ -330,10 +330,12 @@ static void R_CopyCachedSurfaceIndices(const GfxStaticModelSurfaceCached *cached
 GfxStaticModelSurfaceCached *R_CacheStaticModelSurface(GfxStaticSurface *surface,
     const XSurface *xsurf, int smodelIndex, const Material *material)
 {
-    if (dx.deviceLost || xsurf->vertCount > 512)
+    if (dx.deviceLost)
+        return 0;
+    if (xsurf->vertCount > 512)
         return 0;
     int sizeBits = 5;
-    while ((1 << sizeBits) < xsurf->vertCount)
+    while (xsurf->vertCount > (1 << sizeBits))
         ++sizeBits;
     GfxStaticModelSurfaceCached *cached = SMC_AllocCachedSurface(&s_cache, sizeBits);
     if (!cached)
