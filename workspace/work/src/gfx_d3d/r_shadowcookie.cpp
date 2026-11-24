@@ -221,7 +221,6 @@ static void R_AddShadowReceivers(ShadowCookie *cookie, int sourceCount, int cast
 
 // PINNED 100276d0/499: degenerate caster bounds do not allocate a cookie or view.
 #pragma optimize("p", off)
-GfxViewParms *R_AllocViewParms();
 static void R_CreateShadowCookie(const GfxViewParms *viewParms, int sourceCount,
     int entIndex, float fade, ShadowCookieList *shadows)
 {
@@ -234,17 +233,20 @@ static void R_CreateShadowCookie(const GfxViewParms *viewParms, int sourceCount,
     if (size[0] * size[0] + size[1] * size[1] + size[2] * size[2] == 0.0f)
         return;
     ShadowCookie *cookie = &shadows->cookies[shadows->cookieCount++];
-    cookie->shadowViewParms = R_AllocViewParms();
+    GfxBackEndData *data = frontEndDataOut;
+    cookie->shadowViewParms = &data->viewParms[data->viewParmCount++];
     R_SetShadowViewParms(cookie->shadowViewParms, sceneEnt->curMins, sceneEnt->curMaxs);
     cookie->fade = fade;
     cookie->shadowLookupMatrix = cookie->shadowViewParms->viewProjectionMatrix;
+    float (*lookup)[4] = (float (*)[4])&cookie->shadowLookupMatrix;
     for (int i = 0; i < 4; ++i)
-        cookie->shadowLookupMatrix.m[i][1] *= -1.0f;
+        lookup[i][1] = -lookup[i][1];
     for (int i = 0; i < 2; ++i)
     {
-        for (int j = 0; j < 3; ++j)
-            cookie->shadowLookupMatrix.m[j][i] *= 0.5f;
-        cookie->shadowLookupMatrix.m[3][i] = (cookie->shadowLookupMatrix.m[3][i] + 1.0f) * 0.5f;
+        lookup[0][i] *= 0.5f;
+        lookup[1][i] *= 0.5f;
+        lookup[2][i] *= 0.5f;
+        lookup[3][i] = (lookup[3][i] + 1.0f) * 0.5f;
     }
     VectorCopy(sceneEnt->curMins, cookie->boxMin);
     VectorCopy(sceneEnt->curMaxs, cookie->boxMax);
