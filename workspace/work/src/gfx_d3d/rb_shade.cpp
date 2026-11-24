@@ -979,7 +979,7 @@ void RB_SetSamplerFromArgument(const MaterialShaderArgument *argument, int sampl
 __declspec(noinline) void RB_GetObjectiveColorDx7(byte *color)
 {
     float time = backEnd.sceneDef.floatTime;
-    float fraction = time - (float)floor(time);
+    float fraction = time - (float)floor((double)time);
     float minimum[4], maximum[4];
     minimum[0] = r_objectiveColorDx7Min->current.color[0] * (1.0f / 255.0f);
     minimum[1] = r_objectiveColorDx7Min->current.color[1] * (1.0f / 255.0f);

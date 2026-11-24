@@ -1137,7 +1137,7 @@ static void RB_StretchRawCmd(GfxRenderCommandExecState *state)
 // PINNED 1002f2a0: keep the fractional frame time for both render paths.
 static void RB_SetMaterialTime(float time)
 {
-    float fraction = time - floor(time);
+    float fraction = time - floorf(time);
     if (r_rendererInUse->current.integer == 2)
         backEnd.texScrollAmountDx7 = fraction;
     else
@@ -1275,7 +1275,11 @@ static void RB_RenderDrawSurfList(GfxDrawSurf *drawSurfs, int count, int techniq
                 else
                 {
                     if (previousWorldSpace)
-                        RB_PushMatrixStack();
+                    {
+                        backEnd.codeMatrixStack[backEnd.codeMatrixStackLevel + 1] =
+                            backEnd.codeMatrixStack[backEnd.codeMatrixStackLevel];
+                        ++backEnd.codeMatrixStackLevel;
+                    }
                     GfxEntity *entity = backEnd.currentEntity;
                     MatrixSet44(backEnd.codeMatrixStack[backEnd.codeMatrixStackLevel].world.matrix[0].m,
                         entity->origin, entity->axis, entity->scale);
