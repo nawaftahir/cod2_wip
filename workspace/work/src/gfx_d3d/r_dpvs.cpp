@@ -52,26 +52,31 @@ inline float R_DpvsPlaneDistToPoint(const DpvsPlane *plane, const float *point)
 // Name unconfirmed; PINNED out-of-line copy 10005cd0.
 inline float R_DpvsPlaneNearCornerDist(const DpvsPlane *plane, const float *bounds)
 {
-    return *(const float *)((const byte *)bounds + plane->side[1]) * plane->coeffs[1]
-        + *(const float *)((const byte *)bounds + plane->side[0]) * plane->coeffs[0]
-        + *(const float *)((const byte *)bounds + plane->side[2]) * plane->coeffs[2]
-        + plane->coeffs[3];
+    float dist = *(const float *)((const byte *)bounds + plane->side[1]) * plane->coeffs[1];
+    dist += *(const float *)((const byte *)bounds + plane->side[0]) * plane->coeffs[0];
+    dist += *(const float *)((const byte *)bounds + plane->side[2]) * plane->coeffs[2];
+    dist += plane->coeffs[3];
+    return dist;
 }
 
 // Name unconfirmed; PINNED out-of-line copy 10005d00.
 inline float R_DpvsPlaneFarCornerDist(const DpvsPlane *plane, const float *bounds)
 {
-    return *(const float *)((const byte *)bounds + 12 - plane->side[0]) * plane->coeffs[0]
-        + *(const float *)((const byte *)bounds + 20 - plane->side[1]) * plane->coeffs[1]
-        + *(const float *)((const byte *)bounds + 28 - plane->side[2]) * plane->coeffs[2]
-        + plane->coeffs[3];
+    float dist = *(const float *)((const byte *)bounds + 12 - plane->side[0]) * plane->coeffs[0];
+    dist += *(const float *)((const byte *)bounds + 20 - plane->side[1]) * plane->coeffs[1];
+    dist += *(const float *)((const byte *)bounds + 28 - plane->side[2]) * plane->coeffs[2];
+    dist += plane->coeffs[3];
+    return dist;
 }
 
 // Name unconfirmed; PINNED out-of-line copy 10005d40.
 inline float R_DpvsPlaneViewDist(const DpvsPlane *plane)
 {
-    return dpvsViewOrg[1] * plane->coeffs[1] + dpvsViewOrg[2] * plane->coeffs[2]
-        + dpvsViewOrg[3] * plane->coeffs[3] + dpvsViewOrg[0] * plane->coeffs[0];
+    float dist = dpvsViewOrg[1] * plane->coeffs[1];
+    dist += dpvsViewOrg[2] * plane->coeffs[2];
+    dist += dpvsViewOrg[3] * plane->coeffs[3];
+    dist += dpvsViewOrg[0] * plane->coeffs[0];
+    return dist;
 }
 
 // Brush entity bounds and cell routing.
