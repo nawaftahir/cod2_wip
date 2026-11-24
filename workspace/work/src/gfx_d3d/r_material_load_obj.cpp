@@ -92,15 +92,6 @@ typedef char DxBlendOpOffset[(offsetof(DxGlobals, hasBlendOp) == 0x2d7c) ? 1 : -
 typedef char DxAlphaBlendOffset[(offsetof(DxGlobals, hasSeparateAlphaBlend) == 0x2d7d) ? 1 : -1];
 
 
-// PINNED10190250: five named bytes in the PC DX7 pass.
-static const PassOptionDx7 s_passOptionsDx7[] =
-{
-    { "gridLighting", offsetof(MaterialPassDx7, gridLighting) },
-    { "projectToInfinity", offsetof(MaterialPassDx7, projectToInfinity) },
-    { "ambientLighting", offsetof(MaterialPassDx7, ambientLighting) },
-    { "objectiveGlow", offsetof(MaterialPassDx7, objectiveGlow) },
-    { "fogToBlack", offsetof(MaterialPassDx7, fogToBlack) }
-};
 Bool Material_ParseEmptyFunctionCall(const char **text);
 void Material_SetPassOptionDx7(const PassOptionDx7 *option, Bool enabled,
     MaterialPassDx7 *pass);
@@ -138,6 +129,15 @@ static const MtlTextureFunctionDx7 s_textureFuncsDx7[] =
     { "dotProduct3", 20, 2, MTL_TEXFUNC_VALID_BOTH },
     { "multiplyAdd", 21, 3, MTL_TEXFUNC_VALID_BOTH },
     { "lerp", 22, 3, MTL_TEXFUNC_VALID_BOTH }
+};
+// PINNED10190250: five named bytes in the PC DX7 pass.
+static const PassOptionDx7 s_passOptionsDx7[] =
+{
+    { "gridLighting", offsetof(MaterialPassDx7, gridLighting) },
+    { "projectToInfinity", offsetof(MaterialPassDx7, projectToInfinity) },
+    { "ambientLighting", offsetof(MaterialPassDx7, ambientLighting) },
+    { "objectiveGlow", offsetof(MaterialPassDx7, objectiveGlow) },
+    { "fogToBlack", offsetof(MaterialPassDx7, fogToBlack) }
 };
 Bool Material_ParseTextureFunctionDx7(const char **text, int samplerIndex,
     int validTest, int *stageBits);
