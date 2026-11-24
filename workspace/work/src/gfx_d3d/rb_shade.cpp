@@ -960,10 +960,11 @@ void RB_SetSamplerFromArgument(const MaterialShaderArgument *argument, int sampl
 {
     GfxImage *image;
     byte samplerState;
+    MaterialArgumentDef u = argument->u;
     if (argument->type == 3)
-        RB_GetCodeImage(argument->u.codeSampler, &image, &samplerState);
+        RB_GetCodeImage(u.codeSampler, &image, &samplerState);
     else
-        RB_GetMaterialImage(argument->u.name, &image, &samplerState);
+        RB_GetMaterialImage(u.name, &image, &samplerState);
     RB_SetSampler(samplerIndex, samplerState, image);
 }
 
