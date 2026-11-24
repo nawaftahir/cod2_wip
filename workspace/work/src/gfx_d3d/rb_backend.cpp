@@ -2844,10 +2844,13 @@ void RB_ExecuteRenderCommands(const void *data)
         RB_TestTransform();
         ri.Dvar_SetInt(r_testTransform, 0);
     }
-    if (dx.gpuSync == 2)
-        R_FinishGpuFence();
-    if (dx.gpuSync == 2 || dx.gpuSync == 3)
+    if (dx.gpuSync == 3)
         R_InsertGpuFence();
+    else if (dx.gpuSync == 2)
+    {
+        R_FinishGpuFence();
+        R_InsertGpuFence();
+    }
 }
 
 void RB_InitBackendGlobalStructs()
