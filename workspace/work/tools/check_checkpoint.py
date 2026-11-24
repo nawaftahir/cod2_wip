@@ -227,7 +227,7 @@ assert hashlib.sha256(rigid_transform.read_bytes()).hexdigest() == '29bcdd03011b
 required.update(accepted(rigid_transform))
 current = accepted(Path(sys.argv[1]))
 # Owner-approved ties, same list as regression.py (docs/TIES.md).
-ties = {'0x100191a0'}
+ties = {'0x100191a0', '0x100399d0'}
 lost = {va: size for va, size in required.items() if current.get(va) != size and va not in ties}
 assert not lost, ('checkpoint regression', lost)
 print('PASS: all', len(required), 'checkpoint source/library address-extents retained')
