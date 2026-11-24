@@ -1788,30 +1788,29 @@ Bool Material_ParseTextureFunctionDx7(const char **text, int samplerIndex,
     int validTest, int *stageBits)
 {
     const char *token = Com_Parse(text);
-    unsigned int index;
-    for (index = 0; index < 21; ++index)
+    for (unsigned int index = 0; index < 21; ++index)
+    {
         if (!strcmp(token, s_textureFuncsDx7[index].name))
-            goto found;
-    {
-        Com_ScriptWarning("expected a texture function, found '%s' instead.\n", token);
-        Com_Printf("Valid texture functions:.\n", token);
-        unsigned int listIndex = 0;
-        do
         {
-            Com_Printf("  %s\n", s_textureFuncsDx7[listIndex].name);
-            ++listIndex;
-        } while (listIndex < 21);
-        return 0;
+            if (!(validTest & s_textureFuncsDx7[index].valid))
+            {
+                Com_ScriptWarning("%s is only valid for %s", token, validTest == 1 ? "alpha" : "color");
+                return 0;
+            }
+            *stageBits = s_textureFuncsDx7[index].enumerant;
+            return Material_ParseTextureArgumentsDx7(text, samplerIndex,
+                s_textureFuncsDx7[index].argCount, stageBits) != 0;
+        }
     }
-found:
-    if (!(validTest & s_textureFuncsDx7[index].valid))
+    Com_ScriptWarning("expected a texture function, found '%s' instead.\n", token);
+    Com_Printf("Valid texture functions:.\n", token);
+    unsigned int listIndex = 0;
+    do
     {
-        Com_ScriptWarning("%s is only valid for %s", token, validTest == 1 ? "alpha" : "color");
-        return 0;
-    }
-    *stageBits = s_textureFuncsDx7[index].enumerant;
-    return Material_ParseTextureArgumentsDx7(text, samplerIndex,
-        s_textureFuncsDx7[index].argCount, stageBits) != 0;
+        Com_Printf("  %s\n", s_textureFuncsDx7[listIndex].name);
+        ++listIndex;
+    } while (listIndex < 21);
+    return 0;
 }
 
 // PINNED1001b100: the optional declaration recognizes only these two generators.
