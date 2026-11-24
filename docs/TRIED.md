@@ -5040,3 +5040,5 @@ Probe C: || chain split into separate ifs with token locals: identical code, rev
 2026-11-25 m0: R_FrustumClipPlanes was already in; R_IsAabbOutsideView, R_WatersEquivalent probes see above.
 2026-11-25 m0: R_ProcessFrontendCmdInternal cases written 0,1,2,6/7,5,4,3 (retail block order): MATCH (189 B). Alone so -2 (1601424); with InitFrameBackendData surfPos store moved before drawSurfCount so stays 1601426, .reloc exact. Kept both.
 2026-11-25 m0: R_InitFrameBackendData: retail places `lea commands` right before the s_cmdList store; ours schedules it after the skinnedCacheVb store. Store-order changes (surfPos first) move it but don't fix it. Open.
+2026-11-25 m0: RB_TessPoly Dx7 loop through `const GfxWorldVertex *vert = poly->verts + index`: function shrinks 0x10, .text 0x10a080. Reverted. Retail differs from ours only in [base+index] operand order.
+2026-11-25 m0: Material_InitRawMaterial: ours adds an unused push/pop esi around identical body (Material_RegisterRawMaterial is byte-identical); FresnelTerm: one fxch/fstp tail form; RB_TessXModelSkinnedCached, R_ResampleImage: register choice only. Not probed further.
