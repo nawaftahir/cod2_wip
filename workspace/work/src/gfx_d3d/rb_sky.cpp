@@ -295,8 +295,7 @@ float RB_SunSpriteScreenFraction(int width, int height)
 	const GfxViewParms *viewParms;
 	const float *sunPos;
 	float clipW;
-	float clipX;
-	float clipY;
+	float clip[2];
 	float invW;
 	int screenW;
 	int screenH;
@@ -314,11 +313,11 @@ float RB_SunSpriteScreenFraction(int width, int height)
 	{
 		screenW = vidConfig.width;
 		screenH = vidConfig.height;
-		clipX = viewParms->viewProjectionMatrix._31 * sunPos[2] + viewParms->viewProjectionMatrix._21 * sunPos[1] + sunPos[0] * viewParms->viewProjectionMatrix._11;
-		clipY = viewParms->viewProjectionMatrix._32 * sunPos[2] + viewParms->viewProjectionMatrix._22 * sunPos[1] + viewParms->viewProjectionMatrix._12 * sunPos[0];
+		clip[0] = viewParms->viewProjectionMatrix._31 * sunPos[2] + viewParms->viewProjectionMatrix._21 * sunPos[1] + sunPos[0] * viewParms->viewProjectionMatrix._11;
+		clip[1] = viewParms->viewProjectionMatrix._32 * sunPos[2] + viewParms->viewProjectionMatrix._22 * sunPos[1] + viewParms->viewProjectionMatrix._12 * sunPos[0];
 		invW = 1.0f / clipW;
-		left = I_fround(((invW * clipX + 1.0f) * screenW - width) * 0.5f);
-		top = I_fround(((invW * clipY + 1.0f) * screenH - height) * 0.5f);
+		left = I_fround(((invW * clip[0] + 1.0f) * screenW - width) * 0.5f);
+		top = I_fround(((invW * clip[1] + 1.0f) * screenH - height) * 0.5f);
 		right = left + width;
 		bottom = top + height;
 		if (left < 0)
@@ -329,10 +328,10 @@ float RB_SunSpriteScreenFraction(int width, int height)
 			top = 0;
 		if (bottom > screenH)
 			bottom = screenH;
-		if (left < right && top < bottom)
-			return (float)((bottom - top) * (right - left)) / (float)(width * height);
+		if (right <= left || bottom <= top)
+			return 0.0f;
+		return (float)((bottom - top) * (right - left)) / (float)(width * height);
 	}
-	return 0.0f;
 }
 
 // PINNED 1003b4b0: use screen coverage and reuse the last collision hit.
