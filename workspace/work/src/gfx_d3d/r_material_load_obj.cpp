@@ -2228,7 +2228,6 @@ MaterialTechniqueSet *Material_LoadTechniqueSet(const char *name)
     for (;;)
     {
         const char *token = Com_Parse(&text);
-        const char *separator;
         if (!token[0])
             break;
         if (token[0] == '"')
@@ -2246,7 +2245,9 @@ MaterialTechniqueSet *Material_LoadTechniqueSet(const char *name)
             if (Material_UsingTechnique(type))
                 used = 1;
             ++labelCount;
-            separator = ":";
+            if (!Com_MatchToken(&text, ":", 1))
+                goto parse_error;
+            continue;
         }
         else
         {
@@ -2262,11 +2263,10 @@ MaterialTechniqueSet *Material_LoadTechniqueSet(const char *name)
             }
             labelCount = 0;
             used = 0;
-            separator = ";";
-        }
-        if (Com_MatchToken(&text, separator, 1))
+            if (!Com_MatchToken(&text, ";", 1))
+                goto parse_error;
             continue;
-        goto parse_error;
+        }
 unknown_type:
         Com_ScriptWarning("Unknown technique type '%s'\n", token);
 parse_error:
