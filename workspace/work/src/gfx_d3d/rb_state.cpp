@@ -188,10 +188,10 @@ void RB_UpdateViewportConstants();
 	((matrix)->valid[1] = 0, (matrix)->valid[0] = 1, (matrix)->valid[2] = 0, (matrix)->valid[3] = 0)
 #define RB_UsingDx7Renderer() (r_rendererInUse->current.integer == 2)
 
-/* Names unconfirmed. Retail keeps uncalled copies at 1003c0d0/e0/f0 (PINNED):
+/* Names unconfirmed. Retail copies at 1003c0d0/e0/f0 (PINNED); the third is a wrapper of the first:
    {0x18128812, 0xe00e0007}, {[1] = 0xe00e0007, [0] = 0x19128912}, {0x18128812, 0xe00e0007}.
    A used static helper in this TU keeps a copy where it is defined. */
-static void RB_SetDefaultRefStateBits(unsigned int *stateBits)
+static void R_SetDefaultStateBits(unsigned int *stateBits)
 {
 	stateBits[0] = 0x18128812;
 	stateBits[1] = 0xe00e0007;
@@ -202,7 +202,11 @@ static void RB_SetDefaultActiveStateBits(unsigned int *stateBits)
 	stateBits[1] = 0xe00e0007;
 	stateBits[0] = 0x19128912;
 }
-// The third retail copy (1003c0f0, same body as the first) has no known user yet: .text is 16 short.
+
+static void RB_SetDefaultRefStateBits(unsigned int *stateBits)
+{
+	R_SetDefaultStateBits(stateBits);
+}
 
 // name unconfirmed: tail of the Dx7 fixed-function state init
 void RB_SetInitialDx7State()
