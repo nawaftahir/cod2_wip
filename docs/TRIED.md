@@ -4996,3 +4996,4 @@ Probe C: || chain split into separate ifs with token locals: identical code, rev
 - XSurfaceGetVerts: real size is 0x2d0 vs retail 0x2d6 (the 0x34a figure came from a bad neighbour). Reordering blend-loop terms (x2) gives identical bytes; reverted.
 - XSurfaceGetVerts: `--numWeights` at the top of the blend body (x3): text 0x10a0a0; reverted. A `for (; numWeights; --numWeights)` loop (x4): so -2; reverted.
 - XSurfaceGetVerts: block-local `mat`/`s` in the blend loop, as in the Mac scopes (x5): so 1,588,103 (+9); kept.
+- R_MarkFragments: Mac names scaledNormal/scaledDot plus a block-local delta (m1): so flat (1,588,103); kept for the names. The 12 B frame gap stays open.
