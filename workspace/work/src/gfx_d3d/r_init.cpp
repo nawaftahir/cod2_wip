@@ -15,8 +15,6 @@ r_global_permanent_t rgp;
 DxGlobals dx;
 vidConfig_t vidConfig;
 
-const dvar_t *r_mode;
-const dvar_t *r_displayRefresh;
 
 extern const dvar_t *r_swapInterval;
 extern const dvar_t *r_gamma;
