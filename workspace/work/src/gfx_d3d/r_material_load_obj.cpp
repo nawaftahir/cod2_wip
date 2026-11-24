@@ -1662,9 +1662,7 @@ bool Material_ParseEmptyFunctionCall(const char **text)
 {
     if (!Com_MatchToken(text, "(", 1))
         return false;
-    if (Com_MatchToken(text, ")", 1))
-        return Com_MatchToken(text, ";", 1) != 0;
-    return false;
+    return Com_MatchToken(text, ")", 1) && Com_MatchToken(text, ";", 1);
 }
 
 void Material_SetPassOptionDx7(const PassOptionDx7 *option,
@@ -1700,11 +1698,11 @@ static void Material_ParsePassOptionDx7(const char **text, MaterialPassDx7 *pass
 
 Bool Material_LoadPassOptionsDx7(const char **text, MaterialPassDx7 *pass)
 {
-    Bool error;
     Bool finished;
+    Bool error;
     Material_InitPassOptionsDx7(pass);
-    finished = 0;
     error = 0;
+    finished = 0;
     while (!error)
     {
         Material_ParsePassOptionDx7(text, pass, &finished, &error);
@@ -1865,9 +1863,13 @@ Bool Material_LoadPassTexCoordDx7(const char **text, int samplerIndex, byte *gen
 Bool Material_LoadPassTextureStateDx7(const char **text, int samplerIndex,
     const char *stateName, int validTest, int *stageBits)
 {
-    if (!Material_ParseNamedIndex(text, "stage", samplerIndex)
-        || !Com_MatchToken(text, ".", 1) || !Com_MatchToken(text, stateName, 1)
-        || !Com_MatchToken(text, "=", 1))
+    if (!Material_ParseNamedIndex(text, "stage", samplerIndex))
+        return 0;
+    if (!Com_MatchToken(text, ".", 1))
+        return 0;
+    if (!Com_MatchToken(text, stateName, 1))
+        return 0;
+    if (!Com_MatchToken(text, "=", 1))
         return 0;
     if (!Material_ParseTextureFunctionDx7(text, samplerIndex, validTest, stageBits))
         return 0;
