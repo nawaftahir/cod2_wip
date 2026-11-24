@@ -934,10 +934,8 @@ void RB_SetupPass(const GfxStateOverride *stateOverride,
     RB_EvaluateStateMap(tess.material->stateBits, pass->stateMap, stateBits);
     if (stateOverride)
     {
-        stateBits[0] &= stateOverride->stateBitsMaskClear[0];
-        stateBits[1] &= stateOverride->stateBitsMaskClear[1];
-        stateBits[0] |= stateOverride->stateBitsMaskSet[0];
-        stateBits[1] |= stateOverride->stateBitsMaskSet[1];
+        stateBits[0] = stateBits[0] & stateOverride->stateBitsMaskClear[0] | stateOverride->stateBitsMaskSet[0];
+        stateBits[1] = stateBits[1] & stateOverride->stateBitsMaskClear[1] | stateOverride->stateBitsMaskSet[1];
     }
     if (backEnd.projection2D)
         stateBits[1] &= 0xffffffcf;
@@ -1009,10 +1007,8 @@ void RB_SetupPassDx7(const GfxStateOverride *stateOverride,
     RB_EvaluateStateMap(tess.material->stateBits, pass->stateMap, stateBits);
     if (stateOverride)
     {
-        stateBits[0] &= stateOverride->stateBitsMaskClear[0];
-        stateBits[1] &= stateOverride->stateBitsMaskClear[1];
-        stateBits[0] |= stateOverride->stateBitsMaskSet[0];
-        stateBits[1] |= stateOverride->stateBitsMaskSet[1];
+        stateBits[0] = stateBits[0] & stateOverride->stateBitsMaskClear[0] | stateOverride->stateBitsMaskSet[0];
+        stateBits[1] = stateBits[1] & stateOverride->stateBitsMaskClear[1] | stateOverride->stateBitsMaskSet[1];
     }
     if (backEnd.projection2D)
         stateBits[1] &= 0xffffffcf;
