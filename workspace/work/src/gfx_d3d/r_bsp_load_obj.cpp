@@ -478,7 +478,7 @@ static void R_SetSkyImage(const Material *skyMaterial)
     for (int index = 0; index < skyMaterial->textureCount; ++index)
     {
         const MaterialTextureDef *texdef = &skyMaterial->textures[index];
-        if (_stricmp(texdef->name, "colorMap"))
+        if (stricmp(texdef->name, "colorMap"))
             continue;
         if (texdef->semantic == 5 || texdef->u.image->mapType != 5)
             R_Error(ERR_DROP, "colorMap '%s' for sky material '%s' is not a cubemap\n",
@@ -613,7 +613,7 @@ void R_LoadSubmodels(GfxBspLoad *load)
 const char *R_FindSpawnVar(const char *key, const char *(*vars)[2], int count)
 {
     for (int index = 1; index < count; ++index)
-        if (!_stricmp(vars[index][0], key))
+        if (!stricmp(vars[index][0], key))
             return vars[index][1];
     return 0;
 }
@@ -635,7 +635,7 @@ Bool R_Vec3ForKey(const char *key, const char *defaultValue,
     const char *value = 0;
     Bool found = 1;
     for (int index = 1; index < count; ++index)
-        if (!_stricmp(vars[index][0], key))
+        if (!stricmp(vars[index][0], key))
         {
             value = vars[index][1];
             break;
@@ -659,7 +659,7 @@ Bool R_Vec4ForKeyHex(const char *key, const char *defaultValue,
     const char *value = 0;
     Bool found = 1;
     for (int index = 1; index < count; ++index)
-        if (!_stricmp(vars[index][0], key))
+        if (!stricmp(vars[index][0], key))
         {
             value = vars[index][1];
             break;
@@ -695,7 +695,7 @@ Bool R_IsValidStaticModel(const char *(*vars)[2], int count,
         R_Error(ERR_DROP, "\x15R_LoadMiscModel: no origin specified\n");
     const char *name;
     for (int index = 1; index < count; ++index)
-        if (!_stricmp(vars[index][0], "model"))
+        if (!stricmp(vars[index][0], "model"))
         {
             name = vars[index][1];
             goto foundModel;
@@ -967,7 +967,7 @@ void R_LoadEntities(GfxBspLoad *load)
         if (!text || token[0] != '{')
             break;
         R_PARSE_SPAWN_VARS(&text, characters, vars, count);
-        if (!_stricmp(vars[0][1], "misc_model") && R_IsValidStaticModel(vars, count, 0, 0))
+        if (!stricmp(vars[0][1], "misc_model") && R_IsValidStaticModel(vars, count, 0, 0))
             ++modelCount;
     }
     s_world.smodelInsts = (GfxStaticModelInstance *)ri.Hunk_AllocInternal(modelCount * sizeof(GfxStaticModelInstance));
@@ -981,7 +981,7 @@ void R_LoadEntities(GfxBspLoad *load)
         if (token[0] != '{')
             break;
         R_PARSE_SPAWN_VARS(&text, characters, vars, count);
-        if (!_stricmp(vars[0][1], "misc_model"))
+        if (!stricmp(vars[0][1], "misc_model"))
             R_LoadMiscModel(vars, count);
     }
     R_FinishStaticModelLightingCache(&s_world);

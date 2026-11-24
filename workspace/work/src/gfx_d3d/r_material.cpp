@@ -7,7 +7,7 @@
 
 int R_HashAssetName(const char *name);
 int R_HashString(const char *string);
-int _stricmp(const char *s0, const char *s1);
+int stricmp(const char *s0, const char *s1);
 int Com_sprintf(char *dest, unsigned int size, const char *format, ...);
 
 struct stream_source_info_t
@@ -576,7 +576,7 @@ static bool Material_FindTechniqueSlot(const char *name, int *slot)
 
     for (hash = Material_HashName1024(name); materialGlobals.techniqueTable[hash]; hash = (hash + 1) & 0x3ff)
     {
-        if (!_stricmp(materialGlobals.techniqueTable[hash]->name, name))
+        if (!stricmp(materialGlobals.techniqueTable[hash]->name, name))
         {
             *slot = hash;
             return true;
@@ -637,7 +637,7 @@ static bool Material_FindTechniqueSetSlot(const char *name, int *slot)
 
     for (hash = Material_HashName1024(name); materialGlobals.techSetTable[hash]; hash = (hash + 1) & 0x3ff)
     {
-        if (!_stricmp(materialGlobals.techSetTable[hash]->name, name))
+        if (!stricmp(materialGlobals.techSetTable[hash]->name, name))
         {
             *slot = hash;
             return true;

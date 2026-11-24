@@ -63,11 +63,11 @@ infoParm_t infoParms[] =
 // Mac names; PINNED 10041690/96 and 100416f0/26 (retail links this TU after rb_tess).
 int Com_SurfaceTypeFromName(const char *name)
 {
-    if (!_stricmp(name, "default"))
+    if (!stricmp(name, "default"))
         return 0;
     for (int i = 0; i < 22; i++)
     {
-        if (!_stricmp(name, infoParms[i].name))
+        if (!stricmp(name, infoParms[i].name))
             return (infoParms[i].surfaceFlags & 0x1f00000) >> 20;
     }
     return -1;

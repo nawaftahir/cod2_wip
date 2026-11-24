@@ -21,7 +21,7 @@ GfxLightDef *R_RegisterLightDef(const char *name)
     for (;;)
     {
         for (int index = 0; index < lightGlobals.count; ++index)
-            if (!_stricmp(name, lightGlobals.defs[index]->name))
+            if (!stricmp(name, lightGlobals.defs[index]->name))
                 return lightGlobals.defs[index];
         if (lightGlobals.count == 64)
         {
@@ -38,7 +38,7 @@ GfxLightDef *R_RegisterLightDef(const char *name)
             ++lightGlobals.count;
             return definition;
         }
-        if (!_stricmp(name, "light_dynamic"))
+        if (!stricmp(name, "light_dynamic"))
             R_Error(ERR_DROP, "Can't load the default light def '%s'", name);
         name = "light_dynamic";
     }

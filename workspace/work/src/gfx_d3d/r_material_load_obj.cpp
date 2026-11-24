@@ -453,7 +453,7 @@ bool Material_FindCachedShaderText(const char *name, const char **text, int *tex
     while (bot <= top)
     {
         mid = (bot + top) >> 1;
-        cmp = _stricmp(name, mtlLoadGlob.cached[mid].name);
+        cmp = stricmp(name, mtlLoadGlob.cached[mid].name);
         if (!cmp)
         {
             *textSize = mtlLoadGlob.cached[mid].textSize;
