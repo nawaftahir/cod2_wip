@@ -4993,3 +4993,6 @@ Probe C: || chain split into separate ifs with token locals: identical code, rev
 - R_MarkFragments: triangle facing dot and length in 2,1,0 term order (k1): so +1 (1,588,085); kept.
 - R_MarkFragments: dists[4] in 1,2,0 term order (k2): so 1,588,094; kept. Frame still 12 B smaller than retail (Mac has scaledNormal/scaledDot/pingPong locals).
 - XSurfaceGetVerts: helper term orders set to retail blend-path order (x1): function bytes identical to before (term order has no effect here); reverted. Gap 0x2d6 vs 0x34a is structural.
+- XSurfaceGetVerts: real size is 0x2d0 vs retail 0x2d6 (the 0x34a figure came from a bad neighbour). Reordering blend-loop terms (x2) gives identical bytes; reverted.
+- XSurfaceGetVerts: `--numWeights` at the top of the blend body (x3): text 0x10a0a0; reverted. A `for (; numWeights; --numWeights)` loop (x4): so -2; reverted.
+- XSurfaceGetVerts: block-local `mat`/`s` in the blend loop, as in the Mac scopes (x5): so 1,588,103 (+9); kept.

@@ -130,11 +130,11 @@ void XSurfaceGetVerts(const XSurface *surf, DObjSkelMat *boneMatrix, float *pVer
                 blend = (const XBlendInfo *)(vert + 1);
                 do
                 {
-                    mat = (const DObjSkelMat *)((const char *)boneMatrix + blend->boneOffset);
-                    scale = blend->boneWeight * (1.0f / 65536.0f);
-                    pVert[0] += (blend->offset[1] * mat->axis[1][0] + blend->offset[2] * mat->axis[2][0] + blend->offset[0] * mat->axis[0][0] + mat->origin[0]) * scale;
-                    pVert[1] += (blend->offset[0] * mat->axis[0][1] + blend->offset[1] * mat->axis[1][1] + blend->offset[2] * mat->axis[2][1] + mat->origin[1]) * scale;
-                    pVert[2] += (blend->offset[0] * mat->axis[0][2] + blend->offset[1] * mat->axis[1][2] + blend->offset[2] * mat->axis[2][2] + mat->origin[2]) * scale;
+                    const DObjSkelMat *mat = (const DObjSkelMat *)((const char *)boneMatrix + blend->boneOffset);
+                    float s = blend->boneWeight * (1.0f / 65536.0f);
+                    pVert[0] += (blend->offset[1] * mat->axis[1][0] + blend->offset[2] * mat->axis[2][0] + blend->offset[0] * mat->axis[0][0] + mat->origin[0]) * s;
+                    pVert[1] += (blend->offset[0] * mat->axis[0][1] + blend->offset[1] * mat->axis[1][1] + blend->offset[2] * mat->axis[2][1] + mat->origin[1]) * s;
+                    pVert[2] += (blend->offset[0] * mat->axis[0][2] + blend->offset[1] * mat->axis[1][2] + blend->offset[2] * mat->axis[2][2] + mat->origin[2]) * s;
                     blend++;
                 } while (--numWeights);
                 vert = (const XVertexInfo *)blend;
