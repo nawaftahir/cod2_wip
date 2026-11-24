@@ -44,6 +44,26 @@ static const CodeSamplerSource s_codeSamplers[] =
     { 0, TEXTURE_SRC_CODE_BLACK, 0, 0, 0 }
 };
 
+// PINNED 0x1018eda0.
+static const CodeSamplerSource s_defaultCodeSamplers[] =
+{
+    { "specularitySampler", TEXTURE_SRC_CODE_SPECULARITY, 0, 0, 0 },
+    { "shadowCookieSampler", TEXTURE_SRC_CODE_SHADOWCOOKIE, 0, 0, 0 },
+    { "feedbackSampler", TEXTURE_SRC_CODE_FEEDBACK, 0, 0, 0 },
+    { "dynamicShadowSampler", TEXTURE_SRC_CODE_DYNAMIC_SHADOWS, 0, 0, 0 },
+    { "floatZSampler", TEXTURE_SRC_CODE_FLOATZ, 0, 0, 0 },
+    { "attenuationSampler", TEXTURE_SRC_CODE_LIGHT0_ATTENUATION, 0, 0, 0 },
+    { "lightmapWeightSampler", TEXTURE_SRC_CODE_LIGHTMAP_WEIGHTS, 0, 0, 0 },
+    { "lightmapSamplerR", TEXTURE_SRC_CODE_LIGHTMAP_0, 0, 0, 0 },
+    { "lightmapSamplerG", TEXTURE_SRC_CODE_LIGHTMAP_1, 0, 0, 0 },
+    { "lightmapSamplerB", TEXTURE_SRC_CODE_LIGHTMAP_2, 0, 0, 0 },
+    { "lightmapSamplerSun", TEXTURE_SRC_CODE_LIGHTMAP_3, 0, 0, 0 },
+    { "lightGridWeightSampler0", TEXTURE_SRC_CODE_LIGHT_GRID_WEIGHTS_0, 0, 0, 0 },
+    { "lightGridWeightSampler1", TEXTURE_SRC_CODE_LIGHT_GRID_WEIGHTS_1, 0, 0, 0 },
+    { "smodelLightingSampler", TEXTURE_SRC_CODE_SMODEL_LIGHTING, 0, 0, 0 },
+    { 0, TEXTURE_SRC_CODE_BLACK, 0, 0, 0 },
+};
+
 // PINNED PC 1.0 code-constant hierarchy at1018eed0..1018f61b.
 static const CodeConstantSource s_lightConsts[] =
 {
@@ -156,26 +176,6 @@ static const CodeConstantSource s_codeConsts[] =
     { "transposeWorldOutdoorLookupMatrix", 234, 0, 0, 0 },
     { "inverseTransposeWorldOutdoorLookupMatrix", 235, 0, 0, 0 },
     { 0, 0, 0, 0, 0 },
-};
-
-// PINNED 0x1018eda0.
-static const CodeSamplerSource s_defaultCodeSamplers[] =
-{
-    { "specularitySampler", TEXTURE_SRC_CODE_SPECULARITY, 0, 0, 0 },
-    { "shadowCookieSampler", TEXTURE_SRC_CODE_SHADOWCOOKIE, 0, 0, 0 },
-    { "feedbackSampler", TEXTURE_SRC_CODE_FEEDBACK, 0, 0, 0 },
-    { "dynamicShadowSampler", TEXTURE_SRC_CODE_DYNAMIC_SHADOWS, 0, 0, 0 },
-    { "floatZSampler", TEXTURE_SRC_CODE_FLOATZ, 0, 0, 0 },
-    { "attenuationSampler", TEXTURE_SRC_CODE_LIGHT0_ATTENUATION, 0, 0, 0 },
-    { "lightmapWeightSampler", TEXTURE_SRC_CODE_LIGHTMAP_WEIGHTS, 0, 0, 0 },
-    { "lightmapSamplerR", TEXTURE_SRC_CODE_LIGHTMAP_0, 0, 0, 0 },
-    { "lightmapSamplerG", TEXTURE_SRC_CODE_LIGHTMAP_1, 0, 0, 0 },
-    { "lightmapSamplerB", TEXTURE_SRC_CODE_LIGHTMAP_2, 0, 0, 0 },
-    { "lightmapSamplerSun", TEXTURE_SRC_CODE_LIGHTMAP_3, 0, 0, 0 },
-    { "lightGridWeightSampler0", TEXTURE_SRC_CODE_LIGHT_GRID_WEIGHTS_0, 0, 0, 0 },
-    { "lightGridWeightSampler1", TEXTURE_SRC_CODE_LIGHT_GRID_WEIGHTS_1, 0, 0, 0 },
-    { "smodelLightingSampler", TEXTURE_SRC_CODE_SMODEL_LIGHTING, 0, 0, 0 },
-    { 0, TEXTURE_SRC_CODE_BLACK, 0, 0, 0 },
 };
 
 // PINNED 0x1018f620.

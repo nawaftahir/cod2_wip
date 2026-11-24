@@ -4889,3 +4889,4 @@ Probe C: || chain split into separate ifs with token locals: identical code, rev
 2026-11-24 gfx-rdt 'MatchToken: %s != %s' literal (retail 1019b8f4, q_parse area; ours 1019581c in r_material_load_obj): the 5 hand-expanded material sites as Com_MatchToken calls: .text 0x10a090 -> 0x109ec0 (LTCG does not inline them), so 319178. Reverted; the expanded form stays, literal owner still open.
 2026-11-24 gfx-rdt s_passOptionsDx7 defined after s_textureFuncsDx7 (retail tables 10190100 < 10190250): strings in retail order, so 1567654 -> 1567911. Kept.
 2026-11-24 gfx-rdt stencil func tables defined after their three op tables (retail table order 1018fb10..fbe8, fd08): so 1567911 -> 1567968. Kept.
+2026-11-24 gfx-rdt s_defaultCodeSamplers defined right after s_codeSamplers (retail 1018eda0, before the constant hierarchy): so 1567968 -> 1568829. Kept.
