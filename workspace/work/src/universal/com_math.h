@@ -911,6 +911,12 @@ vec_t vectosignedyaw(vec3_t vec);
 int BoxDistSqrdExceeds(const vec3_t absmin, const vec3_t absmax, const vec3_t org, float fogOpaqueDistSqrd);
 float Vec3Distance(const vec3_t v1, const vec3_t v2);
 float Vec3DistanceSq(const vec3_t v1, const vec3_t v2);
+// PINNED copy 10015190/29 (first user r_marks), before Vec3Lerp.
+inline void Vec2Lerp(const vec2_t start, const vec2_t end, float fraction, vec2_t endpos)
+{
+	endpos[0] = start[0] + fraction * (end[0] - start[0]);
+	endpos[1] = start[1] + fraction * (end[1] - start[1]);
+}
 inline void Vec3Lerp(const vec3_t start, const vec3_t end, float fraction, vec3_t endpos)
 {
 	endpos[0] = start[0] + fraction * (end[0] - start[0]);
