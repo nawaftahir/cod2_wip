@@ -128,10 +128,10 @@ static void R_SetShadowViewParms(GfxViewParms *view, const float *mins, const fl
         vec3_t point;
         for (int i = 0; i < 3; ++i)
             point[i] = corner & (1u << i) ? maxs[i] : mins[i];
-        for (int i = 0; i < 3; ++i)
+        for (int i = 0; i != 3; ++i)
         {
-            float coordinate = point[1] * axis[i][1] + point[0] * axis[i][0] + point[2] * axis[i][2];
-            if (!corner || projectedMaxs[i] < coordinate)
+            float coordinate = point[2] * axis[i][2] + point[0] * axis[i][0] + point[1] * axis[i][1];
+            if (!corner || coordinate > projectedMaxs[i])
                 projectedMaxs[i] = coordinate;
             if (!corner || coordinate < projectedMins[i])
                 projectedMins[i] = coordinate;
@@ -141,11 +141,22 @@ static void R_SetShadowViewParms(GfxViewParms *view, const float *mins, const fl
     for (int i = 0; i < 3; ++i)
     {
         int column = (i + 2) % 3;
-        float scale = column == 2 ? 1.0f / sc_length->current.value
-            : (2.0f / (projectedMaxs[i] - projectedMins[i])) * 0.9375f;
-        for (int row = 0; row < 3; ++row)
-            matrix[row][column] = axis[i][row] * scale;
-        matrix[3][column] = (projectedMins[i] + projectedMaxs[i]) * -0.5f * scale;
+        float scale = (2.0f / (projectedMaxs[i] - projectedMins[i])) * 0.9375f;
+        if (column == 2)
+        {
+            for (int row = 0; row < 3; ++row)
+                matrix[row][column] = axis[i][row];
+            matrix[3][column] = (projectedMins[i] + projectedMaxs[i]) * -0.5f;
+            float invLength = 1.0f / sc_length->current.value;
+            for (int row = 0; row < 4; ++row)
+                matrix[row][column] *= invLength;
+        }
+        else
+        {
+            for (int row = 0; row < 3; ++row)
+                matrix[row][column] = axis[i][row] * scale;
+            matrix[3][column] = (projectedMins[i] + projectedMaxs[i]) * -0.5f * scale;
+        }
     }
     matrix[0][3] = matrix[1][3] = matrix[2][3] = 0.0f;
     matrix[3][3] = 1.0f;
