@@ -5014,3 +5014,8 @@ Probe C: || chain split into separate ifs with token locals: identical code, rev
 2026-11-25 gfx/m1 r4 MatrixMultiply43 as running sums (float sum; sum += ...): com_math rounds every named float through memory (fstp/fadd [esp]), 302 -> 562 B. The running-sum lever does not carry into com_math. Reverted.
 2026-11-25 gfx/m1 r4 note: retail MatrixMultiply43 term order is not uniform per element (row0 (a00b00+a01b10)+b20a02, row1 (a11b10+a10b00)+a12b20, col1 (a01b11+b21a02)+b01a00); no single spelling probed.
 2026-11-25 gfx/m1 r4 R_PointLightRanksBefore: a read first (radiusA, deltaA) keeping [2][1][0] sums: 74 diff lines (from 78), frame still 0x1c vs retail 0x20. Reverted.
+2026-11-25 m0: R_IsAabbOutsideView occluder test as `dist > 0` or via R_DpvsPlaneNearCornerInFront (retail jne): .text shrinks to 0x10a050, so 749198. Reverted.
+2026-11-25 m0: R_FrustumClipPlanes plane coeff as running sum (s1m1, m3s3, m0s0, s2m2): j=0 term order now retail, j=1..3 retail starts m3s3/m1s1/m2s2/m0s0 instead, and esi bias +8 vs +0xc; so 1588105 -> 1588107. Kept.
+2026-11-25 m0: R_WatersEquivalent mag1Sq before mag0Sq alone: so -4, worse. Reverted.
+2026-11-25 m0: R_WatersEquivalent dot as running sum w0[1]w1[1] + w1[0]w0[0]: layout shift, so 1482746. Reverted.
+2026-11-25 m0: R_DpvsPlaneSetDist running sum with last term coeffs[0]*point[0]: SetDistAndSides element-0 still differs (load/mov schedule), loses R_SetupDpvsForPoint (389 B) for so +133. Reverted (net matched bytes down).
