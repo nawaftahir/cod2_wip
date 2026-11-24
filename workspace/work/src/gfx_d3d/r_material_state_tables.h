@@ -44,6 +44,26 @@ static const CodeSamplerSource s_codeSamplers[] =
     { 0, TEXTURE_SRC_CODE_BLACK, 0, 0, 0 }
 };
 
+// PINNED 0x1018eda0.
+static const CodeSamplerSource s_defaultCodeSamplers[] =
+{
+    { "specularitySampler", TEXTURE_SRC_CODE_SPECULARITY, 0, 0, 0 },
+    { "shadowCookieSampler", TEXTURE_SRC_CODE_SHADOWCOOKIE, 0, 0, 0 },
+    { "feedbackSampler", TEXTURE_SRC_CODE_FEEDBACK, 0, 0, 0 },
+    { "dynamicShadowSampler", TEXTURE_SRC_CODE_DYNAMIC_SHADOWS, 0, 0, 0 },
+    { "floatZSampler", TEXTURE_SRC_CODE_FLOATZ, 0, 0, 0 },
+    { "attenuationSampler", TEXTURE_SRC_CODE_LIGHT0_ATTENUATION, 0, 0, 0 },
+    { "lightmapWeightSampler", TEXTURE_SRC_CODE_LIGHTMAP_WEIGHTS, 0, 0, 0 },
+    { "lightmapSamplerR", TEXTURE_SRC_CODE_LIGHTMAP_0, 0, 0, 0 },
+    { "lightmapSamplerG", TEXTURE_SRC_CODE_LIGHTMAP_1, 0, 0, 0 },
+    { "lightmapSamplerB", TEXTURE_SRC_CODE_LIGHTMAP_2, 0, 0, 0 },
+    { "lightmapSamplerSun", TEXTURE_SRC_CODE_LIGHTMAP_3, 0, 0, 0 },
+    { "lightGridWeightSampler0", TEXTURE_SRC_CODE_LIGHT_GRID_WEIGHTS_0, 0, 0, 0 },
+    { "lightGridWeightSampler1", TEXTURE_SRC_CODE_LIGHT_GRID_WEIGHTS_1, 0, 0, 0 },
+    { "smodelLightingSampler", TEXTURE_SRC_CODE_SMODEL_LIGHTING, 0, 0, 0 },
+    { 0, TEXTURE_SRC_CODE_BLACK, 0, 0, 0 },
+};
+
 // PINNED PC 1.0 code-constant hierarchy at1018eed0..1018f61b.
 static const CodeConstantSource s_lightConsts[] =
 {
@@ -156,26 +176,6 @@ static const CodeConstantSource s_codeConsts[] =
     { "transposeWorldOutdoorLookupMatrix", 234, 0, 0, 0 },
     { "inverseTransposeWorldOutdoorLookupMatrix", 235, 0, 0, 0 },
     { 0, 0, 0, 0, 0 },
-};
-
-// PINNED 0x1018eda0.
-static const CodeSamplerSource s_defaultCodeSamplers[] =
-{
-    { "specularitySampler", TEXTURE_SRC_CODE_SPECULARITY, 0, 0, 0 },
-    { "shadowCookieSampler", TEXTURE_SRC_CODE_SHADOWCOOKIE, 0, 0, 0 },
-    { "feedbackSampler", TEXTURE_SRC_CODE_FEEDBACK, 0, 0, 0 },
-    { "dynamicShadowSampler", TEXTURE_SRC_CODE_DYNAMIC_SHADOWS, 0, 0, 0 },
-    { "floatZSampler", TEXTURE_SRC_CODE_FLOATZ, 0, 0, 0 },
-    { "attenuationSampler", TEXTURE_SRC_CODE_LIGHT0_ATTENUATION, 0, 0, 0 },
-    { "lightmapWeightSampler", TEXTURE_SRC_CODE_LIGHTMAP_WEIGHTS, 0, 0, 0 },
-    { "lightmapSamplerR", TEXTURE_SRC_CODE_LIGHTMAP_0, 0, 0, 0 },
-    { "lightmapSamplerG", TEXTURE_SRC_CODE_LIGHTMAP_1, 0, 0, 0 },
-    { "lightmapSamplerB", TEXTURE_SRC_CODE_LIGHTMAP_2, 0, 0, 0 },
-    { "lightmapSamplerSun", TEXTURE_SRC_CODE_LIGHTMAP_3, 0, 0, 0 },
-    { "lightGridWeightSampler0", TEXTURE_SRC_CODE_LIGHT_GRID_WEIGHTS_0, 0, 0, 0 },
-    { "lightGridWeightSampler1", TEXTURE_SRC_CODE_LIGHT_GRID_WEIGHTS_1, 0, 0, 0 },
-    { "smodelLightingSampler", TEXTURE_SRC_CODE_SMODEL_LIGHTING, 0, 0, 0 },
-    { 0, TEXTURE_SRC_CODE_BLACK, 0, 0, 0 },
 };
 
 // PINNED 0x1018f620.
@@ -367,19 +367,6 @@ static const MtlStateMapBitName s_StencilBitNames[] =
     { 0, 0 }
 };
 
-static const MtlStateMapBitName s_StencilFuncFrontBitNames[] =
-{
-    { "Never", 0x00000000 },
-    { "Less", 0x00020000 },
-    { "Equal", 0x00040000 },
-    { "LessEqual", 0x00060000 },
-    { "Greater", 0x00080000 },
-    { "NotEqual", 0x000a0000 },
-    { "GreaterEqual", 0x000c0000 },
-    { "Always", 0x000e0000 },
-    { 0, 0 }
-};
-
 static const MtlStateMapBitName s_StencilOpFrontPassBitNames[] =
 {
     { "Keep", 0x00000000 },
@@ -419,16 +406,16 @@ static const MtlStateMapBitName s_StencilOpFrontZFailBitNames[] =
     { 0, 0 }
 };
 
-static const MtlStateMapBitName s_StencilFuncBackBitNames[] =
+static const MtlStateMapBitName s_StencilFuncFrontBitNames[] =
 {
     { "Never", 0x00000000 },
-    { "Less", 0x20000000 },
-    { "Equal", 0x40000000 },
-    { "LessEqual", 0x60000000 },
-    { "Greater", 0x80000000 },
-    { "NotEqual", 0xa0000000 },
-    { "GreaterEqual", 0xc0000000 },
-    { "Always", 0xe0000000 },
+    { "Less", 0x00020000 },
+    { "Equal", 0x00040000 },
+    { "LessEqual", 0x00060000 },
+    { "Greater", 0x00080000 },
+    { "NotEqual", 0x000a0000 },
+    { "GreaterEqual", 0x000c0000 },
+    { "Always", 0x000e0000 },
     { 0, 0 }
 };
 
@@ -468,6 +455,19 @@ static const MtlStateMapBitName s_StencilOpBackZFailBitNames[] =
     { "Invert", 0x14000000 },
     { "Incr", 0x18000000 },
     { "Decr", 0x1c000000 },
+    { 0, 0 }
+};
+
+static const MtlStateMapBitName s_StencilFuncBackBitNames[] =
+{
+    { "Never", 0x00000000 },
+    { "Less", 0x20000000 },
+    { "Equal", 0x40000000 },
+    { "LessEqual", 0x60000000 },
+    { "Greater", 0x80000000 },
+    { "NotEqual", 0xa0000000 },
+    { "GreaterEqual", 0xc0000000 },
+    { "Always", 0xe0000000 },
     { 0, 0 }
 };
 
