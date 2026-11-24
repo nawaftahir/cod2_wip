@@ -273,18 +273,18 @@ static void R_ProcessFrontendCmdInternal(int type, void *data, int context)
     case 2:
         R_SkinRigidXModelCmd((SkinRigidXModelCmd *)data);
         return;
-    case 3:
-        ri.FX_UpdateNonBolt();
-        return;
-    case 4:
-        ri.FX_UpdateBolt();
+    case 6:
+    case 7:
+        R_SkinXModelCmd((SkinXModelCmd *)data, context);
         return;
     case 5:
         R_SkinStaticModelCachedCmd((SkinStaticModelCachedCmd *)data, &g_skinBuffers[context]);
         return;
-    case 6:
-    case 7:
-        R_SkinXModelCmd((SkinXModelCmd *)data, context);
+    case 4:
+        ri.FX_UpdateBolt();
+        return;
+    case 3:
+        ri.FX_UpdateNonBolt();
         return;
     }
 }
@@ -423,24 +423,23 @@ void R_IssueDelayedDrawing(int marker)
 // PINNED 10021040/143: selecting a normal frame does not reset command counters.
 void R_InitFrameBackendData()
 {
-    GfxBackEndData *data = &s_backEndData;
-    frontEndDataOut = data;
-    data->frameCount = ++rg.frameCountInternal;
+    frontEndDataOut = &s_backEndData;
+    frontEndDataOut->frameCount = ++rg.frameCountInternal;
     R_UnlockSkinnedCache();
     int bufferFrame = (dx.dynamicBufferFrame + 1) % 2;
     *(volatile int *)&dx.dynamicBufferFrame = bufferFrame;
-    data->skinnedCacheVb = &dx.skinnedCacheVbPool[bufferFrame];
-    data->skinnedCacheVb->used = 0;
-    data->drawSurfCount = 0;
-    data->surfPos = 0;
-    data->entityCount = 0;
-    data->polyCount = 0;
-    data->polyVertCount = 0;
-    data->viewParmCount = 0;
-    s_cmdList = &data->commands;
-    data->debugGlobals.lineCount = 0;
-    data->debugGlobals.stringCount = 0;
-    data->debugGlobals.vertCount = 0;
+    frontEndDataOut->skinnedCacheVb = &dx.skinnedCacheVbPool[bufferFrame];
+    frontEndDataOut->skinnedCacheVb->used = 0;
+    frontEndDataOut->surfPos = 0;
+    frontEndDataOut->drawSurfCount = 0;
+    frontEndDataOut->entityCount = 0;
+    frontEndDataOut->polyCount = 0;
+    frontEndDataOut->polyVertCount = 0;
+    frontEndDataOut->viewParmCount = 0;
+    s_cmdList = &frontEndDataOut->commands;
+    frontEndDataOut->debugGlobals.lineCount = 0;
+    frontEndDataOut->debugGlobals.stringCount = 0;
+    frontEndDataOut->debugGlobals.vertCount = 0;
 }
 
 // SUPPORTED KisakCOD name; PINNED 100210d0/35.

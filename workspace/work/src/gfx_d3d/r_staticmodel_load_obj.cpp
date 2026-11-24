@@ -549,8 +549,9 @@ void R_FinishStaticModelLightingCache(GfxWorld *world)
         return;
     image = Image_Alloc("*smodel_lighting", 2, 1, 4);
     world->smodelLightingImage = image;
+    byte *pixels = smodelLoadGlob.pixels;
     Image_Setup(image, smodelLoadGlob.width * 2, smodelLoadGlob.height * 2, 2, 0xb, 0, (D3DFORMAT)0x15);
-    Image_UploadData(image, (D3DFORMAT)0x15, D3DCUBEMAP_FACE_POSITIVE_X, 0, smodelLoadGlob.pixels);
+    Image_UploadData(image, (D3DFORMAT)0x15, D3DCUBEMAP_FACE_POSITIVE_X, 0, pixels);
     scaleY = smodelLoadGlob.texelScaleY * 0.5f;
     world->smodelLightingLookupScale[0] = 0.5f * smodelLoadGlob.texelScaleX;
     world->smodelLightingLookupScale[1] = scaleY;
