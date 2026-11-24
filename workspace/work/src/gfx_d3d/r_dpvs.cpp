@@ -153,7 +153,7 @@ int R_CullPointAndRadius(const vec_t *origin, float radius,
 // Visibility-tree gathering.
 extern const dvar_t *r_portalFineCull;
 extern const dvar_t *r_showSModelNames;
-void R_AddDrawSurf(const Material *material, int entIndex, int lmapIndex, const surfaceType_t *surface);
+void R_AddDrawSurf(int entIndex, const Material *material, int lmapIndex, const surfaceType_t *surface);
 int R_AddStaticModelToScene(int smodelIndex);
 void R_SkinStaticModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex);
 void R_AddDebugString(DebugGlobals *debug, const float *origin, const float *color,
@@ -542,7 +542,7 @@ static void R_AddWorldSurfaceDirect(int surfIndex)
 {
     rg.surfaces[surfIndex].viewCount = scene.viewCount;
     const GfxSurface *surf = &rgp.world->surfaces[surfIndex];
-    R_AddDrawSurf(surf->material, surf->sortGroup + 2048, surf->lightmapIndex, surf->data);
+    R_AddDrawSurf(surf->sortGroup + 2048, surf->material, surf->lightmapIndex, surf->data);
 }
 
 // PINNED 10006be0/446: transform homogeneous clipping planes and normalize XYZ.
@@ -1249,9 +1249,9 @@ static void R_AddVisibleSurfacesInCell(const GfxCell *cell, DpvsPlane *planes, i
             if (dpvsGlob.debug.drawSModels)
                 for (int i = 0; i < tree->staticModelCount; ++i)
                     R_AddStaticModelWithCull(tree->staticModels[i], planes, planeCount, 0);
-            int startSurfIndex = tree->startSurfIndex;
-            for (int i = 0; i < tree->surfaceCount; ++i)
-                R_AddWorldSurfaceWithCull(startSurfIndex + i, planes, planeCount, 0);
+            int surfIndex = tree->startSurfIndex;
+            for (int i = 0; i < tree->surfaceCount; ++i, ++surfIndex)
+                R_AddWorldSurfaceWithCull(surfIndex, planes, planeCount, 0);
         }
     }
     if (dpvsGlob.debug.drawEntities)
@@ -1272,7 +1272,7 @@ static void R_AddCullGroup(int groupIndex, DpvsPlane *planes, int planeCount)
         int surfIndex = group->startSurfIndex + i;
         rg.surfaces[surfIndex].viewCount = scene.viewCount;
         const GfxSurface *surf = &rgp.world->surfaces[surfIndex];
-        R_AddDrawSurf(surf->material, surf->sortGroup + 2048, surf->lightmapIndex, surf->data);
+        R_AddDrawSurf(surf->sortGroup + 2048, surf->material, surf->lightmapIndex, surf->data);
     }
 }
 

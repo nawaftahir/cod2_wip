@@ -135,7 +135,7 @@ int R_GetPointLightPartitions(const GfxDrawSurf *drawSurfs, int drawSurfCount,
 void R_UnlockSkinnedCache();
 void R_DrawShadowCookieOverlay();
 void RB_LogPrint(const char *text);
-__declspec(noinline) void R_AddDrawSurf(const Material *material, int entIndex, int lmapIndex, const surfaceType_t *surface);
+__declspec(noinline) void R_AddDrawSurf(int entIndex, const Material *material, int lmapIndex, const surfaceType_t *surface);
 void R_AddPolyToScene(Material *material, int lmapIndex,
     unsigned short vertCount, const GfxWorldVertex *verts);
 void R_AddBModelSurfaces(GfxSceneEntity *sceneEnt, int entIndex);
@@ -236,7 +236,7 @@ void R_CopyRefEntityToScene(int entIndex, const GfxEntity *refEnt, GfxModel scen
         ent->scale = 1.0f;
     memset(sceneEnt, 0, sizeof(*sceneEnt));
     if (refEnt->reType >= 4)
-        R_AddDrawSurf(refEnt->customMaterial, entIndex, 31, &s_entitySurface);
+        R_AddDrawSurf(entIndex, refEnt->customMaterial, 31, &s_entitySurface);
     else
         sceneEnt->u = sceneModel;
 }
@@ -512,7 +512,7 @@ void R_AddPolyToScene(Material *material, int lmapIndex,
     poly->surfaceType = SF_POLY;
     poly->verts = &data->polyVerts[data->polyVertCount];
     memcpy(poly->verts, verts, count * sizeof(*verts));
-    R_AddDrawSurf(material, scene.polyCount % 2048 + 2048, (unsigned short)lmapIndex,
+    R_AddDrawSurf(scene.polyCount % 2048 + 2048, material, (unsigned short)lmapIndex,
         &poly->surfaceType);
     ++data->polyCount;
     data->polyVertCount += count;
@@ -625,21 +625,19 @@ void R_DecomposeSort(unsigned int sortValue, int *entIndex, const Material **mat
 }
 
 // PINNED 10024380/117; unsigned arithmetic preserves packed-key wraparound.
-__declspec(noinline) void R_AddDrawSurf(const Material *material, int entIndex, int lmapIndex, const surfaceType_t *surface)
+__declspec(noinline) void R_AddDrawSurf(int entIndex, const Material *material, int lmapIndex, const surfaceType_t *surface)
 {
     GfxBackEndData *data = frontEndDataOut;
     if (data->drawSurfCount >= 65536)
         return;
     GfxDrawSurf *drawSurf = &data->drawSurfs[data->drawSurfCount];
-    unsigned int type = *surface;
-    unsigned int sort;
-    if (type == 2 && fx_sort->current.enabled)
-        sort = (((((unsigned int)entIndex - 4096) << 10) + material->info.sortedIndex)
+    unsigned int sort = *surface;
+    if (*surface == 2 && fx_sort->current.enabled)
+        sort += (((((unsigned int)entIndex - 4096) << 10) + material->info.sortedIndex)
             * 32 + lmapIndex) * 16;
     else
-        sort = (((material->info.sortedIndex * 32u + lmapIndex) << 12)
-            + entIndex) * 16;
-    drawSurf->sort = sort + type;
+        sort += (((material->info.sortedIndex * 32u + lmapIndex) << 12) + entIndex) * 16;
+    drawSurf->sort = sort;
     drawSurf->surface = surface;
     ++scene.drawSurfCount;
     ++data->drawSurfCount;
@@ -648,13 +646,13 @@ __declspec(noinline) void R_AddDrawSurf(const Material *material, int entIndex, 
 // Names unconfirmed; retail 10024400/21, uncalled copy of R_AddDrawSurf with lmapIndex 31.
 void R_AddDrawSurfLmap31(const surfaceType_t *surface, int entIndex, const Material *material)
 {
-    R_AddDrawSurf(material, entIndex, 31, surface);
+    R_AddDrawSurf(entIndex, material, 31, surface);
 }
 
 // Mac name R_AddDrawSurfForSurface (r_scene.c); retail 10024420/25, uncalled here.
 void R_AddDrawSurfForSurface(const GfxSurface *surf, int entIndex)
 {
-    R_AddDrawSurf(surf->material, entIndex, surf->lightmapIndex, surf->data);
+    R_AddDrawSurf(entIndex, surf->material, surf->lightmapIndex, surf->data);
 }
 
 // Name unconfirmed; retail 10024440/25, uncalled copy that swaps two draw surfaces.
@@ -778,7 +776,7 @@ void R_AddBModelSurfaces(GfxSceneEntity *sceneEnt, int entIndex)
     for (int index = 0; index < bmodel->surfaceCount; ++index, ++surfIndex)
     {
         GfxSurface *surf = &rgp.world->surfaces[surfIndex];
-        R_AddDrawSurf(surf->material, entIndex, surf->lightmapIndex, surf->data);
+        R_AddDrawSurf(entIndex, surf->material, surf->lightmapIndex, surf->data);
     }
 }
 
@@ -794,7 +792,7 @@ void R_AddXModelSurfaces(int entIndex)
         const Material *material = sceneEnt->materials[index];
         if (!material)
             continue;
-        R_AddDrawSurf(material, surface->surfType == 5 ? 2047 : entIndex,
+        R_AddDrawSurf(surface->surfType == 5 ? 2047 : entIndex, material,
             31, &surface->surfType);
         if (r_showTriCounts->current.enabled)
             triCount += surface->xsurf->triCount;
