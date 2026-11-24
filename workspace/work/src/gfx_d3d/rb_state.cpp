@@ -183,7 +183,7 @@ void RB_UpdateViewportConstants();
 #define RB_InvalidateCodeMatrix(matrix) \
 	((matrix)->valid[0] = 0, (matrix)->valid[1] = 0, (matrix)->valid[2] = 0, (matrix)->valid[3] = 0)
 #define RB_ValidatePrimaryCodeMatrix(matrix) \
-	((matrix)->valid[1] = 0, (matrix)->valid[0] = 1, (matrix)->valid[2] = 0, (matrix)->valid[3] = 0)
+	((matrix)->valid[0] = 1, (matrix)->valid[1] = 0, (matrix)->valid[2] = 0, (matrix)->valid[3] = 0)
 #define RB_UsingDx7Renderer() (r_rendererInUse->current.integer == 2)
 
 /* Names unconfirmed. Retail copies at 1003c0d0/e0/f0 (PINNED); the third is a wrapper of the first:
@@ -808,8 +808,8 @@ void RB_ProjectionMatrixChanged()
 
 	activeMatrices = RB_GetActiveCodeMatrices();
 	rendererInUse = r_rendererInUse;
-	activeMatrices->projection.valid[1] = 0;
 	activeMatrices->projection.valid[0] = 1;
+	activeMatrices->projection.valid[1] = 0;
 	activeMatrices->projection.valid[2] = 0;
 	activeMatrices->projection.valid[3] = 0;
 	RB_InvalidateCodeMatrix(&activeMatrices->viewProjection);
