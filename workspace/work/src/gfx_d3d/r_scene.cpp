@@ -3,7 +3,7 @@
 #include <stddef.h>
 void R_UpdateXModelBounds(GfxSceneEntity *sceneEnt, const GfxEntity *ent);
 
-GfxScene scene;
+__declspec(align(128)) GfxScene scene;
 
 extern const dvar_t *r_lockPvs;
 extern const dvar_t *r_lodScale;

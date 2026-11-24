@@ -42,7 +42,7 @@ struct r_global_permanent_t
     GfxWorld *world;
     GfxImage *sunHalfAngleImage, *waterColorImage;
 };
-extern r_global_permanent_t rgp;
+extern __declspec(align(128)) r_global_permanent_t rgp;
 extern const dvar_t *r_outdoorAwayBias;
 extern const dvar_t *r_outdoorDownBias;
 extern const dvar_t *r_lightMap;
@@ -1255,7 +1255,7 @@ struct SurfacePermanentView
     const SurfaceWorldView *world;
 };
 struct r_global_permanent_t;
-extern r_global_permanent_t rgp;
+extern __declspec(align(128)) r_global_permanent_t rgp;
 typedef char surfaceViewLayoutCheck[(offsetof(SurfaceMaterialView, techniqueSet) == 0x38
     && offsetof(SurfaceTechniqueView, flags) == 4
     && offsetof(SurfacePermanentView, world) == 0x109c

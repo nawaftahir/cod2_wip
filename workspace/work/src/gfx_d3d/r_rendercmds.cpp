@@ -72,7 +72,7 @@ typedef char effectImportOffsets[
      sizeof(refimport_t) == 169 * 4) ? 1 : -1];
 
 // PINNED 101e4a00: saved frame pointers, lock flag and the debug frame payload.
-GfxDebugFrameGlob s_debugFrameGlob;
+__declspec(align(128)) GfxDebugFrameGlob s_debugFrameGlob;
 GfxCmdArray *s_cmdList;
 
 // PINNED 1042e780: normal frame storage, distinct from the embedded debug frame.

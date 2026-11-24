@@ -59,9 +59,9 @@ void Com_Error(errorParm_t code, const char *fmt, ...);
 char *va(const char *format, ...);
 int Com_sprintf(char *dest, unsigned int size, const char *format, ...);
 
-extern r_globals_t rg;
-extern r_global_permanent_t rgp;
-extern GfxScene scene;
+extern __declspec(align(128)) r_globals_t rg;
+extern __declspec(align(128)) r_global_permanent_t rgp;
+extern __declspec(align(128)) GfxScene scene;
 extern GfxBackEndData *frontEndDataOut;
 
 // client universal sources (universal/)
