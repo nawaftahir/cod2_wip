@@ -5019,3 +5019,7 @@ Probe C: || chain split into separate ifs with token locals: identical code, rev
 2026-11-25 m0: R_WatersEquivalent mag1Sq before mag0Sq alone: so -4, worse. Reverted.
 2026-11-25 m0: R_WatersEquivalent dot as running sum w0[1]w1[1] + w1[0]w0[0]: layout shift, so 1482746. Reverted.
 2026-11-25 m0: R_DpvsPlaneSetDist running sum with last term coeffs[0]*point[0]: SetDistAndSides element-0 still differs (load/mov schedule), loses R_SetupDpvsForPoint (389 B) for so +133. Reverted (net matched bytes down).
+2026-11-25 m0: R_InitFrameBackendData stores through frontEndDataOut after the call (retail reloads it): retail size 0x8f, R_AddRefEntityToScene and RB_DrawBlur also MATCH, but 10 fewer relocs -> .reloc -0x14, so 1542629. Not kept alone.
+2026-11-25 m0: R_FinishStaticModelLightingCache with `byte *pixels = smodelLoadGlob.pixels;` before Image_Setup: MATCH (214 B), 1 reloc fewer -> on base it flips page 0x2a000 parity, .reloc -4, so 1553220. Not kept alone.
+2026-11-25 m0: cube set + both fixes above (branch gfx/m0-cube2 a5c61f25): .text exact, 6 new matches, .reloc 0x135e0 vs retail 0x135dc (+4, 38361 entries vs 38356), so 1568214. Needs one more parity flip: one reloc removed on an odd page or added on an even one. Candidate extra-reloc fns (other lanes): RB_Benchmark3D (+5), R_ProcessFrontendCmdInternal (switch, size 0xb9 vs 0xbd).
+2026-11-25 m0: R_FrustumClipPlanes was already in; R_IsAabbOutsideView, R_WatersEquivalent probes see above.
