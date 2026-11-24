@@ -1661,8 +1661,7 @@ static void RB_DrawBlur(float radius)
     unsigned int color = 0xffffffff;
     if (radius < minimum)
     {
-        byte alpha = (byte)I_fround(radius / minimum * 255.0f);
-        color = (color & 0xffffff) | ((unsigned int)alpha << 24);
+        ((byte *)&color)[3] = (byte)I_fround(radius / minimum * 255.0f);
         radius = minimum;
     }
     RB_GaussianFilterImage(radius, R_RENDERTARGET_BLURRED_SCREEN);
