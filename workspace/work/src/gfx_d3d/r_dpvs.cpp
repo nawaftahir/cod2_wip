@@ -1272,11 +1272,7 @@ static void R_AddCullGroup(int groupIndex, DpvsPlane *planes, int planeCount)
     rg.cullGroups[groupIndex].viewCount = scene.viewCount;
     int surfIndex = group->startSurfIndex;
     for (int i = 0; i < group->surfaceCount; ++i, ++surfIndex)
-    {
-        rg.surfaces[surfIndex].viewCount = scene.viewCount;
-        const GfxSurface *surf = &rgp.world->surfaces[surfIndex];
-        R_AddDrawSurf(surf->sortGroup + 2048, surf->material, surf->lightmapIndex, surf->data);
-    }
+        R_AddWorldSurfaceDirect(surfIndex);
 }
 
 /* Retail has no out-of-line copy of this; both static model adders carry it inline. */
