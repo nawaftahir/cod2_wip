@@ -5041,3 +5041,9 @@ Probe C: || chain split into separate ifs with token locals: identical code, rev
 - R_MarkFragments: retail keeps R_AddMarkFragment as a separate bound function (0x10015830), so the Mac pingPong local only reflects Mac inlining. The frame total is the same as retail (arg at esp+0x4324 both); the "12 B gap" is local slot order only.
 - R_MarkFragments: walking vert pointer in the texcoord loop (m2): so flat, diff worse; reverted.
 - XSurfaceGetVerts: pre-decrement in the common loop (x6): bytes identical; reverted. Skinned outer loop as if+do-while (x7): so -1; reverted. Left: surf/verts register swap (eax/ecx) at entry and a jmp-over-padding before the skinned loop.
+- 2026-11-25 gfx/m2 sweep after merging gfx/one (base so 1,601,426):
+  - Image_GenerateWaterColor stores in index order (0,1,2,3) together with InitPassOptionsDx7 `index < 5` (s1): .text 0x10a080. With `< 5` the loop unrolls into constant-offset byte stores, but retail keeps a byte-offset table loop. Reverted.
+  - ParseEmptyFunctionCall three ifs + `!= 0` (s2): repeat of an earlier probe, so -59; reverted.
+  - R_SkinXSurfaceSkinned (bones, modelSurface) param order alone (s3): .text 0x10a080; reverted.
+  - R_BuildShadowCookieList (shadows, viewParms, candidates) param order (s4): bytes identical, candidates still goes in ecx (retail passes it on the stack); reverted.
+  - R_InitFrameBackendData: retail computes the s_cmdList lea right before its store, ours hoists it. Source order already matches retail, so this is a scheduling tie; not probed.
