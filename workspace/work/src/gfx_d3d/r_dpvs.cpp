@@ -52,26 +52,31 @@ inline float R_DpvsPlaneDistToPoint(const DpvsPlane *plane, const float *point)
 // Name unconfirmed; PINNED out-of-line copy 10005cd0.
 inline float R_DpvsPlaneNearCornerDist(const DpvsPlane *plane, const float *bounds)
 {
-    return *(const float *)((const byte *)bounds + plane->side[1]) * plane->coeffs[1]
-        + *(const float *)((const byte *)bounds + plane->side[0]) * plane->coeffs[0]
-        + *(const float *)((const byte *)bounds + plane->side[2]) * plane->coeffs[2]
-        + plane->coeffs[3];
+    float dist = *(const float *)((const byte *)bounds + plane->side[1]) * plane->coeffs[1];
+    dist += *(const float *)((const byte *)bounds + plane->side[0]) * plane->coeffs[0];
+    dist += *(const float *)((const byte *)bounds + plane->side[2]) * plane->coeffs[2];
+    dist += plane->coeffs[3];
+    return dist;
 }
 
 // Name unconfirmed; PINNED out-of-line copy 10005d00.
 inline float R_DpvsPlaneFarCornerDist(const DpvsPlane *plane, const float *bounds)
 {
-    return *(const float *)((const byte *)bounds + 12 - plane->side[0]) * plane->coeffs[0]
-        + *(const float *)((const byte *)bounds + 20 - plane->side[1]) * plane->coeffs[1]
-        + *(const float *)((const byte *)bounds + 28 - plane->side[2]) * plane->coeffs[2]
-        + plane->coeffs[3];
+    float dist = *(const float *)((const byte *)bounds + 12 - plane->side[0]) * plane->coeffs[0];
+    dist += *(const float *)((const byte *)bounds + 20 - plane->side[1]) * plane->coeffs[1];
+    dist += *(const float *)((const byte *)bounds + 28 - plane->side[2]) * plane->coeffs[2];
+    dist += plane->coeffs[3];
+    return dist;
 }
 
 // Name unconfirmed; PINNED out-of-line copy 10005d40.
 inline float R_DpvsPlaneViewDist(const DpvsPlane *plane)
 {
-    return dpvsViewOrg[1] * plane->coeffs[1] + dpvsViewOrg[2] * plane->coeffs[2]
-        + dpvsViewOrg[3] * plane->coeffs[3] + dpvsViewOrg[0] * plane->coeffs[0];
+    float dist = dpvsViewOrg[1] * plane->coeffs[1];
+    dist += dpvsViewOrg[2] * plane->coeffs[2];
+    dist += dpvsViewOrg[3] * plane->coeffs[3];
+    dist += dpvsViewOrg[0] * plane->coeffs[0];
+    return dist;
 }
 
 // Brush entity bounds and cell routing.
@@ -1322,8 +1327,9 @@ static void R_AddStaticModelWithCull(int smodelIndex, DpvsPlane *planes,
 // PINNED 10009690/55.
 static void R_AddCellCullGroups(const GfxCell *cell, DpvsPlane *planes, int planeCount)
 {
+    int count = cell->cullGroupCount;
     const int *groups = cell->cullGroups;
-    for (int i = cell->cullGroupCount; i != 0; --i, ++groups)
+    for (; count != 0; --count, ++groups)
     {
         int groupIndex = *groups;
         if (rg.cullGroups[groupIndex].viewCount != scene.viewCount)
@@ -1567,9 +1573,7 @@ static void R_DrawFurtherCells(const GfxCell *cell, const DpvsPlane *parentPlane
     int count = R_GetFurtherCellList_r(cell, parentPlane, planes, planeCount, winding, cells, 0);
     for (int i = 0; i < count; ++i)
     {
-        R_AddVisibleSurfacesInCell(cells[i], planes, planeCount);
-        if (dpvsGlob.debug.drawWorld)
-            R_AddCellCullGroups(cells[i], planes, planeCount);
+        R_AddCellSurfacesAndCullGroups(cells[i], planes, planeCount);
     }
 }
 
@@ -1620,7 +1624,7 @@ static void R_VisitPortalsForCell(const GfxCell *cell, GfxPortal *parentPortal,
             if (R_DpvsPlaneViewDist(&portal->plane) > 0.0f || R_PortalBehindAnyPlane(portal, planes, planeCount)
                 || R_IsPortalOccluded(portal))
                 continue;
-            if (dpvsViewOrg[3] == 0.0f || R_DpvsPlaneViewDist(&portal->plane) <= -0.125f)
+            if (dpvsViewOrg[3] == 0.0f || !(R_DpvsPlaneViewDist(&portal->plane) > -0.125f))
             {
                 if (!R_ChopPortalAndAddHullPoints(portal, parentPlane, planes, planeCount))
                     continue;

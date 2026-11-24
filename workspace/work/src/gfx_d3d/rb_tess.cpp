@@ -364,7 +364,10 @@ static bool RB_ScreenRadiusToWorld(const float *origin, float height, float *rad
     up[0] = height * inverse->m[1][0];
     up[1] = height * inverse->m[1][1];
     up[2] = height * inverse->m[1][2];
-    *radius = (up[1] * view->axis[2][1] + up[2] * view->axis[2][2] + up[0] * view->axis[2][0]) * w;
+    float dist = up[1] * view->axis[2][1];
+    dist += up[2] * view->axis[2][2];
+    dist += up[0] * view->axis[2][0];
+    *radius = dist * w;
     return true;
 }
 
