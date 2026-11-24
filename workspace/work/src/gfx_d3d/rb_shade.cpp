@@ -832,9 +832,7 @@ void RB_SetVertexShaderArguments(int argCount, const MaterialShaderArgument *arg
 {
     const float *data;
     unsigned int rowCount;
-    if (argCount <= 0)
-        return;
-    do
+    for (; argCount > 0; --argCount, ++args)
     {
         switch (args->type)
         {
@@ -850,8 +848,7 @@ void RB_SetVertexShaderArguments(int argCount, const MaterialShaderArgument *arg
             RB_ChangeVertexShaderConstants(args->dest, data, rowCount);
             break;
         }
-        ++args;
-    } while (--argCount);
+    }
 }
 
 // PINNED 100394a0: material/code constants and both sampler sources.
@@ -861,9 +858,7 @@ void RB_SetPixelShaderArguments(int argCount, const MaterialShaderArgument *args
     unsigned int rowCount;
     GfxImage *image;
     byte samplerState;
-    if (argCount <= 0)
-        return;
-    do
+    for (; argCount > 0; --argCount, ++args)
     {
         switch (args->type)
         {
@@ -887,8 +882,7 @@ void RB_SetPixelShaderArguments(int argCount, const MaterialShaderArgument *args
             RB_SetSampler(args->dest, samplerState, image);
             break;
         }
-        ++args;
-    } while (--argCount);
+    }
 }
 
 Bool RB_ApplyStateMapRules(const MaterialStateMapRuleSet *ruleSet,
