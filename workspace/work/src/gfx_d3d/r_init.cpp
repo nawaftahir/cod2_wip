@@ -501,13 +501,15 @@ typedef char rendererSystemsLayoutCheck[(sizeof(GfxFog) == 32 &&
 	offsetof(DebugGlobals, stringLimit) == 32 && offsetof(DebugGlobals, lineLimit) == 56 &&
 	offsetof(DebugGlobals, plumeLimit) == 80) ? 1 : -1];
 
+void R_InitLightDefs();
+
 // PINNED 10012040/116: reset the normal debug globals, not the frame's debug block.
 void R_InitSystems()
 {
 	R_InitImages();
 	Material_Init();
 	R_InitLoadWater();
-	rgp.dlightDef = R_RegisterLightDef("light_dynamic");
+	R_InitLightDefs();
 	memset(rg.fogSettings, 0, sizeof(rg.fogSettings));
 	memset(&debugGlobals, 0, sizeof(debugGlobals));
 	rg.fogIndex = 0;
@@ -1088,6 +1090,8 @@ typedef char rendererInitLayoutCheck[(offsetof(r_globals_t, fftTrigTable) == 0x2
 	&& offsetof(r_backEndGlobals_t, debugFont) == 0x36b58
 	&& offsetof(DxGlobals, sunSpriteSamples) == 0x2c2c) ? 1 : -1];
 
+void RB_RegisterBackendAssets();
+
 // PINNED 10012f80/169: preserve the retail startup and publication order.
 void R_Init()
 {
@@ -1098,7 +1102,7 @@ void R_Init()
 	R_InitRenderCmds();
 	R_InitDrawGroups();
 	R_InitHardware();
-	backEnd.debugFont = R_RegisterFont("fonts/smalldevfont", 1);
+	RB_RegisterBackendAssets();
 	R_InitSinTable();
 	R_InitWater();
 	R_InitModelDObj();
