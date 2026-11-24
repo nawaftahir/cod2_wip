@@ -1339,7 +1339,7 @@ void R_ResetDevice()
 }
 
 // PINNED 100137d0/20: only DEVICELOST postpones recovery.
-bool R_CanRecoverLostDevice()
+Bool R_CanRecoverLostDevice()
 {
 	HRESULT hr = dx.device->TestCooperativeLevel();
 	return hr != D3DERR_DEVICELOST;

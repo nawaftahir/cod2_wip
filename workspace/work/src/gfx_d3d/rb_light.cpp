@@ -568,7 +568,7 @@ static bool RB_FitDirectionalLight(int lightIndex, vec3_t *error, D3DLIGHT9 *lig
 }
 
 // Name unconfirmed. PINNED 100373c0/17.
-bool RB_MaterialUsesAmbientLighting(const Material *material)
+Bool RB_MaterialUsesAmbientLighting(const Material *material)
 {
     const MaterialTechnique *technique = material->techniqueSet->techniques[15];
     if (!technique)
