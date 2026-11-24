@@ -166,7 +166,7 @@ void R_RenderSceneFullbright(int viewIndex, const GfxViewParms *viewParms,
     GfxDrawSurf *drawSurfs, int drawSurfCount);
 void R_RenderSceneDebugShader(const GfxViewParms *viewParms,
     GfxDrawSurf *drawSurfs, int drawSurfCount);
-void R_DrawPointLightSurfs(int lightCount, const PointLightPartition *partitions);
+void R_DrawPointLightSurfs(const PointLightPartition *partitions, int lightCount);
 void R_ClearFloatZ();
 void R_RenderSceneDepth(int viewIndex, const GfxViewParms *viewParms,
     GfxDrawSurf *drawSurfs, int drawSurfCount, int dynamicShadowType);
@@ -831,7 +831,7 @@ MaterialTechniqueType R_SceneLitTechnique()
 }
 
 // PINNED 100247f0/296: capture each partition before emitting its commands.
-void R_DrawPointLightSurfs(int lightCount, const PointLightPartition *partitions)
+void R_DrawPointLightSurfs(const PointLightPartition *partitions, int lightCount)
 {
     for (int i = 0; i < lightCount; ++i)
     {
@@ -1029,7 +1029,7 @@ void R_RenderSceneNormal(int viewIndex, const GfxViewParms *viewParms,
     R_BeginDrawGroupSection(3);
     R_BeginDrawGroupLoop(3, viewIndex);
     R_AddCmdBeginView(scene.viewCount, &scene.def, viewParms, &rg.lodParms);
-    R_DrawPointLightSurfs(lightCount, partitions);
+    R_DrawPointLightSurfs(partitions, lightCount);
     R_AddCmdDrawSurfs(drawSurfs, drawSurfCount, R_SceneLitTechnique(), (GfxDrawSurfOrder)0);
     R_EndDrawGroupLoop(3, viewIndex);
     R_EndDrawGroupSection(3);
