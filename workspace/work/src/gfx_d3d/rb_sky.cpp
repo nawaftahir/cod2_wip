@@ -220,6 +220,7 @@ void RB_SetViewMatrixForWDx7(float w);
 extern vidConfig_t vidConfig;
 
 // PINNED 1003aed0: projected sun center, divided W and a fixed depth bias.
+#pragma optimize("p", on)
 static void RB_TessSunBillboardDx7(float width, float height, GfxColor color)
 {
     const D3DMATRIX *matrix = &backEnd.viewParms->viewProjectionMatrix;
@@ -230,10 +231,11 @@ static void RB_TessSunBillboardDx7(float width, float height, GfxColor color)
             + matrix->m[1][component] * sun[1]) + matrix->m[0][component] * sun[0];
     D3DMATRIX identity;
     memcpy(&identity, identityMatrix44, sizeof(identity));
-    float inverseW = 1.0f / clip[3];
-    for (int component = 0; component < 3; ++component)
-        clip[component] *= inverseW;
     backEnd.codeMatrixStack[backEnd.codeMatrixStackLevel].projection.matrix[0] = identity;
+    {
+        float scale = 1.0f / clip[3];
+        VectorScale(clip, scale, clip);
+    }
     RB_ProjectionMatrixChanged();
     RB_SetViewMatrix(&identity);
     GfxVertexDx7 *vertices = RB_SetTessQuadDx7(color);
@@ -243,13 +245,12 @@ static void RB_TessSunBillboardDx7(float width, float height, GfxColor color)
         vertices[index].xyz[1] = clip[1];
         vertices[index].xyz[2] = clip[2];
     }
-    vertices[0].xyz[0] += width; vertices[0].xyz[1] += height;
-    vertices[1].xyz[0] += width; vertices[1].xyz[1] -= height;
-    vertices[2].xyz[0] -= width; vertices[2].xyz[1] -= height;
-    vertices[3].xyz[0] -= width; vertices[3].xyz[1] += height;
-    for (int index = 0; index < 4; ++index)
-        vertices[index].xyz[2] -= 0.001f;
+    vertices[0].xyz[0] += width; vertices[0].xyz[1] += height; vertices[0].xyz[2] -= 0.001f;
+    vertices[1].xyz[0] += width; vertices[1].xyz[1] -= height; vertices[1].xyz[2] -= 0.001f;
+    vertices[2].xyz[0] -= width; vertices[2].xyz[1] -= height; vertices[2].xyz[2] -= 0.001f;
+    vertices[3].xyz[0] -= width; vertices[3].xyz[1] += height; vertices[3].xyz[2] -= 0.001f;
 }
+#pragma optimize("p", off)
 
 // PINNED 1003b0c0: DX9 retains homogeneous W in all four vertices.
 static void RB_TessSunBillboard(float width, float height, GfxColor color)

@@ -5031,3 +5031,6 @@ Probe C: || chain split into separate ifs with token locals: identical code, rev
 - XSurfaceGetVerts: `--numWeights` at the top of the blend body (x3): text 0x10a0a0; reverted. A `for (; numWeights; --numWeights)` loop (x4): so -2; reverted.
 - XSurfaceGetVerts: block-local `mat`/`s` in the blend loop, as in the Mac scopes (x5): so 1,588,103 (+9); kept.
 - R_MarkFragments: Mac names scaledNormal/scaledDot plus a block-local delta (m1): so flat (1,588,103); kept for the names. The 12 B frame gap stays open.
+2026-11-25 m0 (gfx/m0-cube2): RB_Benchmark3D first vertex as center + (axis1 + axis2): MATCH (1009 B), 5 fewer relocs (retail count); .reloc 0x135d8 (-4, page parity). pragma p is required (without it .text +0x200).
+2026-11-25 m0 (gfx/m0-cube2): R_CullModelEntity with sceneEnt/ent taken first and the large-bounds test as nested && / || (5 compares, retail shape): MATCH (283 B), +2 relocs on page 0x8000 -> .reloc 0x135dc == retail, .text exact, no loss, so 1601794.
+2026-11-25 m0: R_ProcessFrontendCmdInternal reloc count already equals retail (12); its diff is case block order only (retail 0,1,2,6/7,5,4,3). Not touched.

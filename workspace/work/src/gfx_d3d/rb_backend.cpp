@@ -2669,8 +2669,8 @@ static float RB_Benchmark3D(const Material *material, int technique)
     for (int component = 0; component < 3; ++component)
         center[component] = origin[component] + axis[0][component];
     GfxColor color = 0xffffffff;
-    RB_SetVertex3D(0, center[0] + axis[1][0] + axis[2][0],
-        center[1] + axis[1][1] + axis[2][1], center[2] + axis[1][2] + axis[2][2], 0.0f, 0.0f, &color);
+    RB_SetVertex3D(0, center[0] + (axis[1][0] + axis[2][0]),
+        center[1] + (axis[1][1] + axis[2][1]), center[2] + (axis[1][2] + axis[2][2]), 0.0f, 0.0f, &color);
     RB_SetVertex3D(0, center[0] - axis[1][0] + axis[2][0],
         center[1] - axis[1][1] + axis[2][1], center[2] - axis[1][2] + axis[2][2], 1.0f, 0.0f, &color);
     RB_SetVertex3D(0, center[0] - axis[1][0] - axis[2][0],
