@@ -998,7 +998,7 @@ static void RB_StretchPicRotateCmd(GfxRenderCommandExecState *state)
     RB_SetTessTechnique(material, 3, 31);
     if (tess.vertexCount + 4 > 5450 || tess.indexCount + 6 > 0x100000)
         RB_TessOverflow();
-    int vertex = (unsigned short)tess.vertexCount;
+    int vertex = tess.vertexCount;
     int index = tess.indexCount;
     tess.vertexCount += 4;
     tess.indexCount += 6;
@@ -1008,6 +1008,7 @@ static void RB_StretchPicRotateCmd(GfxRenderCommandExecState *state)
     tess.indices[index + 3] = (unsigned short)(vertex + 2);
     tess.indices[index + 4] = (unsigned short)vertex;
     tess.indices[index + 5] = (unsigned short)(vertex + 1);
+    vertex = (unsigned short)vertex;
     float halfWidth = cmd->w * 0.5f, halfHeight = cmd->h * 0.5f;
     float centerX = cmd->x + halfWidth, centerY = cmd->y + halfHeight;
     float sine, cosine;
@@ -1482,7 +1483,11 @@ static void RB_DrawResolvedChannelDebug()
 {
     float width = dxState.renderTargetWidth * 0.5f;
     float height = dxState.renderTargetHeight * 0.5f;
-    float saved[4]; memcpy(saved, backEnd.codeConsts[27], sizeof(saved));
+    float saved[4];
+    saved[0] = backEnd.codeConsts[27][0];
+    saved[1] = backEnd.codeConsts[27][1];
+    saved[2] = backEnd.codeConsts[27][2];
+    saved[3] = backEnd.codeConsts[27][3];
     backEnd.currentFeedbackImage = dx.renderTargets[R_RENDERTARGET_DYNAMICSHADOWS].image;
     float quarterWidth = width * 0.5f, quarterHeight = height * 0.5f;
     RB_SetRenderTarget(R_RENDERTARGET_FRAME_BUFFER);
@@ -1515,7 +1520,10 @@ static void RB_DrawResolvedChannelDebug()
     RB_DrawStretchPic(rgp.colorChannelMixerMaterial, width, height, quarterWidth, quarterHeight,
         0.5f, 0.5f, 0.75f, 0.75f, 0xffffffff);
     RB_EndSurface();
-    memcpy(backEnd.codeConsts[27], saved, sizeof(saved));
+    backEnd.codeConsts[27][0] = saved[0];
+    backEnd.codeConsts[27][1] = saved[1];
+    backEnd.codeConsts[27][2] = saved[2];
+    backEnd.codeConsts[27][3] = saved[3];
 }
 
 // PINNED 10030190: three color quadrants and a separate alpha quadrant.
