@@ -4935,3 +4935,4 @@ Probe C: || chain split into separate ifs with token locals: identical code, rev
 2026-11-25 gfx/m2 Image_GenerateCube: `for (face = 0; face < 6; ++face, facePixels += faceBytes)` with the volatile faceBytes: matches (86 B). Kept.
 2026-11-25 gfx/m2 Material_LoadPassTextureStateDx7 as four separate `if (!x) return 0;` + the existing ParseTextureFunctionDx7 test: matches (137 B). ParseEmptyFunctionCall bool + `if (!A) return false; return B && C;` makes Material_ParsePassOptionDx7 match; the callee itself is 0x4b (retail 0x44). so 1587847 -> 1587880. Kept.
 2026-11-25 gfx/m2 ParseEmptyFunctionCall bool + three separate ifs + `return C != 0`: 0x45, neg/sbb tail, loses the ParsePassOptionDx7 match, so -1. Reverted. Material_LoadPassDx7 (1001b7a0) has the same first-test fail-tail shape as LoadPassDx9: open.
+2026-11-25 gfx/m2 LoadPassDx9 / LoadPassDx7 as `if (!A) return 0; return B && C && D;`: +1 B each, tail still at end, so 1587880 -> 1587871. Reverted.
