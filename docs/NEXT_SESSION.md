@@ -17,3 +17,9 @@ Open, highest value first:
 3. .bss: 96 B before d3dxtok_vs (alignment or missing object).
 4. Rich header: 121 vs 110 /GL objects (r_xsurface_optimize.cpp + ~10 non-gfx), some lib objects from compiler builds 2067/2179.
 Read docs/KNOWLEDGE.md tail and docs/TRIED.md before any probe.
+
+## 2026-11-24 additions
+- Same-offset map tool: ~/gfx_tools/scripts/absdrift.py [map] (absolute drift runs of matched fns), nslots.py MAP LO HI (retail vs our slot by name).
+- Biggest single lever: jpeg block 10040f30..100579f0 (92 KB) sits at +16 in base; the 40 KB after 10058220 at 0. RB_TessCylinder (ours 16 long) is the fix before it; then com_math needs retail's floorf copy at 10058200 (+32) to keep the tail at 0.
+- Parked retail-size fixes (each moves .text, land in a balanced set): textinspace_set.patch (RB_DrawTextInSpace 442, +0x10), visitportals_set.patch (R_VisitPortals 922 + static portal colour = .rdata 10192528, -0x10), init_set.patch (0). vp+tis+init = .text exact but so 1,337,242 (< base): r_dpvs/r_font spans between them shift.
+- gfx/skin branch (agent): indexed out + do/while blend loops, R_SkinXSurfaceBlendedDx7 = retail 330, .text +0x30; see its TRIED.
