@@ -4923,3 +4923,4 @@ Probe C: || chain split into separate ifs with token locals: identical code, rev
 2026-11-25 gfx/m1 R_ScenePointLightsEnabled (10024c60/29): bool return of the raw int (no != 0) drops the xor eax: matches, so/text unchanged. Kept.
 2026-11-25 gfx/m1 RB_NeedsGlow: renderer==2 and hasSeparateAlphaBlend as early return-0 ifs: identical output (still mov al,1 vs retail mov eax,1). Reverted.
 2026-11-25 gfx/m1 RB_TestTransformDynamic: benchmark result in a local before / 60.0f: identical (retail push ecx frame missing). Reverted.
+2026-11-25 gfx/m1 R_CanRecoverLostDevice (100137d0/20) and RB_MaterialUsesAmbientLighting (100373c0/17): return type Bool instead of bool (retail returns the raw setne/al byte, no bool normalize): both match, so/text unchanged. Kept.
