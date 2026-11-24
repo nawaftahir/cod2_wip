@@ -1568,9 +1568,7 @@ static void R_DrawFurtherCells(const GfxCell *cell, const DpvsPlane *parentPlane
     int count = R_GetFurtherCellList_r(cell, parentPlane, planes, planeCount, winding, cells, 0);
     for (int i = 0; i < count; ++i)
     {
-        R_AddVisibleSurfacesInCell(cells[i], planes, planeCount);
-        if (dpvsGlob.debug.drawWorld)
-            R_AddCellCullGroups(cells[i], planes, planeCount);
+        R_AddCellSurfacesAndCullGroups(cells[i], planes, planeCount);
     }
 }
 
@@ -1621,7 +1619,7 @@ static void R_VisitPortalsForCell(const GfxCell *cell, GfxPortal *parentPortal,
             if (R_DpvsPlaneViewDist(&portal->plane) > 0.0f || R_PortalBehindAnyPlane(portal, planes, planeCount)
                 || R_IsPortalOccluded(portal))
                 continue;
-            if (dpvsViewOrg[3] == 0.0f || R_DpvsPlaneViewDist(&portal->plane) <= -0.125f)
+            if (dpvsViewOrg[3] == 0.0f || !(R_DpvsPlaneViewDist(&portal->plane) > -0.125f))
             {
                 if (!R_ChopPortalAndAddHullPoints(portal, parentPlane, planes, planeCount))
                     continue;
