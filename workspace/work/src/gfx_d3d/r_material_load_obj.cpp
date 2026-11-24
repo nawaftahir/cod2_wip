@@ -1660,8 +1660,9 @@ Bool Material_LoadPassDx9(const char **text, MaterialPassDx9 *pass, byte *techFl
 // These helper names describe the pinned1001aaf0--1001ad10 bodies.
 Bool Material_ParseEmptyFunctionCall(const char **text)
 {
-    return Com_MatchToken(text, "(", 1) && Com_MatchToken(text, ")", 1)
-        && Com_MatchToken(text, ";", 1);
+    if (!Com_MatchToken(text, "(", 1) || !Com_MatchToken(text, ")", 1))
+        return 0;
+    return Com_MatchToken(text, ";", 1) != 0;
 }
 
 void Material_SetPassOptionDx7(const PassOptionDx7 *option,
