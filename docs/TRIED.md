@@ -5006,3 +5006,5 @@ Probe C: || chain split into separate ifs with token locals: identical code, rev
 2026-11-25 m0: RB_ScreenRadiusToWorld radius dot as a running sum (up1*a21, up2*a22, up0*a20): MATCH (118 B), so 1587995 -> 1588021. Kept.
 2026-11-25 m0: R_CreateOccluderEdgePlane coeffs[3] as a running sum: .text +0x20, so collapses to 816387. Reverted.
 2026-11-25 m0: R_WatersEquivalent mag1Sq before mag0Sq (tested together with the edge-plane probe, which alone breaks .text): result unknown on its own; retest alone.
+2026-11-25 gfx/m2 Material_LoadTechniqueDx9/Dx7 (sizes already = retail 600/589): split `!LoadPass || !MatchToken("}")` into two ifs: identical. Dx9 locals reordered (error, int count, flags): 0x25e, so -16. Reverted.
+2026-11-25 gfx/m2 R_TransformRigidVertexDx7 as running `d = ...; d += ...;` statements in retail term order (lane 0 lever): term order now matches retail on every row, so 1588075 -> 1588084 (kept). Left: 12 fmul operand swaps; writing each product with the operands flipped gives identical bytes (the compiler picks the load operand itself), so operand order inside a product is not source-steerable this way.
