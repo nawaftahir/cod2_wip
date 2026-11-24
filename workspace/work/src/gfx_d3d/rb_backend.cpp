@@ -1368,14 +1368,8 @@ static void RB_SetShadowCookieCmd(GfxRenderCommandExecState *state)
     memcpy(&backEnd.shadowLookupMatrix, cmd->shadowLookupMatrix, 64);
     for (int index = 0; index < 4; ++index)
         backEnd.codeMatrixStack[0].shadowLookupMatrix.valid[index] = 0;
-    backEnd.codeConsts[44][0] = size;
-    backEnd.codeConsts[44][1] = size;
-    backEnd.codeConsts[44][2] = 1.0f / size;
-    backEnd.codeConsts[44][3] = 1.0f / size;
-    backEnd.codeConsts[45][0] = 0.0f;
-    backEnd.codeConsts[45][1] = 0.0f;
-    backEnd.codeConsts[45][2] = 0.0f;
-    backEnd.codeConsts[45][3] = cmd->fade;
+    RB_SetCodeConstant(44, size, size, 1.0f / size, 1.0f / size);
+    RB_SetCodeConstant(45, 0.0f, 0.0f, 0.0f, cmd->fade);
     const GfxCmdHeader *header = (const GfxCmdHeader *)state->cmd;
     state->cmd = (const byte *)header + header->byteCount;
 }
@@ -2156,7 +2150,10 @@ static void RB_SetMaterialColorCmd(GfxRenderCommandExecState *state)
 {
     const GfxCmdSetMaterialColor *cmd = (const GfxCmdSetMaterialColor *)state->cmd;
     RB_EndTessSurface();
-    memcpy(backEnd.codeConsts[27], cmd->color, sizeof(cmd->color));
+    backEnd.codeConsts[27][0] = cmd->color[0];
+    backEnd.codeConsts[27][1] = cmd->color[1];
+    backEnd.codeConsts[27][2] = cmd->color[2];
+    backEnd.codeConsts[27][3] = cmd->color[3];
     const GfxCmdHeader *header = (const GfxCmdHeader *)state->cmd;
     state->cmd = (const byte *)header + header->byteCount;
 }
@@ -2167,15 +2164,67 @@ static void RB_SetLightPropertiesCmd(GfxRenderCommandExecState *state)
 {
     const GfxCmdSetLightProperties *cmd = (const GfxCmdSetLightProperties *)state->cmd;
     RB_EndTessSurface();
-    memcpy(backEnd.light[cmd->lightIndex].ambient, cmd->ambient, 16);
-    memcpy(backEnd.light[cmd->lightIndex].color, cmd->color, 16);
-    memcpy(backEnd.light[cmd->lightIndex].specular, cmd->specular, 16);
+    {
+        float *out = backEnd.light[cmd->lightIndex].ambient;
+        out[0] = cmd->ambient[0];
+        out[1] = cmd->ambient[1];
+        out[2] = cmd->ambient[2];
+        out[3] = cmd->ambient[3];
+    }
+    {
+        float *out = backEnd.light[cmd->lightIndex].color;
+        out[0] = cmd->color[0];
+        out[1] = cmd->color[1];
+        out[2] = cmd->color[2];
+        out[3] = cmd->color[3];
+    }
+    {
+        float *out = backEnd.light[cmd->lightIndex].specular;
+        out[0] = cmd->specular[0];
+        out[1] = cmd->specular[1];
+        out[2] = cmd->specular[2];
+        out[3] = cmd->specular[3];
+    }
     backEnd.light[cmd->lightIndex].def = cmd->lightDef;
-    memcpy(backEnd.light[cmd->lightIndex].position, cmd->position, 16);
-    memcpy(backEnd.codeConsts[3 + cmd->lightIndex], backEnd.light[cmd->lightIndex].position, 16);
-    memcpy(backEnd.codeConsts[7 + cmd->lightIndex], backEnd.light[cmd->lightIndex].ambient, 16);
-    memcpy(backEnd.codeConsts[5 + cmd->lightIndex], backEnd.light[cmd->lightIndex].color, 16);
-    memcpy(backEnd.codeConsts[9 + cmd->lightIndex], backEnd.light[cmd->lightIndex].specular, 16);
+    {
+        float *out = backEnd.light[cmd->lightIndex].position;
+        out[0] = cmd->position[0];
+        out[1] = cmd->position[1];
+        out[2] = cmd->position[2];
+        out[3] = cmd->position[3];
+    }
+    {
+        const float *in = backEnd.light[cmd->lightIndex].position;
+        float *out = backEnd.codeConsts[3 + cmd->lightIndex];
+        out[0] = in[0];
+        out[1] = in[1];
+        out[2] = in[2];
+        out[3] = in[3];
+    }
+    {
+        const float *in = backEnd.light[cmd->lightIndex].ambient;
+        float *out = backEnd.codeConsts[7 + cmd->lightIndex];
+        out[0] = in[0];
+        out[1] = in[1];
+        out[2] = in[2];
+        out[3] = in[3];
+    }
+    {
+        const float *in = backEnd.light[cmd->lightIndex].color;
+        float *out = backEnd.codeConsts[5 + cmd->lightIndex];
+        out[0] = in[0];
+        out[1] = in[1];
+        out[2] = in[2];
+        out[3] = in[3];
+    }
+    {
+        const float *in = backEnd.light[cmd->lightIndex].specular;
+        float *out = backEnd.codeConsts[9 + cmd->lightIndex];
+        out[0] = in[0];
+        out[1] = in[1];
+        out[2] = in[2];
+        out[3] = in[3];
+    }
     const GfxCmdHeader *header = (const GfxCmdHeader *)state->cmd;
     state->cmd = (const byte *)header + header->byteCount;
 }
