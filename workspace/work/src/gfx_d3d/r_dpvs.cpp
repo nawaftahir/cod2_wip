@@ -1382,8 +1382,7 @@ void R_PortalQueuePush(GfxPortal *portal)
         parent = (index - 1) >> 1;
         if (parent < 0 || distance >= portalQueue[parent].dist)
             break;
-        portalQueue[index].portal = portalQueue[parent].portal;
-        portalQueue[index].dist = portalQueue[parent].dist;
+        portalQueue[index] = portalQueue[parent];
         index = parent;
     }
     portalQueue[index].portal = portal;
