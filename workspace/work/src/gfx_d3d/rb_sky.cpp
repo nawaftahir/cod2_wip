@@ -294,8 +294,7 @@ float RB_SunSpriteScreenFraction(int width, int height)
 {
 	const GfxViewParms *viewParms;
 	const float *sunPos;
-	float clipW;
-	float clip[2];
+	float clip[4];
 	float invW;
 	int screenW;
 	int screenH;
@@ -306,16 +305,16 @@ float RB_SunSpriteScreenFraction(int width, int height)
 
 	viewParms = backEnd.viewParms;
 	sunPos = ((const GfxSunWorldView *)rgp.world)->sun.sunFxPosition;
-	clipW = viewParms->viewProjectionMatrix._34 * sunPos[2] + viewParms->viewProjectionMatrix._24 * sunPos[1] + viewParms->viewProjectionMatrix._14 * sunPos[0];
+	clip[3] = viewParms->viewProjectionMatrix._34 * sunPos[2] + viewParms->viewProjectionMatrix._24 * sunPos[1] + viewParms->viewProjectionMatrix._14 * sunPos[0];
 	// PINNED 1003b35a: greater and unordered values enter projection.
-	if (clipW <= 0.0f)
+	if (clip[3] <= 0.0f)
 		return 0.0f;
 	{
 		screenW = vidConfig.width;
 		screenH = vidConfig.height;
 		clip[0] = viewParms->viewProjectionMatrix._31 * sunPos[2] + viewParms->viewProjectionMatrix._21 * sunPos[1] + sunPos[0] * viewParms->viewProjectionMatrix._11;
 		clip[1] = viewParms->viewProjectionMatrix._32 * sunPos[2] + viewParms->viewProjectionMatrix._22 * sunPos[1] + viewParms->viewProjectionMatrix._12 * sunPos[0];
-		invW = 1.0f / clipW;
+		invW = 1.0f / clip[3];
 		left = I_fround(((invW * clip[0] + 1.0f) * screenW - width) * 0.5f);
 		top = I_fround(((invW * clip[1] + 1.0f) * screenH - height) * 0.5f);
 		right = left + width;
