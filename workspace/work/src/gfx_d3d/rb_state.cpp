@@ -80,7 +80,6 @@ static const DxStencilDecode s_stencilOpDecode[6] =
 	{ 8, (D3DRENDERSTATETYPE)55 }, { 11, (D3DRENDERSTATETYPE)53 }, { 14, (D3DRENDERSTATETYPE)54 },
 	{ 20, (D3DRENDERSTATETYPE)188 }, { 23, (D3DRENDERSTATETYPE)186 }, { 26, (D3DRENDERSTATETYPE)187 }
 };
-static inline DWORD FloatAsInt(const float *value);
 static const DxStencilDecode s_stencilFuncDecode[2] =
 {
 	{ 17, (D3DRENDERSTATETYPE)56 }, { 29, (D3DRENDERSTATETYPE)189 }
@@ -147,7 +146,6 @@ void RB_InitImages();
 void RB_BindWhiteImages();
 void RB_SetAlphaAntiAliasingState(int stateBits0);
 void RB_ChangeState_0(int stateBits0);
-static inline DWORD FloatAsInt(const float *value);
 void RB_ChangePixelShader(IDirect3DPixelShader9 *shader);
 void RB_ChangeVertexShader(IDirect3DVertexShader9 *shader);
 void RB_ChangeVertexDeclaration(IDirect3DVertexDeclaration9 *decl);
@@ -459,11 +457,11 @@ void RB_ChangeState_1(int stateBits1)
 		if (dx.slopeScaleDepthBias)
 		{
 			float scale = offsetUnits * r_polygonOffsetScale->current.value;
-			R_DX_CALL(dx.device->SetRenderState( D3DRS_SLOPESCALEDEPTHBIAS, FloatAsInt( &scale ) ));
+			R_DX_CALL(dx.device->SetRenderState( D3DRS_SLOPESCALEDEPTHBIAS, *(DWORD *)&scale ));
 		}
 		else
 			bias *= 2.0f;
-		R_DX_CALL(dx.device->SetRenderState( D3DRS_DEPTHBIAS, FloatAsInt( &bias ) ));
+		R_DX_CALL(dx.device->SetRenderState( D3DRS_DEPTHBIAS, *(DWORD *)&bias ));
 	}
 	if (stateBits1 & 0x40)
 	{
@@ -1100,8 +1098,3 @@ void RB_ClearAllStreamSources()
         RB_ChangeStreamSource(0, 0, 0, 0);
 }
 
-// Retail has no copy before RB_ChangeState_1; the standalone copy lands at the end of the object.
-static inline DWORD FloatAsInt(const float *value)
-{
-	return *(const DWORD *)value;
-}
