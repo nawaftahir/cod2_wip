@@ -578,12 +578,34 @@ static void R_TransformRigidVertex(const DObjSkelMat *bone, const float *normal,
 static void R_TransformRigidVertexDx7(const DObjSkelMat *bone, const float *position,
     const float *normal, GfxVertexDx7 *out)
 {
-    out->normal[0] = normal[0] * bone->axis[0][0] + normal[1] * bone->axis[1][0] + normal[2] * bone->axis[2][0];
-    out->normal[1] = normal[0] * bone->axis[0][1] + normal[1] * bone->axis[1][1] + normal[2] * bone->axis[2][1];
-    out->normal[2] = normal[0] * bone->axis[0][2] + normal[1] * bone->axis[1][2] + normal[2] * bone->axis[2][2];
-    out->xyz[0] = position[0] * bone->axis[0][0] + position[1] * bone->axis[1][0] + position[2] * bone->axis[2][0] + bone->origin[0];
-    out->xyz[1] = position[0] * bone->axis[0][1] + position[1] * bone->axis[1][1] + position[2] * bone->axis[2][1] + bone->origin[1];
-    out->xyz[2] = position[0] * bone->axis[0][2] + position[1] * bone->axis[1][2] + position[2] * bone->axis[2][2] + bone->origin[2];
+    float d;
+    d = normal[0] * bone->axis[0][0];
+    d += normal[1] * bone->axis[1][0];
+    d += normal[2] * bone->axis[2][0];
+    out->normal[0] = d;
+    d = normal[0] * bone->axis[0][1];
+    d += bone->axis[2][1] * normal[2];
+    d += normal[1] * bone->axis[1][1];
+    out->normal[1] = d;
+    d = normal[0] * bone->axis[0][2];
+    d += bone->axis[2][2] * normal[2];
+    d += bone->axis[1][2] * normal[1];
+    out->normal[2] = d;
+    d = position[2] * bone->axis[2][0];
+    d += position[1] * bone->axis[1][0];
+    d += position[0] * bone->axis[0][0];
+    d += bone->origin[0];
+    out->xyz[0] = d;
+    d = position[0] * bone->axis[0][1];
+    d += position[2] * bone->axis[2][1];
+    d += position[1] * bone->axis[1][1];
+    d += bone->origin[1];
+    out->xyz[1] = d;
+    d = position[0] * bone->axis[0][2];
+    d += position[2] * bone->axis[2][2];
+    d += position[1] * bone->axis[1][2];
+    d += bone->origin[2];
+    out->xyz[2] = d;
 }
 
 // PINNED 1001e920/344 and 1001ec20/330: only position is blended.
