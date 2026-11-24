@@ -36,8 +36,8 @@ void R_InitFrameBuffer(GfxRenderTarget *renderTarget);
 void R_ShutdownRenderTargets();
 static inline void R_InitRenderTargetImage(int imageProgId, int width, int height,
     D3DFORMAT format, RenderTargetUsage usage, GfxRenderTarget *renderTarget);
-static inline void R_InitTrackedRenderTargetImage(int imageProgId, unsigned short width,
-    unsigned short height, D3DFORMAT format, RenderTargetUsage usage, GfxRenderTarget *renderTarget);
+static inline void R_InitTrackedRenderTargetImage(int imageProgId, int width,
+    int height, D3DFORMAT format, RenderTargetUsage usage, GfxRenderTarget *renderTarget);
 void R_InitShadowCookieRenderTarget(GfxRenderTarget *renderTarget);
 void R_InitShadowCookieBlurRenderTarget(GfxRenderTarget *renderTarget);
 static __forceinline void R_InitFullscreenRenderTargetImage(int imageProgId, int picmip,
@@ -170,11 +170,11 @@ static inline void R_InitRenderTargetImage(int imageProgId, int width, int heigh
 }
 
 // name unconfirmed: retail keeps an out-of-line copy at 10022b00/46
-static inline void R_InitTrackedRenderTargetImage(int imageProgId, unsigned short width,
-    unsigned short height, D3DFORMAT format, RenderTargetUsage usage, GfxRenderTarget *renderTarget)
+static inline void R_InitTrackedRenderTargetImage(int imageProgId, int width,
+    int height, D3DFORMAT format, RenderTargetUsage usage, GfxRenderTarget *renderTarget)
 {
     R_InitRenderTargetImage(imageProgId, width, height, format, usage, renderTarget);
-    Image_TrackTexture(renderTarget->image, 3, format, width, height, 1);
+    Image_TrackTexture(renderTarget->image, 3, format, (unsigned short)width, (unsigned short)height, 1);
 }
 
 // PINNED in 0x10022d20: all PC fullscreen images use DEFAULT-pool render textures.
