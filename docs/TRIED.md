@@ -4927,3 +4927,5 @@ Probe C: || chain split into separate ifs with token locals: identical code, rev
 2026-11-25 gfx/m1 RB_DrawSurfTechnique (1002f330/187): depth-prepass skip split into entityIndex==2047 return, then a local GfxEntity * for reType/renderFxFlags: retail esi reType load, matches; so/text unchanged. Kept.
 2026-11-25 gfx/m1 RB_PackGridKey: first two params swapped (y, x): identical output, LTCG register choice is not by parameter order. Reverted.
 2026-11-25 gfx/m1 RB_SwapColorBytes: loads declared in[3]..in[0]: load order now retail, only the b spill slot differs (esp+7 vs retail esp+4). Assignments after a r,g,b,a declaration: same. Reverted to original.
+2026-11-25 gfx/m1 Image_GetPicmip (1000ee10/21): test !noPicmip first (semantic call on the fall-through, zero on the else): matches, and the inlined copy in Image_UpdatePicmip (1000d3f0/82) now matches too; R_ApplyPicmip kept. Kept.
+2026-11-25 gfx/m1 RB_SwapColorBytes: b declared first, assigned after a: same esp+7 slot. Reverted.

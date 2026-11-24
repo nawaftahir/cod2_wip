@@ -181,10 +181,10 @@ static void Image_ClampPicmip(D3DFORMAT format, int width, int height, Picmip *p
 // Mac 1.3 name (SUPPORTED); PINNED 1000ee10/21, no callers in retail (Setup inlines it).
 void Image_GetPicmip(const GfxImage *image, Picmip *picmip)
 {
-    if (image->noPicmip)
-        *(unsigned short *)picmip = 0;
-    else
+    if (!image->noPicmip)
         Image_PicmipForSemantic(image->semantic, picmip);
+    else
+        *(unsigned short *)picmip = 0;
 }
 
 void Image_Setup(GfxImage *image, int width, int height, int depth, int imageFlags, DWORD usage, D3DFORMAT imageFormat)
