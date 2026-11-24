@@ -4920,3 +4920,7 @@ Probe C: || chain split into separate ifs with token locals: identical code, rev
 2026-11-24 gfx-rdt note (no build): retail 1019913c "Viewport is NULL\n" has no code reference; RB_SetViewport (1003e8a0, matched) has no null test, so the dead branch sits where LTCG proved the pointer non-null. Open.
 2026-11-24 gfx-rdt RB_SetViewport null branch logging "Viewport is NULL\n": .text +0x30 (0x10a0c0), so 768912. Reverted; the dead branch is not in RB_SetViewport's body.
 2026-11-24 gfx/h4 on gfx/one ebc59d30: rb_state FloatAsInt helper dropped (plain *(DWORD *)& casts; retail has no copy at 1003edf0) and RB_ProjectParticleCloudAxis via two Vector4Set calls (retail x87 loads, 159 -> 161 = retail) -> 1003b4b0..10040f30 drift 0, .text 0x10a090, so 1,571,676 -> 1,587,795. Kept.
+2026-11-25 m0: RB_SetColorStageState/RB_SetAlphaStageState: `ref != bits` operand order -> both match (76 B each). Kept.
+2026-11-25 m0: RB_IsTechniqueDrawable -> RB_IsTechniqueBlocked (retail copy 1003a880 returns 1 for null/blocked): matches (66 B), RB_EndSurface stays matched. Kept.
+2026-11-25 m0: Com_SurfaceTypeFromName: `(int)(flags & 0x1f00000) >> 20` gives retail sar -> matches (85 B). Kept.
+2026-11-25 m0: R_Furthest/NearestPointOnWinding: DotProduct(points[index], plane) in the loops is inert (same [edx]/[ecx+4] fmul swap at the y term). Reverted.

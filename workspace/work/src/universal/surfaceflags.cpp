@@ -68,7 +68,7 @@ int Com_SurfaceTypeFromName(const char *name)
     for (int i = 0; i < 22; i++)
     {
         if (!stricmp(name, infoParms[i].name))
-            return (infoParms[i].surfaceFlags & 0x1f00000) >> 20;
+            return (int)(infoParms[i].surfaceFlags & 0x1f00000) >> 20;
     }
     return -1;
 }
