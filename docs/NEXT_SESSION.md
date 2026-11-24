@@ -23,3 +23,9 @@ Read docs/KNOWLEDGE.md tail and docs/TRIED.md before any probe.
 - Biggest single lever: jpeg block 10040f30..100579f0 (92 KB) sits at +16 in base; the 40 KB after 10058220 at 0. RB_TessCylinder (ours 16 long) is the fix before it; then com_math needs retail's floorf copy at 10058200 (+32) to keep the tail at 0.
 - Parked retail-size fixes (each moves .text, land in a balanced set): textinspace_set.patch (RB_DrawTextInSpace 442, +0x10), visitportals_set.patch (R_VisitPortals 922 + static portal colour = .rdata 10192528, -0x10), init_set.patch (0). vp+tis+init = .text exact but so 1,337,242 (< base): r_dpvs/r_font spans between them shift.
 - gfx/skin branch (agent): indexed out + do/while blend loops, R_SkinXSurfaceBlendedDx7 = retail 330, .text +0x30; see its TRIED.
+
+## 2026-11-24 gfx/dpvs (best line, not landed)
+- 7bd9f271: dpvs set (PopMin, VisitPortals+static colour, PortalQueuePush, SetupOccludersForCell) + TextInSpace + init_set: .text exact 0x10a090, so 1,365,247 (base 1,366,398). Remaining -16 from 10009700 = R_AddCullGroup, blocked by R_AddDrawSurf convention (ours material->ebx, retail eax->edi).
+- b388d6fa + a8b32e61: TessCylinder 1005 (jpeg block 10040f30..100579f0 at drift 0) and Dot2Product copy moved to r_water_load (com_convexhull at 0). .text 0x10a070, tail from 10058220 at -32. so collapses while .text is not exact.
+- Tail fix route: floor(float) copy to com_math 100581e0 (rule: first TU in link order using floor(float); rb_backend floorf + rb_shade off floor(float)) costs RB_GetObjectiveColorDx7 (schedule flip, every spelling tried) + RB_RenderDrawSurfList +32 (retail inlines RB_PushMatrixStack and the in-loop near-clip restore). Patch: ~/gfx_tools/measure/tail_floorf_rdsl.patch.
+- Open blockers, highest value: (1) ObjectiveColorDx7 under the floor move, (2) RenderDrawSurfList inlining, (3) R_AddDrawSurf convention, (4) R_DrawConsoleText regs.
