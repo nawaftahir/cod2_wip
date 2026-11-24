@@ -4990,3 +4990,5 @@ Probe C: || chain split into separate ifs with token locals: identical code, rev
 - R_SetShadowViewParms: corner inner loop over a walking `dir` row pointer (j1): still 0x2b6 vs 0x2a1, so flat; reverted.
 - R_SetShadowViewParms: same with `i != 3` (j2): text 0x10a010, so 744,432, layout broken; reverted.
 - R_SetShadowViewParms: `!=` loop bounds + column-2 copy-then-scale + reversed max compare (j3): text 0x10a070, so 766,688; reverted.
+- R_MarkFragments: triangle facing dot and length in 2,1,0 term order (k1): so +1 (1,588,085); kept.
+- R_MarkFragments: dists[4] in 1,2,0 term order (k2): so 1,588,094; kept. Frame still 12 B smaller than retail (Mac has scaledNormal/scaledDot/pingPong locals).

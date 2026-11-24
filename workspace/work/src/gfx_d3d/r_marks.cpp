@@ -315,7 +315,7 @@ int R_MarkFragments(vec3_t *points, const float *origin, vec3_t *axis, float rad
         dists[pointIndex] = DotProduct(normals[pointIndex], points[pointIndex]);
     }
     VectorCopy(axis[0], normals[4]);
-    dists[4] = DotProduct(normals[4], points[0]) - radius;
+    dists[4] = normals[4][1] * points[0][1] + normals[4][2] * points[0][2] + normals[4][0] * points[0][0] - radius;
     normals[5][0] = -axis[0][0];
     normals[5][1] = -axis[0][1];
     normals[5][2] = -axis[0][2];
@@ -334,8 +334,8 @@ int R_MarkFragments(vec3_t *points, const float *origin, vec3_t *axis, float rad
             VectorSubtract(triVerts[((unsigned short *)tris->indices)[triIndex]].xyz, triVerts[((unsigned short *)tris->indices)[triIndex + 1]].xyz, edge01);
             VectorSubtract(triVerts[((unsigned short *)tris->indices)[triIndex + 2]].xyz, triVerts[((unsigned short *)tris->indices)[triIndex + 1]].xyz, edge21);
             Vec3Cross(edge01, edge21, normal);
-            dot = DotProduct(normal, axis[0]);
-            if (dot < 0.0f || dot * dot < 0.25f * DotProduct(normal, normal))
+            dot = normal[2] * axis[0][2] + normal[1] * axis[0][1] + normal[0] * axis[0][0];
+            if (dot < 0.0f || dot * dot < 0.25f * (normal[2] * normal[2] + normal[1] * normal[1] + normal[0] * normal[0]))
                 continue;
             for (pointIndex = 0; pointIndex < 3; ++pointIndex)
             {
