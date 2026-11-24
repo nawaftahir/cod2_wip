@@ -4985,3 +4985,5 @@ Probe C: || chain split into separate ifs with token locals: identical code, rev
 2026-11-25 m0: R_DpvsPlaneSetDist as a running sum point[2]c2, point[1]c1, point[0]c0: SetDistAndSides still differs at element 0 (coeffs loaded first), loses R_SetupDpvsForPoint. Reverted. RB_SunSpriteScreenFraction clip sums as running sums: term order fixed, only clip[0] element-0 operand order and one push/faddp schedule left; `_11 * sunPos[0]` spelling inert.
 2026-11-25 m0: (measured alone) RB_SunSpriteScreenFraction running sums: so 1587995 -> 1587994, no match. Reverted.
 2026-11-25 m0: RB_ScreenRadiusToWorld radius dot as a running sum (up1*a21, up2*a22, up0*a20): MATCH (118 B), so 1587995 -> 1588021. Kept.
+2026-11-25 m0: R_CreateOccluderEdgePlane coeffs[3] as a running sum: .text +0x20, so collapses to 816387. Reverted.
+2026-11-25 m0: R_WatersEquivalent mag1Sq before mag0Sq (tested together with the edge-plane probe, which alone breaks .text): result unknown on its own; retest alone.
