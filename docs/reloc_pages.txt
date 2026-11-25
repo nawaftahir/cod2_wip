@@ -1,0 +1,71 @@
+total ours 38356 retail 38356
+page 0x10002000 ours 87 retail 90 (-3)
+   0x100029b0 ?R_LoadSurfaces@@YAXPAUGfxBspLoad@@@Z                    ours  40 retail  43  size 1008/1008 retail@0x100029c0  unbound
+page 0x10003000 ours 100 retail 99 (+1)
+page 0x10004000 ours 180 retail 179 (+1)
+page 0x10005000 ours 167 retail 168 (-1)
+page 0x10007000 ours 70 retail 71 (-1)
+   0x10007410 ?R_PortalClipPlanes@@YAHPAUDpvsPlane@@HPAY02$$CBMPAW4Dpv ours  18 retail   5  size 1440/304 retail@0x10007430  unbound
+page 0x10009000 ours 110 retail 109 (+1)
+   0x10009550 ?R_AddStaticModelWithCull@@YAXHPAUDpvsPlane@@HH@Z        ours  15 retail   7  size 288/112 retail@0x10009570  unbound
+page 0x1000a000 ours 291 retail 289 (+2)
+   0x1000a000 ?R_VisitPortals@@YAXPBUGfxCell@@PBUDpvsPlane@@PAU2@H@Z   ours  20 retail   6  size 928/144 retail@0x1000a020  unbound
+page 0x1000b000 ours 339 retail 341 (-2)
+page 0x1000f000 ours 81 retail 79 (+2)
+page 0x10010000 ours 77 retail 78 (-1)
+page 0x10011000 ours 200 retail 201 (-1)
+page 0x10012000 ours 264 retail 258 (+6)
+page 0x10013000 ours 284 retail 289 (-5)
+   0x100138f0 ?R_GetMaterialHashTable@@YAPAPAUMaterial@@XZ             ours   1 retail   0  size 16/32 retail@0x10013930  unbound
+page 0x10014000 ours 91 retail 90 (+1)
+page 0x10015000 ours 23 retail 24 (-1)
+page 0x10016000 ours 114 retail 112 (+2)
+page 0x10017000 ours 91 retail 93 (-2)
+page 0x10018000 ours 99 retail 97 (+2)
+   0x100182f0 ?Material_UsingTechnique@@YAEI@Z                         ours   1 retail   0  size 16/16 retail@0x10018320  unbound
+   0x10018560 ?Material_ParseRuleSetCondition@@YA?AW4MtlParseSuccess@@ ours  10 retail   2  size 352/64 retail@0x100185b0  unbound
+page 0x10019000 ours 82 retail 85 (-3)
+   0x10019150 ?Material_LoadPassVertexDecl@@YAEPAPBDPAUMaterialPassDx9 ours  13 retail  15  size 592/544 retail@0x100191a0  unbound
+   0x100194a0 ?Material_CodeSamplerSource_r@@YAEPAPBDHPBUCodeSamplerSo ours   5 retail   4  size 352/304 retail@0x100194f0  unbound
+   0x10019a60 ?Material_ParseCodeConstantSource_r@@YAEPAPBDPBUShaderCo ours   8 retail   7  size 592/544 retail@0x10019a80  unbound
+page 0x1001a000 ours 104 retail 102 (+2)
+   0x1001a170 ?Material_ParseShaderArguments@@YAEPAPBDPBDPBU_D3DXSHADE ours  19 retail  25  size 864/992 retail@0x1001a0e0  unbound
+   0x1001ab60 ?Material_InitPassOptionsDx7@@YAXPAUMaterialPassDx7@@@Z  ours   2 retail   1  size 32/32 retail@0x1001ab50  unbound
+   0x1001acc0 ?Material_LoadPassOptionsDx7@@YAEPAPBDPAUMaterialPassDx7 ours   2 retail   1  size 96/112 retail@0x1001acb0  unbound
+page 0x1001b000 ours 141 retail 143 (-2)
+   0x1001b340 ?Material_LoadPassSamplersDx7@@YAEPAPBDPAUMaterialPassDx ours  26 retail   0  size 816/32 retail@0x1001b340  unbound
+   0x1001b820 ?Material_LoadTechniqueDx9@@YAPAUMaterialTechnique@@PBD@ ours  19 retail   3  size 608/80 retail@0x1001b810  unbound
+   0x1001ba80 ?Material_LoadTechniqueDx7@@YAPAUMaterialTechnique@@PBD@ ours  19 retail   3  size 592/80 retail@0x1001ba70  unbound
+page 0x1001c000 ours 70 retail 68 (+2)
+   0x1001c750 ?Material_LoadBinary@@YAPAUMaterial@@PBDH@Z              ours   8 retail   5  size 192/112 retail@0x1001c740  unbound
+page 0x1001f000 ours 102 retail 103 (-1)
+   0x1001fa90 ?R_SkinSceneDObj@@YAXPAUGfxSceneEntity@@PAUGfxEntity@@@Z ours  24 retail   1  size 768/64 retail@0x1001fa70  unbound
+page 0x10020000 ours 159 retail 158 (+1)
+page 0x10021000 ours 105 retail 100 (+5)
+page 0x10023000 ours 229 retail 231 (-2)
+   0x10023ca0 ?R_AddModelRefEntity@@YAPAUGfxEntity@@PBU1@TGfxModel@@PB ours   3 retail   0  size 128/16 retail@0x10023cc0  unbound
+page 0x10024000 ours 182 retail 185 (-3)
+page 0x10025000 ours 159 retail 156 (+3)
+page 0x10026000 ours 159 retail 162 (-3)
+page 0x10027000 ours 112 retail 110 (+2)
+   0x10027260 ?R_SetShadowViewParms@@YAXPAUGfxViewParms@@PBM1@Z        ours   5 retail   6  size 704/688 retail@0x10027290  unbound
+   0x100276b0 ?R_CreateShadowCookie@@YAXPBUGfxViewParms@@HHMPAUShadowC ours  19 retail  18  size 528/512 retail@0x100276d0  unbound
+page 0x10028000 ours 129 retail 131 (-2)
+page 0x1002c000 ours 78 retail 77 (+1)
+   0x1002c360 ?FresnelTerm@@YAMMMM@Z                                   ours   9 retail   7  size 208/176 retail@0x1002c370  unbound
+   0x1002c920 ?RB_UploadWaterTexture@@YAXPAUGfxImage@@PAUwater_t@@@Z   ours  10 retail   9  size 256/240 retail@0x1002c910  unbound
+page 0x1002f000 ours 186 retail 187 (-1)
+   0x1002f430 ?RB_RenderDrawSurfList@@YAXPAUGfxDrawSurf@@HHH@Z         ours  45 retail  46  size 1232/1232 retail@0x1002f430  unbound
+   0x1002f990 ?RB_SetShadowCookieCmd@@YAXPAUGfxRenderCommandExecState@ ours  14 retail  18  size 144/192 retail@0x1002f990  unbound
+   0x1002fa20 ?RB_SetCodeConstant@@YAXHMMMM@Z                          ours   4 retail  11  size 48/160 retail@0x1002fa50  unbound
+page 0x10036000 ours 109 retail 106 (+3)
+   0x100368a0 ?RB_LightErrorIntensity@@YAMPBM@Z                        ours   3 retail 111  size 32/2800 retail@0x100368a0  unbound
+page 0x10037000 ours 231 retail 235 (-4)
+page 0x10038000 ours 236 retail 234 (+2)
+   0x10038290 ?RB_GetSModelCacheVb@@YAPAUIDirect3DVertexBuffer9@@XZ    ours   1 retail   0  size 16/16 retail@0x10038260  unbound
+   0x100389c0 ?RB_GetCodeImage@@YAXHPAPAUGfxImage@@PAE@Z               ours  62 retail  38  size 640/512 retail@0x100389a0  unbound
+page 0x10039000 ours 150 retail 151 (-1)
+   0x10039b70 ?RB_SetupPassDx7@@YAXPBUGfxStateOverride@@PBUMaterialPas ours  51 retail  56  size 1088/1216 retail@0x10039b40  unbound
+page 0x1003a000 ours 247 retail 248 (-1)
+page 0x10040000 ours 145 retail 144 (+1)
+   0x10040df0 ?RB_SetParticleCloudConstants@@YAXPBUGfxEntity@@@Z       ours  13 retail  12  size 320/320 retail@0x10040df0  unbound
