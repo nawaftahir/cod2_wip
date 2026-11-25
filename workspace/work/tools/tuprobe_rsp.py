@@ -9,7 +9,8 @@ t = 'Z:\\w\\build\\tuprobe\\'
 line = re.sub(r'/MAP:\S+', lambda m: '/MAP:' + t + sys.argv[2] + '.map', line)
 line = re.sub(r'/OUT:\S+', lambda m: '/OUT:' + t + sys.argv[2] + '.dll', line)
 for u in sys.argv[3:]:
-    old = 'Z:\\base\\obj\\gfx_d3d\\' + u + '.obj'
+    d, _, b = u.rpartition('/')
+    old = 'Z:\\base\\obj\\' + (d or 'gfx_d3d') + '\\' + b + '.obj'
     assert old in line, u
-    line = line.replace(old, t + u + '.obj')
+    line = line.replace(old, t + b + '.obj')
 print(line.strip())
