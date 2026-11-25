@@ -529,15 +529,16 @@ void R_LoadSurfaces(GfxBspLoad *load)
     int indexLen = indexLump->filelen;
     if (indexLen < 0 || indexLen / 2 * 2 != indexLen)
         R_Error(ERR_DROP, "LoadMap: funny lump size in %s", s_world.name);
-    int indexOfs = indexLump->fileofs;
+    const byte *indexBase = load->fileBase + load->header->lumps[9].fileofs;
     s_world.surfaceCount = surfCount;
     s_world.surfaces = (GfxSurface *)ri.Hunk_AllocInternal(surfCount * sizeof(GfxSurface));
     int indexBytes = 0;
     for (int index = 0; index < surfCount; ++index)
-        indexBytes = (indexBytes + 31 + in[index].indexCount * 2) & ~31;
+        indexBytes = (indexBytes + 31 + (short)in[index].indexCount * 2) & ~31;
     byte *indexMem = (byte *)ri.Hunk_AllocInternal(indexBytes);
     srfTriangles_t *tris = (srfTriangles_t *)ri.Hunk_AllocInternal(surfCount * sizeof(srfTriangles_t));
     const Material *skyMaterial = 0;
+    GfxSurface *&surfaces = s_world.surfaces;
     s_world.skySurfCount = 0;
     for (int index = 0; index < surfCount; ++index, ++tris)
     {
@@ -546,26 +547,30 @@ void R_LoadSurfaces(GfxBspLoad *load)
         tris->surfaceType = SF_TRIANGLES;
         tris->indexCount = in[index].indexCount;
         tris->indices = (int (*)[4])indexMem;
-        Com_Memcpy(indexMem, load->fileBase + indexOfs + in[index].firstIndex * 2, tris->indexCount * 2);
+        Com_Memcpy(indexMem, indexBase + in[index].firstIndex * 2, tris->indexCount * 2);
         const r_lightmapMerge_t *merge = &load->lmapMergeInfo[(short)in[index].lightmapIndex];
-        R_SetSurfaceBoundsAndLmapCoords(tris, s_world.vd.vertices, diskVerts, merge);
+        R_SetSurfaceBoundsAndLmapCoords(tris, verts, diskVerts, merge);
         Material *material = Material_Register(load->materials[(short)in[index].materialIndex].material, 9);
-        GfxSurface *surf = &s_world.surfaces[index];
-        surf->material = material;
-        surf->sortGroup = R_GetSurfaceSortGroup(material, s_world.surfaces, index, tris);
-        surf->tris = tris;
-        surf->lightmapIndex = merge->index;
+        surfaces[index].material = material;
+        surfaces[index].sortGroup = R_GetSurfaceSortGroup(surfaces[index].material, surfaces, index, tris);
+        surfaces[index].tris = tris;
+        surfaces[index].lightmapIndex = merge->index;
         indexMem += (tris->indexCount * 2 + 31) & ~31;
         if (material->info.gameFlags & 8)
         {
             if (skyMaterial && skyMaterial != material)
                 Com_Error(ERR_DROP, "map has at least two different skies: %s and %s\nOnly one sky per map is supported\n",
                     material->info.name, skyMaterial->info.name);
-            ++s_world.skySurfCount;
             skyMaterial = material;
+            ++s_world.skySurfCount;
         }
     }
-    if (s_world.skySurfCount)
+    if (!s_world.skySurfCount)
+    {
+        s_world.skyImage = 0;
+        s_world.skyStartSurfs = 0;
+    }
+    else
     {
         R_SetSkyImage(skyMaterial);
         s_world.skyStartSurfs = (int *)ri.Hunk_AllocInternal(s_world.skySurfCount * sizeof(int));
@@ -575,11 +580,6 @@ void R_LoadSurfaces(GfxBspLoad *load)
             if (s_world.surfaces[index].material == skyMaterial)
                 s_world.skyStartSurfs[s_world.skySurfCount++] = index;
         }
-    }
-    else
-    {
-        s_world.skyImage = 0;
-        s_world.skyStartSurfs = 0;
     }
     R_CalculateWorldBounds(s_world.mins, s_world.maxs);
     s_world.vd.worldVb = R_CreateWorldVertexBuffer(s_world.vd.vertices, s_world.vertexCount);
