@@ -364,7 +364,7 @@ static void RB_QuerySunVisibility(SunFlareDynamic *flare)
     if (tess.indexCount || tess.optimizedIndexCount)
         RB_EndSurface();
     const Material *material = rgp.additiveMaterial;
-    if (tess.material != material || tess.techType != 3)
+    if (tess.material != rgp.additiveMaterial || tess.techType != 3)
     {
         if (tess.indexCount || tess.optimizedIndexCount)
             RB_EndSurface();
@@ -375,9 +375,10 @@ static void RB_QuerySunVisibility(SunFlareDynamic *flare)
     color.array[2] = 0; color.array[1] = 0; color.array[0] = 0; color.array[3] = 0xff;
     RB_TessSunBillboard(16.0f / backEnd.width, 16.0f / backEnd.height, color);
     float visibility;
+    DWORD samples;
     if (flare->sunQueryIssued[queryIndex])
     {
-        DWORD samples = 0;
+        samples = 0;
         HRESULT result = flare->sunQuery[queryIndex]->GetData(&samples, sizeof(samples), 1);
         while (result == S_FALSE)
         {

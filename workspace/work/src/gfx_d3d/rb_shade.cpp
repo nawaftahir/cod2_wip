@@ -942,8 +942,11 @@ void RB_SetupPass(const GfxStateOverride *stateOverride,
     RB_EvaluateStateMap(tess.material->stateBits, pass->stateMap, stateBits);
     if (stateOverride)
     {
-        stateBits[0] = stateBits[0] & stateOverride->stateBitsMaskClear[0] | stateOverride->stateBitsMaskSet[0];
-        stateBits[1] = stateBits[1] & stateOverride->stateBitsMaskClear[1] | stateOverride->stateBitsMaskSet[1];
+        for (int i = 0; i < 2; ++i)
+        {
+            stateBits[i] &= stateOverride->stateBitsMaskClear[i];
+            stateBits[i] |= stateOverride->stateBitsMaskSet[i];
+        }
     }
     if (backEnd.projection2D)
         stateBits[1] &= 0xffffffcf;
