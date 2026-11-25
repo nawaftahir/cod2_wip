@@ -2422,9 +2422,15 @@ static void RB_DrawTextWithCursor(const char *text, int maxChars, Font_s *font,
 }
 
 // KisakCOD name; PINNED 10032850/64: uncalled wrapper.
-void RB_DrawText(const char *text, Font_s *font, float x, float y, GfxColor color)
+union GfxColorArg
 {
-    RB_DrawTextWithCursor(text, 0x7fffffff, font, x, y, 1.0f, 1.0f, color, 0, -1, 0);
+    GfxColor packed;
+    unsigned char array[4];
+};
+
+void RB_DrawText(const char *text, Font_s *font, float x, float y, GfxColorArg color)
+{
+    RB_DrawTextWithCursor(text, 0x7fffffff, font, x, y, 1.0f, 1.0f, color.packed, 0, -1, 0);
 }
 
 // Private name unconfirmed; PC 10032890 uses a 16-bit index write cursor.
