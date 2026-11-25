@@ -2,7 +2,8 @@
 # tuprobe.sh SYMBOL TU.cpp [TU.cpp...]: compile gfx_d3d TUs, LTCG-link them alone
 # (callees in other TUs stay unresolved = opaque) and disassemble SYMBOL.
 # Add the TUs of SYMBOL's callees: an opaque callee changes the caller.
-# Output in build/tuprobe/. See KNOWLEDGE "single-TU LTCG probe".
+# BASE=<build dir> links every other TU from that build's prebuilt objs
+# instead (full-link context, ~1 min). Output in build/tuprobe/. See KNOWLEDGE "single-TU LTCG probe".
 set -eu
 here=$(CDPATH= cd -- "$(dirname "$0")/../.." && pwd)
 cd "$here"
@@ -20,12 +21,21 @@ wine /opt/msvc710/Vc7/bin/cl.exe /nologo /c /O2 /GL /MT /TP /DNDEBUG /DWIN32 /D_
  "/I$W\src\shims" "/I$W\src\shims\msvc" "/I$W\src\shims\posix" "/I$W\src\opencod2\headers" "/I$W\src\opencod2" \
  "/I$S" /I. "/IZ:\dxsdk\Include" "/Fo$T\\$U.obj" "$S\gfx_d3d\\$U.cpp" > build/tuprobe/$U.cl.log 2>&1 || exit 1
 done
-wine /opt/msvc710/Vc7/bin/link.exe /nologo /LTCG /DLL /NOENTRY /FORCE:UNRESOLVED /NODEFAULTLIB /OPT:NOREF \
+if [ -f build/tuprobe/link.rsp ]; then
+ wine /opt/msvc710/Vc7/bin/link.exe @build/tuprobe/link.rsp > build/tuprobe/$N.ln.log 2>&1
+else
+ wine /opt/msvc710/Vc7/bin/link.exe /nologo /LTCG /DLL /NOENTRY /FORCE:UNRESOLVED /NODEFAULTLIB /OPT:NOREF \
  "/MAP:$T\\$N.map" "/OUT:$T\\$N.dll" $objs > build/tuprobe/$N.ln.log 2>&1
+fi
 exit 0
 EOF
-docker run --rm --network none -v "$here:/w" -v "$here/work/src:/w/$logical" -v "$sdk:/dxsdk:ro" -w /w -e N=$n -e "ALL=$all" "$image" \
+rm -f $o/link.rsp; bmount=
+if [ -n "${BASE-}" ]; then
+  python3 work/tools/tuprobe_rsp.py "$BASE/build.log" "$n" $all > $o/link.rsp
+  bmount="-v $(cd "$BASE" && pwd):/base:ro"
+fi
+docker run --rm --network none $bmount -v "$here:/w" -v "$here/work/src:/w/$logical" -v "$sdk:/dxsdk:ro" -w /w -e N=$n -e "ALL=$all" "$image" \
   sh -c "sh $o/run.sh; r=\$?; chown -R $(id -u):$(id -g) /w/$o; exit \$r" || { cat $o/$n.cl.log; exit 1; }
 a=$(grep -F "$sym" $o/$n.map | awk '$4=="f"{print $3; exit}')
-nxt=$(awk '$4=="f" && $3 ~ /^1000/ {print $3}' $o/$n.map | sort | awk -v a=$a '$1>a{print; exit}')
+nxt=$(awk '$4=="f" && $3 ~ /^10/ {print $3}' $o/$n.map | sort | awk -v a=$a '("x"$1)>("x"a){print; exit}')
 objdump -d -M intel --start-address=0x$a --stop-address=0x${nxt:-$a} $o/$n.dll | tail -n +8 | cut -f3
