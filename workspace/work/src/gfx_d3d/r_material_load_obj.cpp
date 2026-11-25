@@ -2136,14 +2136,15 @@ bool Material_FinishLoadingTexdef(MaterialTextureDef *texture, byte *base, int i
         texture->u.water = (MaterialWaterDef *)(base + (uintptr_t)texture->u.water);
         return Material_RegisterWaterImage(texture->u.water);
     }
-    if (r_rendererInUse->current.integer == 2 && (texture->semantic == 3 || texture->semantic == 4))
+    byte semantic = texture->semantic;
+    if (r_rendererInUse->current.integer == 2 && (semantic == 3 || semantic == 4))
     {
         texture->u.image = 0;
         return true;
     }
-    texture->u.image = Image_Register((const char *)(base + (uintptr_t)texture->u.image),
-        texture->semantic, imageTrack);
-    return texture->u.image != 0;
+    const char *imageName = (const char *)(base + (uintptr_t)texture->u.image);
+    texture->u.image = Image_Register(imageName, semantic, imageTrack);
+    return texture->u.image ? true : false;
 }
 
 // PINNED 1001bde0: cached techniques bypass renderer selection and file loading.
