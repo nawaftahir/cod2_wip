@@ -371,6 +371,12 @@ inline void Vec4Lerp(const float *from, const float *to, float frac, float *resu
     result[3] = from[3] + (to[3] - from[3]) * frac;
 }
 
+// Name unconfirmed; PINNED 10038260/4 uncalled retail copy.
+inline GfxImage *RB_GetTextureImage(const MaterialTextureDef *texture)
+{
+    return texture->u.image;
+}
+
 inline IDirect3DVertexBuffer9 *RB_GetSModelCacheVb()
 {
     return dx.smodelCacheVb;
@@ -642,7 +648,7 @@ void RB_GetMaterialImage(const char *name, GfxImage **image,
             if (texture->semantic == 5)
                 *image = texture->u.water->map->image;
             else
-                *image = texture->u.image;
+                *image = RB_GetTextureImage(texture);
             *samplerState = texture->samplerState;
             RB_ApplyMaterialImageOverride(texture, image, samplerState);
             return;

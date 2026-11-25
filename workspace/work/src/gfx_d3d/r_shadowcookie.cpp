@@ -426,6 +426,7 @@ void R_BuildShadowCookieList(const GfxViewParms *viewParms, const ShadowCandidat
     shadows->cookieCount = 0;
     int sourceCount = scene.drawSurfCount;
     float fullFade = (1.0f - sc_fadeRange->current.value) * shadowCookieGlob.weightCap;
+    float fadeScale = 1.0f / (shadowCookieGlob.weightCap * sc_fadeRange->current.value);
     int change = 0;
     for (int i = 0; ; ++i)
     {
@@ -450,7 +451,7 @@ void R_BuildShadowCookieList(const GfxViewParms *viewParms, const ShadowCandidat
             fade = 1.0f;
         else
             fade = (shadowCookieGlob.weightCap - candidates[i].weight)
-                * (1.0f / (shadowCookieGlob.weightCap * sc_fadeRange->current.value));
+                * fadeScale;
         R_CreateShadowCookie(viewParms, sourceCount, entIndex, fade, shadows);
     }
     float seconds = (float)(scene.def.time - shadowCookieGlob.lastTime) * 0.001f;

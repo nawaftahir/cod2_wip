@@ -754,9 +754,9 @@ void qsortDrawSurfs(GfxDrawSurf *drawSurfs, int drawSurfCount)
 // Name unconfirmed; PINNED 100245e0/30, the dynamic shadow test of R_GenerateSceneCommands.
 int R_SceneDynamicShadowsEnabled()
 {
-    if (r_rendererInUse->current.integer == 2)
-        return 0;
-    return sc_enable->current.enabled != 0;
+    if (r_rendererInUse->current.integer != 2)
+        return sc_enable->current.enabled ? 1 : 0;
+    return 0;
 }
 
 // Name unconfirmed; PINNED 10024600/5, uncalled forward to qsortDrawSurfs.
@@ -1067,13 +1067,10 @@ static void R_GenerateSceneCommands(const GfxViewParms *cullView, int viewIndex,
     int drawSurfCount = scene.drawSurfCount;
     GfxDrawSurf *drawSurfs = scene.drawSurfs;
     qsortDrawSurfs(drawSurfs, drawSurfCount);
-    int dynamicShadowType = 0;
     ShadowCookieList shadows;
-    if (R_SceneDynamicShadowsEnabled())
-    {
-        dynamicShadowType = 1;
+    int dynamicShadowType = R_SceneDynamicShadowsEnabled();
+    if (dynamicShadowType)
         R_GenerateShadowCookies(viewParms, &shadows);
-    }
     PointLightPartition partitions[256];
     int lightCount = 0;
     if (R_ScenePointLightsEnabled())

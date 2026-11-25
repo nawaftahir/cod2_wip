@@ -7,8 +7,10 @@ extern const dvar_t *r_showMissingLightGrid;
 extern const dvar_t *r_showLightGrid;
 extern const dvar_t *r_vc_makelog;
 extern GfxBackEndData *backEndData;
-extern byte *s_vc_log;
-extern int s_vc_logCount;
+struct VcLog { byte *log; int count; };
+extern VcLog s_vc;
+#define s_vc_log s_vc.log
+#define s_vc_logCount s_vc.count
 void R_AddDebugBox(DebugGlobals *debug, const float *mins, const float *maxs, const float *color);
 typedef char gridLayoutCheck[(sizeof(GfxLightGridPoint) == 8
     && offsetof(GfxLightGridPoint, xyzLowBitsAndSunVisible) == 4
@@ -59,8 +61,7 @@ extern const dvar_t *r_vc_makelog;
 void Com_StripExtension(const char *in, char *out);
 
 // PINNED10764578/7c: six-byte grid-coordinate entries and entry count.
-byte *s_vc_log = 0;
-int s_vc_logCount = 0;
+VcLog s_vc = { 0, 0 };
 
 // PINNED 10035cd0/670: display unlogged grid points in the backend debug frame.
 extern const dvar_t *r_vc_showlog;
@@ -677,6 +678,5 @@ void RB_SaveLightVisHistory()
     BuildGridFilename(rgp.world->name, filename);
     ri.FS_WriteFile(filename, s_vc_log, s_vc_logCount * 6);
     ri.Z_FreeInternal(s_vc_log);
-    s_vc_log = NULL;
-    s_vc_logCount = 0;
+    memset(&s_vc, 0, sizeof(s_vc));
 }

@@ -52,7 +52,7 @@ void FFT(complex_s *data, unsigned long log2_count, unsigned long stride, int *b
 
 	// first two passes fused into radix-4 butterflies
 	{
-		complex_s *pa = data;
+		complex_s *pa = *(complex_s *volatile *)&data;
 		complex_s *pb = data + stride;
 		unsigned int blockCount = (unsigned int)count >> 2;
 		do
