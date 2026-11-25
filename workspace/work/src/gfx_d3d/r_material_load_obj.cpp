@@ -1324,6 +1324,11 @@ Bool Material_ParseShaderArgumentArray(const char **text, ShaderConstantRouting 
     }
     routing->firstElem = (byte)Com_ParseInt(text);
     if (routing->firstElem < ((const D3DXSHADER_TYPEINFO *)routing->typeInfo)->Elements)
+        goto parseRows;
+    Com_ScriptWarning("row index '%i' is not in the range [0, %i]\n", routing->firstElem,
+        ((const D3DXSHADER_TYPEINFO *)routing->typeInfo)->Elements - 1);
+    return false;
+parseRows:
     {
         token = Com_Parse(text);
         if (token[0] == ']')
@@ -1348,9 +1353,6 @@ Bool Material_ParseShaderArgumentArray(const char **text, ShaderConstantRouting 
         routing->elemCount = (byte)(endingIndex - routing->firstElem + 1);
         return Com_MatchToken(text, "]", 1) != 0;
     }
-    Com_ScriptWarning("row index '%i' is not in the range [0, %i]\n", routing->firstElem,
-        ((const D3DXSHADER_TYPEINFO *)routing->typeInfo)->Elements - 1);
-    return false;
 }
 
 // PINNED 1001a030: sampler1D is not one of this build's supported types.
