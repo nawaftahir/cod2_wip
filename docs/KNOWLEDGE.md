@@ -258,3 +258,32 @@ e_lfanew 0x128 vs 0xf8 (retail Rich block has 15 entries, ours 11).
 - PINNED 2026-11-25 (gfx/m1): R_AddDrawSurf 10024380 takes (entIndex, material, lmapIndex, surface) in source order; LTCG then passes material in eax, entIndex in ecx, lmap in esi, surface on the stack. A test on a reread `*surface` keeps the type value unfolded where the sum uses a local copy of it.
 - PINNED 2026-11-25 (gfx/m0): .reloc size = sum over 4 KB pages of (8 + 2 * entries rounded up to even). So one reloc more or less only changes the size (by 4) when it flips a page's entry count parity. Retail 0x135dc / 38356 entries; gfx/one base has 38358 entries but the same size. Any .reloc size change shifts everything after it, about 35-47k so. Tools: /tmp/relocpages.py (per-page counts, two dlls), /tmp/relocfn.py (count in a range).
 - PINNED 2026-11-25 (gfx/m2): R_DX_STRING stringizes after macro expansion, so a macro inside an R_DX_CALL argument shows up expanded in the log text. Retail's "FloatAsInt( &bias )" text means a real function call. rb_state uses rb_fog's FloatAsInt (made extern). A static or inline copy in rb_state adds an uncalled copy (.text +0x10).
+- HYPOTHESIS 2026-11-25 (gfx/m2): small-helper inlining in r_material_load_obj is decided per call site, and no simple rule found yet. Call counts (retail = ours unless marked; columns are calls to Com_MatchToken / Com_Parse / Com_ParseExt / Com_UngetToken / Com_ScriptErrorDrop; Com_ParseExt calls include inlined Com_Parse bodies):
+    fn | retail size MatchToken Parse ParseExt UngetToken ScriptErrorDrop | ours size same
+    Material_MatchToken                |   17 1 0 0 0 0 |   17 1 0 0 0 0
+    Material_ParseIndex                |   73 2 0 0 0 0 |   73 2 0 0 0 0
+    Material_ParseNamedIndex           |   90 3 0 0 0 0 |   90 3 0 0 0 0
+    Material_ParseStateValue           |  163 0 0 1 0 0 |  163 0 0 1 0 0
+    Material_ParseRuleSetConditionTest |  220 1 0 0 0 0 |  220 1 0 0 0 0
+    Material_ParseRuleSetValue         |  375 2 0 1 1 0 |  375 2 0 1 1 0
+    Material_ParseRuleSet              |  517 2 0 1 0 0 |  517 2 0 1 0 0
+    Material_LoadPassStateMap          |  161 2 0 1 0 0 |  161 2 0 1 0 0
+    Material_ParseStreamIndex          |   89 2 0 0 0 0 |   89 2 0 0 0 0
+    Material_LoadPassVertexDecl        |  587 5 1 2 0 1 |  586 5 0 3 1 0  *
+    Material_ParseArrayOffset          |  103 2 0 0 0 0 |  103 2 0 0 0 0
+    Material_ParseSamplerSource        |  211 1 1 1 0 0 |  211 1 1 1 0 0
+    Material_ParseVector               |  281 2 0 2 0 0 |  281 2 0 2 0 0
+    Material_ParseConstantArrayOffset  |  271 2 0 1 1 0 |  271 2 0 1 1 0
+    Material_ParseConstantSource       |  358 1 1 1 0 0 |  358 1 1 1 0 0
+    Material_ParseShaderArgumentArray  |  285 1 1 1 1 0 |  285 1 1 1 1 0
+    Material_ParseShaderArgument       |  164 1 0 0 0 0 |  165 1 0 0 0 0
+    Material_DefaultShaderArgument     |  984 3 0 1 0 0 |  984 3 0 1 0 0
+    Material_LoadPassShader            |  266 0 0 2 0 0 |  266 0 0 2 0 0
+    Material_LoadPassVertexShader      |   75 1 0 0 0 0 |   75 1 0 0 0 0
+    Material_LoadPassPixelShader       |   75 1 0 0 0 0 |   75 1 0 0 0 0
+    Material_ParsePassOptionDx7        |  311 3 0 1 0 1 |  311 3 0 1 0 1
+    Material_ParseTextureArgumentDx7   |  393 2 0 1 0 0 |  393 2 0 1 0 0
+    Material_ParseTextureArgumentsDx7  |  165 3 0 0 0 0 |  165 3 0 0 0 0
+    Material_ParseTextureFunctionDx7   |  316 0 0 1 0 0 |  316 0 0 1 0 0
+    Material_LoadPassTexCoordDx7       |  364 6 1 1 1 0 |  364 6 1 1 1 0
+  Only LoadPassVertexDecl differs (*): retail calls Com_Parse at its 3rd parse site and inlines Com_UngetToken; ours inlines all 3 parses and calls Com_UngetToken. Com_Parse stays a call in ParseSamplerSource, ParseConstantSource, ParseShaderArgumentArray and LoadPassTexCoordDx7 in both builds. Com_UngetToken stays a call in ParseRuleSetValue, ParseConstantArrayOffset, ParseShaderArgumentArray and LoadPassTexCoordDx7. Checked and ruled out as the rule: helper size (same helper is inlined in one caller and called in another), caller size (inlined in big and small callers alike), and call order. Unmatched callers (LoadTechniqueDx9/Dx7, LoadPassSamplersDx7, LoadTechniqueSet) are not in bind.json and are missing from the table.
