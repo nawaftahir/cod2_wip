@@ -2110,14 +2110,14 @@ bool Material_RegisterWaterImage(MaterialWaterDef *definition)
 }
 
 // Name unconfirmed. PINNED 1001bd30 (64 B), uncalled in retail.
-bool Material_RegisterTextureImage(GfxImage **image, const char *name, int semantic, int imageTrack)
+bool Material_RegisterTextureImage(GfxImage **image, byte *base, byte semantic, int imageTrack)
 {
     if (r_rendererInUse->current.integer == 2 && (semantic == 3 || semantic == 4))
     {
         *image = 0;
         return true;
     }
-    *image = Image_Register(name, semantic, imageTrack);
+    *image = Image_Register((const char *)(base + (uintptr_t)*image), semantic, imageTrack);
     return *image != 0;
 }
 
