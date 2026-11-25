@@ -2245,12 +2245,12 @@ MaterialTechniqueSet *Material_LoadTechniqueSet(const char *name)
     int labelCount = 0;
     int labels[34];
     Bool used = 0;
-    for (;;)
+    while (1)
     {
         const char *token = Com_Parse(&text);
-        if (!token[0])
+        if (!*token)
             break;
-        if (token[0] == '"')
+        if (*token == '"')
         {
             if (labelCount == 34)
             {
@@ -2258,16 +2258,22 @@ MaterialTechniqueSet *Material_LoadTechniqueSet(const char *name)
                 set = 0;
                 break;
             }
-            unsigned int type = Material_TechniqueTypeForName(token);
-            labels[labelCount] = type;
-            if (type == 34)
-                goto unknown_type;
-            if (Material_UsingTechnique(type))
+            labels[labelCount] = Material_TechniqueTypeForName(token);
+            if (labels[labelCount] == 34)
+            {
+unknown_type:
+                Com_ScriptWarning("Unknown technique type '%s'\n", token);
+                set = 0;
+                break;
+            }
+            if (Material_UsingTechnique(labels[labelCount]))
                 used = 1;
             ++labelCount;
             if (!Com_MatchToken(&text, ":", 1))
-                goto parse_error;
-            continue;
+            {
+                set = 0;
+                break;
+            }
         }
         else
         {
@@ -2277,21 +2283,21 @@ MaterialTechniqueSet *Material_LoadTechniqueSet(const char *name)
             {
                 MaterialTechnique *technique = Material_LoadCachedTechnique(token);
                 if (!technique)
-                    goto parse_error;
+                {
+                    set = 0;
+                    break;
+                }
                 for (int index = 0; index < labelCount; ++index)
                     set->techniques[labels[index]] = technique;
             }
             labelCount = 0;
             used = 0;
             if (!Com_MatchToken(&text, ";", 1))
-                goto parse_error;
-            continue;
+            {
+                set = 0;
+                break;
+            }
         }
-unknown_type:
-        Com_ScriptWarning("Unknown technique type '%s'\n", token);
-parse_error:
-        set = 0;
-        break;
     }
     Com_EndParseSession();
     ri.FS_FreeFile(fileData);
