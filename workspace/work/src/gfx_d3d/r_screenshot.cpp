@@ -214,9 +214,8 @@ void R_ResampleImage(int oldWidth, int oldHeight, int newWidth, int newHeight, i
     }
     else if (oldHeight < newHeight)
     {
-        dst = data;
-        dst += bytesPerPixel * (newWidth - 1);
-        src = dst;
+        src = data + bytesPerPixel * (newWidth - 1);
+        dst = data + bytesPerPixel * (newWidth - 1);
         for (col = newWidth - 1; col >= 0; --col)
         {
             R_UpsamplePixelData(oldHeight, newHeight, newWidth, bytesPerPixel, src, dst);
