@@ -419,6 +419,7 @@ void R_PopulateCandidates(const float *viewOrigin, ShadowCandidate *candidates)
     }
 }
 
+#pragma optimize("p", off)
 // PINNED 10027f40/408: weight cap adapts to requested count and elapsed scene time.
 void R_BuildShadowCookieList(const GfxViewParms *viewParms, const ShadowCandidate *candidates,
     ShadowCookieList *shadows)
@@ -428,35 +429,39 @@ void R_BuildShadowCookieList(const GfxViewParms *viewParms, const ShadowCandidat
     float fullFade = (1.0f - sc_fadeRange->current.value) * shadowCookieGlob.weightCap;
     float fadeScale = 1.0f / (shadowCookieGlob.weightCap * sc_fadeRange->current.value);
     int change = 0;
-    for (int i = 0; ; ++i)
+    int i = 0;
+    do
     {
-        if (i == 24)
-        {
-            change = -1;
-            break;
-        }
         int entIndex = candidates[i].entIndex;
         if (entIndex == -1)
-            break;
-        if (candidates[i].weight > shadowCookieGlob.weightCap)
+            goto done;
+        float weight = candidates[i].weight;
+        if (weight > shadowCookieGlob.weightCap)
         {
             if (i > sc_wantCount->current.integer + sc_wantCountMargin->current.integer)
                 change = -1;
             else if (i < sc_wantCount->current.integer - sc_wantCountMargin->current.integer)
                 change = 1;
-            break;
+            goto done;
         }
         float fade;
-        if (!(candidates[i].weight > fullFade) || !(candidates[i].weight > 0.0f))
-            fade = 1.0f;
+        if (weight > fullFade && weight != 0.0f)
+            fade = (shadowCookieGlob.weightCap - weight) * fadeScale;
         else
-            fade = (shadowCookieGlob.weightCap - candidates[i].weight)
-                * fadeScale;
+            fade = 1.0f;
         R_CreateShadowCookie(viewParms, sourceCount, entIndex, fade, shadows);
-    }
-    float seconds = (float)(scene.def.time - shadowCookieGlob.lastTime) * 0.001f;
-    if (seconds < 0.0f)
+    } while (++i != 24);
+    change = -1;
+done:
+    float seconds;
+    if (shadowCookieGlob.lastTime == -1)
         seconds = 0.0f;
+    else
+    {
+        seconds = (scene.def.time - shadowCookieGlob.lastTime) * 0.001f;
+        if (seconds < 0.0f)
+            seconds = 0.0f;
+    }
     shadowCookieGlob.lastTime = scene.def.time;
     if (change > 0)
         shadowCookieGlob.weightCap += seconds * sc_shadowOutRate->current.value;
@@ -465,6 +470,8 @@ void R_BuildShadowCookieList(const GfxViewParms *viewParms, const ShadowCandidat
     if (shadowCookieGlob.weightCap < 0.0001f)
         shadowCookieGlob.weightCap = 0.0001f;
 }
+
+#pragma optimize("p", on)
 
 // Name unconfirmed; PINNED 100280e0/59: retail keeps this copy, inlined in R_GenerateSceneCommands.
 void R_GenerateShadowCookies(const GfxViewParms *viewParms, ShadowCookieList *shadows)
