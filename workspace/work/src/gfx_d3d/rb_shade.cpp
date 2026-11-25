@@ -284,7 +284,7 @@ const char *RB_TechniqueName(int techType);
 int RB_SetIndexData(const unsigned short *indices, int indexCount);
 void RB_SetVertexData(unsigned int streamIndex, const void *data, int vertexCount, int stride);
 void RB_ApplyImageOverride(const dvar_t *overrideDvar, GfxImage **image, byte *samplerState);
-static void RB_GetCodeImage(int code, GfxImage **image, byte *samplerState);
+static void RB_GetCodeImage(int code, byte *samplerState, GfxImage **image);
 void RB_ApplyMaterialImageOverride(const MaterialTextureDef *texture,
     GfxImage **image, byte *samplerState);
 void RB_GetMaterialImage(const char *name, GfxImage **image,
@@ -320,7 +320,7 @@ const char *RB_TechniqueName(int techType);
 int RB_SetIndexData(const unsigned short *indices, int indexCount);
 void RB_SetVertexData(unsigned int streamIndex, const void *data, int vertexCount, int stride);
 void RB_ApplyImageOverride(const dvar_t *overrideDvar, GfxImage **image, byte *samplerState);
-static void RB_GetCodeImage(int code, GfxImage **image, byte *samplerState);
+static void RB_GetCodeImage(int code, byte *samplerState, GfxImage **image);
 void RB_ApplyMaterialImageOverride(const MaterialTextureDef *texture,
     GfxImage **image, byte *samplerState);
 void RB_GetMaterialImage(const char *name, GfxImage **image,
@@ -411,7 +411,7 @@ inline void RB_SetStateBits(const int *stateBits)
 
 inline void RB_SetGenTexCoords(int samplerIndex, byte genTexCoords)
 {
-    if (genTexCoords != dxState.genTexCoords[samplerIndex] || genTexCoords == 2)
+    if (dxState.genTexCoords[samplerIndex] != genTexCoords || genTexCoords == 2)
         RB_ChangeGenTexCoords(samplerIndex, genTexCoords);
 }
 
@@ -575,7 +575,7 @@ void RB_ApplyMaterialImageOverride(const MaterialTextureDef *texture,
 }
 
 // PINNED PC 1.0 code samplers; Mac switch labels and comments are not proof.
-static void RB_GetCodeImage(int code, GfxImage **image, byte *samplerState)
+static void RB_GetCodeImage(int code, byte *samplerState, GfxImage **image)
 {
     switch (code)
     {
@@ -882,7 +882,7 @@ void RB_SetPixelShaderArguments(int argCount, const MaterialShaderArgument *args
             RB_ChangePixelShaderConstants(args->dest, data, rowCount);
             break;
         case 3:
-            RB_GetCodeImage(args->u.codeSampler, &image, &samplerState);
+            RB_GetCodeImage(args->u.codeSampler, &samplerState, &image);
             RB_SetSampler(args->dest, samplerState, image);
             break;
         case 4:
@@ -970,7 +970,7 @@ void RB_SetSamplerFromArgument(const MaterialShaderArgument *argument, int sampl
     byte samplerState;
     MaterialArgumentDef u = argument->u;
     if (argument->type == 3)
-        RB_GetCodeImage(u.codeSampler, &image, &samplerState);
+        RB_GetCodeImage(u.codeSampler, &samplerState, &image);
     else
         RB_GetMaterialImage(u.name, &image, &samplerState);
     RB_SetSampler(samplerIndex, samplerState, image);
@@ -1010,8 +1010,11 @@ void RB_SetupPassDx7(const GfxStateOverride *stateOverride,
     RB_EvaluateStateMap(tess.material->stateBits, pass->stateMap, stateBits);
     if (stateOverride)
     {
-        stateBits[0] = stateBits[0] & stateOverride->stateBitsMaskClear[0] | stateOverride->stateBitsMaskSet[0];
-        stateBits[1] = stateBits[1] & stateOverride->stateBitsMaskClear[1] | stateOverride->stateBitsMaskSet[1];
+        for (int i = 0; i < 2; ++i)
+        {
+            stateBits[i] &= stateOverride->stateBitsMaskClear[i];
+            stateBits[i] |= stateOverride->stateBitsMaskSet[i];
+        }
     }
     if (backEnd.projection2D)
         stateBits[1] &= 0xffffffcf;
@@ -1035,11 +1038,11 @@ void RB_SetupPassDx7(const GfxStateOverride *stateOverride,
     else
         textureFactor = ~0u;
     RB_SetSamplerConstantDx7(textureFactor);
-    const MaterialShaderArgument *sampler = pass->samplers;
-    for (int i = 0; i < 2; ++i, ++sampler)
+    for (int i = 0; i < 2; ++i)
     {
+        const MaterialShaderArgument *sampler = &pass->samplers[i];
         if (sampler->type == 3)
-            RB_GetCodeImage(sampler->u.codeSampler, &image, &samplerState);
+            RB_GetCodeImage(sampler->u.codeSampler, &samplerState, &image);
         else
         {
             const char *name = sampler->u.name;
