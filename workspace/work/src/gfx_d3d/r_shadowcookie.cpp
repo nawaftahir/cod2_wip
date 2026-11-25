@@ -122,48 +122,74 @@ static void R_SetShadowViewParms(GfxViewParms *view, const float *mins, const fl
     vec3_t axis[3];
     R_GetShadowLightAxis(axis);
     VectorNegate(axis[1], axis[1]);
-    vec3_t projectedMins, projectedMaxs;
-    for (unsigned int corner = 0; corner < 8; ++corner)
+    vec3_t projectedMaxs, projectedMins;
+    for (int corner = 0; corner != 8; ++corner)
     {
         vec3_t point;
-        for (int i = 0; i < 3; ++i)
-            point[i] = corner & (1u << i) ? maxs[i] : mins[i];
-        for (int i = 0; i < 3; ++i)
+        if (corner & 1)
+            point[0] = maxs[0];
+        else
+            point[0] = mins[0];
+        if (corner & 2)
+            point[1] = maxs[1];
+        else
+            point[1] = mins[1];
+        if (corner & 4)
+            point[2] = maxs[2];
+        else
+            point[2] = mins[2];
+        for (int i = 0; i != 3; ++i)
         {
-            float coordinate = point[1] * axis[i][1] + point[0] * axis[i][0] + point[2] * axis[i][2];
-            if (!corner || projectedMaxs[i] < coordinate)
+            float coordinate = point[0] * axis[i][0] + point[1] * axis[i][1] + point[2] * axis[i][2];
+            if (!corner || coordinate > projectedMaxs[i])
                 projectedMaxs[i] = coordinate;
             if (!corner || coordinate < projectedMins[i])
                 projectedMins[i] = coordinate;
         }
     }
-    float (*matrix)[4] = (float (*)[4])&view->viewMatrix;
-    for (int i = 0; i < 3; ++i)
+    for (int i = 0; i != 3; ++i)
     {
         int column = (i + 2) % 3;
-        float scale = column == 2 ? 1.0f / sc_length->current.value
-            : (2.0f / (projectedMaxs[i] - projectedMins[i])) * 0.9375f;
-        for (int row = 0; row < 3; ++row)
-            matrix[row][column] = axis[i][row] * scale;
-        matrix[3][column] = (projectedMins[i] + projectedMaxs[i]) * -0.5f * scale;
+        float scale = projectedMaxs[i] - projectedMins[i];
+        scale = 2.0f / scale;
+        scale *= 0.9375f;
+        if (column != 2)
+        {
+            for (int row = 0; row < 3; ++row)
+                view->viewMatrix.m[row][column] = axis[i][row] * scale;
+            view->viewMatrix.m[3][column] = (projectedMins[i] + projectedMaxs[i]) * -0.5f * scale;
+        }
+        else
+        {
+            for (int row = 0; row < 3; ++row)
+                view->viewMatrix.m[row][column] = axis[i][row];
+            view->viewMatrix.m[3][column] = (projectedMins[i] + projectedMaxs[i]) * -0.5f;
+            float invLength = 1.0f / sc_length->current.value;
+            for (int row = 0; row < 4; ++row)
+                view->viewMatrix.m[row][column] *= invLength;
+        }
     }
-    matrix[0][3] = matrix[1][3] = matrix[2][3] = 0.0f;
-    matrix[3][3] = 1.0f;
+    view->viewMatrix.m[0][3] = 0.0f;
+    view->viewMatrix.m[1][3] = 0.0f;
+    view->viewMatrix.m[2][3] = 0.0f;
+    view->viewMatrix.m[3][3] = 1.0f;
     AxisCopy(axis, view->axis);
     VectorClear(view->origin);
     memset(&view->projectionMatrix, 0, sizeof(view->projectionMatrix));
     float (*projection)[4] = (float (*)[4])&view->projectionMatrix;
-    projection[0][0] = 0.9843749403953552f;
-    projection[1][1] = 0.9843749403953552f;
     projection[2][2] = 0.5f;
     projection[3][2] = 0.5f;
+    projection[0][0] = 0.9843749403953552f;
+    projection[1][1] = 0.9843749403953552f;
     projection[3][3] = 1.0f;
-    view->depthHackNearClip = -projection[3][2];
+    view->depthHackNearClip = -view->projectionMatrix.m[3][2];
     MatrixMultiply44((const float (*)[4])&view->viewMatrix,
         (const float (*)[4])&view->projectionMatrix, (float (*)[4])&view->viewProjectionMatrix);
     MatrixInverse44((const float *)&view->viewProjectionMatrix, (float *)&view->inverseViewProjectionMatrix);
-    view->viewport.X = view->viewport.Y = 0;
-    view->viewport.Width = view->viewport.Height = 128;
+    view->viewport.X = 0;
+    view->viewport.Y = 0;
+    view->viewport.Width = 128;
+    view->viewport.Height = 128;
     view->viewport.MinZ = 0.0f;
     view->viewport.MaxZ = 1.0f;
 }
@@ -221,6 +247,7 @@ static void R_AddShadowReceivers(ShadowCookie *cookie, int sourceCount, int cast
 
 // PINNED 100276d0/499: degenerate caster bounds do not allocate a cookie or view.
 #pragma optimize("p", off)
+GfxViewParms *R_AllocViewParms();
 static void R_CreateShadowCookie(const GfxViewParms *viewParms, int sourceCount,
     int entIndex, float fade, ShadowCookieList *shadows)
 {
@@ -238,15 +265,13 @@ static void R_CreateShadowCookie(const GfxViewParms *viewParms, int sourceCount,
     R_SetShadowViewParms(cookie->shadowViewParms, sceneEnt->curMins, sceneEnt->curMaxs);
     cookie->fade = fade;
     cookie->shadowLookupMatrix = cookie->shadowViewParms->viewProjectionMatrix;
-    float (*lookup)[4] = (float (*)[4])&cookie->shadowLookupMatrix;
     for (int i = 0; i < 4; ++i)
-        lookup[i][1] = -lookup[i][1];
+        cookie->shadowLookupMatrix.m[i][1] *= -1.0f;
     for (int i = 0; i < 2; ++i)
     {
-        lookup[0][i] *= 0.5f;
-        lookup[1][i] *= 0.5f;
-        lookup[2][i] *= 0.5f;
-        lookup[3][i] = (lookup[3][i] + 1.0f) * 0.5f;
+        for (int j = 0; j < 3; ++j)
+            cookie->shadowLookupMatrix.m[j][i] *= 0.5f;
+        cookie->shadowLookupMatrix.m[3][i] = (cookie->shadowLookupMatrix.m[3][i] + 1.0f) * 0.5f;
     }
     VectorCopy(sceneEnt->curMins, cookie->boxMin);
     VectorCopy(sceneEnt->curMaxs, cookie->boxMax);

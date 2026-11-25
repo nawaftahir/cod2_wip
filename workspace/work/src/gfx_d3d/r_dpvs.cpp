@@ -1839,9 +1839,10 @@ void R_CullSceneLights(const DpvsPlane *planes, int planeCount)
 void R_AddWorldSurfacesDpvs(const GfxViewParms *viewParms, int cameraCell)
 {
     int occluderMark = ri.HiAlloc(0x1000);
-    activeOccluders.list = (GfxOccluder **)ri.HiOffToPtr(occluderMark);
+    GfxOccluder **occluders = (GfxOccluder **)ri.HiOffToPtr(occluderMark);
     int planeMark = ri.HiAlloc(0x1e000);
     activeOccluderPlanes.planes = (DpvsPlane *)ri.HiOffToPtr(planeMark);
+    activeOccluders.list = occluders;
     dpvsGlob.debug.drawWorld = r_drawWorld->current.enabled;
     dpvsGlob.debug.drawEntities = r_drawEntities->current.enabled;
     dpvsGlob.debug.drawBModels = r_drawBModels->current.enabled && dpvsGlob.debug.drawEntities;

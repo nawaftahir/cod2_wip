@@ -28,7 +28,7 @@ __declspec(noinline) void R_WaterHkt(water_t *water, complex_t *H, float time)
     int phase;
     for (n = -water->N / 2; n < water->N / 2; ++n)
     {
-        for (m = -water->M / 2; m < water->M / 2; ++m)
+        for (m = 0; m < water->M; ++m)
         {
             if (water->wTerm[index] == 0.0f)
             {

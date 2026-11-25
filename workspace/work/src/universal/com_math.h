@@ -230,7 +230,11 @@ I_clamp
 */
 TU_STATIC int I_clamp(const int val, const int min, const int max)
 {
-	return I_sel(min - val, min, I_sel(val - max, max, val));
+	if (val < min)
+		return min;
+	if (val > max)
+		return max;
+	return val;
 }
 
 /*

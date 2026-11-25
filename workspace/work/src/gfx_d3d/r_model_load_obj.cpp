@@ -27,7 +27,10 @@ Material ***R_LoadXModelSkins(const XModel *model)
             char name[64];
             strcpy(name, ri.XModelGetSurfaceName(model, index, lod));
             strlwr(name);
-            skins[lod][index] = *name ? Material_Register(name, 8) : rgp.defaultMaterial;
+            if (!name[0])
+                skins[lod][index] = rgp.defaultMaterial;
+            else
+                skins[lod][index] = Material_Register(name, 8);
         }
         next = end;
     }

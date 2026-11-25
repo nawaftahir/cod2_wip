@@ -117,13 +117,8 @@ float R_OutdoorTexelToWorld(int axis, int texel)
 // Name unconfirmed; PINNED 100208b0/77, no retail callers.
 int R_OutdoorWorldToTexel(int axis, float world)
 {
-    int texel = I_ffloor(world * outdoorGlob.scale[axis] + outdoorGlob.add[axis]);
-    int maxTexel = outdoorMapSize[axis] - 1;
-    if (texel < 0)
-        return 0;
-    if (texel > maxTexel)
-        return maxTexel;
-    return texel;
+    return I_clamp(I_ffloor(world * outdoorGlob.scale[axis] + outdoorGlob.add[axis]),
+        0, outdoorMapSize[axis] - 1);
 }
 
 // Name unconfirmed; PINNED 10020900/78.
