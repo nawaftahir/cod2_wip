@@ -620,10 +620,12 @@ static void R_ProjectPortal(int vertexCount, const vec3_t *winding, float *mins,
     float area = 0.0f;
     for (index = 1; index <= vertexCount; ++index)
         area += (screenSpaceWinding[index + 1][1] - screenSpaceWinding[index - 1][1]) * screenSpaceWinding[index][0];
+    DpvsClipChildren clip;
     if (area * 0.125f < r_portalMinClipArea->current.value)
-        *clipChildren = DPVS_DONT_CLIP_CHILDREN;
+        clip = DPVS_DONT_CLIP_CHILDREN;
     else
-        *clipChildren = DPVS_CLIP_CHILDREN;
+        clip = DPVS_CLIP_CHILDREN;
+    *clipChildren = clip;
 }
 
 /* Retail has no standalone copy of these two, so they are macros. */

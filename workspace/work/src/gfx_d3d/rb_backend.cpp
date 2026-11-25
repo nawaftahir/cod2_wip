@@ -1216,12 +1216,7 @@ static void RB_RenderDrawSurfList(GfxDrawSurf *drawSurfs, int count, int techniq
     for (int remaining = count; remaining > 0; --remaining, drawSurf += step)
     {
         unsigned int sort = drawSurf->sort;
-        if (sort == previousSort)
-        {
-            if (!ignored)
-                rb_tessTable[*drawSurf->surface](drawSurf->surface);
-            continue;
-        }
+        if (sort != previousSort)
         {
             previousSort = sort;
             bool extended = (sort & 0x80000000) != 0;
@@ -1321,7 +1316,8 @@ static void RB_RenderDrawSurfList(GfxDrawSurf *drawSurfs, int count, int techniq
                 previousEntity = entityIndex;
             }
         }
-        rb_tessTable[*drawSurf->surface](drawSurf->surface);
+        if (!ignored)
+            rb_tessTable[*drawSurf->surface](drawSurf->surface);
     }
     RB_EndTessSurface();
     if (depthRange)

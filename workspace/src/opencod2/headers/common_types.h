@@ -5131,7 +5131,7 @@ struct BreakStatementInfo {
 
 struct BuiltInMaterialTable {
     const char *name;
-    _ValueType *material;
+    Material **material;
 };
 
 struct BuiltinFunctionDef {
@@ -7681,7 +7681,7 @@ struct MaterialTextureDef {
 struct MaterialVertexDeclaration {
     MaterialStreamRouting *data;
     int streamCount;
-    void (*decl[4])();
+    struct IDirect3DVertexDeclaration9 *decl[4];
 };
 
 

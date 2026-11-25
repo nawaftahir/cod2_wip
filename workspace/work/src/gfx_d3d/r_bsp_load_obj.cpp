@@ -297,7 +297,7 @@ void R_LoadLightmaps(GfxBspLoad *load)
     if (!lmapDataSize)
         memset(images[0], 0xff, wide0 * high0 * 0x400000);
     s_world.lightmaps = (GfxLightmapArray *)ri.Hunk_AllocInternal(32 * sizeof(GfxLightmapArray));
-    short groupIndex = 0;
+    int groupIndex = 0;
     for (int placed = 0; placed < lmapCount; ++groupIndex)
     {
         const r_lightmapGroup_t *group = &groupInfo[groupIndex];
