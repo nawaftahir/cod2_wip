@@ -2006,16 +2006,17 @@ void RB_SetLineMaterialDepthBits(GfxLineMaterialStateView *material, unsigned in
 }
 
 // PINNED 10031780: debug callers also pass depthTest0; command31 passes1.
-void RB_DrawLines3D(int count, int width, const GfxPointVertex *verts, bool depthTest)
+void RB_DrawLines3D(int count, int width, const GfxPointVertex *lineVerts, bool depthTest)
 {
     RB_SetTessTechnique(rgp.lineMaterial, 3, 31);
     if (!depthTest)
     {
-        // Preserve both PC stores without claiming historical volatile provenance.
-        volatile unsigned int *bits = &((GfxLineMaterialStateView *)rgp.lineMaterial)->stateBits[1];
-        unsigned int cleared = *bits & ~0xeu;
+        GfxLineMaterialStateView *material = (GfxLineMaterialStateView *)rgp.lineMaterial;
+        unsigned int cleared = material->stateBits[1] & ~0xeu;
+        volatile unsigned int *bits = &material->stateBits[1];
+        unsigned int set = cleared | 2;
         *bits = cleared;
-        *bits = cleared | 2;
+        *bits = set;
     }
     D3DMATRIX identity;
     MatrixIdentity44(identity.m);
@@ -2025,8 +2026,9 @@ void RB_DrawLines3D(int count, int width, const GfxPointVertex *verts, bool dept
     const D3DMATRIX *matrix = &backEnd.viewParms->viewProjectionMatrix;
     float scaleX = (float)width / (float)dxState.renderTargetWidth;
     float scaleY = (float)width / (float)dxState.renderTargetHeight;
-    for (; count > 0; --count, verts += 2)
+    for (int lineIndex = 0; lineIndex < count; ++lineIndex)
     {
+        const GfxPointVertex *verts = &lineVerts[2 * lineIndex];
         float from[4], to[4];
         from[0] = verts[0].xyz[0] * matrix->m[0][0] + verts[0].xyz[1] * matrix->m[1][0]
             + verts[0].xyz[2] * matrix->m[2][0] + matrix->m[3][0];
@@ -2075,10 +2077,12 @@ void RB_DrawLines3D(int count, int width, const GfxPointVertex *verts, bool dept
     RB_SetMatricesForView(backEnd.viewParms);
     if (!depthTest)
     {
-        volatile unsigned int *bits = &((GfxLineMaterialStateView *)rgp.lineMaterial)->stateBits[1];
-        unsigned int cleared = *bits & ~0xeu;
+        GfxLineMaterialStateView *material = (GfxLineMaterialStateView *)rgp.lineMaterial;
+        unsigned int cleared = material->stateBits[1] & ~0xeu;
+        volatile unsigned int *bits = &material->stateBits[1];
+        unsigned int set = cleared | 4;
         *bits = cleared;
-        *bits = cleared | 4;
+        *bits = set;
     }
 }
 
