@@ -1,10 +1,10 @@
 {
   "anchor_sha256": "4553b22daff76e1f628d7ba16fda840b8ba415ae5024072b279fe8b820f634f6",
-  "candidate_sha256": "a8513e17cbdb436595be9300534bd9634091c39783bea4451ff433034402fb08",
+  "candidate_sha256": "5d6f1d9a7d28f215badee54966811a426097d6d9b1563945311263548c3236a0",
   "whole_file_identical": false,
-  "same_file_offset_equal_bytes": 1297761,
+  "same_file_offset_equal_bytes": 1572781,
   "compared_bytes": 1851392,
-  "same_file_offset_percent": 70.09650036297013,
+  "same_file_offset_percent": 84.95126909914269,
   "caveat": "Raw file offsets, including headers/data/debug; NOT reconstructed-source coverage.",
   "retail_sections": [
     {
@@ -47,23 +47,23 @@
       "file_offset": "0x1000",
       "raw_bytes": 1093632,
       "virtual_bytes": 1089680,
-      "sha256": "ca1eab6a3981c819f10a3b37ac9085d510b412ecf2f53f5f0f703f0f8b639e1a"
+      "sha256": "576b374f0514ad99cbc1b600c1aec5dd1603b4276bc36f964876a7df9b324433"
     },
     {
       "name": ".rdata",
       "rva": "0x10c000",
       "file_offset": "0x10c000",
       "raw_bytes": 598016,
-      "virtual_bytes": 594740,
-      "sha256": "016bf584ec71a1bd3ac4038592426eb2afeba1fd0471fc2d103707708a07cafa"
+      "virtual_bytes": 595060,
+      "sha256": "0a9bbf2a6a1c62c8b0427c7050795a93f319c6ab9168d74131c0d809f8f3c31a"
     },
     {
       "name": ".data",
       "rva": "0x19e000",
       "file_offset": "0x19e000",
       "raw_bytes": 57344,
-      "virtual_bytes": 6085108,
-      "sha256": "3d45bfb4272d5c0660de8b610ef777bea5091e80840b80fd3ad4e1dd307681a8"
+      "virtual_bytes": 6085620,
+      "sha256": "965dccb8a56075db6d0908bd036f0fa1c859f954bf28f975d6586a65bde214df"
     },
     {
       "name": ".reloc",
@@ -71,7 +71,7 @@
       "file_offset": "0x1ac000",
       "raw_bytes": 98304,
       "virtual_bytes": 95700,
-      "sha256": "a3a699d92d95512721d4455afd84386721b708556adce2e9dc05bcf31d5d5f66"
+      "sha256": "b1e845207984ef78b7c31788af61b56c16b4eeb7b88ca2165824d3eea33c43e1"
     }
   ],
   "retail_image": {
@@ -739,9 +739,9 @@
   "candidate_image": {
     "file_bytes": 1851392,
     "machine": "0x14c",
-    "timestamp": 1795256271,
+    "timestamp": 1795569371,
     "image_base": "0x10000000",
-    "entrypoint_rva": "0xf7857",
+    "entrypoint_rva": "0xf774e",
     "image_bytes": 7880704,
     "header_bytes": 4096,
     "section_alignment": 4096,
@@ -767,111 +767,6 @@
         ]
       },
       {
-        "dll": "USER32.dll",
-        "symbols": [
-          {
-            "name": "MessageBoxA",
-            "ordinal": null,
-            "hint": 479
-          },
-          {
-            "name": "GetForegroundWindow",
-            "ordinal": null,
-            "hint": 279
-          },
-          {
-            "name": "MessageBoxW",
-            "ordinal": null,
-            "hint": 486
-          },
-          {
-            "name": "ClientToScreen",
-            "ordinal": null,
-            "hint": 64
-          },
-          {
-            "name": "MonitorFromWindow",
-            "ordinal": null,
-            "hint": 491
-          },
-          {
-            "name": "DestroyWindow",
-            "ordinal": null,
-            "hint": 153
-          },
-          {
-            "name": "EnumDisplayMonitors",
-            "ordinal": null,
-            "hint": 210
-          },
-          {
-            "name": "MonitorFromPoint",
-            "ordinal": null,
-            "hint": 489
-          },
-          {
-            "name": "GetMonitorInfoA",
-            "ordinal": null,
-            "hint": 319
-          },
-          {
-            "name": "CreateWindowExA",
-            "ordinal": null,
-            "hint": 96
-          },
-          {
-            "name": "ShowWindow",
-            "ordinal": null,
-            "hint": 658
-          },
-          {
-            "name": "IsWindow",
-            "ordinal": null,
-            "hint": 429
-          },
-          {
-            "name": "AdjustWindowRectEx",
-            "ordinal": null,
-            "hint": 2
-          },
-          {
-            "name": "GetSystemMetrics",
-            "ordinal": null,
-            "hint": 349
-          }
-        ]
-      },
-      {
-        "dll": "GDI32.dll",
-        "symbols": [
-          {
-            "name": "DeleteObject",
-            "ordinal": null,
-            "hint": 143
-          }
-        ]
-      },
-      {
-        "dll": "ADVAPI32.dll",
-        "symbols": [
-          {
-            "name": "RegQueryValueExA",
-            "ordinal": null,
-            "hint": 503
-          },
-          {
-            "name": "RegOpenKeyA",
-            "ordinal": null,
-            "hint": 491
-          },
-          {
-            "name": "RegCloseKey",
-            "ordinal": null,
-            "hint": 459
-          }
-        ]
-      },
-      {
         "dll": "DDRAW.dll",
         "symbols": [
           {
@@ -889,111 +784,6 @@
       {
         "dll": "KERNEL32.dll",
         "symbols": [
-          {
-            "name": "GetTickCount",
-            "ordinal": null,
-            "hint": 479
-          },
-          {
-            "name": "SetStdHandle",
-            "ordinal": null,
-            "hint": 823
-          },
-          {
-            "name": "SetFilePointer",
-            "ordinal": null,
-            "hint": 795
-          },
-          {
-            "name": "GetCurrentProcessId",
-            "ordinal": null,
-            "hint": 323
-          },
-          {
-            "name": "GetACP",
-            "ordinal": null,
-            "hint": 253
-          },
-          {
-            "name": "RaiseException",
-            "ordinal": null,
-            "hint": 679
-          },
-          {
-            "name": "IsBadWritePtr",
-            "ordinal": null,
-            "hint": 566
-          },
-          {
-            "name": "HeapReAlloc",
-            "ordinal": null,
-            "hint": 538
-          },
-          {
-            "name": "SetEndOfFile",
-            "ordinal": null,
-            "hint": 784
-          },
-          {
-            "name": "ReadFile",
-            "ordinal": null,
-            "hint": 693
-          },
-          {
-            "name": "HeapSize",
-            "ordinal": null,
-            "hint": 540
-          },
-          {
-            "name": "GetLocaleInfoW",
-            "ordinal": null,
-            "hint": 373
-          },
-          {
-            "name": "CompareStringA",
-            "ordinal": null,
-            "hint": 58
-          },
-          {
-            "name": "CompareStringW",
-            "ordinal": null,
-            "hint": 59
-          },
-          {
-            "name": "SetEnvironmentVariableA",
-            "ordinal": null,
-            "hint": 787
-          },
-          {
-            "name": "GetOEMCP",
-            "ordinal": null,
-            "hint": 403
-          },
-          {
-            "name": "GetCurrentThreadId",
-            "ordinal": null,
-            "hint": 326
-          },
-          {
-            "name": "Sleep",
-            "ordinal": null,
-            "hint": 854
-          },
-          {
-            "name": "GetModuleHandleA",
-            "ordinal": null,
-            "hint": 383
-          },
-          {
-            "name": "InterlockedCompareExchange",
-            "ordinal": null,
-            "hint": 550
-          },
-          {
-            "name": "InterlockedExchange",
-            "ordinal": null,
-            "hint": 553
-          },
           {
             "name": "InterlockedExchangeAdd",
             "ordinal": null,
@@ -1105,14 +895,14 @@
             "hint": 83
           },
           {
-            "name": "CreateFileW",
+            "name": "GetModuleHandleA",
             "ordinal": null,
-            "hint": 86
+            "hint": 383
           },
           {
-            "name": "GetVersionExA",
+            "name": "InterlockedExchange",
             "ordinal": null,
-            "hint": 489
+            "hint": 553
           },
           {
             "name": "CloseHandle",
@@ -1155,9 +945,119 @@
             "hint": 654
           },
           {
+            "name": "CompareStringA",
+            "ordinal": null,
+            "hint": 58
+          },
+          {
+            "name": "GetLocaleInfoW",
+            "ordinal": null,
+            "hint": 373
+          },
+          {
+            "name": "HeapSize",
+            "ordinal": null,
+            "hint": 540
+          },
+          {
+            "name": "SetEndOfFile",
+            "ordinal": null,
+            "hint": 784
+          },
+          {
+            "name": "ReadFile",
+            "ordinal": null,
+            "hint": 693
+          },
+          {
+            "name": "GetCurrentProcessId",
+            "ordinal": null,
+            "hint": 323
+          },
+          {
+            "name": "GetTickCount",
+            "ordinal": null,
+            "hint": 479
+          },
+          {
+            "name": "SetStdHandle",
+            "ordinal": null,
+            "hint": 823
+          },
+          {
+            "name": "GetOEMCP",
+            "ordinal": null,
+            "hint": 403
+          },
+          {
+            "name": "GetACP",
+            "ordinal": null,
+            "hint": 253
+          },
+          {
+            "name": "SetFilePointer",
+            "ordinal": null,
+            "hint": 795
+          },
+          {
+            "name": "VirtualQuery",
+            "ordinal": null,
+            "hint": 904
+          },
+          {
+            "name": "VirtualProtect",
+            "ordinal": null,
+            "hint": 902
+          },
+          {
+            "name": "RaiseException",
+            "ordinal": null,
+            "hint": 679
+          },
+          {
+            "name": "IsBadWritePtr",
+            "ordinal": null,
+            "hint": 566
+          },
+          {
+            "name": "Sleep",
+            "ordinal": null,
+            "hint": 854
+          },
+          {
+            "name": "InterlockedCompareExchange",
+            "ordinal": null,
+            "hint": 550
+          },
+          {
+            "name": "GetVersionExA",
+            "ordinal": null,
+            "hint": 489
+          },
+          {
+            "name": "CompareStringW",
+            "ordinal": null,
+            "hint": 59
+          },
+          {
+            "name": "CreateFileW",
+            "ordinal": null,
+            "hint": 86
+          },
+          {
             "name": "GetSystemTimeAsFileTime",
             "ordinal": null,
             "hint": 458
+          },
+          {
+            "name": "SetEnvironmentVariableA",
+            "ordinal": null,
+            "hint": 787
+          },
+          {
+            "name": "GetCurrentThreadId",
+            "ordinal": null,
+            "hint": 326
           },
           {
             "name": "GetCommandLineA",
@@ -1168,6 +1068,11 @@
             "name": "HeapFree",
             "ordinal": null,
             "hint": 534
+          },
+          {
+            "name": "SetConsoleCtrlHandler",
+            "ordinal": null,
+            "hint": 750
           },
           {
             "name": "TlsAlloc",
@@ -1200,41 +1105,6 @@
             "hint": 869
           },
           {
-            "name": "SetConsoleCtrlHandler",
-            "ordinal": null,
-            "hint": 750
-          },
-          {
-            "name": "HeapAlloc",
-            "ordinal": null,
-            "hint": 528
-          },
-          {
-            "name": "VirtualProtect",
-            "ordinal": null,
-            "hint": 902
-          },
-          {
-            "name": "VirtualQuery",
-            "ordinal": null,
-            "hint": 904
-          },
-          {
-            "name": "LCMapStringA",
-            "ordinal": null,
-            "hint": 580
-          },
-          {
-            "name": "MultiByteToWideChar",
-            "ordinal": null,
-            "hint": 629
-          },
-          {
-            "name": "LCMapStringW",
-            "ordinal": null,
-            "hint": 581
-          },
-          {
             "name": "WriteFile",
             "ordinal": null,
             "hint": 932
@@ -1250,9 +1120,29 @@
             "hint": 192
           },
           {
+            "name": "HeapAlloc",
+            "ordinal": null,
+            "hint": 528
+          },
+          {
             "name": "GetTimeZoneInformation",
             "ordinal": null,
             "hint": 482
+          },
+          {
+            "name": "LCMapStringA",
+            "ordinal": null,
+            "hint": 580
+          },
+          {
+            "name": "MultiByteToWideChar",
+            "ordinal": null,
+            "hint": 629
+          },
+          {
+            "name": "LCMapStringW",
+            "ordinal": null,
+            "hint": 581
           },
           {
             "name": "ExitProcess",
@@ -1383,6 +1273,116 @@
             "name": "RtlUnwind",
             "ordinal": null,
             "hint": 727
+          },
+          {
+            "name": "HeapReAlloc",
+            "ordinal": null,
+            "hint": 538
+          }
+        ]
+      },
+      {
+        "dll": "USER32.dll",
+        "symbols": [
+          {
+            "name": "MessageBoxA",
+            "ordinal": null,
+            "hint": 479
+          },
+          {
+            "name": "GetForegroundWindow",
+            "ordinal": null,
+            "hint": 279
+          },
+          {
+            "name": "MessageBoxW",
+            "ordinal": null,
+            "hint": 486
+          },
+          {
+            "name": "ClientToScreen",
+            "ordinal": null,
+            "hint": 64
+          },
+          {
+            "name": "MonitorFromWindow",
+            "ordinal": null,
+            "hint": 491
+          },
+          {
+            "name": "DestroyWindow",
+            "ordinal": null,
+            "hint": 153
+          },
+          {
+            "name": "EnumDisplayMonitors",
+            "ordinal": null,
+            "hint": 210
+          },
+          {
+            "name": "MonitorFromPoint",
+            "ordinal": null,
+            "hint": 489
+          },
+          {
+            "name": "GetMonitorInfoA",
+            "ordinal": null,
+            "hint": 319
+          },
+          {
+            "name": "CreateWindowExA",
+            "ordinal": null,
+            "hint": 96
+          },
+          {
+            "name": "ShowWindow",
+            "ordinal": null,
+            "hint": 658
+          },
+          {
+            "name": "IsWindow",
+            "ordinal": null,
+            "hint": 429
+          },
+          {
+            "name": "AdjustWindowRectEx",
+            "ordinal": null,
+            "hint": 2
+          },
+          {
+            "name": "GetSystemMetrics",
+            "ordinal": null,
+            "hint": 349
+          }
+        ]
+      },
+      {
+        "dll": "GDI32.dll",
+        "symbols": [
+          {
+            "name": "DeleteObject",
+            "ordinal": null,
+            "hint": 143
+          }
+        ]
+      },
+      {
+        "dll": "ADVAPI32.dll",
+        "symbols": [
+          {
+            "name": "RegQueryValueExA",
+            "ordinal": null,
+            "hint": 503
+          },
+          {
+            "name": "RegCloseKey",
+            "ordinal": null,
+            "hint": 459
+          },
+          {
+            "name": "RegOpenKeyA",
+            "ordinal": null,
+            "hint": 491
           }
         ]
       }
@@ -1390,11 +1390,11 @@
     "debug": [
       {
         "type": 2,
-        "timestamp": 1795256271,
+        "timestamp": 1795569371,
         "bytes": 71,
-        "rva": "0x19c748",
-        "file_offset": "0x19c748",
-        "data_sha256": "4fe84623e4ed2bd6ce42250b1547e5a1b6962099d81dbc691f0b6673c2184c3d"
+        "rva": "0x19c888",
+        "file_offset": "0x19c888",
+        "data_sha256": "afeb706c88801240215bb5dea38ad0407c156cb319836c3421a9bf575439fb5b"
       }
     ]
   },
