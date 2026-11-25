@@ -127,5 +127,10 @@ typedef char backEndLayoutCheck[
 
 extern __declspec(align(128)) r_backEndGlobals_t backEnd;
 
-void RB_SetCodeConstant(int constant, float x, float y, float z, float w);
+// Retail has no out-of-line copy: inlined at every site.
+#define RB_SetCodeConstant(constant, x, y, z, w) do { \
+	float cw = (w), cz = (z), cy = (y), cx = (x); \
+	backEnd.codeConsts[constant][0] = cx; backEnd.codeConsts[constant][1] = cy; \
+	backEnd.codeConsts[constant][2] = cz; backEnd.codeConsts[constant][3] = cw; \
+} while (0)
 void RB_UpdateViewportConstants();

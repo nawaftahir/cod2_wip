@@ -436,7 +436,6 @@ void RB_DrawStretchPic(const Material *material, float x, float y, float width, 
 void RB_DrawFullScreenColoredQuad(const Material *material, float s0, float t0, float s1, float t1, unsigned int color);
 void RB_FullScreenColoredFilter(const Material *material, unsigned int color);
 void RB_FullScreenFilter(const Material *material);
-void RB_SetCodeConstant(int constant, float x, float y, float z, float w);
 void RB_SetGammaRamp(const GfxGammaRamp *gammaTable);
 inline const GfxCmdHeader *RB_NextCmdHeader(const GfxCmdHeader *header);
 inline void RB_AdvanceCmd(GfxRenderCommandExecState *state);
@@ -1370,22 +1369,17 @@ static void RB_SetShadowCookieCmd(GfxRenderCommandExecState *state)
     const GfxCmdSetShadowCookie *cmd = (const GfxCmdSetShadowCookie *)state->cmd;
     float size = (float)dx.renderTargets[R_RENDERTARGET_SHADOWCOOKIE].width;
     memcpy(&backEnd.shadowLookupMatrix, cmd->shadowLookupMatrix, 64);
-    for (int index = 0; index < 4; ++index)
-        backEnd.codeMatrixStack[0].shadowLookupMatrix.valid[index] = 0;
-    RB_SetCodeConstant(44, size, size, 1.0f / size, 1.0f / size);
+    backEnd.codeMatrixStack[0].shadowLookupMatrix.valid[0] = 0;
+    backEnd.codeMatrixStack[0].shadowLookupMatrix.valid[1] = 0;
+    backEnd.codeMatrixStack[0].shadowLookupMatrix.valid[2] = 0;
+    backEnd.codeMatrixStack[0].shadowLookupMatrix.valid[3] = 0;
+    // two width reads keep retail's two size copies
+    float w = size;
+    float h = (float)dx.renderTargets[R_RENDERTARGET_SHADOWCOOKIE].width;
+    RB_SetCodeConstant(44, w, h, 1.0f / w, 1.0f / h);
     RB_SetCodeConstant(45, 0.0f, 0.0f, 0.0f, cmd->fade);
     const GfxCmdHeader *header = (const GfxCmdHeader *)state->cmd;
     state->cmd = (const byte *)header + header->byteCount;
-}
-
-// Backend frame driver.
-// Mac source places this shared setter in rb_backend, not an inline header.
-void RB_SetCodeConstant(int constant, float x, float y, float z, float w)
-{
-	backEnd.codeConsts[constant][0] = x;
-	backEnd.codeConsts[constant][1] = y;
-	backEnd.codeConsts[constant][2] = z;
-	backEnd.codeConsts[constant][3] = w;
 }
 
 // PINNED 1002fa50: cache publication follows the retried device call.
