@@ -81,7 +81,7 @@ void R_AddPointLightSurfaces(const vec_t *origin, float radius,
 }
 
 // PINNED 10014e50/212: ordered ties compare true, unordered values false.
-static Bool R_PointLightRanksBefore(const GfxLight *a, const GfxLight *b)
+static Bool R_PointLightRanksBefore(const GfxLight *b, const GfxLight *a)
 {
     float radiusB = b->position[3] * b->position[3];
     float radiusA = a->position[3] * a->position[3];
@@ -98,14 +98,14 @@ static void R_SelectPointLights(const GfxLight **lights, int count, int wanted)
 {
     for (;;)
     {
+        int hi = count;
         const GfxLight *pivot = lights[0];
         int lo = 0;
-        int hi = count;
         for (;;)
         {
-            do { ++lo; } while (lo < hi && R_PointLightRanksBefore(pivot, lights[lo]));
-            do { --hi; } while (hi >= lo && R_PointLightRanksBefore(lights[hi], pivot));
-            if (hi < lo)
+            do { ++lo; } while (lo < hi && R_PointLightRanksBefore(lights[lo], pivot));
+            do { --hi; } while (hi >= lo && R_PointLightRanksBefore(pivot, lights[hi]));
+            if (lo > hi)
                 break;
             const GfxLight *swap = lights[lo];
             lights[lo] = lights[hi];
