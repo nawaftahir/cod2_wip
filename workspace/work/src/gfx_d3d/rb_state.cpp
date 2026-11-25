@@ -991,19 +991,17 @@ void RB_UpdateViewport()
 	GfxViewport viewport;
 
 	backEnd.viewportIsDirty = 0;
-	if (dxState.viewportBehavior == GFX_USE_VIEWPORT_FULL)
+	if (RB_GetViewport(&viewport))
 	{
-		viewport.x = 0;
-		viewport.y = 0;
-		viewport.width = dxState.renderTargetWidth;
-		viewport.height = dxState.renderTargetHeight;
+		dxState.viewportIsNull = 0;
+		RB_SetViewport(&viewport);
 	}
 	else
 	{
-		viewport = backEnd.sceneViewport;
+		if (r_logFile->current.integer)
+			RB_LogPrint("Viewport is NULL\n");
+		dxState.viewportIsNull = 1;
 	}
-	dxState.viewportIsNull = 0;
-	RB_SetViewport(&viewport);
 }
 
 // Name unconfirmed; PINNED 1003ea20/13. Uncalled in retail.
