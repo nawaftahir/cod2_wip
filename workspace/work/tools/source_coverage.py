@@ -25,14 +25,17 @@ assert hashlib.sha256(anchor.read_bytes()).hexdigest() == '4553b22daff76e1f628d7
 allowed = {
     # 2026-11-23 owner: asm as the original source has it (I_ffloor in com_math.h, fsincos SinCos,
     # Q3 Com_Memcmp/Com_Prefetch); rb_light lost its I_ffloor copy; rb_backend C-only, rdtsc unchanged
-    'universal/com_math.h': 'fc67a1ac6d016f0cf2526409f15d1982e41f0e8a4e62eec5b2e8250ca81ecdcf',
+    # 2026-11-25 Vec2Lerp move (C only), asm unchanged vs 17ba242a
+    'universal/com_math.h': '414b78aa16429411b29c99964122163c01a78e66f6b6f42cb68ace780c38fd90',
     # w-hull: asm bodies unchanged; C-only Com_Filter group added above them, owner review pending
     'universal/com_shared.cpp': 'f1904ab9858449d4213b95b6d9ec2f537866f20b30a8584f07b59e389852ec89',
     'universal/box_on_plane_side_x86.inc': '01447f1d547da40d7d228d91157964b259f8ad8180074b6a95f0df332771328d',
     # owner-approved 2026-11-06: I_ffloor fld/fsub/fistp, same pattern as I_fround; 2026-11-14/15 C-only edits (w-light7, w-bm3), asm unchanged
-    'gfx_d3d/rb_light.cpp': 'ce551b37f93504a43cb437025a4e1ec61c5cc1d1da90b58fdbbddcc6c6875aad',
+    # 2026-11-25 rb_light C-only edits since e37790ff, no asm in file
+    'gfx_d3d/rb_light.cpp': '66f50a0a85687df79fba318a38b0c3c606b4ee4c380b9bce7167b850af36ee28',
     # w-backend5/6/8/9, w-scan12, w-rdata21, w-rdata22 RB_DrawText: asm bodies unchanged (diffed vs gfx/main); C-only edits, owner approved 2026-11-14
-    'gfx_d3d/rb_backend.cpp': '66219ffd761bd90586e56f60c2d03c6306c52fbf34e53444beac3ca2254f47ff',
+    # 2026-11-25 lane merges C-only, rdtsc function identical to f521c63b
+    'gfx_d3d/rb_backend.cpp': 'aadc15dfd30db412e0271e4642385d288d7e1101f6b6060bedd12a7f9c2895b0',
     'compat/msvc71.h': '8b793ebbd41492a4289a9d26c7f39543022351c2e847273bfd68ec96f3598dab',
 }
 sources = {}
@@ -122,8 +125,13 @@ required['0x1000fe90'] = 605
 required['0x10020530'] = 33
 # Material time now uses floor(time); inlines the unchanged floor helper assembly.
 required['0x1002f2a0'] = 140
+# 2026-11-23 owner-approved helpers: r_outdoor inlines I_ffloor/I_fround, SinCos keeps its fsincos copy.
+required['0x100208b0'] = 77
+required['0x10020900'] = 78
+required['0x10020950'] = 201
+required['0x10058260'] = 23
 assert {row['target']: row['bytes'] for row in excluded} == required
-assert len(excluded) == 42 and sum(row['bytes'] for row in excluded) == 10324
+assert len(excluded) == 46 and sum(row['bytes'] for row in excluded) == 10703
 cpp = report['bytes'] - sum(row['bytes'] for row in excluded)
 print(json.dumps(dict(
     status='authored-assembly attribution; not whole-file identity',
