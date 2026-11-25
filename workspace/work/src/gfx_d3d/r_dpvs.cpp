@@ -38,9 +38,9 @@ inline void R_DpvsPlaneSetDist(DpvsPlane *plane, const float *point, float dist)
 inline void R_DpvsPlaneSetDistAndSides(DpvsPlane *plane, const float *point, float dist)
 {
     R_DpvsPlaneSetDist(plane, point, dist);
-    plane->side[0] = FloatAsInt(plane->coeffs[0]) > 0 ? 12 : 0;
-    plane->side[1] = FloatAsInt(plane->coeffs[1]) > 0 ? 16 : 4;
-    plane->side[2] = FloatAsInt(plane->coeffs[2]) > 0 ? 20 : 8;
+    plane->side[0] = FloatAsInt(&plane->coeffs[0]) > 0 ? 12 : 0;
+    plane->side[1] = FloatAsInt(&plane->coeffs[1]) > 0 ? 16 : 4;
+    plane->side[2] = FloatAsInt(&plane->coeffs[2]) > 0 ? 20 : 8;
 }
 
 // Name unconfirmed; PINNED out-of-line copy 10005cb0.
@@ -262,9 +262,9 @@ static void R_CreateOccluderEdgePlane(const float *v0, const float *v1, DpvsPlan
     plane->u.frontal = 255;
     plane->coeffs[3] = 0.0f - (plane->coeffs[1] * v0[1]
         + v0[0] * plane->coeffs[0] + v0[2] * plane->coeffs[2]);
-    plane->side[0] = FloatAsInt(plane->coeffs[0]) > 0 ? 12 : 0;
-    plane->side[1] = FloatAsInt(plane->coeffs[1]) > 0 ? 16 : 4;
-    plane->side[2] = FloatAsInt(plane->coeffs[2]) > 0 ? 20 : 8;
+    plane->side[0] = FloatAsInt(&plane->coeffs[0]) > 0 ? 12 : 0;
+    plane->side[1] = FloatAsInt(&plane->coeffs[1]) > 0 ? 16 : 4;
+    plane->side[2] = FloatAsInt(&plane->coeffs[2]) > 0 ? 20 : 8;
 }
 
 void R_GetSidePlaneNormals(const vec3_t *winding, int vertexCount, vec3_t *normals)
@@ -561,9 +561,9 @@ void R_FrustumClipPlanes(const D3DMATRIX *viewProjection, const vec4_t *sides,
         }
         float *coeffs = planes[i].coeffs;
         VectorScale4(coeffs, 1.0f / VectorLength(coeffs), coeffs);
-        planes[i].side[0] = FloatAsInt(coeffs[0]) > 0 ? 12 : 0;
-        planes[i].side[1] = FloatAsInt(coeffs[1]) > 0 ? 16 : 4;
-        planes[i].side[2] = FloatAsInt(coeffs[2]) > 0 ? 20 : 8;
+        planes[i].side[0] = FloatAsInt(&coeffs[0]) > 0 ? 12 : 0;
+        planes[i].side[1] = FloatAsInt(&coeffs[1]) > 0 ? 16 : 4;
+        planes[i].side[2] = FloatAsInt(&coeffs[2]) > 0 ? 20 : 8;
         planes[i].u.frontal = 255;
     }
 }
@@ -692,9 +692,9 @@ static int R_AddBevelPlanes(DpvsPlane *planes, int vertexCount, const vec3_t *wi
             R_AddPortalDebugLine(bevelVerts[index], bevelVerts[index + 1], 0.75f);
         plane->coeffs[3] = 0.001f - (bevelVerts[index][2] * plane->coeffs[2]
             + bevelVerts[index][0] * plane->coeffs[0] + bevelVerts[index][1] * plane->coeffs[1]);
-        plane->side[0] = FloatAsInt(plane->coeffs[0]) > 0 ? 12 : 0;
-        plane->side[1] = FloatAsInt(plane->coeffs[1]) > 0 ? 16 : 4;
-        plane->side[2] = FloatAsInt(plane->coeffs[2]) > 0 ? 20 : 8;
+        plane->side[0] = FloatAsInt(&plane->coeffs[0]) > 0 ? 12 : 0;
+        plane->side[1] = FloatAsInt(&plane->coeffs[1]) > 0 ? 16 : 4;
+        plane->side[2] = FloatAsInt(&plane->coeffs[2]) > 0 ? 20 : 8;
         plane->u.frontal = 255;
         ++planeCount;
     nextBevel:;
@@ -742,9 +742,9 @@ int R_PortalClipPlanes(DpvsPlane *planes, int vertexCount, const vec3_t *winding
                 plane->coeffs[1] = normals[index][1];
                 plane->coeffs[2] = normals[index][2];
                 plane->coeffs[3] = 0.001f - DotProduct(winding[index], plane->coeffs);
-                plane->side[0] = FloatAsInt(plane->coeffs[0]) > 0 ? 12 : 0;
-                plane->side[1] = FloatAsInt(plane->coeffs[1]) > 0 ? 16 : 4;
-                plane->side[2] = FloatAsInt(plane->coeffs[2]) > 0 ? 20 : 8;
+                plane->side[0] = FloatAsInt(&plane->coeffs[0]) > 0 ? 12 : 0;
+                plane->side[1] = FloatAsInt(&plane->coeffs[1]) > 0 ? 16 : 4;
+                plane->side[2] = FloatAsInt(&plane->coeffs[2]) > 0 ? 20 : 8;
                 plane->u.frontal = 255;
                 ++planeCount;
             }
@@ -1729,9 +1729,9 @@ void R_SetupDpvsForPoint(const GfxViewParms *viewParms)
     {
         VectorNegate(viewParms->axis[0], portalFogPlane.coeffs);
         portalFogPlane.coeffs[3] = zfar - DotProduct(portalFogPlane.coeffs, dpvsViewOrg);
-        portalFogPlane.side[0] = FloatAsInt(portalFogPlane.coeffs[0]) > 0 ? 12 : 0;
-        portalFogPlane.side[1] = FloatAsInt(portalFogPlane.coeffs[1]) > 0 ? 16 : 4;
-        portalFogPlane.side[2] = FloatAsInt(portalFogPlane.coeffs[2]) > 0 ? 20 : 8;
+        portalFogPlane.side[0] = FloatAsInt(&portalFogPlane.coeffs[0]) > 0 ? 12 : 0;
+        portalFogPlane.side[1] = FloatAsInt(&portalFogPlane.coeffs[1]) > 0 ? 16 : 4;
+        portalFogPlane.side[2] = FloatAsInt(&portalFogPlane.coeffs[2]) > 0 ? 20 : 8;
         portalFogPlane.u.frontal = 255;
         portalFarPlane = &portalFogPlane;
     }
@@ -1744,9 +1744,9 @@ void R_SetupDpvsForDir(const GfxViewParms *viewParms)
     dpvsViewOrg[3] = 0.0f;
     VectorCopy(viewParms->axis[0], portalViewPlane.coeffs);
     portalViewPlane.coeffs[3] = 262144.0f - DotProduct(portalViewPlane.coeffs, dpvsViewOrg);
-    portalViewPlane.side[0] = FloatAsInt(portalViewPlane.coeffs[0]) > 0 ? 12 : 0;
-    portalViewPlane.side[1] = FloatAsInt(portalViewPlane.coeffs[1]) > 0 ? 16 : 4;
-    portalViewPlane.side[2] = FloatAsInt(portalViewPlane.coeffs[2]) > 0 ? 20 : 8;
+    portalViewPlane.side[0] = FloatAsInt(&portalViewPlane.coeffs[0]) > 0 ? 12 : 0;
+    portalViewPlane.side[1] = FloatAsInt(&portalViewPlane.coeffs[1]) > 0 ? 16 : 4;
+    portalViewPlane.side[2] = FloatAsInt(&portalViewPlane.coeffs[2]) > 0 ? 20 : 8;
     portalNearPlane = 0;
     portalFarPlane = 0;
 }

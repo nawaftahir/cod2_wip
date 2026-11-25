@@ -1441,13 +1441,13 @@ static void R_ExpandBoneBounds(const vec3_t *bounds, const float *origin,
 {
     for (int index = 0; index < 3; ++index)
     {
-        int offset = I_sel(FloatAsInt(axis[0][index]), 0, 12);
+        int offset = I_sel(FloatAsInt(&axis[0][index]), 0, 12);
         float lower = ((const float *)((const byte *)bounds + offset))[0] * axis[0][index] + origin[index];
         float upper = ((const float *)((const byte *)bounds - offset))[3] * axis[0][index] + origin[index];
-        offset = I_sel(FloatAsInt(axis[1][index]), 0, 12);
+        offset = I_sel(FloatAsInt(&axis[1][index]), 0, 12);
         lower += ((const float *)((const byte *)bounds + offset))[1] * axis[1][index];
         upper += ((const float *)((const byte *)bounds - offset))[4] * axis[1][index];
-        offset = I_sel(FloatAsInt(axis[2][index]), 0, 12);
+        offset = I_sel(FloatAsInt(&axis[2][index]), 0, 12);
         lower += ((const float *)((const byte *)bounds + offset))[2] * axis[2][index];
         upper += ((const float *)((const byte *)bounds - offset))[5] * axis[2][index];
         if (out[0][index] > lower) out[0][index] = lower;

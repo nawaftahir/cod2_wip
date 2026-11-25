@@ -55,9 +55,9 @@ typedef char occluderSizeCheck[sizeof(GfxOccluder) == 0x24 ? 1 : -1];
 // Name unconfirmed; PINNED out-of-line copy at 10001900: frustum side offsets from the coefficient signs.
 void R_SetDpvsPlaneSides(DpvsPlane *plane)
 {
-    plane->side[0] = FloatAsInt(plane->coeffs[0]) > 0 ? 12 : 0;
-    plane->side[1] = FloatAsInt(plane->coeffs[1]) > 0 ? 16 : 4;
-    plane->side[2] = FloatAsInt(plane->coeffs[2]) > 0 ? 20 : 8;
+    plane->side[0] = FloatAsInt(&plane->coeffs[0]) > 0 ? 12 : 0;
+    plane->side[1] = FloatAsInt(&plane->coeffs[1]) > 0 ? 16 : 4;
+    plane->side[2] = FloatAsInt(&plane->coeffs[2]) > 0 ? 20 : 8;
 }
 
 static __declspec(noinline) int R_GetLumpElemCount(const GfxBspLoad *load, int lumpIndex, int elemSize)
