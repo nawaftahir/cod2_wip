@@ -2758,7 +2758,8 @@ float RB_TestTransformSkinned()
 
 float RB_TestTransformDynamic(const Material *material)
 {
-    return RB_Benchmark2D(material, 0.0f, 0.0f, 1362) / 60.0f;
+    float rate = RB_Benchmark2D(material, 0.0f, 0.0f, 1362);
+    return rate / 60.0f;
 }
 
 // PINNED 100339b0: four static/skinned report values are genuinely zero.
