@@ -49,3 +49,12 @@ Read docs/KNOWLEDGE.md tail and docs/TRIED.md before any probe.
 - Blocked: FFT convention (r_water two steps), R_ConvertSurfaceBones (regalloc), R_GenerateSceneCommands (0x17f, needs 0x181), RB_SaveLightVisHistory, stubs 10020b00/10020b40 (no confirmed name).
 - 7 big fns are byte-identical but unbound: waiting on RB_InsertGridVisLog (3 SIB bytes) and Material_Register.
 - Material_Register best form = gfx/m6 aeade82a (only esi push at entry differs; hashed-node tie class). RB_ShowLightVisCachePoints 2-insn reload swap, ~22 variants in gfx/m2b TRIED. s12 (BuildShadowCookieList+XModelReadSurface) loses one reloc: rejected.
+
+## 11-25 late checkpoint (gfx/one = s21)
+- release so 1,772,598 / 1,851,392; .text exact; relocs 38357 vs 38356 (+1 = Material_ParseCodeConstantSource_r 8 vs 7).
+- Stable probe base: ~/gfx_tools/base/s21 (BRIEF.md points there).
+- Open leads (patches in ~/gfx_tools/measure/sz, see POOL.txt):
+  - wip_mtok_Com_MatchToken_inline: .rdata +22.9 KB proven, blocked by LoadPassVertexDecl 576 vs 592.
+  - lead_10019a80_pccs_voldot_7reloc: 7 relocs but slot 0x240 vs 0x220.
+  - lead_bss_101d1af0_GetRefAPI_re_local: correct re placement, pays only after pre-r_init .bss drift is fixed (/tmp/dl_deltas.txt).
+  - lead_1002adb0 SkinCachedVertices (no so change), lead_10032890 DrawTextQuad, lead_1002ec00 StretchPicRotate (frame).
