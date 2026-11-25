@@ -1323,34 +1323,34 @@ Bool Material_ParseShaderArgumentArray(const char **text, ShaderConstantRouting 
         return true;
     }
     routing->firstElem = (byte)Com_ParseInt(text);
-    if (routing->firstElem < ((const D3DXSHADER_TYPEINFO *)routing->typeInfo)->Elements)
+    if (routing->firstElem >= ((const D3DXSHADER_TYPEINFO *)routing->typeInfo)->Elements)
     {
-        token = Com_Parse(text);
-        if (token[0] == ']')
-        {
-            routing->elemCount = 1;
-            return true;
-        }
-        if (token[0] != ',')
-        {
-            Com_ScriptWarning("expected ',' or ']', found '%s' instead\n", token);
-            return false;
-        }
-        int endingIndex = Com_ParseInt(text);
-        if (endingIndex < routing->firstElem
-            || endingIndex >= ((const D3DXSHADER_TYPEINFO *)routing->typeInfo)->Elements)
-        {
-            Com_ScriptWarning("end row index '%i' is not in the range [%i, %i]\n",
-                endingIndex, routing->firstElem,
-                ((const D3DXSHADER_TYPEINFO *)routing->typeInfo)->Elements - 1);
-            return false;
-        }
-        routing->elemCount = (byte)(endingIndex - routing->firstElem + 1);
-        return Com_MatchToken(text, "]", 1) != 0;
+        Com_ScriptWarning("row index '%i' is not in the range [0, %i]\n", routing->firstElem,
+            ((const D3DXSHADER_TYPEINFO *)routing->typeInfo)->Elements - 1);
+        return false;
     }
-    Com_ScriptWarning("row index '%i' is not in the range [0, %i]\n", routing->firstElem,
-        ((const D3DXSHADER_TYPEINFO *)routing->typeInfo)->Elements - 1);
-    return false;
+    token = Com_Parse(text);
+    if (token[0] == ']')
+    {
+        routing->elemCount = 1;
+        return true;
+    }
+    if (token[0] != ',')
+    {
+        Com_ScriptWarning("expected ',' or ']', found '%s' instead\n", token);
+        return false;
+    }
+    int endingIndex = Com_ParseInt(text);
+    if (endingIndex < routing->firstElem
+        || endingIndex >= ((const D3DXSHADER_TYPEINFO *)routing->typeInfo)->Elements)
+    {
+        Com_ScriptWarning("end row index '%i' is not in the range [%i, %i]\n",
+            endingIndex, routing->firstElem,
+            ((const D3DXSHADER_TYPEINFO *)routing->typeInfo)->Elements - 1);
+        return false;
+    }
+    routing->elemCount = (byte)(endingIndex - routing->firstElem + 1);
+    return Com_MatchToken(text, "]", 1) != 0;
 }
 
 // PINNED 1001a030: sampler1D is not one of this build's supported types.
