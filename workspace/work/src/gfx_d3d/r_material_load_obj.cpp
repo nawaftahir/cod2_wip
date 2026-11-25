@@ -958,15 +958,14 @@ Bool Material_LoadPassVertexDecl(const char **text, MaterialPassDx9 *pass)
             || !Material_ParseStreamSource(text, Com_Parse(text), &source)
             || !Com_MatchToken(text, ";", 1))
             return 0;
-        int index = count;
-        while (index > 0)
+        int index;
+        for (index = count;
+            index > 0
+            && routing[index - 1].source >= source
+            && (routing[index - 1].source != source || routing[index - 1].dest >= destination);
+            --index)
         {
-            if (routing[index - 1].source < source)
-                break;
-            if (routing[index - 1].source == source && routing[index - 1].dest < destination)
-                break;
             routing[index] = routing[index - 1];
-            --index;
         }
         routing[index].source = source;
         routing[index].dest = destination;
