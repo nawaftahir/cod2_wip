@@ -1394,8 +1394,3 @@ void R_Error(errorParm_t code, const char *fmt, ...)
 	ri.Error(code, "%s", text);
 }
 
-// r_material.cpp keeps its own Material view and cannot see r_globals_t; inlined there.
-Material **R_GetMaterialHashTable()
-{
-	return rg.materialHashTable;
-}

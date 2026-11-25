@@ -10,50 +10,7 @@ int R_HashString(const char *string);
 int stricmp(const char *s0, const char *s1);
 int Com_sprintf(char *dest, unsigned int size, const char *format, ...);
 
-struct stream_source_info_t
-{
-    byte Stream;
-    byte Offset;
-    byte Type;
-};
-
-struct stream_dest_info_t
-{
-    byte Usage;
-    byte UsageIndex;
-};
-
-struct MaterialStreamRouting
-{
-    byte source;
-    byte dest;
-};
-
-struct MaterialVertexDeclaration
-{
-    MaterialStreamRouting *routingData;
-    int streamCount;
-    IDirect3DVertexDeclaration9 *decl[4];
-};
-
-// Mac 1.3 layouts; only the leading fields the table code reads.
-struct MaterialTechnique
-{
-    const char *name;
-    unsigned short flags;
-};
-
-struct MaterialTechniqueSet
-{
-    const char *name;
-    MaterialTechnique *techniques[34];
-};
-
-struct MaterialStateMap
-{
-    const char *name;
-};
-
+#include "gfx.h"
 #include "r_material_globals.h"
 
 MaterialGlobals materialGlobals;
@@ -129,22 +86,6 @@ const char *R_GetMaterialName(const MaterialInfoView *handle);
 int R_GetMaterialSubimageCount(const MaterialInfoView *handle);
 #include "r_permanent.h"
 
-// Mac 1.3 Material (0x44 bytes); offsets PINNED on PC 1.0.
-struct Material
-{
-    const char *name;
-    unsigned char pad4[4];
-    unsigned short hashIndex;
-    unsigned short sortedIndex;
-    unsigned char padc;
-    unsigned char sortKey;
-    unsigned char pade[0x26];
-    unsigned short textureCount;
-    unsigned short constantCount;
-    const void *techniqueSet;
-    MaterialTextureDef *textures;
-    const void *constants;
-};
 
 #include <stddef.h>
 typedef char materialStartupLayoutCheck[(sizeof(MaterialGlobals) == 0x299c &&
@@ -156,7 +97,6 @@ typedef char materialStartupLayoutCheck[(sizeof(MaterialGlobals) == 0x299c &&
     offsetof(r_global_permanent_t, symmetricFilterMaterial) == 0x10b0 &&
     offsetof(r_global_permanent_t, rawTexdef) == 0x10e4) ? 1 : -1];
 
-Material **R_GetMaterialHashTable();
 Bool Material_IsDefault(const Material *material);
 void Material_ReleaseShaders();
 void Material_ReloadShaders();
@@ -178,11 +118,6 @@ void Image_PicmipForSemantic(unsigned char semantic, Picmip *picmip);
 void R_SetPicmip();
 void RB_BindWhiteImages();
 
-struct BuiltInMaterialTable
-{
-    const char *name;
-    Material **material;
-};
 
 // PINNED 1018e988: actual pointer destinations, not offsets into a second state block.
 static const BuiltInMaterialTable s_builtInMaterials[] =
@@ -311,7 +246,7 @@ void Material_ClearStateMapTable();
 void Material_Shutdown();
 
 typedef char materialSortLayoutCheck[(sizeof(MaterialTechniqueSet) == 140
-    && offsetof(Material, sortKey) == 13
+    && offsetof(Material, info.sortKey) == 13
     && offsetof(Material, techniqueSet) == 0x38) ? 1 : -1];
 
 void Material_ReleaseShaders();
@@ -512,7 +447,7 @@ void Material_BuildVertexDecls(MaterialVertexDeclaration **declaration)
     for (int type = 0; type < 4; ++type)
     {
         IDirect3DVertexDeclaration9 *created = Material_BuildVertexDecl(
-            (*declaration)->routingData, (*declaration)->streamCount, s_streamSourceInfo[type]);
+            (*declaration)->data, (*declaration)->streamCount, s_streamSourceInfo[type]);
         (*declaration)->decl[type] = created;
     }
 }
@@ -530,9 +465,9 @@ MaterialVertexDeclaration *Material_AllocVertexDecl(MaterialStreamRouting *routi
     dataSize = streamCount * 2;
     hash = Material_HashStreamRouting(routingData, streamCount);
     vertexDecl = &materialGlobals.vertexDecls[hash];
-    while (vertexDecl->routingData)
+    while (vertexDecl->data)
     {
-        if (vertexDecl->streamCount == streamCount && !memcmp(vertexDecl->routingData, routingData, dataSize))
+        if (vertexDecl->streamCount == streamCount && !memcmp(vertexDecl->data, routingData, dataSize))
         {
             *existing = 1;
             return vertexDecl;
@@ -546,7 +481,7 @@ MaterialVertexDeclaration *Material_AllocVertexDecl(MaterialStreamRouting *routi
     copy = (MaterialStreamRouting *)ri.Hunk_AllocInternal(dataSize);
     memcpy(copy, routingData, dataSize);
     memset(vertexDecl, 0, sizeof(*vertexDecl));
-    vertexDecl->routingData = copy;
+    vertexDecl->data = copy;
     vertexDecl->streamCount = streamCount;
     *existing = 0;
     return vertexDecl;
@@ -557,7 +492,7 @@ MaterialVertexDeclaration *Material_AllocVertexDecl(MaterialStreamRouting *routi
 // PINNED 10016890: technique-set subtraction is in140-byte elements.
 static bool Material_Compare(const Material *left, const Material *right)
 {
-    int diff = (int)left->sortKey - (int)right->sortKey;
+    int diff = (int)left->info.sortKey - (int)right->info.sortKey;
     if (diff)
         return diff < 0;
     diff = (const MaterialTechniqueSet *)left->techniqueSet
@@ -867,7 +802,7 @@ void Material_Sort()
 {
     std::sort(rgp.sortedMaterials, rgp.sortedMaterials + rgp.materialCount, Material_Compare);
     for (int index = 0; index < rgp.materialCount; ++index)
-        rgp.sortedMaterials[index]->sortedIndex = (unsigned short)index;
+        rgp.sortedMaterials[index]->info.sortedIndex = (unsigned short)index;
 }
 
 
@@ -875,11 +810,11 @@ void Material_Sort()
 // Keep the accepted outlined body; historical name unconfirmed (EAX material, CX slot).
 __declspec(noinline) static void Material_AddToTable(Material *material, unsigned short hashIndex)
 {
-    Material **slot = &R_GetMaterialHashTable()[hashIndex];
+    Material **slot = &rg.materialHashTable[hashIndex];
 
     rgp.materialLoaded = 1;
-    material->hashIndex = hashIndex;
-    material->sortedIndex = (unsigned short)rgp.materialCount;
+    material->info.hashIndex = hashIndex;
+    material->info.sortedIndex = (unsigned short)rgp.materialCount;
     rgp.sortedMaterials[rgp.materialCount] = material;
     *slot = material;
     if (++rgp.materialCount == 1024)
@@ -899,17 +834,17 @@ Material *Material_Duplicate(const Material *mtlCopy, const char *name)
     Material_FindHashSlot(name, &hashIndex, &found);
     if (found)
     {
-        material = R_GetMaterialHashTable()[hashIndex];
-        oldName = material->name;
+        material = rg.materialHashTable[hashIndex];
+        oldName = material->info.name;
         memcpy(material, mtlCopy, sizeof(Material));
-        material->name = oldName;
+        material->info.name = oldName;
         rgp.materialLoaded = 1;
         return material;
     }
     nameLen = strlen(name) + 1;
     material = (Material *)ri.Hunk_AllocInternal(nameLen + sizeof(Material));
     memcpy(material, mtlCopy, sizeof(Material));
-    material->name = (const char *)(material + 1);
+    material->info.name = (const char *)(material + 1);
     memcpy(material + 1, name, nameLen);
     Material_AddToTable(material, hashIndex);
     return material;
@@ -945,12 +880,12 @@ Bool Material_IsDefault(const Material *material)
 // Retail passes the name in EBX (LTCG).
 static void Material_FindHashSlot(const char *name, unsigned short *hashIndex, bool *found)
 {
-    Material **hashTable = R_GetMaterialHashTable();
+    Material **hashTable = rg.materialHashTable;
 
     *hashIndex = Material_HashName1024(name);
     while (hashTable[*hashIndex])
     {
-        if (!strcmp(hashTable[*hashIndex]->name, name))
+        if (!strcmp(hashTable[*hashIndex]->info.name, name))
         {
             *found = true;
             return;
@@ -976,7 +911,7 @@ Material *Material_Register(const char *name, int imageTrack)
         Material_AddToTable(material, hashIndex);
         return material;
     }
-    return R_GetMaterialHashTable()[hashIndex];
+    return rg.materialHashTable[hashIndex];
 }
 
 
@@ -1016,7 +951,7 @@ Material *Material_FindRegistered(const char *name)
     Material_FindHashSlot(name, &hashIndex, &found);
     if (!found)
         return 0;
-    return R_GetMaterialHashTable()[hashIndex];
+    return rg.materialHashTable[hashIndex];
 }
 
 
@@ -1046,7 +981,7 @@ void Material_ForEachRegistered(void (*callback)(Material *, int), int arg)
 {
     for (unsigned int slot = 0; slot < 1024; ++slot)
     {
-        Material *material = R_GetMaterialHashTable()[slot];
+        Material *material = rg.materialHashTable[slot];
         if (material)
             callback(material, arg);
     }
@@ -1166,10 +1101,10 @@ void Material_ReloadAll()
     vertexDecl = materialGlobals.vertexDecls;
     for (vertDeclIndex = 0; vertDeclIndex < 32; ++vertDeclIndex)
     {
-        if (vertexDecl->routingData)
+        if (vertexDecl->data)
         {
             for (vertDeclType = 0; vertDeclType < 4; ++vertDeclType)
-                vertexDecl->decl[vertDeclType] = Material_BuildVertexDecl(vertexDecl->routingData, vertexDecl->streamCount, s_streamSourceInfo[vertDeclType]);
+                vertexDecl->decl[vertDeclType] = Material_BuildVertexDecl(vertexDecl->data, vertexDecl->streamCount, s_streamSourceInfo[vertDeclType]);
         }
         ++vertexDecl;
     }
@@ -1206,7 +1141,7 @@ void Material_ClearAll()
 {
     Material_Shutdown();
     memset(&materialGlobals, 0, sizeof(materialGlobals));
-    memset(R_GetMaterialHashTable(), 0, 1024 * sizeof(Material *));
+    memset(rg.materialHashTable, 0, 1024 * sizeof(Material *));
     rgp.materialCount = 0;
 }
 
@@ -1267,7 +1202,7 @@ void R_ApplyPicmip()
     R_SetPicmip();
     for (unsigned int slot = 0; slot < 1024; ++slot)
     {
-        Material *material = R_GetMaterialHashTable()[slot];
+        Material *material = rg.materialHashTable[slot];
         if (!material)
             continue;
         for (int index = 0; index < material->textureCount; ++index)

@@ -98,7 +98,7 @@ void Material_SetPassOptionDx7(const PassOptionDx7 *option,
 void Material_InitPassOptionsDx7(MaterialPassDx7 *pass);
 static void Material_ParsePassOptionDx7(const char **text, MaterialPassDx7 *pass,
     Bool *finished, Bool *error);
-Bool Material_LoadPassOptionsDx7(const char **text, MaterialPassDx7 *pass);
+int Material_LoadPassOptionsDx7(const char **text, MaterialPassDx7 *pass);
 Bool Material_ParseIndex(const char **text, int expected);
 Bool Material_ParseNamedIndex(const char **text, const char *name, int expected);
 Bool Material_ParseTextureArgumentDx7(const char **text, int samplerIndex, int *argument);
@@ -261,7 +261,7 @@ Bool Material_ParseIndex(const char **text, int expected);
 Bool Material_ParseNamedIndex(const char **text, const char *name, int expected);
 static void Material_ParsePassOptionDx7(const char **text, MaterialPassDx7 *pass,
     Bool *finished, Bool *error);
-Bool Material_LoadPassOptionsDx7(const char **text, MaterialPassDx7 *pass);
+int Material_LoadPassOptionsDx7(const char **text, MaterialPassDx7 *pass);
 Bool Material_ParseTextureArgumentDx7(const char **text, int samplerIndex, int *argument);
 Bool Material_ParseTextureArgumentsDx7(const char **text, int samplerIndex,
     int argumentCount, int *stageBits);
@@ -403,7 +403,7 @@ Bool Material_SetPassShaderArguments(const char **text, const MaterialShader *sh
 Bool Material_LoadPassDx9(const char **text, MaterialPassDx9 *pass, byte *techFlags);
 static void Material_ParsePassOptionDx7(const char **text, MaterialPassDx7 *pass,
     Bool *finished, Bool *error);
-Bool Material_LoadPassOptionsDx7(const char **text, MaterialPassDx7 *pass);
+int Material_LoadPassOptionsDx7(const char **text, MaterialPassDx7 *pass);
 Bool Material_ParseTextureArgumentDx7(const char **text, int samplerIndex, int *argument);
 Bool Material_ParseTextureArgumentsDx7(const char **text, int samplerIndex,
     int argumentCount, int *stageBits);
@@ -1675,7 +1675,7 @@ void Material_SetPassOptionDx7(const PassOptionDx7 *option,
 
 void Material_InitPassOptionsDx7(MaterialPassDx7 *pass)
 {
-    for (int index = 0; index != 5; ++index)
+    for (unsigned int index = 0; index != 5; ++index)
         Material_SetPassOptionDx7(&s_passOptionsDx7[index], pass, 0);
 }
 
@@ -1698,19 +1698,19 @@ static void Material_ParsePassOptionDx7(const char **text, MaterialPassDx7 *pass
     Com_UngetToken();
 }
 
-Bool Material_LoadPassOptionsDx7(const char **text, MaterialPassDx7 *pass)
+int Material_LoadPassOptionsDx7(const char **text, MaterialPassDx7 *pass)
 {
     Bool finished;
     Bool error;
     Material_InitPassOptionsDx7(pass);
-    error = 0;
     finished = 0;
-    while (!error)
+    error = 0;
+    do
     {
-        Material_ParsePassOptionDx7(text, pass, &finished, &error);
-        if (finished)
+        if (error)
             break;
-    }
+        Material_ParsePassOptionDx7(text, pass, &finished, &error);
+    } while (!finished);
     return !error;
 }
 
