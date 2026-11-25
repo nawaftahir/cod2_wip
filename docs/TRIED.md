@@ -5098,3 +5098,4 @@ Probe C: || chain split into separate ifs with token locals: identical code, rev
 2026-11-25 gfx/b4 VectorRotate: `double s; double c;` decl swap + second row as va[i1]*c + va[i0]*s: identical output (c slot stays +0x18, row-2 load order unchanged). Reverted.
 2026-11-25 gfx/b4 MatrixRotationX: four zero stores first, then m[0][0], c, -s: worse (zero reg eax, s load hoisted). Reverted.
 2026-11-25 gfx/b4 RB_GetGlowRadii: `int swapped = 0; ... swapped = 1; return swapped;`: zero shared in edx, 212 -> 198 B (.text -0x10). Reverted.
+2026-11-25 gfx/b4 RB_GetGlowRadii: `if (r1 == 0 || (r0 != 0 && !(r0 > r1))) return 0; swap; return 1;`: identical (return-0 tail stays last). Reverted.
