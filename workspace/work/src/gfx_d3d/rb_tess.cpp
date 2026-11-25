@@ -82,7 +82,7 @@ static __declspec(noinline) int RB_ParticleCloudOriginsMatch(const float *a, con
 {
     for (int index = 0; index < 3; ++index)
     {
-        float delta = b[index] - a[index];
+        float delta = a[index] - b[index];
         if (delta * delta > 0.0000010000001111620804f)
             return 0;
     }
@@ -775,18 +775,21 @@ static void RB_ProjectParticleCloudAxis(const GfxEntity *ent, const float *viewU
 static void RB_SetParticleCloudConstants(const GfxEntity *ent)
 {
     float axis[4];
-    if (ent->radius[0] == ent->radius[1]
-        || RB_ParticleCloudOriginsMatch(ent->origin, ent->endpos))
+    bool degenerate = (ent->radius[0] == ent->radius[1]
+        || RB_ParticleCloudOriginsMatch(ent->origin, ent->endpos));
+    if (degenerate)
     {
         axis[0] = ent->radius[0];
-        axis[1] = 0.0f;
-        axis[2] = 0.0f;
-        axis[3] = ent->radius[1];
+        *(volatile float *)&axis[1] = 0.0f;
+        *(volatile float *)&axis[2] = 0.0f;
+        *(volatile float *)&axis[3] = ent->radius[1];
     }
     else
     {
+        const float *endpos = ent->endpos;
+        const float *origin = ent->origin;
         float worldUp[3], scaledWorldUp[3], viewUp[3];
-        VectorSubtract(ent->endpos, ent->origin, worldUp);
+        VectorSubtract(endpos, origin, worldUp);
         Vec3Normalize(worldUp);
         VectorScale(worldUp, ent->radius[1], scaledWorldUp);
         RB_RotateParticleCloudDirection(scaledWorldUp, viewUp);
