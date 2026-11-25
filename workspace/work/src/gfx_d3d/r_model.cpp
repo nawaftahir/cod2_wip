@@ -889,7 +889,7 @@ void R_SkinXSurfaceRigid(const XSurface *surface, const DObjSkelMat *bones,
 void R_SkinXSurfaceRigidDx7(const XSurface *surface, const DObjSkelMat *bones,
     int boneOffset, GfxVertexDx7 *out)
 {
-    const DObjSkelMat *bone = (const DObjSkelMat *)((const byte *)bones + boneOffset);
+    const DObjSkelMat *volatile bone = (const DObjSkelMat *)((const byte *)bones + boneOffset);
     const XVertexInfo *in = &surface->verts->v;
     int remaining = surface->vertCount;
     while (remaining > 0)
