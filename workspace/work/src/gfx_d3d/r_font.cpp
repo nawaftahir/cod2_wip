@@ -328,6 +328,7 @@ void R_DrawConsoleText(const short *string, int maxChars, Font_s *font, float x,
     float currentColor[4];
     memcpy(currentColor, color, sizeof(currentColor));
     float xOfs = 0.0f;
+    float fontHeight = (float)font->pixelHeight;
     while (string)
     {
         char text[1024];
@@ -346,7 +347,6 @@ void R_DrawConsoleText(const short *string, int maxChars, Font_s *font, float x,
             Bool horzFlip;
             string = R_GetConsoleIcon(string, &maxChars, &iconWidth, &iconHeight,
                 &material, currentColor, &horzFlip);
-            float fontHeight = (float)font->pixelHeight;
             iconWidth = iconWidth * fontHeight * xScale;
             iconHeight = iconHeight * fontHeight * yScale;
             float iconY = y - (fontHeight * yScale * 0.8f + iconHeight) * 0.5f;

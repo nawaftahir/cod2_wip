@@ -1225,16 +1225,14 @@ void R_SkinXModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex)
             R_XModelDebugBoxes(sceneEnt, ent, rg.modelDObj);
             R_XModelDebugAxes(sceneEnt, ent, rg.modelDObj);
         }
-        R_SetSceneEntSkinned(sceneEnt);
-        return;
+        goto skinned;
     }
     int boneCount = ri.XModelNumBones(model);
     float distance = R_GetModelLodDistance(ent->origin, ent->scale);
     int lod = ri.XModelGetLodForDist(model, distance);
     if (lod < 0)
     {
-        R_SetSceneEntSkinned(sceneEnt);
-        return;
+        goto skinned;
     }
     XSurface **surfaces;
     int *partBits;
@@ -1248,26 +1246,24 @@ void R_SkinXModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex)
             skinWarnFrame = frontEndDataOut->frameCount;
             ri.Printf(2, "MAX_SCENE_MATERIALS exceeded - not drawing surface\n");
         }
-        R_SetSceneEntSkinned(sceneEnt);
-        return;
+        goto skinned;
     }
     sceneEnt->materials = scene.sceneMaterials + firstMaterial;
     byte surfBuffer[3584];
-    byte *cursor = surfBuffer;
+    int size = 0;
     qboolean needSkinningSurf = 0;
     for (int index = 0; index < surfaceCount; ++index)
     {
         int bytes = R_PreSkinStaticSurface(sceneEnt, ent, smodelIndex, model,
-            surfaces[index], index, lod, &needSkinningSurf, cursor);
+            surfaces[index], index, lod, &needSkinningSurf, surfBuffer + size);
         if (!bytes)
         {
-            R_SetSceneEntSkinned(sceneEnt);
-            return;
+            goto skinned;
         }
-        cursor += bytes;
+        size += bytes;
     }
-    int offset = InterlockedExchangeAdd((long *)&frontEndDataOut->surfPos, cursor - surfBuffer);
-    if ((unsigned int)(offset + (cursor - surfBuffer)) > 0x20000)
+    int offset = InterlockedExchangeAdd((long *)&frontEndDataOut->surfPos, size);
+    if ((unsigned int)(offset + size) > 0x20000)
     {
         frontEndDataOut->surfPos = 0x20000;
         if (skinWarnFrame != frontEndDataOut->frameCount)
@@ -1279,7 +1275,7 @@ void R_SkinXModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex)
         return;
     }
     sceneEnt->surfs = (surfaceType_t *)(frontEndDataOut->surfsBuffer + offset);
-    memcpy(sceneEnt->surfs, surfBuffer, cursor - surfBuffer);
+    memcpy(sceneEnt->surfs, surfBuffer, size);
     sceneEnt->surfCount = surfaceCount;
     if (r_xdebug->current.integer)
     {
@@ -1288,8 +1284,7 @@ void R_SkinXModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex)
     }
     if (!needSkinningSurf)
     {
-        R_SetSceneEntSkinned(sceneEnt);
-        return;
+        goto skinned;
     }
     const DObjAnimMat *boneMatrix = ri.XModelGetBasePose(model);
     if (boneCount == 1)
@@ -1314,6 +1309,7 @@ void R_SkinXModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex)
         command.boneCount = (byte)boneCount;
         R_AddFrontendCmd(surfaceCount > 10 ? 7 : 6, &command);
     }
+skinned:
     R_SetSceneEntSkinned(sceneEnt);
 }
 
