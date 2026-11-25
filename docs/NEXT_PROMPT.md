@@ -1,57 +1,19 @@
-# gfx 1.0 next session: handoff + prompt
+Continue gfx 1.0 (gfx_d3d_mp_x86_s.dll) to whole-file SHA 4553b22d...f634f6 in cod2_wip/.worktrees/gfx-one on gfx/one.
+Read docs/NEXT_SESSION.md (11-25 late checkpoint), docs/KNOWLEDGE.md, docs/TRIED.md first.
 
-## Numbers (gfx/one a464d24f, release link, measured 11-25 late)
+State (s21, merge on gfx/one):
+- Release same-offset 1,772,598 / 1,851,392 (95.74%). .text 0x10a090 exact. Relocs 38357 vs 38356.
+- Function match (cmp.json, game objs): 2231/2674 fns, 565,051/636,623 B = 88.76%; 71,572 B left in 443 fns.
+  Biggest: r_dpvs 8.2K, r_bsp_load_obj 7.2K, rb_backend 7.1K, r_model 7.1K, r_material_load_obj 6.9K, rb_tess 3.6K, r_shadowcookie 3.1K.
+- Stable probe base: ~/gfx_tools/base/s21. Brief: ~/gfx_tools/measure/sz/BRIEF.md. Pool: POOL.txt.
 
-Same-offset 1,700,176 / 1,851,392 = 91.83%. Wrong bytes: 151,216.
+Order of attack:
+1. Last reloc: Material_ParseCodeConstantSource_r 8 vs 7 (lead_10019a80_pccs_voldot_7reloc = 7 relocs, slot 0x240 vs 0x220; win back 0x20).
+2. .rdata ~23 KB: wip_mtok_Com_MatchToken_inline (proven) blocked only by LoadPassVertexDecl 576 vs 592; first "." Com_MatchToken must stay a call in the bottom-check shape.
+3. .data/.bss: walk pre-r_init bss drift front to back (/tmp/dl_deltas.txt if still there), then lead_bss_101d1af0_GetRefAPI_re_local.
+4. Function bodies, per obj above, largest first. Every source lever allowed (if(0) stand-ins, volatile, pragmas, inline/noinline, placeholder names, stubs); no byte arrays, _emit or post-link patching.
 
-| Region | Wrong bytes | What it is |
-|---|---|---|
-| .text game block 0x10001000-0x10028000 | 94,041 | mostly drift from ~14 open 16-byte size steps (docs/steps.txt) |
-| .text game 0x10028000-0x10041db0 | 20,670 | unmatched fn bodies (regalloc/sched ties), few steps |
-| .text libs | 2,078 | CRT/D3DX residue |
-| .rdata | 24,431 | string order, PDB path record, data layout |
-| .reloc | 9,339 | follows .text drift; closes with it |
-| .data | 109 | .bss/.data placeholders (rgp 128 B early) |
-| headers | 2 | timestamp/checksum-type fields |
-
-.text 0x10a090 and .reloc 0x135dc are exact. Session 11-25 went 1,643,541 -> 1,700,176 (+56,635).
-
-## Fastest path (in order)
-
-1. Size steps in the game block (94 KB at stake). Each balanced fix shifts whole pages back on offset.
-   Loop: agent finds a size fix with tuprobe -> park patch in ~/gfx_tools/measure/sz + POOL.txt ->
-   `szgain.py` predicts (re-link gfx-one release first and delete /tmp/szgain.pkl, else stale) ->
-   `W=<worktree> szset.sh <label> <patches>` builds -> land if .text/.reloc exact and release so rises.
-   Open steps: FFT convention (r_water, two steps, +12-13 KB each with partners), R_ConvertSurfaceBones +16,
-   R_GenerateSceneCommands +16 (0x17f, needs 0x181), stubs 10020b00/10020b40 (+16 each, no confirmed name),
-   IncludeClass +32 (unlocks the two parked -48 material helpers), RB_SaveLightVisHistory -16.
-   Parked: XModelReadSurface +16, RegisterBuiltinImages +16 (single-TU only: full link drops .text 16 B,
-   find which fn moves), R_BuildShadowCookieList -16.
-2. Reloc balance: a set off by one reloc loses 15-50 KB. RDSL patch adds one; check every set.
-3. .rdata (24 KB): string order + data placement after .text settles.
-4. Same-size unmatched fns last: most near-misses are compiler ties (Material_Register esi push,
-   RB_ShowLightVisCachePoints reload swap, IntersectPlanes, R_XModelDebugAxes/Boxes); 7 big fns are
-   already byte-identical, check why the scorer leaves them unmatched.
-
-Pitfalls: tuprobe takes `r_water.cpp`, `universal/fft.cpp` (wrong path = TU silently from BASE);
-tuprobe exits 0 on compile errors (check .obj time); per-label release scripts only.
-
-## Estimate (not a promise)
-
-Easy steps are used up; each remaining one is a hard register/convention fix. At this session's rate
-(~4 balanced sets landed in ~3 h), expect several sessions to clear the game block, then .rdata.
-Whole-file SHA needs every byte; the last 1% (ties, headers, rdata order) is the slowest part.
-
-## Prompt to paste
-
-```
-Continue gfx 1.0 (gfx_d3d_mp_x86_s.dll) to whole-file SHA 4553b22d...f634f6 in
-cod2_wip/.worktrees/gfx-one on gfx/one. Read docs/NEXT_PROMPT.md, docs/NEXT_SESSION.md,
-docs/KNOWLEDGE.md, docs/TRIED.md first. State: release same-offset 1,700,176 / 1,851,392,
-.text 0x10a090, .reloc 0x135dc exact. Method: size-step pool (agents park patches in
-~/gfx_tools/measure/sz, I predict with szgain.py after re-linking release, build sets with
-szset.sh, land only exact .text/.reloc with higher release so). Start with the FFT calling
-convention (both r_water steps) and the IncludeClass +32 / stub owners, 4 agents max in own
-worktrees, tuprobe only. Commit as Nawaf, no Co-Authored-By, never push without "push it".
-Report release same-offset after every landed set.
-```
+Method: agents in own worktrees (tuprobe only, BASE=~/gfx_tools/base/<latest>), patches parked in ~/gfx_tools/measure/sz;
+I build sets with `BR=gfx/sNN-keep W=<gfx-sz> sh ~/gfx_tools/scripts/szset.sh sNN <patches>`, land when release so rises
+(tie re-rolls allowed), commit gfx/sNN-keep, merge to gfx/one, refresh the base snapshot.
+Commit as Nawaf, no Co-Authored-By, never push without "push it".
