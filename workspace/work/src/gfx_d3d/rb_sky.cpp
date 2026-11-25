@@ -250,7 +250,6 @@ static void RB_TessSunBillboardDx7(float width, float height, GfxColor color)
     vertices[2].xyz[0] -= width; vertices[2].xyz[1] -= height; vertices[2].xyz[2] -= 0.001f;
     vertices[3].xyz[0] -= width; vertices[3].xyz[1] += height; vertices[3].xyz[2] -= 0.001f;
 }
-#pragma optimize("p", off)
 
 // PINNED 1003b0c0: DX9 retains homogeneous W in all four vertices.
 static void RB_TessSunBillboard(float width, float height, GfxColor color)
@@ -289,6 +288,7 @@ static void RB_TessSunBillboard(float width, float height, GfxColor color)
     vertices[2].xyzw[0] -= offset[2]; vertices[2].xyzw[1] -= offset[0]; vertices[2].xyzw[2] += offset[1];
     vertices[3].xyzw[0] -= offset[2]; vertices[3].xyzw[1] += offset[0]; vertices[3].xyzw[2] += offset[1];
 }
+#pragma optimize("p", off)
 
 // Name unconfirmed; PINNED 1003b310/407: fraction of a width x height sun sprite that lands on screen
 float RB_SunSpriteScreenFraction(int width, int height)

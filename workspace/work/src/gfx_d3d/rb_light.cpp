@@ -87,7 +87,6 @@ int RB_GridVisLogIndex(int x, int y, int z, int insert);
 void RB_SetupEntityLighting(const GfxEntity *entity, GfxEntityLighting *lighting);
 static void RB_InterleaveLightColors(const float *colors, vec3_t *error);
 static void RB_AverageLightColors(const float *colors, float *average);
-static inline float RB_LightErrorIntensity(const float *color);
 static bool RB_FitDirectionalLight(int lightIndex, vec3_t *error, D3DLIGHT9 *lights);
 static int RB_DeriveAmbientEntityLights(const float *colors, float sunVisibility,
     D3DLIGHT9 *lights, int maxLights);
@@ -466,13 +465,6 @@ static void RB_AverageLightColors(const float *colors, float *average)
     average[2] *= 0.125f;
 }
 
-static inline float RB_LightErrorIntensity(const float *color)
-{
-    float blue = color[2] * 0.114f;
-    float red = color[0] * 0.299f;
-    float green = color[1] * 0.587f;
-    return blue + red + green;
-}
 
 static bool RB_FitDirectionalLight(int lightIndex, vec3_t *error, D3DLIGHT9 *lights)
 {
@@ -486,7 +478,8 @@ static bool RB_FitDirectionalLight(int lightIndex, vec3_t *error, D3DLIGHT9 *lig
 
     for (i = 0; i < 8; ++i)
     {
-        float intensity = RB_LightErrorIntensity(error[i]);
+        const float *color = error[i];
+        float intensity = color[2] * 0.114f + color[0] * 0.299f + color[1] * 0.587f;
         float weight = fabsf(intensity);
         VectorMA(direction, weight, lightBasis[i], direction);
         errorTotal += intensity * intensity;
@@ -537,7 +530,8 @@ static bool RB_FitDirectionalLight(int lightIndex, vec3_t *error, D3DLIGHT9 *lig
         error[i][0] -= ambient[0];
         error[i][1] -= ambient[1];
         error[i][2] -= ambient[2];
-        float intensity = RB_LightErrorIntensity(error[i]);
+        const float *color = error[i];
+        float intensity = color[2] * 0.114f + color[0] * 0.299f + color[1] * 0.587f;
         remainingError += intensity * intensity;
     }
     // PINNED float bits3ca3d70b, one ULP above the usual0.02f.

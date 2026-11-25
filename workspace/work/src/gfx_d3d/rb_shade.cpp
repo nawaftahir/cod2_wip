@@ -617,8 +617,11 @@ static void RB_GetCodeImage(int code, GfxImage **image, byte *samplerState)
             R_Error(ERR_DROP, "Tried to use 'sampler.sky' when it isn't valid\n");
         *image = rgp.world->skyImage; *samplerState = rgp.world->skySamplerState; return;
     case 17: case 18:
-        *image = backEnd.light[code - 17].def->attenuation.image;
-        *samplerState = backEnd.light[code - 17].def->attenuation.samplerState; return;
+    {
+        int lightIndex = code - 17;
+        *image = backEnd.light[lightIndex].def->attenuation.image;
+        *samplerState = backEnd.light[lightIndex].def->attenuation.samplerState; return;
+    }
     case 21: *image = dx.renderTargets[6].image; *samplerState = 0x31; return;
     case 23: *image = rgp.waterColorImage; *samplerState = 0x32; return;
     case 22: *image = rgp.sunHalfAngleImage; *samplerState = 0x32; return;
@@ -770,10 +773,15 @@ void RB_GetShaderCodeConstant(const MaterialArgumentCodeConst *code,
     const float **data, unsigned int *rowCount)
 {
     if (code->index < 187)
+    {
         *data = backEnd.codeConsts[code->index - 128];
+        *rowCount = code->rowCount;
+    }
     else
+    {
         *data = RB_GetCodeMatrix(code->index, code->firstRow, code->rowCount);
-    *rowCount = code->rowCount;
+        *rowCount = code->rowCount;
+    }
 }
 
 void RB_GetMaterialConstant(const char *name, const float **data,
@@ -1065,13 +1073,14 @@ void RB_SetupPassDx7(const GfxStateOverride *stateOverride,
                             samplerState = 6;
                             break;
                         default:
-                            break;
+                            goto setSampler;
                         }
                     }
                     break;
                 }
             }
         }
+    setSampler:
         RB_SetSampler(i, samplerState, image);
         RB_SetGenTexCoords(i, pass->genTexCoords[i]);
     }
