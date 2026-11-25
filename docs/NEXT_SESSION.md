@@ -29,3 +29,15 @@ Read docs/KNOWLEDGE.md tail and docs/TRIED.md before any probe.
 - b388d6fa + a8b32e61: TessCylinder 1005 (jpeg block 10040f30..100579f0 at drift 0) and Dot2Product copy moved to r_water_load (com_convexhull at 0). .text 0x10a070, tail from 10058220 at -32. so collapses while .text is not exact.
 - Tail fix route: floor(float) copy to com_math 100581e0 (rule: first TU in link order using floor(float); rb_backend floorf + rb_shade off floor(float)) costs RB_GetObjectiveColorDx7 (schedule flip, every spelling tried) + RB_RenderDrawSurfList +32 (retail inlines RB_PushMatrixStack and the in-loop near-clip restore). Patch: ~/gfx_tools/measure/tail_floorf_rdsl.patch.
 - Open blockers, highest value: (1) ObjectiveColorDx7 under the floor move, (2) RenderDrawSurfList inlining, (3) R_AddDrawSurf convention, (4) R_DrawConsoleText regs.
+
+## 2026-11-25 parallel session (gfx/one f76cc197, so 1,613,320, game 1700/2123, .text/.reloc exact)
+- Main lever: game code 0x10002000-0x10027000 (~150 KB) is off-offset behind small size steps. Map deltas with bind.json
+  (t) vs gfx.map VA; first step R_LoadLightmaps 0x606 vs retail 0x613 (three separate (high0<<20)*wide0 products, param in ebp).
+- Root binders: RB_SetupPassDx7 (48 B short; `default: goto` gives the 0..5 table) gates ~20 byte-identical fns;
+  RB_GetCodeImage enters `code` in ebx in retail (caller-decided). R_SetPicmip 1 B (store from eax).
+- Parked sets: ~/gfx_tools/measure/b5_portal_shadow_set.patch (.text -0x20; needs LoadLightmaps +16, CreateShadowCookie +16
+  whose extra 4 B frame slot is dead), stage_bool_pixelargs.patch (needs LoadPassOptionsDx7 0x61), outdoor_m0_set.patch
+  (orphans unnamed).
+- FloatAsInt: retail has only the com_math.h inline (100017f0); our rb_fog extern copy is +16. Pointer-param change is OK
+  under the asm-hash rule if asm lines are unchanged; lands with RB_DrawLines3D +16.
+- Keep <= 4 parallel builds on this machine.
