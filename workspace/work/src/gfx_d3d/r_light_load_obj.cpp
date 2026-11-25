@@ -18,7 +18,8 @@ const byte *R_LoadLightImage(const byte *data, GfxLightImage *image)
 GfxLightDef *R_LoadLightDef(const char *name)
 {
     void *buffer;
-    int length = ri.FS_ReadFile(va("lights/%s", name), &buffer);
+    const char *filename = va("lights/%s", name);
+    int length = ri.FS_ReadFile(filename, &buffer);
     if (length < 0)
         return 0;
     if (!length)
@@ -27,14 +28,13 @@ GfxLightDef *R_LoadLightDef(const char *name)
         return 0;
     }
     GfxLightDef *definition = (GfxLightDef *)ri.Hunk_AllocInternal(sizeof(GfxLightDef));
-    char *copy = (char *)ri.Hunk_AllocInternal(strlen(name) + 1);
-    definition->name = copy;
+    definition->name = (char *)ri.Hunk_AllocInternal(strlen(name) + 1);
     const byte *data = (const byte *)buffer;
     definition->type = *data++;
     data = R_LoadLightImage(data, &definition->cookie);
     R_LoadLightImage(data, &definition->attenuation);
-    strcpy(copy, name);
-    I_strlwr(copy);
+    strcpy((char *)definition->name, name);
+    I_strlwr((char *)definition->name);
     ri.FS_FreeFile(buffer);
     return definition;
 }
