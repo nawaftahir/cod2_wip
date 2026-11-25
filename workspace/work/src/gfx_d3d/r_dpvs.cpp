@@ -297,8 +297,8 @@ void R_GetSidePlaneNormals(const vec3_t *winding, int vertexCount, vec3_t *norma
     }
 }
 
-// Names unconfirmed; PINNED out-of-line copies 100061d0, 10006210, 10006260.
-inline bool R_DpvsPlaneNearCornerBehind(const DpvsPlane *plane, const float *bounds)
+// Names unconfirmed; PINNED out-of-line copies 100061d0, 10006210, 10006260 (NearCornerBehind not inline: no caller left, copy stays).
+bool R_DpvsPlaneNearCornerBehind(const DpvsPlane *plane, const float *bounds)
 {
     return R_DpvsPlaneNearCornerDist(plane, bounds) <= 0.0f;
 }
@@ -425,7 +425,7 @@ __declspec(noinline) bool R_IsAabbOutsideView(DpvsPlane *planes, int planeCount,
             if (stackLevel > plane->u.frontal)
                 continue;
             plane->u.frontal = 255;
-            if (!R_DpvsPlaneNearCornerBehind(plane, bounds))
+            if (R_DpvsPlaneNearCornerInFront(plane, bounds))
                 occluded = false;
             else
                 plane->u.frontal = (byte)stackLevel;
