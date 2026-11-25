@@ -2011,47 +2011,45 @@ void RB_DrawLines3D(int count, int width, const GfxPointVertex *verts, bool dept
     RB_SetTessTechnique(rgp.lineMaterial, 3, 31);
     if (!depthTest)
     {
-        // Preserve both PC stores without claiming historical volatile provenance.
-        volatile unsigned int *bits = &((GfxLineMaterialStateView *)rgp.lineMaterial)->stateBits[1];
-        unsigned int cleared = *bits & ~0xeu;
-        *bits = cleared;
-        *bits = cleared | 2;
+        GfxLineMaterialStateView *material = (GfxLineMaterialStateView *)rgp.lineMaterial;
+        unsigned int old = material->stateBits[1];
+        volatile unsigned int *bits = &material->stateBits[1];
+        *bits = old & ~0xeu;
+        *bits = (old & ~0xeu) | 2;
     }
     D3DMATRIX identity;
     MatrixIdentity44(identity.m);
     backEnd.codeMatrixStack[backEnd.codeMatrixStackLevel].projection.matrix[0] = identity;
     RB_ProjectionMatrixChanged();
     RB_SetViewMatrix(&identity);
-    const D3DMATRIX *matrix = &backEnd.viewParms->viewProjectionMatrix;
-    float scaleX = (float)width / (float)dxState.renderTargetWidth;
-    float scaleY = (float)width / (float)dxState.renderTargetHeight;
-    for (; count > 0; --count, verts += 2)
+    const float *transform = &backEnd.viewParms->viewProjectionMatrix.m[0][0];
+    float invWidth = (float)width / (float)dxState.renderTargetWidth;
+    float invHeight = (float)width / (float)dxState.renderTargetHeight;
+    for (int lineIndex = 0; lineIndex < count; ++lineIndex)
     {
-        float from[4], to[4];
-        from[0] = verts[0].xyz[0] * matrix->m[0][0] + verts[0].xyz[1] * matrix->m[1][0]
-            + verts[0].xyz[2] * matrix->m[2][0] + matrix->m[3][0];
-        from[1] = verts[0].xyz[1] * matrix->m[1][1] + verts[0].xyz[2] * matrix->m[2][1]
-            + verts[0].xyz[0] * matrix->m[0][1] + matrix->m[3][1];
-        from[2] = verts[0].xyz[2] * matrix->m[2][2] + verts[0].xyz[0] * matrix->m[0][2]
-            + verts[0].xyz[1] * matrix->m[1][2] + matrix->m[3][2];
-        from[3] = verts[0].xyz[1] * matrix->m[1][3] + verts[0].xyz[2] * matrix->m[2][3]
-            + verts[0].xyz[0] * matrix->m[0][3] + matrix->m[3][3];
-        to[0] = verts[1].xyz[2] * matrix->m[2][0] + verts[1].xyz[1] * matrix->m[1][0]
-            + verts[1].xyz[0] * matrix->m[0][0] + matrix->m[3][0];
-        to[1] = verts[1].xyz[2] * matrix->m[2][1] + verts[1].xyz[1] * matrix->m[1][1]
-            + verts[1].xyz[0] * matrix->m[0][1] + matrix->m[3][1];
-        to[2] = verts[1].xyz[0] * matrix->m[0][2] + verts[1].xyz[2] * matrix->m[2][2]
-            + verts[1].xyz[1] * matrix->m[1][2] + matrix->m[3][2];
-        to[3] = verts[1].xyz[2] * matrix->m[2][3] + verts[1].xyz[1] * matrix->m[1][3]
-            + verts[1].xyz[0] * matrix->m[0][3] + matrix->m[3][3];
+        const GfxPointVertex *v[2];
+        float xyz[2][4];
         float delta[2];
-        delta[0] = from[3] * to[1] - from[1] * to[3];
-        delta[1] = from[0] * to[3] - from[3] * to[0];
+        float offset[2][2];
+        v[0] = &verts[2 * lineIndex];
+        xyz[0][0] = transform[8] * v[0]->xyz[2] + v[0]->xyz[1] * transform[4] + transform[0] * v[0]->xyz[0] + transform[12];
+        xyz[0][1] = transform[1] * v[0]->xyz[0] + transform[9] * v[0]->xyz[2] + transform[5] * v[0]->xyz[1] + transform[13];
+        xyz[0][2] = v[0]->xyz[1] * transform[6] + transform[2] * v[0]->xyz[0] + v[0]->xyz[2] * transform[10] + transform[14];
+        xyz[0][3] = transform[3] * v[0]->xyz[0] + transform[11] * v[0]->xyz[2] + transform[7] * v[0]->xyz[1] + transform[15];
+        v[1] = &verts[2 * lineIndex + 1];
+        xyz[1][0] = transform[0] * v[1]->xyz[0] + v[1]->xyz[1] * transform[4] + transform[8] * v[1]->xyz[2] + transform[12];
+        xyz[1][1] = v[1]->xyz[0] * transform[1] + transform[5] * v[1]->xyz[1] + transform[9] * v[1]->xyz[2] + transform[13];
+        xyz[1][2] = v[1]->xyz[1] * transform[6] + v[1]->xyz[2] * transform[10] + transform[2] * v[1]->xyz[0] + transform[14];
+        xyz[1][3] = v[1]->xyz[0] * transform[3] + transform[7] * v[1]->xyz[1] + transform[11] * v[1]->xyz[2] + transform[15];
+        delta[0] = xyz[1][1] * xyz[0][3] - xyz[0][1] * xyz[1][3];
+        delta[1] = xyz[0][0] * xyz[1][3] - xyz[1][0] * xyz[0][3];
         Vec2Normalize(delta);
-        delta[0] *= scaleX;
-        delta[1] *= scaleY;
-        float fromX = from[3] * delta[0], fromY = from[3] * delta[1];
-        float toX = to[3] * delta[0], toY = to[3] * delta[1];
+        delta[0] = delta[0] * invWidth;
+        delta[1] = delta[1] * invHeight;
+        offset[0][0] = xyz[0][3] * delta[0];
+        offset[0][1] = xyz[0][3] * delta[1];
+        offset[1][0] = xyz[1][3] * delta[0];
+        offset[1][1] = xyz[1][3] * delta[1];
         if (tess.vertexCount + 4 > 5450 || tess.indexCount + 6 > 0x100000)
             RB_TessOverflow();
         tess.indices[tess.indexCount] = (unsigned short)(tess.vertexCount + 3);
@@ -2061,24 +2059,25 @@ void RB_DrawLines3D(int count, int width, const GfxPointVertex *verts, bool dept
         tess.indices[tess.indexCount + 4] = (unsigned short)(tess.vertexCount);
         tess.indices[tess.indexCount + 5] = (unsigned short)(tess.vertexCount + 1);
         tess.indexCount += 6;
-        RB_SetVertex4D(tess.vertexCount, from[0] - fromX, from[1] - fromY,
-            from[2], from[3], 0.0f, 0.0f, (const GfxColor *)verts[0].color);
-        RB_SetVertex4D(tess.vertexCount + 1, to[0] - toX, to[1] - toY,
-            to[2], to[3], 0.0f, 1.0f, (const GfxColor *)verts[1].color);
-        RB_SetVertex4D(tess.vertexCount + 2, to[0] + toX, to[1] + toY,
-            to[2], to[3], 1.0f, 1.0f, (const GfxColor *)verts[1].color);
-        RB_SetVertex4D(tess.vertexCount + 3, from[0] + fromX, from[1] + fromY,
-            from[2], from[3], 1.0f, 0.0f, (const GfxColor *)verts[0].color);
+        RB_SetVertex4D(tess.vertexCount, xyz[0][0] - offset[0][0], xyz[0][1] - offset[0][1],
+            xyz[0][2], xyz[0][3], 0.0f, 0.0f, (const GfxColor *)v[0]->color);
+        RB_SetVertex4D(tess.vertexCount + 1, xyz[1][0] - offset[1][0], xyz[1][1] - offset[1][1],
+            xyz[1][2], xyz[1][3], 0.0f, 1.0f, (const GfxColor *)v[1]->color);
+        RB_SetVertex4D(tess.vertexCount + 2, xyz[1][0] + offset[1][0], xyz[1][1] + offset[1][1],
+            xyz[1][2], xyz[1][3], 1.0f, 1.0f, (const GfxColor *)v[1]->color);
+        RB_SetVertex4D(tess.vertexCount + 3, xyz[0][0] + offset[0][0], xyz[0][1] + offset[0][1],
+            xyz[0][2], xyz[0][3], 1.0f, 0.0f, (const GfxColor *)v[0]->color);
         tess.vertexCount += 4;
     }
     RB_EndSurface();
     RB_SetMatricesForView(backEnd.viewParms);
     if (!depthTest)
     {
-        volatile unsigned int *bits = &((GfxLineMaterialStateView *)rgp.lineMaterial)->stateBits[1];
-        unsigned int cleared = *bits & ~0xeu;
-        *bits = cleared;
-        *bits = cleared | 4;
+        GfxLineMaterialStateView *material = (GfxLineMaterialStateView *)rgp.lineMaterial;
+        unsigned int old = material->stateBits[1];
+        volatile unsigned int *bits = &material->stateBits[1];
+        *bits = old & ~0xeu;
+        *bits = (old & ~0xeu) | 4;
     }
 }
 

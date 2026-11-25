@@ -2932,15 +2932,15 @@ void GetRotatedBounds( const vec3_t bounds[2], const vec3_t origin, const vec3_t
 		out[0][i] = origin[i];
 		out[1][i] = origin[i];
 
-		offset = FloatAsInt(axis[0][i]) < 0 ? 12 : 0;
+		offset = FloatAsInt(&axis[0][i]) < 0 ? 12 : 0;
 		out[0][i] += ((const float *)((const char *)bounds + offset))[0] * axis[0][i];
 		out[1][i] += ((const float *)((const char *)bounds - offset))[3] * axis[0][i];
 
-		offset = FloatAsInt(axis[1][i]) < 0 ? 12 : 0;
+		offset = FloatAsInt(&axis[1][i]) < 0 ? 12 : 0;
 		out[0][i] += ((const float *)((const char *)bounds + offset))[1] * axis[1][i];
 		out[1][i] += ((const float *)((const char *)bounds - offset))[4] * axis[1][i];
 
-		offset = FloatAsInt(axis[2][i]) < 0 ? 12 : 0;
+		offset = FloatAsInt(&axis[2][i]) < 0 ? 12 : 0;
 		out[0][i] += ((const float *)((const char *)bounds + offset))[2] * axis[2][i];
 		out[1][i] += ((const float *)((const char *)bounds - offset))[5] * axis[2][i];
 	}
