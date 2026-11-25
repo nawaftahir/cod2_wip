@@ -1,4 +1,4 @@
-total ours 38356 retail 38356
+total ours 38357 retail 38356
 page 0x10002000 ours 87 retail 90 (-3)
    0x100029b0 ?R_LoadSurfaces@@YAXPAUGfxBspLoad@@@Z                    ours  40 retail  43  size 1008/1008 retail@0x100029c0  unbound
 page 0x10003000 ours 100 retail 99 (+1)
@@ -58,14 +58,8 @@ page 0x1002f000 ours 186 retail 187 (-1)
    0x1002f430 ?RB_RenderDrawSurfList@@YAXPAUGfxDrawSurf@@HHH@Z         ours  45 retail  46  size 1232/1232 retail@0x1002f430  unbound
    0x1002f990 ?RB_SetShadowCookieCmd@@YAXPAUGfxRenderCommandExecState@ ours  14 retail  18  size 144/192 retail@0x1002f990  unbound
    0x1002fa20 ?RB_SetCodeConstant@@YAXHMMMM@Z                          ours   4 retail  11  size 48/160 retail@0x1002fa50  unbound
-page 0x10036000 ours 109 retail 106 (+3)
-   0x100368a0 ?RB_LightErrorIntensity@@YAMPBM@Z                        ours   3 retail 111  size 32/2800 retail@0x100368a0  unbound
-page 0x10037000 ours 231 retail 235 (-4)
+page 0x10037000 ours 233 retail 235 (-2)
 page 0x10038000 ours 236 retail 234 (+2)
-   0x10038290 ?RB_GetSModelCacheVb@@YAPAUIDirect3DVertexBuffer9@@XZ    ours   1 retail   0  size 16/16 retail@0x10038260  unbound
-   0x100389c0 ?RB_GetCodeImage@@YAXHPAPAUGfxImage@@PAE@Z               ours  62 retail  38  size 640/512 retail@0x100389a0  unbound
-page 0x10039000 ours 150 retail 151 (-1)
-   0x10039b70 ?RB_SetupPassDx7@@YAXPBUGfxStateOverride@@PBUMaterialPas ours  51 retail  56  size 1088/1216 retail@0x10039b40  unbound
-page 0x1003a000 ours 247 retail 248 (-1)
+   0x10038270 ?RB_GetSModelCacheVb@@YAPAUIDirect3DVertexBuffer9@@XZ    ours   1 retail   0  size 16/16 retail@0x10038260  unbound
 page 0x10040000 ours 145 retail 144 (+1)
    0x10040df0 ?RB_SetParticleCloudConstants@@YAXPBUGfxEntity@@@Z       ours  13 retail  12  size 320/320 retail@0x10040df0  unbound
