@@ -14,6 +14,9 @@ void RB_SetDepthRange(float nearValue, float farValue);
 void RB_SetAnisotropy();
 
 // PINNED retail 0x101906b0, indexed by r_textureMode
+// DWORD view of a float for SetRenderState
+#define FloatAsInt(value) (*(const DWORD *)(value))
+
 static const unsigned char defaultSamplerStateTable[] = { 1, 2, 6, 10, 11 };
 static void RB_GetSamplerFilterModes(unsigned char samplerState, DWORD *minFilter, DWORD *magFilter);
 __declspec(noinline) void RB_SetSampler(int samplerIndex, unsigned char samplerState, GfxImage *image);
@@ -457,11 +460,11 @@ void RB_ChangeState_1(int stateBits1)
 		if (dx.slopeScaleDepthBias)
 		{
 			float scale = offsetUnits * r_polygonOffsetScale->current.value;
-			R_DX_CALL(dx.device->SetRenderState( D3DRS_SLOPESCALEDEPTHBIAS, *(DWORD *)&scale ));
+			R_DX_CALL(dx.device->SetRenderState( D3DRS_SLOPESCALEDEPTHBIAS, FloatAsInt( &scale ) ));
 		}
 		else
 			bias *= 2.0f;
-		R_DX_CALL(dx.device->SetRenderState( D3DRS_DEPTHBIAS, *(DWORD *)&bias ));
+		R_DX_CALL(dx.device->SetRenderState( D3DRS_DEPTHBIAS, FloatAsInt( &bias ) ));
 	}
 	if (stateBits1 & 0x40)
 	{
