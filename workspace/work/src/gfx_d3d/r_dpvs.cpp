@@ -581,9 +581,10 @@ static void R_ProjectPortal(int vertexCount, const vec3_t *winding, float *mins,
     for (index = 0; index < vertexCount; ++index)
     {
         const float *xyz = winding[index];
-        float w = portalViewProjectionMatrix->m[0][3] * xyz[0]
-            + portalViewProjectionMatrix->m[2][3] * xyz[2]
-            + portalViewProjectionMatrix->m[1][3] * xyz[1] + portalViewProjectionMatrix->m[3][3];
+        float w = portalViewProjectionMatrix->m[0][3] * xyz[0];
+        w += portalViewProjectionMatrix->m[2][3] * xyz[2];
+        w += portalViewProjectionMatrix->m[1][3] * xyz[1];
+        w += portalViewProjectionMatrix->m[3][3];
         if (w < 0.125f)
         {
             mins[0] = -1.0f;
@@ -594,12 +595,16 @@ static void R_ProjectPortal(int vertexCount, const vec3_t *winding, float *mins,
             return;
         }
         float invW = 1.0f / w;
-        screenSpaceWinding[index][0] = (portalViewProjectionMatrix->m[2][0] * xyz[2]
-            + portalViewProjectionMatrix->m[1][0] * xyz[1] + xyz[0] * portalViewProjectionMatrix->m[0][0]
-            + portalViewProjectionMatrix->m[3][0]) * invW;
-        screenSpaceWinding[index][1] = (portalViewProjectionMatrix->m[0][1] * xyz[0]
-            + portalViewProjectionMatrix->m[2][1] * xyz[2] + portalViewProjectionMatrix->m[1][1] * xyz[1]
-            + portalViewProjectionMatrix->m[3][1]) * invW;
+        float x = portalViewProjectionMatrix->m[2][0] * xyz[2];
+        x += portalViewProjectionMatrix->m[1][0] * xyz[1];
+        x += xyz[0] * portalViewProjectionMatrix->m[0][0];
+        x += portalViewProjectionMatrix->m[3][0];
+        screenSpaceWinding[index][0] = x * invW;
+        float y = portalViewProjectionMatrix->m[0][1] * xyz[0];
+        y += portalViewProjectionMatrix->m[2][1] * xyz[2];
+        y += portalViewProjectionMatrix->m[1][1] * xyz[1];
+        y += portalViewProjectionMatrix->m[3][1];
+        screenSpaceWinding[index][1] = y * invW;
         if (mins[0] > screenSpaceWinding[index][0]) mins[0] = screenSpaceWinding[index][0];
         if (maxs[0] < screenSpaceWinding[index][0]) maxs[0] = screenSpaceWinding[index][0];
         if (mins[1] > screenSpaceWinding[index][1]) mins[1] = screenSpaceWinding[index][1];
