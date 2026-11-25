@@ -643,7 +643,7 @@ void R_CubemapLightingForDir(float (**linearColors)[3], int width, int height, c
                 yCoord = ((y + 0.5f) + (y + 0.5f)) / height - 1.0f;
                 xCoord = ((x + 0.5f) + (x + 0.5f)) / width - 1.0f;
                 R_GetDirForCubemapPixel(faceIndex, xCoord, yCoord, sourceDir);
-                facing = sourceDir[0] * dir[0] + sourceDir[1] * dir[1] + sourceDir[2] * dir[2];
+                facing = sourceDir[0] * dir[0] + (sourceDir[1] * dir[1] + sourceDir[2] * dir[2]);
                 if (!(facing <= 0.0f))
                 {
                     VectorMA(color, facing, linearColors[faceIndex][y * width + x], color);

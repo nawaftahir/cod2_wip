@@ -343,7 +343,7 @@ static void R_OptimizeModel(XAssetHeader header, void *data);
 void R_OptimizeAllModels();
 
 // Name unconfirmed: DObjAnimMat to 4x4 skeleton matrix.
-void R_ConvertAnimMatToSkelMat(const DObjAnimMat *in, DObjSkelMat *out)
+inline void R_ConvertAnimMatToSkelMat(const DObjAnimMat *in, DObjSkelMat *out)
 {
     float xx, xy, xz, xw, yy, yz, yw, zz, zw;
     float scaledQuat[3];
@@ -1171,10 +1171,10 @@ static __declspec(noinline) void R_ConvertSurfaceBones(const SkinXModelCmd *cmd,
 {
     int count = cmd->boneCount;
     const DObjAnimMat *in = cmd->mat;
-    for (int index = 0; index < count; ++index, ++in, ++out)
+    for (int index = 0; index < count; ++index, ++in)
     {
         if (cmd->surfacePartBits[index >> 5] & (1u << (index & 31)))
-            R_ConvertAnimMatToSkelMat(in, out);
+            R_ConvertAnimMatToSkelMat(in, &out[index]);
     }
 }
 

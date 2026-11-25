@@ -1056,8 +1056,8 @@ static void R_DrawCellEntities(const GfxCell *cell, DpvsPlane *planes, int plane
 // PINNED 100084c0/161: broad model bounds are scaled and translated, not rotated.
 static void R_GetModelEntityBounds(int entIndex, float *mins, float *maxs)
 {
-    const GfxEntity *ent = &scene.def.entities[entIndex];
     const GfxSceneEntity *sceneEnt = &scene.sceneEnts[entIndex];
+    const GfxEntity *ent = &scene.def.entities[entIndex];
     const DObj *obj = sceneEnt->u.obj;
     if (ent->reType != 0)
     {
@@ -1314,19 +1314,20 @@ static void R_AddStaticModelDirect(int smodelIndex)
 static void R_AddStaticModelWithCull(int smodelIndex, DpvsPlane *planes,
     int planeCount, int stackLevel)
 {
-    if (rg.smodelDyncs[smodelIndex].viewCount == scene.viewCount)
+    GfxStaticModelDynamic *dync = &rg.smodelDyncs[smodelIndex];
+    if (dync->viewCount == scene.viewCount)
         return;
     int viewCount = scene.viewCount;
     const GfxStaticModelInstance *instance = &rgp.world->smodelInsts[smodelIndex];
     if (instance->cullDist != 0.0f && instance->cullDist <
         Vec3Distance(instance->origin, rg.lodParms.origin) * rg.lodParms.scale + rg.lodParms.bias)
     {
-        rg.smodelDyncs[smodelIndex].viewCount = viewCount;
+        dync->viewCount = viewCount;
         return;
     }
     if (R_IsBoundsOutsideView(planes, planeCount, instance->mins, stackLevel))
         return;
-    rg.smodelDyncs[smodelIndex].viewCount = scene.viewCount;
+    dync->viewCount = scene.viewCount;
     R_PUBLISH_STATIC_MODEL(smodelIndex, instance);
 }
 

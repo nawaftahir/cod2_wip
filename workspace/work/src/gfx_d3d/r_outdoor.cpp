@@ -178,6 +178,15 @@ void R_CreateOutdoorImage(GfxImage *image)
     ri.Hunk_FreeTempMemory(outdoorGlob.pic);
 }
 
+// Name unconfirmed; PINNED 10020b00/14, no retail callers or pointers.
+void R_OutdoorClear16(unsigned int *out)
+{
+    out[0] = 0;
+    out[1] = 0;
+    out[2] = 0;
+    out[3] = 0;
+}
+
 extern const dvar_t *r_zFeather;
 extern DxGlobals dx;
 
@@ -193,4 +202,9 @@ Bool R_IsZFeatherActive()
     if (r_rendererInUse->current.integer == 2)
         return false;
     return r_zFeather->current.enabled;
+}
+
+// Name unconfirmed; PINNED 10020b40 empty body, no retail callers or pointers.
+void R_OutdoorNop()
+{
 }

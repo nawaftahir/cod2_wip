@@ -49,10 +49,9 @@ XSurface *XModelReadSurface(XModel *model, int *partBits, const byte **pos, Allo
     short triCount;
     byte numWeights;
     int size;
-    int vertIndex;
+    short vertIndex;
     int weightIndex;
     int triIndex;
-    int paddedTriCount;
 
     surface = (XSurface *)Alloc(sizeof(XSurface));
     model->memUsage += sizeof(XSurface);
@@ -112,12 +111,10 @@ XSurface *XModelReadSurface(XModel *model, int *partBits, const byte **pos, Allo
             {
                 vert->boneWeight = **pos;
                 *pos += 1;
-                vertPtr += sizeof(XVertexInfo);
+                blend = (XBlendInfo *)(vertPtr + sizeof(XVertexInfo));
                 for (weightIndex = 0; weightIndex < numWeights; weightIndex++)
-                {
-                    XModelReadBlendInfo(pos, (XBlendInfo *)vertPtr, partBits);
-                    vertPtr += sizeof(XBlendInfo);
-                }
+                    XModelReadBlendInfo(pos, blend++, partBits);
+                vertPtr = (byte *)blend;
                 continue;
             }
         }
@@ -132,13 +129,12 @@ XSurface *XModelReadSurface(XModel *model, int *partBits, const byte **pos, Allo
 
     // Odd triangle counts get a degenerate pad triangle.
     triCount = surface->triCount;
-    paddedTriCount = (triCount + 1) & ~1;
     surface->triIndices = (int (*)[4])Alloc((triCount * 3 + 3) * sizeof(unsigned short));
-    for (triIndex = 0; triIndex < surface->triCount * 3; triIndex++)
+    for (triIndex = 0; triIndex < triCount * 3; triIndex++)
     {
         ((unsigned short *)surface->triIndices)[triIndex] = Buf_Read<unsigned short>(pos);
     }
-    if (paddedTriCount != surface->triCount)
+    if (surface->triCount & 1)
     {
         ((unsigned short *)surface->triIndices)[triIndex] = ((unsigned short *)surface->triIndices)[triIndex - 1];
         ((unsigned short *)surface->triIndices)[triIndex + 1] = ((unsigned short *)surface->triIndices)[triIndex - 1];

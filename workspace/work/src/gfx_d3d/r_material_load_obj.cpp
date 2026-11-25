@@ -98,7 +98,7 @@ void Material_SetPassOptionDx7(const PassOptionDx7 *option,
 void Material_InitPassOptionsDx7(MaterialPassDx7 *pass);
 static void Material_ParsePassOptionDx7(const char **text, MaterialPassDx7 *pass,
     Bool *finished, Bool *error);
-Bool Material_LoadPassOptionsDx7(const char **text, MaterialPassDx7 *pass);
+int Material_LoadPassOptionsDx7(const char **text, MaterialPassDx7 *pass);
 Bool Material_ParseIndex(const char **text, int expected);
 Bool Material_ParseNamedIndex(const char **text, const char *name, int expected);
 Bool Material_ParseTextureArgumentDx7(const char **text, int samplerIndex, int *argument);
@@ -261,7 +261,7 @@ Bool Material_ParseIndex(const char **text, int expected);
 Bool Material_ParseNamedIndex(const char **text, const char *name, int expected);
 static void Material_ParsePassOptionDx7(const char **text, MaterialPassDx7 *pass,
     Bool *finished, Bool *error);
-Bool Material_LoadPassOptionsDx7(const char **text, MaterialPassDx7 *pass);
+int Material_LoadPassOptionsDx7(const char **text, MaterialPassDx7 *pass);
 Bool Material_ParseTextureArgumentDx7(const char **text, int samplerIndex, int *argument);
 Bool Material_ParseTextureArgumentsDx7(const char **text, int samplerIndex,
     int argumentCount, int *stageBits);
@@ -403,7 +403,7 @@ Bool Material_SetPassShaderArguments(const char **text, const MaterialShader *sh
 Bool Material_LoadPassDx9(const char **text, MaterialPassDx9 *pass, byte *techFlags);
 static void Material_ParsePassOptionDx7(const char **text, MaterialPassDx7 *pass,
     Bool *finished, Bool *error);
-Bool Material_LoadPassOptionsDx7(const char **text, MaterialPassDx7 *pass);
+int Material_LoadPassOptionsDx7(const char **text, MaterialPassDx7 *pass);
 Bool Material_ParseTextureArgumentDx7(const char **text, int samplerIndex, int *argument);
 Bool Material_ParseTextureArgumentsDx7(const char **text, int samplerIndex,
     int argumentCount, int *stageBits);
@@ -481,6 +481,17 @@ HRESULT IncludeClass::Open(D3DXINCLUDE_TYPE includeType, LPCSTR filename, LPCVOI
 HRESULT IncludeClass::Close(LPCVOID data)
 {
     return 0;
+}
+
+// 10018320: uncalled empty stub, name unconfirmed.
+void Material_Stub10018320()
+{
+}
+
+// 10018330: uncalled, name unconfirmed.
+int Material_Stub10018330(int a, int b)
+{
+    return a + b;
 }
 
 // PINNED 10018340 (7 B); name from KisakCOD.
@@ -1004,31 +1015,27 @@ __declspec(noinline) Bool Material_ParseArrayOffset(const char **text, int array
 static __declspec(noinline) Bool Material_CodeSamplerSource_r(const char **text, int offset,
     const CodeSamplerSource *sources, MaterialShaderArgument *argument)
 {
-    int index;
     int arrayOffset;
     if (!Com_MatchToken(text, ".", 1))
         return 0;
     const char *token = Com_Parse(text);
-    for (index = 0; ; ++index)
+    const CodeSamplerSource *source = sources;
+    while (source->name && strcmp(token, source->name))
+        ++source;
+    if (!source->name)
     {
-        if (!sources[index].name)
-        {
-            Com_ScriptWarning("unknown sampler source '%s'\n", token);
-            return 0;
-        }
-        if (!strcmp(token, sources[index].name))
-            break;
+        Com_ScriptWarning("unknown sampler source '%s'\n", token);
+        return 0;
     }
-    if (sources[index].arrayCount)
+    if (source->arrayCount)
     {
-        if (!Material_ParseArrayOffset(text, sources[index].arrayCount,
-                sources[index].arrayStride, &arrayOffset))
+        if (!Material_ParseArrayOffset(text, source->arrayCount, source->arrayStride, &arrayOffset))
             return 0;
         offset += arrayOffset;
     }
-    if (sources[index].subtable)
-        return Material_CodeSamplerSource_r(text, offset, sources[index].subtable, argument);
-    argument->u.codeSampler = sources[index].source + offset;
+    if (source->subtable)
+        return Material_CodeSamplerSource_r(text, offset, source->subtable, argument) != 0;
+    argument->u.codeSampler = source->source + offset;
     return 1;
 }
 
@@ -1173,13 +1180,11 @@ static __declspec(noinline) Bool Material_ParseCodeConstantSource_r(const char *
     if (!Com_MatchToken(text, ".", 1))
         return 0;
     const char *token = Com_Parse(text);
-    int index;
-    for (index = 0; sources[index].name; ++index)
-        if (!strcmp(token, sources[index].name))
-            break;
-    if (sources[index].name)
+    const CodeConstantSource *entry = sources;
+    while (entry->name && strcmp(token, entry->name))
+        ++entry;
+    if (entry->name)
     {
-        const CodeConstantSource *entry = &sources[index];
         if (entry->arrayCount)
         {
             int arrayOffset;
@@ -1195,7 +1200,7 @@ static __declspec(noinline) Bool Material_ParseCodeConstantSource_r(const char *
         if (entry->subtable)
             return Material_ParseCodeConstantSource_r(text, routing, offset,
                 entry->subtable, argument);
-        int source = sources[index].source + offset;
+        int source = entry->source + offset;
         if (source < 187)
         {
             argument->u.codeConst.index = (unsigned short)source;
@@ -1675,7 +1680,7 @@ void Material_SetPassOptionDx7(const PassOptionDx7 *option,
 
 void Material_InitPassOptionsDx7(MaterialPassDx7 *pass)
 {
-    for (int index = 0; index != 5; ++index)
+    for (unsigned int index = 0; index != 5; ++index)
         Material_SetPassOptionDx7(&s_passOptionsDx7[index], pass, 0);
 }
 
@@ -1698,19 +1703,19 @@ static void Material_ParsePassOptionDx7(const char **text, MaterialPassDx7 *pass
     Com_UngetToken();
 }
 
-Bool Material_LoadPassOptionsDx7(const char **text, MaterialPassDx7 *pass)
+int Material_LoadPassOptionsDx7(const char **text, MaterialPassDx7 *pass)
 {
     Bool finished;
     Bool error;
     Material_InitPassOptionsDx7(pass);
-    error = 0;
     finished = 0;
-    while (!error)
+    error = 0;
+    do
     {
-        Material_ParsePassOptionDx7(text, pass, &finished, &error);
-        if (finished)
+        if (error)
             break;
-    }
+        Material_ParsePassOptionDx7(text, pass, &finished, &error);
+    } while (!finished);
     return !error;
 }
 
