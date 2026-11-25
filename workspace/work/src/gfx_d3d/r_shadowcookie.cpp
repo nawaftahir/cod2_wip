@@ -52,13 +52,7 @@ extern const dvar_t *sc_shadowOutRate;
 void R_UpdateXModelBounds(GfxSceneEntity *sceneEnt, const GfxEntity *ent);
 void R_SkinXModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex);
 void R_SkinSceneDObj(GfxSceneEntity *sceneEnt, GfxEntity *ent);
-inline void R_SkinSceneEnt(GfxSceneEntity *sceneEnt, GfxEntity *ent)
-{
-    if (ent->reType == 1)
-        R_SkinXModel(sceneEnt, ent, -1);
-    else
-        R_SkinSceneDObj(sceneEnt, ent);
-}
+void R_SkinSceneEnt(GfxSceneEntity *sceneEnt, GfxEntity *ent);
 void R_AddXModelSurfaces(int entIndex);
 void R_FrustumClipPlanes(const D3DMATRIX *viewProjection, const vec4_t *sides,
     int sideCount, DpvsPlane *planes);
@@ -261,7 +255,10 @@ static void R_CreateShadowCookie(const GfxViewParms *viewParms, int sourceCount,
     {
         rg.debugViewParms = viewParms;
         ri.CG_CullIn(sceneEnt->cent);
-        R_SkinSceneEnt(sceneEnt, ent);
+        if (ent->reType == 1)
+            R_SkinXModel(sceneEnt, ent, -1);
+        else
+            R_SkinSceneDObj(sceneEnt, ent);
         R_AddXModelSurfaces(entIndex);
     }
     R_AddShadowReceivers(cookie, sourceCount, entIndex);

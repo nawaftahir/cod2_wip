@@ -832,9 +832,7 @@ void RB_SetVertexShaderArguments(int argCount, const MaterialShaderArgument *arg
 {
     const float *data;
     unsigned int rowCount;
-    if (argCount <= 0)
-        return;
-    do
+    for (; argCount > 0; --argCount, ++args)
     {
         switch (args->type)
         {
@@ -850,8 +848,7 @@ void RB_SetVertexShaderArguments(int argCount, const MaterialShaderArgument *arg
             RB_ChangeVertexShaderConstants(args->dest, data, rowCount);
             break;
         }
-        ++args;
-    } while (--argCount);
+    }
 }
 
 // PINNED 100394a0: material/code constants and both sampler sources.
@@ -861,9 +858,7 @@ void RB_SetPixelShaderArguments(int argCount, const MaterialShaderArgument *args
     unsigned int rowCount;
     GfxImage *image;
     byte samplerState;
-    if (argCount <= 0)
-        return;
-    do
+    for (; argCount > 0; --argCount, ++args)
     {
         switch (args->type)
         {
@@ -887,8 +882,7 @@ void RB_SetPixelShaderArguments(int argCount, const MaterialShaderArgument *args
             RB_SetSampler(args->dest, samplerState, image);
             break;
         }
-        ++args;
-    } while (--argCount);
+    }
 }
 
 Bool RB_ApplyStateMapRules(const MaterialStateMapRuleSet *ruleSet,
@@ -966,10 +960,11 @@ void RB_SetSamplerFromArgument(const MaterialShaderArgument *argument, int sampl
 {
     GfxImage *image;
     byte samplerState;
+    MaterialArgumentDef u = argument->u;
     if (argument->type == 3)
-        RB_GetCodeImage(argument->u.codeSampler, &image, &samplerState);
+        RB_GetCodeImage(u.codeSampler, &image, &samplerState);
     else
-        RB_GetMaterialImage(argument->u.name, &image, &samplerState);
+        RB_GetMaterialImage(u.name, &image, &samplerState);
     RB_SetSampler(samplerIndex, samplerState, image);
 }
 
@@ -1032,13 +1027,14 @@ void RB_SetupPassDx7(const GfxStateOverride *stateOverride,
     else
         textureFactor = ~0u;
     RB_SetSamplerConstantDx7(textureFactor);
-    for (int i = 0; i < 2; ++i)
+    const MaterialShaderArgument *sampler = pass->samplers;
+    for (int i = 0; i < 2; ++i, ++sampler)
     {
-        if (pass->samplers[i].type == 3)
-            RB_GetCodeImage(pass->samplers[i].u.codeSampler, &image, &samplerState);
+        if (sampler->type == 3)
+            RB_GetCodeImage(sampler->u.codeSampler, &image, &samplerState);
         else
         {
-            const char *name = pass->samplers[i].u.name;
+            const char *name = sampler->u.name;
             int count = tess.material->textureCount;
             for (int t = 0; t < count; ++t)
             {

@@ -137,13 +137,7 @@ extern const dvar_t *r_showPortals;
 void R_UpdateXModelBounds(GfxSceneEntity *sceneEnt, const GfxEntity *ent);
 void R_SkinXModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex);
 void R_SkinSceneDObj(GfxSceneEntity *sceneEnt, GfxEntity *ent);
-inline void R_SkinSceneEnt(GfxSceneEntity *sceneEnt, GfxEntity *ent)
-{
-    if (ent->reType == 1)
-        R_SkinXModel(sceneEnt, ent, -1);
-    else
-        R_SkinSceneDObj(sceneEnt, ent);
-}
+void R_SkinSceneEnt(GfxSceneEntity *sceneEnt, GfxEntity *ent);
 void R_AddXModelSurfaces(int entIndex);
 
 // PINNED 1000a840/129: tangency and unordered plane distances remain visible.
@@ -997,8 +991,9 @@ static void R_AddAabbTreeSurfaces_r(GfxAabbTree *tree, DpvsPlane *planes,
         if (dpvsGlob.debug.drawSModels)
             for (int i = 0; i < tree->staticModelCount; ++i)
                 R_AddStaticModelWithCull(tree->staticModels[i], planes, planeCount, stackLevel + 1);
-        for (int i = 0; i < tree->surfaceCount; ++i)
-            R_AddWorldSurfaceWithCull(tree->startSurfIndex + i, planes, planeCount, stackLevel + 1);
+        int surfIndex = tree->startSurfIndex;
+        for (int i = 0; i < tree->surfaceCount; ++i, ++surfIndex)
+            R_AddWorldSurfaceWithCull(surfIndex, planes, planeCount, stackLevel + 1);
     }
 }
 
@@ -1006,10 +1001,13 @@ void R_DrawModel(int entIndex)
 {
     if (!dpvsGlob.debug.drawXModels)
         return;
-    GfxEntity *ent = &scene.def.entities[entIndex];
     GfxSceneEntity *sceneEnt = &scene.sceneEnts[entIndex];
+    GfxEntity *ent = &scene.def.entities[entIndex];
     R_UpdateXModelBounds(sceneEnt, ent);
-    R_SkinSceneEnt(sceneEnt, ent);
+    if (ent->reType == 1)
+        R_SkinXModel(sceneEnt, ent, -1);
+    else
+        R_SkinSceneDObj(sceneEnt, ent);
     sceneEnt->cullState = 5;
     R_AddXModelSurfaces(entIndex);
 }
@@ -1272,13 +1270,9 @@ static void R_AddCullGroup(int groupIndex, DpvsPlane *planes, int planeCount)
     if (r_showPortals->current.integer & 1)
         R_AddDebugBox(&frontEndDataOut->debugGlobals, group->mins, group->maxs, colorLtYellow);
     rg.cullGroups[groupIndex].viewCount = scene.viewCount;
-    for (int i = 0; i < group->surfaceCount; ++i)
-    {
-        int surfIndex = group->startSurfIndex + i;
-        rg.surfaces[surfIndex].viewCount = scene.viewCount;
-        const GfxSurface *surf = &rgp.world->surfaces[surfIndex];
-        R_AddDrawSurf(surf->sortGroup + 2048, surf->material, surf->lightmapIndex, surf->data);
-    }
+    int surfIndex = group->startSurfIndex;
+    for (int i = 0; i < group->surfaceCount; ++i, ++surfIndex)
+        R_AddWorldSurfaceDirect(surfIndex);
 }
 
 /* Retail has no out-of-line copy of this; both static model adders carry it inline. */

@@ -273,18 +273,18 @@ static void R_ProcessFrontendCmdInternal(int type, void *data, int context)
     case 2:
         R_SkinRigidXModelCmd((SkinRigidXModelCmd *)data);
         return;
-    case 3:
-        ri.FX_UpdateNonBolt();
-        return;
-    case 4:
-        ri.FX_UpdateBolt();
+    case 6:
+    case 7:
+        R_SkinXModelCmd((SkinXModelCmd *)data, context);
         return;
     case 5:
         R_SkinStaticModelCachedCmd((SkinStaticModelCachedCmd *)data, &g_skinBuffers[context]);
         return;
-    case 6:
-    case 7:
-        R_SkinXModelCmd((SkinXModelCmd *)data, context);
+    case 4:
+        ri.FX_UpdateBolt();
+        return;
+    case 3:
+        ri.FX_UpdateNonBolt();
         return;
     }
 }
@@ -430,8 +430,8 @@ void R_InitFrameBackendData()
     *(volatile int *)&dx.dynamicBufferFrame = bufferFrame;
     frontEndDataOut->skinnedCacheVb = &dx.skinnedCacheVbPool[bufferFrame];
     frontEndDataOut->skinnedCacheVb->used = 0;
-    frontEndDataOut->drawSurfCount = 0;
     frontEndDataOut->surfPos = 0;
+    frontEndDataOut->drawSurfCount = 0;
     frontEndDataOut->entityCount = 0;
     frontEndDataOut->polyCount = 0;
     frontEndDataOut->polyVertCount = 0;
