@@ -366,6 +366,23 @@ def closed_run(name, va, t, n):
 # our next function placed right after this one also bounds its extent
 placed = {int(r['hits'][0], 16) for r in cands.values()}
 placedat = {fnva[n]: int(r['hits'][0], 16) for n, r in cands.items() if n in fnva}
+ostarts = sorted({va for va, name, obj, isfn in syms if isfn})
+
+
+def unnamed_gap(va, t, n):
+    # next object is a private static missing from cmp (duplicate name, e.g. a_map/a_cmp _strncnt):
+    # its whole extent up to the following symbol must match, relocate alike, close, and that symbol be placed alike
+    i = bisect.bisect_left(ostarts, va + n)
+    if i + 1 >= len(ostarts) or ostarts[i] != va + n:
+        return False
+    g = ostarts[i + 1] - (va + n)
+    if not 0 < g <= 64 or placedat.get(ostarts[i + 1]) != t + n + g or not masked_eq(va + n, t + n, g):
+        return False
+    if {a - va - n for a in orel if va + n <= a < va + n + g} != {a - t - n for a in arel if t + n <= a < t + n + g}:
+        return False
+    return closed_end(read(osecs, va + n, g), va + n, g)
+
+
 results = {}
 for name, r in cands.items():
     va = fnva.get(name)
@@ -379,7 +396,7 @@ for name, r in cands.items():
     # extent: target continues with padding or a known function start
     nb = read(asecs, t + n, 1)
     nxt_eq = adjacent_match(name, va, t, n)
-    if not (t + n in astarts or t + n in acalls or t + n in placed or nxt_eq or closed_end(code, va, n) or closed_run(name, va, t, n) or nb in (b'\xcc', b'\x90') or t + n >= atext[0] + atext[1]):
+    if not (t + n in astarts or t + n in acalls or t + n in placed or nxt_eq or closed_end(code, va, n) or closed_run(name, va, t, n) or unnamed_gap(va, t, n) or nb in (b'\xcc', b'\x90') or t + n >= atext[0] + atext[1]):
         why.append('extent')
     binds, calls = [], []
     for k in range(n):
