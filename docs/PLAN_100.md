@@ -45,3 +45,10 @@ together with RB_DrawLines3D +16.
 ## Finish line
 Whole-file SHA-256 equal to 4553b22d...f634f6, then a boot/smoke test. Clean gate
 (workspace/work/tools/build.sh --rebuild) before every merge to gfx/main; CI publishes the meter.
+
+## 2026-11-25 late: size-patch pool (coordinator assembles)
+Release-link byte map: libraries ~1.5 KB off; game block 0x10002000-0x10028000 (152 KB) is wrong only by drift (-16..-64)
+from the 26 slot-size steps in docs/steps.txt. Lanes make ONE function reach retail's 16-byte slot size (bytes need not
+match), park it as ~/gfx_tools/measure/sz/<retailVA>_<fn>_<+16|-16>.patch (git diff of that function only, made on gfx/one),
+log it in ~/gfx_tools/measure/sz/POOL.txt (VA, fn, delta, relocs +-, tuprobe size ours->retail). The coordinator combines
+opposite-sign patches into balanced sets and builds; a lone size fix is never judged by the full-build gate.
