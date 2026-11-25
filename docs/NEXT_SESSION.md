@@ -43,8 +43,9 @@ Read docs/KNOWLEDGE.md tail and docs/TRIED.md before any probe.
 - Keep <= 4 parallel builds on this machine.
 
 ## 2026-11-25 late session end (gfx/one de3b9e02)
-- Release same-offset 1,694,181 / 1,851,392 (dev 1,691,248), .text 0x10a090, .reloc 0x135dc, loss empty. Session start was 1,643,541.
+- Release same-offset 1,700,176 / 1,851,392 (dev 1,697,242, a464d24f: + DrawConsoleText/SkinXModel with RDSL reverted), .text 0x10a090, .reloc 0x135dc, loss empty. Session start was 1,643,541.
 - Method that paid: ~/gfx_tools/scripts/szgain.py (predict gain of a balanced size-fix set from page shifts; delete /tmp/szgain.pkl after gfx/one changes) + szopt.py, then szset.sh <label> <patches> (W=<worktree> for parallel; per-label release script).
 - Parked in ~/gfx_tools/measure/sz (POOL.txt): R_DrawConsoleText +16, R_BuildShadowCookieList -16 (pair measured -2,797, rejected), XModelReadSurface +16 (needs a -16 after it), R_SkinXModel -16 (adds one reloc: needs a -1 reloc partner), two -48 material helpers (wait on IncludeClass +32), RegisterBuiltinImages +16.
 - Blocked: FFT convention (r_water two steps), R_ConvertSurfaceBones (regalloc), R_GenerateSceneCommands (0x17f, needs 0x181), RB_SaveLightVisHistory, stubs 10020b00/10020b40 (no confirmed name).
 - 7 big fns are byte-identical but unbound: waiting on RB_InsertGridVisLog (3 SIB bytes) and Material_Register.
+- Material_Register best form = gfx/m6 aeade82a (only esi push at entry differs; hashed-node tie class). RB_ShowLightVisCachePoints 2-insn reload swap, ~22 variants in gfx/m2b TRIED. s12 (BuildShadowCookieList+XModelReadSurface) loses one reloc: rejected.
