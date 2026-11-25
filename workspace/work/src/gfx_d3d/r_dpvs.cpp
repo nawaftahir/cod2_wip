@@ -1757,9 +1757,9 @@ void R_SetupDpvsForDir(const GfxViewParms *viewParms)
 // Name unconfirmed; PINNED out-of-line copy at 1000a620, no direct callers in retail.
 void R_SetupViewPlanes(const GfxViewParms *viewParms, const vec4_t *sides, int sideCount, DpvsPlane *planes)
 {
-    portalInverseViewProjectionMatrix = &viewParms->inverseViewProjectionMatrix;
     activeOccluders.count = 0;
     portalViewProjectionMatrix = &viewParms->viewProjectionMatrix;
+    portalInverseViewProjectionMatrix = &viewParms->inverseViewProjectionMatrix;
     R_FrustumClipPlanes(&viewParms->viewProjectionMatrix, sides, sideCount, planes);
     if (viewParms->projectionMatrix.m[3][3] == 0.0f)
         R_SetupDpvsForPoint(viewParms);

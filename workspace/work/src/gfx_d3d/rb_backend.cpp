@@ -314,13 +314,18 @@ void RB_UpdateBackendDvars();
 
 
 #include "r_font.h"
+union GfxColorArg
+{
+    GfxColor packed;
+    unsigned char array[4];
+};
 struct GfxCmdDrawText
 {
     GfxCmdHeader header;
     float x, y;
     Font_s *font;
     float xScale, yScale;
-    unsigned int color;
+    GfxColorArg color;
     int style, cursorPos;
     char cursor;
     int maxChars;
@@ -506,7 +511,7 @@ void RB_UpdateBackendDvars();
 void RB_LookupColor(byte c, byte *color);
 void RB_DrawGlyphStretchPic(const Material *material, float x, float y, float w, float h, const Glyph *glyph, unsigned int color);
 static void RB_DrawTextCursor(const Material *material, char cursor, float x, float y, Font_s *font, float xScale, float yScale, GfxColor color);
-static void RB_DrawTextWithCursor(const char *text, int maxChars, Font_s *font, float x, float y, float xScale, float yScale, GfxColor color, int style, int cursorPos, char cursor);
+static void RB_DrawTextWithCursor(const char *text, int maxChars, Font_s *font, float x, float y, float xScale, float yScale, GfxColorArg color, int style, int cursorPos, char cursor);
 static void RB_DrawTextCmd(GfxRenderCommandExecState *execState);
 static void RB_DrawTextQuad(const Material *material, const float *org, const float *width, const float *height, const Glyph *glyph, GfxColor color);
 void RB_DrawTextInSpace(const char *text, Font_s *font, const float *org, const float *xPixelStep, const float *yPixelStep, GfxColor color);
@@ -629,11 +634,15 @@ void RB_Vec2Scale(const float *v, float s, float *out)
 
 void RB_SwapColorBytes(const unsigned char *in, unsigned char *out)
 {
-    unsigned char r = in[0], g = in[1], b = in[2], a = in[3];
-    out[2] = r;
-    out[1] = g;
-    out[0] = b;
-    out[3] = a;
+    unsigned char color[4];
+    color[3] = in[3];
+    color[0] = in[2];
+    color[1] = in[1];
+    color[2] = in[0];
+    out[2] = color[2];
+    out[1] = color[1];
+    out[0] = color[0];
+    out[3] = color[3];
 }
 
 unsigned int RB_PackColorBytes(unsigned char r, unsigned char g, unsigned char b, unsigned char a)
@@ -1028,23 +1037,27 @@ static void RB_StretchPicRotateCmd(GfxRenderCommandExecState *state)
 // PINNED 1002ee80: publish counts before calling the vertex setters.
 static void RB_DrawQuadPicCmd(GfxRenderCommandExecState *state)
 {
-    const GfxCmdDrawQuadPic *cmd = (const GfxCmdDrawQuadPic *)state->cmd;
+    int index;
+    unsigned short vertex;
+    const GfxCmdDrawQuadPic *cmd;
+
+    cmd = (const GfxCmdDrawQuadPic *)state->cmd;
     if (!backEnd.projection2D)
         RB_Set2D();
     const Material *material = cmd->material;
     RB_SetTessTechnique(material, 3, 31);
     if (tess.vertexCount + 4 > 5450 || tess.indexCount + 6 > 0x100000)
         RB_TessOverflow();
-    int vertex = (unsigned short)tess.vertexCount;
-    int index = tess.indexCount;
+    vertex = tess.vertexCount;
+    index = tess.indexCount;
     tess.vertexCount += 4;
     tess.indexCount += 6;
-    tess.indices[index] = (unsigned short)(vertex + 3);
-    tess.indices[index + 1] = (unsigned short)vertex;
-    tess.indices[index + 2] = (unsigned short)(vertex + 2);
-    tess.indices[index + 3] = (unsigned short)(vertex + 2);
-    tess.indices[index + 4] = (unsigned short)vertex;
-    tess.indices[index + 5] = (unsigned short)(vertex + 1);
+    tess.indices[index] = vertex + 3;
+    tess.indices[index + 1] = vertex;
+    tess.indices[index + 2] = vertex + 2;
+    tess.indices[index + 3] = vertex + 2;
+    tess.indices[index + 4] = vertex;
+    tess.indices[index + 5] = vertex + 1;
     RB_SetVertex2D(vertex, cmd->verts[0][0], cmd->verts[0][1], 0.0f, 0.0f, cmd->color);
     RB_SetVertex2D(vertex + 1, cmd->verts[1][0], cmd->verts[1][1], 1.0f, 0.0f, cmd->color);
     RB_SetVertex2D(vertex + 2, cmd->verts[2][0], cmd->verts[2][1], 1.0f, 1.0f, cmd->color);
@@ -1636,7 +1649,9 @@ static int RB_GetGlowRadii(float radius[2])
     if (r_glowBloomIntensity[1]->current.value > 0.0f
         || (((const GfxPostWorldView *)rgp.world)->skyImage && r_glowSkyBleedIntensity[1]->current.value > 0.0f))
         radius[1] = r_glowRadius[1]->current.value;
-    if (radius[1] != 0.0f && (radius[0] == 0.0f || radius[0] > radius[1]))
+    if (radius[1] == 0.0f)
+        return 0;
+    if (radius[0] == 0.0f || radius[0] > radius[1])
     {
         float swap = radius[0]; radius[0] = radius[1]; radius[1] = swap;
         return 1;
@@ -1699,8 +1714,11 @@ unsigned char RB_NeedsBlur(float blurRadius)
 // Name unconfirmed; PINNED out-of-line copy 10030880.
 unsigned char RB_NeedsGlow()
 {
-    return r_rendererInUse->current.integer != 2 && dx.hasSeparateAlphaBlend
-        && r_glow->current.enabled && !r_fullbright->current.enabled;
+    if (r_rendererInUse->current.integer == 2)
+        return 0;
+    if (!dx.hasSeparateAlphaBlend)
+        return 0;
+    return r_glow->current.enabled && !r_fullbright->current.enabled ? 1 : 0;
 }
 
 // PINNED 100308c0: debug paths are mutually exclusive and ordered.
@@ -2289,6 +2307,9 @@ static void RB_SetViewportCmd(GfxRenderCommandExecState *state)
     state->cmd = (const byte *)header + header->byteCount;
 }
 
+// Q3 ColorIndex with the PC out-of-range fallback to white.
+#define ColorIndex(c) ((unsigned char)((unsigned char)((c) - '0') < 10 ? (unsigned char)((c) - '0') : 7))
+
 void RB_LookupColor(byte c, byte *color)
 {
     static const byte color_table[8][4] = {
@@ -2352,14 +2373,14 @@ void RB_UpdateColor(const float *color_allies, const float *color_axis)
 }
 
 static void RB_DrawTextWithCursor(const char *text, int maxChars, Font_s *font,
-    float x, float y, float xScale, float yScale, GfxColor color,
+    float x, float y, float xScale, float yScale, GfxColorArg color,
     int style, int cursorPos, char cursor)
 {
-    const Material *material = font->material;
-    GfxColor newColor = color;
-    GfxColor black = color & 0xff000000;
+    GfxColorArg newColor = color;
+    GfxColor black = color.array[3] << 24;
     x -= xScale * 0.5f;
     y -= yScale * 0.5f;
+    const Material *material = font->material;
     float startX = x;
     float xOffset = 0.0f;
     int count = 0;
@@ -2368,13 +2389,16 @@ static void RB_DrawTextWithCursor(const char *text, int maxChars, Font_s *font,
         unsigned int letter = ri.SEH_ReadCharFromString(&text, 0);
         if (letter == '^' && text && *text != '^' && *text >= '0' && *text <= '9')
         {
-            if ((byte)(*text - '0') == 7)
+            if (ColorIndex(*text) == ColorIndex('7'))
                 newColor = color;
             else
             {
                 byte rgba[4];
                 RB_LookupColor((byte)*text, rgba);
-                newColor = (color & 0xff000000) | (rgba[0] << 16) | (rgba[1] << 8) | rgba[2];
+                newColor.array[2] = rgba[0];
+                newColor.array[1] = rgba[1];
+                newColor.array[0] = rgba[2];
+                newColor.array[3] = color.array[3];
             }
             ++text;
             count += 2;
@@ -2396,7 +2420,7 @@ static void RB_DrawTextWithCursor(const char *text, int maxChars, Font_s *font,
         float yOffset = glyph->y0 * yScale;
         if (style == 3 || style == 6)
         {
-            float offset = (float)(byte)((style != 3) + 1);
+            float offset = (float)((style != 3) + 1);
             RB_DrawStretchPic(material, offset + xOffset + x, yOffset + offset + y,
                 glyph->pixelWidth * xScale, glyph->pixelHeight * yScale,
                 glyph->s0, glyph->t0, glyph->s1, glyph->t1, black);
@@ -2404,27 +2428,22 @@ static void RB_DrawTextWithCursor(const char *text, int maxChars, Font_s *font,
         float glyphX = xOffset + x;
         RB_DrawStretchPic(material, glyphX, yOffset + y,
             glyph->pixelWidth * xScale, glyph->pixelHeight * yScale,
-            glyph->s0, glyph->t0, glyph->s1, glyph->t1, newColor);
+            glyph->s0, glyph->t0, glyph->s1, glyph->t1, newColor.packed);
         if (count == cursorPos)
-            RB_DrawTextCursor(material, cursor, glyphX, y, font, xScale, yScale, newColor);
+            RB_DrawTextCursor(material, cursor, glyphX, y, font, xScale, yScale, newColor.packed);
+        x += glyph->dx * xScale;
         ++count;
         --maxChars;
-        x += glyph->dx * xScale;
     }
     if (count == cursorPos)
-        RB_DrawTextCursor(material, cursor, xOffset + x, y, font, xScale, yScale, newColor);
+        RB_DrawTextCursor(material, cursor, xOffset + x, y, font, xScale, yScale, newColor.packed);
 }
 
 // KisakCOD name; PINNED 10032850/64: uncalled wrapper.
-union GfxColorArg
-{
-    GfxColor packed;
-    unsigned char array[4];
-};
 
 void RB_DrawText(const char *text, Font_s *font, float x, float y, GfxColorArg color)
 {
-    RB_DrawTextWithCursor(text, 0x7fffffff, font, x, y, 1.0f, 1.0f, color.packed, 0, -1, 0);
+    RB_DrawTextWithCursor(text, 0x7fffffff, font, x, y, 1.0f, 1.0f, color, 0, -1, 0);
 }
 
 // Private name unconfirmed; PC 10032890 uses a 16-bit index write cursor.
