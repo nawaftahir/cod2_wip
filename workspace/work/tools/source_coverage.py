@@ -32,8 +32,8 @@ allowed = {
     'universal/com_shared.cpp': 'f1904ab9858449d4213b95b6d9ec2f537866f20b30a8584f07b59e389852ec89',
     'universal/box_on_plane_side_x86.inc': '01447f1d547da40d7d228d91157964b259f8ad8180074b6a95f0df332771328d',
     # owner-approved 2026-11-06: I_ffloor fld/fsub/fistp, same pattern as I_fround; 2026-11-14/15 C-only edits (w-light7, w-bm3), asm unchanged
-    # 2026-11-25 rb_light C-only edits since e37790ff (incl. RB_InsertGridVisLog refs), no asm in file
-    'gfx_d3d/rb_light.cpp': '4cca3b8bf0edf3186fd435e83406398b38e6a32fe72839950e2fdfe451dd5c1d',
+    # 2026-11-25 rb_light C-only edits (RB_InsertGridVisLog refs, LightErrorIntensity inline), no asm in file
+    'gfx_d3d/rb_light.cpp': 'dfb9faa4e708f8a2ef223cdf81e2aaaa7d888cfc8f04f1e68b1d7675ee050bf1',
     # w-backend5/6/8/9, w-scan12, w-rdata21, w-rdata22 RB_DrawText: asm bodies unchanged (diffed vs gfx/main); C-only edits, owner approved 2026-11-14
     # 2026-11-25 lane merges + FrameColorDebug/DrawLines2D/TestTransformDynamic C-only, rdtsc function identical to f521c63b
     # 2026-11-25 gfx/ld RB_DrawLines3D C-only rewrite, asm unchanged
