@@ -442,7 +442,7 @@ static IDirect3DVertexDeclaration9 *Material_BuildVertexDecl(const MaterialStrea
 
 
 // PINNED 10016740: reload the declaration pointer after each device call.
-void Material_BuildVertexDecls(MaterialVertexDeclaration **declaration)
+__declspec(noinline) void Material_BuildVertexDecls(MaterialVertexDeclaration **declaration)
 {
     for (int type = 0; type < 4; ++type)
     {
