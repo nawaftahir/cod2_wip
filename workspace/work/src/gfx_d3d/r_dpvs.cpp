@@ -1543,8 +1543,8 @@ static bool R_IsCellInList(const GfxCell *cell, const GfxCell **list, int count)
     return false;
 }
 
-// Name unconfirmed; PINNED out-of-line copy at 10009bb0, no direct callers in retail.
-int R_AppendCellToList(const GfxCell **list, int count, const GfxCell *cell)
+// Name and param order unconfirmed; PINNED out-of-line copy at 10009bb0 (cell first gives retail regs), no direct callers.
+int R_AppendCellToList(const GfxCell *cell, const GfxCell **list, int count)
 {
     list[count] = cell;
     return count + 1;
@@ -1773,17 +1773,7 @@ static void R_AddWorldSurfacesByCell(int cameraCell, DpvsPlane *planes, int plan
     R_CullSceneEntities(planes, planeCount);
     if (r_skipPvs->current.enabled)
         return;
-    if (cameraCell < 0)
-    {
-        for (int i = 0; i < rgp.world->cellCount; ++i)
-        {
-            const GfxCell *cell = &rgp.world->cells[i];
-            R_AddVisibleSurfacesInCell(cell, planes, planeCount);
-            if (dpvsGlob.debug.drawWorld)
-                R_AddCellCullGroups(cell, planes, planeCount);
-        }
-    }
-    else
+    if (cameraCell >= 0)
     {
         const GfxCell *cell = &rgp.world->cells[cameraCell];
         if (r_singleCell->current.enabled)
@@ -1795,6 +1785,16 @@ static void R_AddWorldSurfacesByCell(int cameraCell, DpvsPlane *planes, int plan
         }
         else
             R_VisitPortals(cell, &portalViewPlane, planes, planeCount);
+    }
+    else
+    {
+        for (int i = 0; i < rgp.world->cellCount; ++i)
+        {
+            const GfxCell *cell = &rgp.world->cells[i];
+            R_AddVisibleSurfacesInCell(cell, planes, planeCount);
+            if (dpvsGlob.debug.drawWorld)
+                R_AddCellCullGroups(cell, planes, planeCount);
+        }
     }
 }
 
