@@ -5106,3 +5106,4 @@ Probe C: || chain split into separate ifs with token locals: identical code, rev
 2026-11-25 gfx/b4 MatrixRotationX: four zero stores first, then m[0][0], c, -s: worse (zero reg eax, s load hoisted). Reverted.
 2026-11-25 gfx/b4 RB_GetGlowRadii: `int swapped = 0; ... swapped = 1; return swapped;`: zero shared in edx, 212 -> 198 B (.text -0x10). Reverted.
 2026-11-25 gfx/b4 RB_GetGlowRadii: `if (r1 == 0 || (r0 != 0 && !(r0 > r1))) return 0; swap; return 1;`: identical (return-0 tail stays last). Reverted.
+2026-11-25 gfx/b4 RB_DrawFrameColorDebug: 4th color `color | 0xffffffff` (retail or ebx,-1) = 286 B MATCH; paired with RB_DrawLines2D indexed loop (d980eda4): .text exact, .reloc 0x135dc, so 1608621 -> 1613319. Kept.

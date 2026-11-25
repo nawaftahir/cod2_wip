@@ -1542,7 +1542,7 @@ static void RB_DrawFrameColorDebug()
     RB_DrawStretchPic(rgp.frameColorDebugMaterial, quarterWidth, height, quarterWidth,
         quarterHeight, 0.0f, 0.0f, 1.0f, 1.0f, *(unsigned int *)color);
     RB_DrawStretchPic(rgp.frameAlphaDebugMaterial, width, height, quarterWidth,
-        quarterHeight, 0.0f, 0.0f, 1.0f, 1.0f, *(unsigned int *)color | 0x00ffff00);
+        quarterHeight, 0.0f, 0.0f, 1.0f, 1.0f, *(unsigned int *)color | 0xffffffff);
     RB_EndSurface();
 }
 
@@ -1970,11 +1970,11 @@ static void RB_DrawPointsCmd(GfxRenderCommandExecState *state)
 static void RB_DrawLines2D(int count, const GfxPointVertex *verts)
 {
     RB_SetTessTechnique(rgp.whiteMaterial, 3, 31);
-    for (; count > 0; --count, verts += 2)
+    for (int lineIndex = 0; lineIndex < count; ++lineIndex)
     {
         float delta[2];
-        delta[0] = verts[1].xyz[1] - verts[0].xyz[1];
-        delta[1] = verts[0].xyz[0] - verts[1].xyz[0];
+        delta[0] = verts[2 * lineIndex + 1].xyz[1] - verts[2 * lineIndex].xyz[1];
+        delta[1] = verts[2 * lineIndex].xyz[0] - verts[2 * lineIndex + 1].xyz[0];
         Vec2Normalize(delta);
         delta[0] *= 0.5f;
         delta[1] *= 0.5f;
@@ -1987,14 +1987,14 @@ static void RB_DrawLines2D(int count, const GfxPointVertex *verts)
         tess.indices[tess.indexCount + 4] = (unsigned short)(tess.vertexCount);
         tess.indices[tess.indexCount + 5] = (unsigned short)(tess.vertexCount + 3);
         tess.indexCount += 6;
-        RB_SetVertex3D(tess.vertexCount, verts[0].xyz[0] - delta[0],
-            verts[0].xyz[1] - delta[1], verts[0].xyz[2], 0.0f, 0.0f, (const GfxColor *)verts[0].color);
-        RB_SetVertex3D(tess.vertexCount + 1, verts[1].xyz[0] - delta[0],
-            verts[1].xyz[1] - delta[1], verts[1].xyz[2], 0.0f, 1.0f, (const GfxColor *)verts[1].color);
-        RB_SetVertex3D(tess.vertexCount + 2, verts[1].xyz[0] + delta[0],
-            verts[1].xyz[1] + delta[1], verts[1].xyz[2], 1.0f, 1.0f, (const GfxColor *)verts[1].color);
-        RB_SetVertex3D(tess.vertexCount + 3, verts[0].xyz[0] + delta[0],
-            verts[0].xyz[1] + delta[1], verts[0].xyz[2], 1.0f, 0.0f, (const GfxColor *)verts[0].color);
+        RB_SetVertex3D(tess.vertexCount, verts[2 * lineIndex].xyz[0] - delta[0],
+            verts[2 * lineIndex].xyz[1] - delta[1], verts[2 * lineIndex].xyz[2], 0.0f, 0.0f, (const GfxColor *)verts[2 * lineIndex].color);
+        RB_SetVertex3D(tess.vertexCount + 1, verts[2 * lineIndex + 1].xyz[0] - delta[0],
+            verts[2 * lineIndex + 1].xyz[1] - delta[1], verts[2 * lineIndex + 1].xyz[2], 0.0f, 1.0f, (const GfxColor *)verts[2 * lineIndex + 1].color);
+        RB_SetVertex3D(tess.vertexCount + 2, verts[2 * lineIndex + 1].xyz[0] + delta[0],
+            verts[2 * lineIndex + 1].xyz[1] + delta[1], verts[2 * lineIndex + 1].xyz[2], 1.0f, 1.0f, (const GfxColor *)verts[2 * lineIndex + 1].color);
+        RB_SetVertex3D(tess.vertexCount + 3, verts[2 * lineIndex].xyz[0] + delta[0],
+            verts[2 * lineIndex].xyz[1] + delta[1], verts[2 * lineIndex].xyz[2], 1.0f, 0.0f, (const GfxColor *)verts[2 * lineIndex].color);
         tess.vertexCount += 4;
     }
 }
