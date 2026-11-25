@@ -798,9 +798,10 @@ static void R_SkinXSurfaceBlended(const XSurface *surface, const DObjSkelMat *bo
 // PINNED 1001ea80/408: the DX7 output is a 36-byte copy, not a streaming store.
 static void R_SkinXSurfaceBlendedDx7Sse(const XSurface *surface, const DObjSkelMat *bones, GfxVertexDx7 *out)
 {
+    GfxVertexDx7 *dst = out;
+    int remaining = surface->vertCount;
     const XVertexInfo *in = &surface->verts->v;
-    int vertCount = surface->vertCount;
-    for (int vertIndex = 0; vertIndex < vertCount; ++vertIndex)
+    while (remaining > 0)
     {
         const DObjSkelMat *bone = (const DObjSkelMat *)((const byte *)bones + in->boneOffset);
         __m128 position = R_SkinPositionSse(_mm_load_ps(in->offset), bone);
@@ -829,7 +830,9 @@ static void R_SkinXSurfaceBlendedDx7Sse(const XSurface *surface, const DObjSkelM
         vertex.color = *(const GfxColor *)original->color;
         vertex.texCoord[0] = original->texCoordX;
         vertex.texCoord[1] = original->texCoordY;
-        memcpy(&out[vertIndex], &vertex, sizeof(vertex));
+        memcpy(dst, &vertex, sizeof(vertex));
+        ++dst;
+        --remaining;
     }
 }
 
@@ -889,6 +892,7 @@ void R_SkinXSurfaceRigid(const XSurface *surface, const DObjSkelMat *bones,
 void R_SkinXSurfaceRigidDx7(const XSurface *surface, const DObjSkelMat *bones,
     int boneOffset, GfxVertexDx7 *out)
 {
+    GfxVertexDx7 *dst = out;
     const DObjSkelMat *volatile bone = (const DObjSkelMat *)((const byte *)bones + boneOffset);
     const XVertexInfo *in = &surface->verts->v;
     int remaining = surface->vertCount;
@@ -901,8 +905,8 @@ void R_SkinXSurfaceRigidDx7(const XSurface *surface, const DObjSkelMat *bones,
         R_TransformRigidVertexDx7(bone, in->offset, in->normal, &vertex);
         ++in;
         --remaining;
-        memcpy(out, &vertex, sizeof(vertex));
-        ++out;
+        memcpy(dst, &vertex, sizeof(vertex));
+        ++dst;
     }
 }
 
