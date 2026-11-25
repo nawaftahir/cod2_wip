@@ -14,8 +14,7 @@ void RB_SetDepthRange(float nearValue, float farValue);
 void RB_SetAnisotropy();
 
 // PINNED retail 0x101906b0, indexed by r_textureMode
-// DWORD view of a float for SetRenderState
-#define FloatAsInt(value) (*(const DWORD *)(value))
+DWORD FloatAsInt(const float *value);
 
 static const unsigned char defaultSamplerStateTable[] = { 1, 2, 6, 10, 11 };
 static void RB_GetSamplerFilterModes(unsigned char samplerState, DWORD *minFilter, DWORD *magFilter);

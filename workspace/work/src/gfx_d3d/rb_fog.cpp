@@ -36,13 +36,13 @@ typedef char rbFogLayoutCheck[(offsetof(r_backEndGlobals_t, fogColor) == 0x4c8
         typedef int (__stdcall *SetState)(void *, int, DWORD);   \
         ((SetState)(*(void ***)device)[57])(device, state, value); \
     } while (alwaysfails)
-static DWORD FloatAsInt(const float *value);
+DWORD FloatAsInt(const float *value);
 void Byte4UnpackBgra(const byte *from, float *to);
 GfxFogOffset RB_FogOffset();
 void RB_UpdateFogColor(FogColorSrcEnum source);
 void RB_SetIteratorFog();
 
-static DWORD FloatAsInt(const float *value)
+DWORD FloatAsInt(const float *value)
 {
     return *(const DWORD *)value;
 }
