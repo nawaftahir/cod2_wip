@@ -10,7 +10,10 @@ const byte *R_LoadLightImage(const byte *data, GfxLightImage *image)
 {
     image->samplerState = *data++;
     int length = strlen((const char *)data);
-    image->image = length ? Image_Register((const char *)data, 1, 5) : 0;
+    if (length)
+        image->image = Image_Register((const char *)data, 1, 5);
+    else
+        image->image = 0;
     return data + length + 1;
 }
 
