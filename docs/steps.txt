@@ -23,12 +23,5 @@ delta(retail-ours)  retail_range  last_fn(ours/retail size) -> next_fn obj   (+ 
    -16 1002c7b0-1002ca40 ?R_WaterHeightMap@@YAXPAUcomplex_s@@PAEPAUwat(160/160) -> ?Dot2Product@@YAMQBM0@Z i
    +16 1002ce40-1002d1c0 ?XSurfaceGetTris@@YAXPBUXSurface_s@@PAGF@Z(128/160) -> ?XSurfaceTransfer@@YAXPBUXVertexBuffer@@PAUGf r_xsurface.obj
    +16 1002d420-1002db50 ?XModelReadBlendInfo@@YAXPAPBEPAUXBlendInfo_s(128/128) -> ?XSurfaceFreeVertexBuffer@@YAXPAUXSurface_s@@ r_xsurface_load_obj.obj
-   +16 10031770-10032120 ?RB_SetLineMaterialDepthBits@@YAXPAUGfxLineMa(16/16) -> ?RB_SetFrustumConstants@@YAXXZ rb_backend.obj
-   -16 10034700-100348f0 ?RB_DrawDebugPlumes@@YAXPBUGfxViewParms@@@Z(320/320) -> ?RB_FogOffset@@YA?AW4GfxFogOffset@@XZ rb_fog.obj
-   -32 100367b0-100368a0 ?RB_AverageLightColors@@YAXPBMPAM@Z(240/240) -> ?RB_FitDirectionalLight@@YA_NHPAY02MPAU_D3DLI rb_light.obj
    -16 100376c0-10037810 ?RB_InitLightVisHistory@@YAXPBD@Z(208/208) -> ?RB_OpenLogFile@@YAXXZ rb_logfile.obj
    +16 10038220-10038280 ?Vec4Lerp@@YAXPBM0MPAM@Z(64/96) -> ?RB_GetSModelCacheVertexSize@@YAHXZ i
-   -32 100388f0-10038c60 ?RB_ApplyImageOverride@@YAXPBUdvar_s@@PAPAUGf(48/48) -> ?RB_ScaleCodeMatrix@@YAXMPBMPAM@Z rb_shade.obj
-   +16 10039270-10039610 ?RB_ChangePixelShaderConstants@@YAXHPBMI@Z(320/320) -> ?RB_ApplyStateMapRules@@YAEPBUMaterialStateMa rb_shade.obj
-   +64 10039670-1003a1a0 ?RB_EvaluateStateMap@@YAXPBHPBUMaterialStateM(96/96) -> ?RB_SetEntityHwLightsDx7@@YAXPAY03MM@Z rb_shade.obj
-   -16 1003ad40-1003bda0 ?RB_SetTessQuad@@YAPAUGfxVertex@@TGfxColor@@@(400/400) -> ?RB_CalcSunBlindGlare@@YAXPAUSunFlareDynamic@ rb_sky.obj
