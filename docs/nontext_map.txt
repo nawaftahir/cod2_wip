@@ -1,0 +1,32 @@
+# gfx release link vs retail, per region (2026-11-25, gfx/lf, release so 1,643,541)
+# tool: /tmp regmap (pefile), release.sh link with PSDK libs
+release 1851392 B, retail 1851392 B, sha-equal=False
+region                off     size     diff     same
+dos stub+rich           0      128      150      146
+pe hdr+sect tbl       128      ed8      213     3587
+.text                1000   10b000   172269   921363
+.rdata             10c000    92000    24433   573583
+.data              19e000     e000      113    57231
+.reloc             1ac000    18000    10673    87631
+overlay            1c4000        0        0        0
+  dir import  retail rva 19c908 size 8c | ours rva 19c908 size 8c | diff in retail span 0
+  dir debug   retail rva 10c200 size 1c | ours rva 10c200 size 1c | diff in retail span 0
+  dir iat     retail rva 10c000 size 1f8 | ours rva 10c000 size 1f8 | diff in retail span 0
+  dir export  retail rva 19d450 size 51 | ours rva 19d450 size 51 | diff in retail span 2
+  dir reloc   retail rva 76c000 size 135dc | ours rva 76c000 size 135dc | diff in retail span 10673
+total differing 207851
+  b'.text' retail vsz 10a090 raw 10b000 | ours vsz 10a090 raw 10b000
+  b'.rdata' retail vsz 914a1 raw 92000 | ours vsz 914a1 raw 92000
+  b'.data' retail vsz 5cddd4 raw e000 | ours vsz 5cdbf4 raw e000
+  b'.reloc' retail vsz 175d8 raw 18000 | ours vsz 175da raw 18000
+
+Notes
+- headers: only e_lfanew (0x118 vs 0x128), Rich key/count, .data VirtualSize (bss -0x1e0),
+  .reloc VirtualSize (+2). Retail has 24 zero bytes after the Rich key, ours 8: 16 B more
+  reserved Rich space in retail (2 slots), cause unknown. Rich entries now equal except
+  100/3077 (/GL objects) 121 vs 110.
+- .data: all diffs but one are pointers into drifted .rdata/.text (dvar name tables +0x18,
+  infoParms, fn tables +0x10). The one real step: CRT name strings at 101ab080 retail
+  sqrt,tan,sin vs ours tan,sin,sqrt (LIBCMT tan/sin/sqrt pull order; follows LTCG codegen order).
+- import dir, IAT, debug dir: equal. export dir: 2 B (timestamp/name rva). overlay: none.
+- .rdata/.reloc/.text: drift residue from code layout (other lanes).
