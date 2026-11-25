@@ -198,9 +198,9 @@ TU_STATIC float I_fclamp(const float val, const float min, const float max)
 FloatAsInt
 ==============
 */
-TU_STATIC int FloatAsInt(const float &f)
+TU_STATIC int FloatAsInt(const float *f)
 {
-	return *(const int *)&f;
+	return *(const int *)f;
 }
 
 /*
