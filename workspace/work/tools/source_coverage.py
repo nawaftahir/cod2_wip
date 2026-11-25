@@ -26,7 +26,8 @@ allowed = {
     # 2026-11-23 owner: asm as the original source has it (I_ffloor in com_math.h, fsincos SinCos,
     # Q3 Com_Memcmp/Com_Prefetch); rb_light lost its I_ffloor copy; rb_backend C-only, rdtsc unchanged
     # 2026-11-25 Vec2Lerp move (C only), asm unchanged vs 17ba242a
-    'universal/com_math.h': '414b78aa16429411b29c99964122163c01a78e66f6b6f42cb68ace780c38fd90',
+    # 2026-11-25 gfx/ld FloatAsInt pointer param (C only), asm unchanged
+    'universal/com_math.h': '52f1a4ba7e01d1d437b7e9bea0c9a650e3499f4b40a9aa476200e8c02a0b8188',
     # w-hull: asm bodies unchanged; C-only Com_Filter group added above them, owner review pending
     'universal/com_shared.cpp': 'f1904ab9858449d4213b95b6d9ec2f537866f20b30a8584f07b59e389852ec89',
     'universal/box_on_plane_side_x86.inc': '01447f1d547da40d7d228d91157964b259f8ad8180074b6a95f0df332771328d',
@@ -35,7 +36,8 @@ allowed = {
     'gfx_d3d/rb_light.cpp': '4cca3b8bf0edf3186fd435e83406398b38e6a32fe72839950e2fdfe451dd5c1d',
     # w-backend5/6/8/9, w-scan12, w-rdata21, w-rdata22 RB_DrawText: asm bodies unchanged (diffed vs gfx/main); C-only edits, owner approved 2026-11-14
     # 2026-11-25 lane merges + FrameColorDebug/DrawLines2D/TestTransformDynamic C-only, rdtsc function identical to f521c63b
-    'gfx_d3d/rb_backend.cpp': '25b7b5e777d0991d2f390f53e58c8fd7934a79318ee9b93dca68853b955ce978',
+    # 2026-11-25 gfx/ld RB_DrawLines3D C-only rewrite, asm unchanged
+    'gfx_d3d/rb_backend.cpp': 'ddf0f38576f10f2d1c97ee376ab595a5989fd6c5404790b7de3ad6d3131552f7',
     'compat/msvc71.h': '8b793ebbd41492a4289a9d26c7f39543022351c2e847273bfd68ec96f3598dab',
 }
 sources = {}
