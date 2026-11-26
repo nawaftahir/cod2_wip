@@ -8,6 +8,8 @@ void Image_UploadData(GfxImage *image, D3DFORMAT format, D3DCUBEMAP_FACES face, 
 
 // PINNED 101da980..101da9bf; names are descriptive, not PC debug provenance.
 static OutdoorGlob outdoorGlob;
+// Unreferenced 8 bytes after outdoorGlob in retail; name unknown.
+int r_outdoorUnknown3[2];
 static const int outdoorMapSize[3] = { 512, 512, 256 };
 typedef char OutdoorLayout[
     sizeof(OutdoorGlob) == 64 && sizeof(trace_t) == 36 &&

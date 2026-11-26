@@ -1,8 +1,8 @@
 {
-  "functions": 1055,
-  "bytes": 157367,
+  "functions": 1059,
+  "bytes": 157782,
   "total": 253580,
-  "percent": 62.05812761258775,
+  "percent": 62.22178405237006,
   "baseline_lost": [
     "0x1002db50",
     "0x1002dc40"
@@ -1365,6 +1365,18 @@
       "object": "r_material.obj"
     },
     {
+      "target": "0x10018250",
+      "bytes": 109,
+      "name": "?Material_FindCachedShaderText@@YA_NPBDPAPBDPAH@Z",
+      "object": "r_material_load_obj.obj"
+    },
+    {
+      "target": "0x100182c0",
+      "bytes": 74,
+      "name": "?Open@IncludeClass@@UAGJW4_D3DXINCLUDE_TYPE@@PBDPBXPAPBXPAI@Z",
+      "object": "r_material_load_obj.obj"
+    },
+    {
       "target": "0x10018350",
       "bytes": 17,
       "name": "?Material_MatchToken@@YAEPAPBDPBD@Z",
@@ -1734,6 +1746,18 @@
       "target": "0x10020640",
       "bytes": 329,
       "name": "?R_ComputeOutdoorBounds@@YAXPBUGfxWorld@@@Z",
+      "object": "r_outdoor.obj"
+    },
+    {
+      "target": "0x10020790",
+      "bytes": 82,
+      "name": "?R_ComputeOutdoorScale@@YAXXZ",
+      "object": "r_outdoor.obj"
+    },
+    {
+      "target": "0x100207f0",
+      "bytes": 150,
+      "name": "?R_ComputeOutdoorLookupMatrix@@YAXPAUGfxWorld@@@Z",
       "object": "r_outdoor.obj"
     },
     {
@@ -3551,9 +3575,7 @@
   ],
   "checkpoint_lost": [
     "0x1002db50",
-    "0x1002dc40",
-    "0x10018250",
-    "0x100182c0"
+    "0x1002dc40"
   ],
   "excluded_new_library_functions": 93,
   "dependency_objects": [

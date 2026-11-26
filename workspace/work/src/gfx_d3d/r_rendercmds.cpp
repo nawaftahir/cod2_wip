@@ -65,7 +65,7 @@ void R_AddCmdDrawTriangles(Material *material, MaterialTechniqueType techType,
 
 GfxBackEndData *frontEndDataOut;
 // SUPPORTED single context from the reference; PINNED retail 101daa00, after frontEndDataOut.
-SkinBuffers g_skinBuffers[1];
+__declspec(align(128)) SkinBuffers g_skinBuffers[1];
 
 // PINNED 10020cb0/10020cc0 and client CL_InitRef: API59 imports166/165.
 typedef char effectImportOffsets[
