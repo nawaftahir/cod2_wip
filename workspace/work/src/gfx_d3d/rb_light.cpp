@@ -61,7 +61,10 @@ extern const dvar_t *r_vc_makelog;
 void Com_StripExtension(const char *in, char *out);
 
 // PINNED10764578/7c: six-byte grid-coordinate entries and entry count.
+// Unreferenced data around s_vc in retail (24 bytes before, 4 after); names unknown.
+int rb_lightUnknownA[6] = { 0 };
 VcLog s_vc = { 0, 0 };
+int rb_lightUnknownB = 0;
 
 // PINNED 10035cd0/670: display unlogged grid points in the backend debug frame.
 extern const dvar_t *r_vc_showlog;
