@@ -75,7 +75,7 @@ int Com_SurfaceTypeFromName(const char *name)
 
 const char *Com_SurfaceTypeToName(int iTypeIndex)
 {
-    if (iTypeIndex < 1 || iTypeIndex > 22)
+    if (iTypeIndex <= 0 || iTypeIndex >= 23)
         return "default";
     return infoParms[iTypeIndex - 1].name;
 }

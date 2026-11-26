@@ -2123,7 +2123,8 @@ bool Material_RegisterTextureImage(GfxImage **image, byte *base, byte semantic, 
         *image = 0;
         return true;
     }
-    *image = Image_Register((const char *)(base + (uintptr_t)*image), semantic, imageTrack);
+    const char *name = (const char *)(base + (uintptr_t)*image);
+    *image = Image_Register(name, semantic, imageTrack);
     return *image != 0;
 }
 
