@@ -1,8 +1,8 @@
 {
-  "functions": 1058,
-  "bytes": 157195,
+  "functions": 1057,
+  "bytes": 157127,
   "total": 253580,
-  "percent": 61.99029891947315,
+  "percent": 61.96348292452086,
   "baseline_lost": [
     "0x1002db50",
     "0x1002dc40"
@@ -402,12 +402,6 @@
       "target": "0x100065c0",
       "bytes": 157,
       "name": "?R_AabbNeedsChildClipping@@YA_NPAUDpvsPlane@@HPBMH@Z",
-      "object": "r_dpvs.obj"
-    },
-    {
-      "target": "0x100079d0",
-      "bytes": 68,
-      "name": "?R_OccluderBehindPlane@@YA_NPBUGfxOccluder@@PBUDpvsPlane@@@Z",
       "object": "r_dpvs.obj"
     },
     {
@@ -3569,7 +3563,8 @@
   ],
   "checkpoint_lost": [
     "0x1002db50",
-    "0x1002dc40"
+    "0x1002dc40",
+    "0x100079d0"
   ],
   "excluded_new_library_functions": 93,
   "dependency_objects": [
