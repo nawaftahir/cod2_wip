@@ -1,9 +1,10 @@
 {
-  "functions": 1059,
-  "bytes": 157782,
+  "functions": 1056,
+  "bytes": 156956,
   "total": 253580,
-  "percent": 62.22178405237006,
+  "percent": 61.89604858427321,
   "baseline_lost": [
+    "0x100197a0",
     "0x1002db50",
     "0x1002dc40"
   ],
@@ -1401,12 +1402,6 @@
       "object": "r_material_load_obj.obj"
     },
     {
-      "target": "0x10018710",
-      "bytes": 375,
-      "name": "?Material_ParseRuleSetValue@@YAEPAPBDPBDPBUMtlStateMapBitGroup@@PAUMaterialStateMapRule@@@Z",
-      "object": "r_material_load_obj.obj"
-    },
-    {
       "target": "0x10018f90",
       "bytes": 89,
       "name": "?Material_ParseStreamIndex@@YAEPAPBDHPAH@Z",
@@ -1452,12 +1447,6 @@
       "target": "0x10019780",
       "bytes": 30,
       "name": "?Material_DefaultSamplerSource@@YAEPBDPAUMaterialShaderArgument@@@Z",
-      "object": "r_material_load_obj.obj"
-    },
-    {
-      "target": "0x100198c0",
-      "bytes": 170,
-      "name": "?Material_ParseLiteralVector@@YAEPAPBDPBDPAM@Z",
       "object": "r_material_load_obj.obj"
     },
     {
@@ -3574,8 +3563,11 @@
     }
   ],
   "checkpoint_lost": [
+    "0x100197a0",
     "0x1002db50",
-    "0x1002dc40"
+    "0x1002dc40",
+    "0x100198c0",
+    "0x10018710"
   ],
   "excluded_new_library_functions": 93,
   "dependency_objects": [
