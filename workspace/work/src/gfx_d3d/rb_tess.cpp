@@ -344,10 +344,12 @@ inline void RB_TransformPointClipW(const float *point, float *outW)
 inline void RB_TransformPointClipXY(const float *point, float *outXy)
 {
     const D3DMATRIX *matrix = &backEnd.viewParms->viewProjectionMatrix;
-    outXy[0] = (matrix->m[2][0] * point[2] + matrix->m[1][0] * point[1])
-        + matrix->m[0][0] * point[0] + matrix->m[3][0];
-    outXy[1] = (matrix->m[2][1] * point[2] + matrix->m[0][1] * point[0])
-        + matrix->m[1][1] * point[1] + matrix->m[3][1];
+    float x = matrix->m[2][0] * point[2];
+    x += matrix->m[1][0] * point[1];
+    outXy[0] = x + matrix->m[0][0] * point[0] + matrix->m[3][0];
+    float y = matrix->m[2][1] * point[2];
+    y += matrix->m[0][1] * point[0];
+    outXy[1] = y + matrix->m[1][1] * point[1] + matrix->m[3][1];
 }
 
 // PINNED 1003f930: reject ordered W<=0, while unordered enters the projection.
