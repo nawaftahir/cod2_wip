@@ -1,8 +1,8 @@
 {
-  "functions": 1057,
-  "bytes": 157550,
+  "functions": 1055,
+  "bytes": 157367,
   "total": 253580,
-  "percent": 62.13029418723874,
+  "percent": 62.05812761258775,
   "baseline_lost": [
     "0x1002db50",
     "0x1002dc40"
@@ -1363,18 +1363,6 @@
       "bytes": 50,
       "name": "?Material_LoadFile@@YAHPBDPAH@Z",
       "object": "r_material.obj"
-    },
-    {
-      "target": "0x10018250",
-      "bytes": 109,
-      "name": "?Material_FindCachedShaderText@@YA_NPBDPAPBDPAH@Z",
-      "object": "r_material_load_obj.obj"
-    },
-    {
-      "target": "0x100182c0",
-      "bytes": 74,
-      "name": "?Open@IncludeClass@@UAGJW4_D3DXINCLUDE_TYPE@@PBDPBXPAPBXPAI@Z",
-      "object": "r_material_load_obj.obj"
     },
     {
       "target": "0x10018350",
@@ -3563,7 +3551,9 @@
   ],
   "checkpoint_lost": [
     "0x1002db50",
-    "0x1002dc40"
+    "0x1002dc40",
+    "0x10018250",
+    "0x100182c0"
   ],
   "excluded_new_library_functions": 93,
   "dependency_objects": [

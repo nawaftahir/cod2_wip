@@ -109,8 +109,7 @@ typedef char skin_command_layout[(sizeof(SkinBuffers) == 40960
     && offsetof(SkinXModelCmd, surfCount) == 28 && offsetof(SkinXModelCmd, boneCount) == 29
     && offsetof(SkinXModelCmd, matOffset) == 30) ? 1 : -1];
 
-// SUPPORTED single context from the reference; the PC command runner uses context zero.
-SkinBuffers g_skinBuffers[1];
+extern SkinBuffers g_skinBuffers[1];
 
 // PINNED PC pre-skin surface publication, 1001f120/1001f2a0.
 extern const dvar_t *r_skinCache;
