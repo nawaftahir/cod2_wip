@@ -19,6 +19,7 @@ struct ImageGlobals
     int picmipBump;
     int picmipSpec;
     int totalMemory[2];
+    int unknown[4]; // PINNED size: g_disableRendering follows at 0x101d0a8c
 };
 
 ImageGlobals imageGlobals;

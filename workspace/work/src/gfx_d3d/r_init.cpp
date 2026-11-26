@@ -11,6 +11,8 @@
 
 refimport_t ri;
 __declspec(align(128)) r_globals_t rg;
+// PINNED retail 0x101d0a8c, before rgp; read by RB_ExecuteRenderCommands.
+int g_disableRendering;
 __declspec(align(128)) r_global_permanent_t rgp;
 DxGlobals dx;
 vidConfig_t vidConfig;
@@ -1201,10 +1203,11 @@ void R_TrackStatistics(trStatistics_t *stats)
 }
 
 // PINNED 10013270/1051: copy imports and clear all 108 exports before version validation.
-static RendererExports59 re;
 
 extern "C" RendererExports59 *GetRefAPI(int apiVersion, const refimport_t *imports)
 {
+	// function-local, so LTCG emits it after the file-scope globals (retail 1076a880)
+	static RendererExports59 re;
 	memcpy(&ri, imports, sizeof(ri));
 	memset(&re, 0, sizeof(re));
 	if (apiVersion != 59)

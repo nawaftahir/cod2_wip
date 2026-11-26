@@ -612,7 +612,7 @@ void InfinitePerspectiveMatrix(float matrix[4][4], float fovX, float fovY, float
 
 // Render-command execution.
 // Role name from the reference; PINNED standalone zero-initialized word101d0a8c.
-int g_disableRendering;
+extern int g_disableRendering;
 extern const dvar_t *r_skipBackEnd, *developer;
 Bool R_RecoverLostDevice();
 void RB_DrawDebug(const GfxViewParms *view);
