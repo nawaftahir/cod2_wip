@@ -5285,3 +5285,6 @@ Reverted all.
 2026-11-26 R_StaticModelBounds dot products as running sums in retail term order: 43 -> 53 difflines, worse.
 2026-11-26 RB_SunSpriteScreenFraction clip[3] running sum only (probe 24 -> 8 difflines): release 1821950 -> 1821949. Reverted (same as 11-25).
 2026-11-26 MATCH FloatFromBits copy (100018f0): copy the param to a local before the float view (int bits = l), retail passes it in eax and spills. Release so 1821950 -> 1821959.
+2026-11-26 RB_FullScreenColoredFilter push ecx: GfxColorArg param passed as *(uint*)& or .packed: worse (5 lines).
+2026-11-26 R_SkinCachedVerticesForRenderer (retail baseVert in ecx, dvar in ebx; ours swapped): renderer int local, dvar pointer local, baseVert local, swapped arms: no fix.
+2026-11-26 Material_Register found-first early return (retail tests found first and returns the table entry): .text 0x10a0a0 (+0x10), so -950k. Reverted. tuprobe/probe resolve Material_Register to the wrong function.
