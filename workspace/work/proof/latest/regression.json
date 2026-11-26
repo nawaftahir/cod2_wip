@@ -1,10 +1,9 @@
 {
-  "functions": 1056,
-  "bytes": 156956,
+  "functions": 1058,
+  "bytes": 157195,
   "total": 253580,
-  "percent": 61.89604858427321,
+  "percent": 61.99029891947315,
   "baseline_lost": [
-    "0x100197a0",
     "0x1002db50",
     "0x1002dc40"
   ],
@@ -1402,6 +1401,12 @@
       "object": "r_material_load_obj.obj"
     },
     {
+      "target": "0x10018710",
+      "bytes": 375,
+      "name": "?Material_ParseRuleSetValue@@YAEPAPBDPBDPBUMtlStateMapBitGroup@@PAUMaterialStateMapRule@@@Z",
+      "object": "r_material_load_obj.obj"
+    },
+    {
       "target": "0x10018f90",
       "bytes": 89,
       "name": "?Material_ParseStreamIndex@@YAEPAPBDHPAH@Z",
@@ -1417,12 +1422,6 @@
       "target": "0x100190c0",
       "bytes": 216,
       "name": "?Material_ParseStreamSource@@YAEPAPBDPBDPAE@Z",
-      "object": "r_material_load_obj.obj"
-    },
-    {
-      "target": "0x100191a0",
-      "bytes": 587,
-      "name": "?Material_LoadPassVertexDecl@@YAEPAPBDPAUMaterialPassDx9@@@Z",
       "object": "r_material_load_obj.obj"
     },
     {
@@ -1447,6 +1446,12 @@
       "target": "0x10019780",
       "bytes": 30,
       "name": "?Material_DefaultSamplerSource@@YAEPBDPAUMaterialShaderArgument@@@Z",
+      "object": "r_material_load_obj.obj"
+    },
+    {
+      "target": "0x100198c0",
+      "bytes": 170,
+      "name": "?Material_ParseLiteralVector@@YAEPAPBDPBDPAM@Z",
       "object": "r_material_load_obj.obj"
     },
     {
@@ -3563,11 +3568,8 @@
     }
   ],
   "checkpoint_lost": [
-    "0x100197a0",
     "0x1002db50",
-    "0x1002dc40",
-    "0x100198c0",
-    "0x10018710"
+    "0x1002dc40"
   ],
   "excluded_new_library_functions": 93,
   "dependency_objects": [

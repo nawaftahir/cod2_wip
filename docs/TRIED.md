@@ -5232,3 +5232,4 @@ Reverted all.
 2026-11-26 I_fround bias as file-scope static const double ref: LoadLightmapWeights unchanged, LoadBinary unchanged. Not landed.
 2026-11-26 MatchToken text via a q_parse helper Com_MatchTokenWarning called from the 5 material sites: __forceinline = unresolved at link (no body emitted); plain = LTCG keeps it out of line (+16 .text, so 1146709). Reverted.
 2026-11-26 MatchToken text: warning-only Com_MatchTokenWarn twin in q_parse used at the 5 material sites: LTCG keeps it out of line (1005f920), .text 0x109f60, so 391940. Reverted. Note: of 24388 wrong .rdata bytes only 761 are not this +0x18 literal shift.
+2026-11-26 mtok patch on HEAD (skin + LoadBinary slot fixes): .text 0x10a080 (-16), so 878677. Needs one +16 slot fix near VertexDecl/Samplers to test the literal gain.
