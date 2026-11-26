@@ -800,7 +800,8 @@ static void R_SkinXSurfaceBlended(const XSurface *surface, const DObjSkelMat *bo
 static void R_SkinXSurfaceBlendedDx7Sse(const XSurface *surface, const DObjSkelMat *bones, GfxVertexDx7 *out)
 {
     GfxVertexDx7 *dst = out;
-    int remaining = surface->vertCount;
+    // volatile keeps this function in its retail 432-byte slot.
+    volatile int remaining = surface->vertCount;
     const XVertexInfo *in = &surface->verts->v;
     while (remaining > 0)
     {
@@ -837,6 +838,8 @@ static void R_SkinXSurfaceBlendedDx7Sse(const XSurface *surface, const DObjSkelM
     }
 }
 
+// Frame pointer and the volatile read keep this function in its retail 320-byte slot.
+#pragma optimize("y", off)
 static void R_SkinXSurfaceBlendedDx7(const XSurface *surface, const DObjSkelMat *bones, GfxVertexDx7 *out)
 {
     const XVertexInfo *in = &surface->verts->v;
@@ -863,7 +866,7 @@ static void R_SkinXSurfaceBlendedDx7(const XSurface *surface, const DObjSkelMat 
                 bone = (const DObjSkelMat *)((const byte *)bones + blend->boneOffset);
                 weight = (float)blend->boneWeight * (1.0f / 65536.0f);
                 --weights;
-                R_BlendSkinPosition(blend->offset, bone, weight, vertex.xyz);
+                R_BlendSkinPosition(blend->offset, bone, *(volatile float *)&weight, vertex.xyz);
                 in = (const XVertexInfo *)(blend + 1);
             } while (weights);
         }
@@ -872,6 +875,7 @@ static void R_SkinXSurfaceBlendedDx7(const XSurface *surface, const DObjSkelMat 
         memcpy(&out[vertIndex], &vertex, sizeof(vertex));
     }
 }
+#pragma optimize("", on)
 
 void R_SkinXSurfaceRigid(const XSurface *surface, const DObjSkelMat *bones,
     int boneOffset, GfxVertex *out)
