@@ -47,6 +47,8 @@ GfxImage *Image_Alloc(const char *name, int category, byte semantic, int imageTr
 void Image_Setup(GfxImage *image, int width, int height, int depth, int imageFlags, DWORD usage, D3DFORMAT imageFormat);
 void Image_UploadData(GfxImage *image, D3DFORMAT format, D3DCUBEMAP_FACES cubemapFace, unsigned int mipLevel, const unsigned char *src);
 
+// Unreferenced 4-byte global after s_world in retail; name unknown.
+int r_bspLoadUnknown4;
 r_globals_load_t rgl;
 typedef char occluderSizeCheck[sizeof(GfxOccluder) == 0x24 ? 1 : -1];
 
@@ -895,6 +897,8 @@ struct BspNodeA
 
 void R_SetParentAndCell_r(BspNodeA *node, BspNodeA *parent);
 
+// Unreferenced 8 bytes before s_world in retail; name unknown.
+int r_bspLoadUnknown8[2];
 GfxWorld s_world;
 
 void R_AllocStaticModels(GfxAabbTree *tree);
