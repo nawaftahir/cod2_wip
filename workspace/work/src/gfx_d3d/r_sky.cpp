@@ -9,6 +9,8 @@ typedef char SunFlareLayoutCheck[(sizeof(SunFlareDynamic) == 48
 // Unused dvar pointers in retail (names unknown, no strings); placeholders keep the bss slots.
 const dvar_t *r_sunUnknown4;
 const dvar_t *r_sunUnknown23;
+const dvar_t *r_sunUnknown9;
+const dvar_t *r_sunUnknown20;
 const dvar_t *r_sunsprite_shader;
 const dvar_t *r_sunsprite_size;
 const dvar_t *r_sunflare_shader;
