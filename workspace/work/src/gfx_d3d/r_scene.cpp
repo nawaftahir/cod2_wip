@@ -317,8 +317,8 @@ void R_DumpSceneEntities()
     qsort(sortedIndices, scene.def.entityCount, sizeof(int), R_CompareDumpSceneEntities);
     for (entIndex = 0; entIndex != scene.def.entityCount; entIndex += count)
     {
-        ent = &frontEndDataOut->entities[sortedIndices[entIndex]];
         sceneEnt = &scene.sceneEnts[sortedIndices[entIndex]];
+        ent = &frontEndDataOut->entities[sortedIndices[entIndex]];
         count = R_CountMatchingSceneEntities(sortedIndices, entIndex);
         Com_Printf("%3i: %-8s: ", count, typeNames[ent->reType]);
         switch (ent->reType)
