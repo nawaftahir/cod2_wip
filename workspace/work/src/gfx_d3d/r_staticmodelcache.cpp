@@ -214,14 +214,14 @@ static void R_SkinCachedVertices(const vec3_t *axis, const vec3_t *normalAxis,
         const XVertexInfo *in = &src[vertexIndex];
         GfxSModelCachedVertex *vertex = &out[vertexIndex];
         MatrixTransformVector43(in->offset, (const float (*)[3])axis, vertex->xyz);
-        AxisTransformVector(normalAxis, in->normal[0], in->normal[1], in->normal[2], vertex->normal);
+        { float yn = in->normal[1]; float zn = in->normal[2]; float xn = in->normal[0]; AxisTransformVector(normalAxis, xn, yn, zn, vertex->normal); }
         vertex->color = *(const GfxColor *)in->color;
         vertex->texCoord[0] = in->texCoordX;
         vertex->texCoord[1] = in->texCoordY;
         vertex->baseLightingCoords[0] = baseLighting[0];
         vertex->baseLightingCoords[1] = baseLighting[1];
-        AxisTransformVector(normalAxis, in->binormal[0], in->binormal[1], in->binormal[2], vertex->binormal);
-        AxisTransformVector(normalAxis, in->tangent[0], in->tangent[1], in->tangent[2], vertex->tangent);
+        { float yb = in->binormal[1]; float zb = in->binormal[2]; float xb = in->binormal[0]; AxisTransformVector(normalAxis, xb, yb, zb, vertex->binormal); }
+        { float yt = in->tangent[1]; float zt = in->tangent[2]; float xt = in->tangent[0]; AxisTransformVector(normalAxis, xt, yt, zt, vertex->tangent); }
     }
     R_UploadCachedVertices(baseVert, vertCount * sizeof(*out), out, sizeof(*out));
 }

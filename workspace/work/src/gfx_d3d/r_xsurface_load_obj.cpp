@@ -191,13 +191,11 @@ void XSurfaceFreeVertexBuffer(XSurface *surf)
 {
     if (surf->surfRigid.vb)
     {
-        int again;
         do
         {
             ((D3DReleaseFn)D3D_VTABLE(surf->surfRigid.vb)[0x08 / 4])((void *)surf->surfRigid.vb);
-            again = alwaysfails;
             surf->surfRigid.vb = NULL;
-        } while (again != 0);
+        } while (alwaysfails != 0);
     }
 }
 

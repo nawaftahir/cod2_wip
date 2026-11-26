@@ -2463,14 +2463,15 @@ static void RB_DrawTextQuad(const Material *material, const float *org,
     tess.indices[index + 3] = (unsigned short)(vertex + 2);
     tess.indices[index + 4] = (unsigned short)vertex;
     tess.indices[index + 5] = (unsigned short)(vertex + 1);
+    GfxColor vertColor = color;
     vertex = (unsigned short)vertex;
-    RB_SetVertex3D(vertex, org[0], org[1], org[2], glyph->s0, glyph->t0, &color);
+    RB_SetVertex3D(vertex, org[0], org[1], org[2], glyph->s0, glyph->t0, &vertColor);
     RB_SetVertex3D(vertex + 1, org[0] + width[0], width[1] + org[1], org[2] + width[2],
-        glyph->s1, glyph->t0, &color);
+        glyph->s1, glyph->t0, &vertColor);
     RB_SetVertex3D(vertex + 2, org[0] + width[0] + height[0], width[1] + org[1] + height[1],
-        org[2] + width[2] + height[2], glyph->s1, glyph->t1, &color);
+        org[2] + width[2] + height[2], glyph->s1, glyph->t1, &vertColor);
     RB_SetVertex3D(vertex + 3, org[0] + height[0], org[1] + height[1], org[2] + height[2],
-        glyph->s0, glyph->t1, &color);
+        glyph->s0, glyph->t1, &vertColor);
 }
 
 void RB_DrawTextInSpace(const char *text, Font_s *font, const float *org,
