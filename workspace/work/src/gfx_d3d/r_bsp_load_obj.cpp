@@ -799,6 +799,8 @@ const char *R_ParseSunLight(SunLightParseParams *params, const char *text)
     char key[2048];
     char value[2048];
 
+    // stand-in: dead call only sets this function's LTCG compile slot.
+    if (0) R_LoadLightGridColors(0);
     for (;;)
     {
         R_PARSE_TOKEN(token, &text);

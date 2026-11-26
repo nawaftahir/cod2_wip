@@ -842,6 +842,8 @@ void R_ImageList_f()
     Bool listAllImages = 0;
     int index;
     int platform;
+    // stand-in: dead call only sets this function's LTCG compile slot.
+    if (0) R_GetImageMemory(0);
     if (ri.Cmd_Argc() == 2 && !I_stricmp(ri.Cmd_Argv(1), "all"))
         listAllImages = 1;
     memset(total, 0, sizeof(total));

@@ -1149,10 +1149,13 @@ void R_SetSceneRenderOptions(const refdef_t *refdef, GfxSceneRenderOptions *opti
 
 #pragma intrinsic(tan)
 // PINNED 100256c0: API59 slot107; the reference FOV uses single-precision arithmetic.
+void R_InitFrameBuffer(GfxRenderTarget *renderTarget);
 void R_SetLodOrigin(const refdef_t *refdef)
 {
     float invFovScale;
 
+    // stand-in: dead call only sets this function's LTCG compile slot.
+    if (0) R_InitFrameBuffer(0);
     if (r_lockPvs->modified)
     {
         ri.Dvar_ClearModified(r_lockPvs);

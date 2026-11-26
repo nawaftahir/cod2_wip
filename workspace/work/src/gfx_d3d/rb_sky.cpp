@@ -223,8 +223,11 @@ extern vidConfig_t vidConfig;
 
 // PINNED 1003aed0: projected sun center, divided W and a fixed depth bias.
 #pragma optimize("p", on)
+void RB_UpdateColor(const float *color_allies, const float *color_axis);
 static void RB_TessSunBillboardDx7(float width, float height, GfxColor color)
 {
+    // stand-in: dead call only sets this function's LTCG compile slot.
+    if (0) RB_UpdateColor(0, 0);
     const D3DMATRIX *matrix = &backEnd.viewParms->viewProjectionMatrix;
     const float *sun = ((const GfxSunWorldView *)rgp.world)->sun.sunFxPosition;
     float clip[4];

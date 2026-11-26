@@ -902,6 +902,8 @@ static const vec3_t *R_ChopPortalWinding(const vec3_t *vertsIn, int *vertexCount
     int frontCount = 0, backCount = 0;
     int vertexIndex, newVertCount;
     const float *v;
+    // stand-in: dead call only sets this function's LTCG compile slot.
+    if (0) R_FurthestPointOnWinding(0, 0, 0);
     for (vertexIndex = 0; vertexIndex < *vertexCount; ++vertexIndex)
     {
         distForVert[vertexIndex] = vertsIn[vertexIndex][2] * plane->coeffs[2]
