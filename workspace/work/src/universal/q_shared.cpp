@@ -695,6 +695,8 @@ int q_sharedUnknown[2] = { 0 };
 int registeredFontCount = 0;
 // Always zero; the renderer reads it to keep assert-style loops alive (Mac symbol, PC home SUPPORTED).
 int alwaysfails = 0;
+// Stand-in for the screenshot counter retail keeps here (1076a834).
+int q_sharedUnknownTail = 0;
 
 // searches a string of the form \key\value\key\value
 const char *Info_ValueForKey( const char *s, const char *key )
