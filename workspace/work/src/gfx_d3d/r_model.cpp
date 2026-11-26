@@ -613,12 +613,15 @@ static void R_TransformRigidVertexDx7(const DObjSkelMat *bone, const float *posi
 static __forceinline void R_BlendSkinPosition(const float *in,
     const DObjSkelMat *bone, float weight, float *out)
 {
-    out[0] += (bone->axis[2][0] * in[2] + bone->axis[1][0] * in[1]
-        + in[0] * bone->axis[0][0] + bone->origin[0]) * weight;
-    out[1] += (bone->axis[2][1] * in[2] + bone->axis[1][1] * in[1]
-        + bone->axis[0][1] * in[0] + bone->origin[1]) * weight;
-    out[2] += (bone->axis[2][2] * in[2] + bone->axis[1][2] * in[1]
-        + bone->axis[0][2] * in[0] + bone->origin[2]) * weight;
+    float x = bone->axis[1][0] * in[1];
+    x += bone->axis[2][0] * in[2];
+    out[0] += (x + in[0] * bone->axis[0][0] + bone->origin[0]) * weight;
+    float y = bone->axis[1][1] * in[1];
+    y += bone->axis[2][1] * in[2];
+    out[1] += (y + bone->axis[0][1] * in[0] + bone->origin[1]) * weight;
+    float z = bone->axis[1][2] * in[1];
+    z += bone->axis[2][2] * in[2];
+    out[2] += (z + bone->axis[0][2] * in[0] + bone->origin[2]) * weight;
 }
 
 void R_LockSkinnedCache(int lockType)
