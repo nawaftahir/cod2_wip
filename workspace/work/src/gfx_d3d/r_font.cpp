@@ -180,13 +180,13 @@ static const short *R_GetConsoleString(const short *string, int *limit, char *te
     if (*limit > 1023)
         *limit = 1023;
     text[0] = 0;
-    *foundIcon = 0;
     int currentColor = 7;
-    int markedEnd = -1;
     int pos = 0;
-    int index = 0;
+    int markedEnd = -1;
     const short *next = 0;
-    for (; index < *limit; ++index)
+    *foundIcon = 0;
+    int index;
+    for (index = 0; index < *limit; ++index)
     {
         unsigned short entry = (unsigned short)string[index];
         unsigned int type = entry >> 8;
@@ -217,9 +217,9 @@ static const short *R_GetConsoleString(const short *string, int *limit, char *te
                     color[2] = (float)(entry & 255) * 0.003921568859368563f;
                 continue;
             }
-            text[pos++] = '^';
-            text[pos++] = (char)(type + '0');
             currentColor = type;
+            text[pos++] = '^';
+            text[pos++] = (char)(currentColor + '0');
         }
         char ch = (char)string[index];
         text[pos] = ch;
