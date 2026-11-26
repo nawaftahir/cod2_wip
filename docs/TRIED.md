@@ -5258,3 +5258,7 @@ Reverted all.
 2026-11-26 MATCH R_GetConsoleString: currentColor = type before the '^' stores, decls currentColor/pos/markedEnd/next then *foundIcon = 0, index assigned in the for. Release so 1821721 -> 1821859.
 2026-11-26 Material_ParseRuleSetCondition 'default' arm as bool matched: fn -16 (.text 0x10a080), so 876412. Reverted. (tuprobe cannot isolate this fn: 5-insn output.)
 2026-11-26 R_DpvsPlaneSetDist via 'float *coeffs = plane->coeffs' local: SetDistAndSides 12 -> 6 difflines, out-of-line SetDist unchanged (point still the loaded object). Release so 1821859 -> 1821863. Kept. R_AddXModelSurfaces ent/surface colour swap (retail ent ebx, surface ebp): decl orders no change.
+2026-11-26 Image_GenerateWaterColor (red store after the push in retail): 4 store orders, no fix. RB_FullScreenColoredFilter (retail push ecx/pop ecx frame slot): width/height float locals, GfxColor cast: no change.
+2026-11-26 MatrixRotationX fchs scheduled after xor (retail before): m[1][2] = -s moved to 3 positions: no change.
+2026-11-26 R_InitFrameBackendData lea hoisted above the zero stores (retail right before the s_cmdList store): drawSurfCount/surfPos swap no change.
+2026-11-26 XSurfaceFreeVertexBuffer null store before the alwaysfails load (retail after): vb local swap, *(void**) store, while (alwaysfails), pointer-to-field local: no change. RB_PackGridKey operand order: low first, y-term first spellings: no change.
