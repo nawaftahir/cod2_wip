@@ -16,6 +16,8 @@ void MatrixMultiply44(const float first[4][4], const float second[4][4], float o
 void MatrixInverse44(const float *matrix, float *out);
 
 // PINNED 10696a68: retained camera used when r_lockPvs is enabled.
+// Unreferenced 8 bytes before lockPvsViewParms in retail; name unknown.
+int r_sceneUnknown1[2];
 static GfxViewParms lockPvsViewParms;
 
 extern const dvar_t *fx_sort;
