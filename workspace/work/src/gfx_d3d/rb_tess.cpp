@@ -98,9 +98,9 @@ inline IDirect3DIndexBuffer9 *XSurfaceGetIndexBuffer(const XSurface *surface)
     return surface->indexBuffer;
 }
 
-inline const XSurface *RB_GetModelSurfaceXSurface(const GfxModelSurface *surf)
+inline const XSurface *RB_GetModelSurfaceXSurface(XSurface *const *xsurf)
 {
-    return surf->xsurf;
+    return *xsurf;
 }
 
 inline void RB_CheckOptimizedIndexOverflow(int indexCount)
@@ -877,7 +877,7 @@ static void RB_TessXModelSkinnedCached(const GfxModelSkinnedSurface *surface)
     if (r_logFile->current.integer)
         RB_LogPrint(va("--- RB_TessXModelSkinnedCached( %s ) ---\n", tess.material->info.name));
     int stride = r_rendererInUse->current.integer == 2 ? 36 : 64;
-    const XSurface *xsurf = RB_GetModelSurfaceXSurface(&surface->surf);
+    const XSurface *xsurf = RB_GetModelSurfaceXSurface(&surface->surf.xsurf);
     GfxDrawPrimArgs args;
     args.u.buf.baseIndex = 0;
     args.firstVertexFromBase = 0;
@@ -897,7 +897,7 @@ static void RB_TessXModelSkinnedUncached(const GfxModelSkinnedSurface *surface)
 {
     if (r_logFile->current.integer)
         RB_LogPrint(va("--- RB_TessXModelSkinnedUncached( %s ) ---\n", tess.material->info.name));
-    const XSurface *xsurf = RB_GetModelSurfaceXSurface(&surface->surf);
+    const XSurface *xsurf = RB_GetModelSurfaceXSurface(&surface->surf.xsurf);
     int vertCount = xsurf->vertCount;
     int indexCount = xsurf->triCount * 3;
     if (tess.vertexCount + vertCount > 5450 || tess.indexCount + indexCount > 0x100000)
@@ -934,7 +934,7 @@ void RB_TessXModelRigid(const surfaceType_t *surfType)
     if (r_logFile->current.integer)
         RB_LogPrint(va("--- RB_TessXModelRigid( %s ) ---\n", tess.material->info.name));
     const GfxModelRigidSurface *surface = (const GfxModelRigidSurface *)surfType;
-    const XSurface *xsurf = RB_GetModelSurfaceXSurface(&surface->surf);
+    const XSurface *xsurf = RB_GetModelSurfaceXSurface(&surface->surf.xsurf);
     GfxDrawPrimArgs args;
     args.u.buf.baseIndex = 0;
     args.u.buf.baseVertex = 0;
@@ -958,7 +958,7 @@ void RB_TessXModelRigid(const surfaceType_t *surfType)
 void RB_TessStaticModelCached(const surfaceType_t *surfType)
 {
     const GfxStaticModelCachedSurface *surface = (const GfxStaticModelCachedSurface *)surfType;
-    int indexCount = RB_GetModelSurfaceXSurface(&surface->surf)->triCount * 3;
+    int indexCount = RB_GetModelSurfaceXSurface(&surface->surf.xsurf)->triCount * 3;
     RB_CheckOptimizedIndexOverflow(indexCount);
     tess.optimizedVertexSource = 2;
     tess.firstOptimizedVertex = 0;

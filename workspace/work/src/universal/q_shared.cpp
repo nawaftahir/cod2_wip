@@ -26,8 +26,9 @@ int ColorIndex( unsigned char c )
 	unsigned char index;
 
 	index = c - '0';
-
-	return index >= 10 ? 7 : index;
+	if (index < 10)
+		return index;
+	return 7;
 }
 
 const char *Com_GetFilenameSubString( const char *pathname )
