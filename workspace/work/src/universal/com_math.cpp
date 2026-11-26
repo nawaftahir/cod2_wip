@@ -2079,6 +2079,9 @@ float SinSquaredDeg( float angle )
 	double s;
 	float r;
 
+	// stand-in: dead call only sets this function's LTCG compile slot.
+	if (0) Q_log2(0);
+
 	s = (float)sin((double)(angle * 0.017453292f));
 	r = s * s;
 	return r;
@@ -2113,7 +2116,7 @@ float RotationToYaw( const vec2_t rot )
 	float yaw;
 
 	// stand-in: dead call only sets this function's LTCG compile slot.
-	if (0) Q_acos(0.0f);
+	if (0) YawVectors(0.0f, 0, 0);
 	zz = rot[0] * rot[0];
 	r = zz + rot[1] * rot[1];
 	r = 2.0f / r;
@@ -2253,7 +2256,7 @@ void InfinitePerspectiveMatrix( float mtx[4][4], float fovX, float fovY, float z
 	float k;
 
 	// stand-in: dead call only sets this function's LTCG compile slot.
-	if (0) Q_acos(0.0f);
+	if (0) AngleVectors(0, 0, 0, 0);
 	memset(mtx, 0, 64);
 	k = 0.99950027f;
 	mtx[0][0] = (float)tan((double)((90.0f - fovX * 0.5f) * 0.017453292f)) * k;

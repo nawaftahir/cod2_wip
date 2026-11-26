@@ -111,6 +111,8 @@ int R_PickMaterial(const vec_t *org, const vec_t *dir, char *name, char *surface
     int contentsLen;
     int i;
 
+    // stand-in: dead call only sets this function's LTCG compile slot.
+    if (0) R_ConvertColorToBytes(0, 0);
     end[0] = dir[0] * 262144.0f + org[0];
     end[1] = dir[1] * 262144.0f + org[1];
     end[2] = dir[2] * 262144.0f + org[2];
