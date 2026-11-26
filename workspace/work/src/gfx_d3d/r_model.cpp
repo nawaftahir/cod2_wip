@@ -1019,9 +1019,12 @@ static int R_PreSkinXSurface(GfxSceneEntity *sceneEnt, const DObj *obj,
     {
         out->skinnedVert.variant = 0;
         out->skinnedCachedOffset = R_AllocSkinnedCachedVerts(xsurf->vertCount);
-        if (out->skinnedCachedOffset >= 0
-            && (uintptr_t)dx.skinnedCacheLockAddr + frontEndDataOut->skinnedCacheVb->used)
-            goto done;
+        if (out->skinnedCachedOffset >= 0)
+        {
+            volatile uintptr_t addr = (uintptr_t)dx.skinnedCacheLockAddr + frontEndDataOut->skinnedCacheVb->used;
+            if (addr)
+                goto done;
+        }
     }
     out->skinnedCachedOffset = -1;
     {
@@ -1098,9 +1101,12 @@ uncached:
     {
         out->skinnedVert.variant = 0;
         out->skinnedCachedOffset = R_AllocSkinnedCachedVerts(xsurf->vertCount);
-        if (out->skinnedCachedOffset >= 0
-            && (uintptr_t)dx.skinnedCacheLockAddr + frontEndDataOut->skinnedCacheVb->used)
-            goto done;
+        if (out->skinnedCachedOffset >= 0)
+        {
+            volatile uintptr_t addr = (uintptr_t)dx.skinnedCacheLockAddr + frontEndDataOut->skinnedCacheVb->used;
+            if (addr)
+                goto done;
+        }
     }
     out->skinnedCachedOffset = -1;
     {
