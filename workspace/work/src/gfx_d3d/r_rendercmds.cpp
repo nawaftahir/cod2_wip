@@ -430,8 +430,8 @@ void R_InitFrameBackendData()
     *(volatile int *)&dx.dynamicBufferFrame = bufferFrame;
     frontEndDataOut->skinnedCacheVb = &dx.skinnedCacheVbPool[bufferFrame];
     frontEndDataOut->skinnedCacheVb->used = 0;
-    frontEndDataOut->surfPos = 0;
     frontEndDataOut->drawSurfCount = 0;
+    frontEndDataOut->surfPos = 0;
     frontEndDataOut->entityCount = 0;
     frontEndDataOut->polyCount = 0;
     frontEndDataOut->polyVertCount = 0;
