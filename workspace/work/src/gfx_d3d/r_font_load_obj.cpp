@@ -30,7 +30,7 @@ Font_s *R_LoadFont(const char *name, int imageTrack)
             Com_Printf("^1ERROR: Couldn't find font '%s'\n", name);
         return 0;
     }
-    if ((unsigned int)length < 16)
+    if (length < sizeof(FontFileHeader))
     {
         ri.FS_FCloseFile(file);
         Com_Printf("^1ERROR: Font file '%s' too small\n", name);
@@ -42,9 +42,9 @@ Font_s *R_LoadFont(const char *name, int imageTrack)
     ri.FS_FCloseFile(file);
     const FontFileHeader *header = (const FontFileHeader *)font;
     const char *strings = (const char *)font + 4;
+    font->name = strings + header->nameOffset;
     const char *materialName = strings + header->materialOffset;
     font->glyphs = (Glyph *)(font + 1);
-    font->name = strings + header->nameOffset;
     font->material = !materialName[0] ? rgp.defaultMaterial : Material_Register(materialName, imageTrack);
     return font;
 }

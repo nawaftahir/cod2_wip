@@ -5262,3 +5262,5 @@ Reverted all.
 2026-11-26 MatrixRotationX fchs scheduled after xor (retail before): m[1][2] = -s moved to 3 positions: no change.
 2026-11-26 R_InitFrameBackendData lea hoisted above the zero stores (retail right before the s_cmdList store): drawSurfCount/surfPos swap no change.
 2026-11-26 XSurfaceFreeVertexBuffer null store before the alwaysfails load (retail after): vb local swap, *(void**) store, while (alwaysfails), pointer-to-field local: no change. RB_PackGridKey operand order: low first, y-term first spellings: no change.
+2026-11-26 R_SetPicmip (retail stores picmip from eax after mov eax,edi; ours stores edi, 1 byte longer): chained assign, swapped assigns, store minPicmip: no change.
+2026-11-26 MATCH R_LoadFont: 'length < sizeof(FontFileHeader)' (unsigned jae) and font->name assigned before materialName. Release so 1821863 -> 1821866.
