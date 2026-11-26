@@ -3,7 +3,7 @@
 // Same identity helpers as q_shared.h, which clashes with gfx.h types.
 static inline short LittleShort(short l) { return l; }
 static inline int LittleLong(int l) { return l; }
-static inline float FloatFromBits(int l) { return FloatIdentity(*(float *)&l); }
+static inline float FloatFromBits(int l) { int bits = l; return FloatIdentity(*(float *)&bits); }
 #include "universal/parse_inline.h"
 // Expands Com_ParseInternal here; retail keeps no out-of-line copy of it in this TU.
 #define R_PARSE_TOKEN(token, data_p) { ParseThreadInfo *parse = Com_GetParseThreadInfo(); parseInfo_t *pi = &parse->parseInfo[parse->parseInfoNum]; if (pi->ungetToken) { pi->ungetToken = false; *(data_p) = pi->backup_text; pi->lines = pi->backup_lines; } token = Com_ParseExt(data_p, 1); }

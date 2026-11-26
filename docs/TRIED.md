@@ -5284,3 +5284,4 @@ Reverted all.
 2026-11-26 RB_ProjectParticleCloudAxis Vector2Set pairs (both branches): probe 44 -> 5 difflines but 158 B (retail 161) drops the slot, .text 0x10a080, so -800k. Reverted. Left: retail moves viewUp[1] into axis[0] through x87.
 2026-11-26 R_StaticModelBounds dot products as running sums in retail term order: 43 -> 53 difflines, worse.
 2026-11-26 RB_SunSpriteScreenFraction clip[3] running sum only (probe 24 -> 8 difflines): release 1821950 -> 1821949. Reverted (same as 11-25).
+2026-11-26 MATCH FloatFromBits copy (100018f0): copy the param to a local before the float view (int bits = l), retail passes it in eax and spills. Release so 1821950 -> 1821959.
