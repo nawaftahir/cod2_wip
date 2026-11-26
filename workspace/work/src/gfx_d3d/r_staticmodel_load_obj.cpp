@@ -1,6 +1,9 @@
 // Static model AABB tree construction.
 #include "gfx.h"
 
+// Unreferenced 4 bytes before this file's data in retail; name unknown.
+int r_smodelLoadUnknown;
+
 GfxImage *Image_Alloc(const char *name, int category, byte semantic, int imageTrack);
 void Image_Setup(GfxImage *image, int width, int height, int depth, int imageFlags, DWORD usage, D3DFORMAT imageFormat);
 void Image_UploadData(GfxImage *image, D3DFORMAT format, D3DCUBEMAP_FACES cubemapFace, unsigned int mipLevel, const unsigned char *src);
