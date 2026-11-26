@@ -560,10 +560,10 @@ GfxRenderCommandFunction const RB_RenderCommandTable[34] =
     RB_ReturnCmd,
     RB_SetMaterialColorCmd,
     RB_SetLightPropertiesCmd,
-    RB_StencilPlanesCmd,
     RB_SetStencilRefValueCmd,
-    RB_SetShadowCookieCmd,
+    RB_StencilPlanesCmd,
     RB_SetClipPlanesCmd,
+    RB_SetShadowCookieCmd,
     RB_SaveScreenCmd,
     RB_ClearScreenCmd,
     RB_BeginViewCmd,
@@ -584,9 +584,9 @@ GfxRenderCommandFunction const RB_RenderCommandTable[34] =
     RB_DrawSunPostEffectsCmd,
     RB_BlurShadowCookieCmd,
     RB_BlendSavedScreenCmd,
-    RB_DrawTrianglesCmd,
-    RB_DrawLinesCmd,
     RB_DrawPointsCmd,
+    RB_DrawLinesCmd,
+    RB_DrawTrianglesCmd,
     RB_TouchAllImagesCmd
 };
 
@@ -1420,8 +1420,8 @@ static void RB_StencilPlanesCmd(GfxRenderCommandExecState *state)
     {
         if (tess.vertexCount + 4 > 5450 || tess.indexCount + 6 > 0x100000)
             RB_TessOverflow();
+        float depth = cmd->planeDists[plane] - cmd->nearDist;
         float distance = cmd->planeDists[plane];
-        float depth = distance - cmd->nearDist;
         float negative = -distance;
         RB_SetVertex4D(tess.vertexCount, negative, negative, depth, distance, 0.0f, 0.0f, &white);
         RB_SetVertex4D(tess.vertexCount + 1, negative, distance, depth, distance, 0.0f, 0.0f, &white);
