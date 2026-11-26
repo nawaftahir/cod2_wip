@@ -202,8 +202,14 @@ void RB_EndSurface();
 static void RB_SetFilterConstants(const GfxImageFilterPass *pass)
 {
     for (int index = 0; index < pass->tapHalfCount; ++index)
-        for (int component = 0; component < 4; ++component)
-            backEnd.codeConsts[33 + index][component] = pass->tapOffsetsAndWeights[index][component];
+    {
+        float *dst = backEnd.codeConsts[33 + index];
+        const float *src = pass->tapOffsetsAndWeights[index];
+        dst[0] = src[0];
+        dst[1] = src[1];
+        dst[2] = src[2];
+        dst[3] = src[3];
+    }
 }
 
 // Name unconfirmed; PINNED 10035430/73: uncalled retail copy of the RB_ApplyFilterPasses target selection.
