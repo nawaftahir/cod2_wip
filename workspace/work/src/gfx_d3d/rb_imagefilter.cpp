@@ -283,11 +283,12 @@ static GfxRenderTargetId RB_ApplyGlowFilter(GfxRenderTargetId source, GfxRenderT
     if (source == R_RENDERTARGET_RESOLVED_SCENE)
     {
         GfxImageFilterPass *pass = &filter.passes[0];
+        pass->tapHalfCount = 0;
         pass->material = rgp.glowSetupMaterial;
-        pass->srcWidth = pass->srcHeight = 1.0f;
+        pass->srcWidth = 1.0f;
+        pass->srcHeight = 1.0f;
         pass->dstWidth = width;
         pass->dstHeight = height;
-        pass->tapHalfCount = 0;
         filter.passCount = 1;
     }
     filter.passCount += RB_GenerateGaussianFilterChain(radiusX, radiusY,
