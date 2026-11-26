@@ -32,6 +32,8 @@ struct GfxVertexDx7
 __declspec(align(128)) GfxTess tess;
 
 // PINNED 10764590: four 48-byte per-view records, in the zero-init group after rb_logfile.
+// Unreferenced 8 bytes before sunFlareState in retail; name unknown.
+int rb_skyUnknown[2] = { 0 };
 SunFlareDynamic sunFlareState[4] = { 0 };
 
 // Sun sprite query calibration.

@@ -679,6 +679,8 @@ void Com_WideToNarrow( const char *in, char *out, int len )
 }
 
 // two buffers so compares work without stomping on each other
+// Unreferenced 24 bytes before infoValue in retail; name unknown.
+int q_sharedUnknownPre[6] = { 0 };
 char infoValue[2][BIG_INFO_VALUE] = { 0 };
 // Retail keeps these right after infoValue in this order.
 float ( *_LittleFloatRead )( int n ) = 0;
