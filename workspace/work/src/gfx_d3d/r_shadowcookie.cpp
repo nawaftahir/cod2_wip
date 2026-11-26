@@ -485,8 +485,8 @@ void R_GenerateShadowCookies(const GfxViewParms *viewParms, ShadowCookieList *sh
 // PINNED 10028120/35
 void R_ResetShadowCookies()
 {
-    // shortcut: real call where retail keeps only dead setup; fits the R_LoadWorld slot, bytes differ.
-    Com_Memset(&shadowCookieGlob, 0, sizeof(shadowCookieGlob));
+    // Original bug: value and size swapped, so nothing is cleared.
+    memset(&shadowCookieGlob, sizeof(shadowCookieGlob), 0);
     shadowCookieGlob.weightCap = 10.0f;
     shadowCookieGlob.lastTime = -1;
 }

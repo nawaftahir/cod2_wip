@@ -5213,3 +5213,4 @@ Reverted all.
 2026-11-26: ColorIndex 10060230 MATCH with 'if (index < 10) return index; return 7;' (the ternary and the r=7 form schedule movzx late). RB_GetModelSurfaceXSurface 1003ee70 MATCH taking XSurface *const * (retail reads [eax]). Release so 1772598 -> 1772613. HEAD already fails gate on 1001afc0/1000d940 (literal '  %s\n' bind), pre-existing. Material_CacheShaderText lea operand order: 7 spellings, no change.
 2026-11-26 R_DumpSceneEntities: sceneEnt assigned before ent = retail ent/sceneEnt registers (diff 105 -> 30 insns); left: retail reuses edi for sceneEnt->u.* loads. so 1772615 -> 1772861.
 2026-11-26: Com_SurfaceTypeToName MATCH with '<= 0 || >= 23'; Material_RegisterTextureImage MATCH with a 'name' local before Image_Register. so 1772861 -> 1772922.
+2026-11-26 Material_LoadPassDx9: 5 if/&&/|| layouts all leave the fail block at the end (retail right after the first test). Skipped.
