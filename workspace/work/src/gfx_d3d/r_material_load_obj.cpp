@@ -1653,7 +1653,11 @@ bool Material_ParseEmptyFunctionCall(const char **text)
 {
     if (!Com_MatchToken(text, "(", 1))
         return false;
-    return Com_MatchToken(text, ")", 1) && Com_MatchToken(text, ";", 1);
+    if (!Com_MatchToken(text, ")", 1))
+        return false;
+    if (!Com_MatchToken(text, ";", 1))
+        return false;
+    return true;
 }
 
 void Material_SetPassOptionDx7(const PassOptionDx7 *option,

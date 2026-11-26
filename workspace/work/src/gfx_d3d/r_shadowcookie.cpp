@@ -101,16 +101,9 @@ static void R_GetShadowLightAxis(vec3_t *axis)
 {
     VectorNegate(rgp.world->sunLight.position, axis[0]);
     if (axis[0][1] * axis[0][1] + axis[0][0] * axis[0][0] < 0.1f)
-    {
-        axis[2][0] = 1.0f;
-        axis[2][2] = 0.0f;
-    }
+        VectorSet(axis[2], 1.0f, 0.0f, 0.0f);
     else
-    {
-        axis[2][0] = 0.0f;
-        axis[2][2] = 1.0f;
-    }
-    axis[2][1] = 0.0f;
+        VectorSet(axis[2], 0.0f, 0.0f, 1.0f);
     Vec3Cross(axis[2], axis[0], axis[1]);
     Vec3Normalize(axis[1]);
     Vec3Cross(axis[0], axis[1], axis[2]);
