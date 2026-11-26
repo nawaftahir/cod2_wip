@@ -1,7 +1,8 @@
 // Static model vertex cache.
 #include "gfx.h"
 
-static static_model_cache_t s_cache;
+// PINNED retail 0x10696d00 (32-byte aligned).
+static __declspec(align(32)) static_model_cache_t s_cache;
 
 typedef char cached_vertex_layout[
     (sizeof(XVertexInfo) == 64 && sizeof(GfxSModelCachedVertex) == 64
