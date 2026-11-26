@@ -2112,6 +2112,8 @@ float RotationToYaw( const vec2_t rot )
 	float r;
 	float yaw;
 
+	// stand-in: dead call only sets this function's LTCG compile slot.
+	if (0) Q_acos(0.0f);
 	zz = rot[0] * rot[0];
 	r = zz + rot[1] * rot[1];
 	r = 2.0f / r;
@@ -2250,6 +2252,8 @@ void InfinitePerspectiveMatrix( float mtx[4][4], float fovX, float fovY, float z
 {
 	float k;
 
+	// stand-in: dead call only sets this function's LTCG compile slot.
+	if (0) Q_acos(0.0f);
 	memset(mtx, 0, 64);
 	k = 0.99950027f;
 	mtx[0][0] = (float)tan((double)((90.0f - fovX * 0.5f) * 0.017453292f)) * k;
