@@ -15,6 +15,8 @@ struct JpegMemoryDestination
     size_t size;
 };
 
+// Unreferenced 8 bytes before hackSize in retail; name unknown.
+int r_jpegUnknown[2];
 static int hackSize;
 
 typedef char jpegLayoutCheck[(sizeof(jpeg_compress_struct) == 368 &&
