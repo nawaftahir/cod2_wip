@@ -27,7 +27,7 @@ GfxLightDef *R_RegisterLightDef(const char *name)
         {
             ri.Printf(0, "Loaded light defs:\n");
             for (int index = 0; index < lightGlobals.count; ++index)
-                ri.Printf(0, "%s\n", lightGlobals.defs[index]->name);
+                ri.Printf(0, "  %s\n", lightGlobals.defs[index]->name);
             // PINNED original call omits the name argument required by its format.
             R_Error(ERR_DROP, "Can't load light def %s; %i unique light defs already loaded", lightGlobals.count);
         }
