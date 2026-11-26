@@ -5274,3 +5274,8 @@ Reverted all.
 2026-11-26 Material_InitRawMaterial extra push esi/pop esi (no esi use; callee 10017190 identical): material local, early return, IsDefault as && chain: no change.
 2026-11-26 MATCH RB_TransformPointClipXY: running sums (x = m20*p2; x += m10*p1; then + m00*p0 + m30). Release so 1821913 -> 1821925.
 2026-11-26 MATCH R_BlendSkinPosition copy (1001e440): running sums axis[1]*in[1] then += axis[2]*in[2]. Release so 1821925 -> 1821937.
+2026-11-26 R_XModelDebugAxes/Boxes: inlined MatrixTransformVector out[2] scheduled p2*m22 first in retail (ours last). Shared com_math body (copy matches), not changed.
+2026-11-26 R_IsShadowReceiverOutside bias: running sum (worse, 33 ins), coeffs[3] first, coeffs/side pointer locals: bias stays +8.
+2026-11-26 VectorRotate s/c slots: c2/s2 inner copies, block-scope sn/cs: no change (inlined SinCos asm fixes the order).
+2026-11-26 R_SetShadowViewParms max/min slots: sum operands swapped, separate decls mins first, dead VectorClear(mins): inert.
+2026-11-26 MATCH RB_GlowFilterImage: (float)sqrt(...) instead of sqrtf. Release so 1821937 -> 1821950.

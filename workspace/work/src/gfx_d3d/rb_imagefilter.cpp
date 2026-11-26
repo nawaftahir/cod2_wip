@@ -314,7 +314,7 @@ void RB_GlowFilterImage(float radius[2])
         backEnd.glowCount = 1;
     else
     {
-        radius[1] = sqrtf(radius[1] * radius[1] - radius[0] * radius[0]);
+        radius[1] = (float)sqrt(radius[1] * radius[1] - radius[0] * radius[0]);
         GfxRenderTargetId result = RB_ApplyGlowFilter(source, R_RENDERTARGET_GLOW_0, radius[1]);
         backEnd.glowImage[1] = dx.renderTargets[result].image;
         backEnd.glowCount = 2;
