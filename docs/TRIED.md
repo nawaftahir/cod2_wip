@@ -5279,3 +5279,8 @@ Reverted all.
 2026-11-26 VectorRotate s/c slots: c2/s2 inner copies, block-scope sn/cs: no change (inlined SinCos asm fixes the order).
 2026-11-26 R_SetShadowViewParms max/min slots: sum operands swapped, separate decls mins first, dead VectorClear(mins): inert.
 2026-11-26 MATCH RB_GlowFilterImage: (float)sqrt(...) instead of sqrtf. Release so 1821937 -> 1821950.
+2026-11-26 RB_GenerateGaussianFilterChain (retail duplicates the return after the loop test): first break as return, both breaks as returns, in-loop >=16 return, ++passCount in the while test, top-tested while (8 difflines but +4 ins entry test): none matches.
+2026-11-26 RB_GaussianFilterImage: pingPong stores before finalTarget: no change; finalTarget/pingPong after the chain call: worse.
+2026-11-26 RB_ProjectParticleCloudAxis Vector2Set pairs (both branches): probe 44 -> 5 difflines but 158 B (retail 161) drops the slot, .text 0x10a080, so -800k. Reverted. Left: retail moves viewUp[1] into axis[0] through x87.
+2026-11-26 R_StaticModelBounds dot products as running sums in retail term order: 43 -> 53 difflines, worse.
+2026-11-26 RB_SunSpriteScreenFraction clip[3] running sum only (probe 24 -> 8 difflines): release 1821950 -> 1821949. Reverted (same as 11-25).
