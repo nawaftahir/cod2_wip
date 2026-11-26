@@ -1420,8 +1420,8 @@ static void RB_StencilPlanesCmd(GfxRenderCommandExecState *state)
     {
         if (tess.vertexCount + 4 > 5450 || tess.indexCount + 6 > 0x100000)
             RB_TessOverflow();
-        float depth = cmd->planeDists[plane] - cmd->nearDist;
         float distance = cmd->planeDists[plane];
+        float depth = cmd->planeDists[plane] - cmd->nearDist;
         float negative = -distance;
         RB_SetVertex4D(tess.vertexCount, negative, negative, depth, distance, 0.0f, 0.0f, &white);
         RB_SetVertex4D(tess.vertexCount + 1, negative, distance, depth, distance, 0.0f, 0.0f, &white);

@@ -5264,3 +5264,8 @@ Reverted all.
 2026-11-26 XSurfaceFreeVertexBuffer null store before the alwaysfails load (retail after): vb local swap, *(void**) store, while (alwaysfails), pointer-to-field local: no change. RB_PackGridKey operand order: low first, y-term first spellings: no change.
 2026-11-26 R_SetPicmip (retail stores picmip from eax after mov eax,edi; ours stores edi, 1 byte longer): chained assign, swapped assigns, store minPicmip: no change.
 2026-11-26 MATCH R_LoadFont: 'length < sizeof(FontFileHeader)' (unsigned jae) and font->name assigned before materialName. Release so 1821863 -> 1821866.
+2026-11-26 R_CombineLightmapsForDx7 [esi+edx] vs retail [edx+esi] for images[3][sunPixel] and images[2][pixel]: pointer add, sun local, casts, int temp, unsigned pixel/sunPixel: no change.
+2026-11-26 Image_TrackFullscreenTexture (retail mov eax,esi; dec eax before the vidConfig load): helper calls, switch default arm, ternary, if, both loads before switch, fallthrough case, case 0 arm: no fix.
+2026-11-26 R_DebugModelSurfaces (1001e220): obj/ent registers swapped (edi/ebx) — set by caller R_SkinXModel's allocation (caller differs at the site), not fixable in the helper.
+2026-11-26 RB_DrawSurfsCmd / RB_RenderDrawSurfList convention: retail passes drawSurfs eax, count ecx, technique+order on stack (technique copied to a local at entry); ours technique in ecx, count edx. previousTechnique init split/moved first: no change. R_AddWorldSurfacesAndSky: retail push ecx frame + separate add esp after first call (unexplained, same signature as RB_FullScreenColoredFilter).
+2026-11-26 MATCH RB_StencilPlanesCmd: distance read before depth (depth still reads planeDists[plane]). Release so 1821866 -> 1821913.
