@@ -5239,3 +5239,4 @@ Reverted all.
 2026-11-26 lastScreenShotNumber: retail at 1076a834 = first of the function-local static tail (before Info_ValueForKey's at a838). As a function-local static in R_ScreenShotCmd it lands at a868 (end of that tail), so 1817626 -> 1817501; renaming (lastNumber) no change. Reverted.
 2026-11-26 R_OccluderBehindPlane 'const float *normal = plane->coeffs' local: R_IsOccluderOutsideView exact in probe, full build -2 (1820714 -> 1820712). Reverted.
 2026-11-26 screenshot counter in an inlinable helper R_NextScreenshotFilename: not inlined (.text +16), so 921846. Reverted. Stand-ins: InfinitePerspectiveMatrix+RotationToYaw 'if (0) Q_acos' moved their pool group into the later chunk (+352, landed) but at 1019be68 not retail bdcc; Vec3UnpackUnitVec as the dead callee: worse (1820843).
+2026-11-26 pool stand-in with cross-module dead callee R_FurthestPointOnWinding (R_AabbNeedsChildClipping's callee): 1820845, worse than Q_acos (1821066). Reverted.
