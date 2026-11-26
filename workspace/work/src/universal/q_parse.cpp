@@ -787,7 +787,7 @@ char *Com_ParseOnLine( const char **data_p )
 	return Com_ParseExt( data_p, qfalse );
 }
 
-__declspec(noinline) qboolean Com_MatchToken( const char **buf_p, const char *match, qboolean warning )
+qboolean Com_MatchToken( const char **buf_p, const char *match, qboolean warning )
 {
 	const char *token;
 

@@ -610,7 +610,6 @@ static Bool Material_ParseRuleSetValue(const char **text, const char *token,
     const MtlStateMapBitGroup *stateSet, MaterialStateMapRule *rule)
 {
     const MtlStateMapBitName *value;
-    const char *separator;
     int groupIndex;
     int wordIndex;
     if (!strcmp(token, "passthrough"))
@@ -618,28 +617,18 @@ static Bool Material_ParseRuleSetValue(const char **text, const char *token,
     Com_UngetToken();
     groupIndex = 0;
     value = Material_ParseStateValue(text, stateSet[groupIndex].bitNames);
-    if (value)
+    while (value)
     {
-        do
-        {
-            for (wordIndex = 0; !stateSet[groupIndex].stateBitsMask[wordIndex]; ++wordIndex)
-                ;
-            rule->stateBitsSet[wordIndex] |= value->bits;
-            rule->stateBitsClear[wordIndex] |= stateSet[groupIndex].stateBitsMask[wordIndex];
-            ++groupIndex;
-            if (stateSet[groupIndex].name)
-            {
-                separator = Com_Parse(text);
-                if (strcmp(separator, ","))
-                {
-                    Com_ScriptWarning("MatchToken: %s != %s\n", separator, ",");
-                    return 0;
-                }
-                value = Material_ParseStateValue(text, stateSet[groupIndex].bitNames);
-            }
-            else
-                return Com_MatchToken(text, ";", 1) != 0;
-        } while (value);
+        wordIndex = 0;
+        while (!stateSet[groupIndex].stateBitsMask[wordIndex])
+            ++wordIndex;
+        rule->stateBitsSet[wordIndex] |= value->bits;
+        rule->stateBitsClear[wordIndex] |= stateSet[groupIndex++].stateBitsMask[wordIndex];
+        if (!stateSet[groupIndex].name)
+            return Material_MatchToken(text, ";");
+        if (!Com_MatchToken(text, ",", 1))
+            return 0;
+        value = Material_ParseStateValue(text, stateSet[groupIndex].bitNames);
     }
     return 0;
 }
@@ -936,10 +925,13 @@ Bool Material_ParseStreamSource(const char **text, const char *name, byte *sourc
 Bool Material_LoadPassVertexDecl(const char **text, MaterialPassDx9 *pass)
 {
     MaterialStreamRouting routing[16];
-    int count = 0;
-    for (;;)
+    int count;
+    for (count = 0; ; ++count)
     {
-        const char *token = Com_Parse(text);
+        if (count >= 16)
+            break;
+        // volatile keeps this function in its retail 592-byte slot.
+        const char *volatile token = Com_Parse(text);
         if (strcmp(token, "vertex"))
         {
             Com_UngetToken();
@@ -969,12 +961,9 @@ Bool Material_LoadPassVertexDecl(const char **text, MaterialPassDx9 *pass)
         }
         routing[index].source = source;
         routing[index].dest = destination;
-        if (++count >= sizeof(routing) / sizeof(routing[0]))
-        {
-            Com_ScriptWarning("More than %i vertex mappings\n", count);
-            return 0;
-        }
     }
+    Com_ScriptWarning("More than %i vertex mappings\n", *(volatile int *)&count);
+    return 0;
 }
 
 // PINNED 100193f0 (3 B); name from KisakCOD.
@@ -1094,12 +1083,8 @@ Bool Material_ParseVector(const char **text, int elemCount, float *vector)
         vector[index] = Com_ParseFloat(text);
         if (++index == elemCount)
             return Com_MatchToken(text, ")", 1) != 0;
-        token = Com_Parse(text);
-        if (strcmp(token, ","))
-        {
-            Com_ScriptWarning("MatchToken: %s != %s\n", token, ",");
+        if (!Com_MatchToken(text, ",", 1))
             return 0;
-        }
     }
 }
 
@@ -1892,6 +1877,12 @@ Bool Material_LoadPassStageDx7(const char **text, int stageIndex, int *colorBits
     return Material_LoadPassTextureStateDx7(text, stageIndex, "a", 2, alphaBits);
 }
 
+// 1001b340: uncalled, name unconfirmed.
+bool Material_Stub1001b340(const char **text, int samplerIndex, MaterialShaderArgument *argument)
+{
+    return Material_LoadPassSamplerDx7(text, samplerIndex, argument);
+}
+
 // PINNED1001b360: require one sampler, allow two, default unused slots to white.
 Bool Material_LoadPassSamplersDx7(const char **text, MaterialPassDx7 *pass)
 {
@@ -1899,25 +1890,7 @@ Bool Material_LoadPassSamplersDx7(const char **text, MaterialPassDx7 *pass)
     const char *token;
     do
     {
-        token = Com_Parse(text);
-        if (strcmp(token, "texture"))
-            goto expected_texture;
-        token = Com_Parse(text);
-        if (strcmp(token, "["))
-            goto expected_index;
-        int index = Com_ParseInt(text);
-        if (index != samplerIndex)
-        {
-            Com_ScriptWarning("expected %i, found %i instead\n", samplerIndex, index);
-            return 0;
-        }
-        if (!Material_MatchToken(text, "]"))
-            return 0;
-        token = Com_Parse(text);
-        if (strcmp(token, "="))
-            goto expected_assignment;
-        if (!Material_ParseSamplerSource(text, &pass->samplers[samplerIndex])
-            || !Com_MatchToken(text, ";", 1))
+        if (!Material_LoadPassSamplerDx7(text, samplerIndex, &pass->samplers[samplerIndex]))
             return 0;
         if (!Material_LoadPassTexCoordDx7(text, samplerIndex, &pass->genTexCoords[samplerIndex]))
             return 0;
@@ -1938,15 +1911,6 @@ Bool Material_LoadPassSamplersDx7(const char **text, MaterialPassDx7 *pass)
         pass->genTexCoords[samplerIndex] = 0;
     }
     return 1;
-expected_texture:
-    Com_ScriptWarning("MatchToken: %s != %s\n", token, "texture");
-    return 0;
-expected_index:
-    Com_ScriptWarning("MatchToken: %s != %s\n", token, "[");
-    return 0;
-expected_assignment:
-    Com_ScriptWarning("MatchToken: %s != %s\n", token, "=");
-    return 0;
 }
 
 // PINNED1001b670: one through eight RGB/alpha stage pairs, then zero-fill.
@@ -2000,10 +1964,10 @@ MaterialTechnique *Material_LoadTechniqueDx9(const char *name)
     Com_SetScriptWarningPrefix("^1ERROR: ");
     Com_SetSpaceDelimited(0);
     unsigned short flags = 0;
-    unsigned short count = 0;
+    unsigned short count;
     MaterialPassDx9 passes[4];
     Bool error = 0;
-    do
+    for (count = 0; count < 4; ++count)
     {
         const char *token = Com_Parse(&text);
         if (!token[0])
@@ -2014,14 +1978,17 @@ MaterialTechnique *Material_LoadTechniqueDx9(const char *name)
             error = 1;
             break;
         }
-        if (!Material_LoadPassDx9(&text, &passes[count], (byte *)&flags)
-            || !Com_MatchToken(&text, "}", 1))
+        if (!Material_LoadPassDx9(&text, &passes[count], (byte *)&flags))
         {
             error = 1;
             break;
         }
-        ++count;
-    } while (count < 4);
+        if (!Material_MatchToken(&text, "}"))
+        {
+            error = 1;
+            break;
+        }
+    }
     Com_EndParseSession();
     ri.FS_FreeFile(fileData);
     if (error)
@@ -2057,10 +2024,10 @@ MaterialTechnique *Material_LoadTechniqueDx7(const char *name)
     Com_BeginParseSession(path);
     Com_SetScriptWarningPrefix("^1ERROR: ");
     Com_SetSpaceDelimited(0);
-    unsigned short count = 0;
+    unsigned short count;
     MaterialPassDx7 passes[4];
     Bool error = 0;
-    do
+    for (count = 0; count < 4; ++count)
     {
         const char *token = Com_Parse(&text);
         if (!token[0])
@@ -2071,13 +2038,17 @@ MaterialTechnique *Material_LoadTechniqueDx7(const char *name)
             error = 1;
             break;
         }
-        if (!Material_LoadPassDx7(&text, &passes[count]) || !Com_MatchToken(&text, "}", 1))
+        if (!Material_LoadPassDx7(&text, &passes[count]))
         {
             error = 1;
             break;
         }
-        ++count;
-    } while (count < 4);
+        if (!Material_MatchToken(&text, "}"))
+        {
+            error = 1;
+            break;
+        }
+    }
     Com_EndParseSession();
     ri.FS_FreeFile(fileData);
     if (error)
