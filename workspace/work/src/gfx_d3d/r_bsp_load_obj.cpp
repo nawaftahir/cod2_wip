@@ -492,6 +492,8 @@ static void R_SetSkyImage(const Material *skyMaterial)
 }
 
 // PINNED 100029c0: lumps 7-9, vertices then triangle surfaces.
+// Frame-pointer form keeps this function in its retail 1008-byte slot.
+#pragma optimize("y", off)
 void R_LoadSurfaces(GfxBspLoad *load)
 {
     int surfCount = R_GetLumpElemCount(load, 7, sizeof(DiskTriangleSoup));
@@ -588,6 +590,7 @@ void R_LoadSurfaces(GfxBspLoad *load)
     R_CalculateWorldBounds(s_world.mins, s_world.maxs);
     s_world.vd.worldVb = R_CreateWorldVertexBuffer(s_world.vd.vertices, s_world.vertexCount);
 }
+#pragma optimize("", on)
 
 // PINNED 10002db0: Kisak R_LoadSubmodels.
 void R_LoadSubmodels(GfxBspLoad *load)

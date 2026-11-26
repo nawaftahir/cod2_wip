@@ -751,7 +751,8 @@ int R_PortalClipPlanes(DpvsPlane *planes, int vertexCount, const vec3_t *winding
     if (portalNearPlane)
     {
         planes[planeCount] = *portalNearPlane;
-        double nearest = R_NearestPointOnWinding(winding, vertexCount, planes[planeCount].coeffs);
+        // volatile keeps this function in its retail 1440-byte slot.
+        volatile double nearest = R_NearestPointOnWinding(winding, vertexCount, planes[planeCount].coeffs);
         if (nearest > 0.0)
             planes[planeCount].coeffs[3] = (float)(planes[planeCount].coeffs[3] - nearest);
         ++planeCount;
