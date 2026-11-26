@@ -16,7 +16,7 @@ const vec_t *(*R_BoundsForDrawSurfTable[8])(const GfxDrawSurf *, int) = {
     R_BoundsForSurf_Triangles,
     NULL,
 };
-static vec3_t surfBoundsGlob[2];
+static __declspec(align(16)) vec3_t surfBoundsGlob[2];
 
 const vec_t *R_BoundsForSurf_Triangles(const GfxDrawSurf *drawSurf, int entIndex)
 {

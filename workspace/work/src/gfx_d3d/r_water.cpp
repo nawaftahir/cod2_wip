@@ -2,7 +2,7 @@
 #include "gfx.h"
 #include <stddef.h>
 
-static WaterGlob waterGlob;
+static __declspec(align(128)) WaterGlob waterGlob;
 extern __declspec(align(128)) r_backEndGlobals_t backEnd;
 extern GfxBackEndData *backEndData;
 extern const dvar_t *r_drawWater;
