@@ -24,6 +24,8 @@ struct ImageGlobals
 ImageGlobals imageGlobals;
 
 // PINNED: PC 0x101ce890 holds 13 programmable images, each 36 bytes.
+// Unreferenced 16 bytes before g_imageProgs in retail; name unknown.
+int r_imageUnknown[4];
 GfxImage g_imageProgs[13];
 const char *g_imageProgNames[13] = {
     "$dynamic_shadows", "$shadow_cookie", "$shadow_cookie_blur", "$floatz",
