@@ -314,6 +314,22 @@ static const MtlStateMapBitName s_CullFaceBitNames[] =
     { 0, 0 }
 };
 
+static const MtlStateMapBitName s_DepthTestBitNames[] =
+{
+    { "Disable", 0x00000002 },
+    { "LessEqual", 0x00000004 },
+    { "Equal", 0x00000008 },
+    { "Always", 0x0000000c },
+    { 0, 0 }
+};
+
+static const MtlStateMapBitName s_DepthWriteBitNames[] =
+{
+    { "Enable", 0x00000001 },
+    { "Disable", 0x00000000 },
+    { 0, 0 }
+};
+
 static const MtlStateMapBitName s_ColorWriteRgbBitNames[] =
 {
     { "Enable", 0x08000000 },
@@ -335,27 +351,18 @@ static const MtlStateMapBitName s_FogBitNames[] =
     { 0, 0 }
 };
 
-static const MtlStateMapBitName s_DepthTestBitNames[] =
-{
-    { "Disable", 0x00000002 },
-    { "LessEqual", 0x00000004 },
-    { "Equal", 0x00000008 },
-    { "Always", 0x0000000c },
-    { 0, 0 }
-};
-
-static const MtlStateMapBitName s_DepthWriteBitNames[] =
-{
-    { "Enable", 0x00000001 },
-    { "Disable", 0x00000000 },
-    { 0, 0 }
-};
-
 static const MtlStateMapBitName s_PolygonOffsetBitNames[] =
 {
     { "0", 0x00000000 },
     { "1", 0x00000010 },
     { "2", 0x00000020 },
+    { 0, 0 }
+};
+
+static const MtlStateMapBitName s_wireframeBitNames[] =
+{
+    { "Enable", 0x80000000 },
+    { "Disable", 0x00000000 },
     { 0, 0 }
 };
 
@@ -468,13 +475,6 @@ static const MtlStateMapBitName s_StencilFuncBackBitNames[] =
     { "NotEqual", 0xa0000000 },
     { "GreaterEqual", 0xc0000000 },
     { "Always", 0xe0000000 },
-    { 0, 0 }
-};
-
-static const MtlStateMapBitName s_wireframeBitNames[] =
-{
-    { "Enable", 0x80000000 },
-    { "Disable", 0x00000000 },
     { 0, 0 }
 };
 
