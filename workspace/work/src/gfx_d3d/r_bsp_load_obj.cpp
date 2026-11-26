@@ -50,6 +50,8 @@ void Image_UploadData(GfxImage *image, D3DFORMAT format, D3DCUBEMAP_FACES cubema
 // Unreferenced 4-byte global after s_world in retail; name unknown.
 int r_bspLoadUnknown4;
 r_globals_load_t rgl;
+// Unreferenced 16 bytes after rgl in retail; name unknown.
+int r_bspLoadUnknown16[4];
 typedef char occluderSizeCheck[sizeof(GfxOccluder) == 0x24 ? 1 : -1];
 
 // PINNED 10001940: lump element count, never inlined in retail (22 calls).

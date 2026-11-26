@@ -150,13 +150,13 @@ void Com_DefaultExtension( char *path, int maxSize, const char *extension )
 }
 
 // byte order handlers, bound once by Swap_Init
-static short ( *_BigShort )( short l );
-static short ( *_LittleShort )( short l );
-static int ( *_BigLong )( int l );
-static int ( *_LittleLong )( int l );
-static int64_t ( *_LittleLong64 )( int64_t l );
-static float ( *_LittleFloatRead )( int n );
-static int ( *_LittleFloatWrite )( float f );
+extern short ( *_BigShort )( short l );
+extern short ( *_LittleShort )( short l );
+extern int ( *_BigLong )( int l );
+extern int ( *_LittleLong )( int l );
+extern int64_t ( *_LittleLong64 )( int64_t l );
+extern float ( *_LittleFloatRead )( int n );
+extern int ( *_LittleFloatWrite )( float f );
 
 short BigShort( short l )
 {
@@ -680,6 +680,14 @@ void Com_WideToNarrow( const char *in, char *out, int len )
 
 // two buffers so compares work without stomping on each other
 char infoValue[2][BIG_INFO_VALUE] = { 0 };
+// Retail keeps these right after infoValue in this order.
+float ( *_LittleFloatRead )( int n ) = 0;
+int ( *_LittleLong )( int l ) = 0;
+int64_t ( *_LittleLong64 )( int64_t l ) = 0;
+int ( *_LittleFloatWrite )( float f ) = 0;
+short ( *_LittleShort )( short l ) = 0;
+short ( *_BigShort )( short l ) = 0;
+int ( *_BigLong )( int l ) = 0;
 // Always zero; the renderer reads it to keep assert-style loops alive (Mac symbol, PC home SUPPORTED).
 int alwaysfails = 0;
 

@@ -83,6 +83,9 @@ const dvar_t *r_pvsStats;
 const dvar_t *r_portalFineCull;
 const dvar_t *r_portalBevels;
 const dvar_t *r_portalBevelsOnly;
+// Two unused dvar pointers in retail (names unknown, no strings); placeholders keep the bss slots.
+const dvar_t *r_unknownDvar14;
+const dvar_t *r_unknownDvar87;
 const dvar_t *r_singleCell;
 const dvar_t *r_portalWalkLimit;
 const dvar_t *r_portalMinClipArea;
