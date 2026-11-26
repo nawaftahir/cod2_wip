@@ -3,6 +3,8 @@
 #include <stddef.h>
 
 static __declspec(align(128)) WaterGlob waterGlob;
+// Unreferenced 20 bytes after waterGlob in retail; name unknown.
+int r_waterUnknown0[5];
 extern __declspec(align(128)) r_backEndGlobals_t backEnd;
 extern GfxBackEndData *backEndData;
 extern const dvar_t *r_drawWater;
