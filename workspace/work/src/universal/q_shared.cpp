@@ -688,6 +688,9 @@ int ( *_LittleFloatWrite )( float f ) = 0;
 short ( *_LittleShort )( short l ) = 0;
 short ( *_BigShort )( short l ) = 0;
 int ( *_BigLong )( int l ) = 0;
+// Retail data order: two unreferenced ints, then the font count used by r_font.cpp.
+int q_sharedUnknown[2] = { 0 };
+int registeredFontCount = 0;
 // Always zero; the renderer reads it to keep assert-style loops alive (Mac symbol, PC home SUPPORTED).
 int alwaysfails = 0;
 

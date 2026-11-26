@@ -3,7 +3,7 @@
 #include "r_font.h"
 #include <string.h>
 
-static int registeredFontCount;
+extern int registeredFontCount;
 static Font_s *registeredFont[16];
 
 Material *Material_Register(const char *name, int imageTrack);
