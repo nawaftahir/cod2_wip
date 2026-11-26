@@ -13,6 +13,8 @@ int Com_sprintf(char *dest, unsigned int size, const char *format, ...);
 #include "gfx.h"
 #include "r_material_globals.h"
 
+// Unreferenced 16 bytes before materialGlobals in retail; name unknown.
+int r_materialUnknown[4];
 MaterialGlobals materialGlobals;
 
 static IDirect3DVertexDeclaration9 *Material_BuildVertexDecl(const MaterialStreamRouting *routingData, int streamCount, const stream_source_info_t *sourceTable);
