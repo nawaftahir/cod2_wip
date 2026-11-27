@@ -91,10 +91,10 @@ void R_SaveGameShot(const char *name);
 // PINNED 10025960: invalid signed numbers use the final screenshot name.
 void R_ScreenshotFilename(int number, const char *extension, char *filename)
 {
-    if (number >= 0 && number <= 9999)
-        Com_sprintf(filename, 256, "screenshots/shot%04i.%s", number, extension);
-    else
+    if (number < 0 || number > 9999)
         Com_sprintf(filename, 256, "screenshots/shot9999.%s", extension);
+    else
+        Com_sprintf(filename, 256, "screenshots/shot%04i.%s", number, extension);
 }
 
 void R_DownsamplePixelData(int oldSize, int newSize, int stride, int bytesPerPixel, byte *src, byte *dst)

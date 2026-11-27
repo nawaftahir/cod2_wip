@@ -5318,3 +5318,4 @@ Reverted all.
 2026-11-27 RB_ParticleCloudOriginsMatch SIB [esi+ecx] vs retail [ecx+esi]: index[a], *(a+index), *(index+a), -(b-a), split delta, bv local, index outside for, unsigned index: 2 or worse. Tie class. Material_CacheShaderText lea order: 5 text spellings, sprintf/store order, unsigned nameLength: 2 or worse.
 2026-11-27 IntersectPlanes pop esi one fld late: last-block term spellings (4 commutative orders), split v[2] *=, det temp, reuse det: 2 or worse.
 2026-11-27 SinSquaredDeg stand-in 'if (0) vectosignedyaw(0)' (was Q_log2): CRT pull order tan, atan2, sin = retail (lib members follow first-user compile order of their callers). Release so 1823846 -> 1824222, pool unchanged. Kept.
+2026-11-27 R_ScreenshotFilename out-of-range test first (same code): string order = retail, so 1824222 -> 1824234. Kept.
