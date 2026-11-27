@@ -5376,3 +5376,4 @@ Reverted all.
 2026-11-28 R_NearestPointOnWinding (8 lines, element-1 operand swap in both loops): running-sum distance in retail order (p2*q2; += p0*q0; += q1*p1; += q3): 78 lines, worse. Reverted.
 2026-11-28 R_CopyCubemapShot disp-0 store: offset[targa + 18], size_t sum cast, offset[source], (targa+18)[offset] = *(source+offset): all 2 lines.
 2026-11-28 PINNED: RB_SetFilterConstants writes the filter taps to code constants 35+index (retail immediates 0x1072dc10.., backEnd+0x210 with the +0x20 src bias); row 33 is the bloom constant. Was 33. RB_SetFilterConstants exact, release 1825700 -> 1825708.
+2026-11-28 RB_TessSunBillboard (78 lines at 1003b0c0; retail loads m[0][c] before m[2][c], and m[2][3] before m[1][3]; frame 0x64 vs 0x5c): swapped spelling inert; running sums in the loop or unrolled: 86-110, bigger. Dead pad locals drop. Not landed.
