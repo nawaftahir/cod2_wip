@@ -1,8 +1,8 @@
 {
-  "functions": 1072,
-  "bytes": 159302,
+  "functions": 1071,
+  "bytes": 159970,
   "total": 253580,
-  "percent": 62.821200410126984,
+  "percent": 63.08462812524647,
   "baseline_lost": [
     "0x1002db50",
     "0x1002dc40"
@@ -1551,12 +1551,6 @@
       "object": "r_material_load_obj.obj"
     },
     {
-      "target": "0x1001ad20",
-      "bytes": 87,
-      "name": "?Material_LoadPassSamplerDx7@@YAEPAPBDHPAUMaterialShaderArgument@@@Z",
-      "object": "r_material_load_obj.obj"
-    },
-    {
       "target": "0x1001ad80",
       "bytes": 393,
       "name": "?Material_ParseTextureArgumentDx7@@YAEPAPBDHPAH@Z",
@@ -1593,9 +1587,9 @@
       "object": "r_material_load_obj.obj"
     },
     {
-      "target": "0x1001b340",
-      "bytes": 19,
-      "name": "?Material_Stub1001b340@@YA_NPAPBDHPAUMaterialShaderArgument@@@Z",
+      "target": "0x1001b360",
+      "bytes": 774,
+      "name": "?Material_LoadPassSamplersDx7@@YAEPAPBDPAUMaterialPassDx7@@@Z",
       "object": "r_material_load_obj.obj"
     },
     {

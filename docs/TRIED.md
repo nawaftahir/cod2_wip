@@ -5388,3 +5388,4 @@ Reverted all.
 2026-11-28 R_AddModelRefEntity (6 lines: retail computes the sceneEnt index during the scale test): sceneEnt before the scale test: 10; ent->scale test: 6 (same).
 2026-11-28 Material_LoadPassDx9 / Material_LoadPassDx7 exact: each step as its own 'if (!step) return 0;' then 'return 1;' (retail puts the shared fail block right after the first test). Release 1825721 -> 1826065.
 2026-11-28 Material_LoadPassStageDx7 exact with the tail as 'if (!f) return false; return true;' (+6, 1826071). The '!= 0' tail is also exact in probe but grows .text +0x10 in the full build.
+2026-11-28 Material_LoadPassSamplerDx7 tail as 'if (!Com_MatchToken(...)) return 0; return 1;' makes Material_LoadPassSamplersDx7 exact (+176, 1826247).

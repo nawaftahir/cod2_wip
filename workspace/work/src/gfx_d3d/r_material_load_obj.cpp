@@ -1725,7 +1725,9 @@ Bool Material_LoadPassSamplerDx7(const char **text, int samplerIndex,
         return 0;
     if (!Material_ParseSamplerSource(text, argument))
         return 0;
-    return Material_MatchToken(text, ";");
+    if (!Com_MatchToken(text, ";", 1))
+        return 0;
+    return 1;
 }
 
 // PINNED1001ad80: modifiers survive subsequent syntax/source failures.
