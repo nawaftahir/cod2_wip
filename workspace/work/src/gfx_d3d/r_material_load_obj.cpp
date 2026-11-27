@@ -1946,7 +1946,7 @@ Bool Material_LoadPassStagesDx7(const char **text, MaterialPassDx7 *pass)
 Bool Material_LoadPassDx7(const char **text, MaterialPassDx7 *pass)
 {
     if (!Material_LoadPassStateMap(text, &pass->stateMap)
-        || !Material_LoadPassOptionsDx7(text, pass)
+        || !(Bool)Material_LoadPassOptionsDx7(text, pass)
         || !Material_LoadPassSamplersDx7(text, pass))
         return 0;
     return Material_LoadPassStagesDx7(text, pass) != 0;
