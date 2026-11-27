@@ -1315,8 +1315,9 @@ GfxWorld *R_LoadWorldInternal(const char *name)
 
     s_world.name = (const char *)ri.Hunk_AllocInternal(strlen(name) + 1);
     strcpy((char *)s_world.name, name);
-    skip = s_world.name;
-    for (p = s_world.name; *p; p++)
+    p = s_world.name;
+    skip = p;
+    for (; *p; p++)
     {
         if (*p == '/')
             skip = p + 1;
