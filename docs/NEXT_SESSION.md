@@ -58,3 +58,10 @@ Read docs/KNOWLEDGE.md tail and docs/TRIED.md before any probe.
   - lead_10019a80_pccs_voldot_7reloc: 7 relocs but slot 0x240 vs 0x220.
   - lead_bss_101d1af0_GetRefAPI_re_local: correct re placement, pays only after pre-r_init .bss drift is fixed (/tmp/dl_deltas.txt).
   - lead_1002adb0 SkinCachedVertices (no so change), lead_10032890 DrawTextQuad, lead_1002ec00 StretchPicRotate (frame).
+
+## 2026-11-26 late session end (3b233ba8)
+- Release so 1,822,177 / 1,851,392 = 98.422%, .text 0x10a090, loss empty. 162 fns differ.
+- fd.py default DLL is STALE (11-25). Always pass workspace/build/codex_boundsoutside_1016_02/release/gfx_d3d_mp_x86_s.dll as arg 3.
+- Fresh wrong list: wrong2.py <release dll> <release map> <retail dll> (was /tmp/w3.txt).
+- Paying levers: running sums in retail term order; store order that frees the zero register (zero stores first); copy an address-taken param to a local; (float)sqrt vs sqrtf.
+- Parked: Material_ParseCodeConstantSource_r stack convention (dead address use) matches ParseConstantSource but _r grows past its 0x220 slot.
