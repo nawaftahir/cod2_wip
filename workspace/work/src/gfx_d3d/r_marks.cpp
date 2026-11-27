@@ -314,7 +314,7 @@ int R_MarkFragments(vec3_t *points, const float *origin, vec3_t *axis, float rad
         dists[pointIndex] = DotProduct(normals[pointIndex], points[pointIndex]);
     }
     VectorCopy(axis[0], normals[4]);
-    dists[4] = normals[4][1] * points[0][1] + normals[4][2] * points[0][2] + normals[4][0] * points[0][0] - radius;
+    dists[4] = DotProduct(normals[4], points[0]) - radius;
     normals[5][0] = -axis[0][0];
     normals[5][1] = -axis[0][1];
     normals[5][2] = -axis[0][2];
