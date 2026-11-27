@@ -5385,3 +5385,4 @@ Reverted all.
 2026-11-28 R_WaterHkt (46 lines): retail's inner loop is m = -M/2 .. M/2 (signed /2 cdq/sar on +0xc), not 0..M. With that bound: 12 lines, but ours caches N in ebp and pads the inner loop head (jmp + 9 B align), 263 B > 256 slot. Decl orders, -(N/2), do/while inner: same. Not landed; the bound is PINNED for a later set.
 2026-11-28 R_LoadOccluders (127 lines; retail biases 'in' by +0xc and keeps in/remaining in stack slots): indexed for loop with in = &base[occluderIndex]: 189 lines, 602 B. Reverted.
 2026-11-28 R_WaterHkt with the -M/2 bound: N / -2, -(int)(N/2), time local: same 12 lines / 263 B.
+2026-11-28 R_AddModelRefEntity (6 lines: retail computes the sceneEnt index during the scale test): sceneEnt before the scale test: 10; ent->scale test: 6 (same).
