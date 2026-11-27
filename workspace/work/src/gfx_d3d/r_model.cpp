@@ -841,8 +841,6 @@ static void R_SkinXSurfaceBlendedDx7Sse(const XSurface *surface, const DObjSkelM
     }
 }
 
-// Frame pointer and the volatile read keep this function in its retail 320-byte slot.
-#pragma optimize("y", off)
 static void R_SkinXSurfaceBlendedDx7(const XSurface *surface, const DObjSkelMat *bones, GfxVertexDx7 *out)
 {
     const XVertexInfo *in = &surface->verts->v;
@@ -869,7 +867,7 @@ static void R_SkinXSurfaceBlendedDx7(const XSurface *surface, const DObjSkelMat 
                 bone = (const DObjSkelMat *)((const byte *)bones + blend->boneOffset);
                 weight = (float)blend->boneWeight * (1.0f / 65536.0f);
                 --weights;
-                R_BlendSkinPosition(blend->offset, bone, *(volatile float *)&weight, vertex.xyz);
+                R_BlendSkinPosition(blend->offset, bone, weight, vertex.xyz);
                 in = (const XVertexInfo *)(blend + 1);
             } while (weights);
         }
@@ -878,22 +876,25 @@ static void R_SkinXSurfaceBlendedDx7(const XSurface *surface, const DObjSkelMat 
         memcpy(&out[vertIndex], &vertex, sizeof(vertex));
     }
 }
-#pragma optimize("", on)
 
 void R_SkinXSurfaceRigid(const XSurface *surface, const DObjSkelMat *bones,
     int boneOffset, GfxVertex *out)
 {
+    GfxVertex *dst = out;
     const DObjSkelMat *bone = (const DObjSkelMat *)((const byte *)bones + boneOffset);
     const XVertexInfo *in = &surface->verts->v;
-    int vertIndex;
-    for (vertIndex = 0; vertIndex < surface->vertCount; ++vertIndex)
+    int remaining = surface->vertCount;
+    while (remaining > 0)
     {
         __declspec(align(16)) GfxVertex vertex;
-        vertex.color = *(const GfxColor *)in[vertIndex].color;
-        vertex.texCoord[0] = in[vertIndex].texCoordX;
-        vertex.texCoord[1] = in[vertIndex].texCoordY;
-        R_TransformRigidVertex(bone, in[vertIndex].normal, in[vertIndex].binormal, in[vertIndex].offset, in[vertIndex].tangent, &vertex);
-        memcpy(&out[vertIndex], &vertex, sizeof(vertex));
+        vertex.color = *(const GfxColor *)in->color;
+        vertex.texCoord[0] = in->texCoordX;
+        vertex.texCoord[1] = in->texCoordY;
+        R_TransformRigidVertex(bone, in->normal, in->binormal, in->offset, in->tangent, &vertex);
+        ++in;
+        --remaining;
+        memcpy(dst, &vertex, sizeof(vertex));
+        ++dst;
     }
 }
 
