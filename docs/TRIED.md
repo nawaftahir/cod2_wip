@@ -5302,3 +5302,4 @@ Reverted all.
 2026-11-27 Material_LoadPassDx7 '(Bool)Material_LoadPassOptionsDx7(...)' landed: release so 1822177 -> 1822178, .text exact, loss empty.
 2026-11-27 Material_SetPassShaderArguments (retail uses ecx for the Release vtable loads, edx/eax for the ParseShaderArguments pushes; ours edx and ecx/edx): block-scoped tail, table->Constants count, sizeof-first multiply, constants copy before Release: 14 -> 14/16; split success returns: 30. No fix.
 2026-11-27 R_HashAssetName with a char local ('(c = name[i]) != 0', hash += c * mult): R_ShutdownImages probe 18 -> 0 difflines, but release so 1822178 -> 1822053 (other inlined copies flip). Reverted. Other spellings (i + 119, mult++, mult first, decl orders, mult as index): 18 or worse.
+2026-11-27 RB_TessPoly verts index spellings (index[poly->verts], (verts + index)->, (*(verts + index)).): 10 difflines each, no change.
