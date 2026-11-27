@@ -5361,3 +5361,4 @@ Reverted all.
 2026-11-27 R_AddStaticModelToCell (16 lines; retail computes &cells[i] into edi, loads tree late, reuses edi): smodelIndex first (29 ins), cell local both orders: 21-22, worse.
 2026-11-27 R_PUBLISH_STATIC_MODEL (AddStaticModelDirect/WithCull: retail copies entIndex edi->edx for the entities index): entities + entIndex, ent local before sceneEnt: inert (13 / 18).
 2026-11-27 R_AddCullGroup (6 lines: retail loads sortGroup before data in the inlined R_AddWorldSurfaceDirect): sortGroup temp (int+2048 / unsigned): inert.
+2026-11-27 'NULL device' order (retail before static/dummy): R_DDEnumCallback moved above R_VideoMemoryForDevice; dead literal moved into R_VideoMemoryForDevice (desc = lpGUID ? "" : "NULL device"): literal still lands after dummy every time. A dead literal is emitted after the TU's live strings regardless of function; retail's must be live (or dropped late) in a function compiled before R_DrasticVideoMemoryForDevice.
