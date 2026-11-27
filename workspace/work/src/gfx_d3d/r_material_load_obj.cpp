@@ -1886,7 +1886,9 @@ Bool Material_LoadPassStageDx7(const char **text, int stageIndex, int *colorBits
     if (!Material_LoadPassTextureStateDx7(text, stageIndex, "rgb", 1, colorBits))
         return false;
     *alphaBits = 0;
-    return Material_LoadPassTextureStateDx7(text, stageIndex, "a", 2, alphaBits);
+    if (!Material_LoadPassTextureStateDx7(text, stageIndex, "a", 2, alphaBits))
+        return false;
+    return true;
 }
 
 // 1001b340: uncalled, name unconfirmed.

@@ -1,8 +1,8 @@
 {
-  "functions": 1071,
-  "bytes": 159239,
+  "functions": 1072,
+  "bytes": 159302,
   "total": 253580,
-  "percent": 62.796356179509424,
+  "percent": 62.821200410126984,
   "baseline_lost": [
     "0x1002db50",
     "0x1002dc40"
@@ -1584,6 +1584,12 @@
       "target": "0x1001b270",
       "bytes": 137,
       "name": "?Material_LoadPassTextureStateDx7@@YAEPAPBDHPBDHPAH@Z",
+      "object": "r_material_load_obj.obj"
+    },
+    {
+      "target": "0x1001b300",
+      "bytes": 63,
+      "name": "?Material_LoadPassStageDx7@@YAEPAPBDHPAH1@Z",
       "object": "r_material_load_obj.obj"
     },
     {
