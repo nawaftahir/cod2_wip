@@ -5315,3 +5315,6 @@ Reverted all.
 2026-11-27 R_ImageList_f sizeKB as '/ 1024.0f': same code, pool pair 10/0.000977 unchanged. Reverted.
 2026-11-27 unused-value stand-in 'float poolSlot = w * 0.125f;' in RB_SetLitVertex4D: pool unchanged (dead value drops before pool allocation). Reverted.
 2026-11-27 RB_AverageLightColors 'if (0) XSurfaceTransfer(0, 0, 0)': 0.125 now right after 0.25 (one pass late, retail wants it right after 6.283) but bd54..bdac block = retail. Pool diff 28 -> 10, release so 1823675 -> 1823846. Kept. (RB_SetVertex2D as callee: unresolved link, it has another signature.)
+2026-11-27 RB_ParticleCloudOriginsMatch SIB [esi+ecx] vs retail [ecx+esi]: index[a], *(a+index), *(index+a), -(b-a), split delta, bv local, index outside for, unsigned index: 2 or worse. Tie class. Material_CacheShaderText lea order: 5 text spellings, sprintf/store order, unsigned nameLength: 2 or worse.
+2026-11-27 IntersectPlanes pop esi one fld late: last-block term spellings (4 commutative orders), split v[2] *=, det temp, reuse det: 2 or worse.
+2026-11-27 SinSquaredDeg stand-in 'if (0) vectosignedyaw(0)' (was Q_log2): CRT pull order tan, atan2, sin = retail (lib members follow first-user compile order of their callers). Release so 1823846 -> 1824222, pool unchanged. Kept.

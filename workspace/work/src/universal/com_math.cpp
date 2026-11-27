@@ -2080,7 +2080,7 @@ float SinSquaredDeg( float angle )
 	float r;
 
 	// stand-in: dead call only sets this function's LTCG compile slot.
-	if (0) Q_log2(0);
+	if (0) vectosignedyaw(0);
 
 	s = (float)sin((double)(angle * 0.017453292f));
 	r = s * s;
