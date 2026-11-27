@@ -5368,3 +5368,4 @@ Reverted all.
 2026-11-27 10/0.000977 pool pair: retail users are the same 3 functions as ours (ImageList_f both, TessCylinder/Dx7 0.000977, LoadPassShader 10) and ImageList_f code is identical. dfs F: ImageList_f 1662, LoadPassShader 1763, RB_TessCylinder 2001. Our ImageList_f allocates 10 before 0.000977, so retail must compile a TessCylinder copy (0.000977) before ImageList_f. Needs TessCylinder ~340 F slots earlier; not attempted.
 2026-11-27 10/0.000977 pair: if (0) RB_TessEntity(0) stand-in in R_ImageList_f (RB_TessCylinder is static): .text +0x10, pool shifts, so 1029665. Reverted.
 2026-11-27 10/0.000977 pair: if (0) RB_DrawSun(0) stand-ins in R_ImageList_f and Material_LoadPassShader (push both after RB_TessCylinder): .text +0x40, so 875989. Reverted.
+2026-11-27 RB_SetPixelShaderArguments (lea esi/edi order for the RB_GetCodeImage call): samplerState/image declaration swap, state pointer temp: inert.
