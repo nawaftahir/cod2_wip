@@ -5386,3 +5386,4 @@ Reverted all.
 2026-11-28 R_LoadOccluders (127 lines; retail biases 'in' by +0xc and keeps in/remaining in stack slots): indexed for loop with in = &base[occluderIndex]: 189 lines, 602 B. Reverted.
 2026-11-28 R_WaterHkt with the -M/2 bound: N / -2, -(int)(N/2), time local: same 12 lines / 263 B.
 2026-11-28 R_AddModelRefEntity (6 lines: retail computes the sceneEnt index during the scale test): sceneEnt before the scale test: 10; ent->scale test: 6 (same).
+2026-11-28 Material_LoadPassDx9 / Material_LoadPassDx7 exact: each step as its own 'if (!step) return 0;' then 'return 1;' (retail puts the shared fail block right after the first test). Release 1825721 -> 1826065.

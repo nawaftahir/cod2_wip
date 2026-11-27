@@ -1647,9 +1647,13 @@ Bool Material_LoadPassDx9(const char **text, MaterialPassDx9 *pass, byte *techFl
 {
     if (!Material_LoadPassStateMap(text, &pass->stateMap))
         return 0;
-    if (Material_LoadPassVertexDecl(text, pass) && Material_LoadPassVertexShader(text, pass, techFlags))
-        return Material_LoadPassPixelShader(text, pass, techFlags) != 0;
-    return 0;
+    if (!Material_LoadPassVertexDecl(text, pass))
+        return 0;
+    if (!Material_LoadPassVertexShader(text, pass, techFlags))
+        return 0;
+    if (!Material_LoadPassPixelShader(text, pass, techFlags))
+        return 0;
+    return 1;
 }
 
 // These helper names describe the pinned1001aaf0--1001ad10 bodies.
@@ -1949,11 +1953,15 @@ Bool Material_LoadPassStagesDx7(const char **text, MaterialPassDx7 *pass)
 // PINNED1001b7c0: the surrounding technique owns the pass braces.
 Bool Material_LoadPassDx7(const char **text, MaterialPassDx7 *pass)
 {
-    if (!Material_LoadPassStateMap(text, &pass->stateMap)
-        || !(Bool)Material_LoadPassOptionsDx7(text, pass)
-        || !Material_LoadPassSamplersDx7(text, pass))
+    if (!Material_LoadPassStateMap(text, &pass->stateMap))
         return 0;
-    return Material_LoadPassStagesDx7(text, pass) != 0;
+    if (!(Bool)Material_LoadPassOptionsDx7(text, pass))
+        return 0;
+    if (!Material_LoadPassSamplersDx7(text, pass))
+        return 0;
+    if (!Material_LoadPassStagesDx7(text, pass))
+        return 0;
+    return 1;
 }
 
 // PINNED 1001b810..1001ba62: four passes maximum; do not consume a fifth.
