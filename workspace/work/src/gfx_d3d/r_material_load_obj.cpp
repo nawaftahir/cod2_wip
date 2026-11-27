@@ -1003,28 +1003,30 @@ __declspec(noinline) Bool Material_ParseArrayOffset(const char **text, int array
 static __declspec(noinline) Bool Material_CodeSamplerSource_r(const char **text, int offset,
     const CodeSamplerSource *sources, MaterialShaderArgument *argument)
 {
+    if (0) { void *volatile p = (void *)Material_CodeSamplerSource_r; }
     int arrayOffset;
-    if (!Com_MatchToken(text, ".", 1))
-        return 0;
-    const char *token = Com_Parse(text);
-    const CodeSamplerSource *source = sources;
-    while (source->name && strcmp(token, source->name))
-        ++source;
-    if (!source->name)
+    if (Com_MatchToken(text, ".", 1))
     {
+        const char *token = Com_Parse(text);
+        int index;
+        for (index = 0; sources[index].name; ++index)
+        {
+            if (strcmp(token, sources[index].name))
+                continue;
+            if (sources[index].arrayCount)
+            {
+                if (!Material_ParseArrayOffset(text, sources[index].arrayCount, sources[index].arrayStride, &arrayOffset))
+                    return 0;
+                offset += arrayOffset;
+            }
+            if (sources[index].subtable)
+                return Material_CodeSamplerSource_r(text, offset, sources[index].subtable, argument);
+            argument->u.codeSampler = sources[index].source + offset;
+            return 1;
+        }
         Com_ScriptWarning("unknown sampler source '%s'\n", token);
-        return 0;
     }
-    if (source->arrayCount)
-    {
-        if (!Material_ParseArrayOffset(text, source->arrayCount, source->arrayStride, &arrayOffset))
-            return 0;
-        offset += arrayOffset;
-    }
-    if (source->subtable)
-        return Material_CodeSamplerSource_r(text, offset, source->subtable, argument) != 0;
-    argument->u.codeSampler = source->source + offset;
-    return 1;
+    return 0;
 }
 
 // PINNED 10019620: material names are interned; code samplers traverse typed tables.
@@ -1161,65 +1163,67 @@ __declspec(noinline) Bool Material_ParseConstantArrayOffset(const char **text, c
 static __declspec(noinline) Bool Material_ParseCodeConstantSource_r(const char **text, const ShaderConstantRouting *routing,
     int offset, const CodeConstantSource *sources, MaterialShaderArgument *argument)
 {
-    if (!Com_MatchToken(text, ".", 1))
-        return 0;
-    const char *token = Com_Parse(text);
-    const CodeConstantSource *entry = sources;
-    while (entry->name && strcmp(token, entry->name))
-        ++entry;
-    if (entry->name)
+    if (0) { void *volatile p = (void *)Material_ParseCodeConstantSource_r; }
+    if (Com_MatchToken(text, ".", 1))
     {
-        if (entry->arrayCount)
+        const char *token = Com_Parse(text);
+        int index;
+        for (index = 0; sources[index].name; ++index)
         {
-            int arrayOffset;
-            Bool valid;
-            if (!entry->subtable && routing->elemCount > 1)
-                valid = Material_ParseConstantArrayOffset(text, routing, entry, &arrayOffset);
-            else
-                valid = Material_ParseArrayOffset(text, entry->arrayCount, entry->arrayStride, &arrayOffset);
-            if (!valid)
-                return 0;
-            offset += arrayOffset;
-        }
-        if (entry->subtable)
-            return Material_ParseCodeConstantSource_r(text, routing, offset,
-                entry->subtable, argument);
-        int source = entry->source + offset;
-        if (source < 187)
-        {
-            argument->u.codeConst.index = (unsigned short)source;
-            argument->u.codeConst.firstRow = 0;
-            argument->u.codeConst.rowCount = routing->elemCount;
-            return 1;
-        }
-        if (((const D3DXSHADER_TYPEINFO *)routing->typeInfo)->Class == 3)
-            source ^= 2;
-        token = Com_Parse(text);
-        if (token[0] == ';')
-        {
-            Com_UngetToken();
-            argument->u.codeConst.index = (unsigned short)source;
-            argument->u.codeConst.firstRow = 0;
-            argument->u.codeConst.rowCount = (byte)routing->constantInfo->RegisterCount;
-            return 1;
-        }
-        if (token[0] == '[')
-        {
-            argument->u.codeConst.index = (unsigned short)source;
-            int row = Com_ParseInt(text);
-            if (row < 0 || row > 3)
+            if (strcmp(token, sources[index].name))
+                continue;
+            if (sources[index].arrayCount)
             {
-                Com_ScriptWarning("row index %i should be in the range [0, 3]\n", row);
-                return 0;
+                int arrayOffset;
+                Bool valid;
+                if (!sources[index].subtable && routing->elemCount > 1)
+                    valid = Material_ParseConstantArrayOffset(text, routing, &sources[index], &arrayOffset);
+                else
+                    valid = Material_ParseArrayOffset(text, sources[index].arrayCount, sources[index].arrayStride, &arrayOffset);
+                if (!valid)
+                    return 0;
+                offset += arrayOffset;
             }
-            argument->u.codeConst.firstRow = (byte)row;
-            argument->u.codeConst.rowCount = 1;
-            return Com_MatchToken(text, "]", 1) != 0;
+            if (sources[index].subtable)
+                return Material_ParseCodeConstantSource_r(text, routing, offset,
+                    sources[index].subtable, argument);
+            int source = sources[index].source + offset;
+            if (source < 187)
+            {
+                argument->u.codeConst.index = (unsigned short)source;
+                argument->u.codeConst.firstRow = 0;
+                argument->u.codeConst.rowCount = routing->elemCount;
+                return 1;
+            }
+            if (((const D3DXSHADER_TYPEINFO *)routing->typeInfo)->Class == 3)
+                source ^= 2;
+            token = Com_Parse(text);
+            if (token[0] == ';')
+            {
+                Com_UngetToken();
+                argument->u.codeConst.index = (unsigned short)source;
+                argument->u.codeConst.firstRow = 0;
+                argument->u.codeConst.rowCount = (byte)routing->constantInfo->RegisterCount;
+                return 1;
+            }
+            if (token[0] == '[')
+            {
+                argument->u.codeConst.index = (unsigned short)source;
+                int row = Com_ParseInt(text);
+                if (row < 0 || row > 3)
+                {
+                    Com_ScriptWarning("row index %i should be in the range [0, 3]\n", row);
+                    return 0;
+                }
+                argument->u.codeConst.firstRow = (byte)row;
+                argument->u.codeConst.rowCount = 1;
+                return Com_MatchToken(text, "]", 1) != 0;
+            }
+            Com_ScriptWarning("expected ';' or '[', found '%s' instead\n", token);
+            return 0;
         }
-        Com_ScriptWarning("expected ';' or '[', found '%s' instead\n", token);
-        return 0;
+        Com_ScriptWarning("unknown constant source '%s'\n", token);
     }
-    Com_ScriptWarning("unknown constant source '%s'\n", token);
     return 0;
 }
 
