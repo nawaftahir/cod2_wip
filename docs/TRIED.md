@@ -5369,3 +5369,4 @@ Reverted all.
 2026-11-27 10/0.000977 pair: if (0) RB_TessEntity(0) stand-in in R_ImageList_f (RB_TessCylinder is static): .text +0x10, pool shifts, so 1029665. Reverted.
 2026-11-27 10/0.000977 pair: if (0) RB_DrawSun(0) stand-ins in R_ImageList_f and Material_LoadPassShader (push both after RB_TessCylinder): .text +0x40, so 875989. Reverted.
 2026-11-27 RB_SetPixelShaderArguments (lea esi/edi order for the RB_GetCodeImage call): samplerState/image declaration swap, state pointer temp: inert.
+2026-11-27 RB_SetShadowCookieCmd (2 lines: retail stores fade [3] before the zero [0]): explicit [3]-first stores = int copy (4 lines); +0.0f, reread [3], Vector4Set: inert; fade local hoisted: 29; arithmetic: 7.
