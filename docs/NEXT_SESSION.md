@@ -65,3 +65,11 @@ Read docs/KNOWLEDGE.md tail and docs/TRIED.md before any probe.
 - Fresh wrong list: wrong2.py <release dll> <release map> <retail dll> (was /tmp/w3.txt).
 - Paying levers: running sums in retail term order; store order that frees the zero register (zero stores first); copy an address-taken param to a local; (float)sqrt vs sqrtf.
 - Parked: Material_ParseCodeConstantSource_r stack convention (dead address use) matches ParseConstantSource but _r grows past its 0x220 slot.
+
+## 2026-11-27 session end
+- Release so 1,823,197 / 1,851,392 = 98.477%, .text 0x10a090, loss empty.
+- Paid: self-address stand-in in tail-recursive helpers (KNOWLEDGE 11-27), MatrixMultiply43 retail term order, LoadPassDx7 Bool cast.
+- All 160 differing fns have retail's instruction count: residue is register/schedule only.
+- Float pool: 78 dwords off (0x1019bd54..), ~430 code refs ride on it. Check with ~/gfx_tools/s27/poolcmp.py <dll>.
+- Left in the pool: 0.125 (RB_AverageLightColors first user), 127.5 (R_WaterNormalMap needs an earlier F slot), 10/0.000977 pair, -0.125/0/2/0.0167 tail.
+- ParseCodeConstantSource_r: 542 B, routing/text ebx/edi swap only.

@@ -1,8 +1,8 @@
 {
-  "functions": 1009,
-  "bytes": 146398,
+  "functions": 1010,
+  "bytes": 147413,
   "total": 253580,
-  "percent": 57.73247101506428,
+  "percent": 58.1327391750138,
   "baseline_lost": [
     "0x10012e70",
     "0x1003d4c0",
@@ -748,6 +748,12 @@
       "target": "0x1000d900",
       "bytes": 49,
       "name": "?imagecompare@@YAHPAUGfxImage@@0@Z",
+      "object": "r_image.obj"
+    },
+    {
+      "target": "0x1000d940",
+      "bytes": 1070,
+      "name": "?R_ImageList_f@@YAXXZ",
       "object": "r_image.obj"
     },
     {
@@ -3362,7 +3368,6 @@
     "0x10034bb0",
     "0x10034910",
     "0x10038610",
-    "0x1000d940",
     "0x1003d950",
     "0x1003dd70",
     "0x1003ddb0",
@@ -3425,6 +3430,6 @@
     "jquant2.obj",
     "jutils.obj"
   ],
-  "excluded_new_embedded_table_bytes": 348,
+  "excluded_new_embedded_table_bytes": 403,
   "excluded_new_library_bytes": 13068
 }
