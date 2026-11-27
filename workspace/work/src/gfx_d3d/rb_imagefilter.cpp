@@ -203,7 +203,7 @@ static void RB_SetFilterConstants(const GfxImageFilterPass *pass)
 {
     for (int index = 0; index < pass->tapHalfCount; ++index)
     {
-        float *dst = backEnd.codeConsts[33 + index];
+        float *dst = backEnd.codeConsts[35 + index];
         const float *src = pass->tapOffsetsAndWeights[index];
         dst[0] = src[0];
         dst[1] = src[1];

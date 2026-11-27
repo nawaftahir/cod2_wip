@@ -5375,3 +5375,4 @@ Reverted all.
 2026-11-28 R_AddBevelPlanes on top of the running sums: VectorCopy -> memcpy (retail keeps bevelVerts[0][0] with fst, copies late; ours 1072 B, 104 lines); copy inside the loop at index 0: 87. Retail pushes the R_GetSidePlaneNormals args (bevelNormals, 4) during the 4th iteration; not reproduced. Reverted.
 2026-11-28 R_NearestPointOnWinding (8 lines, element-1 operand swap in both loops): running-sum distance in retail order (p2*q2; += p0*q0; += q1*p1; += q3): 78 lines, worse. Reverted.
 2026-11-28 R_CopyCubemapShot disp-0 store: offset[targa + 18], size_t sum cast, offset[source], (targa+18)[offset] = *(source+offset): all 2 lines.
+2026-11-28 PINNED: RB_SetFilterConstants writes the filter taps to code constants 35+index (retail immediates 0x1072dc10.., backEnd+0x210 with the +0x20 src bias); row 33 is the bloom constant. Was 33. RB_SetFilterConstants exact, release 1825700 -> 1825708.
