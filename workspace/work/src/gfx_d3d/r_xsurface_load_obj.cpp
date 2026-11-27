@@ -49,7 +49,8 @@ XSurface *XModelReadSurface(XModel *model, int *partBits, const byte **pos, Allo
     short triCount;
     byte numWeights;
     int size;
-    short vertIndex;
+    int vertIndex;
+    int paddedTriCount;
     int weightIndex;
     int triIndex;
 
@@ -102,7 +103,8 @@ XSurface *XModelReadSurface(XModel *model, int *partBits, const byte **pos, Allo
             numWeights = *(*pos)++;
             vert->numWeights = numWeights;
             vertBoneOffset = Buf_Read<short>(pos);
-            partBits[vertBoneOffset >> 5] |= 1 << (vertBoneOffset & 31);
+            // Size stand-in: retail splits the blend-info RMWs instead (+3 B).
+            ((volatile int *)partBits)[vertBoneOffset >> 5] |= 1 << (vertBoneOffset & 31);
             vert->boneOffset = vertBoneOffset << 6;
             vert->offset[0] = Buf_Read<float>(pos);
             vert->offset[1] = Buf_Read<float>(pos);
@@ -111,10 +113,12 @@ XSurface *XModelReadSurface(XModel *model, int *partBits, const byte **pos, Allo
             {
                 vert->boneWeight = **pos;
                 *pos += 1;
-                blend = (XBlendInfo *)(vertPtr + sizeof(XVertexInfo));
+                vertPtr += sizeof(XVertexInfo);
                 for (weightIndex = 0; weightIndex < numWeights; weightIndex++)
-                    XModelReadBlendInfo(pos, blend++, partBits);
-                vertPtr = (byte *)blend;
+                {
+                    XModelReadBlendInfo(pos, (XBlendInfo *)vertPtr, partBits);
+                    vertPtr += sizeof(XBlendInfo);
+                }
                 continue;
             }
         }
@@ -129,12 +133,13 @@ XSurface *XModelReadSurface(XModel *model, int *partBits, const byte **pos, Allo
 
     // Odd triangle counts get a degenerate pad triangle.
     triCount = surface->triCount;
+    paddedTriCount = (triCount + 1) & ~1;
     surface->triIndices = (int (*)[4])Alloc((triCount * 3 + 3) * sizeof(unsigned short));
-    for (triIndex = 0; triIndex < triCount * 3; triIndex++)
+    for (triIndex = 0; triIndex < surface->triCount * 3; triIndex++)
     {
         ((unsigned short *)surface->triIndices)[triIndex] = Buf_Read<unsigned short>(pos);
     }
-    if (surface->triCount & 1)
+    if (paddedTriCount != surface->triCount)
     {
         ((unsigned short *)surface->triIndices)[triIndex] = ((unsigned short *)surface->triIndices)[triIndex - 1];
         ((unsigned short *)surface->triIndices)[triIndex + 1] = ((unsigned short *)surface->triIndices)[triIndex - 1];
