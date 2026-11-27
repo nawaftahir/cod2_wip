@@ -5296,3 +5296,4 @@ Reverted all.
 2026-11-26 RB_DrawTextQuad: vertColor after the vertex cast (79, worse), split decl/assign (same 29 in probe). Probe differs from full build here (full build has an extra mov ecx,esi before movzx).
 2026-11-26 R_WaterMipmaps shift then I_max as separate statements: probe 13 -> 10 difflines, release unchanged (1822177). Reverted. Decl orders, comma-arg form: no change.
 2026-11-26 Image_Register 'image = Image_Alloc(...); if (!Image_LoadFromFile(image)) image = 0;': .text 0x10a0a0, so -966k. Reverted. NOTE: s26/fd.py default DLL is a stale 11-25 copy; pass workspace/build/codex_boundsoutside_1016_02/release/gfx_d3d_mp_x86_s.dll as arg 3.
+2026-11-27 R_Nearest/FurthestPointOnWinding (diff only in the unrolled remainder loop: retail fld plane[1], fmul point[1]): explicit term orders (2 spellings), partial running sum, point pointer local, DotProduct(points[index], plane): no fix (8 -> 8/48/54 difflines).
