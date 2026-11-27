@@ -453,8 +453,11 @@ static void RB_InterleaveLightColors(const float *colors, vec3_t *error)
     }
 }
 
+void XSurfaceTransfer(const XVertexBuffer *surfVerts, GfxVertex *verts, int vertCount);
 static void RB_AverageLightColors(const float *colors, float *average)
 {
+    // stand-in: dead call only sets this function's LTCG compile slot.
+    if (0) XSurfaceTransfer(0, 0, 0);
     average[0] = 0.0f;
     average[1] = 0.0f;
     average[2] = 0.0f;
