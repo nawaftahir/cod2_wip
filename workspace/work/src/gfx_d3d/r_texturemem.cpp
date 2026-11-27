@@ -31,9 +31,6 @@ static BOOL WINAPI R_DDEnumCallback(GUID *lpGUID, LPSTR lpDriverDescription, LPS
 {
     unsigned int total;
 
-    // PINNED: retail keeps this literal at 10197600 with no code reference
-    if (!lpGUID)
-        lpDriverDescription = "NULL device";
     if (hm)
         return TRUE;
     total = R_VideoMemoryForDevice(lpGUID);
@@ -93,6 +90,9 @@ static unsigned int R_VideoMemory()
     unsigned int size;
 
     total = R_VideoMemoryForDevice(0);
+    // Stand-in: retail keeps an unreferenced "NULL device" literal at 10197600.
+    if (0)
+        R_DDEnumCallback(0, (LPSTR)"NULL device", 0, &total, 0);
     if (!total)
     {
         DirectDrawEnumerateExA(R_DDEnumCallback, &total, 0);
