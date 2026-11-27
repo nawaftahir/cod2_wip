@@ -1,8 +1,8 @@
 {
-  "functions": 1011,
-  "bytes": 147526,
+  "functions": 1012,
+  "bytes": 147915,
   "total": 253580,
-  "percent": 58.17730104897863,
+  "percent": 58.33070431422036,
   "baseline_lost": [
     "0x10012e70",
     "0x1003d4c0",
@@ -556,6 +556,12 @@
       "target": "0x10009dd0",
       "bytes": 17,
       "name": "?R_ClearPortalAncestors@@YAXPAUGfxPortal@@@Z",
+      "object": "r_dpvs.obj"
+    },
+    {
+      "target": "0x1000a3c0",
+      "bytes": 389,
+      "name": "?R_SetupDpvsForPoint@@YAXPBUGfxViewParms@@@Z",
       "object": "r_dpvs.obj"
     },
     {
