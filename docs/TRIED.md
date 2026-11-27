@@ -5391,3 +5391,4 @@ Reverted all.
 2026-11-28 Material_LoadPassSamplerDx7 tail as 'if (!Com_MatchToken(...)) return 0; return 1;' makes Material_LoadPassSamplersDx7 exact (+176, 1826247).
 2026-11-28 Material_LoadTechniqueDx9 (141 lines, retail frame 4 B smaller, name not kept in ebp): extra name local, Com_MatchToken for '}': no change.
 2026-11-28 jpeg_memory_src: bytes_in_buffer stored after term_source (retail order) -> +41, 1826288.
+2026-11-28 Material_LoadTechniqueDx9 name kept in ebp (retail reloads arg): volatile name copy 124 lines but 610 B; if(0) name reassign inert.
