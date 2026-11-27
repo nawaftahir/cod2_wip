@@ -1,9 +1,19 @@
 {
-  "functions": 1058,
-  "bytes": 157195,
+  "functions": 1010,
+  "bytes": 147413,
   "total": 253580,
-  "percent": 61.99029891947315,
+  "percent": 58.1327391750138,
   "baseline_lost": [
+    "0x10012e70",
+    "0x1003d4c0",
+    "0x1003df90",
+    "0x1003e0b0",
+    "0x1003e2a0",
+    "0x1003e4b0",
+    "0x1003e9b0",
+    "0x10033a90",
+    "0x10032120",
+    "0x10033f80",
     "0x1002db50",
     "0x1002dc40"
   ],
@@ -48,6 +58,12 @@
       "target": "0x100018a0",
       "bytes": 28,
       "name": "?Vector4Set@@YAXQAMMMMM@Z",
+      "object": "r_bsp_load_obj.obj"
+    },
+    {
+      "target": "0x100018f0",
+      "bytes": 9,
+      "name": "?FloatFromBits@@YAMH@Z",
       "object": "r_bsp_load_obj.obj"
     },
     {
@@ -573,6 +589,12 @@
       "object": "r_fog.obj"
     },
     {
+      "target": "0x1000c0f0",
+      "bytes": 345,
+      "name": "?R_GetConsoleString@@YAPBFPBFPAHPADPAMPAE@Z",
+      "object": "r_font.obj"
+    },
+    {
       "target": "0x1000c450",
       "bytes": 87,
       "name": "?R_DrawConsoleIcon@@YAXMMMMPBMPAUMaterial@@E@Z",
@@ -714,12 +736,6 @@
       "target": "0x1000d2e0",
       "bytes": 58,
       "name": "?R_ReloadLostImages@@YAXXZ",
-      "object": "r_image.obj"
-    },
-    {
-      "target": "0x1000d320",
-      "bytes": 202,
-      "name": "?Image_RebuildCosinePowerMap@@YAXM@Z",
       "object": "r_image.obj"
     },
     {
@@ -1437,6 +1453,18 @@
       "object": "r_material_load_obj.obj"
     },
     {
+      "target": "0x100194f0",
+      "bytes": 303,
+      "name": "?Material_CodeSamplerSource_r@@YAEPAPBDHPBUCodeSamplerSource@@PAUMaterialShaderArgument@@@Z",
+      "object": "r_material_load_obj.obj"
+    },
+    {
+      "target": "0x10019620",
+      "bytes": 211,
+      "name": "?Material_ParseSamplerSource@@YAEPAPBDPAUMaterialShaderArgument@@@Z",
+      "object": "r_material_load_obj.obj"
+    },
+    {
       "target": "0x10019700",
       "bytes": 123,
       "name": "?Material_FindScalarSamplerSource@@YAEPBDPBUCodeSamplerSource@@PAUMaterialShaderArgument@@@Z",
@@ -1485,6 +1513,12 @@
       "object": "r_material_load_obj.obj"
     },
     {
+      "target": "0x1001aaf0",
+      "bytes": 68,
+      "name": "?Material_ParseEmptyFunctionCall@@YA_NPAPBD@Z",
+      "object": "r_material_load_obj.obj"
+    },
+    {
       "target": "0x1001ab40",
       "bytes": 11,
       "name": "?Material_SetPassOptionDx7@@YAXPBUPassOptionDx7@@PAUMaterialPassDx7@@E@Z",
@@ -1506,6 +1540,12 @@
       "target": "0x1001acb0",
       "bytes": 97,
       "name": "?Material_LoadPassOptionsDx7@@YAHPAPBDPAUMaterialPassDx7@@@Z",
+      "object": "r_material_load_obj.obj"
+    },
+    {
+      "target": "0x1001ad20",
+      "bytes": 87,
+      "name": "?Material_LoadPassSamplerDx7@@YAEPAPBDHPAUMaterialShaderArgument@@@Z",
       "object": "r_material_load_obj.obj"
     },
     {
@@ -1536,6 +1576,12 @@
       "target": "0x1001b270",
       "bytes": 137,
       "name": "?Material_LoadPassTextureStateDx7@@YAEPAPBDHPBDHPAH@Z",
+      "object": "r_material_load_obj.obj"
+    },
+    {
+      "target": "0x1001b340",
+      "bytes": 19,
+      "name": "?Material_Stub1001b340@@YA_NPAPBDHPAUMaterialShaderArgument@@@Z",
       "object": "r_material_load_obj.obj"
     },
     {
@@ -1620,6 +1666,12 @@
       "target": "0x1001da60",
       "bytes": 20,
       "name": "?R_CalcSceneEntityPose@@YAXPBUGfxSceneEntity@@PBUDObj_s@@PAH@Z",
+      "object": "r_model.obj"
+    },
+    {
+      "target": "0x1001e440",
+      "bytes": 104,
+      "name": "?R_BlendSkinPosition@@YAXPBMPBUDObjSkelMat_s@@MPAM@Z",
       "object": "r_model.obj"
     },
     {
@@ -2289,6 +2341,12 @@
       "object": "r_shadowcookie.obj"
     },
     {
+      "target": "0x100271b0",
+      "bytes": 220,
+      "name": "?R_GetShadowLightAxis@@YAXPAY02M@Z",
+      "object": "r_shadowcookie.obj"
+    },
+    {
       "target": "0x100278d0",
       "bytes": 19,
       "name": "?R_ClearShadowCookieTarget@@YAXPBM@Z",
@@ -2559,12 +2617,6 @@
       "object": "rb_backend.obj"
     },
     {
-      "target": "0x1002de90",
-      "bytes": 34,
-      "name": "?RB_SetCodeConstantVec4@@YAXHPBM@Z",
-      "object": "rb_backend.obj"
-    },
-    {
       "target": "0x1002e000",
       "bytes": 7,
       "name": "?RB_NextCmdHeader@@YAPBUGfxCmdHeader@@PBU1@@Z",
@@ -2619,18 +2671,6 @@
       "object": "rb_backend.obj"
     },
     {
-      "target": "0x1002f2a0",
-      "bytes": 140,
-      "name": "?RB_SetMaterialTime@@YAXM@Z",
-      "object": "rb_backend.obj"
-    },
-    {
-      "target": "0x1002f330",
-      "bytes": 187,
-      "name": "?RB_DrawSurfTechnique@@YAHHHH@Z",
-      "object": "rb_backend.obj"
-    },
-    {
       "target": "0x1002f3f0",
       "bytes": 28,
       "name": "?RB_IsDecalHidden@@YA_NPBUGfxDrawMaterialView@@@Z",
@@ -2646,18 +2686,6 @@
       "target": "0x1002fd60",
       "bytes": 271,
       "name": "?RB_SetClipPlanesCmd@@YAXPAUGfxRenderCommandExecState@@@Z",
-      "object": "rb_backend.obj"
-    },
-    {
-      "target": "0x1002fe70",
-      "bytes": 211,
-      "name": "?RB_ClearScreen@@YAXEPBMME@Z",
-      "object": "rb_backend.obj"
-    },
-    {
-      "target": "0x1002ff50",
-      "bytes": 44,
-      "name": "?RB_ClearScreenCmd@@YAXPAUGfxRenderCommandExecState@@@Z",
       "object": "rb_backend.obj"
     },
     {
@@ -2697,18 +2725,6 @@
       "object": "rb_backend.obj"
     },
     {
-      "target": "0x10032370",
-      "bytes": 76,
-      "name": "?RB_LookupColor@@YAXEPAE@Z",
-      "object": "rb_backend.obj"
-    },
-    {
-      "target": "0x10032540",
-      "bytes": 28,
-      "name": "?RB_UpdateColor@@YAXPBM0@Z",
-      "object": "rb_backend.obj"
-    },
-    {
       "target": "0x10032d70",
       "bytes": 10,
       "name": "?RB_GpuWaited@@YAXH@Z",
@@ -2721,39 +2737,9 @@
       "object": "rb_backend.obj"
     },
     {
-      "target": "0x10033b20",
-      "bytes": 256,
-      "name": "?RB_EndFrame@@YAXXZ",
-      "object": "rb_backend.obj"
-    },
-    {
-      "target": "0x10033c20",
-      "bytes": 33,
-      "name": "?RB_UpdateOutdoorFeather@@YAXXZ",
-      "object": "rb_backend.obj"
-    },
-    {
-      "target": "0x10033c50",
-      "bytes": 207,
-      "name": "?RB_UpdateBackendDvars@@YAXXZ",
-      "object": "rb_backend.obj"
-    },
-    {
-      "target": "0x10033fe0",
-      "bytes": 39,
-      "name": "?RB_SetCodeConstantFromArgs@@YAXHMMMM@Z",
-      "object": "rb_backend.obj"
-    },
-    {
       "target": "0x100340f0",
       "bytes": 211,
       "name": "?RB_SetDebugVertex@@YAXHPBMTGfxColor@@@Z",
-      "object": "rb_debug.obj"
-    },
-    {
-      "target": "0x10034700",
-      "bytes": 307,
-      "name": "?RB_DrawDebugPlumes@@YAXPBUGfxViewParms@@@Z",
       "object": "rb_debug.obj"
     },
     {
@@ -2761,24 +2747,6 @@
       "bytes": 28,
       "name": "?RB_FogOffset@@YA?AW4GfxFogOffset@@XZ",
       "object": "rb_fog.obj"
-    },
-    {
-      "target": "0x10034910",
-      "bytes": 657,
-      "name": "?RB_SetIteratorFog@@YAXXZ",
-      "object": "rb_fog.obj"
-    },
-    {
-      "target": "0x10034bb0",
-      "bytes": 172,
-      "name": "?RB_UpdateFogColor@@YAXW4FogColorSrcEnum@@@Z",
-      "object": "rb_fog.obj"
-    },
-    {
-      "target": "0x10034c60",
-      "bytes": 48,
-      "name": "?RB_VirtualToSceneRadius@@YAXMPAM0@Z",
-      "object": "rb_imagefilter.obj"
     },
     {
       "target": "0x10034ca0",
@@ -2871,12 +2839,6 @@
       "object": "rb_light.obj"
     },
     {
-      "target": "0x100366b0",
-      "bytes": 100,
-      "name": "?RB_SetupEntityLighting@@YAXPBUGfxEntity@@PAUGfxEntityLighting@@@Z",
-      "object": "rb_light.obj"
-    },
-    {
       "target": "0x100368a0",
       "bytes": 2834,
       "name": "?RB_FitDirectionalLight@@YA_NHPAY02MPAU_D3DLIGHT9@@@Z",
@@ -2961,12 +2923,6 @@
       "object": "rb_shade.obj"
     },
     {
-      "target": "0x100382a0",
-      "bytes": 43,
-      "name": "?RB_SetCodeConstantFromVec3@@YAXHPBM@Z",
-      "object": "rb_shade.obj"
-    },
-    {
       "target": "0x100382d0",
       "bytes": 21,
       "name": "?RB_CheckDynamicVbSpace@@YAXH@Z",
@@ -2976,12 +2932,6 @@
       "target": "0x100382f0",
       "bytes": 56,
       "name": "?RB_SetStateBits@@YAXPBH@Z",
-      "object": "rb_shade.obj"
-    },
-    {
-      "target": "0x10038330",
-      "bytes": 23,
-      "name": "?RB_SetGenTexCoords@@YAXHE@Z",
       "object": "rb_shade.obj"
     },
     {
@@ -3021,12 +2971,6 @@
       "object": "rb_shade.obj"
     },
     {
-      "target": "0x10038610",
-      "bytes": 150,
-      "name": "?RB_DrawIndexedPrimitive@@YAXPBUGfxDrawPrimArgs@@@Z",
-      "object": "rb_shade.obj"
-    },
-    {
       "target": "0x100386b0",
       "bytes": 282,
       "name": "?RB_SetIndexData@@YAHPBGH@Z",
@@ -3039,39 +2983,9 @@
       "object": "rb_shade.obj"
     },
     {
-      "target": "0x100389a0",
-      "bytes": 608,
-      "name": "?RB_GetCodeImage@@YAXHPAEPAPAUGfxImage@@@Z",
-      "object": "rb_shade.obj"
-    },
-    {
-      "target": "0x10038cf0",
-      "bytes": 733,
-      "name": "?RB_GetCodeMatrix@@YAPBMIHH@Z",
-      "object": "rb_shade.obj"
-    },
-    {
-      "target": "0x10038fd0",
-      "bytes": 198,
-      "name": "?RB_DeriveOutdoorLookupMatrix@@YAXQAY03M@Z",
-      "object": "rb_shade.obj"
-    },
-    {
-      "target": "0x100390a0",
-      "bytes": 65,
-      "name": "?RB_GetShaderCodeConstant@@YAXPBUMaterialArgumentCodeConst@@PAPBMPAI@Z",
-      "object": "rb_shade.obj"
-    },
-    {
       "target": "0x100390f0",
       "bytes": 52,
       "name": "?RB_GetMaterialConstant@@YAXPBDPAPBMPAI@Z",
-      "object": "rb_shade.obj"
-    },
-    {
-      "target": "0x100393b0",
-      "bytes": 229,
-      "name": "?RB_SetVertexShaderArguments@@YAXHPBUMaterialShaderArgument@@@Z",
       "object": "rb_shade.obj"
     },
     {
@@ -3093,21 +3007,9 @@
       "object": "rb_shade.obj"
     },
     {
-      "target": "0x1003a340",
-      "bytes": 566,
-      "name": "?RB_SetupLighting@@YAXXZ",
-      "object": "rb_shade.obj"
-    },
-    {
       "target": "0x1003a5f0",
       "bytes": 153,
       "name": "?RB_BeginSurface@@YAXPBUMaterial@@HH@Z",
-      "object": "rb_shade.obj"
-    },
-    {
-      "target": "0x1003a880",
-      "bytes": 66,
-      "name": "?RB_IsTechniqueBlocked@@YA_NPBUSurfaceTechniqueView@@@Z",
       "object": "rb_shade.obj"
     },
     {
@@ -3120,12 +3022,6 @@
       "target": "0x1003ad40",
       "bytes": 386,
       "name": "?RB_SetTessQuad@@YAPAUGfxVertex@@TGfxColor@@@Z",
-      "object": "rb_sky.obj"
-    },
-    {
-      "target": "0x1003bda0",
-      "bytes": 352,
-      "name": "?RB_CalcSunBlindGlare@@YAXPAUSunFlareDynamic@@HPAM1@Z",
       "object": "rb_sky.obj"
     },
     {
@@ -3165,129 +3061,15 @@
       "object": "rb_state.obj"
     },
     {
-      "target": "0x1003d950",
-      "bytes": 1041,
-      "name": "?RB_SetSampler@@YAXHEPAUGfxImage@@@Z",
-      "object": "rb_state.obj"
-    },
-    {
-      "target": "0x1003dd70",
-      "bytes": 49,
-      "name": "?RB_UnbindImage@@YAXPBUGfxImage@@@Z",
-      "object": "rb_state.obj"
-    },
-    {
-      "target": "0x1003ddb0",
-      "bytes": 45,
-      "name": "?RB_InitImages@@YAXXZ",
-      "object": "rb_state.obj"
-    },
-    {
-      "target": "0x1003dde0",
-      "bytes": 44,
-      "name": "?RB_SetWorldMatrixForEntity@@YAXPBUGfxEntity@@@Z",
-      "object": "rb_state.obj"
-    },
-    {
-      "target": "0x1003de30",
-      "bytes": 344,
-      "name": "?RB_ChangedWorldMatrix@@YAXM@Z",
-      "object": "rb_state.obj"
-    },
-    {
-      "target": "0x1003e130",
-      "bytes": 227,
-      "name": "?RB_ProjectionMatrixChanged@@YAXXZ",
-      "object": "rb_state.obj"
-    },
-    {
-      "target": "0x1003e220",
-      "bytes": 36,
-      "name": "?RB_SetProjectionMatrix@@YAXPBU_D3DMATRIX@@@Z",
-      "object": "rb_state.obj"
-    },
-    {
-      "target": "0x1003e250",
-      "bytes": 28,
-      "name": "?RB_SetDepthHackNearClip@@YAXM@Z",
-      "object": "rb_state.obj"
-    },
-    {
-      "target": "0x1003e270",
-      "bytes": 41,
-      "name": "?RB_SetShadowLookupMatrix@@YAXPBU_D3DMATRIX@@@Z",
-      "object": "rb_state.obj"
-    },
-    {
-      "target": "0x1003e300",
-      "bytes": 371,
-      "name": "?RB_SetMatricesForView@@YAXPBUGfxViewParms@@@Z",
-      "object": "rb_state.obj"
-    },
-    {
-      "target": "0x1003e480",
-      "bytes": 46,
-      "name": "?RB_PushMatrixStack@@YAXXZ",
-      "object": "rb_state.obj"
-    },
-    {
-      "target": "0x1003e630",
-      "bytes": 81,
-      "name": "?RB_GetViewport@@YA_NPAUGfxViewport@@@Z",
-      "object": "rb_state.obj"
-    },
-    {
-      "target": "0x1003ec50",
-      "bytes": 33,
-      "name": "?RB_BindWhiteImages@@YAXXZ",
-      "object": "rb_state.obj"
-    },
-    {
-      "target": "0x1003ec80",
-      "bytes": 33,
-      "name": "?RB_BindDefaultImages@@YAXXZ",
-      "object": "rb_state.obj"
-    },
-    {
       "target": "0x1003edf0",
       "bytes": 22,
       "name": "?Vec2Length@@YAMQBM@Z",
       "object": "rb_tess.obj"
     },
     {
-      "target": "0x1003eea0",
-      "bytes": 123,
-      "name": "?RB_SetWorldMatrixFromBoneAxis@@YAXPBUGfxModelRigidSurface@@PBUGfxEntity@@@Z",
-      "object": "rb_tess.obj"
-    },
-    {
       "target": "0x1003f620",
       "bytes": 145,
       "name": "?RB_GetEntityAtlasCoords@@YAXPBUGfxEntity@@PAM@Z",
-      "object": "rb_tess.obj"
-    },
-    {
-      "target": "0x1003f8b0",
-      "bytes": 48,
-      "name": "?RB_TransformPointClipW@@YAXPBMPAM@Z",
-      "object": "rb_tess.obj"
-    },
-    {
-      "target": "0x1003f930",
-      "bytes": 120,
-      "name": "?RB_ScreenRadiusToWorld@@YA_NPBMMPAM@Z",
-      "object": "rb_tess.obj"
-    },
-    {
-      "target": "0x1003f9b0",
-      "bytes": 250,
-      "name": "?RB_WorldRadiusToScreen@@YA_NPBM0PAM@Z",
-      "object": "rb_tess.obj"
-    },
-    {
-      "target": "0x10040ca0",
-      "bytes": 158,
-      "name": "?RB_RotateParticleCloudDirection@@YAXPBMPAM@Z",
       "object": "rb_tess.obj"
     },
     {
@@ -3568,8 +3350,36 @@
     }
   ],
   "checkpoint_lost": [
+    "0x10012e70",
+    "0x1003d4c0",
+    "0x1003df90",
+    "0x1003e0b0",
+    "0x1003e2a0",
+    "0x1003e4b0",
+    "0x1003e9b0",
+    "0x10033a90",
+    "0x10032120",
+    "0x10033f80",
     "0x1002db50",
-    "0x1002dc40"
+    "0x1002dc40",
+    "0x10038fd0",
+    "0x10038cf0",
+    "0x100390a0",
+    "0x10034bb0",
+    "0x10034910",
+    "0x10038610",
+    "0x1003d950",
+    "0x1003dd70",
+    "0x1003ddb0",
+    "0x1003e480",
+    "0x1003ec50",
+    "0x1002fe70",
+    "0x1002ff50",
+    "0x1000d320",
+    "0x10033c50",
+    "0x10032540",
+    "0x10033b20",
+    "0x1003bda0"
   ],
   "excluded_new_library_functions": 93,
   "dependency_objects": [
@@ -3620,6 +3430,6 @@
     "jquant2.obj",
     "jutils.obj"
   ],
-  "excluded_new_embedded_table_bytes": 500,
+  "excluded_new_embedded_table_bytes": 403,
   "excluded_new_library_bytes": 13068
 }
