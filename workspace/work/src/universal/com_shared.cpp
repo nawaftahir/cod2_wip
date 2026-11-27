@@ -81,7 +81,7 @@ bool Com_Filter( const char *filter, const char *name, int casesensitive )
 					}
 					else
 					{
-						if (toupper(*filter) == toupper(*name)) found = true;
+						if (toupper(*name) == toupper(*filter)) found = true;
 					}
 					filter++;
 				}
@@ -103,7 +103,7 @@ bool Com_Filter( const char *filter, const char *name, int casesensitive )
 			}
 			else
 			{
-				if (toupper(*filter) != toupper(*name)) return false;
+				if (toupper(*name) != toupper(*filter)) return false;
 			}
 			filter++;
 			name++;
