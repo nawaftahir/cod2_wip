@@ -159,7 +159,8 @@ void RB_SetFVF(DWORD fvf);
 void RB_DrawIndexedPrimitive(const GfxDrawPrimArgs *args);
 void RB_DecideDefaultSamplerState();
 void RB_InitSceneViewport();
-static GfxCodeMatrices *RB_GetActiveCodeMatrices();
+#define RB_GetActiveCodeMatrices() (&backEnd.codeMatrixStack[backEnd.codeMatrixStackLevel])
+GfxCodeMatrix *RB_GetActiveWorldMatrix();
 static void RB_ChangeTextureStageState(int stageIndex, const DxTextureStageEnums *texStageEnums, int texStageBits, int *activeTexStageBits);
 void RB_ChangeColorStageState(int stageIndex, int texStageBits);
 void RB_ChangeAlphaStageState(int stageIndex, int texStageBits);
@@ -744,9 +745,10 @@ void RB_SetWorldMatrixForEntity(const GfxEntity *entity)
 	RB_ChangedWorldMatrix(entity->scale);
 }
 
-static GfxCodeMatrices *RB_GetActiveCodeMatrices()
+// Mac name; PINNED 1003de10/13. Uncalled in retail.
+GfxCodeMatrix *RB_GetActiveWorldMatrix()
 {
-	return &backEnd.codeMatrixStack[backEnd.codeMatrixStackLevel];
+	return &backEnd.codeMatrixStack[backEnd.codeMatrixStackLevel].world;
 }
 
 void RB_ChangedWorldMatrix(float worldScale)
