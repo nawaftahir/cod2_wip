@@ -5394,3 +5394,4 @@ Reverted all.
 2026-11-28 Material_LoadTechniqueDx9 name kept in ebp (retail reloads arg): volatile name copy 124 lines but 610 B; if(0) name reassign inert.
 2026-11-28 Com_Filter: equality compares as toupper(*name) ==/!= toupper(*filter) fixes the cmp operand order (+2, 1826290). Swapping the range test is worse. Left: ours reuses *filter from al and calls toupper on it first; retail calls on *name first. probe.sh needs the TU arg universal/com_shared.cpp for universal files.
 2026-11-28 Com_Filter upperName temps (name's toupper first, matching retail call order): call order exact but found/upper registers swap (ebp/edi), 1826286 < 1826290. Reverted.
+2026-11-28 VectorRotate (1005df90/288, 12 lines: s/c stack slots swapped): s,c / c,s / before dAngle / one line decl: all inert.
