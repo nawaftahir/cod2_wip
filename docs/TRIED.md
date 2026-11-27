@@ -5355,3 +5355,4 @@ Reverted all.
 2026-11-27 R_LoadOccluders outer loop as indexed for (occluders[i]/in[i]): 598 B, 217 lines (worse than do/while 127).
 2026-11-27 R_BuildShadowCookieList candidate loop as top-tested for (i = 0; i != 24; ++i) (retail enters by jmp): 78 -> 38 lines, release 1825665 -> 1825670. Kept. (i < 24: 40; while form: 38.)
 2026-11-27 R_BuildShadowCookieList after the for form (38): 'else if (change < 0)' = 28 lines but 398 B (slot 400 < 416); missing bytes are retail's loop-head align pad + jmp. goto overCap layout: compiles identical. Size stand-ins on the else-if form: volatile fade 402 B/37, other volatile reads inert. Not landed.
+2026-11-27 R_SkinXSurfaceBlended inner do/while as top-tested while (weights): 53 lines (base 50). R_DumpSceneEntities (10 lines: retail reuses edi = sceneEnt for the case loads): not probed further.
