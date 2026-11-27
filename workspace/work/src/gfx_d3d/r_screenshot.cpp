@@ -23,6 +23,8 @@ struct CubemapShotGlob
 
 // PINNED 0x10696bb4
 CubemapShotGlob cubeShotGlob;
+// Stand-in: retail has 4 unreferenced bytes here (10696bcc).
+int r_screenshotUnknown;
 
 void RB_SetRenderTarget(GfxRenderTargetId newTargetId);
 void R_GammaCorrect(int bufferSize, byte *buffer);
@@ -46,7 +48,10 @@ float FresnelTerm(float n0, float n1, float cosIncidentAngle);
 extern vidConfig_t vidConfig;
 
 // PINNED 1076a834: shared numbering for JPEG and TGA console captures.
-static int lastScreenShotNumber;
+/* Retail keeps this counter at 1076a834, the function-static slot after q_shared
+   (Mac: R_ScreenshotCommand::lastNumber); the q_shared stand-in holds that slot. */
+extern int q_sharedUnknownTail;
+#define lastScreenShotNumber q_sharedUnknownTail
 
 byte *R_TakeResampledScreenshot(int width, int height, int bytesPerPixel, int headerSize);
 
