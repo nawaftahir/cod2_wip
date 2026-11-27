@@ -5304,3 +5304,4 @@ Reverted all.
 2026-11-27 R_HashAssetName with a char local ('(c = name[i]) != 0', hash += c * mult): R_ShutdownImages probe 18 -> 0 difflines, but release so 1822178 -> 1822053 (other inlined copies flip). Reverted. Other spellings (i + 119, mult++, mult first, decl orders, mult as index): 18 or worse.
 2026-11-27 RB_TessPoly verts index spellings (index[poly->verts], (verts + index)->, (*(verts + index)).): 10 difflines each, no change.
 2026-11-27 R_FinishLoadingAabbTrees_r child [ecx+edi] vs retail [edi+eax] after the recursive call: children + childIndex, &childIndex[children], child local before the call (69), recursion arg as children + index, operand-swapped compare (28): 6 or worse.
+2026-11-27 R_WaterMipmaps: '>>= 1; if (< 1) = 1' (50) and ternary max (66): worse than I_max (13).
