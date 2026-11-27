@@ -37,12 +37,12 @@ IDirect3DVertexBuffer9 *R_CreateWorldVertexBuffer(GfxWorldVertex *vertices, int 
         // DX7 path: GfxWorldVertex (0x44) -> GfxWorldVertexDx7 (0x20)
         for (vertIndex = 0; vertIndex < vertexCount; vertIndex++)
         {
-            GfxWorldVertexDx7 *dst = (GfxWorldVertexDx7 *)(dataPtr + vertIndex * sizeof(GfxWorldVertexDx7));
+            GfxWorldVertexDx7 *dst = (GfxWorldVertexDx7 *)dataPtr;
 
-            VectorCopy(vertices[vertIndex].xyz, dst->xyz);
-            dst->color = vertices[vertIndex].color;
-            Vector2Copy(vertices[vertIndex].texCoord, dst->texCoord);
-            Vector2Copy(vertices[vertIndex].lmapCoord, dst->lmapCoord);
+            VectorCopy(vertices[vertIndex].xyz, dst[vertIndex].xyz);
+            dst[vertIndex].color = vertices[vertIndex].color;
+            Vector2Copy(vertices[vertIndex].texCoord, dst[vertIndex].texCoord);
+            Vector2Copy(vertices[vertIndex].lmapCoord, dst[vertIndex].lmapCoord);
         }
     }
     else

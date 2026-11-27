@@ -1,8 +1,8 @@
 {
-  "functions": 1010,
-  "bytes": 147413,
+  "functions": 1012,
+  "bytes": 147915,
   "total": 253580,
-  "percent": 58.1327391750138,
+  "percent": 58.33070431422036,
   "baseline_lost": [
     "0x10012e70",
     "0x1003d4c0",
@@ -31,6 +31,12 @@
       "object": "r_bsp.obj"
     },
     {
+      "target": "0x10001050",
+      "bytes": 472,
+      "name": "?R_CreateWorldVertexBuffer@@YAPAUIDirect3DVertexBuffer9@@PAUGfxWorldVertex@@H@Z",
+      "object": "r_bsp.obj"
+    },
+    {
       "target": "0x10001290",
       "bytes": 39,
       "name": "?R_GetNormalizedColorFromDvar@@YAXPBUdvar_s@@PAM@Z",
@@ -46,6 +52,12 @@
       "target": "0x100015b0",
       "bytes": 217,
       "name": "?R_InitWorldDynamicData@@YAXXZ",
+      "object": "r_bsp.obj"
+    },
+    {
+      "target": "0x100017b0",
+      "bytes": 30,
+      "name": "?R_ReloadWorld@@YAXXZ",
       "object": "r_bsp.obj"
     },
     {
