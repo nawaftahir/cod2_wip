@@ -2900,7 +2900,7 @@ void RB_ExecuteRenderCommands(const void *data)
         if (result == D3DERR_DEVICELOST || result == D3DERR_DEVICENOTRESET)
             dx.deviceLost = 1;
     }
-    Bool touchImages = dx.deviceLost;
+    Bool touchImages = dx.deviceLost != 0;
     if (touchImages && !R_RecoverLostDevice())
         return;
     backEndData = (GfxBackEndData *)data;
