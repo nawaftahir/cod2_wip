@@ -233,6 +233,7 @@ static void R_AddSkySurfaces(DpvsPlane *planes, int planeCount);
 __declspec(noinline) int R_AppendNearFarPlanes(DpvsPlane *planes, int planeCount);
 static void R_DrawFurtherCells(const GfxCell *cell, const DpvsPlane *parentPlane,
     DpvsPlane *planes, int planeCount);
+void RB_TessOverflow();
 static void R_VisitPortalsForCell(const GfxCell *cell, GfxPortal *parentPortal,
     const DpvsPlane *parentPlane, DpvsPlane *planes, int planeCount,
     DpvsClipChildren clipChildren);
@@ -1610,6 +1611,8 @@ static void R_VisitPortalsForCell(const GfxCell *cell, GfxPortal *parentPortal,
     const DpvsPlane *parentPlane, DpvsPlane *planes, int planeCount,
     DpvsClipChildren clipChildren)
 {
+    // stand-in: dead call only sets this function's LTCG compile slot.
+    if (0) RB_TessOverflow();
     R_SetupOccludersForCell(cell, planes, planeCount);
     R_AddVisibleSurfacesInCell(cell, planes, planeCount);
     if (dpvsGlob.debug.drawWorld)

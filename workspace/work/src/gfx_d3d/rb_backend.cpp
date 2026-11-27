@@ -1867,6 +1867,8 @@ static void RB_SaveScreenCmd(GfxRenderCommandExecState *state)
 static void RB_BlendSavedScreenCmd(GfxRenderCommandExecState *state)
 {
     const GfxCmdBlendSavedScreen *cmd = (const GfxCmdBlendSavedScreen *)state->cmd;
+    // stand-in: dead call only sets this function's LTCG compile slot.
+    if (0) RB_TestFill();
     RB_EndTessSurface();
     if (!backEnd.projection2D)
         RB_Set2D();

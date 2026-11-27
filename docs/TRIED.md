@@ -5310,3 +5310,5 @@ Reverted all.
 2026-11-27 ParseCodeConstantSource_r routing/text ebx/edi swap: typeInfo local, no byte cast, char local, enum name, parse before the Class test (30), typeInfo without cast: no fix.
 2026-11-27 R_ImageList_f '10.0f > sizeKB' (pool pair 10/0.000977 order): pool unchanged, so 1823197 -> 1823011. Reverted. Note: R_LoadSurfaces ebp frame is the deliberate #pragma optimize("y", off) size stand-in.
 2026-11-27 R_WaterNormalMap (float)sqrt instead of I_sqrt at both sites: drops one LTCG pass, 127.5 lands at retail 1019bdfc. Pool diff 78 -> 35, release so 1823197 -> 1823635, .text exact, loss empty. Kept.
+2026-11-27 dead constant stand-in 'if (0) { volatile float k = 0.125f; }' in RB_SetLitVertex4D: pool unchanged (dead code drops before pool allocation). Reverted.
+2026-11-27 pool tail stand-ins: R_VisitPortalsForCell 'if (0) RB_TessOverflow()' (after RB_Benchmark3D), RB_BlendSavedScreenCmd 'if (0) RB_TestFill()': -0.125/0/2/0.0167 tail = retail. Pool diff 35 -> 28, release so 1823635 -> 1823675. Kept.
