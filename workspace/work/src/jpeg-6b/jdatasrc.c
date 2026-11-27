@@ -41,11 +41,11 @@ jpeg_memory_src (j_decompress_ptr cinfo, const JOCTET *data, size_t size)
       (*cinfo->mem->alloc_small) ((j_common_ptr)cinfo, JPOOL_PERMANENT,
                                 SIZEOF(memory_source_mgr));
   src = cinfo->src;
-  src->bytes_in_buffer = size;
   src->init_source = init_source;
   src->fill_input_buffer = NULL;
   src->skip_input_data = skip_input_data;
   src->resync_to_restart = jpeg_resync_to_restart;
   src->term_source = term_source;
+  src->bytes_in_buffer = size;
   src->next_input_byte = data;
 }

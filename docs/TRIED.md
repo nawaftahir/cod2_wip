@@ -5390,3 +5390,4 @@ Reverted all.
 2026-11-28 Material_LoadPassStageDx7 exact with the tail as 'if (!f) return false; return true;' (+6, 1826071). The '!= 0' tail is also exact in probe but grows .text +0x10 in the full build.
 2026-11-28 Material_LoadPassSamplerDx7 tail as 'if (!Com_MatchToken(...)) return 0; return 1;' makes Material_LoadPassSamplersDx7 exact (+176, 1826247).
 2026-11-28 Material_LoadTechniqueDx9 (141 lines, retail frame 4 B smaller, name not kept in ebp): extra name local, Com_MatchToken for '}': no change.
+2026-11-28 jpeg_memory_src: bytes_in_buffer stored after term_source (retail order) -> +41, 1826288.
