@@ -422,8 +422,7 @@ void R_BuildShadowCookieList(const GfxViewParms *viewParms, const ShadowCandidat
     float fullFade = (1.0f - sc_fadeRange->current.value) * shadowCookieGlob.weightCap;
     float fadeScale = 1.0f / (shadowCookieGlob.weightCap * sc_fadeRange->current.value);
     int change = 0;
-    int i = 0;
-    do
+    for (int i = 0; i != 24; ++i)
     {
         int entIndex = candidates[i].entIndex;
         if (entIndex == -1)
@@ -443,7 +442,7 @@ void R_BuildShadowCookieList(const GfxViewParms *viewParms, const ShadowCandidat
         else
             fade = 1.0f;
         R_CreateShadowCookie(viewParms, sourceCount, entIndex, fade, shadows);
-    } while (++i != 24);
+    }
     change = -1;
 done:
     float seconds;

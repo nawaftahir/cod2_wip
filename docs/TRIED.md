@@ -5353,3 +5353,4 @@ Reverted all.
 2026-11-27 R_LoadWorldInternal path skip: p = s_world.name; skip = p; for (; *p; p++): 82 -> 64 lines, release 1825644 -> 1825665. Kept. (++p, p[0]/&p[1]: 82.)
 2026-11-27 R_LoadWorldInternal inlined LoadLightGridColors fileBase reg (ours esi, retail edi loaded before the store): &fileBase[ofs], ofs+base, colors local: 64 same.
 2026-11-27 R_LoadOccluders outer loop as indexed for (occluders[i]/in[i]): 598 B, 217 lines (worse than do/while 127).
+2026-11-27 R_BuildShadowCookieList candidate loop as top-tested for (i = 0; i != 24; ++i) (retail enters by jmp): 78 -> 38 lines, release 1825665 -> 1825670. Kept. (i < 24: 40; while form: 38.)
