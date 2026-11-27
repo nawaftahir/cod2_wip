@@ -968,39 +968,45 @@ void Hunk_FreeTempMemory(void *buf)
 __declspec(noinline) void R_DownsampleMipMapBilinear(const byte *src, int srcBufferSize,
     int srcWidth, int srcHeight, int texelPitch, byte *dst, int dstBufferSize)
 {
-    int dstWidth, dstHeight, srcRowPitch, dstRowPitch;
-    int row, col, ch;
+    const byte *srcPos;
+    byte *dstPos;
+    int dstWidth, dstHeight, srcRowPitch;
+    int rowIndex, colIndex, channelIndex;
     if (srcWidth == 1 && srcHeight == 1)
         return;
+    srcPos = src;
+    dstPos = dst;
     dstWidth = srcWidth >> 1;
     dstHeight = srcHeight >> 1;
-    srcRowPitch = srcWidth * texelPitch;
-    dstRowPitch = dstWidth * texelPitch;
-    if (!dstWidth || !dstHeight)
+    srcRowPitch = texelPitch * srcWidth;
+    if (srcWidth >> 1 && dstHeight)
     {
-        for (col = 0; col < dstWidth + dstHeight; ++col)
+        for (rowIndex = 0; rowIndex < dstHeight; ++rowIndex)
         {
-            for (ch = 0; ch < texelPitch; ++ch)
-                dst[ch] = (byte)((src[ch] + src[ch + texelPitch]) >> 1);
-            dst += texelPitch;
-            src += 2 * texelPitch;
+            srcPos = &src[2 * rowIndex * srcRowPitch];
+            dstPos = &dst[rowIndex * texelPitch * (srcWidth >> 1)];
+            for (colIndex = 0; colIndex < dstWidth; ++colIndex)
+            {
+                for (channelIndex = 0; channelIndex < texelPitch; ++channelIndex)
+                    dstPos[channelIndex] = (byte)((srcPos[texelPitch + channelIndex + srcRowPitch]
+                        + srcPos[channelIndex + srcRowPitch]
+                        + srcPos[texelPitch + channelIndex]
+                        + srcPos[channelIndex]) >> 2);
+                dstPos += texelPitch;
+                srcPos += 2 * texelPitch;
+            }
         }
-        return;
     }
-    for (row = 0; row < dstHeight; ++row)
+    else
     {
-        const byte *srcPos = src;
-        byte *dstPos = dst;
-        for (col = 0; col < dstWidth; ++col)
+        dstWidth += dstHeight;
+        for (colIndex = 0; colIndex < dstWidth; ++colIndex)
         {
-            for (ch = 0; ch < texelPitch; ++ch)
-                dstPos[ch] = (byte)((srcPos[ch] + srcPos[ch + texelPitch]
-                    + srcPos[ch + srcRowPitch] + srcPos[ch + srcRowPitch + texelPitch]) >> 2);
-            srcPos += 2 * texelPitch;
+            for (channelIndex = 0; channelIndex < texelPitch; ++channelIndex)
+                dstPos[channelIndex] = (byte)((srcPos[texelPitch + channelIndex] + srcPos[channelIndex]) >> 1);
             dstPos += texelPitch;
+            srcPos += 2 * texelPitch;
         }
-        src += 2 * srcRowPitch;
-        dst += dstRowPitch;
     }
 }
 
