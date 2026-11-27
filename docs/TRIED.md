@@ -5359,3 +5359,4 @@ Reverted all.
 2026-11-27 R_DrawShadowCookies (121 lines, frame 0x5c vs retail 0x1c): retail passes &cookie->shadowLookupMatrix directly (no 64 B RcWords16 copy). Direct pointer + fade memcpy: 99 lines but 825 B (slot 832 < 848); + 'i != cookieCount': 95/825; clearColor element stores: same. Missing bytes: ours keeps ebx = 0 as a zero register (short stores), retail stores immediates and uses ebx for casterCount. Not landed.
 2026-11-27 R_RecoverLostDevice (retail aligns the join after the inlined R_FinishLoadingModels call with jmp + pad): positive if form of R_FinishLoadingModels: same 2 lines.
 2026-11-27 R_AddStaticModelToCell (16 lines; retail computes &cells[i] into edi, loads tree late, reuses edi): smodelIndex first (29 ins), cell local both orders: 21-22, worse.
+2026-11-27 R_PUBLISH_STATIC_MODEL (AddStaticModelDirect/WithCull: retail copies entIndex edi->edx for the entities index): entities + entIndex, ent local before sceneEnt: inert (13 / 18).
