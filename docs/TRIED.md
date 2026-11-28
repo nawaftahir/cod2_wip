@@ -5430,3 +5430,4 @@ Reverted all.
 2026-11-28 R_AddWorldSurfaceDirect args indexed rgp.world->surfaces[i] per field: Direct 6 (same), WithCull 18 -> 20. Reverted.
 2026-11-28 R_AddWorldSurfaceDirect sortGroup+data read into locals before the surf pointer: Direct/CullGroup both 6 (inert).
 2026-11-28 R_AddShadowReceivers (30 probe lines, ecx/edx rotations): techniqueSet local: inert.
+2026-11-28 XSurfaceOptimizeRigid: byte size in an 'int size' local before CreateVertexBuffer: probe 42 -> 20, release 1827612 -> 1827624.
