@@ -5431,3 +5431,5 @@ Reverted all.
 2026-11-28 R_AddWorldSurfaceDirect sortGroup+data read into locals before the surf pointer: Direct/CullGroup both 6 (inert).
 2026-11-28 R_AddShadowReceivers (30 probe lines, ecx/edx rotations): techniqueSet local: inert.
 2026-11-28 XSurfaceOptimizeRigid: byte size in an 'int size' local before CreateVertexBuffer: probe 42 -> 20, release 1827612 -> 1827624.
+2026-11-28 R_SkinXModelCmdSurface Skinned arg via surface ptr: inert (probe 3).
+2026-11-28 R_BuildLightmapMergability (retail frame 0xf40, ours 0xf44): drop maxCount local (chained assign, or wide then high=wide): probe 101 -> 322/332. Reverted.
