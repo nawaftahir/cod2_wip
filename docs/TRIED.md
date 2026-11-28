@@ -5397,3 +5397,4 @@ Reverted all.
 2026-11-28 VectorRotate (1005df90/288, 12 lines: s/c stack slots swapped): s,c / c,s / before dAngle / one line decl: all inert.
 2026-11-28 Material_SetPassShaderArguments (8 lines: COM vtable in edx vs retail ecx, arg regs): args local before the *arguments store: inert.
 2026-11-28 R_AddStaticModelWithCull (18 diff lines: viewCount/dvar reg swap, stackLevel push reg): scene.viewCount direct in cull store: inert.
+2026-11-28 R_SkinStaticModelCachedCmd (28 probe lines: retail loads cached/baseVert after the renderer test): skinCmd->cached re-read 73; cached->xsurf re-read 49. Reverted.
