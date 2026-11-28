@@ -5546,3 +5546,4 @@ Reverted all.
 2026-11-29 Re-sweep: R_TransformRigidVertex order (0,1,2,4,5,3) relative to the kept one: 1828913 -> 1828914. Kept. R_AddDrawSurf re-sweep: kept order still best.
 2026-11-29 Re-sweep: R_TransformRigidVertexDx7 (0,2,3,1) relative: 1828914 -> 1828928. Kept. SkinCachedVerticesDx7 re-sweep: kept order best.
 2026-11-29 Second re-sweep of R_TransformRigidVertex and R_AddMarkFragment: kept orders best (1828928). Param-order lever converged.
+2026-11-29 skin param sweeps: R_SkinXSurfaceRigid (bones, boneOffset, surface, out) +210 (1829138, landed f3da131c). RigidDx7 same order alone also 1829138 but nothing on top of Rigid; Blended/BlendedDx7/Skinned: no gain.
