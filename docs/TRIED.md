@@ -5450,3 +5450,5 @@ Reverted all.
 2026-11-28 R_HashAssetName char local: fixes only R_ShutdownImages' inlined copy and breaks 9 other hash users (Image_FindExisting, Material_Find*Slot, HashName1024...). ShutdownImages likely inlines a different hash spelling; R_HashAssetName itself stays.
 2026-11-28 R_LoadOccluders (retail biases in by +0xc and enters the loop by jmp): for-loop counter form 133 (base 131), indexed out/in per iteration 231 (0x257). Reverted.
 2026-11-28 R_DrawShadowCookies retest direct matrix pointer: probe 107 (0x33a); + 'i != count' 103; clearColor non-const / element stores before the section call: 103. Retail pushes ebx only around the loop (pop right after) and uses immediates after it; ours keeps ebx = 0 for the inlined tail. Not landed.
+2026-11-28 R_DrawShadowCookies guarded do/while + direct pointer: 140 (0x2b4, tail inlining lost).
+2026-11-28 RB_SunSpriteScreenFraction clip[3] running sum retest: probe 8, release 1827995 -> 1827994. Reverted (3rd time; do not retry).
