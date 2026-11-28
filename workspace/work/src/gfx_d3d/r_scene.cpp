@@ -951,11 +951,13 @@ void R_RenderSceneDepth(int viewIndex, const GfxViewParms *viewParms,
 }
 
 // Name unconfirmed; PINNED 10024c60/29, the point light test of R_GenerateSceneCommands.
-int R_ScenePointLightsEnabled()
+bool R_ScenePointLightsEnabled()
 {
     if (r_rendererInUse->current.integer == 2)
-        return 0;
-    return r_dlightLimit->current.integer;
+        return false;
+    if (r_dlightLimit->current.integer)
+        return true;
+    return false;
 }
 
 // PINNED 10024c80/261: DX7 base, lighting and emissive passes share one view.

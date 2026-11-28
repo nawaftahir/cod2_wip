@@ -342,3 +342,4 @@ PINNED 2026-11-25: bindcheck extent blind spot: a private static whose name is d
 - 2026-11-28 PINNED: Material_CreateShader clears FP exceptions with inline 'fnclex' after D3DXCompileShader (retail 0x2c1, exact).
 - PINNED 2026-11-28 (R_BuildShadowCookieList): a store retail emits only on a loop's normal exit edge, skipped by breaks, comes from 'for (...; cond || (x = v, false); ...)'; 'if (i == N) x = v' after the loop adds a cmp.
 - PINNED 11-28 (gfx): an x87 copy (fld a; fld b; op; fxch; fstp; fstp) where ours does an int mov copy comes from an initialized local array (float up[2] = { a, b op c }) then element stores; scalar locals and float casts keep the int copy.
+- PINNED 11-28 (gfx): an inlined bool helper whose caller tests the raw int (no setne/test cl) is written 'if (x) return true; return false;', not 'return x;' or 'return x != 0;' (R_ScenePointLightsEnabled, R_SceneDynamicShadowsEnabled).
