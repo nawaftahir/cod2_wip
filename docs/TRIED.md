@@ -5498,3 +5498,4 @@ Reverted all.
 2026-11-28 R_DownsamplePixelData: retail keeps 3 I_fround bias doubles (0x28/0x30/0x38), ours 2 (frame -8); color * colorScale operand order inert (148).
 2026-11-28 R_TransformRigidVertexDx7 greedy per-term operand swap (all d = / d += terms): every swap inert (48); MSVC canonicalizes the fmul operand order here.
 2026-11-28 R_TransformRigidVertexDx7 per-element term permutations: probe 48 -> 36 (normal x/z, position x reordered) but release 1828516 -> 1828504. Reverted.
+2026-11-28 MATCH RB_PackGridKey: low byte as (byte)(4 * (4 * (4 * x | y & 3) | z & 3)) (multiply form, not shifts) -> exact 0x3a. Release 1828516 -> 1828565.

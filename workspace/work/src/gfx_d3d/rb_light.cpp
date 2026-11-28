@@ -262,7 +262,7 @@ void RB_PackGridKey(int x, int y, int z, unsigned int *high, byte *low)
 {
     *high = (((((unsigned int)x & ~3U) << 11) | (unsigned int)y) & ~3U) << 8
         | (unsigned int)(z >> 2);
-    *low = (byte)(((((unsigned int)x << 2) | (y & 3)) << 2 | (z & 3)) << 2);
+    *low = (byte)(4 * (4 * (4 * x | y & 3) | z & 3));
 }
 
 // PINNED 10035fb0: a miss returns the predecessor, including -1.
