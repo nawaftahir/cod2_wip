@@ -5538,3 +5538,4 @@ Reverted all.
 2026-11-28 Image_UploadData 39 param orders (release): none beats 1828912.
 2026-11-28 RB_DrawLines3D 23 param orders (release): best 1828866 < 1828912.
 2026-11-28 R_GetSurfaceData 39 param orders (release): none beats 1828912.
+2026-11-28 R_FilterStaticModelIntoCells_r 39 / R_AddAabbTreeSurfaces_r 23 param orders (release): none beats 1828912.
