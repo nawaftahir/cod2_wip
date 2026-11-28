@@ -968,9 +968,9 @@ static void R_AddWorldSurfaceWithCull(int surfIndex, DpvsPlane *planes,
 {
     if (rg.surfaces[surfIndex].viewCount == scene.viewCount)
         return;
-    const GfxSurface *surf = &rgp.world->surfaces[surfIndex];
+    const srfTriangles_t *tris = rgp.world->surfaces[surfIndex].tris;
     if (r_portalFineCull->current.enabled &&
-        R_IsBoundsOutsideView(planes, planeCount, (const float *)surf->tris->bounds, stackLevel))
+        R_IsBoundsOutsideView(planes, planeCount, (const float *)tris->bounds, stackLevel))
         return;
     R_AddWorldSurfaceDirect(surfIndex);
 }
