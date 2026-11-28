@@ -5465,3 +5465,5 @@ Reverted all.
 2026-11-28 R_FrustumClipPlanes IV bias (retail sides walk +8, ours +0xc): 'const float *side = sides[i]' local: 68 -> 64, bias unchanged. Reverted.
 2026-11-28 R_PortalClipPlanes forceBevels if/else swapped (retail places the FORCE arm out of line): inert (282).
 2026-11-28 R_OccluderBehindPlane normal local retest: probe exact, release 1827995 -> 1827993. Reverted (2nd time).
+2026-11-28 R_PointLightRanksBefore both deltas before both dists: frame 0x28 (retail 0x20, ours 0x1c), 66 lines. Reverted.
+2026-11-28 R_CreateOccluderEdgePlane first branch back to Vec3Cross(delta1, delta0, coeffs): retail size 0x16a, probe 39 -> 32, release 1827995 -> 1828137.
