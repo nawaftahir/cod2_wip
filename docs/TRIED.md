@@ -5508,3 +5508,4 @@ Reverted all.
 2026-11-28 Image_CountMipmapsForFile (in Image_LoadWavelet): count before flags test, dimension *= 2, dimension = count: all inert (125).
 2026-11-28 R_BlendSkinPosition z term first (axis[2]*in[2] then axis[1]*in[1]) in the shared helper: BlendedDx7 18 -> 8 lines, .text exact, release unchanged 1828565. Kept (closer). x operand swap inert. Left: ecx spill slot order + lea edx sched + x fmul order.
 2026-11-28 R_TransformRigidVertex: retail convention eax=bone ecx=out edi=normal esi=binormal, stack position then tangent; ours keeps bone+normal on the stack (both copy and Rigid/Blended callers). Retail term order transcribed: 130 -> 172; xyzw-first statement order 168. Callers unchanged (15). Reverted.
+2026-11-28 R_TransformRigidVertex param order (binormal, bone, normal, out, position, tangent): Rigid caller back to retail size 0x8f (16 lines), release 1828565 -> 1828611. Kept. position/tangent first: 0x8f/18; original order 0x8d/15.
