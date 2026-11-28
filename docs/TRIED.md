@@ -5427,3 +5427,4 @@ Reverted all.
 2026-11-28 R_LoadOccluders rgl.occluders publish after the loop 150 / right after its alloc 142 (base 131). Reverted.
 2026-11-28 Image_Register retest of 'image = Image_Alloc; if (!Load) image = 0': probe 29 -> 16 lines, full build .text +0x10 again. Reverted.
 2026-11-28 R_AddWorldSurfaceWithCull: tris pointer local read straight from rgp.world->surfaces[i] (no surf local): probe 23 -> 18, release 1827590 -> 1827612. Left: inlined Direct sortGroup/data order.
+2026-11-28 R_AddWorldSurfaceDirect args indexed rgp.world->surfaces[i] per field: Direct 6 (same), WithCull 18 -> 20. Reverted.
