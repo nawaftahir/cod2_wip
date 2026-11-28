@@ -422,11 +422,12 @@ void R_BuildShadowCookieList(const GfxViewParms *viewParms, const ShadowCandidat
     float fullFade = (1.0f - sc_fadeRange->current.value) * shadowCookieGlob.weightCap;
     float fadeScale = 1.0f / (shadowCookieGlob.weightCap * sc_fadeRange->current.value);
     int change = 0;
-    for (int i = 0; i != 24; ++i)
+    // retail sets change = -1 on the loop exit edge, skipped by the breaks
+    for (int i = 0; i != 24 || (change = -1, false); ++i)
     {
         int entIndex = candidates[i].entIndex;
         if (entIndex == -1)
-            goto done;
+            break;
         float weight = candidates[i].weight;
         if (weight > shadowCookieGlob.weightCap)
         {
@@ -434,7 +435,7 @@ void R_BuildShadowCookieList(const GfxViewParms *viewParms, const ShadowCandidat
                 change = -1;
             else if (i < sc_wantCount->current.integer - sc_wantCountMargin->current.integer)
                 change = 1;
-            goto done;
+            break;
         }
         float fade;
         if (weight > fullFade && weight != 0.0f)
@@ -443,8 +444,6 @@ void R_BuildShadowCookieList(const GfxViewParms *viewParms, const ShadowCandidat
             fade = 1.0f;
         R_CreateShadowCookie(viewParms, sourceCount, entIndex, fade, shadows);
     }
-    change = -1;
-done:
     float seconds;
     if (shadowCookieGlob.lastTime == -1)
         seconds = 0.0f;
@@ -457,7 +456,7 @@ done:
     shadowCookieGlob.lastTime = scene.def.time;
     if (change > 0)
         shadowCookieGlob.weightCap += seconds * sc_shadowOutRate->current.value;
-    if (change < 0)
+    else if (change < 0)
         shadowCookieGlob.weightCap -= seconds * sc_shadowInRate->current.value;
     if (shadowCookieGlob.weightCap < 0.0001f)
         shadowCookieGlob.weightCap = 0.0001f;

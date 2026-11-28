@@ -340,3 +340,4 @@ PINNED 2026-11-25: bindcheck extent blind spot: a private static whose name is d
 - 2026-11-28 PINNED lever: a chain of bool steps written as separate 'if (!f()) return 0;' lines ending 'return 1;' reproduces retail's fail block right after the first test; '&&'/'||' chains or 'return f() != 0' tails put it at the end (Material_LoadPassDx9/Dx7, +344).
 - 2026-11-28 PINNED lever: when retail computes a flag from a value it also keeps in a register, spell the test as a fresh read of the global field, not the local (RB_SetVertexData, +156).
 - 2026-11-28 PINNED: Material_CreateShader clears FP exceptions with inline 'fnclex' after D3DXCompileShader (retail 0x2c1, exact).
+- PINNED 2026-11-28 (R_BuildShadowCookieList): a store retail emits only on a loop's normal exit edge, skipped by breaks, comes from 'for (...; cond || (x = v, false); ...)'; 'if (i == N) x = v' after the loop adds a cmp.

@@ -5435,3 +5435,4 @@ Reverted all.
 2026-11-28 R_BuildLightmapMergability (retail frame 0xf40, ours 0xf44): drop maxCount local (chained assign, or wide then high=wide): probe 101 -> 322/332. Reverted.
 2026-11-28 R_PreSkinXSurface needed = vertCount * stride (swap, vertCount local): inert (20).
 2026-11-28 R_BuildShadowCookieList exits: both early exits as break + 'if (i == 24) change = -1' + else-if weightCap: 4 lines but 0x1a4 (> 0x1a0 slot; only extra is cmp esi,24/jne). In-loop '++i == 24 {change=-1; break;}': 60. overCap label after loop: 28. Not landed; lead: drop the i==24 test while keeping the break layout.
+2026-11-28 R_BuildShadowCookieList EXACT: early exits as break, the -1 store in the loop condition 'i != 24 || (change = -1, false)', 'else if (change < 0)'. Release 1827624 -> 1827984. Lever: a store retail does only on the loop exit edge = comma in the for condition.
