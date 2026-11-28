@@ -5523,3 +5523,4 @@ Reverted all.
 2026-11-28 RB_BuildSprite viewParms load after the cosine fmul: radius*cosine, inline scale arg, axis1 local: all inert (2).
 2026-11-28 R_AddResolution all 24 param orders: R_EnumerateDisplayModes inert (26; helper inlined).
 2026-11-28 R_CombineLightmapsForDx7 24 param orders: best (height, sunColor, width, images) R_LoadLightmaps 377 -> 375, release unchanged 1828674. Reverted.
+2026-11-28 RB_TessXModelSkinnedCached stride forms (!= 2 ? 64 : 36 -> 22, if-assign -> 0x266, sizeof arms -> 16; base 9). Reverted.
