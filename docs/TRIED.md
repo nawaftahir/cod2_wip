@@ -5531,3 +5531,4 @@ Reverted all.
 2026-11-28 Material_ParseArrayOffset 23 param orders (release): none beats 1828906.
 2026-11-28 R_SkinCachedVertices 39 sampled param orders (release): best 1828900 < 1828906. Reverted.
 2026-11-28 R_SkinCachedVerticesDx7 param order (vertCount, src, smodelIndex, baseVert, axis, normalAxis, material, out) from 39 samples: 1828906 -> 1828912. Kept.
+2026-11-28 R_TransformRigidVertexDx7 pointer locals (axis, normal, both): inert (44).
