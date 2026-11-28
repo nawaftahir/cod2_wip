@@ -5415,3 +5415,5 @@ Reverted all.
 2026-11-28 Material_LoadPassSamplerDx7 '!= 0' last step: fn exact in probe, but release 1827328 -> 1827152 (LoadPassSamplersDx7 loses its match). Reverted; keep the if/return 1 tail.
 2026-11-28 R_DumpSceneEntities (retail reuses edi=sceneEnt for the u loads): ent/sceneEnt declared in the loop body: inert.
 2026-11-28 RB_TessXModelSkinnedCached (16 lines, +1 B: retail renderer+stride share edi, eax for the backEndData load): single stride var, buffer re-read: inert.
+2026-11-28 R_GetConsoleIcon int entry (vs unsigned short): inert in probe.
+2026-11-28 RB_TessSunBillboard running sums m0,m2 then +m1 (retail reloc order): 0x278 vs 0x244, 124 lines. Reverted.
