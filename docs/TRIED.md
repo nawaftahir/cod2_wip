@@ -5429,3 +5429,4 @@ Reverted all.
 2026-11-28 R_AddWorldSurfaceWithCull: tris pointer local read straight from rgp.world->surfaces[i] (no surf local): probe 23 -> 18, release 1827590 -> 1827612. Left: inlined Direct sortGroup/data order.
 2026-11-28 R_AddWorldSurfaceDirect args indexed rgp.world->surfaces[i] per field: Direct 6 (same), WithCull 18 -> 20. Reverted.
 2026-11-28 R_AddWorldSurfaceDirect sortGroup+data read into locals before the surf pointer: Direct/CullGroup both 6 (inert).
+2026-11-28 R_AddShadowReceivers (30 probe lines, ecx/edx rotations): techniqueSet local: inert.
