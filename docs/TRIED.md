@@ -5543,3 +5543,4 @@ Reverted all.
 2026-11-28 R_LinkEntityToCell 23 / R_TransformBoundsCorners 23 param orders (release): none beats 1828913.
 2026-11-28 R_ChopPolyBehindPlane / RB_CalcSunBlindGlare / R_GetConsoleString param orders (release): none beats 1828913.
 2026-11-29 param-order sweeps (release) on Material_FindShaderSlot, Material_ValidatePassArguments, RB_AddQuadStamp/Dx7, RB_AddLine/Dx7: none beats 1828913 (AddLine orders grow .text).
+2026-11-29 Re-sweep: R_TransformRigidVertex order (0,1,2,4,5,3) relative to the kept one: 1828913 -> 1828914. Kept. R_AddDrawSurf re-sweep: kept order still best.
