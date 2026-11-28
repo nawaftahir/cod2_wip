@@ -1665,11 +1665,11 @@ static void R_VisitPortals(const GfxCell *cell, const DpvsPlane *parentPlane,
     DpvsPlane *planes, int planeCount)
 {
     int mark = ri.HiAlloc(0x20000);
-    nextFreeHullPoints = (GfxHullPointsPool *)ri.HiOffToPtr(mark);
-    GfxHullPointsPool *pool = nextFreeHullPoints;
+    GfxHullPointsPool *pool = (GfxHullPointsPool *)ri.HiOffToPtr(mark);
     for (int i = 0; i < 255; ++i)
         pool[i].nextFree = &pool[i + 1];
     pool[255].nextFree = 0;
+    nextFreeHullPoints = pool;
     PortalHeapNode queue[256];
     portalQueue = queue;
     portalQueueCount = 0;

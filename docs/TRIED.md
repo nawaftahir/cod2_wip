@@ -5423,3 +5423,4 @@ Reverted all.
 2026-11-28 R_LoadMiscModel (28 probe lines, stack slots: ground/origin/model coloring): hoisting angles/scale/ground/sunVisibility/colors to the top, origin before model: all inert.
 2026-11-28 R_EnumerateDisplayModes (26 probe lines, count/pointer slots 0x14/0x18 swapped): refreshCount zeroed first 34; refresh-rate call before resolution 91. Reverted.
 2026-11-28 R_SkinXSurfaceSkinned (bones, modelSurface) retest: .text -0x10 (R_ProcessFrontendCmdInternal 192 -> 176, loses its ebx/ecx frame), Skinned itself 53 -> 112, CmdSurface 4 -> 26. Reverted.
+2026-11-28 R_VisitPortals exact: build the hull pool free list on a local, publish nextFreeHullPoints after the loop (retail stores the global late). Release 1827330 -> 1827590.
