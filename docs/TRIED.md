@@ -5409,3 +5409,4 @@ Reverted all.
 2026-11-28 Material_CreateShader exact: retail clears FP exceptions with an inline fnclex, not a _clearfp call (__asm fnclex; ieee87.obj stays linked via _controlfp). Release 1826867 -> 1827328.
 2026-11-28 Material_ParseShaderArguments (24 probe lines: usedCount slot reload before the techFlags or, then ecx/edx rotation): argument pointer local for the sampler test: inert.
 2026-11-28 R_AddWorldSurfaceDirect (sortGroup before data load): sortKey + material locals: inert.
+2026-11-28 RB_SetShadowCookieCmd (2 lines: retail stores codeConsts[45][3]=fade via fld/fstp before the zeros): explicit [3]-first stores turn the fade copy into mov (4 lines); float temps same. Reverted.
