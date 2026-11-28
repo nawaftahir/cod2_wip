@@ -5404,3 +5404,4 @@ Reverted all.
 2026-11-28 RB_DrawTextInSpace (26 probe lines: retail puts the glyph int->float temps in dead param slots org/xPixelStep/yPixelStep, ours in frame 0x14..0x1c): pos/width/height hoisted, explicit store into dead 'org' param: inert.
 2026-11-28 RB_DrawTextQuad: index as 'int index = (unsigned short)tess.indexCount' (retail movzx from si; size 0x1ba -> 0x1b8) + running sums z1/z2/z3/y2 and y1 as its own statement. Release 1826446 -> 1826743. Left: vertex1/2 y loads org before width (spelling, += order inert).
 2026-11-28 RB_DrawFrameColorDebug: zero bytes stored before the 255s for colors 1-3 (zero register freed like retail): release 1826743 -> 1826867. Color 1 still wants 255s first with zero in ecx; 4 permutations tried (18/26).
+2026-11-28 RB_ApplyGlowFilter (6 lines, x87 sched around the sourceImage store): finalTarget after pingPongs 6; sourceImage before RB_VirtualToSceneRadius 24. Reverted.
