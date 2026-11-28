@@ -5495,3 +5495,5 @@ Reverted all.
 2026-11-28 RB_HasTechnique if-form (lever from scene helpers): RDSL probe 333 -> 317 but release 1828516 -> 1828051 (other users shift). Reverted.
 2026-11-28 RB_TessSunBillboard offset[3] initializer: inert (102).
 2026-11-28 bool if-form lever on Material_RegisterWaterImage (Fixup 228 -> 340, copy 4 lines) and Material_FinishLoadingTexdef (inert): reverted.
+2026-11-28 R_DownsamplePixelData: retail keeps 3 I_fround bias doubles (0x28/0x30/0x38), ours 2 (frame -8); color * colorScale operand order inert (148).
+2026-11-28 R_TransformRigidVertexDx7 greedy per-term operand swap (all d = / d += terms): every swap inert (48); MSVC canonicalizes the fmul operand order here.
