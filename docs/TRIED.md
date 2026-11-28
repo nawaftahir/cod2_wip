@@ -5481,3 +5481,4 @@ Reverted all.
 2026-11-28 R_GenerateSceneCommands EXACT: R_SceneDynamicShadowsEnabled as 'if (== 2) return 0; if (sc_enable) return 1; return 0;' (retail jne/xor/jmp arm, standalone still exact) + R_ScenePointLightsEnabled returns int (drops setne/test cl; standalone copy 0x18 vs 0x1d now). Release 1828237 -> 1828509.
 2026-11-28 R_ScenePointLightsEnabled back to bool + ternary lightCount in the caller: caller 44 lines (0x17e). Kept the int-return form (caller exact, standalone 0x18/0x1d).
 2026-11-28 RB_RenderDrawSurfList RB_HasTechnique (ours setne+test after techniques[] load): int return 343 (0x4c9), pointer return 343, test inline in caller 326 but 0x498. Base 333 (0x4c5). Reverted.
+2026-11-28 RB_ExecuteRenderCommands touchImages (retail forwards al=1 from the deviceLost store, reloads only on the not-lost path): Bool = deviceLost direct 33, bool != 0 13 (=base), byte cast 33, touch local set with the store 0x2a5, 'if (touch) touch = 1' 13-ish. Reverted.
