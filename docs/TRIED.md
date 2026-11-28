@@ -5519,3 +5519,4 @@ Reverted all.
 2026-11-28 R_LerpMarkPoints all 24 param orders: R_MarkFragments inert (303).
 2026-11-28 RB_GaussianFilterImage RB_VirtualToSceneRadius call moved after the filter stores: 15 -> 37 (0xb5). Reverted.
 2026-11-28 RB_VirtualToSceneRadius scale local / radius-first product: GaussianFilterImage 15 -> 16. Reverted.
+2026-11-28 RB_ParticleCloudOriginsMatch (retail [ecx+esi] vs ours [esi+ecx]): *(a+i)/index[a] inert (2), negated difference 0x3e, pointer walk 0x3c. Reverted.
