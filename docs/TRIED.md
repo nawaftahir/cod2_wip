@@ -5456,3 +5456,5 @@ Reverted all.
 2026-11-28 R_WaterHkt -M/2 bound retest: 12 lines / 0x108 (slot 0x100); + wTerm local: 20. Retail reloads water->N for the second /2 (no ebp cache) and enters the inner loop without the jmp+pad.
 2026-11-28 XSurfaceOptimizeRigid size spellings (vertCount local, stride local, size *= stride, UINT size): all 20.
 2026-11-28 R_AddWorldSurfacesAndSky #pragma optimize("p", off): inert (5). Same unmerged-pop + extra slot shape as R_CreateShadowCookie.
+2026-11-28 Material_InitRawMaterial push esi: Material_RegisterRawMaterial non-static: release unchanged (inert).
+2026-11-28 R_GetConsoleIcon (0x124 vs 0x135; retail keeps case 19 as its own block, spills value to a param slot, no loop-head pad): case 19 horzFlip first 98 (0x114); entry local dropped 167 (0x257). Reverted.
