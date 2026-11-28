@@ -5448,3 +5448,4 @@ Reverted all.
 2026-11-28 RB_ExecuteRenderCommands touchImages as unsigned char/Bool copy (33, 0x251) and bool copy (13 = base). Retail carries al=1 from the deviceLost store into touchImages.
 2026-11-28 RB_TessXModelSkinnedCached renderer local (16, same), ternary per use (85, 0x13f). Reverted.
 2026-11-28 R_HashAssetName char local: fixes only R_ShutdownImages' inlined copy and breaks 9 other hash users (Image_FindExisting, Material_Find*Slot, HashName1024...). ShutdownImages likely inlines a different hash spelling; R_HashAssetName itself stays.
+2026-11-28 R_LoadOccluders (retail biases in by +0xc and enters the loop by jmp): for-loop counter form 133 (base 131), indexed out/in per iteration 231 (0x257). Reverted.
