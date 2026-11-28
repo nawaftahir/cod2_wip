@@ -5440,3 +5440,5 @@ Reverted all.
 2026-11-28 R_RecoverLostDevice note: retail's jmp+pad join after inlined FinishLoadingModels is an aligned label (loop-head style).
 2026-11-28 RB_GenerateGaussianFilterChain: radius test as while condition + bottom break (13, same), 2D call with dstRes[] (13), with curPass (17, 0x20c). Reverted.
 2026-11-28 RB_DrawRawSurface swizzle decl alpha, blue, green, red retest on current base: probe 4, release 1827984 -> 1827995 (11-26 loss gone). Kept.
+2026-11-28 R_HashAssetName char local retest: release 1827995 -> 1827870. Reverted.
+2026-11-28 R_LoadPortals out->plane direct retest: release 1827995 -> 1827950. Reverted.
