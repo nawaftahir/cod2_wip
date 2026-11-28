@@ -5433,3 +5433,5 @@ Reverted all.
 2026-11-28 XSurfaceOptimizeRigid: byte size in an 'int size' local before CreateVertexBuffer: probe 42 -> 20, release 1827612 -> 1827624.
 2026-11-28 R_SkinXModelCmdSurface Skinned arg via surface ptr: inert (probe 3).
 2026-11-28 R_BuildLightmapMergability (retail frame 0xf40, ours 0xf44): drop maxCount local (chained assign, or wide then high=wide): probe 101 -> 322/332. Reverted.
+2026-11-28 R_PreSkinXSurface needed = vertCount * stride (swap, vertCount local): inert (20).
+2026-11-28 R_BuildShadowCookieList exits: both early exits as break + 'if (i == 24) change = -1' + else-if weightCap: 4 lines but 0x1a4 (> 0x1a0 slot; only extra is cmp esi,24/jne). In-loop '++i == 24 {change=-1; break;}': 60. overCap label after loop: 28. Not landed; lead: drop the i==24 test while keeping the break layout.
