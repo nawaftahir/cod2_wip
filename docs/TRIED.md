@@ -5452,3 +5452,5 @@ Reverted all.
 2026-11-28 R_DrawShadowCookies retest direct matrix pointer: probe 107 (0x33a); + 'i != count' 103; clearColor non-const / element stores before the section call: 103. Retail pushes ebx only around the loop (pop right after) and uses immediates after it; ours keeps ebx = 0 for the inlined tail. Not landed.
 2026-11-28 R_DrawShadowCookies guarded do/while + direct pointer: 140 (0x2b4, tail inlining lost).
 2026-11-28 RB_SunSpriteScreenFraction clip[3] running sum retest: probe 8, release 1827995 -> 1827994. Reverted (3rd time; do not retry).
+2026-11-28 RB_ParticleCloudOriginsMatch SIB order [ecx+esi] (2 lines): index[a], *(b+index), -(b-a): 2/2/5; offset pointer walk: 16. Reverted.
+2026-11-28 R_WaterHkt -M/2 bound retest: 12 lines / 0x108 (slot 0x100); + wTerm local: 20. Retail reloads water->N for the second /2 (no ebp cache) and enters the inner loop without the jmp+pad.
