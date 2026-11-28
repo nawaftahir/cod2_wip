@@ -5504,3 +5504,4 @@ Reverted all.
 2026-11-28 R_NearestPointOnWinding loop distance DotProduct(points[i], plane): inert (14); expanded mixed-order terms 0x2a8 (200). Reverted.
 2026-11-28 R_DownsampleMipMapBilinear (retail eax=dst, ours eax=srcHeight; callers R_WaterMipmaps show it): dstPos/srcPos init swap 66, nested width/height early-out 64 (base 64). Reverted.
 2026-11-28 R_GetIgnorePrecacheErrors bool if-form: release 1828565 -> 1828550. Reverted.
+2026-11-28 R_BuildLightmapMergability used[] = {0} 121, used decl before coupling call inert (101). Reverted.
