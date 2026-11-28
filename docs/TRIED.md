@@ -5501,3 +5501,4 @@ Reverted all.
 2026-11-28 MATCH RB_PackGridKey: low byte as (byte)(4 * (4 * (4 * x | y & 3) | z & 3)) (multiply form, not shifts) -> exact 0x3a. Release 1828516 -> 1828565.
 2026-11-28 R_DpvsPlaneSetDist term order ((p2c2+p1c1)+c0p0): SetDistAndSides copy 6 -> 4 but release 1828565 -> 1828232 (inlined users). Reverted.
 2026-11-28 R_SkinXSurfaceSkinned params swapped (bones, surface) for retail eax=bone/edx=cursor in R_SkinXModelCmdSurface: copy 3 -> 26 lines, Skinned unchanged 112. Reverted.
+2026-11-28 R_NearestPointOnWinding loop distance DotProduct(points[i], plane): inert (14); expanded mixed-order terms 0x2a8 (200). Reverted.
