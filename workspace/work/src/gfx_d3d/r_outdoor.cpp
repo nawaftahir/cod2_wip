@@ -11,6 +11,8 @@ static OutdoorGlob outdoorGlob;
 // Unreferenced 8 bytes after outdoorGlob in retail; name unknown.
 int r_outdoorUnknown3[2];
 static const int outdoorMapSize[3] = { 512, 512, 256 };
+// Unreferenced 1.0f after outdoorMapSize in retail (101903a4); name unknown.
+extern const float r_outdoorUnknownOne = 1.0f;
 typedef char OutdoorLayout[
     sizeof(OutdoorGlob) == 64 && sizeof(trace_t) == 36 &&
     offsetof(OutdoorGlob, scale) == 24 && offsetof(OutdoorGlob, invScale) == 36 &&

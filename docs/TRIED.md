@@ -5417,3 +5417,4 @@ Reverted all.
 2026-11-28 RB_TessXModelSkinnedCached (16 lines, +1 B: retail renderer+stride share edi, eax for the backEndData load): single stride var, buffer re-read: inert.
 2026-11-28 R_GetConsoleIcon int entry (vs unsigned short): inert in probe.
 2026-11-28 RB_TessSunBillboard running sums m0,m2 then +m1 (retail reloc order): 0x278 vs 0x244, 124 lines. Reverted.
+2026-11-28 r_outdoor: retail .rdata 101903a4 holds an unreferenced 1.0f right after outdoorMapSize; labelled extern const placeholder fills it. Release 1827328 -> 1827330 (.rdata now only the pool).
