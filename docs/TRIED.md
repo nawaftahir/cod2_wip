@@ -5410,3 +5410,4 @@ Reverted all.
 2026-11-28 Material_ParseShaderArguments (24 probe lines: usedCount slot reload before the techFlags or, then ecx/edx rotation): argument pointer local for the sampler test: inert.
 2026-11-28 R_AddWorldSurfaceDirect (sortGroup before data load): sortKey + material locals: inert.
 2026-11-28 RB_SetShadowCookieCmd (2 lines: retail stores codeConsts[45][3]=fade via fld/fstp before the zeros): explicit [3]-first stores turn the fade copy into mov (4 lines); float temps same. Reverted.
+2026-11-28 RB_PackGridKey (uncalled copy, retail x in edx, y in eax): params swapped to (y, x, z): identical (regs follow use, not param order).
