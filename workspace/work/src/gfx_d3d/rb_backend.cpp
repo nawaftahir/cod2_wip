@@ -1117,7 +1117,7 @@ static void RB_DrawRawSurface(int x, int y, int w, int h, int cols, int rows,
     {
         for (int col = 0; col < cols; ++col)
         {
-            byte green = data[1], alpha = data[3], blue = data[2], red = data[0];
+            byte alpha = data[3], blue = data[2], green = data[1], red = data[0];
             destination[2] = red;
             destination[1] = green;
             destination[0] = blue;

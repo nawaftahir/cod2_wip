@@ -5436,3 +5436,7 @@ Reverted all.
 2026-11-28 R_PreSkinXSurface needed = vertCount * stride (swap, vertCount local): inert (20).
 2026-11-28 R_BuildShadowCookieList exits: both early exits as break + 'if (i == 24) change = -1' + else-if weightCap: 4 lines but 0x1a4 (> 0x1a0 slot; only extra is cmp esi,24/jne). In-loop '++i == 24 {change=-1; break;}': 60. overCap label after loop: 28. Not landed; lead: drop the i==24 test while keeping the break layout.
 2026-11-28 R_BuildShadowCookieList EXACT: early exits as break, the -1 store in the loop condition 'i != 24 || (change = -1, false)', 'else if (change < 0)'. Release 1827624 -> 1827984. Lever: a store retail does only on the loop exit edge = comma in the for condition.
+2026-11-28 R_DpvsPlaneSetDist DotProduct(coeffs, point): inert.
+2026-11-28 R_RecoverLostDevice note: retail's jmp+pad join after inlined FinishLoadingModels is an aligned label (loop-head style).
+2026-11-28 RB_GenerateGaussianFilterChain: radius test as while condition + bottom break (13, same), 2D call with dstRes[] (13), with curPass (17, 0x20c). Reverted.
+2026-11-28 RB_DrawRawSurface swizzle decl alpha, blue, green, red retest on current base: probe 4, release 1827984 -> 1827995 (11-26 loss gone). Kept.
