@@ -756,8 +756,10 @@ void qsortDrawSurfs(GfxDrawSurf *drawSurfs, int drawSurfCount)
 // Name unconfirmed; PINNED 100245e0/30, the dynamic shadow test of R_GenerateSceneCommands.
 int R_SceneDynamicShadowsEnabled()
 {
-    if (r_rendererInUse->current.integer != 2)
-        return sc_enable->current.enabled ? 1 : 0;
+    if (r_rendererInUse->current.integer == 2)
+        return 0;
+    if (sc_enable->current.enabled)
+        return 1;
     return 0;
 }
 
@@ -949,10 +951,10 @@ void R_RenderSceneDepth(int viewIndex, const GfxViewParms *viewParms,
 }
 
 // Name unconfirmed; PINNED 10024c60/29, the point light test of R_GenerateSceneCommands.
-bool R_ScenePointLightsEnabled()
+int R_ScenePointLightsEnabled()
 {
     if (r_rendererInUse->current.integer == 2)
-        return false;
+        return 0;
     return r_dlightLimit->current.integer;
 }
 
