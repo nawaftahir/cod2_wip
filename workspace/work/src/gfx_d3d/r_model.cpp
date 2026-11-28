@@ -82,8 +82,7 @@ typedef char skinning_layout[(sizeof(XBlendInfo) == 16 && offsetof(XBlendInfo, b
 // Helper names, formal argument order and TU grouping are provisional.
 static void R_TransformRigidVertex(const DObjSkelMat *bone, const float *position, const float *normal, const float *binormal, GfxVertex *out, const float *tangent);
 static void R_TransformRigidVertexDx7(const float *position, const float *normal, GfxVertexDx7 *out, const DObjSkelMat *bone);
-void R_SkinXSurfaceRigid(const XSurface *surface, const DObjSkelMat *bones,
-    int boneOffset, GfxVertex *out);
+void R_SkinXSurfaceRigid(const DObjSkelMat *bones, int boneOffset, const XSurface *surface, GfxVertex *out);
 void R_SkinXSurfaceRigidDx7(const XSurface *surface, const DObjSkelMat *bones,
     int boneOffset, GfxVertexDx7 *out);
 static __forceinline void R_BlendSkinPosition(const float *in,
@@ -174,8 +173,7 @@ static void R_ExpandBoneBounds(const vec3_t *bounds, const float *origin,
     const vec3_t *axis, vec3_t *out);
 static void R_TransformRigidVertex(const DObjSkelMat *bone, const float *position, const float *normal, const float *binormal, GfxVertex *out, const float *tangent);
 static void R_TransformRigidVertexDx7(const float *position, const float *normal, GfxVertexDx7 *out, const DObjSkelMat *bone);
-void R_SkinXSurfaceRigid(const XSurface *surface, const DObjSkelMat *bones,
-    int boneOffset, GfxVertex *out);
+void R_SkinXSurfaceRigid(const DObjSkelMat *bones, int boneOffset, const XSurface *surface, GfxVertex *out);
 void R_SkinXSurfaceRigidDx7(const XSurface *surface, const DObjSkelMat *bones,
     int boneOffset, GfxVertexDx7 *out);
 static __forceinline void R_BlendSkinPosition(const float *in,
@@ -261,8 +259,7 @@ static void R_ExpandBoneBounds(const vec3_t *bounds, const float *origin,
     const vec3_t *axis, vec3_t *out);
 static void R_TransformRigidVertex(const DObjSkelMat *bone, const float *position, const float *normal, const float *binormal, GfxVertex *out, const float *tangent);
 static void R_TransformRigidVertexDx7(const float *position, const float *normal, GfxVertexDx7 *out, const DObjSkelMat *bone);
-void R_SkinXSurfaceRigid(const XSurface *surface, const DObjSkelMat *bones,
-    int boneOffset, GfxVertex *out);
+void R_SkinXSurfaceRigid(const DObjSkelMat *bones, int boneOffset, const XSurface *surface, GfxVertex *out);
 void R_SkinXSurfaceRigidDx7(const XSurface *surface, const DObjSkelMat *bones,
     int boneOffset, GfxVertexDx7 *out);
 void R_DObjGetSurfMaterials(DObj *obj, char lod, MaterialHandle *matHandleArray);
@@ -323,8 +320,7 @@ static void R_ExpandBoneBounds(const vec3_t *bounds, const float *origin,
     const vec3_t *axis, vec3_t *out);
 static void R_TransformRigidVertex(const DObjSkelMat *bone, const float *position, const float *normal, const float *binormal, GfxVertex *out, const float *tangent);
 static void R_TransformRigidVertexDx7(const float *position, const float *normal, GfxVertexDx7 *out, const DObjSkelMat *bone);
-void R_SkinXSurfaceRigid(const XSurface *surface, const DObjSkelMat *bones,
-    int boneOffset, GfxVertex *out);
+void R_SkinXSurfaceRigid(const DObjSkelMat *bones, int boneOffset, const XSurface *surface, GfxVertex *out);
 void R_SkinXSurfaceRigidDx7(const XSurface *surface, const DObjSkelMat *bones,
     int boneOffset, GfxVertexDx7 *out);
 void R_DObjGetSurfMaterials(DObj *obj, char lod, MaterialHandle *matHandleArray);
@@ -867,8 +863,7 @@ static void R_SkinXSurfaceBlendedDx7(const XSurface *surface, const DObjSkelMat 
     }
 }
 
-void R_SkinXSurfaceRigid(const XSurface *surface, const DObjSkelMat *bones,
-    int boneOffset, GfxVertex *out)
+void R_SkinXSurfaceRigid(const DObjSkelMat *bones, int boneOffset, const XSurface *surface, GfxVertex *out)
 {
     GfxVertex *dst = out;
     const DObjSkelMat *bone = (const DObjSkelMat *)((const byte *)bones + boneOffset);
@@ -983,7 +978,7 @@ static __declspec(noinline) void R_SkinXSurfaceSkinned(GfxModelSkinnedSurface *m
                 R_SkinXSurfaceBlended(surface, bones, (GfxVertex *)out);
         }
         else
-            R_SkinXSurfaceRigid(surface, bones, boneOffset, (GfxVertex *)out);
+            R_SkinXSurfaceRigid(bones, boneOffset, surface, (GfxVertex *)out);
     }
 }
 
