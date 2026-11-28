@@ -5406,3 +5406,4 @@ Reverted all.
 2026-11-28 RB_DrawFrameColorDebug: zero bytes stored before the 255s for colors 1-3 (zero register freed like retail): release 1826743 -> 1826867. Color 1 still wants 255s first with zero in ecx; 4 permutations tried (18/26).
 2026-11-28 RB_ApplyGlowFilter (6 lines, x87 sched around the sourceImage store): finalTarget after pingPongs 6; sourceImage before RB_VirtualToSceneRadius 24. Reverted.
 2026-11-28 R_AddStaticModelDirect (13 lines: retail copies entIndex to edx for the entities imul; ours imuls eax in place, 1 B short): ent pointer local before sceneEnt in R_PUBLISH_STATIC_MODEL: inert.
+2026-11-28 Material_CreateShader exact: retail clears FP exceptions with an inline fnclex, not a _clearfp call (__asm fnclex; ieee87.obj stays linked via _controlfp). Release 1826867 -> 1827328.

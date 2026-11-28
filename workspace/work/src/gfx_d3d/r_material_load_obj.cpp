@@ -1519,7 +1519,7 @@ MaterialShader *Material_CreateShader(const char *name, int shaderType, int shad
     ID3DXConstantTable *constants;
     HRESULT result = D3DXCompileShader(text, textSize, defines, &include,
         entry, profile, 0, &code, &messages, &constants);
-    _clearfp();
+    __asm fnclex // retail clears FP exceptions inline here
     _controlfp(_PC_24, _MCW_PC);
     _controlfp(_MCW_EM, _MCW_EM);
     if (messages)
