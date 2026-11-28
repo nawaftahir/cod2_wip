@@ -5482,3 +5482,4 @@ Reverted all.
 2026-11-28 R_ScenePointLightsEnabled back to bool + ternary lightCount in the caller: caller 44 lines (0x17e). Kept the int-return form (caller exact, standalone 0x18/0x1d).
 2026-11-28 RB_RenderDrawSurfList RB_HasTechnique (ours setne+test after techniques[] load): int return 343 (0x4c9), pointer return 343, test inline in caller 326 but 0x498. Base 333 (0x4c5). Reverted.
 2026-11-28 RB_ExecuteRenderCommands touchImages (retail forwards al=1 from the deviceLost store, reloads only on the not-lost path): Bool = deviceLost direct 33, bool != 0 13 (=base), byte cast 33, touch local set with the store 0x2a5, 'if (touch) touch = 1' 13-ish. Reverted.
+2026-11-28 R_LoadWorldInternal 6 B short: second memset(&rgl) zero lives in ecx in retail (6 B stores), ours eax (A3 5 B stores); everything else is same-size. rgl = r_globals_load_t(), local cleared copy, Com_Memset: all 0x4ee/146 (5 zero regs). Reverted.
