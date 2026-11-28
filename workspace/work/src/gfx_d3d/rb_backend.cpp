@@ -2456,7 +2456,7 @@ static void RB_DrawTextQuad(const Material *material, const float *org,
     if (tess.vertexCount + 4 > 5450 || tess.indexCount + 6 > 0x100000)
         RB_TessOverflow();
     int vertex = tess.vertexCount;
-    unsigned short index = (unsigned short)tess.indexCount;
+    int index = (unsigned short)tess.indexCount;
     tess.vertexCount += 4;
     tess.indexCount += 6;
     tess.indices[index] = (unsigned short)(vertex + 3);
@@ -2468,11 +2468,22 @@ static void RB_DrawTextQuad(const Material *material, const float *org,
     GfxColor vertColor = color;
     vertex = (unsigned short)vertex;
     RB_SetVertex3D(vertex, org[0], org[1], org[2], glyph->s0, glyph->t0, &vertColor);
-    RB_SetVertex3D(vertex + 1, org[0] + width[0], width[1] + org[1], org[2] + width[2],
+    float z1 = org[2];
+    z1 += width[2];
+    float y1 = width[1] + org[1];
+    RB_SetVertex3D(vertex + 1, org[0] + width[0], y1, z1,
         glyph->s1, glyph->t0, &vertColor);
-    RB_SetVertex3D(vertex + 2, org[0] + width[0] + height[0], width[1] + org[1] + height[1],
-        org[2] + width[2] + height[2], glyph->s1, glyph->t1, &vertColor);
-    RB_SetVertex3D(vertex + 3, org[0] + height[0], org[1] + height[1], org[2] + height[2],
+    float z2 = org[2];
+    z2 += width[2];
+    z2 += height[2];
+    float y2 = org[1];
+    y2 += width[1];
+    y2 += height[1];
+    RB_SetVertex3D(vertex + 2, org[0] + width[0] + height[0], y2, z2,
+        glyph->s1, glyph->t1, &vertColor);
+    float z3 = org[2];
+    z3 += height[2];
+    RB_SetVertex3D(vertex + 3, org[0] + height[0], org[1] + height[1], z3,
         glyph->s0, glyph->t1, &vertColor);
 }
 

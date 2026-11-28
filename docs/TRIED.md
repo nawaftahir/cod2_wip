@@ -5402,3 +5402,4 @@ Reverted all.
 2026-11-28 R_FilterStaticModelIntoCells_r (42 probe lines: node/mins esi/edi swap, localMins copy loads [2] first in retail): explicit [2],[0],[1] copy 48; node local copy 42. Reverted.
 2026-11-28 RB_SetVertexData exact: lock flags test re-reads dx.dynamicVertexBuffer->used instead of the offset local (retail keeps offset in ecx). Release 1826290 -> 1826446. unsigned offset: inert.
 2026-11-28 RB_DrawTextInSpace (26 probe lines: retail puts the glyph int->float temps in dead param slots org/xPixelStep/yPixelStep, ours in frame 0x14..0x1c): pos/width/height hoisted, explicit store into dead 'org' param: inert.
+2026-11-28 RB_DrawTextQuad: index as 'int index = (unsigned short)tess.indexCount' (retail movzx from si; size 0x1ba -> 0x1b8) + running sums z1/z2/z3/y2 and y1 as its own statement. Release 1826446 -> 1826743. Left: vertex1/2 y loads org before width (spelling, += order inert).
