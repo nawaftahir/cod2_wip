@@ -760,12 +760,13 @@ static void RB_ProjectParticleCloudAxis(const GfxEntity *ent, const float *viewU
         Vector2Set(axis + 2, 0.0f, ent->radius[1]);
         return;
     }
-    Vector2Set(axis, viewUp[1], viewUp[0] * -1.0f);
+    float up[2] = { viewUp[1], viewUp[0] * -1.0f };
+    axis[0] = up[0];
+    axis[1] = up[1];
     Vector2Set(axis + 2, viewUp[0], viewUp[1]);
     float length = Vec2Length(axis);
     float inverseLength = 1.0f / length;
-    // Size stand-in: retail copies viewUp[1] through x87 (+3 B).
-    float scale = inverseLength * *(volatile const float *)&ent->radius[0];
+    float scale = inverseLength * ent->radius[0];
     axis[0] *= scale;
     axis[1] *= scale;
     if (length < ent->radius[0])
