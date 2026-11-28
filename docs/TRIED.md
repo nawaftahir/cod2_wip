@@ -5516,3 +5516,4 @@ Reverted all.
 2026-11-28 R_GetConsoleIcon 36 param orders: original order best for R_DrawConsoleText. Reverted.
 2026-11-28 R_TransformRigidVertex second 35-order sample: none beats the kept order (all ties at 35).
 2026-11-28 R_CellSurfaces 31 param orders: original best (50). Reverted.
+2026-11-28 R_LerpMarkPoints all 24 param orders: R_MarkFragments inert (303).
