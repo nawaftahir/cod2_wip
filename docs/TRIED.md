@@ -5514,3 +5514,4 @@ Reverted all.
 2026-11-28 R_SkinXModelSurface all 6 param orders: caller R_SkinRigidXModelCmd inert (4). 3-param helpers keep all params in registers.
 2026-11-28 R_SkinRigidSurface 41 param orders: inert in both callers (25/3).
 2026-11-28 R_GetConsoleIcon 36 param orders: original order best for R_DrawConsoleText. Reverted.
+2026-11-28 R_TransformRigidVertex second 35-order sample: none beats the kept order (all ties at 35).
