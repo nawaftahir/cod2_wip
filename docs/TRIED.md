@@ -5490,3 +5490,4 @@ Reverted all.
 2026-11-28 R_FinishLoadingAabbTrees_r child (retail fcomp [edi+eax], lea after): children + i, byte-offset cast: identical (6); child computed before the recursive call: 71. Reverted.
 2026-11-28 RB_TessCylinderDx7 center (retail origin-first in all 3, ours only [0]): axis loop either operand order: all 3 endpos-first (80). Reverted. RB_TessCylinder (same source) gets all 3 right, so the cause is elsewhere in Dx7.
 2026-11-28 RB_TessCylinder center (base 48): VectorAdd+VectorScale 0x3f9, halves summed 52, origin/endpos pointer locals 52. Reverted.
+2026-11-28 R_SkinCachedVertices AxisTransformVector args (base 80, y/z/x temps): init-array copies 172, direct in->v[i] args 124. Reverted.
