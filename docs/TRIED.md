@@ -5467,3 +5467,4 @@ Reverted all.
 2026-11-28 R_OccluderBehindPlane normal local retest: probe exact, release 1827995 -> 1827993. Reverted (2nd time).
 2026-11-28 R_PointLightRanksBefore both deltas before both dists: frame 0x28 (retail 0x20, ours 0x1c), 66 lines. Reverted.
 2026-11-28 R_CreateOccluderEdgePlane first branch back to Vec3Cross(delta1, delta0, coeffs): retail size 0x16a, probe 39 -> 32, release 1827995 -> 1828137.
+2026-11-28 R_CreateOccluderEdgePlane coeffs[3] parenthesizations (6 forms: 30-32 lines; retail dot order y,x,z): best 'v2c2 + (v0c0 + c1v1)' release 1828137 -> 1828132. Running sum: 0x17e. Reverted.
