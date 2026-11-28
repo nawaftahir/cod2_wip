@@ -5540,3 +5540,4 @@ Reverted all.
 2026-11-28 R_GetSurfaceData 39 param orders (release): none beats 1828912.
 2026-11-28 R_FilterStaticModelIntoCells_r 39 / R_AddAabbTreeSurfaces_r 23 param orders (release): none beats 1828912.
 2026-11-28 R_AddMarkFragment param order (5,0,3,2,1,4): 1828912 -> 1828913. Kept. R_GetMarkFragmentBounds 39 orders: none better.
+2026-11-28 R_LinkEntityToCell 23 / R_TransformBoundsCorners 23 param orders (release): none beats 1828913.
