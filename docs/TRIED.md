@@ -5398,3 +5398,4 @@ Reverted all.
 2026-11-28 Material_SetPassShaderArguments (8 lines: COM vtable in edx vs retail ecx, arg regs): args local before the *arguments store: inert.
 2026-11-28 R_AddStaticModelWithCull (18 diff lines: viewCount/dvar reg swap, stackLevel push reg): scene.viewCount direct in cull store: inert.
 2026-11-28 R_SkinStaticModelCachedCmd (28 probe lines: retail loads cached/baseVert after the renderer test): skinCmd->cached re-read 73; cached->xsurf re-read 49. Reverted.
+2026-11-28 R_AddWorldSurfacesAndSky (retail push ecx + unmerged add esp): #pragma optimize g/s/t/y off, dead float local address in if(0), self-address stand-in: none gives the frame (5/12/5/5/16 lines).
