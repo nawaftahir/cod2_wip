@@ -5470,3 +5470,4 @@ Reverted all.
 2026-11-28 R_CreateOccluderEdgePlane coeffs[3] parenthesizations (6 forms: 30-32 lines; retail dot order y,x,z): best 'v2c2 + (v0c0 + c1v1)' release 1828137 -> 1828132. Running sum: 0x17e. Reverted.
 2026-11-28 R_SkinCachedVerticesDx7: retail normal terms decoded as out0 x,z,y / out1 y,x,z / out2 y,x,z; spelled-out sums in that order with float x,y,z locals: 82 -> 92 (frame still 0x364). Reverted.
 2026-11-28 R_AddAabbTreeSurfaces_r childLevel = stackLevel + 1 local in the cull branch: probe 53 -> 39, release 1828137 -> 1828124. Reverted. Indexed startSurfIndex + i: 0x1ac. 
+2026-11-28 R_GetConsoleIcon entry decode (retail xor ecx/mov cx, movzx cx, shr 8): switch((byte)(entry>>8)) gives retail's xor/mov cx load but movzx ch (65, 0x13c); (byte)entry value 80; int entry & 255 64 (0x124); byte value 111; entry/256 76; byte value + byte switch 71 (0x138). push ecx frame slot + loop pad unchanged in all. Reverted.
