@@ -5420,3 +5420,4 @@ Reverted all.
 2026-11-28 r_outdoor: retail .rdata 101903a4 holds an unreferenced 1.0f right after outdoorMapSize; labelled extern const placeholder fills it. Release 1827328 -> 1827330 (.rdata now only the pool).
 2026-11-28 R_SkinXSurfaceBlendedDx7: separate Dx7 blend helper with [2] term first: probe 20 -> 8 lines, but full build .text +0x70 (so 878739). Reverted.
 2026-11-28 R_AddXModelSurfaces (48 probe lines: ent/surface ebx/ebp swap): surface decl before ent: inert; ent inlined at the debug-string use: 0x112, 84. Reverted.
+2026-11-28 R_LoadMiscModel (28 probe lines, stack slots: ground/origin/model coloring): hoisting angles/scale/ground/sunVisibility/colors to the top, origin before model: all inert.
