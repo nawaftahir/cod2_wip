@@ -5425,3 +5425,4 @@ Reverted all.
 2026-11-28 R_SkinXSurfaceSkinned (bones, modelSurface) retest: .text -0x10 (R_ProcessFrontendCmdInternal 192 -> 176, loses its ebx/ecx frame), Skinned itself 53 -> 112, CmdSurface 4 -> 26. Reverted.
 2026-11-28 R_VisitPortals exact: build the hull pool free list on a local, publish nextFreeHullPoints after the loop (retail stores the global late). Release 1827330 -> 1827590.
 2026-11-28 R_LoadOccluders rgl.occluders publish after the loop 150 / right after its alloc 142 (base 131). Reverted.
+2026-11-28 Image_Register retest of 'image = Image_Alloc; if (!Load) image = 0': probe 29 -> 16 lines, full build .text +0x10 again. Reverted.
