@@ -5528,3 +5528,4 @@ Reverted all.
 2026-11-28 R_LoadNodesAndLeafs child pointer as split ternary (&nodes[a] : &nodes[b]): 64 -> 79 (0x16f). Reverted.
 2026-11-28 R_LoadNodesAndLeafs front child as if (child < 0) child = ...: inert (64).
 2026-11-28 R_AddDrawSurf param order (surface, entIndex, material, lmapIndex) from a full 24-order release sweep: 1828674 -> 1828906. Kept. Probe builds fail on this cross-TU signature change, so sweep with release builds.
+2026-11-28 Material_ParseArrayOffset 23 param orders (release): none beats 1828906.
