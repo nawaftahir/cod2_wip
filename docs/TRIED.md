@@ -5548,3 +5548,4 @@ Reverted all.
 2026-11-29 Second re-sweep of R_TransformRigidVertex and R_AddMarkFragment: kept orders best (1828928). Param-order lever converged.
 2026-11-29 skin param sweeps: R_SkinXSurfaceRigid (bones, boneOffset, surface, out) +210 (1829138, landed f3da131c). RigidDx7 same order alone also 1829138 but nothing on top of Rigid; Blended/BlendedDx7/Skinned: no gain.
 2026-11-29 R_PortalClipPlanes: Kisak bevel flags (forceBevels = !normal || bevelsOnly; useBevel = force || bevels > 0) +69 (1829207, landed). R_SetDpvsPlaneSides call for the side bytes: inert.
+2026-11-29 RB_RenderDrawSurfList all 24 param orders: no gain (best = base).
