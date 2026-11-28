@@ -5454,3 +5454,5 @@ Reverted all.
 2026-11-28 RB_SunSpriteScreenFraction clip[3] running sum retest: probe 8, release 1827995 -> 1827994. Reverted (3rd time; do not retry).
 2026-11-28 RB_ParticleCloudOriginsMatch SIB order [ecx+esi] (2 lines): index[a], *(b+index), -(b-a): 2/2/5; offset pointer walk: 16. Reverted.
 2026-11-28 R_WaterHkt -M/2 bound retest: 12 lines / 0x108 (slot 0x100); + wTerm local: 20. Retail reloads water->N for the second /2 (no ebp cache) and enters the inner loop without the jmp+pad.
+2026-11-28 XSurfaceOptimizeRigid size spellings (vertCount local, stride local, size *= stride, UINT size): all 20.
+2026-11-28 R_AddWorldSurfacesAndSky #pragma optimize("p", off): inert (5). Same unmerged-pop + extra slot shape as R_CreateShadowCookie.
