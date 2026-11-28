@@ -5517,3 +5517,4 @@ Reverted all.
 2026-11-28 R_TransformRigidVertex second 35-order sample: none beats the kept order (all ties at 35).
 2026-11-28 R_CellSurfaces 31 param orders: original best (50). Reverted.
 2026-11-28 R_LerpMarkPoints all 24 param orders: R_MarkFragments inert (303).
+2026-11-28 RB_GaussianFilterImage RB_VirtualToSceneRadius call moved after the filter stores: 15 -> 37 (0xb5). Reverted.
