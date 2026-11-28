@@ -5499,3 +5499,4 @@ Reverted all.
 2026-11-28 R_TransformRigidVertexDx7 greedy per-term operand swap (all d = / d += terms): every swap inert (48); MSVC canonicalizes the fmul operand order here.
 2026-11-28 R_TransformRigidVertexDx7 per-element term permutations: probe 48 -> 36 (normal x/z, position x reordered) but release 1828516 -> 1828504. Reverted.
 2026-11-28 MATCH RB_PackGridKey: low byte as (byte)(4 * (4 * (4 * x | y & 3) | z & 3)) (multiply form, not shifts) -> exact 0x3a. Release 1828516 -> 1828565.
+2026-11-28 R_DpvsPlaneSetDist term order ((p2c2+p1c1)+c0p0): SetDistAndSides copy 6 -> 4 but release 1828565 -> 1828232 (inlined users). Reverted.
