@@ -5513,3 +5513,4 @@ Reverted all.
 2026-11-28 R_TransformRigidVertexDx7 order (position, bone, normal, out) from a full 24-order sweep: BlendedDx7 8 -> 6, release 1828667 -> 1828674. Kept.
 2026-11-28 R_SkinXModelSurface all 6 param orders: caller R_SkinRigidXModelCmd inert (4). 3-param helpers keep all params in registers.
 2026-11-28 R_SkinRigidSurface 41 param orders: inert in both callers (25/3).
+2026-11-28 R_GetConsoleIcon 36 param orders: original order best for R_DrawConsoleText. Reverted.
