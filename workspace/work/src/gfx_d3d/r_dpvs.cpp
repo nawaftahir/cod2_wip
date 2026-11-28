@@ -148,7 +148,7 @@ int R_CullPointAndRadius(const vec_t *origin, float radius,
 // Visibility-tree gathering.
 extern const dvar_t *r_portalFineCull;
 extern const dvar_t *r_showSModelNames;
-void R_AddDrawSurf(int entIndex, const Material *material, int lmapIndex, const surfaceType_t *surface);
+void R_AddDrawSurf(const surfaceType_t *surface, int entIndex, const Material *material, int lmapIndex);
 int R_AddStaticModelToScene(int smodelIndex);
 void R_SkinStaticModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex);
 void R_AddDebugString(DebugGlobals *debug, const float *origin, const float *color,
@@ -536,7 +536,7 @@ static void R_AddWorldSurfaceDirect(int surfIndex)
 {
     rg.surfaces[surfIndex].viewCount = scene.viewCount;
     const GfxSurface *surf = &rgp.world->surfaces[surfIndex];
-    R_AddDrawSurf(surf->sortGroup + 2048, surf->material, surf->lightmapIndex, surf->data);
+    R_AddDrawSurf(surf->data, surf->sortGroup + 2048, surf->material, surf->lightmapIndex);
 }
 
 // PINNED 10006be0/446: transform homogeneous clipping planes and normalize XYZ.
