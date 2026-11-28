@@ -5533,3 +5533,4 @@ Reverted all.
 2026-11-28 R_SkinCachedVerticesDx7 param order (vertCount, src, smodelIndex, baseVert, axis, normalAxis, material, out) from 39 samples: 1828906 -> 1828912. Kept.
 2026-11-28 R_TransformRigidVertexDx7 pointer locals (axis, normal, both): inert (44).
 2026-11-28 RB_GenerateGaussianFilter2D 39 / R_PreSkinStaticSurface 39 sampled param orders (release): none beats 1828912.
+2026-11-28 R_ProjectPortal 24 / R_AddBevelPlanes 39 param orders (release): none beats 1828912.
