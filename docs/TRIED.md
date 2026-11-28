@@ -5525,3 +5525,4 @@ Reverted all.
 2026-11-28 R_CombineLightmapsForDx7 24 param orders: best (height, sunColor, width, images) R_LoadLightmaps 377 -> 375, release unchanged 1828674. Reverted.
 2026-11-28 RB_TessXModelSkinnedCached stride forms (!= 2 ? 64 : 36 -> 22, if-assign -> 0x266, sizeof arms -> 16; base 9). Reverted.
 2026-11-28 R_CopyLightmap (34 lines; retail computes bpp*srcWidth*(h*tileY*tilesWide+tileX) with dstImage added last): 4 offset spellings and loop operand order all inert (34).
+2026-11-28 R_LoadNodesAndLeafs child pointer as split ternary (&nodes[a] : &nodes[b]): 64 -> 79 (0x16f). Reverted.
