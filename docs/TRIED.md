@@ -5459,3 +5459,5 @@ Reverted all.
 2026-11-28 Material_InitRawMaterial push esi: Material_RegisterRawMaterial non-static: release unchanged (inert).
 2026-11-28 R_GetConsoleIcon (0x124 vs 0x135; retail keeps case 19 as its own block, spills value to a param slot, no loop-head pad): case 19 horzFlip first 98 (0x114); entry local dropped 167 (0x257). Reverted.
 2026-11-28 Material_LoadPassVertexDecl: 'for (int count = 0; count < 16; ++count)' + warning arg literal 16 + volatile token: probe 76 -> 49 (0x241, slot ok; no-volatile 30 but 0x23b), release 1827995 -> 1827990. Reverted. Without volatile the frame is retail (0x2c).
+2026-11-28 R_SkinXModel (retail walks surfBuffer with a pointer, lea esi,[esp+0xc0]; esi += bytes): pointer + size 201, pointer only + size = pos - buf 214 (base 119). Reverted.
+2026-11-28 RB_DrawLines3D depth-bit RMW (retail computes old&mask once, copies, ors 2): cleared local via volatile ptr 92 (0x52e), cleared from material + volatile stores 114, + set local 112. Reverted.
