@@ -5401,3 +5401,4 @@ Reverted all.
 2026-11-28 R_AddWorldSurfacesAndSky (retail push ecx + unmerged add esp): #pragma optimize g/s/t/y off, dead float local address in if(0), self-address stand-in: none gives the frame (5/12/5/5/16 lines).
 2026-11-28 R_FilterStaticModelIntoCells_r (42 probe lines: node/mins esi/edi swap, localMins copy loads [2] first in retail): explicit [2],[0],[1] copy 48; node local copy 42. Reverted.
 2026-11-28 RB_SetVertexData exact: lock flags test re-reads dx.dynamicVertexBuffer->used instead of the offset local (retail keeps offset in ecx). Release 1826290 -> 1826446. unsigned offset: inert.
+2026-11-28 RB_DrawTextInSpace (26 probe lines: retail puts the glyph int->float temps in dead param slots org/xPixelStep/yPixelStep, ours in frame 0x14..0x1c): pos/width/height hoisted, explicit store into dead 'org' param: inert.
