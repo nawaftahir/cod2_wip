@@ -10,8 +10,7 @@ struct ClipPoint
 typedef char ClipPointSizeCheck[sizeof(ClipPoint) == 32 ? 1 : -1];
 static __declspec(noinline) void R_LerpMarkPoints(const ClipPoint *from, const ClipPoint *to, float fraction, ClipPoint *out);
 static int R_ChopPolyBehindPlane(int inPointCount, ClipPoint *inPoints, ClipPoint *outPoints, const float *normal, float dist);
-static int R_AddMarkFragment(ClipPoint (*clipPoints)[9], const vec3_t *normals, const float *dists,
-    int maxPoints, GfxWorldVertex *verts, GfxMarkFragment *fragment);
+static int R_AddMarkFragment(GfxMarkFragment *fragment, ClipPoint (*clipPoints)[9], int maxPoints, const float *dists, const vec3_t *normals, GfxWorldVertex *verts);
 static void R_GetMarkFragmentBounds(const vec3_t *points, const float *axis, float radius, float *mins, float *maxs);
 void R_AABBTreeSurfaces_r(GfxAabbTree *tree, const float *mins, const float *maxs, GfxSurface **surfList, int surfListSize, int *surfCount);
 static void R_AddSurfaceToList(GfxSurface *surf, GfxSurface **surfList, int *surfCount);
@@ -224,8 +223,7 @@ int R_BoxSurfaces(const float *mins, const float *maxs, GfxSurface **surfList, i
     return surfCount;
 }
 
-static int R_AddMarkFragment(ClipPoint (*clipPoints)[9], const vec3_t *normals, const float *dists,
-    int maxPoints, GfxWorldVertex *verts, GfxMarkFragment *fragment)
+static int R_AddMarkFragment(GfxMarkFragment *fragment, ClipPoint (*clipPoints)[9], int maxPoints, const float *dists, const vec3_t *normals, GfxWorldVertex *verts)
 {
     int pingPong = 0;
     int pointCount = 3;
@@ -346,7 +344,7 @@ int R_MarkFragments(vec3_t *points, const float *origin, vec3_t *axis, float rad
             }
             fragment = &fragments[returnedFragments];
             outVerts = &verts[returnedPoints];
-            if (R_AddMarkFragment(clipPoints, normals, dists, maxPoints - returnedPoints, outVerts, fragment) < 0)
+            if (R_AddMarkFragment(fragment, clipPoints, maxPoints - returnedPoints, dists, normals, outVerts) < 0)
                 continue;
             for (pointIndex = 0; pointIndex < fragment->pointCount; ++pointIndex)
             {
