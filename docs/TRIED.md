@@ -5506,3 +5506,4 @@ Reverted all.
 2026-11-28 R_GetIgnorePrecacheErrors bool if-form: release 1828565 -> 1828550. Reverted.
 2026-11-28 R_BuildLightmapMergability used[] = {0} 121, used decl before coupling call inert (101). Reverted.
 2026-11-28 Image_CountMipmapsForFile (in Image_LoadWavelet): count before flags test, dimension *= 2, dimension = count: all inert (125).
+2026-11-28 R_BlendSkinPosition z term first (axis[2]*in[2] then axis[1]*in[1]) in the shared helper: BlendedDx7 18 -> 8 lines, .text exact, release unchanged 1828565. Kept (closer). x operand swap inert. Left: ecx spill slot order + lea edx sched + x fmul order.
