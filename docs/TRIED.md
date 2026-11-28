@@ -5413,3 +5413,5 @@ Reverted all.
 2026-11-28 RB_PackGridKey (uncalled copy, retail x in edx, y in eax): params swapped to (y, x, z): identical (regs follow use, not param order).
 2026-11-28 R_SkinCachedVerticesForRenderer (12 probe lines: retail loads the shared src arg before the dvar, dvar in ebx): dx9 branch first (!= 2): 38. Reverted.
 2026-11-28 Material_LoadPassSamplerDx7 '!= 0' last step: fn exact in probe, but release 1827328 -> 1827152 (LoadPassSamplersDx7 loses its match). Reverted; keep the if/return 1 tail.
+2026-11-28 R_DumpSceneEntities (retail reuses edi=sceneEnt for the u loads): ent/sceneEnt declared in the loop body: inert.
+2026-11-28 RB_TessXModelSkinnedCached (16 lines, +1 B: retail renderer+stride share edi, eax for the backEndData load): single stride var, buffer re-read: inert.
