@@ -1,8 +1,8 @@
 {
-  "functions": 1071,
-  "bytes": 159970,
+  "functions": 1072,
+  "bytes": 160252,
   "total": 253580,
-  "percent": 63.08462812524647,
+  "percent": 63.19583563372506,
   "baseline_lost": [
     "0x1002db50",
     "0x1002dc40"
@@ -3102,6 +3102,12 @@
       "target": "0x100386b0",
       "bytes": 282,
       "name": "?RB_SetIndexData@@YAHPBGH@Z",
+      "object": "rb_shade.obj"
+    },
+    {
+      "target": "0x100387d0",
+      "bytes": 282,
+      "name": "?RB_SetVertexData@@YAXIPBXHH@Z",
       "object": "rb_shade.obj"
     },
     {

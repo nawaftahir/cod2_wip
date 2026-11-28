@@ -531,7 +531,7 @@ void RB_SetVertexData(unsigned int streamIndex, const void *data, int vertexCoun
     int bytes = stride * vertexCount;
     IDirect3DVertexBuffer9 *dxVb = dx.dynamicVertexBuffer->buffer;
     int offset = dx.dynamicVertexBuffer->used;
-    DWORD flags = offset ? D3DLOCK_NOOVERWRITE : D3DLOCK_DISCARD;
+    DWORD flags = dx.dynamicVertexBuffer->used ? D3DLOCK_NOOVERWRITE : D3DLOCK_DISCARD;
     void *bufferData;
     HRESULT result = dxVb->Lock(offset, bytes, &bufferData, flags);
     if (result < 0)
