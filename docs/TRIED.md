@@ -5485,3 +5485,6 @@ Reverted all.
 2026-11-28 R_LoadWorldInternal 6 B short: second memset(&rgl) zero lives in ecx in retail (6 B stores), ours eax (A3 5 B stores); everything else is same-size. rgl = r_globals_load_t(), local cleared copy, Com_Memset: all 0x4ee/146 (5 zero regs). Reverted.
 2026-11-28 R_DrawConsoleText fontHeight declared in the icon block (retail frame 0x42c): frame matches, 95 -> 85 probe, but 0x1dd (loses retail's loop-head pad) so .text -0x10, release 832039. Reverted.
 2026-11-28 Material_ParseRuleSetCondition default arm (retail test/setne al then test al/setne cl/dec/and 2; ours neg/sbb): bool local + ternary/cast/(matched != 0)/b ? 1 : 0, direct ternary: 26-27 (base 27); (int)bool cast 0x14a. Reverted.
+2026-11-28 R_PreSkinXSurface needed = vertCount * stride (swapped, both sites): identical (20).
+2026-11-28 Material_InitRawMaterial/Material_Init extra push esi / push ecx: retail standalone uses no esi either, so the save comes from our LTCG clobber set of Material_Register (via RegisterRawMaterial), not this body. Not probed further.
+2026-11-28 R_FinishLoadingAabbTrees_r child (retail fcomp [edi+eax], lea after): children + i, byte-offset cast: identical (6); child computed before the recursive call: 71. Reverted.
