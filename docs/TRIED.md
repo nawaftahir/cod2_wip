@@ -5502,3 +5502,4 @@ Reverted all.
 2026-11-28 R_DpvsPlaneSetDist term order ((p2c2+p1c1)+c0p0): SetDistAndSides copy 6 -> 4 but release 1828565 -> 1828232 (inlined users). Reverted.
 2026-11-28 R_SkinXSurfaceSkinned params swapped (bones, surface) for retail eax=bone/edx=cursor in R_SkinXModelCmdSurface: copy 3 -> 26 lines, Skinned unchanged 112. Reverted.
 2026-11-28 R_NearestPointOnWinding loop distance DotProduct(points[i], plane): inert (14); expanded mixed-order terms 0x2a8 (200). Reverted.
+2026-11-28 R_DownsampleMipMapBilinear (retail eax=dst, ours eax=srcHeight; callers R_WaterMipmaps show it): dstPos/srcPos init swap 66, nested width/height early-out 64 (base 64). Reverted.
