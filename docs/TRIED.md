@@ -5464,3 +5464,4 @@ Reverted all.
 2026-11-28 RB_DrawLines3D non-volatile '&= ~0xe' + helper/explicit '| 2': dead store eliminated (232). Volatile needed; retail copies the cleared value to a 2nd reg.
 2026-11-28 R_FrustumClipPlanes IV bias (retail sides walk +8, ours +0xc): 'const float *side = sides[i]' local: 68 -> 64, bias unchanged. Reverted.
 2026-11-28 R_PortalClipPlanes forceBevels if/else swapped (retail places the FORCE arm out of line): inert (282).
+2026-11-28 R_OccluderBehindPlane normal local retest: probe exact, release 1827995 -> 1827993. Reverted (2nd time).
