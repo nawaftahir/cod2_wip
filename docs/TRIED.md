@@ -5493,3 +5493,5 @@ Reverted all.
 2026-11-28 R_SkinCachedVertices AxisTransformVector args (base 80, y/z/x temps): init-array copies 172, direct in->v[i] args 124. Reverted.
 2026-11-28 MATCH R_ScenePointLightsEnabled + caller: bool with 'if (limit) return true; return false;' keeps R_GenerateSceneCommands exact and the 10024c60 copy exact. Release 1828509 -> 1828516.
 2026-11-28 RB_HasTechnique if-form (lever from scene helpers): RDSL probe 333 -> 317 but release 1828516 -> 1828051 (other users shift). Reverted.
+2026-11-28 RB_TessSunBillboard offset[3] initializer: inert (102).
+2026-11-28 bool if-form lever on Material_RegisterWaterImage (Fixup 228 -> 340, copy 4 lines) and Material_FinishLoadingTexdef (inert): reverted.
