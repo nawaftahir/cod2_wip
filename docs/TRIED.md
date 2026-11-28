@@ -5442,3 +5442,6 @@ Reverted all.
 2026-11-28 RB_DrawRawSurface swizzle decl alpha, blue, green, red retest on current base: probe 4, release 1827984 -> 1827995 (11-26 loss gone). Kept.
 2026-11-28 R_HashAssetName char local retest: release 1827995 -> 1827870. Reverted.
 2026-11-28 R_LoadPortals out->plane direct retest: release 1827995 -> 1827950. Reverted.
+2026-11-28 Material_PreloadShaderText count assigned inside the alloc arg: inert (24); residue is a whole-function eax/ecx/edx rotation.
+2026-11-28 RB_TessCylinder/Dx7 center[1..2] as endpos + origin: inert.
+2026-11-28 R_SetShadowViewParms max/min slots (12): projected[2] with max = [1] (24), maxs/axis/mins and mins/axis/maxs decl orders, both before axis: inert. Slot order is not decl order here.
