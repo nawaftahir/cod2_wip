@@ -345,3 +345,9 @@ PINNED 2026-11-25: bindcheck extent blind spot: a private static whose name is d
 - PINNED 11-28 (gfx): an inlined bool helper whose caller tests the raw int (no setne/test cl) is written 'if (x) return true; return false;', not 'return x;' or 'return x != 0;' (R_ScenePointLightsEnabled, R_SceneDynamicShadowsEnabled).
 - PINNED 11-28 (gfx): byte-packing written with '4 *' multiplies instead of '<< 2' changes MSVC's byte-op choice and order (RB_PackGridKey exact).
 - PINNED 11-28 (gfx): LTCG custom conventions depend on parameter declaration order; reordering a static helper's params changed which args go on the stack and fixed the caller's size (R_TransformRigidVertex). Earlier 'regs follow use, not order' holds only when all params already fit in registers.
+
+## 1.3 gfx DLL vs our 1.0 source (2026-11-29, PINNED by tool)
+`~/gfx_tools/scripts/find13.py` (reloc + rel32 call masked, padding stripped) on our 1.0 release build (so 1829207):
+3701 of 3985 fns (818 KB) are found byte-equal in retail 1.3 gfx_d3d_mp_x86_s.dll; 141 match 1.0 only (39 KB:
+1.3 source or LTCG changes); 142 match neither (the 1.0 residue); 1 matches 1.3 only (64 B). 1.2 and 1.3 have the same
+section sizes (.text 0x10a570). So one source tree covers most of 1.3; a 1.3 target starts from this tree.
