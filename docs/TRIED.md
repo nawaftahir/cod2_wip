@@ -5570,3 +5570,5 @@ Reverted all.
 - Material_Register 1.3 tests `found` first and pushes esi only on the load path. Found-first if/return: shape right, esi still pushed in the prologue, 46.723 -> 45.514; reverted.
 - Material_InitRawMaterial / Material_Init extra push esi/ecx: our callee choices clobber esi; follows Material_Register.
 - R_InitFrameBackendData: only a lea scheduling tie left (commands lea before vs after viewParmCount store).
+- 1.3 water alignment: dropping __declspec(noinline) on the r_water helpers under GFX_VERSION 13: inert (still out of line, 36 aligners, 50.965%). Reverted.
+- Retail 1.3 has no data/pointer refs to RB_UploadWaterTexture or the water helpers; UploadWaterTexture has 2 direct callers, same as ours. Indirect-call theory ruled out.
