@@ -532,7 +532,12 @@ static void RB_DrawGlowImages();
 static int RB_GetGlowRadii(float radius[2]);
 static void RB_GenerateGlowImages();
 static void RB_DrawBlur(float radius);
+#if GFX_VERSION >= 13
+// 1.3 inlines this into RB_ApplyLatePostEffectsCmd and keeps a copy (PINNED 10030d20, 1003102c)
+__forceinline void RB_DrawPostDebug();
+#else
 static void RB_DrawPostDebug();
+#endif
 unsigned char RB_NeedsBlur(float blurRadius);
 unsigned char RB_NeedsGlow();
 float RB_GetBlurRadius(float blurRadius);
@@ -1722,7 +1727,11 @@ unsigned char RB_NeedsGlow()
 }
 
 // PINNED 100308c0: debug paths are mutually exclusive and ordered.
+#if GFX_VERSION >= 13
+__forceinline void RB_DrawPostDebug()
+#else
 static void RB_DrawPostDebug()
+#endif
 {
     int debug = r_showFbColorDebug->current.integer;
     if (debug == 1)
