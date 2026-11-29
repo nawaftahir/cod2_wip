@@ -1079,6 +1079,19 @@ void R_InitModelDObj()
 	rg.modelDObj = (DObj_s *)rg.modelDObjBuf;
 }
 
+#if GFX_VERSION >= 13
+void RB_RenderThread();
+
+// 1.3 only, PINNED 10013040; name from KisakBlack R_InitThreads.
+void R_InitThreads()
+{
+	ri.Printf(0, "Trying SMP acceleration...\n");
+	if (!ri.Sys_CreateThread(RB_RenderThread))
+		R_Error(ERR_FATAL, "Failed to create render thread");
+	ri.Printf(0, "...succeeded.\n");
+}
+#endif
+
 void Swap_Init();
 void R_InitRenderCmds();
 void R_InitDrawGroups();
@@ -1251,6 +1264,9 @@ extern "C" RendererExports59 *GetRefAPI(int apiVersion, const refimport_t *impor
 	re.R_UpdateGfxEntityBoundsCmd = R_UpdateGfxEntityBoundsCmd;
 	re.R_UpdateEffectsBolt = R_UpdateEffectsBolt;
 	re.R_UpdateEffectsNonBolt = R_UpdateEffectsNonBolt;
+#if GFX_VERSION >= 13
+	re.R_InitThreads = R_InitThreads;
+#endif
 	re.R_ResetEntries = R_ResetEntries;
 	re.R_AddPolyToScene = R_AddPolyToScene;
 	re.R_AddLightToScene = R_AddLightToScene;
@@ -1310,8 +1326,12 @@ extern "C" RendererExports59 *GetRefAPI(int apiVersion, const refimport_t *impor
 	re.R_SyncRenderThread = R_SyncRenderThread;
 	re.R_AbortRenderCommands = R_AbortRenderCommands;
 	re.RB_IsGpuFenceFinished = RB_IsGpuFenceFinished;
+#if GFX_VERSION >= 13
+	re.RB_GetGpuSyncDelay = RB_GetGpuSyncDelay;
+#else
 	re.RB_AdaptiveGpuSyncWait = RB_AdaptiveGpuSyncWait;
 	re.RB_GpuWaited = RB_GpuWaited;
+#endif
 	re.R_SetLodOrigin = R_SetLodOrigin;
 	return &re;
 }

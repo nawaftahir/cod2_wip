@@ -2559,6 +2559,14 @@ void RB_GpuWaited(int ticks)
 	dx.gpuSyncAlreadyWaited = ticks;
 }
 
+#if GFX_VERSION >= 13
+// 1.3 refexport slot 106, PINNED 10033210; the 1.3 client uses it as the CL_SyncGpu wait limit. Name unconfirmed.
+int RB_GetGpuSyncDelay()
+{
+	return dx.gpuSyncDelay;
+}
+#endif
+
 // refexport slot 105.
 void RB_AdaptiveGpuSyncWait()
 {
@@ -2960,6 +2968,48 @@ void RB_ExecuteRenderCommands(const void *data)
         R_InsertGpuFence();
     }
 }
+
+#if GFX_VERSION >= 13
+#include <setjmp.h>
+
+// 1.3 only. Names unconfirmed; PINNED 10034350 and 10034370.
+static const void *s_renderThreadData;
+
+void RB_RenderFrame(const void *data)
+{
+    RB_ExecuteRenderCommands(data);
+    ri.Sys_SetEventD();
+    RB_EndFrame();
+}
+
+void RB_RenderThread()
+{
+    while (setjmp(*(jmp_buf *)ri.Sys_GetValue(2)))
+    {
+        if (s_renderThreadData)
+            ri.Error(ERR_FATAL, "Error in renderer");
+    }
+    for (;;)
+    {
+        ri.Sys_WaitEventB();
+        if (ri.Sys_EventAPending())
+        {
+            s_renderThreadData = (const void *)ri.Sys_ClearFlag();
+            if (s_renderThreadData)
+                RB_RenderFrame(s_renderThreadData);
+            ri.Sys_SignalCWaitA();
+        }
+        if (!s_renderThreadData)
+        {
+            s_renderThreadData = (const void *)ri.Sys_ClearFlag();
+            if (!s_renderThreadData)
+                continue;
+            RB_RenderFrame(s_renderThreadData);
+        }
+        s_renderThreadData = 0;
+    }
+}
+#endif
 
 void RB_InitBackendGlobalStructs()
 {

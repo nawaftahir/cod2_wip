@@ -101,6 +101,7 @@ void R_AbortRenderCommands();
 int RB_IsGpuFenceFinished();
 void RB_AdaptiveGpuSyncWait();
 void RB_GpuWaited(int ticks);
+int RB_GetGpuSyncDelay();
 void R_SetLodOrigin(const refdef_t *refdef);
 
 struct RendererExports59
@@ -129,6 +130,9 @@ struct RendererExports59
     void (*R_UpdateGfxEntityBoundsCmd)(GfxEntity *ent);
     void (*R_UpdateEffectsBolt)();
     void (*R_UpdateEffectsNonBolt)();
+#if GFX_VERSION >= 13
+    void (*R_InitThreads)();
+#endif
     void (*R_ResetEntries)(int count, float (*entries)[17]);
     void (*R_AddPolyToScene)(Material *material, int lmapIndex, unsigned short vertCount, const GfxWorldVertex *verts);
     void (*R_AddLightToScene)(const vec_t *org, float radius, float r, float g, float b);
@@ -201,8 +205,12 @@ struct RendererExports59
     void (*R_SyncRenderThread)();
     void (*R_AbortRenderCommands)();
     int (*RB_IsGpuFenceFinished)();
+#if GFX_VERSION >= 13
+    int (*RB_GetGpuSyncDelay)();
+#else
     void (*RB_AdaptiveGpuSyncWait)();
     void (*RB_GpuWaited)(int ticks);
+#endif
     void (*R_SetLodOrigin)(const refdef_t *refdef);
 };
 
