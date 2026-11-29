@@ -1237,8 +1237,23 @@ static void RB_RenderDrawSurfList(GfxDrawSurf *drawSurfs, int count, int techniq
     int depthRange = 0;
     backEnd.currentEntity = (GfxEntity *)&backEnd.worldEntityReType;
     backEnd.currentEntityLighting = 0;
+#if GFX_VERSION >= 13
+    GfxDrawSurf *drawSurf;
+    int step;
+    if (order)
+    {
+        drawSurf = &drawSurfs[count - 1];
+        step = -1;
+    }
+    else
+    {
+        drawSurf = drawSurfs;
+        step = 1;
+    }
+#else
     GfxDrawSurf *drawSurf = order ? drawSurfs + count - 1 : drawSurfs;
     int step = order ? -1 : 1;
+#endif
     for (int remaining = count; remaining > 0; --remaining, drawSurf += step)
     {
         unsigned int sort = drawSurf->sort;
@@ -1250,12 +1265,22 @@ static void RB_RenderDrawSurfList(GfxDrawSurf *drawSurfs, int count, int techniq
         }
         {
             previousSort = sort;
+#if GFX_VERSION >= 13
+            // 1.3 retail 1002f8f0: each field shifts in its own branch
+            unsigned int extended = sort & 0x80000000;
+            int entityIndex = (extended ? sort >> 19 : sort >> 4) & 0xfff;
+            if (entityIndex >= 2048)
+                entityIndex = 2046;
+            const Material *material = rgp.sortedMaterials[(extended ? sort >> 9 : sort >> 21) & 0x3ff];
+            int lightmap = (extended ? sort >> 4 : sort >> 16) & 31;
+#else
             bool extended = (sort & 0x80000000) != 0;
             int entityIndex = (sort >> (extended ? 19 : 4)) & 0xfff;
             if (entityIndex >= 2048)
                 entityIndex = 2046;
             const Material *material = rgp.sortedMaterials[(sort >> (extended ? 9 : 21)) & 0x3ff];
             int lightmap = (sort >> (extended ? 4 : 16)) & 31;
+#endif
             int actualTechnique = RB_DrawSurfTechnique(technique, entityIndex, lightmap);
             const GfxDrawMaterialView *view = (const GfxDrawMaterialView *)material;
             if (RB_IsDecalHidden(view) || !RB_HasTechnique(view, actualTechnique))
@@ -1334,12 +1359,18 @@ static void RB_RenderDrawSurfList(GfxDrawSurf *drawSurfs, int count, int techniq
                             break;
                         case 16: case 24: RB_SetDepthRange(0.0f, 0.5f); break;
                         }
+#if GFX_VERSION >= 13
+                        // 1.3 retail 1002fc28: restore goes through the helper (fchs twice)
+                        if (depthRange == 8)
+                            RB_SetDepthHackNearClip(-backEnd.viewParms->projectionMatrix._43);
+#else
                         if (depthRange == 8)
                         {
                             backEnd.codeMatrixStack[backEnd.codeMatrixStackLevel].projection.matrix[0]._43 =
                                 backEnd.viewParms->projectionMatrix._43;
                             RB_ProjectionMatrixChanged();
                         }
+#endif
                         depthRange = nextDepth;
                     }
                 }
@@ -1353,12 +1384,18 @@ static void RB_RenderDrawSurfList(GfxDrawSurf *drawSurfs, int count, int techniq
     if (depthRange)
     {
         RB_SetDepthRange(0.0f, 1.0f);
+#if GFX_VERSION >= 13
+        // 1.3 retail 1002fc28: restore goes through the helper (fchs twice)
+        if (depthRange == 8)
+            RB_SetDepthHackNearClip(-backEnd.viewParms->projectionMatrix._43);
+#else
         if (depthRange == 8)
         {
             backEnd.codeMatrixStack[backEnd.codeMatrixStackLevel].projection.matrix[0]._43 =
                 backEnd.viewParms->projectionMatrix._43;
             RB_ProjectionMatrixChanged();
         }
+#endif
     }
     if (!previousWorldSpace)
         RB_PopMatrixStack();

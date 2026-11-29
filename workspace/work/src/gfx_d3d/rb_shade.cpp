@@ -377,6 +377,10 @@ inline GfxImage *RB_GetTextureImage(const MaterialTextureDef *texture)
     return texture->u.image;
 }
 
+#if GFX_VERSION >= 13
+void R_EnterCriticalSection(int index);
+void R_LeaveCriticalSection(int index);
+#endif
 inline IDirect3DVertexBuffer9 *RB_GetSModelCacheVb()
 {
     return dx.smodelCacheVb;
@@ -512,7 +516,12 @@ int RB_SetIndexData(const unsigned short *indices, int indexCount)
     int offset = dx.dynamicIndexBuffer->used;
     int baseIndex = (unsigned int)offset >> 1;
     IDirect3DIndexBuffer9 *dxIb = dx.dynamicIndexBuffer->buffer;
+#if GFX_VERSION >= 13
+    // 1.3 retail 10038b10: offset alone selects the lock flags
+    DWORD flags = offset ? D3DLOCK_NOOVERWRITE : D3DLOCK_DISCARD;
+#else
     DWORD flags = !overflow && (dx.gpuSync || offset) ? D3DLOCK_NOOVERWRITE : D3DLOCK_DISCARD;
+#endif
     void *bufferData;
     HRESULT result = dxIb->Lock(offset, bytes, &bufferData, flags);
     if (result < 0)
@@ -1280,8 +1289,13 @@ void RB_DrawOptimizedTessSurface()
     GfxDrawPrimArgs args;
     args.u.buf.baseVertex = tess.firstOptimizedVertex;
     args.vertexCount = tess.optimizedVertexCount;
+#if GFX_VERSION >= 13
+    args.firstVertexFromBase = 0;
+    args.primCount = tess.optimizedIndexCount / 3;
+#else
     args.primCount = tess.optimizedIndexCount / 3;
     args.firstVertexFromBase = 0;
+#endif
     args.u.buf.baseIndex = RB_SetIndexData(tess.secondaryIndices, tess.optimizedIndexCount);
     if (tess.optimizedVertexSource == 1)
     {
@@ -1291,8 +1305,15 @@ void RB_DrawOptimizedTessSurface()
     }
     else
     {
+#if GFX_VERSION >= 13
+        // 1.3 retail 1003ab82: the cache VB draw holds critical section 0
+        R_EnterCriticalSection(0);
+#endif
         RB_SetStreamSource(0, RB_GetSModelCacheVb(), 0, RB_GetSModelCacheVertexSize());
         RB_DrawTechnique(3, &args);
+#if GFX_VERSION >= 13
+        R_LeaveCriticalSection(0);
+#endif
     }
     tess.optimizedIndexCount = 0;
     tess.optimizedVertexSource = 0;
