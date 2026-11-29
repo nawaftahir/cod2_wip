@@ -1260,14 +1260,14 @@ void R_TrackStatistics(trStatistics_t *stats)
 extern GfxBackEndData *frontEndDataOut;
 
 // 1.3 moves it here, PINNED 10013380 (before GetRefAPI), with the query test inline.
+Bool RB_IsGpuFinished();
 int RB_IsGpuFenceFinished()
 {
 	if (dx.frameData == (LONG)frontEndDataOut)
 		return false;
 	if (!dx.flushGpuQueryIssued)
 		return true;
-	HRESULT hr = dx.flushGpuQuery->GetData( 0, 0, D3DGETDATA_FLUSH );
-	if (hr != D3DERR_DEVICELOST && hr == S_FALSE)
+	if (!RB_IsGpuFinished())
 		return false;
 	dx.flushGpuQueryIssued = 0;
 	return true;

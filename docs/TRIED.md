@@ -5653,3 +5653,5 @@ Reverted all.
 - 2026-11-30 nextDepth shape ungated for 1.0 (same symptom, 0x4c5 vs 0x4cd): 1.0 release 1829221 -> 969153. Rejected, kept 1.3-only.
 2026-11-30 gfx 1.3 NormalMap rounding shapes (aligners / 1.3 same-offset): 3 direct I_fround = 36 / 50.831; ascending loop pixels[axis] = 18 / 50.894 (kept, 368 B, not unrolled); loop pixels[2-axis] over {dx,dy,dz} = 18 / 50.894, still not unrolled; static helper R_WaterPackNormal with the 3 rounds = 29 / 49.293 (helper L5 -> NormalMap L4 still lifts the backend chain).
 2026-11-30 NormalMap in-function asm rounding: one shared bias/value/result = 384 B, 51.013; per-block bias+result, shared value = 400 B, 51.557; per-block value too = 400 B, 51.558 (kept, 7 diff lines). value2 = scale * dz: identical output.
+2026-11-30 gfx 1.3 RB_IsGpuFenceFinished (r_init 10013380): calling RB_IsGpuFinished (inlined, Bool -> setne/test) instead of the open-coded GetData test gives retail bytes: 96.666 -> 96.668%. Kept.
+- R_CreateDevice flags as Kisak `behavior = HW; if (enabled) behavior |= MT;`: branchy mov ecx,0x40/0x44, fn further from retail (meter 96.673 only from shifted padding). Reverted.
