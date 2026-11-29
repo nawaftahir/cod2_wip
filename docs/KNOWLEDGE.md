@@ -388,3 +388,12 @@ Switch: `GFX_VERSION=13` make variable -> `/DGFX_VERSION=13` (closed.mk); unset 
   Score dips 41.079% -> 40.863% but drift shrinks (r_init 400 -> 352 B, matched-in-place fns 320 -> 328); kept as retail structure.
 - PINNED 1.3 globals 101d49cc (int, toggled ^1 per frame), 101d49d0/101d49d1 (bytes) sit between dx and ri; used by the r_rendercmds hand-off.
 - Default build now always passes /DGFX_VERSION=10: `GFX_VERSION >= 13 ? a : b` in expressions needs the macro defined.
+- PINNED 1.3 SMP state: 101d49cc smpFrame (frontEndDataOut = &s_backEndData[smpFrame]), 101d49d0 haveThreadOwnership, 101d49d1
+  startedRenderThread (Kisak r_glob names). R_SyncRenderThread = handshake when started && !owned; R_ReleaseThreadOwnership 10021000;
+  R_ToggleSmpFrameCmd 10021020; R_IssueRenderCommands hands off when r_smp_backend && r_smp_backend_allowed && !deviceLost.
+  R_CreateDevice: Dvar_FindVar("r_smp_backend_allowed") -> D3DCREATE_MULTITHREADED, owns the thread, at the end releases it and
+  Sys_ResumeThread(1). Built: 41.079% -> 43.885% (1ddf5db9).
+- PINNED 1.3 critical section at 101d7ea0 sits in the r_jpeg data, right before r_jpegUnknown (hackSize moves 7ea8 -> 7ec0, +0x18 = one
+  CRITICAL_SECTION). Defining it in r_jpeg.cpp puts it at the retail address; the r_init helpers (10013ad0..) and GetRefAPI init are built.
+  .text drift falls to <= 336 B everywhere, but the meter reads 42.95% (only 10% of .text same-offset: small residual drifts dominate).
+- R_CreateDynamicBuffers 1.3: unsigned loop index over the two frames gives the retail size (176 B) and address: 43.390%.

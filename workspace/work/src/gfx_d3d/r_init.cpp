@@ -343,7 +343,7 @@ void R_CreateDynamicBuffers()
 	R_CreateDynamicIndexBuffer(&dx.dynamicIndexBufferPool[0], 2097152);
 	dx.dynamicIndexBuffer = &dx.dynamicIndexBufferPool[0];
 #if GFX_VERSION >= 13
-	for (int frame = 0; frame < 2; ++frame)
+	for (unsigned int frame = 0; frame < 2; ++frame)
 		s_backEndData[frame].tempSkinBuf = (byte *)ri.Z_VirtualReserveInternal(10485760);
 #else
 	dx.tempSkinBuf = (byte *)ri.Z_VirtualReserveInternal(10485760);
@@ -1266,10 +1266,16 @@ void R_TrackStatistics(trStatistics_t *stats)
 
 // PINNED 10013270/1051: copy imports and clear all 108 exports before version validation.
 
+#if GFX_VERSION >= 13
+void R_InitCriticalSections();
+#endif
 extern "C" RendererExports59 *GetRefAPI(int apiVersion, const refimport_t *imports)
 {
 	// function-local, so LTCG emits it after the file-scope globals (retail 1076a880)
 	static RendererExports59 re;
+#if GFX_VERSION >= 13
+	R_InitCriticalSections();
+#endif
 	memcpy(&ri, imports, sizeof(ri));
 	memset(&re, 0, sizeof(re));
 #if GFX_VERSION >= 13
@@ -1470,4 +1476,24 @@ void R_Error(errorParm_t code, const char *fmt, ...)
 	text[sizeof(text) - 1] = 0;
 	ri.Error(code, "%s", text);
 }
+
+#if GFX_VERSION >= 13
+// 1.3 only, PINNED 10013ad0..10013b11. Names unconfirmed.
+extern CRITICAL_SECTION s_criticalSections[1];
+
+void R_InitCriticalSections()
+{
+	InitializeCriticalSection(&s_criticalSections[0]);
+}
+
+void R_EnterCriticalSection(int index)
+{
+	EnterCriticalSection(&s_criticalSections[index]);
+}
+
+void R_LeaveCriticalSection(int index)
+{
+	LeaveCriticalSection(&s_criticalSections[index]);
+}
+#endif
 

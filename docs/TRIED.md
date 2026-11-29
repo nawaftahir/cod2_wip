@@ -5556,3 +5556,5 @@ Reverted all.
 - Sys_CreateThread int -> bool: +3 B only (R_InitThreads still off by ri base address 101d49c8 vs retail 101d49d8, a bss layout issue).
 - 1.3 globals 101d49cc/d0/d1 declared in r_init between ri and dx (as 3 vars, then as one struct): LTCG put them elsewhere, ri stayed at 101d49d0; reverted.
 - WARNING: a failed compile leaves the old DLL, so release.sh still prints the old score. Delete the DLL before trusting a score.
+- r_glob (1.3 SMP state) defined in r_init before ri, or between ri and dx: always lands at 101d4cd0, ri stays 101d49d0 (retail 101d49d8). Open.
+- CRITICAL_SECTION defined in r_init: lands between dx and ri (ri -> 101d49e8), -0.9%. Moved to r_jpeg.cpp (retail address).

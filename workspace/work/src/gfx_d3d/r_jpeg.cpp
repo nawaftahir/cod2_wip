@@ -15,6 +15,10 @@ struct JpegMemoryDestination
     size_t size;
 };
 
+#if GFX_VERSION >= 13
+// 1.3 renderer critical section(s), PINNED 101d7ea0 just before r_jpegUnknown (hackSize moves +0x18)
+CRITICAL_SECTION s_criticalSections[1];
+#endif
 // Unreferenced 8 bytes before hackSize in retail; name unknown.
 int r_jpegUnknown[2];
 static int hackSize;
