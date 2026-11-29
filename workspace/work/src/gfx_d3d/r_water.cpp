@@ -92,9 +92,21 @@ __declspec(noinline) void R_WaterNormalMap(complex_t *H, byte *pixels, water_t *
             dx = height - H[previousX].real;
             dy = height - H[previousRow].real;
             scale = 127.5f / (float)sqrt(dx * dx + dy * dy + dzSq);
+#if GFX_VERSION >= 13
+            {
+                float normal[3];
+                int axis;
+                normal[0] = dz;
+                normal[1] = dy;
+                normal[2] = dx;
+                for (axis = 0; axis < 3; ++axis)
+                    pixels[axis] = (byte)I_fround(normal[axis] * scale + 127.5f);
+            }
+#else
             pixels[2] = (byte)I_fround(dx * scale + 127.5f);
             pixels[1] = (byte)I_fround(dy * scale + 127.5f);
             pixels[0] = (byte)I_fround(dz * scale + 127.5f);
+#endif
             pixels[3] = 255;
             pixels += 4;
             previousX = index++;
