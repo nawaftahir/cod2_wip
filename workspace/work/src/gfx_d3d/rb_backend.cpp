@@ -1433,11 +1433,12 @@ static void RB_DrawSunCmd(GfxRenderCommandExecState *state)
     const GfxCmdSunView *cmd = (const GfxCmdSunView *)state->cmd;
 #if GFX_VERSION >= 13
     // RB_DrawSun inlined (PINNED 1002fda0)
+    int viewIndex = cmd->viewIndex;
     if (r_drawSun->current.enabled && ((const GfxSunWorldView *)rgp.world)->sun.hasValidData)
     {
         if (backEnd.projection2D)
             RB_Set3D();
-        SunFlareDynamic *flare = &sunFlareState[cmd->viewIndex];
+        SunFlareDynamic *flare = &sunFlareState[viewIndex];
         RB_QuerySunVisibility(flare);
         RB_DrawSunSpriteForView(flare);
     }
@@ -2708,7 +2709,8 @@ void RB_AdaptiveGpuSyncFinal()
 	startTime = RB_Rdtsc();
 	while (!RB_FENCE_DONE())
 	{
-		if ((int)(RB_Rdtsc() - startTime) < 0)
+		waitedTime = (int)(RB_Rdtsc() - startTime);
+		if (waitedTime < 0)
 		{
 			RB_AbandonGpuFence();
 			break;
