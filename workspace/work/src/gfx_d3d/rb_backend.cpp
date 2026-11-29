@@ -2894,9 +2894,13 @@ static void RB_TestTransform()
 // name unconfirmed: BeginScene tail of RB_ExecuteRenderCommands
 void RB_BeginScene()
 {
+#if GFX_VERSION >= 13
+	if (dx.gpuSync == 1)
+#else
 	if (dx.gpuSync == 3)
 		RB_AdaptiveGpuSyncFinal();
 	else if (dx.gpuSync == 1)
+#endif
 	{
 		R_FinishGpuFence();
 		R_InsertGpuFence();
@@ -3032,6 +3036,21 @@ void RB_ExecuteRenderCommands(const void *data)
         RB_TestTransform();
         ri.Dvar_SetInt(r_testTransform, 0);
     }
+#if GFX_VERSION >= 13
+    // PINNED 1.3 1003431e: the adaptive sync moved here from RB_BeginScene
+    if (dx.gpuSync == 3)
+    {
+        RB_AdaptiveGpuSyncFinal();
+        R_InsertGpuFence();
+        return;
+    }
+    dx.gpuSyncDelay = 0;
+    if (dx.gpuSync == 2)
+    {
+        R_FinishGpuFence();
+        R_InsertGpuFence();
+    }
+#else
     if (dx.gpuSync == 3)
         R_InsertGpuFence();
     else if (dx.gpuSync == 2)
@@ -3039,6 +3058,7 @@ void RB_ExecuteRenderCommands(const void *data)
         R_FinishGpuFence();
         R_InsertGpuFence();
     }
+#endif
 }
 
 #if GFX_VERSION >= 13

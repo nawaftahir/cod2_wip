@@ -5622,3 +5622,4 @@ Reverted all.
 - No and esp,-16 anywhere in retail 1.0, retail 1.3 or ours.
 - Our 1.3 build already carries every 1.3 change and still root-aligns like 1.0, so bisecting our GFX_VERSION blocks cannot flip it; the trigger is a 1.3 change we do not have yet.
 - Lead: R_SkinXSurfaceBlendedSse (1001e8e0, r_model, same offset) frame ours 0x48 vs retail 1.3 0x88; R_SkinXSurfaceBlendedDx7Sse ours 0x48 vs retail no sub. Unchecked whether that is __m128 locals; r_model is gfx-13b's lane.
+2026-11-29 gfx 1.3 RB_BeginScene/RB_ExecuteRenderCommands adaptive gpu sync moved to the tail (lead from gfx-13d, retail 1003431e): 50.971 -> 51.050; aligners still 36, so this call shape is not the root/leaf trigger.
