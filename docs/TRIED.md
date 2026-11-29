@@ -5558,3 +5558,4 @@ Reverted all.
 - WARNING: a failed compile leaves the old DLL, so release.sh still prints the old score. Delete the DLL before trusting a score.
 - r_glob (1.3 SMP state) defined in r_init before ri, or between ri and dx: always lands at 101d4cd0, ri stays 101d49d0 (retail 101d49d8). Open.
 - CRITICAL_SECTION defined in r_init: lands between dx and ri (ri -> 101d49e8), -0.9%. Moved to r_jpeg.cpp (retail address).
+- (resolved) r_glob placement: it was never a separate global; it is the tail of 1.3 DxGlobals.

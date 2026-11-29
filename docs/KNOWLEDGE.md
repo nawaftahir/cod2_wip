@@ -405,3 +405,8 @@ Switch: `GFX_VERSION=13` make variable -> `/DGFX_VERSION=13` (closed.mk); unset 
   test); R_AbortRenderCommands no longer frees the temp skin buffer. r_init, r_material and r_rendercmds up to R_GetCommandBuffer now
   sit at retail offsets: 53.462% (6 commits edaa7c21..).
 - Next drift: r_model -16 before R_SkinXModelSurface; r_rendercmds -64 before R_BeginDebugFrame (R_BeginFrame/R_EndFrame area).
+- PINNED 1.3: the SMP state at 101d49cc/d0/d1 is the tail of DxGlobals (size 0x2de4), not a separate global: with it there, ri lands
+  at retail 101d49d8 and vidConfig at 101d4cac. Fields smpFrame/haveThreadOwnership/startedRenderThread (Kisak r_glob names).
+- PINNED 1.3 R_EndFrame: no RB_AdaptiveGpuSyncTarget, no temp-skin decommit, tail-calls R_IssueRenderCommands; R_EndDebugFrame syncs
+  the render thread before RB_ExecuteRenderCommands. r_init, r_material, r_rendercmds now drift-free (0) end to end; the meter falls to
+  49.06% only because the old r_model -16 no longer cancels later drift (r_staticmodelcache onward is gfx-13b's).

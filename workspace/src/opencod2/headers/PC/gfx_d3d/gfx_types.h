@@ -860,6 +860,11 @@ struct DxGlobals {
 #if GFX_VERSION < 13
     byte *tempSkinBuf;
     int tempSkinPos;
+#else
+    // 1.3 SMP state, PINNED 101d49cc/d0/d1 (dx+2ddc..); names from KisakCOD r_glob
+    int smpFrame;
+    Bool haveThreadOwnership;
+    Bool startedRenderThread;
 #endif
 };
 #endif

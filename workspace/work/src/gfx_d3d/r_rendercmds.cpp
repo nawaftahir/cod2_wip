@@ -85,14 +85,6 @@ GfxCmdArray *s_cmdList;
 // PINNED 1042e780: normal frame storage, distinct from the embedded debug frame.
 #if GFX_VERSION >= 13
 GfxBackEndData s_backEndData[2];  // PINNED stride 249d74, count 2 (1.3 R_CreateDynamicBuffers)
-// 1.3 SMP state at 101d49cc; field names from KisakCOD r_glob, layout PINNED by use
-struct r_smp_glob_t
-{
-    int smpFrame;
-    Bool haveThreadOwnership;
-    Bool startedRenderThread;
-};
-extern r_smp_glob_t r_glob;
 extern const dvar_t *r_smp_backend;
 extern const dvar_t *r_smp_backend_allowed;
 #else
@@ -390,10 +382,10 @@ void R_SkinGfxEntityCmd(GfxEntity *ent)
 #if GFX_VERSION >= 13
 void R_SyncRenderThread()
 {
-    if (r_glob.startedRenderThread && !r_glob.haveThreadOwnership)
+    if (dx.startedRenderThread && !dx.haveThreadOwnership)
     {
         ri.Sys_Handshake();
-        r_glob.haveThreadOwnership = 1;
+        dx.haveThreadOwnership = 1;
     }
 }
 #else
@@ -414,10 +406,10 @@ void R_ResetCommandCounters()
 // Kisak names; PINNED 1.3 10021000 and 10021020.
 void R_ReleaseThreadOwnership()
 {
-    if (r_glob.startedRenderThread && r_glob.haveThreadOwnership)
+    if (dx.startedRenderThread && dx.haveThreadOwnership)
     {
         ri.Sys_SetEventA();
-        r_glob.haveThreadOwnership = 0;
+        dx.haveThreadOwnership = 0;
     }
 }
 
@@ -426,7 +418,7 @@ void R_ToggleSmpFrameCmd()
     R_ReleaseThreadOwnership();
     ri.Sys_WaitEventD();
     GfxBackEndData *data = frontEndDataOut;
-    r_glob.smpFrame ^= 1;
+    dx.smpFrame ^= 1;
     R_InitFrameBackendData();
     dx.frameData = (LONG)frontEndDataOut;
     ri.Sys_SignalB((int)data);
@@ -457,7 +449,7 @@ void R_IssueRenderCommands()
         R_SyncRenderThread();
     RB_ExecuteRenderCommands(frontEndDataOut);
     RB_EndFrame();
-    r_glob.smpFrame = 0;
+    dx.smpFrame = 0;
     R_InitFrameBackendData();
     dx.frameData = 0;
 #else
@@ -545,7 +537,7 @@ void R_IssueDelayedDrawing(int marker)
 void R_InitFrameBackendData()
 {
 #if GFX_VERSION >= 13
-    frontEndDataOut = &s_backEndData[r_glob.smpFrame];
+    frontEndDataOut = &s_backEndData[dx.smpFrame];
     R_FreeTempSkinBuffer();
 #else
     frontEndDataOut = &s_backEndData;
