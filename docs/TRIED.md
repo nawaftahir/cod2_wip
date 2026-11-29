@@ -5550,3 +5550,4 @@ Reverted all.
 2026-11-29 R_PortalClipPlanes: Kisak bevel flags (forceBevels = !normal || bevelsOnly; useBevel = force || bevels > 0) +69 (1829207, landed). R_SetDpvsPlaneSides call for the side bytes: inert.
 2026-11-29 RB_RenderDrawSurfList all 24 param orders: no gain (best = base).
 2026-11-29 R_MarkFragments opencod2 shape: normals[5] = -normals[4] -> so 864646 (size shift); early 'if (surfCount <= 0) return 0' -> 864638. Both reverted.
+2026-11-29 3-param sweeps (a list): R_AddStaticModelToCell (2,1,0) +6, R_DebugModelSurfaces (2,1,0) +2, together 1829215 (landed); rest of the a list no gain.

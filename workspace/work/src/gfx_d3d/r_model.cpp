@@ -197,7 +197,7 @@ byte Material_UsesDx7GridLighting(const Material *material);
 static int R_PreSkinStaticSurface(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex,
     const XModel *model, XSurface *xsurf, int surfaceIndex, int lod,
     qboolean *needSkinningSurf, byte *surfPos);
-static void R_DebugModelSurfaces(const DObj *obj, const GfxEntity *ent, const GfxSceneEntity *sceneEnt);
+static void R_DebugModelSurfaces(const GfxSceneEntity *sceneEnt, const GfxEntity *ent, const DObj *obj);
 void R_SkinSceneDObj(GfxSceneEntity *sceneEnt, GfxEntity *ent);
 void R_SkinXModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex);
 void R_SkinStaticModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex);
@@ -223,7 +223,7 @@ static void R_XModelDebugBoxes(const GfxSceneEntity *sceneEnt, const GfxEntity *
     const DObj *obj);
 static void R_XModelDebugAxes(const GfxSceneEntity *sceneEnt, const GfxEntity *ent,
     const DObj *obj);
-static void R_DebugModelSurfaces(const DObj *obj, const GfxEntity *ent, const GfxSceneEntity *sceneEnt);
+static void R_DebugModelSurfaces(const GfxSceneEntity *sceneEnt, const GfxEntity *ent, const DObj *obj);
 void R_LockSkinnedCache(int lockType);
 void R_UnlockSkinnedCache();
 int R_AllocSkinnedCachedVerts(int vertCount);
@@ -280,7 +280,7 @@ static void R_XModelDebugBoxes(const GfxSceneEntity *sceneEnt, const GfxEntity *
     const DObj *obj);
 static void R_XModelDebugAxes(const GfxSceneEntity *sceneEnt, const GfxEntity *ent,
     const DObj *obj);
-static void R_DebugModelSurfaces(const DObj *obj, const GfxEntity *ent, const GfxSceneEntity *sceneEnt);
+static void R_DebugModelSurfaces(const GfxSceneEntity *sceneEnt, const GfxEntity *ent, const DObj *obj);
 void R_LockSkinnedCache(int lockType);
 void R_UnlockSkinnedCache();
 int R_AllocSkinnedCachedVerts(int vertCount);
@@ -539,7 +539,7 @@ static void R_XModelDebugAxes(const GfxSceneEntity *sceneEnt, const GfxEntity *e
 }
 
 // PINNED 1001e220/50; composite debug helper name unconfirmed.
-static void R_DebugModelSurfaces(const DObj *obj, const GfxEntity *ent, const GfxSceneEntity *sceneEnt)
+static void R_DebugModelSurfaces(const GfxSceneEntity *sceneEnt, const GfxEntity *ent, const DObj *obj)
 {
     if (r_xdebug->current.integer & 1)
         R_XModelDebugBoxes(sceneEnt, ent, obj);
@@ -1284,7 +1284,7 @@ void R_SkinXModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex)
     if (r_xdebug->current.integer)
     {
         ri.DObjSetModel(rg.modelDObj, model);
-        R_DebugModelSurfaces(rg.modelDObj, ent, sceneEnt);
+        R_DebugModelSurfaces(sceneEnt, ent, rg.modelDObj);
     }
     if (!needSkinningSurf)
     {
@@ -1391,7 +1391,7 @@ skinned:
     memcpy(sceneEnt->surfs, surfBuffer, size);
     sceneEnt->surfCount = surfaceCount;
     if (r_xdebug->current.integer)
-        R_DebugModelSurfaces(obj, ent, sceneEnt);
+        R_DebugModelSurfaces(sceneEnt, ent, obj);
     if (boneCount == 1)
     {
         SkinRigidXModelCmd command;
