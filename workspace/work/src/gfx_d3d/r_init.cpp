@@ -539,6 +539,9 @@ void R_InitSystems()
 	debugGlobals.lineLimit = 16384;
 	debugGlobals.plumeLimit = 4096;
 	rg.registered = 1;
+#if GFX_VERSION >= 13
+	dx.startedRenderThread = 1;  // PINNED 1.3 100120a0 stores 1 to 101d49d1
+#endif
 }
 
 // PINNED 100120c0/60: record attached window dimensions.
