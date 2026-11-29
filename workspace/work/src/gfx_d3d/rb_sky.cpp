@@ -194,19 +194,6 @@ GfxVertex *RB_SetTessQuad(GfxColor color)
 
 // Sun rendering and visibility.
 #include "r_permanent.h"
-struct GfxSunParams
-{
-    Bool hasValidData;
-    Material *spriteMaterial, *flareMaterial;
-    float spriteSize, flareMinSize, flareMinDot, flareMaxSize, flareMaxDot, flareMaxAlpha;
-    int flareFadeInTime, flareFadeOutTime;
-    float blindMinDot, blindMaxDot, blindMaxDarken;
-    int blindFadeInTime, blindFadeOutTime;
-    float glareMinDot, glareMaxDot, glareMaxLighten;
-    int glareFadeInTime, glareFadeOutTime;
-    vec3_t sunFxPosition;
-};
-struct GfxSunWorldView { byte beforeSun[0x160]; GfxSunParams sun; };
 typedef char sunWorldLayoutCheck[(sizeof(GfxSunParams) == 96
     && offsetof(GfxSunWorldView, sun.sunFxPosition) == 0x1b4
     && offsetof(refimport_t, CM_BoxSightTrace) == (GFX_VERSION >= 13 ? 0x16c : 90 * 4)) ? 1 : -1];
@@ -358,7 +345,7 @@ static void RB_TraceSunVisibility(SunFlareDynamic *flare)
 }
 
 // PINNED 1003b550: delayed query results publish only after the final tile.
-static void RB_QuerySunVisibility(SunFlareDynamic *flare)
+RB_SKY_STATIC void RB_QuerySunVisibility(SunFlareDynamic *flare)
 {
     int queryIndex = backEnd.tileIndex * 2 + backEnd.frameCount % 2;
     if (!flare->sunQuery[queryIndex])
@@ -571,7 +558,7 @@ static void RB_CalcSunBlindGlare(SunFlareDynamic *flare, int frameTime, float *b
 }
 
 // PINNED 1003bf00: retain the dot value even when the sun faces away.
-static void RB_DrawSunSpriteForView(SunFlareDynamic *flare)
+RB_SKY_STATIC void RB_DrawSunSpriteForView(SunFlareDynamic *flare)
 {
     const float *forward = backEnd.viewParms->axis[0];
     const float *sun = ((const GfxSunWorldView *)rgp.world)->sun.sunFxPosition;
