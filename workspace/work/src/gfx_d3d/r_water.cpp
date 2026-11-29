@@ -93,14 +93,33 @@ __declspec(noinline) void R_WaterNormalMap(complex_t *H, byte *pixels, water_t *
             dy = height - H[previousRow].real;
             scale = 127.5f / (float)sqrt(dx * dx + dy * dy + dzSq);
 #if GFX_VERSION >= 13
+            // 1.3 rounds in place, no I_fround call edge (PINNED 1002cb43)
             {
-                float normal[3];
-                int axis;
-                normal[0] = dz;
-                normal[1] = dy;
-                normal[2] = dx;
-                for (axis = 0; axis < 3; ++axis)
-                    pixels[axis] = (byte)I_fround(normal[axis] * scale + 127.5f);
+                const double bias0 = 1.0 / (1 << 30);
+                int rounded0;
+                float value0 = dx * scale + 127.5f;
+                __asm fld value0
+                __asm fadd bias0
+                __asm fistp rounded0
+                pixels[2] = (byte)rounded0;
+            }
+            {
+                const double bias1 = 1.0 / (1 << 30);
+                int rounded1;
+                float value1 = dy * scale + 127.5f;
+                __asm fld value1
+                __asm fadd bias1
+                __asm fistp rounded1
+                pixels[1] = (byte)rounded1;
+            }
+            {
+                const double bias2 = 1.0 / (1 << 30);
+                int rounded2;
+                float value2 = dz * scale + 127.5f;
+                __asm fld value2
+                __asm fadd bias2
+                __asm fistp rounded2
+                pixels[0] = (byte)rounded2;
             }
 #else
             pixels[2] = (byte)I_fround(dx * scale + 127.5f);
