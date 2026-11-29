@@ -255,9 +255,10 @@ void R_AddCmdBeginView(int viewCount, const GfxSceneDef *sceneDef,
 void R_InitRenderCmds()
 {
 #if GFX_VERSION >= 13
-    for (int frame = 0; frame < 2; ++frame)
+    GfxBackEndData *data = s_backEndData;
+    for (int frame = 0; frame < 2; ++frame, ++data)
     {
-        DebugGlobals *debugGlobals = &s_backEndData[frame].debugGlobals;
+        DebugGlobals *debugGlobals = &data->debugGlobals;
         memset(debugGlobals, 0, sizeof(*debugGlobals));
         debugGlobals->vertLimit = 4096;
         debugGlobals->polyLimit = 512;
@@ -288,8 +289,9 @@ void R_InitRenderCmds()
 #if GFX_VERSION >= 13
 void R_ShutdownBackendData()
 {
-    for (int frame = 0; frame < 2; ++frame)
-        R_ShutdownDebugEntry(&s_backEndData[frame].debugGlobals);
+    GfxBackEndData *data = s_backEndData;
+    for (int frame = 0; frame < 2; ++frame, ++data)
+        R_ShutdownDebugEntry(&data->debugGlobals);
 }
 
 // 1.3 only, PINNED 10020e10/10020e40/10020e80; first two names unconfirmed, the last from KisakCOD.
@@ -301,13 +303,14 @@ void R_InitTempSkinBuffers()
 
 void R_ShutdownTempSkinBuffers()
 {
-    for (int frame = 0; frame < 2; ++frame)
+    GfxBackEndData *data = s_backEndData;
+    for (int frame = 0; frame < 2; ++frame, ++data)
     {
-        if (s_backEndData[frame].tempSkinBuf)
+        if (data->tempSkinBuf)
         {
-            ri.Z_VirtualFreeInternal(s_backEndData[frame].tempSkinBuf);
-            s_backEndData[frame].tempSkinBuf = 0;
-            s_backEndData[frame].tempSkinPos = 0;
+            ri.Z_VirtualFreeInternal(data->tempSkinBuf);
+            data->tempSkinBuf = 0;
+            data->tempSkinPos = 0;
         }
     }
 }
