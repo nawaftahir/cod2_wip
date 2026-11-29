@@ -2627,15 +2627,10 @@ void RB_AdaptiveGpuSyncFinal()
 }
 
 // refexport slot 104 (Mac RB_IsGpuFenceFinished follows AbortRenderCommands).
-#if GFX_VERSION >= 13
-extern GfxBackEndData *frontEndDataOut;
-#endif
+// 1.3 defines it in r_init.cpp
+#if GFX_VERSION < 13
 int RB_IsGpuFenceFinished()
 {
-#if GFX_VERSION >= 13
-	if (dx.frameData == (LONG)frontEndDataOut)
-		return false;
-#endif
 	if (!dx.flushGpuQueryIssued)
 		return true;
 	if (!RB_IsGpuFinished())
@@ -2643,6 +2638,7 @@ int RB_IsGpuFenceFinished()
 	dx.flushGpuQueryIssued = 0;
 	return true;
 }
+#endif
 
 // PINNED 10032f80/15, uncalled copy; name from KisakCOD rb_pixelcost.cpp.
 void R_HW_FinishGpu()
