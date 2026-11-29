@@ -220,7 +220,7 @@ Sys_IsMainThread()
 }
 
 #if GFX_VERSION >= 13
-// 1.3 forwarders at 100623e0..; slot names from the 1.3 client CL_InitRef
+// 1.3 forwarders at 100623e0..10062490 (PINNED); slot names from the 1.3 client CL_InitRef
 int Sys_IsSecondThread()
 {
     return ri.Sys_IsSecondThread();
@@ -234,6 +234,51 @@ void Sys_ResumeThread(int index)
 bool Sys_CreateThread(void (*threadMain)())
 {
     return ri.Sys_CreateThread(threadMain);
+}
+
+void Sys_Handshake()
+{
+    ri.Sys_Handshake();
+}
+
+void Sys_SetEventA()
+{
+    ri.Sys_SetEventA();
+}
+
+void Sys_SignalB(int value)
+{
+    ri.Sys_SignalB(value);
+}
+
+void Sys_WaitEventD()
+{
+    ri.Sys_WaitEventD();
+}
+
+void Sys_SignalCWaitA()
+{
+    ri.Sys_SignalCWaitA();
+}
+
+long Sys_ClearFlag()
+{
+    return ri.Sys_ClearFlag();
+}
+
+int Sys_EventAPending()
+{
+    return ri.Sys_EventAPending();
+}
+
+void Sys_WaitEventB()
+{
+    ri.Sys_WaitEventB();
+}
+
+void Sys_SetEventD()
+{
+    ri.Sys_SetEventD();
 }
 #else
 // Name unconfirmed; PINNED 10061fa0, forwards import slot 113.

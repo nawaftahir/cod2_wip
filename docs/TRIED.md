@@ -5574,3 +5574,4 @@ Reverted all.
 - Retail 1.3 has no data/pointer refs to RB_UploadWaterTexture or the water helpers; UploadWaterTexture has 2 direct callers, same as ours. Indirect-call theory ruled out.
 - 1.3 water alignment: a 1.3-only RB_UploadWaterTexture prototype at the top of r_water.cpp: inert (36 aligners, 50.965%). Reverted.
 - Same bias constant in 1.3 (1019be08 = 2^-30 double), so I_fround form is unchanged; try 2 ruled out.
+2026-11-29 gfx 1.3 thread forwarders retried on HEAD 480c43d4+: 46.724 -> 49.483, all nine map to retail 10062410..10062490. Kept; parked branch deleted. R_CreateDevice flags: 'HW + (enabled != 0) * MT' gives setne+lea, one mov eax,ecx copy short of retail (kept). R_EnumerateDisplayModes slot swap and Material_Register late esi save are the same open 1.0 ties (TRIED 4967/5424, 5290).
