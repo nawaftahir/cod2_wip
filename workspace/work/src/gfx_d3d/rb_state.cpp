@@ -628,8 +628,23 @@ void RB_SetAnisotropy()
 	dx.anisotropy = r_anisotropy->current.integer;
 	if (dx.anisotropy > dx.maxAnisotropy)
 		dx.anisotropy = dx.maxAnisotropy;
+#if GFX_VERSION >= 13
+	// PINNED 1.3 1003dcb0: anisotropic filters only where the caps allow them
+	if (dx.anisotropy <= 1)
+	{
+		dx.anisotropy = 0;
+		dx.samplerMinFilter = D3DTEXF_LINEAR;
+		dx.samplerMagFilter = D3DTEXF_LINEAR;
+	}
+	else
+	{
+		dx.samplerMagFilter = dx.capsMagFilterBit ? D3DTEXF_ANISOTROPIC : D3DTEXF_LINEAR;
+		dx.samplerMinFilter = dx.capsMinFilterBit ? D3DTEXF_ANISOTROPIC : D3DTEXF_LINEAR;
+	}
+#else
 	if (dx.anisotropy <= 1)
 		dx.anisotropy = 0;
+#endif
 	anisotropy = I_max(1, dx.anisotropy);
 	for (samplerIndex = 0; samplerIndex < vidConfig.maxTextureMaps; samplerIndex++)
 		R_DX_CALL(dx.device->SetSamplerState( samplerIndex, D3DSAMP_MAXANISOTROPY, anisotropy ));
@@ -639,12 +654,20 @@ static void RB_GetSamplerFilterModes(unsigned char samplerState, DWORD *minFilte
 {
 	*minFilter = s_filterTable[samplerState & 3];
 	*magFilter = *minFilter;
+#if GFX_VERSION >= 13
+	if (*minFilter == D3DTEXF_ANISOTROPIC)
+	{
+		*magFilter = dx.samplerMagFilter;
+		*minFilter = dx.samplerMinFilter;
+	}
+#else
 	if (*minFilter == D3DTEXF_ANISOTROPIC)
 	{
 		*magFilter = D3DTEXF_LINEAR;
 		if (dx.anisotropy == 0)
 			*minFilter = D3DTEXF_LINEAR;
 	}
+#endif
 }
 
 __declspec(noinline) void RB_SetSampler(int samplerIndex, unsigned char samplerState, GfxImage *image)
