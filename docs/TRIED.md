@@ -5564,3 +5564,9 @@ Reverted all.
 2026-11-29 gfx 1.3 RB_DrawSun: retail 1.3 inlines it into RB_DrawSunCmd (1002fda0) and keeps a dead out-of-line copy at 1003c450 (0 callers, eax arg). __forceinline on the rb_sky.cpp definition = LNK2001 unresolved (no body exported). Dropping `static` on RB_QuerySunVisibility/RB_DrawSunSpriteForView: no change (still called, 50.091%). Both reverted.
 2026-11-29 RB_TessPoly aligned frame (and esp,-8): retail 1.0 has it too (1003ef30), retail 1.3 does not, so 1.3 changed the source of RB_TessPoly or a callee it inlines.
 2026-11-29 gfx 1.3 r_rendercmds frame loops: retail counts down (mov edi,2 / dec edi) with a walking pointer. A GfxBackEndData *data local stepped with ++data in the for gives that form exactly; index form gives a pointer-vs-end compare. R_InitRenderCmds/ShutdownBackendData/ShutdownTempSkinBuffers now match retail; whole-file 50.091 -> 46.709 because they were 16 B short and hid the r_model +16 (gfx-13b lane). Pays when r_model is fixed.
+2026-11-29 gfx 1.3 r_init/r_material/r_rendercmds bytes:
+- R_IssueRenderCommands: 1.3 ri.Sys_IsMainThread returns bool (test al): matches. R_InitSystems ends with a store of 1 to dx byte 101d49d1 (startedRenderThread slot): matches.
+- RB_IsGpuFenceFinished setne/test al: a `bool finished = hr != S_FALSE` local folds away (no change in fn); unrelated LTCG reroll 46.709 -> 46.924 in rb_backend; reverted.
+- Material_Register 1.3 tests `found` first and pushes esi only on the load path. Found-first if/return: shape right, esi still pushed in the prologue, 46.723 -> 45.514; reverted.
+- Material_InitRawMaterial / Material_Init extra push esi/ecx: our callee choices clobber esi; follows Material_Register.
+- R_InitFrameBackendData: only a lea scheduling tie left (commands lea before vs after viewParmCount store).
