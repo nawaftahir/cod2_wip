@@ -1798,7 +1798,7 @@ static void R_AddSkySurfaces(DpvsPlane *planes, int planeCount)
         R_AddWorldSurfaceWithCull(rgp.world->skyStartSurfs[i], planes, planeCount - 1, 0);
 }
 
-// Name unconfirmed; PINNED out-of-line copy at 1000a7d0, no direct callers in retail.
+// Name unconfirmed; PINNED out-of-line copy at 1000a7d0, inlined into R_AddWorldSurfacesDpvs (its push ecx pad needs that edge).
 void R_AddWorldSurfacesAndSky(int cameraCell, DpvsPlane *planes, int planeCount)
 {
     R_AddWorldSurfacesByCell(cameraCell, planes, planeCount);
@@ -1851,8 +1851,7 @@ void R_AddWorldSurfacesDpvs(const GfxViewParms *viewParms, int cameraCell)
         R_SetupDpvsForDir(viewParms);
     int planeCount = R_AppendNearFarPlanes(planes, 4);
     rg.debugViewParms = viewParms;
-    R_AddWorldSurfacesByCell(cameraCell, planes, planeCount);
-    R_AddSkySurfaces(planes, planeCount);
+    R_AddWorldSurfacesAndSky(cameraCell, planes, planeCount);
     R_CullSceneLights(planes, planeCount);
     if (r_vc_makelog->current.integer)
         RB_ShowLightVisCachePoints(viewParms, planes, planeCount);

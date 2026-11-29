@@ -5637,3 +5637,4 @@ Reverted all.
 2026-11-29 3-param sweeps (b list: BuildLightmapMergability, TessSunBillboard(Dx7), ApplyGlowFilter, CreateOccluderEdgePlane, IsOccluderOutsideView, DrawCellEntities, CullModelEntity, AddVisibleSurfacesInCell, AddCullGroup, AddCellCullGroups, AddWorldSurfacesByCell): no gain. 3-param sweeps now exhausted.
 2026-11-29 2-param sweeps (first half): R_IsShadowReceiverOutside swapped +6 (1829221, landed); rest no gain.
 2026-11-29 2-param sweeps second half: no gain. Param-order sweeps exhausted for 2/3/4+ param static helpers of unmatched fns.
+2026-11-30 level pass, 1.0: R_AddWorldSurfacesDpvs calls R_AddWorldSurfacesAndSky instead of the open-coded pair. Inlined as before, but the call edge puts the out-of-line copy into the aligned subtree: retail push ecx pad + unmerged add esp, now exact. 1829221 -> 1829244. Kept.
