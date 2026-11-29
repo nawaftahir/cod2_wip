@@ -5,6 +5,7 @@
 #include <dxerr9.h>
 #include "r_tess_dispatch.h"
 #include "r_entity.h"
+#include "r_sun_state.h"
 #if GFX_VERSION >= 13
 #define RB_GPU_STATIC
 #else
@@ -398,6 +399,9 @@ void MatrixSet44(float out[4][4], const vec3_t origin, const vec3_t axis[3], flo
 // Backend sun commands.
 struct GfxCmdSunView { GfxCmdHeader header; int viewIndex; };
 void RB_DrawSun(int viewIndex);
+void RB_QuerySunVisibility(SunFlareDynamic *flare);
+void RB_DrawSunSpriteForView(SunFlareDynamic *flare);
+extern const dvar_t *r_drawSun;
 void RB_DrawSunPostEffects(int viewIndex);
 
 
@@ -1380,7 +1384,19 @@ static void RB_DrawSurfsCmd(GfxRenderCommandExecState *state)
 static void RB_DrawSunCmd(GfxRenderCommandExecState *state)
 {
     const GfxCmdSunView *cmd = (const GfxCmdSunView *)state->cmd;
+#if GFX_VERSION >= 13
+    // RB_DrawSun inlined (PINNED 1002fda0)
+    if (r_drawSun->current.enabled && ((const GfxSunWorldView *)rgp.world)->sun.hasValidData)
+    {
+        if (backEnd.projection2D)
+            RB_Set3D();
+        SunFlareDynamic *flare = &sunFlareState[cmd->viewIndex];
+        RB_QuerySunVisibility(flare);
+        RB_DrawSunSpriteForView(flare);
+    }
+#else
     RB_DrawSun(cmd->viewIndex);
+#endif
     const byte *next = (const byte *)state->cmd;
     state->cmd = next + ((const GfxCmdHeader *)next)->byteCount;
 }
