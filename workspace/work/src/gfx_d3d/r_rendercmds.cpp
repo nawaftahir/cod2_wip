@@ -473,7 +473,9 @@ void R_AbortRenderCommands()
         return;
     R_UnlockSkinnedCache();
     R_ResetCommandCounters();
-    R_FreeTempSkinBuffer();
+#if GFX_VERSION < 13
+    R_FreeTempSkinBuffer();  // 1.3 frees per frame in R_InitFrameBackendData
+#endif
 }
 
 // Non-critical commands leave 0x2000 bytes reserved for critical ones.
