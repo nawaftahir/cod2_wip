@@ -5579,3 +5579,5 @@ Reverted all.
 2026-11-29 gfx 1.3 after merging gfx/13b (8f486947, clean rebuild): 49.832%. Internal drift after rb_backend: rb_tess -64 (aligned-frame, gfx-13b), rb_imagefilter -16 (RB_GaussianFilterImage 192 vs retail 176), rb_sky -16 (RB_DrawSun 96 vs 80, eax-arg copy since retail inlines it into RB_DrawSunCmd).
 - RB_ApplyFilterPasses: retail 1.3 saves ebx/esi after the passCount test (shrink-wrapped); retail 1.0 and our builds save them up front. Same compiler (Rich: identical tool builds 3077 for 1.0 and 1.3), so a source change.
 - /G7 for the 1.3 CFLAGS: identical sha (no effect under /GL). Reverted.
+2026-11-29 gfx 1.3 RB_GaussianFilterImage: setting filter.sourceImage before the RB_GenerateGaussianFilterChain call: 192 -> 176 B (= retail size), 49.832 -> 50.970. Bytes still differ (retail keeps sourceImage in esi, stores radiusY into an outgoing arg slot).
+- RB_ApplyFilterPasses late ebx/esi saves: guard + do/while gives identical code; pass body as a static helper is not inlined (out-of-line call, 49.550). Both reverted.
