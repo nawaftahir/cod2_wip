@@ -180,7 +180,11 @@ struct refimport_t
     int (*DObjBad)(const DObj *obj);
     void (*DB_EnumXAssets)(int type, void (*func)(union XAssetHeader, void *), void *data, int overrides);
     void *(*Sys_GetValue)(int valueIndex);  // client 0x45f950 body: threadValues[valueIndex]
+#if GFX_VERSION >= 13
+    bool (*Sys_IsMainThread)();  // test al at 1.3 100210f4
+#else
     int (*Sys_IsMainThread)();  // client 0x45f920 body: GetCurrentThreadId() == main thread id
+#endif
 #if GFX_VERSION >= 13
     // 1.3 thread slots, order from the 1.3 client CL_InitRef
     int (*Sys_IsSecondThread)();

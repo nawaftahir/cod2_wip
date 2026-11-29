@@ -209,7 +209,12 @@ void *Sys_GetValue(int valueIndex)
     return ri.Sys_GetValue(valueIndex);
 }
 
-int Sys_IsMainThread()
+#if GFX_VERSION >= 13
+bool
+#else
+int
+#endif
+Sys_IsMainThread()
 {
     return ri.Sys_IsMainThread();
 }
