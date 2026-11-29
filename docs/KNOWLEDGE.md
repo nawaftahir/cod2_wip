@@ -412,3 +412,5 @@ Switch: `GFX_VERSION=13` make variable -> `/DGFX_VERSION=13` (closed.mk); unset 
   49.06% only because the old r_model -16 no longer cancels later drift (r_staticmodelcache onward is gfx-13b's).
 - PINNED 1.3 .data growth fully explained: g_skinBuffers[2] (0xa000 each, context-indexed), s_backEndData[2] aligned 128 at 10438800
   (s_debugFrameGlob 101eea00, s_cmdList 10438780 now at retail addresses). .data virtual size == retail 0x821bd4. .text is 0x30 short.
+- PINNED 1.3 RB_ApplyLatePostEffectsCmd inlines RB_DrawPostDebug (1003102c..100310b3) and an uncalled copy stays at 10030d20: built as non-static __forceinline under GFX_VERSION >= 13, rb_backend gap there +112 -> -16 B (49.731% -> 50.357% on d75437ca).
+- Open: our 1.3 RB_DrawPostDebug and RB_BlurShadowCookieCmd keep an 8-byte aligned frame / push ecx and call the debug draws; retail tail-jumps (jmp) with no frame. LTCG stack-alignment propagation from a callee; source cause not found.
