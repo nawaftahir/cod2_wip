@@ -5,6 +5,11 @@
 #include <dxerr9.h>
 #include "r_tess_dispatch.h"
 #include "r_entity.h"
+#if GFX_VERSION >= 13
+#define RB_GPU_STATIC
+#else
+#define RB_GPU_STATIC static
+#endif
 
 // PINNED: seven surface implementations and the raw-geometry null entry.
 GfxTessSurfaceFunction const rb_tessTable[SF_NUM_SURFACE_TYPES] =
@@ -69,7 +74,7 @@ void R_QuantizeCachedColor(const float *color, byte *out);
 
 #pragma warning(disable: 4035)
 static __forceinline __int64 RB_Rdtsc();
-static Bool RB_IsGpuFinished();
+RB_GPU_STATIC Bool RB_IsGpuFinished();
 int RB_IsGpuFenceFinished();
 void R_FinishGpuFence();
 void R_InsertGpuFence();
@@ -136,7 +141,7 @@ void RB_TouchAllImages();
 // Backend screen copy, shadow blur and saved-screen commands.
 static __forceinline __int64 RB_Rdtsc();
 void RB_SetFrustumConstants();
-static Bool RB_IsGpuFinished();
+RB_GPU_STATIC Bool RB_IsGpuFinished();
 void R_FinishGpuFence();
 void R_InsertGpuFence();
 void RB_GpuWaited(int ticks);
@@ -475,7 +480,7 @@ static void RB_BeginViewCmd(GfxRenderCommandExecState *state);
 static void RB_TouchAllImagesCmd(GfxRenderCommandExecState *state);
 static void RB_UpdateColorInternal(const float *floatColor, unsigned char *color);
 void RB_UpdateColor(const float *color_allies, const float *color_axis);
-static Bool RB_IsGpuFinished();
+RB_GPU_STATIC Bool RB_IsGpuFinished();
 void R_FinishGpuFence();
 void R_InsertGpuFence();
 void RB_GpuWaited(int ticks);
@@ -532,7 +537,12 @@ static void RB_DrawGlowImages();
 static int RB_GetGlowRadii(float radius[2]);
 static void RB_GenerateGlowImages();
 static void RB_DrawBlur(float radius);
+#if GFX_VERSION >= 13
+// 1.3 inlines this into RB_ApplyLatePostEffectsCmd and keeps a copy (PINNED 10030d20, 1003102c)
+__forceinline void RB_DrawPostDebug();
+#else
 static void RB_DrawPostDebug();
+#endif
 unsigned char RB_NeedsBlur(float blurRadius);
 unsigned char RB_NeedsGlow();
 float RB_GetBlurRadius(float blurRadius);
@@ -1722,7 +1732,11 @@ unsigned char RB_NeedsGlow()
 }
 
 // PINNED 100308c0: debug paths are mutually exclusive and ordered.
+#if GFX_VERSION >= 13
+__forceinline void RB_DrawPostDebug()
+#else
 static void RB_DrawPostDebug()
+#endif
 {
     int debug = r_showFbColorDebug->current.integer;
     if (debug == 1)
@@ -2528,8 +2542,8 @@ static void RB_DrawTextInSpaceCmd(GfxRenderCommandExecState *execState)
     execState->cmd = next + ((const GfxCmdHeader *)next)->byteCount;
 }
 
-// Kisak name (r_setstate_d3d.cpp); always inlined in retail.
-static Bool RB_IsGpuFinished()
+// Kisak name (r_setstate_d3d.cpp); always inlined in retail. 1.3 keeps a copy (PINNED 10033140).
+RB_GPU_STATIC Bool RB_IsGpuFinished()
 {
 	HRESULT hr;
 
@@ -2540,9 +2554,16 @@ static Bool RB_IsGpuFinished()
 }
 
 // Kisak name.
+#if GFX_VERSION >= 13
+int RB_IsGpuFenceFinishedLocal();
+#define RB_FENCE_DONE RB_IsGpuFenceFinishedLocal
+#else
+#define RB_FENCE_DONE RB_IsGpuFenceFinished
+#endif
+
 void R_FinishGpuFence()
 {
-	while (!RB_IsGpuFenceFinished())
+	while (!RB_FENCE_DONE())
 		;
 }
 
@@ -2591,6 +2612,7 @@ void RB_AdaptiveGpuSyncWait()
 }
 #endif
 
+#if GFX_VERSION < 13
 void RB_AdaptiveGpuSyncTarget()
 {
 	int delay;
@@ -2600,6 +2622,7 @@ void RB_AdaptiveGpuSyncTarget()
 	delay = dx.gpuSyncDelay - 20000;
 	dx.gpuSyncDelay = RB_ClampNonNegative(delay);
 }
+#endif
 
 // Kisak name.
 void RB_AbandonGpuFence()
@@ -2607,6 +2630,33 @@ void RB_AbandonGpuFence()
 	dx.flushGpuQueryIssued = 0;
 }
 
+#if GFX_VERSION >= 13
+// 1.3 form, PINNED 10033230 (Kisak shape): decay on an early fence, else sleep-wait and grow by 1/32.
+void RB_AdaptiveGpuSyncFinal()
+{
+	__int64 startTime;
+	int waitedTime;
+
+	if (RB_FENCE_DONE())
+	{
+		dx.gpuSyncDelay = RB_ClampNonNegative(dx.gpuSyncDelay - 20000) / 128 * 127;
+		return;
+	}
+	startTime = RB_Rdtsc();
+	while (!RB_FENCE_DONE())
+	{
+		if ((int)(RB_Rdtsc() - startTime) < 0)
+		{
+			RB_AbandonGpuFence();
+			break;
+		}
+		Sleep(1);
+	}
+	waitedTime = (int)(RB_Rdtsc() - startTime);
+	if (waitedTime >= 0)
+		dx.gpuSyncDelay += waitedTime / 32;
+}
+#else
 // Kisak name; CoD2 abandons the fence once the wait exceeds gpuSyncDelay.
 void RB_AdaptiveGpuSyncFinal()
 {
@@ -2625,6 +2675,21 @@ void RB_AdaptiveGpuSyncFinal()
 	}
 	dx.gpuSyncDelay += (int)(RB_Rdtsc() - startTime) * 3 / 4;
 }
+#endif
+
+#if GFX_VERSION >= 13
+/* 1.3 keeps the 1.0 fence test here (uncalled copy PINNED 10033310); r_init's
+   RB_IsGpuFenceFinished adds the frame check. Name unconfirmed. */
+int RB_IsGpuFenceFinishedLocal()
+{
+	if (!dx.flushGpuQueryIssued)
+		return true;
+	if (!RB_IsGpuFinished())
+		return false;
+	dx.flushGpuQueryIssued = 0;
+	return true;
+}
+#endif
 
 // refexport slot 104 (Mac RB_IsGpuFenceFinished follows AbortRenderCommands).
 // 1.3 defines it in r_init.cpp

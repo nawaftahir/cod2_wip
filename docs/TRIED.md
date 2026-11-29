@@ -5570,5 +5570,9 @@ Reverted all.
 - Material_Register 1.3 tests `found` first and pushes esi only on the load path. Found-first if/return: shape right, esi still pushed in the prologue, 46.723 -> 45.514; reverted.
 - Material_InitRawMaterial / Material_Init extra push esi/ecx: our callee choices clobber esi; follows Material_Register.
 - R_InitFrameBackendData: only a lea scheduling tie left (commands lea before vs after viewParmCount store).
+- 1.3 water alignment: dropping __declspec(noinline) on the r_water helpers under GFX_VERSION 13: inert (still out of line, 36 aligners, 50.965%). Reverted.
+- Retail 1.3 has no data/pointer refs to RB_UploadWaterTexture or the water helpers; UploadWaterTexture has 2 direct callers, same as ours. Indirect-call theory ruled out.
+- 1.3 water alignment: a 1.3-only RB_UploadWaterTexture prototype at the top of r_water.cpp: inert (36 aligners, 50.965%). Reverted.
+- Same bias constant in 1.3 (1019be08 = 2^-30 double), so I_fround form is unchanged; try 2 ruled out.
 2026-11-29 gfx 1.3 thread forwarders retried on HEAD 480c43d4+: 46.724 -> 49.483, all nine map to retail 10062410..10062490. Kept; parked branch deleted. R_CreateDevice flags: 'HW + (enabled != 0) * MT' gives setne+lea, one mov eax,ecx copy short of retail (kept). R_EnumerateDisplayModes slot swap and Material_Register late esi save are the same open 1.0 ties (TRIED 4967/5424, 5290).
 2026-11-29 gfx 1.3 q_parse: the earlier 'score flat' for _vsnprintf was a stale q_parse.obj (make does not track the -D change). Clean obj: both fns match retail; 49.483 -> 48.025 from downstream offset. Also pass GFX_VERSION to CLFLAGS. Always delete objs whose #if changed when no source dependency fires.

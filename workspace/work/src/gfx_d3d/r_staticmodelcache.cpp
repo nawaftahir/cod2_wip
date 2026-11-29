@@ -35,7 +35,7 @@ typedef char cachePublicationLayoutCheck[(sizeof(static_model_tree_t) == 392 &&
     offsetof(XSurface, vertCount) == 2 && offsetof(XSurface, triCount) == 4 &&
     offsetof(XSurface, triIndices) == 8 && sizeof(SkinStaticModelCachedCmd) == 12) ? 1 : -1];
 
-extern SkinBuffers g_skinBuffers[1];
+extern SkinBuffers g_skinBuffers[];
 
 typedef HRESULT (__stdcall *CacheCreateVertexBufferFn)(void *, UINT, DWORD,
     DWORD, int, IDirect3DVertexBuffer9 **, void *);
@@ -45,10 +45,21 @@ typedef char smodelCacheIndicesCheck[offsetof(DxGlobals, smodelCacheIndices) == 
 static void R_LightCachedVertex(const float *normal, const byte *color,
     const D3DLIGHT9 *lights, int lightCount, byte *out);
 // A macro: a forceinline helper leaves a stray out-of-line copy (see KNOWLEDGE).
+#if GFX_VERSION >= 13
+// 1.3 guards the shared cache VB with critical section 0 (PINNED 1002b3f5, 1002b4b3)
+void R_EnterCriticalSection(int index);
+void R_LeaveCriticalSection(int index);
+#define R_CACHE_LOCK() R_EnterCriticalSection(0)
+#define R_CACHE_UNLOCK() R_LeaveCriticalSection(0)
+#else
+#define R_CACHE_LOCK() ((void)0)
+#define R_CACHE_UNLOCK() ((void)0)
+#endif
 #define R_UploadCachedVertices(baseVert, size, vertices, stride) \
     do \
     { \
         void *data; \
+        R_CACHE_LOCK(); \
         void *vb = (void *)dx.smodelCacheVb; \
         HRESULT hr = ((CachedBufferLockFn)(*(void ***)vb)[11])( \
             vb, (baseVert) * (stride), (size), &data, 0x1000); \
@@ -65,6 +76,7 @@ static void R_LightCachedVertex(const float *normal, const byte *color,
             vb = (void *)dx.smodelCacheVb; \
             ((CachedBufferUnlockFn)(*(void ***)vb)[12])(vb); \
         } while (*(volatile int *)&alwaysfails != 0); \
+        R_CACHE_UNLOCK(); \
     } while (0)
 static void R_SkinCachedVertices(const vec3_t *axis, const vec3_t *normalAxis,
     int smodelIndex, int baseVert, int vertCount, const XVertexInfo *src,
