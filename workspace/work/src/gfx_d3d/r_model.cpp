@@ -1122,9 +1122,15 @@ uncached:
             }
             return 0;
         }
+#if GFX_VERSION >= 13
+        R_TEMP_SKIN->tempSkinPos += needed;
+        out->skinnedVert.variant = R_TEMP_SKIN->tempSkinBuf + R_TEMP_SKIN->tempSkinPos - needed;
+        ri.Z_VirtualCommitInternal(out->skinnedVert.variant, needed);
+#else
         out->skinnedVert.variant = R_TEMP_SKIN->tempSkinBuf + R_TEMP_SKIN->tempSkinPos;
         R_TEMP_SKIN->tempSkinPos += needed;
         ri.Z_VirtualCommitInternal(out->skinnedVert.variant, needed);
+#endif
     }
 done:
     out->surf.surfType = (surfaceType_t)3;
