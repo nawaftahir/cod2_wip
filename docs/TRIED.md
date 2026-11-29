@@ -5584,3 +5584,6 @@ Reverted all.
 2026-11-29 gfx 1.3 zero-drift region ranking (/tmp/rank.sh, normalized objdump vs retail 1.3; /tmp/r10.sh keeps those whose 1.0 build matches retail 1.0): 110 unmatched before rb_backend, only 5 match in 1.0: R_CreateDevice (1 mov left), RB_UploadWaterTexture + R_WaterHeightMap (r_water, gfx-13b lane), Image_RebuildCosinePowerMap, RB_IsGpuFenceFinished. The other 105 carry the same residue in 1.0.
 - R_RegisterDvars: 1.3 flags r_lodScale/r_lodBias 0x2080 (was 0x2001), r_lightTweak* 0x2280 (was 0x2200): matches.
 - Image_RebuildCosinePowerMap 1.3: frame 0x2000 (ours 0x2004), ebx saved after the renderer test (same late-save class as RB_ApplyFilterPasses). Open.
+2026-11-29 gfx 1.3 late-save class, Image_RebuildCosinePowerMap (1000d340): retail 1.0 = ours (0x2004 frame, ebx/esi/edi saved on entry); retail 1.3 has 0x2000, saves esi/edi after the renderer test and pushes ebx right before its first def (mov ebx,0x32), early exit jumps to a pop-free add esp/ret. All callees (RB_UnbindImage, Image_Create2DTexture, Image_BuildSpecularityMap, Image_UploadData) match retail 1.3, so callee clobber sets are not the trigger.
+- pixels[] declared after the early return: identical code.
+- /Os for all 1.3 TUs: frame-pointer form (push ebp, 0x2008), 9.171%; not it. Reverted.
