@@ -5550,3 +5550,7 @@ Reverted all.
 2026-11-29 R_PortalClipPlanes: Kisak bevel flags (forceBevels = !normal || bevelsOnly; useBevel = force || bevels > 0) +69 (1829207, landed). R_SetDpvsPlaneSides call for the side bytes: inert.
 2026-11-29 RB_RenderDrawSurfList all 24 param orders: no gain (best = base).
 2026-11-29 R_MarkFragments opencod2 shape: normals[5] = -normals[4] -> so 864646 (size shift); early 'if (surfCount <= 0) return 0' -> 864638. Both reverted.
+
+## 1.3 (gfx/13, 2026-11-29)
+- REF_API_VERSION 60 alone: 0 B (offsets still shifted by the missing critical-section init). Kept, it is PINNED.
+- Sys_CreateThread int -> bool: +3 B only (R_InitThreads still off by ri base address 101d49c8 vs retail 101d49d8, a bss layout issue).

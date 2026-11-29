@@ -369,3 +369,16 @@ Switch: `GFX_VERSION=13` make variable -> `/DGFX_VERSION=13` (closed.mk); unset 
 - Score: 1.0 build vs 1.3 = 38.947%; first GFX_VERSION=13 build (dvar + ri slots + forwarders) = 40.848%.
 - Drift profile (1.3 minus ours): r_dvars +32, r_init +464 (StoreDirect3DCaps, CreateDynamicBuffers, ReleaseDynamicBuffers,
   CreateDevice, new SMP init, GetRefAPI, RecoverLostDevice/R_Error), r_rendercmds +~300, total .text +0x4e0.
+- PINNED 1.3 render thread 10034370 (setjmp on Sys_GetValue(2), "Error in renderer", WaitEventB/EventAPending/ClearFlag/SignalCWaitA loop)
+  and frame helper 10034350 (RB_ExecuteRenderCommands, Sys_SetEventD, RB_EndFrame); R_InitThreads 10013040 tests Sys_CreateThread as a bool (test al).
+  Built as RB_RenderThread/RB_RenderFrame/R_InitThreads (names unconfirmed): 41.079%.
+- PINNED 1.3 refexport (108 slots, REF_API_VERSION 60): R_InitThreads after UpdateEffectsNonBolt; tail = SyncRenderThread, AbortRenderCommands,
+  RB_IsGpuFenceFinished (client SyncGpu), getter returning dx+0x2d60 (gpuSyncDelay; client CL_SyncGpu wait limit), R_SetLodOrigin.
+  RB_AdaptiveGpuSyncWait/RB_GpuWaited leave the table.
+- PINNED 1.3 DxGlobals grows 0xc after flushGpuQuery (0x2d5c): 0x2d60 delay, 0x2d64 flushGpuQueryIssued (byte), 0x2d68 frame pointer
+  (RB_EndFrame InterlockedExchange(&it, backEndData); RB_IsGpuFenceFinished returns 0 while it equals global 101da9e0), 0x2d6c/0x2d6d two caps
+  Bools (Caps >>10, >>26), 0x2d70/0x2d74 unknown ints, then anisotropy... +0xc. Field names/types of the new ones not pinned: open.
+- PINNED 1.3 r_init critical sections: GetRefAPI first calls InitializeCriticalSection(101d7ea0); uncalled helpers 10013ad0 (init),
+  10013ae0 Enter(index), 10013b00 Leave(index), CRITICAL_SECTION array at 101d7ea0 (count not pinned). Not built yet.
+- 1.3 RB_ExecuteRenderCommands 100340f0: same flow plus 0x10 larger; R_StoreDirect3DCaps sets hasTransparencyMsaa=0 when a dvar (101ce6e4)
+  integer == 1, else inlined CheckDeviceMultiSampleType.

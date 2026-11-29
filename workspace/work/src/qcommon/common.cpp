@@ -226,7 +226,7 @@ void Sys_ResumeThread(int index)
     ri.Sys_ResumeThread(index);
 }
 
-int Sys_CreateThread(void (*threadMain)())
+bool Sys_CreateThread(void (*threadMain)())
 {
     return ri.Sys_CreateThread(threadMain);
 }

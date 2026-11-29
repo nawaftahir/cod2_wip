@@ -1223,9 +1223,14 @@ extern "C" RendererExports59 *GetRefAPI(int apiVersion, const refimport_t *impor
 	static RendererExports59 re;
 	memcpy(&ri, imports, sizeof(ri));
 	memset(&re, 0, sizeof(re));
-	if (apiVersion != 59)
+#if GFX_VERSION >= 13
+#define REF_API_VERSION 60  // PINNED 1.3 GetRefAPI cmp 0x3c
+#else
+#define REF_API_VERSION 59
+#endif
+	if (apiVersion != REF_API_VERSION)
 	{
-		ri.Printf(0, "Mismatched REF_API_VERSION: expected %i, got %i\n", 59, apiVersion);
+		ri.Printf(0, "Mismatched REF_API_VERSION: expected %i, got %i\n", REF_API_VERSION, apiVersion);
 		return 0;
 	}
 	re.R_Shutdown = R_Shutdown;

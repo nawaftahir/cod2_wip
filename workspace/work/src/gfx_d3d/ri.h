@@ -185,7 +185,7 @@ struct refimport_t
     // 1.3 thread slots, order from the 1.3 client CL_InitRef
     int (*Sys_IsSecondThread)();
     void (*Sys_ResumeThread)(int index);
-    int (*Sys_CreateThread)(void (*threadMain)());
+    bool (*Sys_CreateThread)(void (*threadMain)());  // test al at 1.3 10013040
     void (*Sys_Handshake)();
     void (*Sys_SetEventA)();
     void (*Sys_SignalB)(int value);
