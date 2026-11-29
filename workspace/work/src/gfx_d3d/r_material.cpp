@@ -800,8 +800,14 @@ void Material_ClearShaderTable()
 
 
 // PINNED 10016e70: sort the existing table, then publish every sorted index.
+#if GFX_VERSION >= 13
+void R_SyncRenderThread();
+#endif
 void Material_Sort()
 {
+#if GFX_VERSION >= 13
+    R_SyncRenderThread();
+#endif
     std::sort(rgp.sortedMaterials, rgp.sortedMaterials + rgp.materialCount, Material_Compare);
     for (int index = 0; index < rgp.materialCount; ++index)
         rgp.sortedMaterials[index]->info.sortedIndex = (unsigned short)index;

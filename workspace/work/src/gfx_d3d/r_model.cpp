@@ -626,10 +626,14 @@ void R_LockSkinnedCache(int lockType)
     HRESULT hr;
 
     vb = (void *)frontEndDataOut->skinnedCacheVb->buffer;
+#if GFX_VERSION >= 13
+    lockFlags = 0x2000;  // PINNED 1.3 1001e6c0: always discard
+#else
     if (dx.gpuSync || lockType)
         lockFlags = 0x1000;
     else
         lockFlags = 0x2000;
+#endif
     hr = ((BufferLockFn)VTABLE(vb)[0x2c / 4])(vb, 0, 0, (void **)&dx.skinnedCacheLockAddr, lockFlags);
     if (hr < 0)
     {
