@@ -35,7 +35,7 @@ typedef char cachePublicationLayoutCheck[(sizeof(static_model_tree_t) == 392 &&
     offsetof(XSurface, vertCount) == 2 && offsetof(XSurface, triCount) == 4 &&
     offsetof(XSurface, triIndices) == 8 && sizeof(SkinStaticModelCachedCmd) == 12) ? 1 : -1];
 
-extern SkinBuffers g_skinBuffers[1];
+extern SkinBuffers g_skinBuffers[];
 
 typedef HRESULT (__stdcall *CacheCreateVertexBufferFn)(void *, UINT, DWORD,
     DWORD, int, IDirect3DVertexBuffer9 **, void *);

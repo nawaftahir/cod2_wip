@@ -111,7 +111,7 @@ typedef char skin_command_layout[(sizeof(SkinBuffers) == 40960
     && offsetof(SkinXModelCmd, surfCount) == 28 && offsetof(SkinXModelCmd, boneCount) == 29
     && offsetof(SkinXModelCmd, matOffset) == 30) ? 1 : -1];
 
-extern SkinBuffers g_skinBuffers[1];
+extern SkinBuffers g_skinBuffers[];
 // Unreferenced 16 bytes in retail between mtlLoadGlob and the r_outdoor data; name unknown.
 int r_modelUnknown[4];
 
