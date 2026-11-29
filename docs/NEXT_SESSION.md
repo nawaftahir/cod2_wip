@@ -1,31 +1,45 @@
-# gfx 1.0 next session (written 2026-11-29)
+# gfx 1.0 + 1.3 next session (written 2026-11-30)
 
-Tree: gfx/one at .worktrees/gfx-one, HEAD 1a11c4aa, not pushed. Release build 1,828,928 / 1,851,392
-(98.787%), .text exact 0x10a090. The 11-28 session went 98.765% -> 98.787% in ~6 h: too slow.
+One source tree builds both DLLs. Branch gfx/13 at .worktrees/gfx-13 (gfx/one fast-forwards to it),
+not pushed. 1.3 code sits behind `#if GFX_VERSION >= 13`.
 
-Measure: `sh ~/gfx_tools/scripts/release.sh` then `python3 ~/gfx_tools/scripts/so.py
-build/codex_boundsoutside_1016_02/release/gfx_d3d_mp_x86_s.dll`; one fn: `/tmp/pr.sh SYM TU VA` or
-`gfx_fdiff.py DLL VA VA`. `make check` needs DXSDK (CI only).
+Scores (clean builds, same-offset vs retail): 1.0 98.802% (1829244), 1.3 96.685% (1793978); HEAD 57729bc3 + this doc.
 
-What paid on 11-28 (KNOWLEDGE.md has the rules):
-- Param order of static/noinline helpers with 4+ params (LTCG custom convention follows declaration
-  order): R_AddDrawSurf +232, R_TransformRigidVertex(+Dx7) ~+120, small ones. Sweep tool
-  `/tmp/psweep.py FUNC FILES...` (release build per order; probe builds fail on cross-TU signature
-  changes). Converged: every 4+ param helper with an unmatched caller is swept (TRIED.md 11-28/29).
-- `4 *` instead of `<< 2` in byte packing (RB_PackGridKey exact).
-- Inlined bool helper as `if (x) return true; return false;` (R_GenerateSceneCommands exact).
+Build:
+- 1.0: `GFXW=<tree>/workspace sh ~/gfx_tools/scripts/release.sh` (last line = bytes)
+- 1.3: `rm -rf workspace/build/codex_boundsoutside_1016_13; GFXW=<tree>/workspace sh ~/gfx_tools/scripts/release13.sh`
+- Never run both links at once in one tree. Changing an `#if` or a header does not rebuild objects:
+  wipe the build dir. Delete the dll before trusting a score (failed links leave the old one).
+- Per-function diff: ~/gfx_tools/g13/fd13b.py MAP OURS RETAIL [cutoff]; frame scan
+  ~/gfx_tools/g13/o2d/fscan.py; level dump ~/gfx_tools/g13/aln/ (alndbg13.sh + levels.py, bulk2.cmd
+  for 1.0, ~6 min).
 
-Dead (do not repeat): operand swaps, term-order permutations, pointer-local naming, decl order,
-bool if-form elsewhere, dozens of per-function spelling probes. Residue is LTCG register colouring,
-stack-slot order and scheduling ties.
+What paid on 11-30 (KNOWLEDGE.md + client-recon msvc71-c2.md have the rules):
+- c2 stack-alignment level pass decoded. Levels add per call site; level-7 roots get `and esp,-8`,
+  callers in between get 4-byte pads; address-taken and varargs callees add nothing; a leaf
+  self-aligns only when no level-7 root reaches it.
+- 1.3: R_WaterNormalMap rounds with inline asm (3 blocks) instead of 3 I_fround calls. This removed
+  the call edge that made the whole backend align: 1.3 went 51% -> 96.7%.
+- 1.3: RB_RenderDrawSurfList keeps a function-scope `nextDepth` (retail size, no drift after it).
+- 1.0: a retail out-of-line copy with no callers but a pad means a caller inlined it. Call it in the
+  source instead of open-coding (R_AddWorldSurfacesAndSky, +23).
 
-Next, change approach (cheap single-function probing is exhausted):
-1. Run two lines in parallel: a second worktree off gfx/one so builds never queue.
-2. Biggest blocks first (w28 list: R_LoadSurfaces 286, R_LoadLightmaps 264, R_SkinXSurfaceBlendedSse 174,
-   RB_RenderDrawSurfList 169, R_MarkFragments 167, R_PortalClipPlanes 148, XSurfaceGetVerts 129):
-   transcribe from opencod2/Mac STABS/KisakCOD shape (locals, inline scopes, loop form) instead of
-   tweaking ours.
-3. Client levers not yet used here: value into its own local before a call, dead early reference to
-   flip imul/scratch order, Kisak loop shapes for site counts (client-recon skill catalogue).
-4. A sweep of R_SkinXSurface{Rigid,RigidDx7,Blended,BlendedDx7,Skinned} was left running at
-   session end; check `git status` is clean and /tmp/pz_*.out for a score > 1,828,928.
+Open leads, best first:
+1. 1.3 .reloc is 62% same: reloc page 0x2f000 has 2 relocs fewer than retail, shifting the rest
+   (~39 KB). Cause: retail inlines RB_SetDepthHackNearClip at the in-loop site of
+   RB_RenderDrawSurfList (1002fc16). Writing the body out there gives the relocs but re-colours the
+   function (+16 B). Next: keep that form and get ebp=entityIndex, ebx=lightmap back via statement
+   order in the sort-decode block. TRIED.md has the try.
+2. 1.0: RB_FullScreenColoredFilter has the same "pad but no caller" pattern. Route the glare/blind
+   draw (rb_sky) and the feedback-blend and shell-shock draws (rb_backend) through it. Also check pads
+   only in ours (Material_Init, R_GetConsoleIcon) and only in retail (RB_SetSamplerFromArgument,
+   R_CreateShadowCookie) with a level dump.
+3. Shared residue (same diff in both versions, so one fix pays twice): R_LoadLightmaps,
+   R_PortalClipPlanes, XModelReadSurface, R_MarkFragments, FFT, RB_StretchPicRotateCmd,
+   RB_DrawTextInSpace, RB_DrawLines3D. Test every fix on both builds.
+4. 1.3 near-misses: R_WaterNormalMap (7 lines: water->N load order, one add), R_CreateDevice (one
+   lea/mov), RB_SetIndexData (late ebx save, split `used += bytes`), R_PreSkinStaticSurface (direct
+   add into backEndData+0x217c80; the `+=` form tried and lost).
+
+Dead (do not repeat): see TRIED.md 11-28..11-30. Param sweeps are exhausted on 1.0; a global pointer
+to I_fround is a stand-in, not source.
