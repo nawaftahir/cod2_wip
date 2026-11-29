@@ -160,7 +160,11 @@ void Com_ScriptErrorDrop( const char *msg, ... )
 	pi = &parse->parseInfo[parse->parseInfoNum];
 
 	va_start( va, msg );
+#if GFX_VERSION >= 13
+	_vsnprintf( string, sizeof( string ), msg, va );  // 1.3 bounds the buffer
+#else
 	vsprintf( string, msg, va );
+#endif
 
 	if ( parse->parseInfoNum )
 	{
@@ -183,7 +187,11 @@ void Com_ScriptWarning( const char *msg, ... )
 	pi = &parse->parseInfo[parse->parseInfoNum];
 
 	va_start( va, msg );
+#if GFX_VERSION >= 13
+	_vsnprintf( string, sizeof( string ), msg, va );  // 1.3 bounds the buffer
+#else
 	vsprintf( string, msg, va );
+#endif
 
 	if ( parse->parseInfoNum )
 	{

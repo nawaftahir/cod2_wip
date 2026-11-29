@@ -5559,3 +5559,5 @@ Reverted all.
 - r_glob (1.3 SMP state) defined in r_init before ri, or between ri and dx: always lands at 101d4cd0, ri stays 101d49d0 (retail 101d49d8). Open.
 - CRITICAL_SECTION defined in r_init: lands between dx and ri (ri -> 101d49e8), -0.9%. Moved to r_jpeg.cpp (retail address).
 - (resolved) r_glob placement: it was never a separate global; it is the tail of 1.3 DxGlobals.
+2026-11-29 gfx 1.3: RB_GetLightingAtPoint plain (int) cast (retail _ftol2 at 10036850) kills rb_light inner drift (-80 -> 0); whole-file 49.139 -> 48.339 (rdata shift, kept for structure). RB_SetAnisotropy/RB_GetSamplerFilterModes caps-gated filters (1003dcb0/1003ddb0 PINNED): rb_state inner 32 -> 0, 50.091%. q_parse ScriptErrorDrop/Warning _vsnprintf (push 0x1000 PINNED): q_parse inner 32 -> 0, score flat.
+2026-11-29 gfx 1.3: nine thread forwarders in common.cpp (retail 100623e0..10062490): 50.091 -> 49.658, stashed (git stash). Retail has them; recheck after common.obj callers are in place.
