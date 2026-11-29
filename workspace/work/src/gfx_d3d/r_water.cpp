@@ -30,7 +30,12 @@ __declspec(noinline) void R_WaterHkt(water_t *water, complex_t *H, float time)
     int phase;
     for (n = -water->N / 2; n < water->N / 2; ++n)
     {
+#if GFX_VERSION >= 13
+        // 1.3 centres both axes (PINNED 1002c8d0)
+        for (m = -water->M / 2; m < water->M / 2; ++m)
+#else
         for (m = 0; m < water->M; ++m)
+#endif
         {
             if (water->wTerm[index] == 0.0f)
             {
