@@ -5571,3 +5571,4 @@ Reverted all.
 - Material_InitRawMaterial / Material_Init extra push esi/ecx: our callee choices clobber esi; follows Material_Register.
 - R_InitFrameBackendData: only a lea scheduling tie left (commands lea before vs after viewParmCount store).
 2026-11-29 gfx 1.3 thread forwarders retried on HEAD 480c43d4+: 46.724 -> 49.483, all nine map to retail 10062410..10062490. Kept; parked branch deleted. R_CreateDevice flags: 'HW + (enabled != 0) * MT' gives setne+lea, one mov eax,ecx copy short of retail (kept). R_EnumerateDisplayModes slot swap and Material_Register late esi save are the same open 1.0 ties (TRIED 4967/5424, 5290).
+2026-11-29 gfx 1.3 q_parse: the earlier 'score flat' for _vsnprintf was a stale q_parse.obj (make does not track the -D change). Clean obj: both fns match retail; 49.483 -> 48.025 from downstream offset. Also pass GFX_VERSION to CLFLAGS. Always delete objs whose #if changed when no source dependency fires.
