@@ -1235,6 +1235,10 @@ static void RB_RenderDrawSurfList(GfxDrawSurf *drawSurfs, int count, int techniq
     float materialTime = 0.0f, previousTime = 3.402823466e+38F;
     bool ignored = false, previousWorldSpace = true, worldSpace = true;
     int depthRange = 0;
+#if GFX_VERSION >= 13
+    // 1.3 retail 1002f896: kept across the loop, the final restore tests it
+    int nextDepth = 0;
+#endif
     backEnd.currentEntity = (GfxEntity *)&backEnd.worldEntityReType;
     backEnd.currentEntityLighting = 0;
 #if GFX_VERSION >= 13
@@ -1345,7 +1349,10 @@ static void RB_RenderDrawSurfList(GfxDrawSurf *drawSurfs, int count, int techniq
                     MatrixSet44(backEnd.codeMatrixStack[backEnd.codeMatrixStackLevel].world.matrix[0].m,
                         entity->origin, entity->axis, entity->scale);
                     RB_ChangedWorldMatrix(entity->scale);
-                    int nextDepth = backEnd.currentEntity->renderFxFlags & 0x18;
+#if GFX_VERSION < 13
+                    int nextDepth;
+#endif
+                    nextDepth = backEnd.currentEntity->renderFxFlags & 0x18;
                     if (nextDepth != depthRange)
                     {
                         if (tess.indexCount || tess.optimizedIndexCount)
@@ -1381,6 +1388,9 @@ static void RB_RenderDrawSurfList(GfxDrawSurf *drawSurfs, int count, int techniq
         rb_tessTable[*drawSurf->surface](drawSurf->surface);
     }
     RB_EndTessSurface();
+#if GFX_VERSION >= 13
+    depthRange = nextDepth;
+#endif
     if (depthRange)
     {
         RB_SetDepthRange(0.0f, 1.0f);
