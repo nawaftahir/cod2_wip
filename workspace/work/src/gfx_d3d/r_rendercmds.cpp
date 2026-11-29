@@ -86,6 +86,16 @@ GfxCmdArray *s_cmdList;
 #if GFX_VERSION >= 13
 GfxBackEndData s_backEndData[2];  // PINNED stride 249d74, count 2 (1.3 R_CreateDynamicBuffers)
 #define s_backEndData s_backEndData[0]
+// 1.3 SMP state at 101d49cc; field names from KisakCOD r_glob, layout PINNED by use
+struct r_smp_glob_t
+{
+    int smpFrame;
+    Bool haveThreadOwnership;
+    Bool startedRenderThread;
+};
+extern r_smp_glob_t r_glob;
+extern const dvar_t *r_smp_backend;
+extern const dvar_t *r_smp_backend_allowed;
 #else
 static GfxBackEndData s_backEndData;
 #endif
@@ -329,9 +339,20 @@ void R_SkinGfxEntityCmd(GfxEntity *ent)
 }
 
 // PC 1.0 has no render thread, so the sync is empty; placed at the retail empty body 10020cf0.
+#if GFX_VERSION >= 13
+void R_SyncRenderThread()
+{
+    if (r_glob.startedRenderThread && !r_glob.haveThreadOwnership)
+    {
+        ri.Sys_Handshake();
+        r_glob.haveThreadOwnership = 1;
+    }
+}
+#else
 void R_SyncRenderThread()
 {
 }
+#endif
 
 // Name unconfirmed; PINNED 10020d00/26, retail keeps this out-of-line copy.
 void R_ResetCommandCounters()
@@ -340,6 +361,29 @@ void R_ResetCommandCounters()
     frontEndDataOut->commands.usedCritical = 0;
     frontEndDataOut->commands.lastCmd = 0;
 }
+
+#if GFX_VERSION >= 13
+// Kisak names; PINNED 1.3 10021000 and 10021020.
+void R_ReleaseThreadOwnership()
+{
+    if (r_glob.startedRenderThread && r_glob.haveThreadOwnership)
+    {
+        ri.Sys_SetEventA();
+        r_glob.haveThreadOwnership = 0;
+    }
+}
+
+void R_ToggleSmpFrameCmd()
+{
+    R_ReleaseThreadOwnership();
+    ri.Sys_WaitEventD();
+    GfxBackEndData *data = frontEndDataOut;
+    r_glob.smpFrame ^= 1;
+    R_InitFrameBackendData();
+    dx.frameData = (LONG)frontEndDataOut;
+    ri.Sys_SignalB((int)data);
+}
+#endif
 
 // Name unconfirmed; PINNED 10020d20/36, retail keeps this out-of-line copy.
 void R_FreeTempSkinBuffer()
@@ -355,9 +399,24 @@ void R_IssueRenderCommands()
 {
     R_AddCmdEndOfList();
     R_ResetCommandCounters();
+#if GFX_VERSION >= 13
+    if (r_smp_backend->current.enabled && r_smp_backend_allowed->current.enabled && !dx.deviceLost)
+    {
+        R_ToggleSmpFrameCmd();
+        return;
+    }
+    if (ri.Sys_IsMainThread())
+        R_SyncRenderThread();
+    RB_ExecuteRenderCommands(frontEndDataOut);
+    RB_EndFrame();
+    r_glob.smpFrame = 0;
+    R_InitFrameBackendData();
+    dx.frameData = 0;
+#else
     RB_ExecuteRenderCommands(frontEndDataOut);
     RB_EndFrame();
     R_InitFrameBackendData();
+#endif
 }
 
 void R_AbortRenderCommands()
@@ -435,7 +494,12 @@ void R_IssueDelayedDrawing(int marker)
 // PINNED 10021040/143: selecting a normal frame does not reset command counters.
 void R_InitFrameBackendData()
 {
+#if GFX_VERSION >= 13
+    frontEndDataOut = &(&s_backEndData)[r_glob.smpFrame];
+    R_FreeTempSkinBuffer();
+#else
     frontEndDataOut = &s_backEndData;
+#endif
     frontEndDataOut->frameCount = ++rg.frameCountInternal;
     R_UnlockSkinnedCache();
     int bufferFrame = (dx.dynamicBufferFrame + 1) % 2;

@@ -2627,8 +2627,15 @@ void RB_AdaptiveGpuSyncFinal()
 }
 
 // refexport slot 104 (Mac RB_IsGpuFenceFinished follows AbortRenderCommands).
+#if GFX_VERSION >= 13
+extern GfxBackEndData *frontEndDataOut;
+#endif
 int RB_IsGpuFenceFinished()
 {
+#if GFX_VERSION >= 13
+	if (dx.frameData == (LONG)frontEndDataOut)
+		return false;
+#endif
 	if (!dx.flushGpuQueryIssued)
 		return true;
 	if (!RB_IsGpuFinished())
@@ -2842,6 +2849,9 @@ void RB_BeginScene()
 void RB_EndFrame()
 {
     RB_LogPrint("***************** RB_SwapBuffers *****************\n\n\n");
+#if GFX_VERSION >= 13
+    InterlockedExchange(&dx.frameData, (LONG)backEndData);
+#endif
     HRESULT result = dx.windows[dx.targetWindowIndex].swapChain->Present(0, 0, 0, 0, 0);
     if (result < 0)
     {

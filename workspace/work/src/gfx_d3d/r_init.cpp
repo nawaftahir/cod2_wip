@@ -15,6 +15,17 @@ __declspec(align(128)) r_globals_t rg;
 int g_disableRendering;
 __declspec(align(128)) r_global_permanent_t rgp;
 DxGlobals dx;
+#if GFX_VERSION >= 13
+struct r_smp_glob_t
+{
+	int smpFrame;
+	Bool haveThreadOwnership;
+	Bool startedRenderThread;
+};
+r_smp_glob_t r_glob;  // PINNED 101d49cc, see r_rendercmds
+extern const dvar_t *r_smp_backend_allowed;
+void R_ReleaseThreadOwnership();
+#endif
 vidConfig_t vidConfig;
 
 
@@ -856,7 +867,14 @@ Bool R_CreateDevice(const GfxWindowParms *parms)
 	HWND hwnd = parms->hwnd;
 	D3DPRESENT_PARAMETERS present;
 	R_SetD3DPresentParameters(&present, parms);
+#if GFX_VERSION >= 13
+	r_smp_backend_allowed = ri.Dvar_FindVar("r_smp_backend_allowed");
+	HRESULT result = R_CreateDeviceInternal(hwnd, D3DCREATE_HARDWARE_VERTEXPROCESSING
+		| (r_smp_backend_allowed->current.enabled ? D3DCREATE_MULTITHREADED : 0), &present);
+	r_glob.haveThreadOwnership = 1;
+#else
 	HRESULT result = R_CreateDeviceInternal(hwnd, D3DCREATE_HARDWARE_VERTEXPROCESSING, &present);
+#endif
 	R_RestoreFpuControl();
 	if (result < 0)
 	{
@@ -873,6 +891,13 @@ Bool R_CreateDevice(const GfxWindowParms *parms)
 	ri.Dvar_SetModified(r_gamma);
 	R_InitSystems();
 	R_FinishAttachingToWindow(parms);
+#if GFX_VERSION >= 13
+	if (r_smp_backend_allowed->current.enabled)
+	{
+		R_ReleaseThreadOwnership();
+		ri.Sys_ResumeThread(1);
+	}
+#endif
 	return 1;
 }
 

@@ -61,6 +61,7 @@ const dvar_t *r_logFile;
 const dvar_t *r_skipBackEnd;
 #if GFX_VERSION >= 13
 const dvar_t *r_smp_backend;
+const dvar_t *r_smp_backend_allowed;  // exe dvar, found in R_CreateDevice
 #endif
 const dvar_t *r_norefresh;
 const dvar_t *r_swapInterval;
