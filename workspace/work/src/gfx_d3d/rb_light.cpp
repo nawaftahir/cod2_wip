@@ -377,13 +377,20 @@ float RB_GetLightingAtPoint(const GfxLightGrid *grid, const float *sampleOrigin,
 {
     int cellX, cellY, cellZ;
     float weights[3][2];
-    cellX = I_ffloor(sampleOrigin[0] - -131072.0f) >> 5;
+#if GFX_VERSION >= 13
+    // 1.3 truncates with a plain cast (_ftol2 at 10036850); the offset keeps it non-negative
+#define RB_GRID_FLOOR(x) ((int)(x))
+#else
+#define RB_GRID_FLOOR(x) I_ffloor(x)
+#endif
+    cellX = RB_GRID_FLOOR(sampleOrigin[0] - -131072.0f) >> 5;
     weights[0][1] = (sampleOrigin[0] - -131072.0f) * 0.03125f - cellX;
     weights[0][0] = 1.0f - weights[0][1];
-    cellY = I_ffloor(sampleOrigin[1] - -131072.0f) >> 5;
+    cellY = RB_GRID_FLOOR(sampleOrigin[1] - -131072.0f) >> 5;
     weights[1][1] = (sampleOrigin[1] - -131072.0f) * 0.03125f - cellY;
     weights[1][0] = 1.0f - weights[1][1];
-    cellZ = I_ffloor(sampleOrigin[2] - -131072.0f) >> 6;
+    cellZ = RB_GRID_FLOOR(sampleOrigin[2] - -131072.0f) >> 6;
+#undef RB_GRID_FLOOR
     weights[2][1] = (sampleOrigin[2] - -131072.0f) * 0.015625f - cellZ;
     weights[2][0] = 1.0f - weights[2][1];
     if (r_showLightGrid->current.enabled)
