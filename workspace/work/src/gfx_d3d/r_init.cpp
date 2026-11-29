@@ -330,7 +330,8 @@ void R_CreateDynamicIndexBuffer(r_ib_state_t *state, int bytes)
 
 // PINNED 10011b60/143: reserve the skin arena; committing it belongs elsewhere.
 #if GFX_VERSION >= 13
-extern GfxBackEndData s_backEndData[2];
+void R_InitTempSkinBuffers();
+void R_ShutdownTempSkinBuffers();
 #endif
 void R_CreateDynamicBuffers()
 {
@@ -343,8 +344,7 @@ void R_CreateDynamicBuffers()
 	R_CreateDynamicIndexBuffer(&dx.dynamicIndexBufferPool[0], 2097152);
 	dx.dynamicIndexBuffer = &dx.dynamicIndexBufferPool[0];
 #if GFX_VERSION >= 13
-	for (unsigned int frame = 0; frame < 2; ++frame)
-		s_backEndData[frame].tempSkinBuf = (byte *)ri.Z_VirtualReserveInternal(10485760);
+	R_InitTempSkinBuffers();
 #else
 	dx.tempSkinBuf = (byte *)ri.Z_VirtualReserveInternal(10485760);
 #endif
@@ -443,15 +443,7 @@ void R_ReleaseDynamicBuffers()
 				dx.skinnedCacheVbPool[index].buffer = 0;
 			} while (alwaysfails);
 #if GFX_VERSION >= 13
-	for (int frame = 0; frame < 2; ++frame)
-	{
-		if (s_backEndData[frame].tempSkinBuf)
-		{
-			ri.Z_VirtualFreeInternal(s_backEndData[frame].tempSkinBuf);
-			s_backEndData[frame].tempSkinBuf = 0;
-			s_backEndData[frame].tempSkinPos = 0;
-		}
-	}
+	R_ShutdownTempSkinBuffers();
 #else
 	if (dx.tempSkinBuf)
 	{
@@ -1129,14 +1121,13 @@ void R_InitModelDObj()
 }
 
 #if GFX_VERSION >= 13
-void RB_RenderThread();
+void R_InitRenderThread();
 
 // 1.3 only, PINNED 10013040; name from KisakBlack R_InitThreads.
 void R_InitThreads()
 {
 	ri.Printf(0, "Trying SMP acceleration...\n");
-	if (!ri.Sys_CreateThread(RB_RenderThread))
-		R_Error(ERR_FATAL, "Failed to create render thread");
+	R_InitRenderThread();
 	ri.Printf(0, "...succeeded.\n");
 }
 #endif
@@ -1201,6 +1192,9 @@ static void R_ShutdownStreams()
 void R_Shutdown(int destroyWindow)
 {
 	rg.registered = 0;
+#if GFX_VERSION >= 13
+	r_glob.startedRenderThread = 0;
+#endif
 	R_ShutdownStreams();
 	R_ShutdownBackendData();
 	R_ShutdownDebug();

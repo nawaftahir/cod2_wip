@@ -85,7 +85,6 @@ GfxCmdArray *s_cmdList;
 // PINNED 1042e780: normal frame storage, distinct from the embedded debug frame.
 #if GFX_VERSION >= 13
 GfxBackEndData s_backEndData[2];  // PINNED stride 249d74, count 2 (1.3 R_CreateDynamicBuffers)
-#define s_backEndData s_backEndData[0]
 // 1.3 SMP state at 101d49cc; field names from KisakCOD r_glob, layout PINNED by use
 struct r_smp_glob_t
 {
@@ -258,12 +257,25 @@ void R_AddCmdBeginView(int viewCount, const GfxSceneDef *sceneDef,
 // PINNED 10020b50/126: both index allocations belong to tess, not frame storage.
 void R_InitRenderCmds()
 {
+#if GFX_VERSION >= 13
+    for (int frame = 0; frame < 2; ++frame)
+    {
+        DebugGlobals *debugGlobals = &s_backEndData[frame].debugGlobals;
+        memset(debugGlobals, 0, sizeof(*debugGlobals));
+        debugGlobals->vertLimit = 4096;
+        debugGlobals->polyLimit = 512;
+        debugGlobals->stringLimit = 4096;
+        debugGlobals->lineLimit = 16384;
+        debugGlobals->plumeLimit = 4096;
+    }
+#else
     memset(&s_backEndData.debugGlobals, 0, sizeof(s_backEndData.debugGlobals));
     s_backEndData.debugGlobals.vertLimit = 4096;
     s_backEndData.debugGlobals.polyLimit = 512;
     s_backEndData.debugGlobals.stringLimit = 4096;
     s_backEndData.debugGlobals.lineLimit = 16384;
     s_backEndData.debugGlobals.plumeLimit = 4096;
+#endif
     tess.indices = (unsigned short *)ri.Hunk_AllocInternal(0x200000);
     tess.secondaryIndices = (unsigned short *)ri.Hunk_AllocInternal(0x200000);
     if (!frontEndDataOut)
@@ -276,10 +288,46 @@ void R_InitRenderCmds()
     }
 }
 
+#if GFX_VERSION >= 13
+void R_ShutdownBackendData()
+{
+    for (int frame = 0; frame < 2; ++frame)
+        R_ShutdownDebugEntry(&s_backEndData[frame].debugGlobals);
+}
+
+// 1.3 only, PINNED 10020e10/10020e40/10020e80; first two names unconfirmed, the last from KisakCOD.
+void R_InitTempSkinBuffers()
+{
+    for (unsigned int frame = 0; frame < 2; ++frame)
+        s_backEndData[frame].tempSkinBuf = (byte *)ri.Z_VirtualReserveInternal(10485760);
+}
+
+void R_ShutdownTempSkinBuffers()
+{
+    for (int frame = 0; frame < 2; ++frame)
+    {
+        if (s_backEndData[frame].tempSkinBuf)
+        {
+            ri.Z_VirtualFreeInternal(s_backEndData[frame].tempSkinBuf);
+            s_backEndData[frame].tempSkinBuf = 0;
+            s_backEndData[frame].tempSkinPos = 0;
+        }
+    }
+}
+
+void RB_RenderThread();
+void R_Error(errorParm_t code, const char *fmt, ...);
+void R_InitRenderThread()
+{
+    if (!ri.Sys_CreateThread(RB_RenderThread))
+        R_Error(ERR_FATAL, "Failed to create render thread");
+}
+#else
 void R_ShutdownBackendData()
 {
     R_ShutdownDebugEntry(&s_backEndData.debugGlobals);
 }
+#endif
 
 // PINNED 10020be0/153: the PC renderer executes all eight frontend cases inline.
 static void R_ProcessFrontendCmdInternal(int type, void *data, int context)
@@ -495,7 +543,7 @@ void R_IssueDelayedDrawing(int marker)
 void R_InitFrameBackendData()
 {
 #if GFX_VERSION >= 13
-    frontEndDataOut = &(&s_backEndData)[r_glob.smpFrame];
+    frontEndDataOut = &s_backEndData[r_glob.smpFrame];
     R_FreeTempSkinBuffer();
 #else
     frontEndDataOut = &s_backEndData;
