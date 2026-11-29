@@ -5637,3 +5637,4 @@ Reverted all.
 2026-11-29 3-param sweeps (b list: BuildLightmapMergability, TessSunBillboard(Dx7), ApplyGlowFilter, CreateOccluderEdgePlane, IsOccluderOutsideView, DrawCellEntities, CullModelEntity, AddVisibleSurfacesInCell, AddCullGroup, AddCellCullGroups, AddWorldSurfacesByCell): no gain. 3-param sweeps now exhausted.
 2026-11-29 2-param sweeps (first half): R_IsShadowReceiverOutside swapped +6 (1829221, landed); rest no gain.
 2026-11-29 2-param sweeps second half: no gain. Param-order sweeps exhausted for 2/3/4+ param static helpers of unmatched fns.
+2026-11-30 gfx 1.3 aligner probe: global `int (*volatile p)(float) = I_fround;` in r_water.cpp (GFX 13) -> aligners 36 -> 15, Hkt + TestTransform self-align as retail, but 3 retail aligners lost and score 49.245 -> 41.242 (extra data). Not source; reverted. Shows the lever is the I_fround level edge, not the leaf body.
