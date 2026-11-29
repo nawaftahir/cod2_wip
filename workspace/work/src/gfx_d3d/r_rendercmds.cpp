@@ -972,16 +972,21 @@ void R_EndFrame()
 {
     if (!rg.registered)
         return;
+#if GFX_VERSION < 13
     RB_AdaptiveGpuSyncTarget();
+#endif
     R_UnlockSkinnedCache();
     ri.CL_UpdateDebugData();
     R_TransferDebugGlobals(&frontEndDataOut->debugGlobals);
     R_IssueRenderCommands();
+#if GFX_VERSION < 13
+    // 1.3 frees the temp skin buffer per frame in R_InitFrameBackendData
     if (R_TEMP_SKIN->tempSkinPos)
     {
         ri.Z_VirtualDecommitInternal(R_TEMP_SKIN->tempSkinBuf, R_TEMP_SKIN->tempSkinPos);
         R_TEMP_SKIN->tempSkinPos = 0;
     }
+#endif
 }
 
 // PINNED 10021ff0: API59 slot49; save before unlocking the original cache.
@@ -1009,6 +1014,9 @@ void R_EndDebugFrame()
     frontEndDataOut->commands.usedTotal = 0;
     frontEndDataOut->commands.usedCritical = 0;
     frontEndDataOut->commands.lastCmd = 0;
+#if GFX_VERSION >= 13
+    R_SyncRenderThread();
+#endif
     RB_ExecuteRenderCommands(frontEndDataOut);
     RB_EndFrame();
     s_cmdList = s_debugFrameGlob.restoreCmdList;
