@@ -5587,3 +5587,9 @@ Reverted all.
 2026-11-29 gfx 1.3 late-save class, Image_RebuildCosinePowerMap (1000d340): retail 1.0 = ours (0x2004 frame, ebx/esi/edi saved on entry); retail 1.3 has 0x2000, saves esi/edi after the renderer test and pushes ebx right before its first def (mov ebx,0x32), early exit jumps to a pop-free add esp/ret. All callees (RB_UnbindImage, Image_Create2DTexture, Image_BuildSpecularityMap, Image_UploadData) match retail 1.3, so callee clobber sets are not the trigger.
 - pixels[] declared after the early return: identical code.
 - /Os for all 1.3 TUs: frame-pointer form (push ebp, 0x2008), 9.171%; not it. Reverted.
+2026-11-29 gfx 1.3 global flag sweep (~/gfx_tools/g13/flagsweep.sh, clean 1.3 builds; aligner = 83 e4 f8 count, retail 1.3 18, retail 1.0 36):
+  none 36 / 50.971%; /arch:SSE 36 / 12.010%; /arch:SSE2 36 / 11.969%; /G5 and /G6 36 / 50.971% (sha identical to none);
+  /GS 36 / 39.059% (adds cookies, retail 1.3 has none; Image_RebuildCosinePowerMap still saves on entry);
+  /Oi- 49 / 33.951%; /Ob1 39 / 11.393%; /Op 50 / 14.440%; /Op- = none. No flag lowers the aligner count or gives the late saves.
+  /Zi off not run (release13.sh pins DBG=1). MSVC 7.1 has no /fp switch.
+- Rich 1.0 vs 1.3: all entries equal except (15,3077) 48 -> 49 and (95,3077) 149 -> 148. (100,3077) = 121 in both, equal to our 121 /GL TUs (57 gfx_d3d + 46 jpeg + 7 universal + 1 qcommon + 10 unknown), so prodid 100 is the /GL objects; 15 and 95 are library objects (static CRT/SDK). One library object changed producer type in 1.3 (HYPOTHESIS: CRT piece such as _ftol2, which 1.3 calls from RB_GetLightingAtPoint). No change in the compiled-TU set.
