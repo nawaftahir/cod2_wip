@@ -1125,8 +1125,8 @@ void Material_ClearAll();
 void R_UnlockSkinnedCache();
 
 typedef char rendererShutdownLayoutCheck[(sizeof(MaterialGlobals) == 0x299c
-	&& offsetof(refimport_t, Dvar_UnregisterSystem) == 0x88
-	&& offsetof(refimport_t, Cmd_RemoveCommand) == 0x108) ? 1 : -1];
+	&& offsetof(refimport_t, Dvar_UnregisterSystem) == (GFX_VERSION >= 13 ? 0x8c : 0x88)
+	&& offsetof(refimport_t, Cmd_RemoveCommand) == (GFX_VERSION >= 13 ? 0x10c : 0x108)) ? 1 : -1];
 
 // PINNED 10013030/68: clear streams if device is active.
 static void R_ShutdownStreams()

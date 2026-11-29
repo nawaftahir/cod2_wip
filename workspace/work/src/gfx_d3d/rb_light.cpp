@@ -18,7 +18,7 @@ typedef char gridLayoutCheck[(sizeof(GfxLightGridPoint) == 8
     && sizeof(GfxLightGridColors) == 24
     && sizeof(GfxLightGrid) == 16
     && offsetof(GfxBackEndData, debugGlobals) == 0x249d18
-    && offsetof(refimport_t, CM_BoxSightTrace) == 0x168) ? 1 : -1];
+    && offsetof(refimport_t, CM_BoxSightTrace) == (GFX_VERSION >= 13 ? 0x16c : 0x168)) ? 1 : -1];
 bool RB_FindGridPoint(const GfxLightGrid *grid, int x, int y, int z, int *index);
 void RB_AccumulateGridColors(vec4_t *out, const GfxLightGridColors *colors, float weight);
 void RB_ScaleGridColors(vec4_t *out, float scale);

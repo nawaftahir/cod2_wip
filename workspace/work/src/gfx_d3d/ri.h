@@ -90,6 +90,9 @@ struct refimport_t
     void (*Sys_ShowSplashWindow)();
     void (*Sys_HideSplashWindow)();
     void (*Sys_LoadingKeepAlive)();
+#if GFX_VERSION >= 13
+    const dvar_t * (*Dvar_FindVar)(const char *dvarName);  // 1.3 client CL_InitRef
+#endif
     const dvar_t * (*Dvar_RegisterBool)(const char *dvarName, int value, int flags);
     const dvar_t * (*Dvar_RegisterInt)(const char *dvarName, int value, int min, int max, int flags);
     const dvar_t * (*Dvar_RegisterFloat)(const char *dvarName, float value, float min, float max, int flags);
@@ -178,7 +181,23 @@ struct refimport_t
     void (*DB_EnumXAssets)(int type, void (*func)(union XAssetHeader, void *), void *data, int overrides);
     void *(*Sys_GetValue)(int valueIndex);  // client 0x45f950 body: threadValues[valueIndex]
     int (*Sys_IsMainThread)();  // client 0x45f920 body: GetCurrentThreadId() == main thread id
+#if GFX_VERSION >= 13
+    // 1.3 thread slots, order from the 1.3 client CL_InitRef
+    int (*Sys_IsSecondThread)();
+    void (*Sys_ResumeThread)(int index);
+    int (*Sys_CreateThread)(void (*threadMain)());
+    void (*Sys_Handshake)();
+    void (*Sys_SetEventA)();
+    void (*Sys_SignalB)(int value);
+    void (*Sys_WaitEventD)();
+    void (*Sys_SignalCWaitA)();
+    long (*Sys_ClearFlag)();
+    int (*Sys_EventAPending)();
+    void (*Sys_WaitEventB)();
+    void (*Sys_SetEventD)();
+#else
     void (*slot113)();  // unidentified
+#endif
     void (*DObjGetBounds)(const DObj *obj, vec_t *mins, vec_t *maxs);
     XSurface * (*DObjGetSurface)(const DObj *obj, int modelIndex, int subMatIndex, int lod);  // Mac order between pinned neighbours
     int (*DObjGetNumModels)(const DObj *obj);

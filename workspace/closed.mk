@@ -39,6 +39,10 @@ CFLAGS := /nologo /c /O2 /GL /MT /TP /DNDEBUG /DWIN32 /D_WIN32 /DWIN32_LEAN_AND_
 	/FIstdint.h /FImsvc_c89.h /FImsvc_gcc_compat.h /FIwin32_compat.h /FIfloat.h /FIprocess.h \
 	/DCOD2_PATCH_10 /D_GNU_SOURCE=1 /Disfinite=_finite /Dvsnprintf=_vsnprintf /Dsnprintf=_snprintf \
 	/IZ:\\w\\src\\shims /IZ:\\w\\src\\shims\\msvc /IZ:\\w\\src\\shims\\posix /IZ:\\w\\src\\opencod2\\headers /IZ:\\w\\src\\opencod2 /IZ:\\w\\$(subst /,\\,$(SRCDIR)) $(if $(wildcard $(SRCDIR)/gfx_d3d),,/IZ:\\w\\src\\claude) /I. /IZ:\\dxsdk\\Include
+# GFX_VERSION=13 builds the 1.3 dll; unset = 1.0
+ifdef GFX_VERSION
+CFLAGS += /DGFX_VERSION=$(GFX_VERSION)
+endif
 ifdef DBG
 CFLAGS += /Zi
 CLFLAGS += /Zi

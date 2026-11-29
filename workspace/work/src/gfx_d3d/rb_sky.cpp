@@ -209,7 +209,7 @@ struct GfxSunParams
 struct GfxSunWorldView { byte beforeSun[0x160]; GfxSunParams sun; };
 typedef char sunWorldLayoutCheck[(sizeof(GfxSunParams) == 96
     && offsetof(GfxSunWorldView, sun.sunFxPosition) == 0x1b4
-    && offsetof(refimport_t, CM_BoxSightTrace) == 90 * 4) ? 1 : -1];
+    && offsetof(refimport_t, CM_BoxSightTrace) == (GFX_VERSION >= 13 ? 0x16c : 90 * 4)) ? 1 : -1];
 extern const float identityMatrix44[4][4];
 extern const dvar_t *r_drawSun;
 void RB_BeginSurface(const Material *material, int technique, int lightmap);

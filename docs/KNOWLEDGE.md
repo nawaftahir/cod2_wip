@@ -351,3 +351,21 @@ PINNED 2026-11-25: bindcheck extent blind spot: a private static whose name is d
 3701 of 3985 fns (818 KB) are found byte-equal in retail 1.3 gfx_d3d_mp_x86_s.dll; 141 match 1.0 only (39 KB:
 1.3 source or LTCG changes); 142 match neither (the 1.0 residue); 1 matches 1.3 only (64 B). 1.2 and 1.3 have the same
 section sizes (.text 0x10a570). So one source tree covers most of 1.3; a 1.3 target starts from this tree.
+
+## 1.3 build (gfx/13, 2026-11-29)
+Switch: `GFX_VERSION=13` make variable -> `/DGFX_VERSION=13` (closed.mk); unset = 1.0. Build `~/gfx_tools/scripts/release13.sh`
+(obj dir build/codex_boundsoutside_1016_13), score `so13.py DLL [anchor]`. Map our fns to 1.3: `map13.py MAP DLL` (out ~/gfx_tools/g13/map.txt).
+- PINNED: 1.3 R_RegisterDvars adds `r_smp_backend` = RegisterBool(1, 0x2000) between r_skipBackEnd and r_norefresh (name SUPPORTED by KisakBlack).
+- PINNED: 1.3 refimport_t = 181 slots: Dvar_FindVar after Sys_LoadingKeepAlive (+4), and 1.0 slot113 becomes 12 thread slots
+  Sys_IsSecondThread..Sys_SetEventD (order and names from the SHA-identical 1.3 client CL_InitRef / oc com_math.h). 1.0 slot113 sits where
+  1.3 has Sys_IsSecondThread (same common.obj forwarder position 100623e0): SUPPORTED that slot113 = Sys_IsSecondThread.
+- PINNED: 1.3 common.obj forwarders after Sys_IsMainThread: IsSecondThread (jmp), ResumeThread(int), CreateThread(fn).
+- PINNED: new r_init fn at 1.3 10013040 (64 B, between R_InitModelDObj and R_Init): Printf "Trying SMP acceleration...",
+  if (!ri.Sys_CreateThread(10034370)) ri.Error(0, "Failed to create render thread"), Printf "...succeeded." (Kisak: R_InitThreads
+  with R_InitRenderThread inlined). Thread main 10034370 is new in rb_backend (setjmp on Sys_GetValue(2), loop on thread events);
+  1.3 refexport gains this init fn after UpdateEffectsNonBolt.
+- PINNED: RB_IsGpuFenceFinished sits at 1.3 10013380 in r_init (after R_TrackStatistics), GetRefAPI after it.
+- .data: raw size equal; bss grows 0x253e00. HYPOTHESIS: a second GfxCmdArray (s_cmdList is 0x249d88) for SMP double buffering.
+- Score: 1.0 build vs 1.3 = 38.947%; first GFX_VERSION=13 build (dvar + ri slots + forwarders) = 40.848%.
+- Drift profile (1.3 minus ours): r_dvars +32, r_init +464 (StoreDirect3DCaps, CreateDynamicBuffers, ReleaseDynamicBuffers,
+  CreateDevice, new SMP init, GetRefAPI, RecoverLostDevice/R_Error), r_rendercmds +~300, total .text +0x4e0.

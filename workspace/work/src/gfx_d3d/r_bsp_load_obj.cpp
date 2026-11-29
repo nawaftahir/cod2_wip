@@ -18,8 +18,8 @@ typedef char staticModelEntityLayoutCheck[(sizeof(GfxStaticModelInstance) == 96
     && offsetof(GfxWorld, smodelLightingSunVisTable) == 0x130
     && offsetof(GfxBspLoad, fileBase) == 4
     && offsetof(dheader_t, lumps) + sizeof(lump_t) * 37 == 0x130
-    && offsetof(refimport_t, XModelBad) == 0x178
-    && offsetof(refimport_t, XModelGetFlags) == 0x198) ? 1 : -1];
+    && offsetof(refimport_t, XModelBad) == (GFX_VERSION >= 13 ? 0x17c : 0x178)
+    && offsetof(refimport_t, XModelGetFlags) == (GFX_VERSION >= 13 ? 0x19c : 0x198)) ? 1 : -1];
 
 extern GfxWorld s_world;
 extern const dvar_t *r_showGroundLit;
@@ -1103,7 +1103,7 @@ void R_LoadPortalVerts(GfxBspLoad *load)
 }
 
 typedef char planeSlotCheck[offsetof(refimport_t, CM_GetPlaneNum)
-    - offsetof(refimport_t, Hunk_AllocInternal) == 0x240 ? 1 : -1];
+    - offsetof(refimport_t, Hunk_AllocInternal) == (GFX_VERSION >= 13 ? 0x270 : 0x240) ? 1 : -1];
 void PerpendicularVector(const vec3_t src, vec3_t dst);
 
 // PINNED 10004170: lump 24, then cell portal indices become pointers.
@@ -1290,7 +1290,7 @@ void R_LoadSun(const char *name, sunflare_t *sun);
 void R_RegisterOutdoorImage(GfxWorld *world);
 void Com_StripExtension(const char *in, char *out);
 
-typedef char loadWorldSlotCheck[(offsetof(refimport_t, Cbuf_ExecuteText) - offsetof(refimport_t, Printf) == 0x114
+typedef char loadWorldSlotCheck[(offsetof(refimport_t, Cbuf_ExecuteText) - offsetof(refimport_t, Printf) == (GFX_VERSION >= 13 ? 0x118 : 0x114)
     && offsetof(refimport_t, Com_GetBsp) - offsetof(refimport_t, Cbuf_ExecuteText) == 0xc
     && offsetof(refimport_t, Hunk_AllocInternal) - offsetof(refimport_t, Printf) == 0xc) ? 1 : -1];
 

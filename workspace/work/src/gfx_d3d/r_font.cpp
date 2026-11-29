@@ -18,7 +18,7 @@ int R_TextHeight(Font_s *font);
 
 void R_AddCmdDrawTextWithCursor(const char *text, int maxChars, FontHandle font, float x, float y, float xScale, float yScale, const vec_t *color, int style, int cursorPos, char cursor);
 
-typedef char consoleIconImportCheck[(offsetof(refimport_t, CL_GetHudMsgIconMaterialName) == 0x2a0) ? 1 : -1];
+typedef char consoleIconImportCheck[(offsetof(refimport_t, CL_GetHudMsgIconMaterialName) == (GFX_VERSION >= 13 ? 0x2d0 : 0x2a0)) ? 1 : -1];
 
 void R_AddCmdDrawStretchPic(float x, float y, float w, float h,
     float s0, float t0, float s1, float t1, const float *color, Material *material);

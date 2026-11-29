@@ -13,9 +13,9 @@ struct FontFileHeader
 };
 typedef char fontFileLayoutCheck[(sizeof(FontFileHeader) == 16 && sizeof(Font_s) == 20
     && sizeof(Glyph) == 24 && offsetof(Font_s, glyphs) == 16
-    && offsetof(refimport_t, FS_FOpenFileRead) == 0x13c
-    && offsetof(refimport_t, FS_FCloseFile) == 0x154
-    && offsetof(refimport_t, FS_Read) == 0x158
+    && offsetof(refimport_t, FS_FOpenFileRead) == (GFX_VERSION >= 13 ? 0x140 : 0x13c)
+    && offsetof(refimport_t, FS_FCloseFile) == (GFX_VERSION >= 13 ? 0x158 : 0x154)
+    && offsetof(refimport_t, FS_Read) == (GFX_VERSION >= 13 ? 0x15c : 0x158)
     && offsetof(r_global_permanent_t, defaultMaterial) == 0x102c) ? 1 : -1];
 
 Font_s *R_LoadFont(const char *name, int imageTrack)

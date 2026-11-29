@@ -131,7 +131,7 @@ typedef char dynamicBufferLayoutCheck[(sizeof(r_ib_state_t) == 12
     && offsetof(DxGlobals, dynamicIndexBufferPool) == 0x2d80
     && offsetof(DxGlobals, dynamicIndexBuffer) == 0x2d8c
     && offsetof(DxGlobals, dynamicVertexBuffer) == 0x2db4
-    && offsetof(refimport_t, Sys_DirectXFatalError) == 0x54) ? 1 : -1];
+    && offsetof(refimport_t, Sys_DirectXFatalError) == (GFX_VERSION >= 13 ? 0x54 : 0x54)) ? 1 : -1];
 
 void R_FatalBufferLockError(HRESULT result);
 

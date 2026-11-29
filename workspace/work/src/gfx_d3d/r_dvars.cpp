@@ -59,6 +59,9 @@ const dvar_t *r_objectiveColorDx7Min;
 const dvar_t *r_objectiveColorDx7Max;
 const dvar_t *r_logFile;
 const dvar_t *r_skipBackEnd;
+#if GFX_VERSION >= 13
+const dvar_t *r_smp_backend;
+#endif
 const dvar_t *r_norefresh;
 const dvar_t *r_swapInterval;
 const dvar_t *r_aaAlpha;
@@ -222,6 +225,9 @@ void R_RegisterDvars()
 	r_objectiveColorDx7Max = ri.Dvar_RegisterColor("r_objectiveColorDx7Max", 1.0f, 0.7f, 0.2f, 1.0f, 0x2000);
 	r_logFile = ri.Dvar_RegisterInt("r_logFile", 0, 0, INT_MAX, 0x2000);
 	r_skipBackEnd = ri.Dvar_RegisterBool("r_skipBackEnd", 0, 0x2080);
+#if GFX_VERSION >= 13
+	r_smp_backend = ri.Dvar_RegisterBool("r_smp_backend", 1, 0x2000);
+#endif
 	r_norefresh = ri.Dvar_RegisterBool("r_norefresh", 0, 0x2080);
 	r_swapInterval = ri.Dvar_RegisterBool("r_swapInterval", 0, 0x2021);
 	r_aaAlpha = ri.Dvar_RegisterEnum("r_aaAlpha", s_aaAlphaNames, 1, 0x2001);

@@ -69,9 +69,9 @@ __declspec(align(128)) SkinBuffers g_skinBuffers[1];
 
 // PINNED 10020cb0/10020cc0 and client CL_InitRef: API59 imports166/165.
 typedef char effectImportOffsets[
-    (offsetof(refimport_t, FX_UpdateBolt) == 166 * 4 &&
-     offsetof(refimport_t, FX_UpdateNonBolt) == 165 * 4 &&
-     sizeof(refimport_t) == 169 * 4) ? 1 : -1];
+    (offsetof(refimport_t, FX_UpdateBolt) == (GFX_VERSION >= 13 ? 0x2c8 : 166 * 4) &&
+     offsetof(refimport_t, FX_UpdateNonBolt) == (GFX_VERSION >= 13 ? 0x2c4 : 165 * 4) &&
+     sizeof(refimport_t) == (GFX_VERSION >= 13 ? 181 : 169) * 4) ? 1 : -1];
 
 // PINNED 101e4a00: saved frame pointers, lock flag and the debug frame payload.
 __declspec(align(128)) GfxDebugFrameGlob s_debugFrameGlob;
@@ -166,13 +166,13 @@ typedef char frameDvarLayoutCheck[(offsetof(dvar_t, reset) == 0x10
     && offsetof(r_global_permanent_t, world) == 0x109c
     && offsetof(DxGlobals, renderTargets) + 6 * sizeof(GfxRenderTarget)
         + offsetof(GfxRenderTarget, colorSurface) == 0x2cac
-    && offsetof(refimport_t, Dvar_ClearModified) == 0x94
-    && offsetof(refimport_t, CL_FlushDebugData) == 0x12c
-    && offsetof(refimport_t, XModelSetTestLods) == 0x184) ? 1 : -1];
+    && offsetof(refimport_t, Dvar_ClearModified) == (GFX_VERSION >= 13 ? 0x98 : 0x94)
+    && offsetof(refimport_t, CL_FlushDebugData) == (GFX_VERSION >= 13 ? 0x130 : 0x12c)
+    && offsetof(refimport_t, XModelSetTestLods) == (GFX_VERSION >= 13 ? 0x188 : 0x184)) ? 1 : -1];
 
 // PINNED 10021f90: API59 slot48 and import74 precede frame submission.
 typedef char frameDebugImportOffset[
-    offsetof(refimport_t, CL_UpdateDebugData) == 74 * 4 ? 1 : -1];
+    offsetof(refimport_t, CL_UpdateDebugData) == (GFX_VERSION >= 13 ? 0x12c : 74 * 4) ? 1 : -1];
 
 void R_UpdateGfxEntityBounds(GfxEntity *ent);
 void R_SkinGfxEntity(GfxEntity *ent);

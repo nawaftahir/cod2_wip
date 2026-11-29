@@ -214,11 +214,29 @@ int Sys_IsMainThread()
     return ri.Sys_IsMainThread();
 }
 
+#if GFX_VERSION >= 13
+// 1.3 forwarders at 100623e0..; slot names from the 1.3 client CL_InitRef
+int Sys_IsSecondThread()
+{
+    return ri.Sys_IsSecondThread();
+}
+
+void Sys_ResumeThread(int index)
+{
+    ri.Sys_ResumeThread(index);
+}
+
+int Sys_CreateThread(void (*threadMain)())
+{
+    return ri.Sys_CreateThread(threadMain);
+}
+#else
 // Name unconfirmed; PINNED 10061fa0, forwards import slot 113.
 void RI_Slot113()
 {
     ri.slot113();
 }
+#endif
 
 const char *XModelGetName(const XModel *model)
 {
