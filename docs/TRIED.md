@@ -5601,3 +5601,8 @@ Reverted all.
 - RB_EndSurface direct call count: ours 80, retail 1.3 77 (3 callers differ: inlined or tail-jumped in retail). Open lead.
 - If the align need stops propagating because retail compiles a caller before its callee, retail needs a cut on this path; none of the new SMP edges here (R_SyncRenderThread, R_IssueRenderCommands, RB_RenderFrame/Thread) closes a cycle in ours. Not proven for retail.
 - Pitfall: a flag-sweep leaves objs compiled with the last flag; an incremental relink after it scored 39.059% (/GS objs). Always delete obj after a sweep.
+2026-11-29 gfx 1.3 RB_EndSurface callers (~/gfx_tools/g13/callers.py + rsym.py): ours vs retail 1.3 differ in 3 sites, all tail calls in retail:
+  RB_DrawGlowImage (retail jmp, ours call), RB_EndTessSurface (retail jmp, ours push ecx/call/pop ecx), RB_DrawTriangles (one call -> jmp; ours has the aligner frame).
+- The ours-only 'push ecx ... pop ecx' around the call (no local) is the caller padding esp so the callee runs 8-aligned; it blocks the tail jmp. Same thing as Image_RebuildCosinePowerMap 0x2004 vs 0x2000 (4 B pad) and its early saves.
+- Those callees are byte-identical to retail 1.3. Image_GenerateSpecularity pads for Image_BuildSpecularityMap in BOTH ours and retail, while Image_RebuildCosinePowerMap pads only in ours: same callee, so the difference is caller-side (what c2 knows about the caller's own entry alignment), not callee need. SUPPORTED, not PINNED.
+- Render commands are dispatched through the same table (call [ecx*4+10190518]) in ours and retail 1.3.
