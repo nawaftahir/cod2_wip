@@ -74,7 +74,7 @@ void R_DrawShadowCookies(int viewIndex, const GfxViewParms *viewParms,
 static bool R_CompareShadowCandidates(const ShadowCandidate &a, const ShadowCandidate &b);
 static void R_GetShadowLightAxis(vec3_t *axis);
 static void R_SetShadowViewParms(GfxViewParms *view, const float *mins, const float *maxs);
-static bool R_IsShadowReceiverOutside(const float *bounds, const DpvsPlane *planes);
+static bool R_IsShadowReceiverOutside(const DpvsPlane *planes, const float *bounds);
 static void R_AddShadowReceivers(ShadowCookie *cookie, int sourceCount, int casterIndex);
 static void R_CreateShadowCookie(const GfxViewParms *viewParms, int sourceCount,
     int entIndex, float fade, ShadowCookieList *shadows);
@@ -188,7 +188,7 @@ static void R_SetShadowViewParms(GfxViewParms *view, const float *mins, const fl
 }
 
 // PINNED 10027540/69: all five planes test the far corner of receiver bounds.
-static bool R_IsShadowReceiverOutside(const float *bounds, const DpvsPlane *planes)
+static bool R_IsShadowReceiverOutside(const DpvsPlane *planes, const float *bounds)
 {
     for (int i = 0; i != 5; ++i)
     {
@@ -229,7 +229,7 @@ static void R_AddShadowReceivers(ShadowCookie *cookie, int sourceCount, int cast
             bounds = scene.sceneEnts[entIndex].curMins;
         else
             continue;
-        if (R_IsShadowReceiverOutside(bounds, planes))
+        if (R_IsShadowReceiverOutside(planes, bounds))
             continue;
         scene.drawSurfs[cookie->firstUnusedDrawSurf] = *surf;
         ++cookie->firstUnusedDrawSurf;

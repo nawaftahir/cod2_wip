@@ -5552,3 +5552,4 @@ Reverted all.
 2026-11-29 R_MarkFragments opencod2 shape: normals[5] = -normals[4] -> so 864646 (size shift); early 'if (surfCount <= 0) return 0' -> 864638. Both reverted.
 2026-11-29 3-param sweeps (a list): R_AddStaticModelToCell (2,1,0) +6, R_DebugModelSurfaces (2,1,0) +2, together 1829215 (landed); rest of the a list no gain.
 2026-11-29 3-param sweeps (b list: BuildLightmapMergability, TessSunBillboard(Dx7), ApplyGlowFilter, CreateOccluderEdgePlane, IsOccluderOutsideView, DrawCellEntities, CullModelEntity, AddVisibleSurfacesInCell, AddCullGroup, AddCellCullGroups, AddWorldSurfacesByCell): no gain. 3-param sweeps now exhausted.
+2026-11-29 2-param sweeps (first half): R_IsShadowReceiverOutside swapped +6 (1829221, landed); rest no gain.
