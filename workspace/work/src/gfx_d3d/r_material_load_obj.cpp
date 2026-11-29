@@ -88,8 +88,8 @@ static Bool Material_MatchToken(const char **text, const char *match);
 
 typedef char MtlStateMapRuleSize[(sizeof(MaterialStateMapRule) == 32) ? 1 : -1];
 typedef char MtlStateMapSize[(sizeof(MaterialStateMap) == 48) ? 1 : -1];
-typedef char DxBlendOpOffset[(offsetof(DxGlobals, hasBlendOp) == 0x2d7c) ? 1 : -1];
-typedef char DxAlphaBlendOffset[(offsetof(DxGlobals, hasSeparateAlphaBlend) == 0x2d7d) ? 1 : -1];
+typedef char DxBlendOpOffset[(offsetof(DxGlobals, hasBlendOp) == (GFX_VERSION >= 13 ? 0x2d88 : 0x2d7c)) ? 1 : -1];
+typedef char DxAlphaBlendOffset[(offsetof(DxGlobals, hasSeparateAlphaBlend) == (GFX_VERSION >= 13 ? 0x2d89 : 0x2d7d)) ? 1 : -1];
 
 
 bool Material_ParseEmptyFunctionCall(const char **text);

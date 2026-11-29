@@ -40,7 +40,7 @@ extern SkinBuffers g_skinBuffers[1];
 typedef HRESULT (__stdcall *CacheCreateVertexBufferFn)(void *, UINT, DWORD,
     DWORD, int, IDirect3DVertexBuffer9 **, void *);
 
-typedef char smodelCacheIndicesCheck[offsetof(DxGlobals, smodelCacheIndices) == 0x2dc8 ? 1 : -1];
+typedef char smodelCacheIndicesCheck[offsetof(DxGlobals, smodelCacheIndices) == (GFX_VERSION >= 13 ? 0x2dd4 : 0x2dc8) ? 1 : -1];
 
 static void R_LightCachedVertex(const float *normal, const byte *color,
     const D3DLIGHT9 *lights, int lightCount, byte *out);

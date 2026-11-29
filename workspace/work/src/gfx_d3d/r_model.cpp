@@ -5,6 +5,11 @@
 #undef __m128
 #include <xmmintrin.h>
 #include "imports.h"
+#if GFX_VERSION >= 13
+#define R_TEMP_SKIN frontEndDataOut
+#else
+#define R_TEMP_SKIN (&dx)
+#endif
 
 extern DxGlobals dx;
 extern int alwaysfails;
@@ -42,7 +47,7 @@ void R_AddDebugLine(DebugGlobals *debug, const float *start, const float *end, c
 typedef char model_bounds_layout[(offsetof(GfxEntity, origin) == 0x3c
     && offsetof(GfxSceneEntity, cullState) == 0xc
     && offsetof(GfxSceneEntity, curMins) == 0x14
-    && offsetof(GfxBackEndData, debugGlobals) == 0x249d18
+    && offsetof(GfxBackEndData, debugGlobals) == (GFX_VERSION >= 13 ? 0x249d20 : 0x249d18)
     && sizeof(DObjAnimMat) == 32 && sizeof(DSurface_s) == 4) ? 1 : -1];
 static void R_CalcSceneEntityPose(const GfxSceneEntity *sceneEnt, const DObj *obj, int *partBits);
 static int R_GetSurfaceData(const GfxEntity *ent, const DObj *obj,
@@ -121,9 +126,13 @@ typedef char preSkinSurfaceLayoutCheck[(offsetof(XSurface, surfRigid) == 16
     && offsetof(XSurface, indexBuffer) == 20
     && offsetof(GfxSceneEntity, materials) == 44
     && offsetof(GfxBackEndData, skinnedCacheVb) == 0x217c78
-    && offsetof(DxGlobals, skinnedCacheLockAddr) == 0x2dc0
+    && offsetof(DxGlobals, skinnedCacheLockAddr) == (GFX_VERSION >= 13 ? 0x2dcc : 0x2dc0)
+#if GFX_VERSION < 13
     && offsetof(DxGlobals, tempSkinBuf) == 0x2dd0
     && offsetof(DxGlobals, tempSkinPos) == 0x2dd4
+#else
+    && offsetof(GfxBackEndData, tempSkinBuf) == 0x217c7c
+#endif
     && offsetof(Material, techniqueSet) == 56
     && offsetof(MaterialTechniqueSet, techniques) == 4
     && offsetof(MaterialTechnique, passCount) == 6
@@ -1018,7 +1027,7 @@ static int R_PreSkinXSurface(GfxSceneEntity *sceneEnt, const DObj *obj,
     out->skinnedCachedOffset = -1;
     {
         int needed = (r_rendererInUse->current.integer == 2 ? 36 : 64) * xsurf->vertCount;
-        if (dx.tempSkinPos + needed > 0xa00000)
+        if (R_TEMP_SKIN->tempSkinPos + needed > 0xa00000)
         {
             if (dynamicSkinWarnFrame != frontEndDataOut->frameCount)
             {
@@ -1027,8 +1036,8 @@ static int R_PreSkinXSurface(GfxSceneEntity *sceneEnt, const DObj *obj,
             }
             return 0;
         }
-        out->skinnedVert.variant = dx.tempSkinBuf + dx.tempSkinPos;
-        dx.tempSkinPos += needed;
+        out->skinnedVert.variant = R_TEMP_SKIN->tempSkinBuf + R_TEMP_SKIN->tempSkinPos;
+        R_TEMP_SKIN->tempSkinPos += needed;
         ri.Z_VirtualCommitInternal(out->skinnedVert.variant, needed);
     }
 done:
@@ -1100,7 +1109,7 @@ uncached:
     out->skinnedCachedOffset = -1;
     {
         int needed = (r_rendererInUse->current.integer == 2 ? 36 : 64) * xsurf->vertCount;
-        if (dx.tempSkinPos + needed > 0xa00000)
+        if (R_TEMP_SKIN->tempSkinPos + needed > 0xa00000)
         {
             if (dynamicSkinWarnFrame != frontEndDataOut->frameCount)
             {
@@ -1109,8 +1118,8 @@ uncached:
             }
             return 0;
         }
-        out->skinnedVert.variant = dx.tempSkinBuf + dx.tempSkinPos;
-        dx.tempSkinPos += needed;
+        out->skinnedVert.variant = R_TEMP_SKIN->tempSkinBuf + R_TEMP_SKIN->tempSkinPos;
+        R_TEMP_SKIN->tempSkinPos += needed;
         ri.Z_VirtualCommitInternal(out->skinnedVert.variant, needed);
     }
 done:

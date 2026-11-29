@@ -255,7 +255,7 @@ void RB_UpdateLogging();
 void R_SetColorMappings();
 
 typedef char framePresentationLayoutCheck[(offsetof(r_backEndGlobals_t, projection2D) == 0x4bd
-    && offsetof(DxGlobals, dynamicIndexBuffer) == 0x2d8c
+    && offsetof(DxGlobals, dynamicIndexBuffer) == (GFX_VERSION >= 13 ? 0x2d98 : 0x2d8c)
     && offsetof(vidConfig_t, deviceSupportsGamma) == 0x28) ? 1 : -1];
 
 // PINNED PC backend dvar updates, 10033c50/207.
@@ -270,7 +270,7 @@ void RB_SetAlphaAntiAliasingState(int stateBits0);
 void Image_RebuildCosinePowerMap(float shift);
 
 typedef char backendDvarFieldsCheck[(offsetof(r_backEndGlobals_t, codeConsts) + 50 * 16 == 0x320
-    && offsetof(DxGlobals, hasTransparencyMsaa) == 0x2d7e
+    && offsetof(DxGlobals, hasTransparencyMsaa) == (GFX_VERSION >= 13 ? 0x2d8a : 0x2d7e)
     && offsetof(DxState, activeStateBits) == 0x2008) ? 1 : -1];
 
 // PINNED PC text drawing, 10032370..10032c92.
@@ -2553,19 +2553,19 @@ void R_InsertGpuFence()
 	dx.flushGpuQueryIssued = 1;
 }
 
-// refexport slot 106.
-void RB_GpuWaited(int ticks)
-{
-	dx.gpuSyncAlreadyWaited = ticks;
-}
-
 #if GFX_VERSION >= 13
 // 1.3 refexport slot 106, PINNED 10033210; the 1.3 client uses it as the CL_SyncGpu wait limit. Name unconfirmed.
 int RB_GetGpuSyncDelay()
 {
 	return dx.gpuSyncDelay;
 }
-#endif
+#else
+// refexport slot 106.
+void RB_GpuWaited(int ticks)
+{
+	dx.gpuSyncAlreadyWaited = ticks;
+}
+
 
 // refexport slot 105.
 void RB_AdaptiveGpuSyncWait()
@@ -2589,6 +2589,7 @@ void RB_AdaptiveGpuSyncWait()
 	}
 	dx.gpuSyncDelay -= (dx.gpuSyncDelay - (int)waitedTime) / 2;
 }
+#endif
 
 void RB_AdaptiveGpuSyncTarget()
 {
@@ -2931,7 +2932,7 @@ void RB_ExecuteRenderCommands(const void *data)
     {
         GfxRenderCommandExecState state;
         // PINNED frame command array begins at219d0c; see r_rendercmds layout check.
-        state.cmd = (const byte *)backEndData + 0x219d0c;
+        state.cmd = (const byte *)backEndData + (GFX_VERSION >= 13 ? 0x219d14 : 0x219d0c);
         state.stackPos = 0;
         while (((const GfxCmdHeader *)state.cmd)->id)
             RB_RenderCommandTable[((const GfxCmdHeader *)state.cmd)->id](&state);

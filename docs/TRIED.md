@@ -5554,3 +5554,5 @@ Reverted all.
 ## 1.3 (gfx/13, 2026-11-29)
 - REF_API_VERSION 60 alone: 0 B (offsets still shifted by the missing critical-section init). Kept, it is PINNED.
 - Sys_CreateThread int -> bool: +3 B only (R_InitThreads still off by ri base address 101d49c8 vs retail 101d49d8, a bss layout issue).
+- 1.3 globals 101d49cc/d0/d1 declared in r_init between ri and dx (as 3 vars, then as one struct): LTCG put them elsewhere, ri stayed at 101d49d0; reverted.
+- WARNING: a failed compile leaves the old DLL, so release.sh still prints the old score. Delete the DLL before trusting a score.

@@ -21,7 +21,7 @@ void R_AddDebugString(DebugGlobals *debug, const float *origin, const float *col
 typedef char debugDrawLayoutCheck[(sizeof(GfxPointVertex) == 16
     && sizeof(trDebugLine_t) == 44 && offsetof(trDebugLine_t, depthTest) == 40
     && sizeof(trDebugString_t) == 128 && offsetof(trDebugString_t, text) == 32
-    && sizeof(GfxDebugPlume) == 40 && offsetof(GfxBackEndData, debugGlobals) == 0x249d18
+    && sizeof(GfxDebugPlume) == 40 && offsetof(GfxBackEndData, debugGlobals) == (GFX_VERSION >= 13 ? 0x249d20 : 0x249d18)
     && sizeof(GfxVertex) == 64 && sizeof(GfxVertexDx7) == 36) ? 1 : -1];
 
 void R_ConvertColorToBytes(const vec_t *colorFloat, byte *colorBytes);

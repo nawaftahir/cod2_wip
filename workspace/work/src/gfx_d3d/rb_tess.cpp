@@ -29,7 +29,7 @@ void RB_LogPrint(const char *text);
 typedef char cachedTessLayoutCheck[(offsetof(GfxStaticModelCachedSurface, surface) == 8
     && offsetof(GfxStaticModelSurfaceCached, baseVertIndex) == 0
     && offsetof(XSurface, triCount) == 4
-    && offsetof(DxGlobals, smodelCacheIndices) == 0x2dc8) ? 1 : -1];
+    && offsetof(DxGlobals, smodelCacheIndices) == (GFX_VERSION >= 13 ? 0x2dd4 : 0x2dc8)) ? 1 : -1];
 
 extern __declspec(align(128)) DxState dxState;
 extern __declspec(align(128)) r_backEndGlobals_t backEnd;
@@ -69,8 +69,8 @@ float Vec3Normalize(float *vector);
 typedef char particleTessLayoutCheck[(offsetof(GfxEntity, origin) == 0x3c
     && offsetof(GfxEntity, endpos) == 0x48 && offsetof(GfxEntity, materialRGBA) == 0x58
     && offsetof(GfxEntity, radius) == 0x64 && offsetof(GfxViewParms, viewMatrix) == 0x48
-    && offsetof(DxGlobals, particleCloudVertexBuffer) == 0x2db8
-    && offsetof(DxGlobals, particleCloudIndexBuffer) == 0x2dbc) ? 1 : -1];
+    && offsetof(DxGlobals, particleCloudVertexBuffer) == (GFX_VERSION >= 13 ? 0x2dc4 : 0x2db8)
+    && offsetof(DxGlobals, particleCloudIndexBuffer) == (GFX_VERSION >= 13 ? 0x2dc8 : 0x2dbc)) ? 1 : -1];
 
 void MakeNormalVectors(const vec3_t forward, vec3_t right, vec3_t up);
 

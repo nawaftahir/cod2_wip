@@ -71,8 +71,18 @@ struct DxGlobals
     GfxWindowTarget windows[1];
     IDirect3DQuery9 *flushGpuQuery;
     int gpuSyncDelay;
+#if GFX_VERSION >= 13
+    // 1.3 layout, PINNED offsets 2d60..2d74; names of the new fields unconfirmed
+    Bool flushGpuQueryIssued;
+    volatile LONG frameData;  // InterlockedExchange'd with backEndData in RB_EndFrame
+    Bool capsMinFilterBit;  // TextureFilterCaps MINFANISOTROPIC, 2d6c
+    Bool capsMagFilterBit;  // TextureFilterCaps MAGFANISOTROPIC, 2d6d
+    int samplerMinFilter;  // set to 2 in rb_state when the bit is clear
+    int samplerMagFilter;
+#else
     int gpuSyncAlreadyWaited;
     Bool flushGpuQueryIssued;
+#endif
     int anisotropy;
     int maxAnisotropy;
     int maxClipPlanes;
@@ -94,8 +104,10 @@ struct DxGlobals
     IDirect3DVertexBuffer9 *smodelCacheVb;
     void *smodelCacheIndices;
     int dynamicBufferFrame;
+#if GFX_VERSION < 13
     byte *tempSkinBuf;
     int tempSkinPos;
+#endif
 };
 
 extern DxGlobals dx;
@@ -336,3 +348,4 @@ struct DxState
 	} while (alwaysfails)
 
 extern __declspec(align(128)) DxState dxState;
+

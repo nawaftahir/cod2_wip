@@ -128,9 +128,9 @@ void RB_ChangeStreamSource(int streamIndex, IDirect3DVertexBuffer9 *buffer, int 
 
 typedef char dynamicBufferLayoutCheck[(sizeof(r_ib_state_t) == 12
     && sizeof(r_vb_state_t) == 12
-    && offsetof(DxGlobals, dynamicIndexBufferPool) == 0x2d80
-    && offsetof(DxGlobals, dynamicIndexBuffer) == 0x2d8c
-    && offsetof(DxGlobals, dynamicVertexBuffer) == 0x2db4
+    && offsetof(DxGlobals, dynamicIndexBufferPool) == (GFX_VERSION >= 13 ? 0x2d8c : 0x2d80)
+    && offsetof(DxGlobals, dynamicIndexBuffer) == (GFX_VERSION >= 13 ? 0x2d98 : 0x2d8c)
+    && offsetof(DxGlobals, dynamicVertexBuffer) == (GFX_VERSION >= 13 ? 0x2dc0 : 0x2db4)
     && offsetof(refimport_t, Sys_DirectXFatalError) == (GFX_VERSION >= 13 ? 0x54 : 0x54)) ? 1 : -1];
 
 void R_FatalBufferLockError(HRESULT result);

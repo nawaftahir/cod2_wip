@@ -1,5 +1,10 @@
 // Render command buffers.
 #include "gfx.h"
+#if GFX_VERSION >= 13
+#define R_TEMP_SKIN frontEndDataOut  // 1.3 keeps the temp skin arena per frame
+#else
+#define R_TEMP_SKIN (&dx)
+#endif
 #include "rb_tess.h"
 #include "r_scene_commands.h"
 #include <stddef.h>
@@ -78,11 +83,16 @@ __declspec(align(128)) GfxDebugFrameGlob s_debugFrameGlob;
 GfxCmdArray *s_cmdList;
 
 // PINNED 1042e780: normal frame storage, distinct from the embedded debug frame.
+#if GFX_VERSION >= 13
+GfxBackEndData s_backEndData[2];  // PINNED stride 249d74, count 2 (1.3 R_CreateDynamicBuffers)
+#define s_backEndData s_backEndData[0]
+#else
 static GfxBackEndData s_backEndData;
+#endif
 
 typedef char debugFrameLayoutCheck[
     (offsetof(GfxDebugFrameGlob, frontEndDataOut) == 12 &&
-     offsetof(GfxBackEndData, commands) == 0x219d0c) ? 1 : -1];
+     offsetof(GfxBackEndData, commands) == (GFX_VERSION >= 13 ? 0x219d14 : 0x219d0c)) ? 1 : -1];
 
 extern DxGlobals dx;
 void R_UnlockSkinnedCache();
@@ -93,12 +103,12 @@ void RB_AdaptiveGpuSyncTarget();
 void R_TransferDebugGlobals(DebugGlobals *debugGlobalsEntry);
 
 typedef char normalFrameLayoutCheck[
-    sizeof(GfxBackEndData) == 0x249d6c &&
+    sizeof(GfxBackEndData) == (GFX_VERSION >= 13 ? 0x249d74 : 0x249d6c) &&
     offsetof(GfxBackEndData, skinnedCacheVb) == 0x217c78 &&
-    offsetof(GfxBackEndData, viewParmCount) == 0x217c7c &&
-    offsetof(GfxBackEndData, debugGlobals) == 0x249d18 &&
-    offsetof(DxGlobals, skinnedCacheVbPool) == 0x2d90 &&
-    offsetof(DxGlobals, dynamicBufferFrame) == 0x2dcc ? 1 : -1];
+    offsetof(GfxBackEndData, viewParmCount) == (GFX_VERSION >= 13 ? 0x217c84 : 0x217c7c) &&
+    offsetof(GfxBackEndData, debugGlobals) == (GFX_VERSION >= 13 ? 0x249d20 : 0x249d18) &&
+    offsetof(DxGlobals, skinnedCacheVbPool) == (GFX_VERSION >= 13 ? 0x2d9c : 0x2d90) &&
+    offsetof(DxGlobals, dynamicBufferFrame) == (GFX_VERSION >= 13 ? 0x2dd8 : 0x2dcc) ? 1 : -1];
 
 // PINNED in 10013080: release the normal frame's debug storage first.
 void R_ShutdownDebugEntry(DebugGlobals *entry);
@@ -334,10 +344,10 @@ void R_ResetCommandCounters()
 // Name unconfirmed; PINNED 10020d20/36, retail keeps this out-of-line copy.
 void R_FreeTempSkinBuffer()
 {
-    if (!dx.tempSkinPos)
+    if (!R_TEMP_SKIN->tempSkinPos)
         return;
-    ri.Z_VirtualDecommitInternal(dx.tempSkinBuf, dx.tempSkinPos);
-    dx.tempSkinPos = 0;
+    ri.Z_VirtualDecommitInternal(R_TEMP_SKIN->tempSkinBuf, R_TEMP_SKIN->tempSkinPos);
+    R_TEMP_SKIN->tempSkinPos = 0;
 }
 
 // PINNED 10020d50: counters reset before execution, while command bytes remain.
@@ -853,10 +863,10 @@ void R_EndFrame()
     ri.CL_UpdateDebugData();
     R_TransferDebugGlobals(&frontEndDataOut->debugGlobals);
     R_IssueRenderCommands();
-    if (dx.tempSkinPos)
+    if (R_TEMP_SKIN->tempSkinPos)
     {
-        ri.Z_VirtualDecommitInternal(dx.tempSkinBuf, dx.tempSkinPos);
-        dx.tempSkinPos = 0;
+        ri.Z_VirtualDecommitInternal(R_TEMP_SKIN->tempSkinBuf, R_TEMP_SKIN->tempSkinPos);
+        R_TEMP_SKIN->tempSkinPos = 0;
     }
 }
 

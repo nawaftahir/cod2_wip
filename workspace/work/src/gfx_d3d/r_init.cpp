@@ -278,6 +278,10 @@ void R_StoreDirect3DCaps(UINT adapter)
 	dx.maxClipPlanes = 6;
 	if ((int)(caps.MaxUserClipPlanes - 6) < 0)
 		dx.maxClipPlanes = caps.MaxUserClipPlanes;
+#if GFX_VERSION >= 13
+	dx.capsMinFilterBit = (caps.TextureFilterCaps >> 10) & 1;
+	dx.capsMagFilterBit = (caps.TextureFilterCaps >> 26) & 1;
+#endif
 	dx.maxAnisotropy = caps.MaxAnisotropy;
 	dx.stencilTwoSided = (caps.StencilCaps >> 8) & 1;
 	dx.stencilWrap = (caps.StencilCaps & 0xc0) == 0xc0;
@@ -314,6 +318,9 @@ void R_CreateDynamicIndexBuffer(r_ib_state_t *state, int bytes)
 }
 
 // PINNED 10011b60/143: reserve the skin arena; committing it belongs elsewhere.
+#if GFX_VERSION >= 13
+extern GfxBackEndData s_backEndData[2];
+#endif
 void R_CreateDynamicBuffers()
 {
 	R_CreateDynamicVertexBuffer(&dx.dynamicVertexBufferPool[0],
@@ -324,7 +331,12 @@ void R_CreateDynamicBuffers()
 			R_DynamicVertexSize() * 131072);
 	R_CreateDynamicIndexBuffer(&dx.dynamicIndexBufferPool[0], 2097152);
 	dx.dynamicIndexBuffer = &dx.dynamicIndexBufferPool[0];
+#if GFX_VERSION >= 13
+	for (int frame = 0; frame < 2; ++frame)
+		s_backEndData[frame].tempSkinBuf = (byte *)ri.Z_VirtualReserveInternal(10485760);
+#else
 	dx.tempSkinBuf = (byte *)ri.Z_VirtualReserveInternal(10485760);
+#endif
 }
 
 void R_FinishStaticIndexBuffer(IDirect3DIndexBuffer9 *ib);
@@ -419,12 +431,24 @@ void R_ReleaseDynamicBuffers()
 				dx.skinnedCacheVbPool[index].buffer->Release();
 				dx.skinnedCacheVbPool[index].buffer = 0;
 			} while (alwaysfails);
+#if GFX_VERSION >= 13
+	for (int frame = 0; frame < 2; ++frame)
+	{
+		if (s_backEndData[frame].tempSkinBuf)
+		{
+			ri.Z_VirtualFreeInternal(s_backEndData[frame].tempSkinBuf);
+			s_backEndData[frame].tempSkinBuf = 0;
+			s_backEndData[frame].tempSkinPos = 0;
+		}
+	}
+#else
 	if (dx.tempSkinBuf)
 	{
 		ri.Z_VirtualFreeInternal(dx.tempSkinBuf);
 		dx.tempSkinBuf = 0;
 		dx.tempSkinPos = 0;
 	}
+#endif
 }
 
 // Name unconfirmed (only our notes use it); PINNED 10011f00/14, no callers in retail (R_CreateDevice inlines it).

@@ -10141,6 +10141,10 @@ struct GfxBackEndData {
     int polyVertCount;
     GfxWorldVertex polyVerts[8192];
     r_vb_state_t *skinnedCacheVb;
+#if GFX_VERSION >= 13
+    byte *tempSkinBuf;  // 1.3: per frame, PINNED +217c7c
+    int tempSkinPos;
+#endif
     int viewParmCount;
     GfxViewParms viewParms[25];
     struct GfxFog fogSettings;

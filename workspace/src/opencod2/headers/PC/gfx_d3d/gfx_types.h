@@ -824,8 +824,18 @@ struct DxGlobals {
     GfxWindowTarget windows[1];
     IDirect3DQuery9 *flushGpuQuery;
     int gpuSyncDelay;
+#if GFX_VERSION >= 13
+    // 1.3 layout, see gfx_d3d/r_local.h
+    Bool flushGpuQueryIssued;
+    volatile LONG frameData;
+    Bool capsMinFilterBit;
+    Bool capsMagFilterBit;
+    int samplerMinFilter;
+    int samplerMagFilter;
+#else
     int gpuSyncAlreadyWaited;
     Bool flushGpuQueryIssued;
+#endif
     int anisotropy;
     int maxAnisotropy;
     int maxClipPlanes;
@@ -847,8 +857,10 @@ struct DxGlobals {
     IDirect3DVertexBuffer9 *smodelCacheVb;
     r_index_t *smodelCacheIndices;
     int dynamicBufferFrame;
+#if GFX_VERSION < 13
     byte *tempSkinBuf;
     int tempSkinPos;
+#endif
 };
 #endif
 

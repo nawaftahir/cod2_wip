@@ -382,3 +382,9 @@ Switch: `GFX_VERSION=13` make variable -> `/DGFX_VERSION=13` (closed.mk); unset 
   10013ae0 Enter(index), 10013b00 Leave(index), CRITICAL_SECTION array at 101d7ea0 (count not pinned). Not built yet.
 - 1.3 RB_ExecuteRenderCommands 100340f0: same flow plus 0x10 larger; R_StoreDirect3DCaps sets hasTransparencyMsaa=0 when a dvar (101ce6e4)
   integer == 1, else inlined CheckDeviceMultiSampleType.
+- PINNED 1.3 GfxBackEndData = 0x249d74 (+8): tempSkinBuf/tempSkinPos move out of DxGlobals to +217c7c/+217c80 (after skinnedCacheVb), and the
+  frame data is an array of 2 (R_CreateDynamicBuffers/R_ReleaseDynamicBuffers loop stride 249d74, first at 10438800). commands at +219d14.
+  DxGlobals 1.3 = 1.0 + 0xc - 8. Built (cod2_defs.h + gfx_types.h + r_local.h all carry DxGlobals/GfxBackEndData copies: edit all three).
+  Score dips 41.079% -> 40.863% but drift shrinks (r_init 400 -> 352 B, matched-in-place fns 320 -> 328); kept as retail structure.
+- PINNED 1.3 globals 101d49cc (int, toggled ^1 per frame), 101d49d0/101d49d1 (bytes) sit between dx and ri; used by the r_rendercmds hand-off.
+- Default build now always passes /DGFX_VERSION=10: `GFX_VERSION >= 13 ? a : b` in expressions needs the macro defined.
