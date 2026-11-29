@@ -397,3 +397,11 @@ Switch: `GFX_VERSION=13` make variable -> `/DGFX_VERSION=13` (closed.mk); unset 
   CRITICAL_SECTION). Defining it in r_jpeg.cpp puts it at the retail address; the r_init helpers (10013ad0..) and GetRefAPI init are built.
   .text drift falls to <= 336 B everywhere, but the meter reads 42.95% (only 10% of .text same-offset: small residual drifts dominate).
 - R_CreateDynamicBuffers 1.3: unsigned loop index over the two frames gives the retail size (176 B) and address: 43.390%.
+- PINNED 1.3 r_rendercmds order after R_InitRenderCmds (loops both frames' debugGlobals): R_ShutdownBackendData (loop, 10020de0),
+  temp-skin reserve loop (10020e10), temp-skin free loop (10020e40), R_InitRenderThread (10020e80, inlined into R_InitThreads).
+  R_Shutdown clears startedRenderThread after rg.registered. Built: 46.924%.
+- PINNED 1.3 RB_IsGpuFenceFinished sits in r_init at 10013380 with the GetData test inline (80 B): 50.306%.
+- PINNED 1.3 Material_Sort starts with an inlined R_SyncRenderThread; R_LockSkinnedCache always locks with 0x2000 (no gpuSync/lockType
+  test); R_AbortRenderCommands no longer frees the temp skin buffer. r_init, r_material and r_rendercmds up to R_GetCommandBuffer now
+  sit at retail offsets: 53.462% (6 commits edaa7c21..).
+- Next drift: r_model -16 before R_SkinXModelSurface; r_rendercmds -64 before R_BeginDebugFrame (R_BeginFrame/R_EndFrame area).
