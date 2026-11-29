@@ -20,13 +20,13 @@ extern r_logfile_globals_t r_logFileGlob;
 // The PC view-parameter array differs from the Mac layout.
 struct RBFogFrontEndView
 {
-    byte beforeFog[0x219cec];
+    byte beforeFog[GFX_VERSION >= 13 ? 0x219cf4 : 0x219cec];
     GfxFog fogSettings;
 };
 typedef char rbFogLayoutCheck[(offsetof(r_backEndGlobals_t, fogColor) == 0x4c8
     && offsetof(GfxTess, techType) == 0x5a7c0
     && offsetof(DxState, fog) == 0x2158
-    && offsetof(RBFogFrontEndView, fogSettings) == 0x219cec) ? 1 : -1];
+    && offsetof(RBFogFrontEndView, fogSettings) == (GFX_VERSION >= 13 ? 0x219cf4 : 0x219cec)) ? 1 : -1];
 
 // common_types.h models the device as an opaque function pointer.
 #define RB_FOG_DX_CALL(state, value, text)                       \
