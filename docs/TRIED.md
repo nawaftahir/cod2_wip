@@ -5570,3 +5570,4 @@ Reverted all.
 - Material_Register 1.3 tests `found` first and pushes esi only on the load path. Found-first if/return: shape right, esi still pushed in the prologue, 46.723 -> 45.514; reverted.
 - Material_InitRawMaterial / Material_Init extra push esi/ecx: our callee choices clobber esi; follows Material_Register.
 - R_InitFrameBackendData: only a lea scheduling tie left (commands lea before vs after viewParmCount store).
+2026-11-29 gfx 1.3 thread forwarders retried on HEAD 480c43d4+: 46.724 -> 49.483, all nine map to retail 10062410..10062490. Kept; parked branch deleted. R_CreateDevice flags: 'HW + (enabled != 0) * MT' gives setne+lea, one mov eax,ecx copy short of retail (kept). R_EnumerateDisplayModes slot swap and Material_Register late esi save are the same open 1.0 ties (TRIED 4967/5424, 5290).
