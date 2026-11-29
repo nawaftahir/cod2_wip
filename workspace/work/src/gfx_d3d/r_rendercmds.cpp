@@ -70,7 +70,12 @@ void R_AddCmdDrawTriangles(Material *material, MaterialTechniqueType techType,
 
 GfxBackEndData *frontEndDataOut;
 // SUPPORTED single context from the reference; PINNED retail 101daa00, after frontEndDataOut.
+#if GFX_VERSION >= 13
+// 1.3: two contexts (bss gap 0xa000 before s_debugFrameGlob, retail 101eea00)
+__declspec(align(128)) SkinBuffers g_skinBuffers[2];
+#else
 __declspec(align(128)) SkinBuffers g_skinBuffers[1];
+#endif
 
 // PINNED 10020cb0/10020cc0 and client CL_InitRef: API59 imports166/165.
 typedef char effectImportOffsets[
@@ -84,7 +89,7 @@ GfxCmdArray *s_cmdList;
 
 // PINNED 1042e780: normal frame storage, distinct from the embedded debug frame.
 #if GFX_VERSION >= 13
-GfxBackEndData s_backEndData[2];  // PINNED stride 249d74, count 2 (1.3 R_CreateDynamicBuffers)
+__declspec(align(128)) GfxBackEndData s_backEndData[2];  // PINNED 10438800, stride 249d74, count 2
 extern const dvar_t *r_smp_backend;
 extern const dvar_t *r_smp_backend_allowed;
 #else
@@ -191,7 +196,7 @@ void R_SkinGfxEntity(GfxEntity *ent);
 void R_SkinRigidXModelCmd(SkinRigidXModelCmd *cmd);
 void R_SkinXModelCmd(SkinXModelCmd *cmd, int context);
 void R_SkinStaticModelCachedCmd(SkinStaticModelCachedCmd *cmd, SkinBuffers *buffers);
-extern SkinBuffers g_skinBuffers[1];
+extern SkinBuffers g_skinBuffers[];
 
 // Scene command producers.
 extern const dvar_t *r_specularColorScale;

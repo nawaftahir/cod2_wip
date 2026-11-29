@@ -410,3 +410,5 @@ Switch: `GFX_VERSION=13` make variable -> `/DGFX_VERSION=13` (closed.mk); unset 
 - PINNED 1.3 R_EndFrame: no RB_AdaptiveGpuSyncTarget, no temp-skin decommit, tail-calls R_IssueRenderCommands; R_EndDebugFrame syncs
   the render thread before RB_ExecuteRenderCommands. r_init, r_material, r_rendercmds now drift-free (0) end to end; the meter falls to
   49.06% only because the old r_model -16 no longer cancels later drift (r_staticmodelcache onward is gfx-13b's).
+- PINNED 1.3 .data growth fully explained: g_skinBuffers[2] (0xa000 each, context-indexed), s_backEndData[2] aligned 128 at 10438800
+  (s_debugFrameGlob 101eea00, s_cmdList 10438780 now at retail addresses). .data virtual size == retail 0x821bd4. .text is 0x30 short.
