@@ -5616,3 +5616,9 @@ Reverted all.
 - RB_TestTransform made non-static for 1.3: identical dll (36 aligners). Reverted.
 2026-11-29 gfx 1.3 RB_ExecuteRenderCommands vs retail 1.3 (100340f0): same size; all differences come from the alignment frame (ours push ebp/and esp,-8/sub 0x14 + ebp-based arg; retail sub esp,0x10, ebx pushed late after the deviceLost store, esi pushed only around the command loop) plus the known 1.0 deviceLost al/bl residue. Retail shrink-wraps ebx/esi here too: the late-save class appears wherever retail has no alignment work, so it is a consequence of the alignment placement.
 - Diagnostics (not kept): Sys_CreateThread(0) so RB_RenderThread is not address-taken/dead: aligners still 36. R_WaterHkt without __declspec(noinline): identical dll, 36. Neither the thread entry nor the leaf's noinline decides root vs leaf alignment.
+2026-11-29 gfx 1.3 root-vs-leaf alignment, object/import set:
+- Our 1.3 Rich header now equals retail 1.3 entry for entry. The 1.0->1.3 change (MASM 15: 48->49, plain C 95: 149->148) is LIBCMT setjmp3.obj added (RB_RenderThread setjmp) and vsprintf.obj dropped (q_parse _vsnprintf); ours has both.
+- Import tables (120 entries) identical in retail 1.0, retail 1.3 and ours 1.3.
+- No and esp,-16 anywhere in retail 1.0, retail 1.3 or ours.
+- Our 1.3 build already carries every 1.3 change and still root-aligns like 1.0, so bisecting our GFX_VERSION blocks cannot flip it; the trigger is a 1.3 change we do not have yet.
+- Lead: R_SkinXSurfaceBlendedSse (1001e8e0, r_model, same offset) frame ours 0x48 vs retail 1.3 0x88; R_SkinXSurfaceBlendedDx7Sse ours 0x48 vs retail no sub. Unchecked whether that is __m128 locals; r_model is gfx-13b's lane.
