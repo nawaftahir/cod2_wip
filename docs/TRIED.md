@@ -5581,3 +5581,6 @@ Reverted all.
 - /G7 for the 1.3 CFLAGS: identical sha (no effect under /GL). Reverted.
 2026-11-29 gfx 1.3 RB_GaussianFilterImage: setting filter.sourceImage before the RB_GenerateGaussianFilterChain call: 192 -> 176 B (= retail size), 49.832 -> 50.970. Bytes still differ (retail keeps sourceImage in esi, stores radiusY into an outgoing arg slot).
 - RB_ApplyFilterPasses late ebx/esi saves: guard + do/while gives identical code; pass body as a static helper is not inlined (out-of-line call, 49.550). Both reverted.
+2026-11-29 gfx 1.3 zero-drift region ranking (/tmp/rank.sh, normalized objdump vs retail 1.3; /tmp/r10.sh keeps those whose 1.0 build matches retail 1.0): 110 unmatched before rb_backend, only 5 match in 1.0: R_CreateDevice (1 mov left), RB_UploadWaterTexture + R_WaterHeightMap (r_water, gfx-13b lane), Image_RebuildCosinePowerMap, RB_IsGpuFenceFinished. The other 105 carry the same residue in 1.0.
+- R_RegisterDvars: 1.3 flags r_lodScale/r_lodBias 0x2080 (was 0x2001), r_lightTweak* 0x2280 (was 0x2200): matches.
+- Image_RebuildCosinePowerMap 1.3: frame 0x2000 (ours 0x2004), ebx saved after the renderer test (same late-save class as RB_ApplyFilterPasses). Open.
