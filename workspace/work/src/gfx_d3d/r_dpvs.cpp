@@ -32,7 +32,7 @@ void ExpandBounds(const vec3_t mins, const vec3_t maxs, vec3_t outMins, vec3_t o
 inline void R_DpvsPlaneSetDist(DpvsPlane *plane, const float *point, float dist)
 {
     float *coeffs = plane->coeffs;
-    coeffs[3] = dist - DotProduct(point, coeffs);
+    coeffs[3] = dist - DotProduct(plane->coeffs, point);
 }
 
 // Name unconfirmed; PINNED out-of-line copy 10005c50.
@@ -631,10 +631,18 @@ static void R_ProjectPortal(int vertexCount, const vec3_t *winding, float *mins,
 #define R_UnprojectPoint(projected, unprojected) \
     do { \
         const D3DMATRIX *matrix = portalInverseViewProjectionMatrix; \
-        (unprojected)[0] = matrix->m[0][0] * (projected)[0] + matrix->m[1][0] * (projected)[1] + matrix->m[3][0]; \
-        (unprojected)[1] = matrix->m[0][1] * (projected)[0] + matrix->m[1][1] * (projected)[1] + matrix->m[3][1]; \
-        (unprojected)[2] = matrix->m[0][2] * (projected)[0] + matrix->m[1][2] * (projected)[1] + matrix->m[3][2]; \
-        (unprojected)[3] = matrix->m[0][3] * (projected)[0] + matrix->m[1][3] * (projected)[1] + matrix->m[3][3]; \
+        (unprojected)[0] = matrix->m[1][0] * (projected)[1]; \
+        (unprojected)[0] += matrix->m[0][0] * (projected)[0]; \
+        (unprojected)[0] += matrix->m[3][0]; \
+        (unprojected)[1] = matrix->m[1][1] * (projected)[1]; \
+        (unprojected)[1] += matrix->m[0][1] * (projected)[0]; \
+        (unprojected)[1] += matrix->m[3][1]; \
+        (unprojected)[2] = matrix->m[1][2] * (projected)[1]; \
+        (unprojected)[2] += matrix->m[0][2] * (projected)[0]; \
+        (unprojected)[2] += matrix->m[3][2]; \
+        (unprojected)[3] = matrix->m[1][3] * (projected)[1]; \
+        (unprojected)[3] += matrix->m[0][3] * (projected)[0]; \
+        (unprojected)[3] += matrix->m[3][3]; \
     } while (0)
 
 #define R_AddPortalDebugLine(from, to, cyan) \
@@ -674,15 +682,12 @@ static int R_AddBevelPlanes(DpvsPlane *planes, int vertexCount, const vec3_t *wi
     int planeCount = 0;
     for (index = 0; index < 4; ++index)
     {
-        DpvsPlane *plane = &planes[planeCount];
-        memcpy(plane->coeffs, bevelNormals[index], sizeof(vec3_t));
+        VectorCopy(bevelNormals[index], planes[planeCount].coeffs);
         if (forceBevels == DPVS_DONT_FORCE_BEVELS)
         {
             int vertexIndex;
             for (vertexIndex = 0; vertexIndex < vertexCount; ++vertexIndex)
-                if (windingNormals[vertexIndex][0] * plane->coeffs[0]
-                    + windingNormals[vertexIndex][2] * plane->coeffs[2]
-                    + windingNormals[vertexIndex][1] * plane->coeffs[1] > r_portalBevels->current.value)
+                if (DotProduct(planes[planeCount].coeffs, windingNormals[vertexIndex]) > r_portalBevels->current.value)
                 {
                     if (r_showPortals->current.integer & 2)
                         R_AddPortalDebugLine(bevelVerts[index], bevelVerts[index + 1], 0.5f);
@@ -691,12 +696,11 @@ static int R_AddBevelPlanes(DpvsPlane *planes, int vertexCount, const vec3_t *wi
         }
         if (r_showPortals->current.integer)
             R_AddPortalDebugLine(bevelVerts[index], bevelVerts[index + 1], 0.75f);
-        plane->coeffs[3] = 0.001f - (bevelVerts[index][2] * plane->coeffs[2]
-            + bevelVerts[index][0] * plane->coeffs[0] + bevelVerts[index][1] * plane->coeffs[1]);
-        plane->side[0] = FloatAsInt(&plane->coeffs[0]) > 0 ? 12 : 0;
-        plane->side[1] = FloatAsInt(&plane->coeffs[1]) > 0 ? 16 : 4;
-        plane->side[2] = FloatAsInt(&plane->coeffs[2]) > 0 ? 20 : 8;
-        plane->u.frontal = 255;
+        planes[planeCount].coeffs[3] = 0.001f - DotProduct(bevelVerts[index], planes[planeCount].coeffs);
+        planes[planeCount].side[0] = FloatAsInt(&planes[planeCount].coeffs[0]) > 0 ? 12 : 0;
+        planes[planeCount].side[1] = FloatAsInt(&planes[planeCount].coeffs[1]) > 0 ? 16 : 4;
+        planes[planeCount].side[2] = FloatAsInt(&planes[planeCount].coeffs[2]) > 0 ? 20 : 8;
+        planes[planeCount].u.frontal = 255;
         ++planeCount;
     nextBevel:;
     }
