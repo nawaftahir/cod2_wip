@@ -5878,3 +5878,4 @@ Reverted all.
   needs boneOffset (ecx) coloured before out (edi). No source edit tried this round.
 - 2026-12-02 gfx-e R_LoadSurfaces VectorCopy on xyz+tangent+binormal+normal: c2 unrolls the vertex loop x4, 40.366%. Reverted (tangent-only landed).
 - 2026-12-02 gfx-d R_ProjectPortal 1.3: `float *point = screenSpaceWinding[index]` for the stores + min/max ifs: 43.789%, size changes. Reverted. Scratch ~/cltest/pp does not reproduce our build (spills w too).
+- 2026-12-02 gfx-d XSurfaceRotateNormal row 0 written in retail emitted order (n2,n0,n1): total identical 1839672 (inert, as the operand-order rule says). Lever left: name the normal/pos addresses differently (retail biases the vert pointer +0x34 in ecx, ours in eax).
