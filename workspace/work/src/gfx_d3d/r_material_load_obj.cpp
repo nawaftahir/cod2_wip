@@ -925,14 +925,12 @@ Bool Material_ParseStreamSource(const char **text, const char *name, byte *sourc
 Bool Material_LoadPassVertexDecl(const char **text, MaterialPassDx9 *pass)
 {
     MaterialStreamRouting routing[16];
-    int count;
-    for (count = 0; ; ++count)
+    unsigned int count;
+    for (count = 0; ; )
     {
-        if (count >= 16)
-            break;
-        // volatile keeps this function in its retail 592-byte slot.
-        const char *volatile token = Com_Parse(text);
-        if (strcmp(token, "vertex"))
+        const char *token = Com_Parse(text);
+        // the empty-token test keeps the first "." match out of line (inliner site count)
+        if (strcmp(token, "vertex") || !*token)
         {
             Com_UngetToken();
             Bool existing;
@@ -961,9 +959,12 @@ Bool Material_LoadPassVertexDecl(const char **text, MaterialPassDx9 *pass)
         }
         routing[index].source = source;
         routing[index].dest = destination;
+        if (++count >= 16)
+        {
+            Com_ScriptWarning("More than %i vertex mappings\n", count);
+            return 0;
+        }
     }
-    Com_ScriptWarning("More than %i vertex mappings\n", *(volatile int *)&count);
-    return 0;
 }
 
 // PINNED 100193f0 (3 B); name from KisakCOD.
