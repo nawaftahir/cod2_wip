@@ -2410,10 +2410,10 @@ bool Material_FixupBinary(Material *material, int imageTrack)
     material->info.name = (const char *)(base + (uintptr_t)material->info.name);
     material->info.refImageName = (const char *)(base + (uintptr_t)material->info.refImageName);
     material->textures = (MaterialTextureDef *)(base + (uintptr_t)material->textures);
-    MaterialTextureDef *texture = material->textures;
-    for (int index = 0; index < material->textureCount; ++index, ++texture)
+    MaterialTextureDef *textures = material->textures;
+    for (int index = 0; index < material->textureCount; ++index)
     {
-        if (!Material_FinishLoadingTexdef(texture, base, imageTrack))
+        if (!Material_FinishLoadingTexdef(&textures[index], base, imageTrack))
             return false;
     }
     material->constants = (MaterialConstantDef *)(base + (uintptr_t)material->constants);
@@ -2425,8 +2425,7 @@ bool Material_FixupBinary(Material *material, int imageTrack)
             return false;
     }
     const char *techniqueName = (const char *)(base + (uintptr_t)material->techniqueSet);
-    // volatile keeps this function in its retail 608-byte slot.
-    MaterialTechniqueSet *volatile set = Material_LoadCachedTechniqueSet(techniqueName);
+    MaterialTechniqueSet *set = Material_LoadCachedTechniqueSet(techniqueName);
     material->techniqueSet = set;
     if (!set)
         return false;
