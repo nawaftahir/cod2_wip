@@ -1983,10 +1983,10 @@ MaterialTechnique *Material_LoadTechniqueDx9(const char *name)
     Com_BeginParseSession(path);
     Com_SetScriptWarningPrefix("^1ERROR: ");
     Com_SetSpaceDelimited(0);
+    Bool error = 0;
     unsigned short flags = 0;
     unsigned short count;
     MaterialPassDx9 passes[4];
-    Bool error = 0;
     for (count = 0; count < 4; ++count)
     {
         const char *token = Com_Parse(&text);
@@ -2018,10 +2018,10 @@ MaterialTechnique *Material_LoadTechniqueDx9(const char *name)
         Com_ScriptWarning("Technique '%s' has no passes.  The technique should be left blank in the techniqueset instead.\n", name);
         return 0;
     }
-    int passSize = count * sizeof(MaterialPassDx9);
     int nameSize = strlen(name) + 1;
+    int passSize = count * sizeof(MaterialPassDx9);
     MaterialTechnique *technique = (MaterialTechnique *)ri.Hunk_AllocInternal(8 + passSize + nameSize);
-    technique->name = (char *)technique + 8 + passSize;
+    technique->name = (char *)&technique->passArray.dx9[count];
     memcpy((void *)technique->name, name, nameSize);
     technique->flags = flags;
     technique->passCount = count;
@@ -2078,10 +2078,10 @@ MaterialTechnique *Material_LoadTechniqueDx7(const char *name)
         Com_ScriptWarning("Technique '%s' has no passes.  The technique should be left blank in the techniqueset instead.\n", name);
         return 0;
     }
-    int passSize = count * sizeof(MaterialPassDx7);
     int nameSize = strlen(name) + 1;
+    int passSize = count * sizeof(MaterialPassDx7);
     MaterialTechnique *technique = (MaterialTechnique *)ri.Hunk_AllocInternal(8 + passSize + nameSize);
-    technique->name = (char *)technique + 8 + passSize;
+    technique->name = (char *)&technique->passArray.dx7[count];
     memcpy((void *)technique->name, name, nameSize);
     technique->passCount = count;
     memcpy(&technique->passArray, passes, passSize);
