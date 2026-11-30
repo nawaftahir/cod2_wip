@@ -553,7 +553,7 @@ void R_InitFrameBackendData()
     frontEndDataOut->frameCount = ++rg.frameCountInternal;
     R_UnlockSkinnedCache();
     int bufferFrame = (dx.dynamicBufferFrame + 1) % 2;
-    *(volatile int *)&dx.dynamicBufferFrame = bufferFrame;
+    dx.dynamicBufferFrame = bufferFrame;
     frontEndDataOut->skinnedCacheVb = &dx.skinnedCacheVbPool[bufferFrame];
     frontEndDataOut->skinnedCacheVb->used = 0;
     frontEndDataOut->drawSurfCount = 0;
