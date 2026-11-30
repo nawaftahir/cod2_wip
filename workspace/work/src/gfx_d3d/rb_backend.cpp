@@ -1230,15 +1230,17 @@ static void RB_RenderDrawSurfList(GfxDrawSurf *drawSurfs, int count, int techniq
     // PINNED 1019806c: entity types whose vertices already use world coordinates.
     static const Bool refEntIsInWorldSpace[10] = {0,0,0,0,1,1,0,1,1,1};
     const Material *previousMaterial = 0;
-    int previousLightmap = 31, previousTechnique = technique, previousEntity = 2046;
-    unsigned int previousSort = 0xffffffff;
-    float materialTime = 0.0f, previousTime = 3.402823466e+38F;
+    int previousLightmap = 31;
     bool ignored = false, previousWorldSpace = true, worldSpace = true;
+    int previousEntity = 2046;
     int depthRange = 0;
+    unsigned int previousSort = 0xffffffff;
 #if GFX_VERSION >= 13
     // 1.3 retail 1002f896: kept across the loop, the final restore tests it
     int nextDepth = 0;
 #endif
+    float materialTime = 0.0f, previousTime = 3.402823466e+38F;
+    int previousTechnique = technique;
     backEnd.currentEntity = (GfxEntity *)&backEnd.worldEntityReType;
     backEnd.currentEntityLighting = 0;
 #if GFX_VERSION >= 13
