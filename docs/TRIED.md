@@ -5664,3 +5664,5 @@ Reverted all.
 - 1.0 level dump: bulk.cmd's 0x4f00000 range misses the gfx nodes; use bulk2.cmd (0xc00000 + 0x4a00000). build/aln/link.rsp = 1.3 rsp with _13 -> _02.
 2026-11-30 lead 3 FFT: no separate shift local; bitshave = 8 - log2_count is the bit-reversal shift (Mac locals only). Frame slots now retail (bitshave -4, count -8). 1.0 1829244 -> 1829254, 1.3 1793978 -> 1793988. Kept.
 - FFT radix-4 saved loads in retail x87 order (ImagA, RealC, ImagC, RealA): fn shrinks one slot (528), 1.0 1146931. Reverted.
+2026-11-30 lead 3 RB_StretchPicRotateCmd: `vertex = (unsigned short)vertex` after FastSinCos (retail movzx sits there): fn diff 181 -> 71, 1.0 1829254 -> 1829366, 1.3 1793988 -> 1794102. Kept. Left: frame 0x24 vs 0x2c (retail slots shifted up 4, unused 0xc slot), no source form found.
+- RB_DrawTextInSpace (13 B): retail keeps the int->float glyph temps in dead param home slots ([esp+0x50..0x60]); not probed.
