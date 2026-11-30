@@ -158,8 +158,8 @@ static int R_BuildLightmapMergability(const GfxBspLoad *load, r_lightmapGroup_t 
     memset(used, 0, sizeof(used));
     int groupCount = 0;
     int maxCount = r_optimizeLightmaps->current.enabled ? vidConfig.maxTextureSize / 1024 : 1;
-    int highCount = maxCount;
     int wideCount = maxCount;
+    int highCount = maxCount;
     int placed = 0;
     while (placed < lmapCount)
     {
