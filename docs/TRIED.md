@@ -5813,3 +5813,4 @@ Reverted all.
 - 2026-12-01 gfx-a LoadPassVertexDecl unrotated-loop forms (unsigned count, no volatiles): goto label at top with '++count >= N goto overflow; goto top' = 688 B (same as bottom check); 'if (count >= N) goto overflow' at the top of for(;;++count) = 576; inverted 'if (count < N) {body} else {warn; return 0;}' = 576; body then 'if (count + 1 >= N) break; continue;' = 672. All reverted. c2 folds every top-test spelling into the same rotated 576-B loop.
 - KEPT 2026-12-01 gfx-a: Image_GenerateCube faceBytes param without volatile: byte-identical (fn exact both, score unchanged); retail reads it from the stack by register pressure. Stand-in removed.
 - KEPT 2026-12-01 gfx-a: Image_LoadLightmapWeights plain 'for (y = 0; y < 32; y++)' instead of the volatile rowCounter stand-in: byte-identical.
+- KEPT 2026-12-01 gfx-a: Image_LoadLightmapWeights without its #pragma optimize("p") wrapper: byte-identical.

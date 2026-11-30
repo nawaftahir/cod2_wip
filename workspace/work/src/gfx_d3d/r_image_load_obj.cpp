@@ -447,7 +447,6 @@ void R_GetLightmapWeightsForDir(const float *dir, float *weights)
     weights[3] *= 1.0f - weights[0];
 }
 
-#pragma optimize("p", on)
 void Image_LoadLightmapWeights(GfxImage *image)
 {
     unsigned char pic[32][32][4];
@@ -515,7 +514,6 @@ void Image_LoadLightmapWeights(GfxImage *image)
     Image_Setup(image, 32, 32, 1, 3, 0, D3DFMT_A8R8G8B8);
     Image_UploadData(image, D3DFMT_A8R8G8B8, D3DCUBEMAP_FACE_POSITIVE_X, 0, &pic[0][0][0]);
 }
-#pragma optimize("", on)
 
 
 // PINNED 100100f0/102: the four bytes reach the texture in BGRA order.
