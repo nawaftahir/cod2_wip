@@ -58,7 +58,6 @@ void R_LeaveCriticalSection(int index);
 #define R_UploadCachedVertices(baseVert, size, vertices, stride) \
     do \
     { \
-        void *data; \
         R_CACHE_LOCK(); \
         void *vb = (void *)dx.smodelCacheVb; \
         HRESULT hr = ((CachedBufferLockFn)(*(void ***)vb)[11])( \
@@ -216,6 +215,7 @@ static void R_SkinCachedVertices(const vec3_t *axis, const vec3_t *normalAxis,
     int smodelIndex, int baseVert, int vertCount, const XVertexInfo *src,
     GfxSModelCachedVertex *out)
 {
+    void *data;
     const float *coords = rgp.world->smodelInsts[smodelIndex].baseLightingCoords;
     unsigned short baseLighting[2];
     baseLighting[0] = (unsigned short)I_fround(coords[0] * 32768.0f);
@@ -267,6 +267,7 @@ static void R_LightCachedVertex(const float *normal, const byte *color,
 // PINNED 1002b3c0: DX7 cached vertices have a 24-byte stride.
 static void R_SkinCachedVerticesDx7(int vertCount, const XVertexInfo *src, int smodelIndex, int baseVert, const vec3_t *axis, const vec3_t *normalAxis, const Material *material, GfxSModelCachedVertexDx7 *out)
 {
+    void *data;
     D3DLIGHT9 lights[8];
     int lightCount = RB_DeriveEntityLights(
         rgp.world->smodelLightingColorTable[smodelIndex],
