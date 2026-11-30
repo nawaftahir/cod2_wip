@@ -5865,3 +5865,8 @@ Reverted all.
 - Retail `xor esi,esi` at 1002fc61 is not a source zero def: it is the same zero web rematerialised after actualTechnique (esi) dies, then used after the loop (tess count cmps, depthRange cmp, push 0, currentEntity = 0). Ours (probe A) rematerialises the same web at the loop head in ebx. GAIN=2 walk of probe A in build/ow/ow.txt (64 pops), nodes not yet mapped to variables.
 - On probe A: actualTechnique as a function-scope named local: byte-identical to A (1838165), inert. Lightmap decoded before material (so lightmap is live across the second `extended` compare and cannot share the zero's reg): prologue reshuffles (push esi/edi, zero edi), 1838168, still below base 1838266. Both reverted. Node map from GAIN=0 not done.
 2026-12-02 gfx-c RB_RenderDrawSurfList 1.3 on a2285b48: `bool mergeable;` + `else mergeable = true;` (1.3 only): the mov cl,1 arm moves to the fn end instead of retail's spot before the ignore block, 1838410 (H2 base 1839096). Reverted. Combined test with explicit `actualTechnique == -1 || !techniques[t]` instead of RB_HasTechnique: drift (956793).
+2026-12-02 gfx-e R_SkinXSurfaceSkinned with the BlendedSse index loop (base 4ab78a0d): 1.3 48.527% (drift, as 12-01). GAIN=0 map:
+  modelSurface 99b0, bones 9a10, surface 9b90, cachedOffset 9cb0, out 9bd8, boneOffset 9c20 (movsx), zero 9950. GAIN=2: out gains
+  +3/+4 per call block (6 calls, Q points of the arg copies) to n3 0x2a; boneOffset only gets the def, two `== -1` compares (N=1)
+  and the two Rigid calls (Q4) = 0x18. Pop order surface 0x2b, out 0x2a, bones 0x1b, cachedOffset 0x1a, boneOffset 0x18. Retail
+  needs boneOffset (ecx) coloured before out (edi). No source edit tried this round.
