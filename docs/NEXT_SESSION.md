@@ -19,7 +19,7 @@ Build:
   `> ...log` tail, turn `\\` into `\`, and point /PDB /OUT /MAP at build\aln\aln.{pdb,dll,map}; add /LIBPATH:Z:\psdk.
   Run from workspace/: `GFXW=$PWD sh ~/gfx_tools/g13/aln/alndbg13.sh ~/gfx_tools/g13/aln/bulk2.cmd`, then
   `mkdir -p build/c2s; cp ~/gfx_tools/g13/aln/memparse.py build/c2s/; python3 ~/gfx_tools/g13/aln/levels.py build/aln/aln.out`.
-  bulk2.cmd only dumps ~1000 nodes and no edge lists on 1.0: widen the x ranges to see callers.
+  bulk2.cmd misses the 1.0 edge lists; use a copy with `x /786432x 0xc00000` + `x /5767168x 0x4a00000` (~2200 nodes, ~15 min).
 
 What paid on 11-30 (KNOWLEDGE.md + client-recon msvc71-c2.md have the rules):
 - c2 stack-alignment level pass decoded. Levels add per call site; level-7 roots get `and esp,-8`,

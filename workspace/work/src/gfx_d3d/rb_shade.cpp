@@ -986,11 +986,10 @@ void RB_SetSamplerFromArgument(const MaterialShaderArgument *argument, int sampl
 {
     GfxImage *image;
     byte samplerState;
-    MaterialArgumentDef u = argument->u;
     if (argument->type == 3)
-        RB_GetCodeImage(u.codeSampler, &samplerState, &image);
+        RB_GetCodeImage(argument->u.codeSampler, &samplerState, &image);
     else
-        RB_GetMaterialImage(u.name, &image, &samplerState);
+        RB_GetMaterialImage(argument->u.name, &image, &samplerState);
     RB_SetSampler(samplerIndex, samplerState, image);
 }
 
@@ -1023,8 +1022,6 @@ void RB_SetupPassDx7(const GfxStateOverride *stateOverride,
 {
     int stateBits[2];
     unsigned int textureFactor;
-    GfxImage *image;
-    byte samplerState;
     RB_EvaluateStateMap(tess.material->stateBits, pass->stateMap, stateBits);
     if (stateOverride)
     {
@@ -1058,51 +1055,7 @@ void RB_SetupPassDx7(const GfxStateOverride *stateOverride,
     RB_SetSamplerConstantDx7(textureFactor);
     for (int i = 0; i < 2; ++i)
     {
-        const MaterialShaderArgument *sampler = &pass->samplers[i];
-        if (sampler->type == 3)
-            RB_GetCodeImage(sampler->u.codeSampler, &samplerState, &image);
-        else
-        {
-            const char *name = sampler->u.name;
-            int count = tess.material->textureCount;
-            for (int t = 0; t < count; ++t)
-            {
-                const MaterialTextureDef *texture = &tess.material->textures[t];
-                if (name == texture->name)
-                {
-                    if (texture->semantic == 5)
-                        image = texture->u.water->map->image;
-                    else
-                        image = texture->u.image;
-                    samplerState = texture->samplerState;
-                    if (image->mapType == 3)
-                    {
-                        switch (texture->semantic)
-                        {
-                        case 0: case 1: break;
-                        case 2: RB_ApplyImageOverride(r_colorMap, &image, &samplerState); break;
-                        case 4: RB_ApplyImageOverride(r_specularMap, &image, &samplerState); break;
-                        case 3:
-                            if (r_normalMap->current.integer == 1)
-                            {
-                                image = rgp.identityNormalMapImage;
-                                samplerState = 1;
-                            }
-                            break;
-                        case 5:
-                            RB_UploadWaterTexture(image, texture->u.water->map);
-                            samplerState = 6;
-                            break;
-                        default:
-                            goto setSampler;
-                        }
-                    }
-                    break;
-                }
-            }
-        }
-    setSampler:
-        RB_SetSampler(i, samplerState, image);
+        RB_SetSamplerFromArgument(&pass->samplers[i], i);
         RB_SetGenTexCoords(i, pass->genTexCoords[i]);
     }
     for (int i = 0; i < 8; ++i)
