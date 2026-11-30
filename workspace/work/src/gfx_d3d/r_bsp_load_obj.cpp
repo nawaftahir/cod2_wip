@@ -492,8 +492,6 @@ static void R_SetSkyImage(const Material *skyMaterial)
 }
 
 // PINNED 100029c0: lumps 7-9, vertices then triangle surfaces.
-// Frame-pointer form keeps this function in its retail 1008-byte slot.
-#pragma optimize("y", off)
 void R_LoadSurfaces(GfxBspLoad *load)
 {
     int surfCount = R_GetLumpElemCount(load, 7, sizeof(DiskTriangleSoup));
@@ -554,12 +552,13 @@ void R_LoadSurfaces(GfxBspLoad *load)
         tris->indexCount = in[index].indexCount;
         tris->indices = (int (*)[4])indexMem;
         Com_Memcpy(indexMem, indexBase + in[index].firstIndex * 2, tris->indexCount * 2);
-        R_SetSurfaceBoundsAndLmapCoords(tris, verts, diskVerts, &load->lmapMergeInfo[(short)in[index].lightmapIndex]);
+        const r_lightmapMerge_t *merge = &load->lmapMergeInfo[(short)in[index].lightmapIndex];
+        R_SetSurfaceBoundsAndLmapCoords(tris, verts, diskVerts, merge);
         Material *material = Material_Register(load->materials[(short)in[index].materialIndex].material, 9);
         surfaces[index].material = material;
         surfaces[index].sortGroup = R_GetSurfaceSortGroup(surfaces[index].material, surfaces, index, tris);
         surfaces[index].tris = tris;
-        surfaces[index].lightmapIndex = load->lmapMergeInfo[(short)in[index].lightmapIndex].index;
+        surfaces[index].lightmapIndex = merge->index;
         indexMem += (tris->indexCount * 2 + 31) & ~31;
         if (material->info.gameFlags & 8)
         {
@@ -589,7 +588,6 @@ void R_LoadSurfaces(GfxBspLoad *load)
     R_CalculateWorldBounds(s_world.mins, s_world.maxs);
     s_world.vd.worldVb = R_CreateWorldVertexBuffer(s_world.vd.vertices, s_world.vertexCount);
 }
-#pragma optimize("", on)
 
 // PINNED 10002db0: Kisak R_LoadSubmodels.
 void R_LoadSubmodels(GfxBspLoad *load)
