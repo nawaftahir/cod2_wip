@@ -5765,3 +5765,4 @@ Reverted all.
 - R_ProjectPortal: single-expression x store, x *= invW, y before x store, w reused as invW, float[132][2]: inert (fst x temp stays); bound compare operands swapped: worse.
 - R_AddWorldSurfaceWithCull (stackLevel/planes arg load order + viewCount store regs): no tris local / bounds local: fn shrinks. R_AddStaticModelDirect / WithCull: residue = eax/ecx/edx pick rotation in the publish block; entities + entIndex inert, no sceneEnt local shrinks.
 - XSurfaceGetVerts full build: residue = known surf/verts eax/ecx swap + first-row term order; not probed further.
+2026-11-30 gfx/13-b round 4: bool-as-zero-register scan over unowned differing fns: only R_DumpSceneEntities has a Bool local (diff is edi/edx RA, no zero reg); no other candidate. R_AddModelRefEntity: sceneEnt declared before the scale test (retail computes it there): fn size changes, 1.3 98.897 -> 49.564. Reverted.
