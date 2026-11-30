@@ -448,3 +448,6 @@ PINNED (2026-11-30 gfx-b, 1.3 level dump + alnsim.py, 0 of 2205 nodes off): c2 p
   condition `for (count = 0; count < 16; )` on top of the bottom `if (++count >= 16) { warn; return 0; }`. The inliner counts the
   body behind the top test (Com_Parse 5e8, Unget 2.5e8 inlined, MT1 2.5e8 call), then the test is folded away (entry has count 0,
   the back edge only follows a failed `>= 16` test), so no code and no rotation. `|| !*token` stand-in dropped. 1.3 +411.
+- PINNED 2026-12-02 (scratch cl /O2 + 1.3 build): R_LoadSurfaces vertex copy IV bases follow helper calls. Retail biases both
+  pointers to tangent[2] (in+0x34, out+0x40): only `VectorCopy(disk.tangent, vert.tangent)` gives that; VectorCopy on two or
+  more triples makes c2 unroll the loop x4 (body IL count drops). 1.3 +165. Scratch harness ~/cltest/ls reproduces our build.
