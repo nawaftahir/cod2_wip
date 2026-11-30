@@ -2413,26 +2413,7 @@ bool Material_FixupBinary(Material *material, int imageTrack)
     MaterialTextureDef *texture = material->textures;
     for (int index = 0; index < material->textureCount; ++index, ++texture)
     {
-        bool loaded;
-        texture->name = Material_RegisterString((const char *)(base + (uintptr_t)texture->name));
-        if (texture->semantic == 5)
-        {
-            texture->u.water = (MaterialWaterDef *)(base + (uintptr_t)texture->u.water);
-            loaded = Material_RegisterWaterImage(texture->u.water);
-        }
-        else if (r_rendererInUse->current.integer == 2 &&
-            (texture->semantic == 3 || texture->semantic == 4))
-        {
-            texture->u.image = 0;
-            loaded = true;
-        }
-        else
-        {
-            texture->u.image = Image_Register((const char *)(base + (uintptr_t)texture->u.image),
-                texture->semantic, imageTrack);
-            loaded = texture->u.image != 0;
-        }
-        if (!loaded)
+        if (!Material_FinishLoadingTexdef(texture, base, imageTrack))
             return false;
     }
     material->constants = (MaterialConstantDef *)(base + (uintptr_t)material->constants);

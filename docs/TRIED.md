@@ -5695,3 +5695,5 @@ Reverted all.
 - R_SetPicmip: store minPicmip directly, setDvars reads imageGlobals.picmip: -251. Reverted.
 - R_ImageList_f: `/ 1024.0f` instead of `* 0.0009765625f`: identical (10.0/1/1024 rdata swap stays).
 - Image_GenerateWaterColor: color stores 1,0,2,3 re-colour the byte args (-8); 3,2,1,0 identical to baseline. Red store after the push not reached.
+- KEPT 2026-11-30 gfx-l3: Material_FixupBinary loop calls Material_FinishLoadingTexdef (its retail out-of-line copy has no caller, so FixupBinary inlined it). Material_InitRawMaterial now matches: 1.3 1832544 -> 1832608, 1.0 1829517 -> 1829581. FixupBinary frame still 0x4c (retail 0x48).
+- Same plus FinishLoadingTexdef calling Material_RegisterTextureImage for the image branch: Image_Register LTCG convention ripple (Image_Register -16, Image_LoadBuiltin +64), 1.3 44.188%. Reverted.
