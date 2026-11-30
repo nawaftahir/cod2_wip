@@ -790,7 +790,9 @@ static void R_SkinXSurfaceBlendedSse(const XSurface *surface, const DObjSkelMat 
         __m128 tangent = R_SkinVectorSse(tangentIn, bone);
         __m128 coords = _mm_unpackhi_ps(binormalIn, tangentIn);
         unsigned int weights = in->numWeights;
-        if (weights)
+        if (!weights)
+            ++in;
+        else
         {
             position = _mm_mul_ps(position, _mm_set1_ps((float)in->boneWeight * (1.0f / 256.0f)));
             ++in;
@@ -804,8 +806,6 @@ static void R_SkinXSurfaceBlendedSse(const XSurface *surface, const DObjSkelMat 
                 in = (const XVertexInfo *)(blend + 1);
             } while (--weights);
         }
-        else
-            ++in;
         _mm_stream_ps(out->xyzw, position);
         __m128 normalColor = _mm_shuffle_ps(normal, normalIn, 0xfa);
         normalColor = _mm_shuffle_ps(normal, normalColor, 0xd4);
