@@ -5709,3 +5709,9 @@ Reverted all.
 - KEPT: R_CreateOccluderEdgePlane coeffs[3] = 0.0f - DotProduct(v0, plane->coeffs) (either arg order): 1.3 1832544 -> 1832576, 1.0 1829517 -> 1829550. Left: term order (ours c2,c0,c1, retail c1,c0,c2) + Vec3Cross z operand swap in the dpvsViewOrg branch. Running sum via a dist local: frame +4, spills (43%). normal/origin pointer locals, extra parens, coeffs[3] = 0 then -=, -DotProduct: same or worse. Cross: VectorSubtract order swap, delta0/delta1 role swap: worse; block-scoped delta1: inert.
 - R_ProjectPortal: AddPointToBounds2D(screenSpaceWinding[index], mins, maxs) for the four bound ifs: x87 spills everywhere, frame +4 (41.9%). x * (1.0f / w) for the x store: inert.
 - SetupDpvsForDir 1 B = .rdata 0.125 slot (pool swap, first user R_ProjectPortal pass 2). R_ProjectPortal is pass 2 only because of the inlined Vector2Copy (F 9101 in pass 1); writing the copies out would make it pass 1 r_dpvs, earlier than retail's slot (after 6.283, before XSurfaceGetVerts), not built.
+2026-11-30 gfx/13-l5 (rb_* lane):
+- KEPT 1.3: RB_ExecuteRenderCommands `touchImages = dx.deviceLost` (no `!= 0`): retail threads the loaded byte through al (10034139). 1.3 1832544 -> 1832554. Shared form drops 1.0 to 1829057, so 1.3 gate; 1.0 stays 1829517.
+- RB_ExecuteRenderCommands state/hr/touchImages at function scope (Mac decl order): inert.
+- RB_StretchPicRotateCmd Mac locals midX/midY/halfWidth/halfHeight at function scope, assigned in Mac order: inert (frame still 0x20 vs 0x24; retail has its own slot for heightCos at +0x30, heightSin in the radians slot).
+- RB_GaussianFilterImage 1.3: filter.sourceImage read straight from dx.renderTargets (no local, Mac has none): inert (retail keeps it in esi from the top).
+- RB_DrawLines2D: retail strength-reduces on &verts[2i].color (+0xc), ours on verts[2i+1].xyz[2] (+0x18). Not probed.
