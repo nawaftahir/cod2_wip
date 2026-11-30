@@ -103,8 +103,7 @@ XSurface *XModelReadSurface(XModel *model, int *partBits, const byte **pos, Allo
             numWeights = *(*pos)++;
             vert->numWeights = numWeights;
             vertBoneOffset = Buf_Read<short>(pos);
-            // Size stand-in: retail splits the blend-info RMWs instead (+3 B).
-            ((volatile int *)partBits)[vertBoneOffset >> 5] |= 1 << (vertBoneOffset & 31);
+            partBits[vertBoneOffset >> 5] |= 1 << (vertBoneOffset & 31);
             vert->boneOffset = vertBoneOffset << 6;
             vert->offset[0] = Buf_Read<float>(pos);
             vert->offset[1] = Buf_Read<float>(pos);
@@ -116,8 +115,9 @@ XSurface *XModelReadSurface(XModel *model, int *partBits, const byte **pos, Allo
                 vertPtr += sizeof(XVertexInfo);
                 for (weightIndex = 0; weightIndex < numWeights; weightIndex++)
                 {
-                    XModelReadBlendInfo(pos, (XBlendInfo *)vertPtr, partBits);
-                    vertPtr += sizeof(XBlendInfo);
+                    blend = (XBlendInfo *)vertPtr;
+                    XModelReadBlendInfo(pos, blend, partBits);
+                    vertPtr = (byte *)(blend + 1);
                 }
                 continue;
             }
