@@ -5759,3 +5759,9 @@ Reverted all.
 - R_FilterStaticModelIntoCells_r 1.3 (base 98.886%): no plane local, node->u.node.plane read each time: fn size changes, 50.761%. Reverted. The rest is load scheduling (localMins z loaded first, the plane load after the x/y stores) and the R_AddStaticModelToCell cellIndex register (retail eax).
 - R_SkinCachedVertices 1.3: frame 0x3c vs retail 0x44. Same +8 as Dx7: retail has two more dword slots around the normal component copies (ebp copies at +0x1c/+0x20 vs ours +0x10/+0x14). Not built.
 2026-11-30 gfx/13-b KEPT R_DrawShadowCookies: matrix passed in place (no 64 B stack copy), loop i != count, first as int (bool first kept a zero reg live and shrank the fn): size 0x350 = retail, frame 0x1c. 1.3 98.894% (1834965), 1.0 98.947% (1831888). Left: ebp/esi/edi pushed at entry with 0 in ebp (retail saves late).
+2026-11-30 gfx/13-e small r_dpvs fns (1.0 BASE probe; build.log for BASE = joined link line from release.sh output with "wine .../link.exe" -> "link"):
+- R_IsOccluderOutsideView (2 B, inlined OccluderBehindPlane term-0 fld/fmul swap): DotProduct arg order, spelled-out dot any order, coeffs[3] first, R_DpvsPlaneDistToPoint: inert; negated compares shrink fn.
+- R_NearestPointOnWinding (8 B, loop dot term-1 swap): DotProduct arg order, point local, plane[3] first, first-dot arg order: inert.
+- R_ProjectPortal: single-expression x store, x *= invW, y before x store, w reused as invW, float[132][2]: inert (fst x temp stays); bound compare operands swapped: worse.
+- R_AddWorldSurfaceWithCull (stackLevel/planes arg load order + viewCount store regs): no tris local / bounds local: fn shrinks. R_AddStaticModelDirect / WithCull: residue = eax/ecx/edx pick rotation in the publish block; entities + entIndex inert, no sceneEnt local shrinks.
+- XSurfaceGetVerts full build: residue = known surf/verts eax/ecx swap + first-row term order; not probed further.
