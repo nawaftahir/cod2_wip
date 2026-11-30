@@ -5822,3 +5822,7 @@ Reverted all.
 - KEPT 3d845782 (1.3 only): s_cmdList set after the debugGlobals zeroing: 1.3 1837085 -> 1837087; the same order on 1.0 is -1 B, so it is gated. Placing it between stringCount and vertCount: inert.
 - R_SetSunFromDvars: plain (non-volatile) `const dvar_t *blindFadeIn = r_sunblind_fadein;` declared after the darken store: same -13 B as the plain read (load still hoisted). Not solved.
 - #pragma optimize("p") blocks in com_math/r_light/rb_sky/rb_tess: these look like per-TU float-consistency (/Op-style) choices, not size stand-ins. Left alone; dropping them needs evidence of the original flags.
+2026-11-30 gfx/13-e on 628028fb (clean: 1.3 1837108 99.009%, 1.0 1833502 99.034%): R_IsBoundsOutsideViewNoStack volatile on activeOccluders.list removed (plus an unused vb local in XSurfaceFreeVertexBuffer): both builds byte-count identical, inert. Left in place (no gain).
+- XSurfaceFreeVertexBuffer / XSurfaceFreeBuffers / XModelUnoptimize 1.3 residue is one thing: vb = NULL stored before the alwaysfails load (retail after), the known tie of TRIED 11-26/11-27. NULL vs 0, vb local: inert.
+- r_staticmodel_load_obj:486 volatile height read sits in R_CacheStaticModelLighting, which already matches (no diff); not touched.
+- XSurfaceOptimizeRigid 1-byte spot not reached.
