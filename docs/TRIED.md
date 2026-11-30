@@ -5815,3 +5815,5 @@ Reverted all.
 - XSurfaceFreeVertexBuffer / XSurfaceFreeBuffers / XModelUnoptimize 1.3 residue is one thing: vb = NULL stored before the alwaysfails load (retail after), the known tie of TRIED 11-26/11-27. NULL vs 0, vb local: inert.
 - r_staticmodel_load_obj:486 volatile height read sits in R_CacheStaticModelLighting, which already matches (no diff); not touched.
 - XSurfaceOptimizeRigid 1-byte spot not reached.
+2026-11-30 gfx/13-e XSurfaceOptimizeRigid 1-byte spot: ours is the SHORT one (device in eax via 'mov eax,ds:' 5 B; retail loads it late into ecx, 6 B). Renderer read into a dvar/int local, ternary inverted, vertCount local, size *= form, vertexSize local, Mac 'surfRigid' (XRigidSurface *) local, D3DUSAGE_WRITEONLY/NULL args: all inert (11 lines); dx.device read inline: back to 21. Not fixed.
+2026-11-30 gfx/13-e R_SkinCachedVertices (1.0 probe with GFX_VERSION, 72 lines): normal block locals in x,z,y order: 56 lines, but full builds 1.3 1837108 -> 1837107, 1.0 1833502 -> 1833500. Reverted. Binormal/tangent block orders: all worse; plain AxisTransformVector args or no 'in' local: 90; pointer arithmetic for in/vertex: inert.
