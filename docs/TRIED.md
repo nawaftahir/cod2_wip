@@ -5715,3 +5715,5 @@ Reverted all.
 - RB_StretchPicRotateCmd Mac locals midX/midY/halfWidth/halfHeight at function scope, assigned in Mac order: inert (frame still 0x20 vs 0x24; retail has its own slot for heightCos at +0x30, heightSin in the radians slot).
 - RB_GaussianFilterImage 1.3: filter.sourceImage read straight from dx.renderTargets (no local, Mac has none): inert (retail keeps it in esi from the top).
 - RB_DrawLines2D: retail strength-reduces on &verts[2i].color (+0xc), ours on verts[2i+1].xyz[2] (+0x18). Not probed.
+2026-11-30 gfx/13-e R_PortalClipPlanes: VectorCopy(normals[index], planes[planeCount].coeffs) then dot via plane (retail int-mov copy, coeffs reloaded), float nearest (drops the volatile double stand-in, frame 0x630 = retail), frontal via planes[planeCount].u.frontal (store after side2): 1.0 1829617 -> 1830629 (98.879%), 1.3 1832653 -> 1833665 (98.824%). Kept. Left: one fld/fmul operand swap in the unrolled tail copy; DotProduct arg order inert.
+2026-11-30 gfx/13-e R_ProjectPortal Vector2Copy written out as 4 element stores (0.125 pool lead): 1.0 -> 98.813%, 1.3 -> 98.759%. Reverted. R_ImageList_f lives in r_image (other lane), skipped.
