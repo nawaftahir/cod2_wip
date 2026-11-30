@@ -732,7 +732,7 @@ int R_PortalClipPlanes(DpvsPlane *planes, int vertexCount, const vec3_t *winding
                 plane->side[0] = FloatAsInt(&plane->coeffs[0]) > 0 ? 12 : 0;
                 plane->side[1] = FloatAsInt(&plane->coeffs[1]) > 0 ? 16 : 4;
                 plane->side[2] = FloatAsInt(&plane->coeffs[2]) > 0 ? 20 : 8;
-                plane->u.frontal = 255;
+                planes[planeCount].u.frontal = 255;
                 ++planeCount;
             }
     if (portalNearPlane)
