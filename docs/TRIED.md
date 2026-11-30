@@ -5697,3 +5697,6 @@ Reverted all.
 - Image_GenerateWaterColor: color stores 1,0,2,3 re-colour the byte args (-8); 3,2,1,0 identical to baseline. Red store after the push not reached.
 - KEPT 2026-11-30 gfx-l3: Material_FixupBinary loop calls Material_FinishLoadingTexdef (its retail out-of-line copy has no caller, so FixupBinary inlined it). Material_InitRawMaterial now matches: 1.3 1832544 -> 1832608, 1.0 1829517 -> 1829581. FixupBinary frame still 0x4c (retail 0x48).
 - Same plus FinishLoadingTexdef calling Material_RegisterTextureImage for the image branch: Image_Register LTCG convention ripple (Image_Register -16, Image_LoadBuiltin +64), 1.3 44.188%. Reverted.
+- gfx-l3 on top of that: dropping the `volatile` on the technique set in FixupBinary: 1.3 47.680% (still a size stand-in). Reverted.
+- gfx-l3 Image_Register else-branch as `if (!Image_LoadFromFile(newImage)) newImage = 0; image = newImage;`: 1.3 43.926% (same convention ripple as the 11-30 Alloc form). Reverted.
+- gfx-l3 checks: retail and ours both inline Image_Register into FixupBinary (same call list), and both call Material_RegisterBuiltins twice out of line from Material_Init, so the chain cut is not at those edges. Material_Init push ecx pad and FixupBinary 0x4c frame remain.
