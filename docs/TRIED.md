@@ -5725,3 +5725,4 @@ Reverted all.
 - 2026-11-30 gfx-a: Image_Register `if (!Image_LoadFromFile(image)) image = 0;` gives retail block layout but re-rolls regs/pad (+16 FixupBinary, 1.0 46.2%). Reverted. Ternary reusing `image` (no newImage local) = byte-identical no-op.
 - 2026-11-30 gfx-a: FixupBinary `&material->textures[index]` reloads textures each pass, 640 B, drift. Reverted.
 - KEPT 2026-11-30 gfx-a: FixupBinary loop over a local `textures` base with `&textures[index]` plus plain (non-volatile) technique set: 608 B = retail, `volatile set` stand-in gone, diff 521 -> 457. 1.0 1830906 -> 1830969 (98.897%), 1.3 1833942 -> 1834008 (98.842%).
+- 2026-11-30 gfx-a: Image_Register if-form retried on top of the FixupBinary fix: 1.3 46.5%, still drifts. Dead.
