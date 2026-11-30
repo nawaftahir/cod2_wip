@@ -831,7 +831,9 @@ static void R_SkinXSurfaceBlended(const XSurface *surface, const DObjSkelMat *bo
         vertex.texCoord[0] = in->texCoordX;
         vertex.texCoord[1] = in->texCoordY;
         unsigned int weights = in->numWeights;
-        if (weights)
+        if (!weights)
+            ++in;
+        else
         {
             float weight = (float)in->boneWeight * (1.0f / 256.0f);
             vertex.xyzw[0] *= weight;
@@ -847,8 +849,6 @@ static void R_SkinXSurfaceBlended(const XSurface *surface, const DObjSkelMat *bo
                 in = (const XVertexInfo *)(blend + 1);
             } while (--weights);
         }
-        else
-            ++in;
         memcpy(&out[vertIndex], &vertex, sizeof(vertex));
     }
 }
@@ -857,8 +857,7 @@ static void R_SkinXSurfaceBlended(const XSurface *surface, const DObjSkelMat *bo
 static void R_SkinXSurfaceBlendedDx7Sse(const XSurface *surface, const DObjSkelMat *bones, GfxVertexDx7 *out)
 {
     GfxVertexDx7 *dst = out;
-    // volatile keeps this function in its retail 432-byte slot.
-    volatile int remaining = surface->vertCount;
+    int remaining = surface->vertCount;
     const XVertexInfo *in = &surface->verts->v;
     while (remaining > 0)
     {
