@@ -91,12 +91,12 @@ struct DiskBrushModel
 void R_CopyLightmap(const byte *srcImage, int srcWidth, int srcHeight, int bytesPerPixel,
     byte *dstImage, int tileX, int tileY, int tilesWide)
 {
-    byte *dst = &dstImage[bytesPerPixel * (srcWidth * tilesWide * srcHeight * tileY + srcWidth * tileX)];
+    dstImage = &dstImage[bytesPerPixel * (srcWidth * tilesWide * srcHeight * tileY + srcWidth * tileX)];
     for (int y = 0; y < srcHeight; ++y)
     {
-        Com_Memcpy(dst, srcImage, bytesPerPixel * srcWidth);
+        Com_Memcpy(dstImage, srcImage, bytesPerPixel * srcWidth);
         srcImage += bytesPerPixel * srcWidth;
-        dst += bytesPerPixel * srcWidth * tilesWide;
+        dstImage += bytesPerPixel * srcWidth * tilesWide;
     }
 }
 
