@@ -17,7 +17,7 @@ void RB_SetAnisotropy();
 
 static const unsigned char defaultSamplerStateTable[] = { 1, 2, 6, 10, 11 };
 static void RB_GetSamplerFilterModes(unsigned char samplerState, DWORD *minFilter, DWORD *magFilter);
-__declspec(noinline) void RB_SetSampler(int samplerIndex, unsigned char samplerState, GfxImage *image);
+void RB_SetSampler(int samplerIndex, unsigned char samplerState, GfxImage *image);
 void RB_UnbindImage(const GfxImage *image);
 void RB_BindWhiteImages();
 void RB_InitImages();
@@ -141,7 +141,7 @@ static const GfxViewportBehavior s_viewportBehaviorForRenderTarget[13] = {
 void RB_SetAnisotropy();
 void RB_SetDepthRange(float nearValue, float farValue);
 static void RB_GetSamplerFilterModes(unsigned char samplerState, DWORD *minFilter, DWORD *magFilter);
-__declspec(noinline) void RB_SetSampler(int samplerIndex, unsigned char samplerState, GfxImage *image);
+void RB_SetSampler(int samplerIndex, unsigned char samplerState, GfxImage *image);
 void RB_UnbindImage(const GfxImage *image);
 void RB_InitImages();
 void RB_BindWhiteImages();
@@ -171,7 +171,7 @@ void RB_SetViewMatrix(const D3DMATRIX *matrix);
 void RB_SetViewMatrixForWDx7(float w);
 void RB_ProjectionMatrixChanged();
 void RB_SetDepthHackNearClip(float nearClip);
-static __declspec(noinline) void RB_CopyViewParmsMatrices(const GfxViewParms *viewParms);
+static void RB_CopyViewParmsMatrices(const GfxViewParms *viewParms);
 void RB_SetMatricesForView(const GfxViewParms *viewParms);
 void RB_PushMatrixStack();
 void RB_PopMatrixStack();
@@ -670,7 +670,7 @@ static void RB_GetSamplerFilterModes(unsigned char samplerState, DWORD *minFilte
 #endif
 }
 
-__declspec(noinline) void RB_SetSampler(int samplerIndex, unsigned char samplerState, GfxImage *image)
+void RB_SetSampler(int samplerIndex, unsigned char samplerState, GfxImage *image)
 {
 	unsigned char currentSamplerState;
 	unsigned char diffSamplerState;
@@ -870,7 +870,7 @@ void RB_SetShadowLookupMatrix(const D3DMATRIX *matrix)
 }
 
 // name unconfirmed: copies the view parms matrices into the active code matrices
-static __declspec(noinline) void RB_CopyViewParmsMatrices(const GfxViewParms *viewParms)
+static void RB_CopyViewParmsMatrices(const GfxViewParms *viewParms)
 {
 	GfxCodeMatrices *activeMatrices;
 

@@ -305,7 +305,7 @@ Bool RB_ApplyStateMapRules(const MaterialStateMapRuleSet *ruleSet,
     const int *refStateBits, int *stateBits);
 void RB_EvaluateStateMap(const int *refStateBits,
     const MaterialStateMap *stateMap, int *stateBits);
-__declspec(noinline) void RB_GetObjectiveColorDx7(byte *color);
+void RB_GetObjectiveColorDx7(byte *color);
 void RB_SetupPassDx7(const GfxStateOverride *stateOverride,
     const MaterialPassDx7 *pass, int vertDeclType);
 void RB_SetupPass(const GfxStateOverride *stateOverride,
@@ -340,7 +340,7 @@ Bool RB_ApplyStateMapRules(const MaterialStateMapRuleSet *ruleSet,
     const int *refStateBits, int *stateBits);
 void RB_EvaluateStateMap(const int *refStateBits,
     const MaterialStateMap *stateMap, int *stateBits);
-__declspec(noinline) void RB_GetObjectiveColorDx7(byte *color);
+void RB_GetObjectiveColorDx7(byte *color);
 void RB_SetupPass(const GfxStateOverride *stateOverride,
     const MaterialPassDx9 *pass, int vertDeclType);
 void RB_DrawSingleTechnique(int techType, int vertDeclType,
@@ -994,7 +994,7 @@ void RB_SetSamplerFromArgument(const MaterialShaderArgument *argument, int sampl
 }
 
 // PINNED 100399d0: D3DCOLOR byte order and truncation, not I_fround.
-__declspec(noinline) void RB_GetObjectiveColorDx7(byte *color)
+void RB_GetObjectiveColorDx7(byte *color)
 {
     float time = backEnd.sceneDef.floatTime;
     float fraction = time - (float)floor((double)time);

@@ -27,7 +27,7 @@ typedef char debugDrawLayoutCheck[(sizeof(GfxPointVertex) == 16
 void R_ConvertColorToBytes(const vec_t *colorFloat, byte *colorBytes);
 
 // PINNED 10034010: null means white; non-null color truncates in BGRA order.
-__declspec(noinline) static int RB_AddDebugLine(const float *start, const float *end, const float *color,
+static int RB_AddDebugLine(const float *start, const float *end, const float *color,
     bool depthTest, int count, int limit, GfxPointVertex *vertices)
 {
     if (count + 2 > limit)

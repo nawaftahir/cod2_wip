@@ -149,7 +149,7 @@ typedef char modelPublicationLayoutCheck[(offsetof(GfxScene, sceneEntMaterialCou
 extern const dvar_t *r_xdebug;
 void R_AddFrontendCmd(int type, void *data);
 void R_ConvertAnimMatToSkelMat(const DObjAnimMat *in, DObjSkelMat *out);
-__declspec(noinline) void R_GetRigidTransform(const DObjSkelMat *bone, const float *origin,
+void R_GetRigidTransform(const DObjSkelMat *bone, const float *origin,
     const vec3_t *axis, float scale, vec3_t *boneAxis);
 static void *Hunk_AllocXModelPrecache(int size);
 static void *Hunk_AllocXModelPrecacheColl(int size);
@@ -195,7 +195,7 @@ static void R_SkinXSurfaceBlendedDx7Sse(const XSurface *surface, const DObjSkelM
 static __forceinline __m128 R_SkinVectorSse(const __m128 &in, const DObjSkelMat *bone);
 void R_SkinRigidSurface(const XSurface *xsurf, const DObjSkelMat *bone, const float *origin,
     const vec3_t *axis, float scale, vec3_t *boneAxis);
-static __declspec(noinline) void R_SkinXSurfaceSkinned(GfxModelSkinnedSurface *modelSurface, const DObjSkelMat *bones);
+static void R_SkinXSurfaceSkinned(GfxModelSkinnedSurface *modelSurface, const DObjSkelMat *bones);
 byte *R_SkinXModelSurface(const DObjSkelMat *bone, const GfxEntity *entity, byte *cursor);
 void R_SkinRigidXModelCmd(SkinRigidXModelCmd *cmd);
 static __declspec(noinline) void R_ConvertSurfaceBones(const SkinXModelCmd *cmd, DObjSkelMat *out);
@@ -212,7 +212,7 @@ void R_SkinXModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex);
 void R_SkinStaticModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex);
 void R_SkinSceneEnt(GfxSceneEntity *sceneEnt, GfxEntity *ent);
 void R_ConvertAnimMatToSkelMat(const DObjAnimMat *in, DObjSkelMat *out);
-__declspec(noinline) void R_GetRigidTransform(const DObjSkelMat *bone, const float *origin,
+void R_GetRigidTransform(const DObjSkelMat *bone, const float *origin,
     const vec3_t *axis, float scale, vec3_t *boneAxis);
 static void *Hunk_AllocXModelPrecache(int size);
 static void *Hunk_AllocXModelPrecacheColl(int size);
@@ -246,7 +246,7 @@ static void R_SkinXSurfaceBlendedDx7(const XSurface *surface, const DObjSkelMat 
 static void R_SkinXSurfaceBlendedDx7Sse(const XSurface *surface, const DObjSkelMat *bones, GfxVertexDx7 *out);
 void R_SkinRigidSurface(const XSurface *xsurf, const DObjSkelMat *bone, const float *origin,
     const vec3_t *axis, float scale, vec3_t *boneAxis);
-static __declspec(noinline) void R_SkinXSurfaceSkinned(GfxModelSkinnedSurface *modelSurface, const DObjSkelMat *bones);
+static void R_SkinXSurfaceSkinned(GfxModelSkinnedSurface *modelSurface, const DObjSkelMat *bones);
 static int R_PreSkinXSurface(GfxSceneEntity *sceneEnt, const DObj *obj,
     const DSurface_s *surface, int surfaceIndex, const char *lods, byte *surfPos);
 byte Material_UsesDx7GridLighting(const Material *material);
@@ -301,13 +301,13 @@ static __forceinline void R_BlendSkinPosition(const float *in,
 static void R_SkinXSurfaceBlended(const XSurface *surface, const DObjSkelMat *bones, GfxVertex *out);
 static void R_SkinXSurfaceBlendedDx7(const XSurface *surface, const DObjSkelMat *bones, GfxVertexDx7 *out);
 static void R_SkinXSurfaceBlendedDx7Sse(const XSurface *surface, const DObjSkelMat *bones, GfxVertexDx7 *out);
-__declspec(noinline) void R_GetRigidTransform(const DObjSkelMat *bone, const float *origin,
+void R_GetRigidTransform(const DObjSkelMat *bone, const float *origin,
     const vec3_t *axis, float scale, vec3_t *boneAxis);
 static void *Hunk_AllocXModelPrecache(int size);
 static void *Hunk_AllocXModelPrecacheColl(int size);
 void R_SkinRigidSurface(const XSurface *xsurf, const DObjSkelMat *bone, const float *origin,
     const vec3_t *axis, float scale, vec3_t *boneAxis);
-static __declspec(noinline) void R_SkinXSurfaceSkinned(GfxModelSkinnedSurface *modelSurface, const DObjSkelMat *bones);
+static void R_SkinXSurfaceSkinned(GfxModelSkinnedSurface *modelSurface, const DObjSkelMat *bones);
 static int R_PreSkinXSurface(GfxSceneEntity *sceneEnt, const DObj *obj,
     const DSurface_s *surface, int surfaceIndex, const char *lods, byte *surfPos);
 byte Material_UsesDx7GridLighting(const Material *material);
@@ -972,7 +972,7 @@ void R_SkinXSurfaceRigidDx7(const XSurface *surface, const DObjSkelMat *bones,
 }
 
 // PINNED 1001ee70: four transformed rows; only translation adds origin.
-__declspec(noinline) void R_GetRigidTransform(const DObjSkelMat *bone, const float *origin,
+void R_GetRigidTransform(const DObjSkelMat *bone, const float *origin,
     const vec3_t *axis, float scale, vec3_t *boneAxis)
 {
     vec3_t scaledAxis[3];
@@ -1014,7 +1014,7 @@ void R_SkinRigidSurface(const XSurface *xsurf, const DObjSkelMat *bone, const fl
 }
 
 // PINNED 1001f030/195: cached byte offsets and per-surface rigid/blended routing.
-static __declspec(noinline) void R_SkinXSurfaceSkinned(GfxModelSkinnedSurface *modelSurface, const DObjSkelMat *bones)
+static void R_SkinXSurfaceSkinned(GfxModelSkinnedSurface *modelSurface, const DObjSkelMat *bones)
 {
     const XSurface *surface = modelSurface->surf.xsurf;
     void *out;
