@@ -926,11 +926,10 @@ Bool Material_LoadPassVertexDecl(const char **text, MaterialPassDx9 *pass)
 {
     MaterialStreamRouting routing[16];
     unsigned int count;
-    for (count = 0; ; )
+    for (count = 0; count < 16; )
     {
         const char *token = Com_Parse(text);
-        // the empty-token test keeps the first "." match out of line (inliner site count)
-        if (strcmp(token, "vertex") || !*token)
+        if (strcmp(token, "vertex"))
         {
             Com_UngetToken();
             Bool existing;
@@ -965,6 +964,7 @@ Bool Material_LoadPassVertexDecl(const char **text, MaterialPassDx9 *pass)
             return 0;
         }
     }
+    return 0;
 }
 
 // PINNED 100193f0 (3 B); name from KisakCOD.
