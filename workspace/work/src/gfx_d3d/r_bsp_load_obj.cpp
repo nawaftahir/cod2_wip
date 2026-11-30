@@ -515,9 +515,7 @@ void R_LoadSurfaces(GfxBspLoad *load)
         verts[index].texCoord[1] = diskVerts[index].texCoord[1];
         verts[index].lmapCoord[0] = diskVerts[index].lmapCoord[0];
         verts[index].lmapCoord[1] = diskVerts[index].lmapCoord[1];
-        verts[index].tangent[0] = diskVerts[index].tangent[0];
-        verts[index].tangent[1] = diskVerts[index].tangent[1];
-        verts[index].tangent[2] = diskVerts[index].tangent[2];
+        VectorCopy(diskVerts[index].tangent, verts[index].tangent);
         verts[index].binormal[0] = diskVerts[index].binormal[0];
         verts[index].binormal[1] = diskVerts[index].binormal[1];
         verts[index].binormal[2] = diskVerts[index].binormal[2];
