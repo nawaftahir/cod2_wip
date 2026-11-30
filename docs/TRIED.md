@@ -5812,3 +5812,7 @@ Reverted all.
 - KEPT 6c89e9df: R_AddCmdDrawStretchPicRotate `cmd->rotation = AngleNormalize360(angle)` (opencod2 shape) replaces the `volatile float quantizedAngle`. The inlined float return gives the same fild/fstp/fld round trip. Byte-identical on both builds; stand-in gone.
 - R_SetSunFromDvars: plain r_sunblind_fadein read instead of the volatile reference. Ours hoists the dvar pointer load above the sun->blindMaxDarken store; retail loads it after (-15 B). Reverted. Retail likely sees `sun` as a possible alias of the dvar global; ours does not.
 - RB_SetParticleCloudConstants: Vector4Set(axis, r0, 0, 0, r1) for the volatile stores: -29 B. Reverted.
+- KEPT cd54e2af: R_InitFrameBackendData without the `volatile` on dx.dynamicBufferFrame: byte-identical on both builds.
+- KEPT 3d845782 (1.3 only): s_cmdList set after the debugGlobals zeroing: 1.3 1837085 -> 1837087; the same order on 1.0 is -1 B, so it is gated. Placing it between stringCount and vertCount: inert.
+- R_SetSunFromDvars: plain (non-volatile) `const dvar_t *blindFadeIn = r_sunblind_fadein;` declared after the darken store: same -13 B as the plain read (load still hoisted). Not solved.
+- #pragma optimize("p") blocks in com_math/r_light/rb_sky/rb_tess: these look like per-TU float-consistency (/Op-style) choices, not size stand-ins. Left alone; dropping them needs evidence of the original flags.
