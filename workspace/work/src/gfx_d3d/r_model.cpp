@@ -85,7 +85,7 @@ typedef char skinning_layout[(sizeof(XBlendInfo) == 16 && offsetof(XBlendInfo, b
     && offsetof(GfxEntity, origin) == 60) ? 1 : -1];
 
 // Helper names, formal argument order and TU grouping are provisional.
-static void R_TransformRigidVertex(const DObjSkelMat *bone, const float *position, const float *normal, const float *binormal, GfxVertex *out, const float *tangent);
+static void R_TransformRigidVertex(const float *position, const DObjSkelMat *bone, const float *normal, const float *binormal, GfxVertex *out, const float *tangent);
 static void R_TransformRigidVertexDx7(const float *position, const float *normal, GfxVertexDx7 *out, const DObjSkelMat *bone);
 void R_SkinXSurfaceRigid(const DObjSkelMat *bones, int boneOffset, const XSurface *surface, GfxVertex *out);
 void R_SkinXSurfaceRigidDx7(const XSurface *surface, const DObjSkelMat *bones,
@@ -180,7 +180,7 @@ void R_UpdateXModelBounds(GfxSceneEntity *sceneEnt, const GfxEntity *ent);
 static void R_SetEntityOriginBounds(GfxSceneEntity *sceneEnt, const float *origin);
 static void R_ExpandBoneBounds(const vec3_t *bounds, const float *origin,
     const vec3_t *axis, vec3_t *out);
-static void R_TransformRigidVertex(const DObjSkelMat *bone, const float *position, const float *normal, const float *binormal, GfxVertex *out, const float *tangent);
+static void R_TransformRigidVertex(const float *position, const DObjSkelMat *bone, const float *normal, const float *binormal, GfxVertex *out, const float *tangent);
 static void R_TransformRigidVertexDx7(const float *position, const float *normal, GfxVertexDx7 *out, const DObjSkelMat *bone);
 void R_SkinXSurfaceRigid(const DObjSkelMat *bones, int boneOffset, const XSurface *surface, GfxVertex *out);
 void R_SkinXSurfaceRigidDx7(const XSurface *surface, const DObjSkelMat *bones,
@@ -266,7 +266,7 @@ void R_SkinSceneDObj(GfxSceneEntity *sceneEnt, GfxEntity *ent);
 static void R_SetEntityOriginBounds(GfxSceneEntity *sceneEnt, const float *origin);
 static void R_ExpandBoneBounds(const vec3_t *bounds, const float *origin,
     const vec3_t *axis, vec3_t *out);
-static void R_TransformRigidVertex(const DObjSkelMat *bone, const float *position, const float *normal, const float *binormal, GfxVertex *out, const float *tangent);
+static void R_TransformRigidVertex(const float *position, const DObjSkelMat *bone, const float *normal, const float *binormal, GfxVertex *out, const float *tangent);
 static void R_TransformRigidVertexDx7(const float *position, const float *normal, GfxVertexDx7 *out, const DObjSkelMat *bone);
 void R_SkinXSurfaceRigid(const DObjSkelMat *bones, int boneOffset, const XSurface *surface, GfxVertex *out);
 void R_SkinXSurfaceRigidDx7(const XSurface *surface, const DObjSkelMat *bones,
@@ -327,7 +327,7 @@ void R_SkinSceneDObj(GfxSceneEntity *sceneEnt, GfxEntity *ent);
 static void R_SetEntityOriginBounds(GfxSceneEntity *sceneEnt, const float *origin);
 static void R_ExpandBoneBounds(const vec3_t *bounds, const float *origin,
     const vec3_t *axis, vec3_t *out);
-static void R_TransformRigidVertex(const DObjSkelMat *bone, const float *position, const float *normal, const float *binormal, GfxVertex *out, const float *tangent);
+static void R_TransformRigidVertex(const float *position, const DObjSkelMat *bone, const float *normal, const float *binormal, GfxVertex *out, const float *tangent);
 static void R_TransformRigidVertexDx7(const float *position, const float *normal, GfxVertexDx7 *out, const DObjSkelMat *bone);
 void R_SkinXSurfaceRigid(const DObjSkelMat *bones, int boneOffset, const XSurface *surface, GfxVertex *out);
 void R_SkinXSurfaceRigidDx7(const XSurface *surface, const DObjSkelMat *bones,
@@ -555,8 +555,63 @@ static void R_DebugModelSurfaces(const GfxSceneEntity *sceneEnt, const GfxEntity
     if (r_xdebug->current.integer & 2)
         R_XModelDebugAxes(sceneEnt, ent, obj);
 }
-static void R_TransformRigidVertex(const DObjSkelMat *bone, const float *position, const float *normal, const float *binormal, GfxVertex *out, const float *tangent)
+static void R_TransformRigidVertex(const float *position, const DObjSkelMat *bone, const float *normal, const float *binormal, GfxVertex *out, const float *tangent)
 {
+#if GFX_VERSION >= 13
+    float d;
+    d = normal[1] * bone->axis[1][0];
+    d += normal[2] * bone->axis[2][0];
+    d += bone->axis[0][0] * normal[0];
+    out->normal[0] = d;
+    d = normal[2] * bone->axis[2][1];
+    d += bone->axis[0][1] * normal[0];
+    d += normal[1] * bone->axis[1][1];
+    out->normal[1] = d;
+    d = bone->axis[2][2] * normal[2];
+    d += normal[0] * bone->axis[0][2];
+    d += normal[1] * bone->axis[1][2];
+    out->normal[2] = d;
+    d = binormal[1] * bone->axis[1][0];
+    d += binormal[2] * bone->axis[2][0];
+    d += bone->axis[0][0] * binormal[0];
+    out->binormal[0] = d;
+    d = bone->axis[0][1] * binormal[0];
+    d += binormal[2] * bone->axis[2][1];
+    d += binormal[1] * bone->axis[1][1];
+    out->binormal[1] = d;
+    d = binormal[0] * bone->axis[0][2];
+    d += bone->axis[2][2] * binormal[2];
+    d += bone->axis[1][2] * binormal[1];
+    out->binormal[2] = d;
+    d = bone->axis[0][0] * tangent[0];
+    d += bone->axis[2][0] * tangent[2];
+    d += tangent[1] * bone->axis[1][0];
+    out->tangent[0] = d;
+    d = bone->axis[2][1] * tangent[2];
+    d += tangent[1] * bone->axis[1][1];
+    d += bone->axis[0][1] * tangent[0];
+    out->tangent[1] = d;
+    d = bone->axis[2][2] * tangent[2];
+    d += bone->axis[1][2] * tangent[1];
+    d += tangent[0] * bone->axis[0][2];
+    out->tangent[2] = d;
+    d = position[2] * bone->axis[2][0];
+    d += bone->axis[1][0] * position[1];
+    d += bone->axis[0][0] * position[0];
+    d += bone->origin[0];
+    out->xyzw[0] = d;
+    d = position[0] * bone->axis[0][1];
+    d += position[2] * bone->axis[2][1];
+    d += bone->axis[1][1] * position[1];
+    d += bone->origin[1];
+    out->xyzw[1] = d;
+    d = position[0] * bone->axis[0][2];
+    d += bone->axis[2][2] * position[2];
+    d += bone->axis[1][2] * position[1];
+    d += bone->origin[2];
+    out->xyzw[2] = d;
+    out->xyzw[3] = 1.0f;
+#else
     out->normal[0] = normal[0] * bone->axis[0][0] + normal[1] * bone->axis[1][0] + normal[2] * bone->axis[2][0];
     out->normal[1] = normal[0] * bone->axis[0][1] + normal[1] * bone->axis[1][1] + normal[2] * bone->axis[2][1];
     out->normal[2] = normal[0] * bone->axis[0][2] + normal[1] * bone->axis[1][2] + normal[2] * bone->axis[2][2];
@@ -570,6 +625,7 @@ static void R_TransformRigidVertex(const DObjSkelMat *bone, const float *positio
     out->xyzw[1] = position[0] * bone->axis[0][1] + position[1] * bone->axis[1][1] + position[2] * bone->axis[2][1] + bone->origin[1];
     out->xyzw[2] = position[0] * bone->axis[0][2] + position[1] * bone->axis[1][2] + position[2] * bone->axis[2][2] + bone->origin[2];
     out->xyzw[3] = 1.0f;
+#endif
 }
 
 static void R_TransformRigidVertexDx7(const float *position, const float *normal, GfxVertexDx7 *out, const DObjSkelMat *bone)
@@ -770,7 +826,7 @@ static void R_SkinXSurfaceBlended(const XSurface *surface, const DObjSkelMat *bo
     {
         __declspec(align(16)) GfxVertex vertex;
         const DObjSkelMat *bone = (const DObjSkelMat *)((const byte *)bones + in->boneOffset);
-        R_TransformRigidVertex(bone, in->offset, in->normal, in->binormal, &vertex, in->tangent);
+        R_TransformRigidVertex(in->offset, bone, in->normal, in->binormal, &vertex, in->tangent);
         vertex.color = *(const GfxColor *)in->color;
         vertex.texCoord[0] = in->texCoordX;
         vertex.texCoord[1] = in->texCoordY;
@@ -787,10 +843,9 @@ static void R_SkinXSurfaceBlended(const XSurface *surface, const DObjSkelMat *bo
                 const XBlendInfo *blend = (const XBlendInfo *)in;
                 bone = (const DObjSkelMat *)((const byte *)bones + blend->boneOffset);
                 weight = (float)blend->boneWeight * (1.0f / 65536.0f);
-                --weights;
                 R_BlendSkinPosition(blend->offset, bone, weight, vertex.xyzw);
                 in = (const XVertexInfo *)(blend + 1);
-            } while (weights);
+            } while (--weights);
         }
         else
             ++in;
@@ -888,7 +943,7 @@ void R_SkinXSurfaceRigid(const DObjSkelMat *bones, int boneOffset, const XSurfac
         vertex.color = *(const GfxColor *)in->color;
         vertex.texCoord[0] = in->texCoordX;
         vertex.texCoord[1] = in->texCoordY;
-        R_TransformRigidVertex(bone, in->offset, in->normal, in->binormal, &vertex, in->tangent);
+        R_TransformRigidVertex(in->offset, bone, in->normal, in->binormal, &vertex, in->tangent);
         ++in;
         --remaining;
         memcpy(dst, &vertex, sizeof(vertex));
@@ -1273,8 +1328,22 @@ void R_SkinXModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex)
     }
     sceneEnt->materials = scene.sceneMaterials + firstMaterial;
     byte surfBuffer[3584];
-    int size = 0;
     qboolean needSkinningSurf = 0;
+#if GFX_VERSION >= 13
+    byte *surfPos = surfBuffer;
+    for (int index = 0; index < surfaceCount; ++index)
+    {
+        int bytes = R_PreSkinStaticSurface(sceneEnt, ent, smodelIndex, model,
+            surfaces[index], index, lod, &needSkinningSurf, surfPos);
+        if (!bytes)
+        {
+            goto skinned;
+        }
+        surfPos += bytes;
+    }
+    int size = surfPos - surfBuffer;
+#else
+    int size = 0;
     for (int index = 0; index < surfaceCount; ++index)
     {
         int bytes = R_PreSkinStaticSurface(sceneEnt, ent, smodelIndex, model,
@@ -1285,6 +1354,7 @@ void R_SkinXModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex)
         }
         size += bytes;
     }
+#endif
     int offset = InterlockedExchangeAdd((long *)&frontEndDataOut->surfPos, size);
     if ((unsigned int)(offset + size) > 0x20000)
     {
