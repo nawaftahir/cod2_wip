@@ -596,7 +596,6 @@ void R_AddCmdDrawStretchPic(float x, float y, float w, float h, float s0, float 
 void R_AddCmdDrawStretchPicRotate(float x, float y, float w, float h, float s0, float t0, float s1, float t1, float angle, const vec_t *color, MaterialHandle material)
 {
     GfxCmdStretchPicRotate *cmd;
-    volatile float quantizedAngle;
 
     cmd = (GfxCmdStretchPicRotate *)R_GetCommandBuffer(0x10, sizeof(GfxCmdStretchPicRotate));
     if (!cmd)
@@ -611,8 +610,7 @@ void R_AddCmdDrawStretchPicRotate(float x, float y, float w, float h, float s0, 
     cmd->s1 = s1;
     cmd->t1 = t1;
     R_ConvertColorToBytes(color, cmd->color.array);
-    quantizedAngle = (float)ANGLE2SHORT(angle);
-    cmd->rotation = SHORT2ANGLE(quantizedAngle);
+    cmd->rotation = AngleNormalize360(angle);
 }
 
 void R_AddCmdDrawStretchRaw(int x, int y, int w, int h, int cols, int rows, const byte *data, int client, qboolean dirty)
