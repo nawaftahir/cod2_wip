@@ -458,8 +458,7 @@ void Image_LoadLightmapWeights(GfxImage *image)
     int x;
 
     unsigned char *pixel = &pic[0][0][0];
-    y = 0;
-    for (;;)
+    for (y = 0; y < 32; y++)
     {
         dir[1] = ((float)y + 0.5f) / 32.0f * 2.0f - 1.0f;
         for (x = 0; x < 32; x++)
@@ -512,12 +511,6 @@ void Image_LoadLightmapWeights(GfxImage *image)
             }
             pixel += 4;
         }
-        volatile int *rowCounter = &y;
-        int nextRow = *rowCounter + 1;
-        bool moreRows = nextRow < 32;
-        *rowCounter = nextRow;
-        if (!moreRows)
-            break;
     }
     Image_Setup(image, 32, 32, 1, 3, 0, D3DFMT_A8R8G8B8);
     Image_UploadData(image, D3DFMT_A8R8G8B8, D3DCUBEMAP_FACE_POSITIVE_X, 0, &pic[0][0][0]);
