@@ -94,9 +94,10 @@ void XSurfaceGetVerts(const XSurface *surf, DObjSkelMat *boneMatrix, float *pVer
         mat = (const DObjSkelMat *)((const char *)boneMatrix + boneOffset);
         for (vertCount = surf->vertCount; vertCount; vertCount--)
         {
+            const float *normal = vert->normal;
             if (pNormal)
             {
-                XSurfaceRotateNormal(vert->normal, mat, pNormal);
+                XSurfaceRotateNormal(normal, mat, pNormal);
                 pNormal += 3;
             }
             if (pTexCoord)
