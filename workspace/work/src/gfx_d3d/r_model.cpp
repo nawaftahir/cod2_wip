@@ -843,10 +843,9 @@ static void R_SkinXSurfaceBlended(const XSurface *surface, const DObjSkelMat *bo
                 const XBlendInfo *blend = (const XBlendInfo *)in;
                 bone = (const DObjSkelMat *)((const byte *)bones + blend->boneOffset);
                 weight = (float)blend->boneWeight * (1.0f / 65536.0f);
-                --weights;
                 R_BlendSkinPosition(blend->offset, bone, weight, vertex.xyzw);
                 in = (const XVertexInfo *)(blend + 1);
-            } while (weights);
+            } while (--weights);
         }
         else
             ++in;
