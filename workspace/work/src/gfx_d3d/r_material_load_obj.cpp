@@ -2409,8 +2409,8 @@ bool Material_FixupBinary(Material *material, int imageTrack)
     byte *base = (byte *)material;
     material->info.name = (const char *)(base + (uintptr_t)material->info.name);
     material->info.refImageName = (const char *)(base + (uintptr_t)material->info.refImageName);
-    material->textures = (MaterialTextureDef *)(base + (uintptr_t)material->textures);
-    MaterialTextureDef *textures = material->textures;
+    MaterialTextureDef *textures = (MaterialTextureDef *)(base + (uintptr_t)material->textures);
+    material->textures = textures;
     for (int index = 0; index < material->textureCount; ++index)
     {
         if (!Material_FinishLoadingTexdef(&textures[index], base, imageTrack))
