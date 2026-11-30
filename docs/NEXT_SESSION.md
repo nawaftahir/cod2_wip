@@ -1,3 +1,10 @@
+# Update 2026-12-01 (late)
+Clean: 1.3 99.072% (1838266), 1.0 99.096% (1834658). Tools: ~/gfx_tools/cb13.sh (clean both), ~/gfx_tools/g13/ow/gfxow.sh TREE PREFIX
+(c2 colour walk; GAIN=1/2; short prefix or the cave overflows), ~/gfx_tools/g13/inl/gfxinl.sh TREE FN (inline cost/site counts).
+Symbol-count sweep dead: residue is deterministic source shape, not hash ties. Near leads: RB_RenderDrawSurfList if/else entity
+decode gives retail loop regs, only the entry zero colour is off (TRIED 12-01); R_LoadLightmaps `short groupIndex` PINNED but needs
+0x200 out of ebp first; R_SkinXSurfaceSkinned out-vs-boneOffset priority gap 0x12; VertexDecl needs a no-code x0.5 branch.
+
 # Update 2026-12-01 (session 2)
 
 Clean builds of gfx/13 HEAD: 1.3 99.067% (1838179), 1.0 99.092% (1834573); Material_LoadTechniqueDx9/Dx7 exact (strlen before passSize, name from array end). Start was 98.769 / 98.824.
