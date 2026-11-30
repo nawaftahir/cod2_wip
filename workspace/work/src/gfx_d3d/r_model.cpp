@@ -557,6 +557,61 @@ static void R_DebugModelSurfaces(const GfxSceneEntity *sceneEnt, const GfxEntity
 }
 static void R_TransformRigidVertex(const DObjSkelMat *bone, const float *position, const float *normal, const float *binormal, GfxVertex *out, const float *tangent)
 {
+#if GFX_VERSION >= 13
+    float d;
+    d = normal[1] * bone->axis[1][0];
+    d += normal[2] * bone->axis[2][0];
+    d += bone->axis[0][0] * normal[0];
+    out->normal[0] = d;
+    d = normal[2] * bone->axis[2][1];
+    d += bone->axis[0][1] * normal[0];
+    d += normal[1] * bone->axis[1][1];
+    out->normal[1] = d;
+    d = bone->axis[2][2] * normal[2];
+    d += normal[0] * bone->axis[0][2];
+    d += normal[1] * bone->axis[1][2];
+    out->normal[2] = d;
+    d = binormal[1] * bone->axis[1][0];
+    d += binormal[2] * bone->axis[2][0];
+    d += bone->axis[0][0] * binormal[0];
+    out->binormal[0] = d;
+    d = bone->axis[0][1] * binormal[0];
+    d += binormal[2] * bone->axis[2][1];
+    d += binormal[1] * bone->axis[1][1];
+    out->binormal[1] = d;
+    d = binormal[0] * bone->axis[0][2];
+    d += bone->axis[2][2] * binormal[2];
+    d += bone->axis[1][2] * binormal[1];
+    out->binormal[2] = d;
+    d = bone->axis[0][0] * tangent[0];
+    d += bone->axis[2][0] * tangent[2];
+    d += tangent[1] * bone->axis[1][0];
+    out->tangent[0] = d;
+    d = bone->axis[2][1] * tangent[2];
+    d += tangent[1] * bone->axis[1][1];
+    d += bone->axis[0][1] * tangent[0];
+    out->tangent[1] = d;
+    d = bone->axis[2][2] * tangent[2];
+    d += bone->axis[1][2] * tangent[1];
+    d += tangent[0] * bone->axis[0][2];
+    out->tangent[2] = d;
+    d = position[2] * bone->axis[2][0];
+    d += bone->axis[1][0] * position[1];
+    d += bone->axis[0][0] * position[0];
+    d += bone->origin[0];
+    out->xyzw[0] = d;
+    d = position[0] * bone->axis[0][1];
+    d += position[2] * bone->axis[2][1];
+    d += bone->axis[1][1] * position[1];
+    d += bone->origin[1];
+    out->xyzw[1] = d;
+    d = position[0] * bone->axis[0][2];
+    d += bone->axis[2][2] * position[2];
+    d += bone->axis[1][2] * position[1];
+    d += bone->origin[2];
+    out->xyzw[2] = d;
+    out->xyzw[3] = 1.0f;
+#else
     out->normal[0] = normal[0] * bone->axis[0][0] + normal[1] * bone->axis[1][0] + normal[2] * bone->axis[2][0];
     out->normal[1] = normal[0] * bone->axis[0][1] + normal[1] * bone->axis[1][1] + normal[2] * bone->axis[2][1];
     out->normal[2] = normal[0] * bone->axis[0][2] + normal[1] * bone->axis[1][2] + normal[2] * bone->axis[2][2];
@@ -570,6 +625,7 @@ static void R_TransformRigidVertex(const DObjSkelMat *bone, const float *positio
     out->xyzw[1] = position[0] * bone->axis[0][1] + position[1] * bone->axis[1][1] + position[2] * bone->axis[2][1] + bone->origin[1];
     out->xyzw[2] = position[0] * bone->axis[0][2] + position[1] * bone->axis[1][2] + position[2] * bone->axis[2][2] + bone->origin[2];
     out->xyzw[3] = 1.0f;
+#endif
 }
 
 static void R_TransformRigidVertexDx7(const float *position, const float *normal, GfxVertexDx7 *out, const DObjSkelMat *bone)
