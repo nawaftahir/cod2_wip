@@ -48,7 +48,7 @@ int Com_sprintf(char *dest, size_t size, const char *format, ...);
 
 // Mac 1.3 name (SUPPORTED); 32x32 blend-weight image, 0x1000fe90.
 void Image_GenerateCube(GfxImage *image, int resolution, const byte *pixels,
-    volatile int faceBytes, D3DFORMAT format);
+    int faceBytes, D3DFORMAT format);
 Bool Image_LoadRaw(GfxImage *image, const char *filename, int imageTrack);
 void Image_GenerateSpecularity(GfxImage *image);
 void Image_GenerateSolidColor(GfxImage *image, byte red, byte green, byte blue, byte alpha);
@@ -84,7 +84,7 @@ void Image_LoadDxtc(GfxImage *image, const GfxImageFileHeader *fileHeader,
     const byte *data, D3DFORMAT format, int bytesPerBlock);
 void Image_LoadFromData(GfxImage *image, const GfxImageFileHeader *fileHeader, const byte *data);
 void Image_GenerateCube(GfxImage *image, int resolution, const byte *pixels,
-    volatile int faceBytes, D3DFORMAT format);
+    int faceBytes, D3DFORMAT format);
 Bool Image_LoadRaw(GfxImage *image, const char *filename, int imageTrack);
 void Image_GenerateSpecularity(GfxImage *image);
 void R_GetLightmapWeightsForDir(const float *dir, float *weights);
@@ -355,7 +355,7 @@ void Image_Generate3D(GfxImage *image, byte *pixels, int width, int height, int 
 
 // PINNED 1000fbd0/86: every face is uploaded from its own source slice.
 void Image_GenerateCube(GfxImage *image, int resolution, const byte *pixels,
-    volatile int faceBytes, D3DFORMAT format)
+    int faceBytes, D3DFORMAT format)
 {
     Image_Setup(image, resolution, resolution, 1, 7, 0, format);
     const byte *facePixels = pixels;
@@ -447,7 +447,6 @@ void R_GetLightmapWeightsForDir(const float *dir, float *weights)
     weights[3] *= 1.0f - weights[0];
 }
 
-#pragma optimize("p", on)
 void Image_LoadLightmapWeights(GfxImage *image)
 {
     unsigned char pic[32][32][4];
@@ -458,8 +457,7 @@ void Image_LoadLightmapWeights(GfxImage *image)
     int x;
 
     unsigned char *pixel = &pic[0][0][0];
-    y = 0;
-    for (;;)
+    for (y = 0; y < 32; y++)
     {
         dir[1] = ((float)y + 0.5f) / 32.0f * 2.0f - 1.0f;
         for (x = 0; x < 32; x++)
@@ -512,17 +510,10 @@ void Image_LoadLightmapWeights(GfxImage *image)
             }
             pixel += 4;
         }
-        volatile int *rowCounter = &y;
-        int nextRow = *rowCounter + 1;
-        bool moreRows = nextRow < 32;
-        *rowCounter = nextRow;
-        if (!moreRows)
-            break;
     }
     Image_Setup(image, 32, 32, 1, 3, 0, D3DFMT_A8R8G8B8);
     Image_UploadData(image, D3DFMT_A8R8G8B8, D3DCUBEMAP_FACE_POSITIVE_X, 0, &pic[0][0][0]);
 }
-#pragma optimize("", on)
 
 
 // PINNED 100100f0/102: the four bytes reach the texture in BGRA order.
@@ -608,7 +599,6 @@ float SmoothStep(float t)
 
 #define Image_TransformLightGridVector(x, y, z, out) AxisTransformVector(imageLightGridBasis, x, y, z, out)
 
-#pragma optimize("p", on)
 
 void Image_GetLightGridWeightsForVector(const float *facePos, int subMap, byte *pixel)
 {
@@ -642,7 +632,6 @@ void Image_GetLightGridWeightsForVector(const float *facePos, int subMap, byte *
     weights[3] = smooth[2] * smooth[1] * smooth[0];
     R_QuantizeCachedColor(weights, pixel);
 }
-#pragma optimize("p", off)
 
 
 // PINNED 10010680/43: submap is passed unchanged to every pixel callback.
