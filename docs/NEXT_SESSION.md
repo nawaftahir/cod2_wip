@@ -1,3 +1,11 @@
+# Update 2026-12-02 00:10
+Clean gfx/13 3a48e10b+docs: 1.3 99.148% (1839672), 1.0 99.102% (1834769). Landed this session: RB_RenderDrawSurfList zero regs,
+Material_LoadPassVertexDecl exact, R_LoadSurfaces tangent VectorCopy (IV bias; KNOWLEDGE 12-02). Scratch harnesses that reproduce
+our build: ~/cltest/ls (LoadSurfaces vertex loop), ~/cltest/oc (LoadOccluders, o4 = retail inner plane loop).
+Open leads: R_LoadOccluders outer loop (retail enters by jmp, `in` biased +0xc to firstPortalVertex; keep the o4 inner form);
+R_ProjectPortal (retail reloads x from the array, ours forwards via fst temp); Image_LoadWavelet pure colouring
+(width eax/height ecx/levels edi). Dead this round: ShadowCookies bool first, AddPointToBounds2D, wavelet helper/header dims.
+
 # Update 2026-12-01 (late)
 Clean: 1.3 99.072% (1838266), 1.0 99.096% (1834658). Tools: ~/gfx_tools/cb13.sh (clean both), ~/gfx_tools/g13/ow/gfxow.sh TREE PREFIX
 (c2 colour walk; GAIN=1/2; short prefix or the cave overflows), ~/gfx_tools/g13/inl/gfxinl.sh TREE FN (inline cost/site counts).
