@@ -20,19 +20,20 @@ Material ***R_LoadXModelSkins(const XModel *model)
     for (int lod = 0; lod < lodCount; ++lod)
     {
         int count = ri.XModelGetSurfaces(model, &surfaces, lod, &partBits);
-        Material **end = next + count;
         skins[lod] = next;
+        next += count;
         for (int index = 0; index < count; ++index)
         {
             char name[64];
+            Material *material;
             strcpy(name, ri.XModelGetSurfaceName(model, index, lod));
             strlwr(name);
             if (!name[0])
-                skins[lod][index] = rgp.defaultMaterial;
+                material = rgp.defaultMaterial;
             else
-                skins[lod][index] = Material_Register(name, 8);
+                material = Material_Register(name, 8);
+            skins[lod][index] = material;
         }
-        next = end;
     }
     return skins;
 }
