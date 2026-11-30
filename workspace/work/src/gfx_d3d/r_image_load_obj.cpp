@@ -473,10 +473,43 @@ void Image_LoadLightmapWeights(GfxImage *image)
             }
             dir[2] = I_sqrt(zSq);
             R_GetLightmapWeightsForDir(dir, weights);
-            pixel[0] = (unsigned char)I_fround(weights[0] * 255.0f);
-            pixel[1] = (unsigned char)I_fround(weights[1] * 255.0f);
-            pixel[2] = (unsigned char)I_fround(weights[2] * 255.0f);
-            pixel[3] = (unsigned char)I_fround(weights[3] * 255.0f);
+            // rounds in place, no I_fround call edge (keeps the c2 alignment level low)
+            {
+                const double bias0 = 1.0 / (1 << 30);
+                int rounded0;
+                float value0 = weights[0] * 255.0f;
+                __asm fld value0
+                __asm fadd bias0
+                __asm fistp rounded0
+                pixel[0] = (unsigned char)rounded0;
+            }
+            {
+                const double bias1 = 1.0 / (1 << 30);
+                int rounded1;
+                float value1 = weights[1] * 255.0f;
+                __asm fld value1
+                __asm fadd bias1
+                __asm fistp rounded1
+                pixel[1] = (unsigned char)rounded1;
+            }
+            {
+                const double bias2 = 1.0 / (1 << 30);
+                int rounded2;
+                float value2 = weights[2] * 255.0f;
+                __asm fld value2
+                __asm fadd bias2
+                __asm fistp rounded2
+                pixel[2] = (unsigned char)rounded2;
+            }
+            {
+                const double bias3 = 1.0 / (1 << 30);
+                int rounded3;
+                float value3 = weights[3] * 255.0f;
+                __asm fld value3
+                __asm fadd bias3
+                __asm fistp rounded3
+                pixel[3] = (unsigned char)rounded3;
+            }
             pixel += 4;
         }
         volatile int *rowCounter = &y;
