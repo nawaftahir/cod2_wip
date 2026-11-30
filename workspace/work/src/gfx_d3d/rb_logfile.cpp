@@ -149,13 +149,13 @@ void RB_LogBlendOp(const char *format, int blendOp)
 	RB_LogPrint(va(format, blendOpNames[blendOp]));
 }
 
-__declspec(noinline) void RB_LogBool(const char *keyName, int stateBits, int changedBits, int bitMask, const char *trueName, const char *falseName)
+void RB_LogBool(const char *keyName, int stateBits, int changedBits, int bitMask, const char *trueName, const char *falseName)
 {
 	changedBits &= bitMask;
 	RB_LogPrint(va("---------- (%c)%-14s: %s\n", changedBits ? '*' : ' ', keyName, (stateBits & bitMask) ? trueName : falseName));
 }
 
-__declspec(noinline) void RB_LogFromTable(const char *keyName, int stateBits, int changedBits, int bitMask, const StateBitsTable *table, int tableCount)
+void RB_LogFromTable(const char *keyName, int stateBits, int changedBits, int bitMask, const StateBitsTable *table, int tableCount)
 {
 	int tableIndex;
 

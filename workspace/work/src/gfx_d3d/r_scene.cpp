@@ -137,7 +137,7 @@ int R_GetPointLightPartitions(const GfxDrawSurf *drawSurfs, int drawSurfCount,
 void R_UnlockSkinnedCache();
 void R_DrawShadowCookieOverlay();
 void RB_LogPrint(const char *text);
-__declspec(noinline) void R_AddDrawSurf(const surfaceType_t *surface, int entIndex, const Material *material, int lmapIndex);
+void R_AddDrawSurf(const surfaceType_t *surface, int entIndex, const Material *material, int lmapIndex);
 void R_AddPolyToScene(Material *material, int lmapIndex,
     unsigned short vertCount, const GfxWorldVertex *verts);
 void R_AddBModelSurfaces(GfxSceneEntity *sceneEnt, int entIndex);
@@ -194,7 +194,7 @@ void Byte4UnpackRgba(const byte *from, float *to)
     to[3] = from[3] * oneOver255;
 }
 
-__declspec(noinline) void Byte4UnpackBgra(const byte *from, float *to)
+void Byte4UnpackBgra(const byte *from, float *to)
 {
     const float oneOver255 = 0.003921568859368563f;
     to[0] = from[2] * oneOver255;
@@ -626,7 +626,7 @@ void R_DecomposeSort(unsigned int sortValue, int *entIndex, const Material **mat
 }
 
 // PINNED 10024380/117; unsigned arithmetic preserves packed-key wraparound.
-__declspec(noinline) void R_AddDrawSurf(const surfaceType_t *surface, int entIndex, const Material *material, int lmapIndex)
+void R_AddDrawSurf(const surfaceType_t *surface, int entIndex, const Material *material, int lmapIndex)
 {
     GfxBackEndData *data = frontEndDataOut;
     if (data->drawSurfCount >= 65536)
@@ -1109,7 +1109,7 @@ void R_ClearScene()
 }
 
 // PINNED 10025570: shared by the LOD callback and scene submission.
-static __declspec(noinline) void R_SetViewParmsForScene(GfxViewParms *viewParms, const refdef_t *refdef)
+static void R_SetViewParmsForScene(GfxViewParms *viewParms, const refdef_t *refdef)
 {
     float zNear;
 

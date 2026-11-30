@@ -2122,10 +2122,9 @@ void RB_DrawLines3D(int count, int width, const GfxPointVertex *verts, bool dept
     if (!depthTest)
     {
         GfxLineMaterialStateView *material = (GfxLineMaterialStateView *)rgp.lineMaterial;
-        unsigned int old = material->stateBits[1];
-        volatile unsigned int *bits = &material->stateBits[1];
-        *bits = old & ~0xeu;
-        *bits = (old & ~0xeu) | 2;
+        unsigned int *bits = &material->stateBits[1];
+        material->stateBits[1] &= ~0xeu;
+        *bits |= 2;
     }
     D3DMATRIX identity;
     MatrixIdentity44(identity.m);
@@ -2184,10 +2183,9 @@ void RB_DrawLines3D(int count, int width, const GfxPointVertex *verts, bool dept
     if (!depthTest)
     {
         GfxLineMaterialStateView *material = (GfxLineMaterialStateView *)rgp.lineMaterial;
-        unsigned int old = material->stateBits[1];
-        volatile unsigned int *bits = &material->stateBits[1];
-        *bits = old & ~0xeu;
-        *bits = (old & ~0xeu) | 4;
+        unsigned int *bits = &material->stateBits[1];
+        material->stateBits[1] &= ~0xeu;
+        *bits |= 4;
     }
 }
 

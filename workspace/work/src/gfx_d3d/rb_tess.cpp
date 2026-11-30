@@ -78,7 +78,7 @@ extern const dvar_t *r_railCoreWidth;
 
 // Private name unconfirmed; PINNED 1003ee10/68 is an out-of-line two-pointer call.
 #pragma optimize("p", on)
-static __declspec(noinline) int RB_ParticleCloudOriginsMatch(const float *a, const float *b)
+static int RB_ParticleCloudOriginsMatch(const float *a, const float *b)
 {
     for (int index = 0; index < 3; ++index)
     {
@@ -110,7 +110,7 @@ inline void RB_CheckOptimizedIndexOverflow(int indexCount)
 }
 
 // Private name unconfirmed; PINNED 1003eea0/123, called only by RB_TessXModelRigid.
-static __declspec(noinline) void RB_SetWorldMatrixFromBoneAxis(const GfxModelRigidSurface *surface,
+static void RB_SetWorldMatrixFromBoneAxis(const GfxModelRigidSurface *surface,
     const GfxEntity *ent)
 {
     float (*matrix)[4] = backEnd.codeMatrixStack[backEnd.codeMatrixStackLevel].world.matrix[0].m;
