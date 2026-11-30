@@ -5715,3 +5715,4 @@ Reverted all.
 - RB_StretchPicRotateCmd Mac locals midX/midY/halfWidth/halfHeight at function scope, assigned in Mac order: inert (frame still 0x20 vs 0x24; retail has its own slot for heightCos at +0x30, heightSin in the radians slot).
 - RB_GaussianFilterImage 1.3: filter.sourceImage read straight from dx.renderTargets (no local, Mac has none): inert (retail keeps it in esi from the top).
 - RB_DrawLines2D: retail strength-reduces on &verts[2i].color (+0xc), ours on verts[2i+1].xyz[2] (+0x18). Not probed.
+2026-11-30 gfx/13-c RB_DrawLines2D: color1 then color0 pointer locals declared first in the loop body (IV = last-declared color address): fn MATCH on 1.0 and 1.3; 1.0 1829617 -> 1829845 (98.836%), 1.3 1832653 -> 1832878 (98.781%). color0-then-color1 order: IV = color1 (78 B diff). lineIndex*2 and &verts[i].color casts: inert.

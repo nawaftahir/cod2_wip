@@ -2078,6 +2078,8 @@ static void RB_DrawLines2D(int count, const GfxPointVertex *verts)
     RB_SetTessTechnique(rgp.whiteMaterial, 3, 31);
     for (int lineIndex = 0; lineIndex < count; ++lineIndex)
     {
+        const GfxColor *color1 = (const GfxColor *)verts[2 * lineIndex + 1].color;
+        const GfxColor *color0 = (const GfxColor *)verts[2 * lineIndex].color;
         float delta[2];
         delta[0] = verts[2 * lineIndex + 1].xyz[1] - verts[2 * lineIndex].xyz[1];
         delta[1] = verts[2 * lineIndex].xyz[0] - verts[2 * lineIndex + 1].xyz[0];
@@ -2094,13 +2096,13 @@ static void RB_DrawLines2D(int count, const GfxPointVertex *verts)
         tess.indices[tess.indexCount + 5] = (unsigned short)(tess.vertexCount + 3);
         tess.indexCount += 6;
         RB_SetVertex3D(tess.vertexCount, verts[2 * lineIndex].xyz[0] - delta[0],
-            verts[2 * lineIndex].xyz[1] - delta[1], verts[2 * lineIndex].xyz[2], 0.0f, 0.0f, (const GfxColor *)verts[2 * lineIndex].color);
+            verts[2 * lineIndex].xyz[1] - delta[1], verts[2 * lineIndex].xyz[2], 0.0f, 0.0f, color0);
         RB_SetVertex3D(tess.vertexCount + 1, verts[2 * lineIndex + 1].xyz[0] - delta[0],
-            verts[2 * lineIndex + 1].xyz[1] - delta[1], verts[2 * lineIndex + 1].xyz[2], 0.0f, 1.0f, (const GfxColor *)verts[2 * lineIndex + 1].color);
+            verts[2 * lineIndex + 1].xyz[1] - delta[1], verts[2 * lineIndex + 1].xyz[2], 0.0f, 1.0f, color1);
         RB_SetVertex3D(tess.vertexCount + 2, verts[2 * lineIndex + 1].xyz[0] + delta[0],
-            verts[2 * lineIndex + 1].xyz[1] + delta[1], verts[2 * lineIndex + 1].xyz[2], 1.0f, 1.0f, (const GfxColor *)verts[2 * lineIndex + 1].color);
+            verts[2 * lineIndex + 1].xyz[1] + delta[1], verts[2 * lineIndex + 1].xyz[2], 1.0f, 1.0f, color1);
         RB_SetVertex3D(tess.vertexCount + 3, verts[2 * lineIndex].xyz[0] + delta[0],
-            verts[2 * lineIndex].xyz[1] + delta[1], verts[2 * lineIndex].xyz[2], 1.0f, 0.0f, (const GfxColor *)verts[2 * lineIndex].color);
+            verts[2 * lineIndex].xyz[1] + delta[1], verts[2 * lineIndex].xyz[2], 1.0f, 0.0f, color0);
         tess.vertexCount += 4;
     }
 }
