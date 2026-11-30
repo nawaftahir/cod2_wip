@@ -5726,3 +5726,4 @@ Reverted all.
 - 2026-11-30 gfx-a: FixupBinary `&material->textures[index]` reloads textures each pass, 640 B, drift. Reverted.
 - KEPT 2026-11-30 gfx-a: FixupBinary loop over a local `textures` base with `&textures[index]` plus plain (non-volatile) technique set: 608 B = retail, `volatile set` stand-in gone, diff 521 -> 457. 1.0 1830906 -> 1830969 (98.897%), 1.3 1833942 -> 1834008 (98.842%).
 - 2026-11-30 gfx-a: Image_Register if-form retried on top of the FixupBinary fix: 1.3 46.5%, still drifts. Dead.
+- KEPT 2026-11-30 gfx-a: R_ShutdownImages writes the rehash out with a char local ((c = *name) != 0, hash += c * mult++) instead of Image_GetAvailableHashLocation; fn exact, other hash users untouched. 1.0 1830969 -> 1830979, 1.3 1834008 -> 1834018. CacheShaderText lea and LoadPassSamplerDx7 skipped (already in TRIED).

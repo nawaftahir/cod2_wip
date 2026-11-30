@@ -423,7 +423,15 @@ void R_ShutdownImages()
     for (int index = 0; index < keepCount; ++index)
     {
         GfxImage *image = keep[index];
-        imageGlobals.imageHashTable[Image_GetAvailableHashLocation(image->name)] = image;
+        int hash = 0;
+        int mult = 119;
+        char c;
+        for (const char *name = image->name; (c = *name) != 0; ++name)
+            hash += c * mult++;
+        int hashIndex;
+        for (hashIndex = hash & 0x7ff; imageGlobals.imageHashTable[hashIndex]; hashIndex = (hashIndex + 1) & 0x7ff)
+            ;
+        imageGlobals.imageHashTable[hashIndex] = image;
     }
 }
 
