@@ -5877,3 +5877,4 @@ Reverted all.
   and the two Rigid calls (Q4) = 0x18. Pop order surface 0x2b, out 0x2a, bones 0x1b, cachedOffset 0x1a, boneOffset 0x18. Retail
   needs boneOffset (ecx) coloured before out (edi). No source edit tried this round.
 - 2026-12-02 gfx-e R_LoadSurfaces VectorCopy on xyz+tangent+binormal+normal: c2 unrolls the vertex loop x4, 40.366%. Reverted (tangent-only landed).
+- 2026-12-02 gfx-d R_ProjectPortal 1.3: `float *point = screenSpaceWinding[index]` for the stores + min/max ifs: 43.789%, size changes. Reverted. Scratch ~/cltest/pp does not reproduce our build (spills w too).
