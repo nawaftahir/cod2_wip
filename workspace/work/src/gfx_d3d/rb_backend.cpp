@@ -1287,7 +1287,16 @@ static void RB_RenderDrawSurfList(GfxDrawSurf *drawSurfs, int count, int techniq
 #endif
             int actualTechnique = RB_DrawSurfTechnique(technique, entityIndex, lightmap);
             const GfxDrawMaterialView *view = (const GfxDrawMaterialView *)material;
+#if GFX_VERSION >= 13
+            if (RB_IsDecalHidden(view))
+            {
+                ignored = true;
+                continue;
+            }
+            if (!RB_HasTechnique(view, actualTechnique))
+#else
             if (RB_IsDecalHidden(view) || !RB_HasTechnique(view, actualTechnique))
+#endif
             {
                 ignored = true;
                 continue;
@@ -1367,9 +1376,13 @@ static void RB_RenderDrawSurfList(GfxDrawSurf *drawSurfs, int count, int techniq
                         case 16: case 24: RB_SetDepthRange(0.0f, 0.5f); break;
                         }
 #if GFX_VERSION >= 13
-                        // 1.3 retail 1002fc28: restore goes through the helper (fchs twice)
+                        // 1.3 retail 1002fc16: the helper body inlined here (fchs twice)
                         if (depthRange == 8)
-                            RB_SetDepthHackNearClip(-backEnd.viewParms->projectionMatrix._43);
+                        {
+                            float nearClip = -backEnd.viewParms->projectionMatrix._43;
+                            backEnd.codeMatrixStack[backEnd.codeMatrixStackLevel].projection.matrix[0]._43 = -nearClip;
+                            RB_ProjectionMatrixChanged();
+                        }
 #else
                         if (depthRange == 8)
                         {
