@@ -5695,3 +5695,7 @@ Reverted all.
 - R_SetPicmip: store minPicmip directly, setDvars reads imageGlobals.picmip: -251. Reverted.
 - R_ImageList_f: `/ 1024.0f` instead of `* 0.0009765625f`: identical (10.0/1/1024 rdata swap stays).
 - Image_GenerateWaterColor: color stores 1,0,2,3 re-colour the byte args (-8); 3,2,1,0 identical to baseline. Red store after the push not reached.
+2026-11-30 gfx/13-l2 (r_dpvs lane):
+- KEPT: R_CreateOccluderEdgePlane coeffs[3] = 0.0f - DotProduct(v0, plane->coeffs) (either arg order): 1.3 1832544 -> 1832576, 1.0 1829517 -> 1829550. Left: term order (ours c2,c0,c1, retail c1,c0,c2) + Vec3Cross z operand swap in the dpvsViewOrg branch. Running sum via a dist local: frame +4, spills (43%). normal/origin pointer locals, extra parens, coeffs[3] = 0 then -=, -DotProduct: same or worse. Cross: VectorSubtract order swap, delta0/delta1 role swap: worse; block-scoped delta1: inert.
+- R_ProjectPortal: AddPointToBounds2D(screenSpaceWinding[index], mins, maxs) for the four bound ifs: x87 spills everywhere, frame +4 (41.9%). x * (1.0f / w) for the x store: inert.
+- SetupDpvsForDir 1 B = .rdata 0.125 slot (pool swap, first user R_ProjectPortal pass 2). R_ProjectPortal is pass 2 only because of the inlined Vector2Copy (F 9101 in pass 1); writing the copies out would make it pass 1 r_dpvs, earlier than retail's slot (after 6.283, before XSurfaceGetVerts), not built.
