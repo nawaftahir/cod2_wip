@@ -1,3 +1,27 @@
+# Update 2026-12-01 (session 2)
+
+Clean builds of gfx/13 HEAD: 1.3 99.027% (1837436), 1.0 99.051% (1833829). Start was 98.769 / 98.824.
+Clean build both: `~/gfx_tools/cb13.sh <tree>` (prints 1.3 then 1.0; retries a wine flake once).
+Fast probe: ~/gfx_tools/s26/probe.sh needs build.log made from the release link line (see TRIED, gfx-d/e notes).
+
+Levers that paid today (details PINNED in KNOWLEDGE.md):
+- Mac locals: drop pointer locals retail lacks (R_AddBevelPlanes, R_LoadSurfaces merge, R_DrawConsoleText shape).
+- Typed pointer walk instead of volatile (XModelReadSurface exact: `blend = (XBlendInfo *)vertPtr; ...; vertPtr = (byte *)(blend + 1);`).
+- int instead of bool for a flag kept across the fn (R_DrawShadowCookies size back).
+- Block-scoped macro local shares a slot retail keeps apart: declare at fn scope (R_SkinCachedVertices*).
+- Pointer-local declaration order picks the loop IV base (RB_DrawLines2D exact).
+- Inverted `if (!weights) ++in; else {...}` gives retail's loop-head pad (Blended pair, volatile dropped).
+- Double store kept via an alias pointer (RB_DrawLines3D, volatile dropped).
+- Inline asm rounding instead of I_fround call cuts the stack-align level (material/image pad chain).
+- Re-test entries that were dead from the pad chain: Material_Register now exact.
+
+Open, biggest 1.3 diffs: R_LoadLightmaps, RB_RenderDrawSurfList, R_MarkFragments, R_LoadSurfaces,
+R_DrawShadowCookies (save placement), R_CreateShadowCookie (pad has no level source in callees),
+R_SkinXSurfaceBlendedSse (needs Skinned to keep out in edi), Material_LoadPassVertexDecl (loop not rotated +
+2 pads, 576 vs 592), Material_FixupBinary, Image_LoadWavelet, R_LoadOccluders, FFT (volatile pa).
+Still-needed stand-ins: noinline R_GetLumpElemCount/R_LoadCullGroupIndices/R_UpdateGfxEntityBounds/
+R_SkinGfxEntity/R_RegisterModel; #pragma optimize("p") pairs (may be real per-file flags).
+
 # gfx 1.0 + 1.3 next session (written 2026-11-30, evening)
 
 One source tree builds both DLLs. Branch gfx/13 at .worktrees/gfx-13, not pushed. 1.3 code sits
