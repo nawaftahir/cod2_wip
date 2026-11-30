@@ -5815,3 +5815,4 @@ Reverted all.
 - KEPT 2026-12-01 gfx-a: Image_LoadLightmapWeights plain 'for (y = 0; y < 32; y++)' instead of the volatile rowCounter stand-in: byte-identical.
 - KEPT 2026-12-01 gfx-a: Image_LoadLightmapWeights without its #pragma optimize("p") wrapper: byte-identical.
 - KEPT 2026-12-01 gfx-a: Image_GetLightGridWeightsForVector without its #pragma optimize("p") block: byte-identical.
+- 2026-12-01 gfx-a: Image_GenerateCubemapFunction plain 'float rowOffset = row + 0.5f' (no volatile store): same size, fn diff 258 -> 529, -282 both. Reverted; this stand-in forces retail's fild/fadd/fstp memory round trip.
