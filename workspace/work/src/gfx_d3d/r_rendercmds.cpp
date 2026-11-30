@@ -553,7 +553,7 @@ void R_InitFrameBackendData()
     frontEndDataOut->frameCount = ++rg.frameCountInternal;
     R_UnlockSkinnedCache();
     int bufferFrame = (dx.dynamicBufferFrame + 1) % 2;
-    *(volatile int *)&dx.dynamicBufferFrame = bufferFrame;
+    dx.dynamicBufferFrame = bufferFrame;
     frontEndDataOut->skinnedCacheVb = &dx.skinnedCacheVbPool[bufferFrame];
     frontEndDataOut->skinnedCacheVb->used = 0;
     frontEndDataOut->drawSurfCount = 0;
@@ -562,10 +562,15 @@ void R_InitFrameBackendData()
     frontEndDataOut->polyCount = 0;
     frontEndDataOut->polyVertCount = 0;
     frontEndDataOut->viewParmCount = 0;
+#if GFX_VERSION < 13
     s_cmdList = &frontEndDataOut->commands;
+#endif
     frontEndDataOut->debugGlobals.lineCount = 0;
     frontEndDataOut->debugGlobals.stringCount = 0;
     frontEndDataOut->debugGlobals.vertCount = 0;
+#if GFX_VERSION >= 13
+    s_cmdList = &frontEndDataOut->commands;
+#endif
 }
 
 // SUPPORTED KisakCOD name; PINNED 100210d0/35.
@@ -596,7 +601,6 @@ void R_AddCmdDrawStretchPic(float x, float y, float w, float h, float s0, float 
 void R_AddCmdDrawStretchPicRotate(float x, float y, float w, float h, float s0, float t0, float s1, float t1, float angle, const vec_t *color, MaterialHandle material)
 {
     GfxCmdStretchPicRotate *cmd;
-    volatile float quantizedAngle;
 
     cmd = (GfxCmdStretchPicRotate *)R_GetCommandBuffer(0x10, sizeof(GfxCmdStretchPicRotate));
     if (!cmd)
@@ -611,8 +615,7 @@ void R_AddCmdDrawStretchPicRotate(float x, float y, float w, float h, float s0, 
     cmd->s1 = s1;
     cmd->t1 = t1;
     R_ConvertColorToBytes(color, cmd->color.array);
-    quantizedAngle = (float)ANGLE2SHORT(angle);
-    cmd->rotation = SHORT2ANGLE(quantizedAngle);
+    cmd->rotation = AngleNormalize360(angle);
 }
 
 void R_AddCmdDrawStretchRaw(int x, int y, int w, int h, int cols, int rows, const byte *data, int client, qboolean dirty)
