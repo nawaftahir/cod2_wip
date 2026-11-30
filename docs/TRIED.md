@@ -5695,3 +5695,7 @@ Reverted all.
 - R_SetPicmip: store minPicmip directly, setDvars reads imageGlobals.picmip: -251. Reverted.
 - R_ImageList_f: `/ 1024.0f` instead of `* 0.0009765625f`: identical (10.0/1/1024 rdata swap stays).
 - Image_GenerateWaterColor: color stores 1,0,2,3 re-colour the byte args (-8); 3,2,1,0 identical to baseline. Red store after the push not reached.
+
+2026-11-30 gfx/13-l6 (r_shadowcookie/r_staticmodelcache/small-objs lane):
+- R_CreateShadowCookie: `cookie->shadowViewParms = R_AllocViewParms()` makes the alloc block byte-equal (count read once, inc, store, then the cookie field) but the fn is 5 B short (no frame pad), slot -16, 1.3 98.763 -> 50.069. Reverted. The rest of the diff is the c2 frame pad: retail `sub esp,8` + split `add esp,4` after the CG_UsedDObjCalcPose call, ours `push ecx` + merged add. gfx-l5 1.3 levels dump: ours CreateShadowCookie fl0811 (0x800, no 0x400); its only L>=1 callee is R_SkinXModel (L7, fl0e11 = own and-esp root, 0x200), so no pad. Retail SkinXModel also and-esps, so retail's pad needs another callee with L>=1 and 0x800 without 0x200 (candidate R_SkinSceneDObj: ours L0 although its R_AddFrontendCmd edge is L4, likely a DFS-order/cycle effect). Next: a level dump focused on R_SkinSceneDObj/R_AddXModelSurfaces/R_UpdateXModelBounds; keep the AllocViewParms form for when the pad comes back.
+- Com_Filter Mac-shape (no `ptr` local, block-scoped `strcmpCallback`, `name = Com_StringContains(...)`): identical bytes (toupper filter-first/al reuse diff stays).
