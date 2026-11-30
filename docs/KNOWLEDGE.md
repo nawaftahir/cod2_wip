@@ -454,3 +454,4 @@ PINNED (2026-11-30 gfx-b, 1.3 level dump + alnsim.py, 0 of 2205 nodes off): c2 p
 - PINNED 2026-12-02 (1.3 build): XSurfaceGetVerts common-matrix loop: `const float *normal = vert->normal;` at the loop top,
   passed to the inlined XSurfaceRotateNormal, renames the normal loads (operand-order naming lever) and moves the fn 42 B
   toward retail; writing row 0 terms in retail order is inert. Residue: vert IV base +0x34 in ecx (ours eax).
+  Same normal local in the per-vertex-bone loop: fn diff 228 -> 200 (1.3 99.151%). A pos local for TransformPos: worse (246).
