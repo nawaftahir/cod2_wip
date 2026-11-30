@@ -282,7 +282,6 @@ int R_MarkFragments(vec3_t *points, const float *origin, vec3_t *axis, float rad
     vec3_t normals[6];
     float dists[6];
     ClipPoint clipPoints[2][9];
-    vec3_t edge;
     vec3_t edge01;
     vec3_t edge21;
     vec3_t scaledNormal;
@@ -296,7 +295,6 @@ int R_MarkFragments(vec3_t *points, const float *origin, vec3_t *axis, float rad
     int returnedFragments;
     srfTriangles_t *tris;
     GfxWorldVertex *triVerts;
-    GfxWorldVertex *vert;
     GfxWorldVertex *outVerts;
     GfxMarkFragment *fragment;
 
@@ -306,6 +304,7 @@ int R_MarkFragments(vec3_t *points, const float *origin, vec3_t *axis, float rad
     R_BoxSurfaces_r(rgp.world->nodes, mins, maxs, surfaces, 4096, &surfCount);
     for (pointIndex = 0; pointIndex < 4; ++pointIndex)
     {
+        vec3_t edge;
         VectorSubtract(points[(pointIndex + 1) % 4], points[pointIndex], edge);
         Vec3Cross(edge, axis[0], normals[pointIndex]);
         Vec3Normalize(normals[pointIndex]);
@@ -336,7 +335,7 @@ int R_MarkFragments(vec3_t *points, const float *origin, vec3_t *axis, float rad
                 continue;
             for (pointIndex = 0; pointIndex < 3; ++pointIndex)
             {
-                vert = &triVerts[((unsigned short *)tris->indices)[triIndex + pointIndex]];
+                GfxWorldVertex *vert = &triVerts[((unsigned short *)tris->indices)[triIndex + pointIndex]];
                 VectorCopy(vert->xyz, clipPoints[0][pointIndex].xyz);
                 clipPoints[0][pointIndex].lmapCoord[0] = vert->lmapCoord[0];
                 clipPoints[0][pointIndex].lmapCoord[1] = vert->lmapCoord[1];
@@ -348,7 +347,7 @@ int R_MarkFragments(vec3_t *points, const float *origin, vec3_t *axis, float rad
                 continue;
             for (pointIndex = 0; pointIndex < fragment->pointCount; ++pointIndex)
             {
-                vert = &outVerts[pointIndex];
+                GfxWorldVertex *vert = &outVerts[pointIndex];
                 vec3_t delta;
                 VectorSubtract(vert->xyz, origin, delta);
                 vert->texCoord[0] = DotProduct(delta, axis[1]) * texCoordScale + 0.5f;
