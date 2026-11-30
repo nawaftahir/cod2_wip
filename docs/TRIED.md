@@ -5715,3 +5715,7 @@ Reverted all.
 - RB_StretchPicRotateCmd Mac locals midX/midY/halfWidth/halfHeight at function scope, assigned in Mac order: inert (frame still 0x20 vs 0x24; retail has its own slot for heightCos at +0x30, heightSin in the radians slot).
 - RB_GaussianFilterImage 1.3: filter.sourceImage read straight from dx.renderTargets (no local, Mac has none): inert (retail keeps it in esi from the top).
 - RB_DrawLines2D: retail strength-reduces on &verts[2i].color (+0xc), ours on verts[2i+1].xyz[2] (+0x18). Not probed.
+2026-11-30 gfx/13-a (material/image alignment chain):
+- KEPT: Image_LoadLightmapWeights rounds the four weights with inline __asm (fld/fadd bias/fistp, own const double bias per block) instead of I_fround calls, same form as 1.3 R_WaterNormalMap. Cuts the I_fround level edge (4 x L2), so the LoadBuiltin -> Image_Register -> FixupBinary chain no longer pads: FixupBinary frame 0x48 = retail. Material_LoadBinary `#pragma optimize("s")` + volatile stand-ins removed (plain /O2 is now 176 B = retail). 1.0 1829617 -> 1829894 (98.839%), 1.3 1832650 -> 1832930 (98.784%).
+- Same without the FixupBinary `volatile set` stand-in: FixupBinary 592 vs 608, drift, 1.3 47.9%. Stand-in kept. Remaining FixupBinary diff: ours caches 0 in ebx (cmp reg,ebx vs test/imm 0), retail strength-reduces texture ptr (+8), Image_Register inlined block layout.
+- Image_Register `image = Image_Alloc(...); if (!Image_LoadFromFile(image)) image = 0;` on top: still the LTCG convention ripple (Register -16), 1.3 46.5%. Reverted.

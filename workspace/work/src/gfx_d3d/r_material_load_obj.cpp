@@ -2434,16 +2434,12 @@ bool Material_FixupBinary(Material *material, int imageTrack)
 }
 
 // PINNED 1001c740/171: close zero-length files, retain permanent allocations on fixup failure.
-// Size optimization keeps this function in its retail 176-byte slot.
-#pragma optimize("s", on)
 Material *Material_LoadBinary(const char *name, int imageTrack)
 {
     char path[64];
     Com_sprintf(path, sizeof(path), "materials/%s", name);
     fileHandle_t file;
-    volatile int length = ri.FS_FOpenFileRead(path, &file, 1);
-    const char *volatile fileName = name;
-    name = fileName;
+    int length = ri.FS_FOpenFileRead(path, &file, 1);
     if (length < 0)
     {
         if (name[0] != '$')
@@ -2461,7 +2457,6 @@ Material *Material_LoadBinary(const char *name, int imageTrack)
     ri.FS_FCloseFile(file);
     return Material_FixupBinary(material, imageTrack) ? material : 0;
 }
-#pragma optimize("", on)
 
 // PINNED 1001c7f0/173: name and text share one allocation; read results are not checked here.
 void Material_CacheShaderText(const char *name, const char *prefix, GfxCachedShaderText *cached)
