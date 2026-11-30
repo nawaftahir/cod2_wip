@@ -5695,3 +5695,10 @@ Reverted all.
 - R_SetPicmip: store minPicmip directly, setDvars reads imageGlobals.picmip: -251. Reverted.
 - R_ImageList_f: `/ 1024.0f` instead of `* 0.0009765625f`: identical (10.0/1/1024 rdata swap stays).
 - Image_GenerateWaterColor: color stores 1,0,2,3 re-colour the byte args (-8); 3,2,1,0 identical to baseline. Red store after the push not reached.
+
+2026-11-30 gfx/13-l5 (rb_* lane):
+- KEPT 1.3: RB_ExecuteRenderCommands `touchImages = dx.deviceLost` (no `!= 0`): retail threads the loaded byte through al (10034139). 1.3 1832544 -> 1832554. Shared form drops 1.0 to 1829057, so 1.3 gate; 1.0 stays 1829517.
+- RB_ExecuteRenderCommands state/hr/touchImages at function scope (Mac decl order): inert.
+- RB_StretchPicRotateCmd Mac locals midX/midY/halfWidth/halfHeight at function scope, assigned in Mac order: inert (frame still 0x20 vs 0x24; retail has its own slot for heightCos at +0x30, heightSin in the radians slot).
+- RB_GaussianFilterImage 1.3: filter.sourceImage read straight from dx.renderTargets (no local, Mac has none): inert (retail keeps it in esi from the top).
+- RB_DrawLines2D: retail strength-reduces on &verts[2i].color (+0xc), ours on verts[2i+1].xyz[2] (+0x18). Not probed.
