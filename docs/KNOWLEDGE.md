@@ -451,3 +451,6 @@ PINNED (2026-11-30 gfx-b, 1.3 level dump + alnsim.py, 0 of 2205 nodes off): c2 p
 - PINNED 2026-12-02 (scratch cl /O2 + 1.3 build): R_LoadSurfaces vertex copy IV bases follow helper calls. Retail biases both
   pointers to tangent[2] (in+0x34, out+0x40): only `VectorCopy(disk.tangent, vert.tangent)` gives that; VectorCopy on two or
   more triples makes c2 unroll the loop x4 (body IL count drops). 1.3 +165. Scratch harness ~/cltest/ls reproduces our build.
+- PINNED 2026-12-02 (1.3 build): XSurfaceGetVerts common-matrix loop: `const float *normal = vert->normal;` at the loop top,
+  passed to the inlined XSurfaceRotateNormal, renames the normal loads (operand-order naming lever) and moves the fn 42 B
+  toward retail; writing row 0 terms in retail order is inert. Residue: vert IV base +0x34 in ecx (ours eax).
