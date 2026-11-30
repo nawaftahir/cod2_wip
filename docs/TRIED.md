@@ -5675,3 +5675,5 @@ Reverted all.
 - RB_DrawLines3D xyz[0][0] written in retail term/operand order (t0*x0 + x1*t4 + x2*t8 + t12): byte-identical output (c2 canonicalises; pair order is object-number driven). Reverted.
 - RB_DrawTextInSpace: the int glyph fields cannot go into the dead param variables without casts (params are pointers/GfxColor); no legal source form, not built. Retail slots 0x50.. = param home area.
 - RB_StretchPicRotateCmd +8 frame: no candidate temp found (arrays tried 11-23); not built.
+2026-11-30 gfx/13-l2 1.0: RB_SetPixelShaderArguments cases 3+4 call RB_SetSamplerFromArgument (no other caller in our source; retail pads its copy). 1829294 -> 1829010. Reverted: the inlined edge is not here, the caller is elsewhere (or a Dx9 sampler path not yet written).
+- 1.0 level dump (bulk2.cmd) ran: 1014 nodes, no edge lists in the dumped ranges, and no node for RB_SetSamplerFromArgument / R_CreateShadowCookie. Material_Init L4 fl0c11 (aligned subtree), Material_InitRawMaterial L1, R_GetConsoleIcon L2. Callers need wider x ranges in the cmd file.

@@ -13,6 +13,13 @@ Build:
 - Per-function diff: ~/gfx_tools/g13/fd13b.py MAP OURS RETAIL [cutoff]; frame scan
   ~/gfx_tools/g13/o2d/fscan.py; level dump ~/gfx_tools/g13/aln/ (alndbg13.sh + levels.py, bulk2.cmd
   for 1.0, ~6 min).
+- 1.0 level dump needs build/aln/link.rsp (not in git; rebuild after a release build so objs + .exp exist):
+  `docker run --rm --network none -v "$PWD:/w" -v "$PWD/work/src:/w/scratch/codex_boundsoutside_1016" -w /w <image from release.sh> sh -c "make -n -f work/tools/release.mk IN_IMAGE=1 SRCDIR=scratch/codex_boundsoutside_1016 B=build/codex_boundsoutside_1016_02 DBG=1 release" > /tmp/mk.txt`
+  then take the second `link.exe /nologo /DLL ...` command (3 lines), join them, drop `wine .../link.exe` and the
+  `> ...log` tail, turn `\\` into `\`, and point /PDB /OUT /MAP at build\aln\aln.{pdb,dll,map}; add /LIBPATH:Z:\psdk.
+  Run from workspace/: `GFXW=$PWD sh ~/gfx_tools/g13/aln/alndbg13.sh ~/gfx_tools/g13/aln/bulk2.cmd`, then
+  `mkdir -p build/c2s; cp ~/gfx_tools/g13/aln/memparse.py build/c2s/; python3 ~/gfx_tools/g13/aln/levels.py build/aln/aln.out`.
+  bulk2.cmd only dumps ~1000 nodes and no edge lists on 1.0: widen the x ranges to see callers.
 
 What paid on 11-30 (KNOWLEDGE.md + client-recon msvc71-c2.md have the rules):
 - c2 stack-alignment level pass decoded. Levels add per call site; level-7 roots get `and esp,-8`,
