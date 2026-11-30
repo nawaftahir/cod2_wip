@@ -259,8 +259,7 @@ static void R_CreateOccluderEdgePlane(const float *v0, const float *v1, DpvsPlan
         Vec3Cross(dpvsViewOrg, delta0, plane->coeffs);
     }
     Vec3Normalize(plane->coeffs);
-    plane->coeffs[3] = 0.0f - (plane->coeffs[1] * v0[1]
-        + v0[0] * plane->coeffs[0] + v0[2] * plane->coeffs[2]);
+    plane->coeffs[3] = 0.0f - DotProduct(v0, plane->coeffs);
     plane->u.frontal = 255;
     plane->side[0] = FloatAsInt(&plane->coeffs[0]) > 0 ? 12 : 0;
     plane->side[1] = FloatAsInt(&plane->coeffs[1]) > 0 ? 16 : 4;
