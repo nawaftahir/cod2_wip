@@ -5871,3 +5871,9 @@ Reverted all.
 - 2026-12-02 gfx-d Image_LoadWavelet 1.3: levels via Image_CountMipmapsForFile(fileHeader) - 1 (same loop shape as retail): 45.475%, size changes. Reverted. Residue is colouring: retail width eax, height ecx, levels edi, dimension edx; ours edx/edi/ecx/eax.
 - 2026-12-02 gfx-d Image_LoadWavelet 1.3: level loop over fileHeader->dimensions[0]/[1] instead of decode.width/height: 45.472%, drift. Reverted.
 - 2026-12-02 R_LoadOccluders retail read (1.3 100044dd): the outer jmp is only a 2 B hop over the 3 B loop-top pad; the real diff is the `in` IV kept in [esp+0x10] biased +0xc (firstPortalVertex) and count in [esp+0x14]. Scratch ~/cltest/oc: o4 + index loop (oA), for with ++in/++out (oB), vertices statement first (oC): none bias `in` (all unbiased, out+4 like retail). Next: find which address expression of in+0xc makes c2 pick that base (LoadSurfaces bias came from a VectorCopy pointer arg).
+2026-12-02 gfx-e R_SkinXSurfaceSkinned with the BlendedSse index loop (base 4ab78a0d): 1.3 48.527% (drift, as 12-01). GAIN=0 map:
+  modelSurface 99b0, bones 9a10, surface 9b90, cachedOffset 9cb0, out 9bd8, boneOffset 9c20 (movsx), zero 9950. GAIN=2: out gains
+  +3/+4 per call block (6 calls, Q points of the arg copies) to n3 0x2a; boneOffset only gets the def, two `== -1` compares (N=1)
+  and the two Rigid calls (Q4) = 0x18. Pop order surface 0x2b, out 0x2a, bones 0x1b, cachedOffset 0x1a, boneOffset 0x18. Retail
+  needs boneOffset (ecx) coloured before out (edi). No source edit tried this round.
+- 2026-12-02 gfx-e R_LoadSurfaces VectorCopy on xyz+tangent+binormal+normal: c2 unrolls the vertex loop x4, 40.366%. Reverted (tangent-only landed).
