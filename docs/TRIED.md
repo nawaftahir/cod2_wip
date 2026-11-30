@@ -5666,3 +5666,7 @@ Reverted all.
 - FFT radix-4 saved loads in retail x87 order (ImagA, RealC, ImagC, RealA): fn shrinks one slot (528), 1.0 1146931. Reverted.
 2026-11-30 lead 3 RB_StretchPicRotateCmd: `vertex = (unsigned short)vertex` after FastSinCos (retail movzx sits there): fn diff 181 -> 71, 1.0 1829254 -> 1829366, 1.3 1793988 -> 1794102. Kept. Left: frame 0x24 vs 0x2c (retail slots shifted up 4, unused 0xc slot), no source form found.
 - RB_DrawTextInSpace (13 B): retail keeps the int->float glyph temps in dead param home slots ([esp+0x50..0x60]); not probed.
+2026-11-30 lead 3 grouping (1.0 diff, opcode-only vs full diff lines): XModelReadSurface 13/65, RB_DrawLines3D 12/100, R_MarkFragments 24/304 = register/schedule/x87 pair-order class (same opcodes); R_LoadLightmaps 105/359, R_PortalClipPlanes 138/208 (frame 0x634 vs 0x630) = structural. XModelReadSurface residue is the known split-RMW scheduling (TRIED 11-27, the volatile stand-in sits on the vertex RMW).
+- RB_DrawLines3D xyz[0][0] written in retail term/operand order (t0*x0 + x1*t4 + x2*t8 + t12): byte-identical output (c2 canonicalises; pair order is object-number driven). Reverted.
+- RB_DrawTextInSpace: the int glyph fields cannot go into the dead param variables without casts (params are pointers/GfxColor); no legal source form, not built. Retail slots 0x50.. = param home area.
+- RB_StretchPicRotateCmd +8 frame: no candidate temp found (arrays tried 11-23); not built.
