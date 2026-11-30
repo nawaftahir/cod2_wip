@@ -300,10 +300,10 @@ void R_ClearShadowReceiverTarget()
 void R_DrawShadowCookies(int viewIndex, const GfxViewParms *viewParms,
     const ShadowCookieList *shadows)
 {
-    bool first = !R_BeginDrawGroupSection(1);
+    int first = !R_BeginDrawGroupSection(1);
     R_BeginDrawGroupLoop(1, viewIndex);
     const float clearColor[4] = {0.5f, 0.5f, 0.5f, 0.0f};
-    for (int i = 0; i < shadows->cookieCount; ++i)
+    for (int i = 0; i != shadows->cookieCount; ++i)
     {
         {
             const ShadowCookie *cookie = &shadows->cookies[i];
@@ -312,11 +312,7 @@ void R_DrawShadowCookies(int viewIndex, const GfxViewParms *viewParms,
             if (!receiverCount || !casterCount || i >= sc_debugCasterCount->current.integer)
                 continue;
             {
-                RcWords16 matrix;
-                int fade;
-                memcpy(&matrix, &cookie->shadowLookupMatrix, sizeof(matrix));
-                memcpy(&fade, &cookie->fade, sizeof(fade));
-                R_AddCmdId9(&matrix, fade);
+                R_AddCmdId9((const RcWords16 *)&cookie->shadowLookupMatrix, *(const int *)&cookie->fade);
                 R_AddCmdSetRenderTarget((GfxRenderTargetId)4);
                 R_ClearShadowCookieTarget(clearColor);
                 R_AddCmdBeginView(scene.viewCount, &scene.def, cookie->shadowViewParms, &rg.lodParms);
