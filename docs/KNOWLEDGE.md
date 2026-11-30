@@ -444,3 +444,7 @@ PINNED (2026-11-30 gfx-b, 1.3 level dump + alnsim.py, 0 of 2205 nodes off): c2 p
   `if (techniques[t]) return true; return false;` (same out-of-line copy as `? true : false`, scratch-checked) + if/else entity
   decode: the entry zero lands in esi and the nextDepth zero in edi like retail. 1.3 1838266 -> 1839096. Left: the ignore block is
   laid out at the fn end (retail after the `mov cl,1; jmp` edge of the entity test), `cmp eax,edi` operand order, 8 B code.
+- PINNED 2026-12-02 (gfx-d, gfxinl log + build): Material_LoadPassVertexDecl exact. Retail's code-free x0.5 branch is the loop
+  condition `for (count = 0; count < 16; )` on top of the bottom `if (++count >= 16) { warn; return 0; }`. The inliner counts the
+  body behind the top test (Com_Parse 5e8, Unget 2.5e8 inlined, MT1 2.5e8 call), then the test is folded away (entry has count 0,
+  the back edge only follows a failed `>= 16` test), so no code and no rotation. `|| !*token` stand-in dropped. 1.3 +411.
