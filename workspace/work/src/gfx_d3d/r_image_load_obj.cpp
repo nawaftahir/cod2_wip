@@ -599,7 +599,6 @@ float SmoothStep(float t)
 
 #define Image_TransformLightGridVector(x, y, z, out) AxisTransformVector(imageLightGridBasis, x, y, z, out)
 
-#pragma optimize("p", on)
 
 void Image_GetLightGridWeightsForVector(const float *facePos, int subMap, byte *pixel)
 {
@@ -633,7 +632,6 @@ void Image_GetLightGridWeightsForVector(const float *facePos, int subMap, byte *
     weights[3] = smooth[2] * smooth[1] * smooth[0];
     R_QuantizeCachedColor(weights, pixel);
 }
-#pragma optimize("p", off)
 
 
 // PINNED 10010680/43: submap is passed unchanged to every pixel callback.

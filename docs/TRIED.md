@@ -5814,3 +5814,4 @@ Reverted all.
 - KEPT 2026-12-01 gfx-a: Image_GenerateCube faceBytes param without volatile: byte-identical (fn exact both, score unchanged); retail reads it from the stack by register pressure. Stand-in removed.
 - KEPT 2026-12-01 gfx-a: Image_LoadLightmapWeights plain 'for (y = 0; y < 32; y++)' instead of the volatile rowCounter stand-in: byte-identical.
 - KEPT 2026-12-01 gfx-a: Image_LoadLightmapWeights without its #pragma optimize("p") wrapper: byte-identical.
+- KEPT 2026-12-01 gfx-a: Image_GetLightGridWeightsForVector without its #pragma optimize("p") block: byte-identical.
