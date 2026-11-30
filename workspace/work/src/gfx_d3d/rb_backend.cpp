@@ -1244,15 +1244,15 @@ static void RB_RenderDrawSurfList(GfxDrawSurf *drawSurfs, int count, int techniq
 #if GFX_VERSION >= 13
     GfxDrawSurf *drawSurf;
     int step;
-    if (order)
-    {
-        drawSurf = &drawSurfs[count - 1];
-        step = -1;
-    }
-    else
+    if (!order)
     {
         drawSurf = drawSurfs;
         step = 1;
+    }
+    else
+    {
+        drawSurf = &drawSurfs[count - 1];
+        step = -1;
     }
 #else
     GfxDrawSurf *drawSurf = order ? drawSurfs + count - 1 : drawSurfs;
