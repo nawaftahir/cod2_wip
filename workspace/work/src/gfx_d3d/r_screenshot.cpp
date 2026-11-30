@@ -108,32 +108,30 @@ void R_DownsamplePixelData(int oldSize, int newSize, int stride, int bytesPerPix
     int nextSample = stride * bytesPerPixel;
     int residual = newSize;
     int column;
-    int color0;
-    int color1;
-    int color2;
+    int color[3];
 
     for (column = 0; column < newSize; ++column)
     {
-        color2 = residual * src[2];
-        color0 = residual * src[0];
-        color1 = residual * src[1];
+        color[2] = residual * src[2];
+        color[0] = residual * src[0];
+        color[1] = residual * src[1];
         src += nextSample;
         for (int next = residual + newSize - oldSize; next <= 0; next += newSize)
         {
-            color0 += newSize * src[0];
-            color1 += newSize * src[1];
-            color2 += newSize * src[2];
+            color[0] += newSize * src[0];
+            color[1] += newSize * src[1];
+            color[2] += newSize * src[2];
             src += nextSample;
             residual += newSize;
         }
         residual += newSize - oldSize;
         int frac = newSize - residual;
-        color0 += src[0] * frac;
-        color1 += src[1] * frac;
-        color2 += src[2] * frac;
-        dst[0] = (byte)I_fround(colorScale * color0);
-        dst[1] = (byte)I_fround(colorScale * color1);
-        dst[2] = (byte)I_fround(colorScale * color2);
+        color[0] += src[0] * frac;
+        color[1] += src[1] * frac;
+        color[2] += src[2] * frac;
+        dst[0] = (byte)I_fround(colorScale * color[0]);
+        dst[1] = (byte)I_fround(colorScale * color[1]);
+        dst[2] = (byte)I_fround(colorScale * color[2]);
         dst += nextSample;
     }
 }
