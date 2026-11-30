@@ -726,9 +726,9 @@ int R_PortalClipPlanes(DpvsPlane *planes, int vertexCount, const vec3_t *winding
         for (int index = 0; index < vertexCount; ++index)
             if (VectorLengthSquared(normals[index]) != 0.0f)
             {
+                VectorCopy(normals[index], planes[planeCount].coeffs);
                 DpvsPlane *plane = &planes[planeCount];
-                VectorCopy(normals[index], plane->coeffs);
-                plane->coeffs[3] = 0.001f - DotProduct(winding[index], plane->coeffs);
+                plane->coeffs[3] = 0.001f - DotProduct(plane->coeffs, winding[index]);
                 plane->side[0] = FloatAsInt(&plane->coeffs[0]) > 0 ? 12 : 0;
                 plane->side[1] = FloatAsInt(&plane->coeffs[1]) > 0 ? 16 : 4;
                 plane->side[2] = FloatAsInt(&plane->coeffs[2]) > 0 ? 20 : 8;
@@ -738,10 +738,9 @@ int R_PortalClipPlanes(DpvsPlane *planes, int vertexCount, const vec3_t *winding
     if (portalNearPlane)
     {
         planes[planeCount] = *portalNearPlane;
-        // volatile keeps this function in its retail 1440-byte slot.
-        volatile double nearest = R_NearestPointOnWinding(winding, vertexCount, planes[planeCount].coeffs);
-        if (nearest > 0.0)
-            planes[planeCount].coeffs[3] = (float)(planes[planeCount].coeffs[3] - nearest);
+        float nearest = R_NearestPointOnWinding(winding, vertexCount, planes[planeCount].coeffs);
+        if (nearest > 0.0f)
+            planes[planeCount].coeffs[3] = planes[planeCount].coeffs[3] - nearest;
         ++planeCount;
     }
     if (portalFarPlane)
