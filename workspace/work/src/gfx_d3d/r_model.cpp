@@ -1273,8 +1273,22 @@ void R_SkinXModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex)
     }
     sceneEnt->materials = scene.sceneMaterials + firstMaterial;
     byte surfBuffer[3584];
-    int size = 0;
     qboolean needSkinningSurf = 0;
+#if GFX_VERSION >= 13
+    byte *surfPos = surfBuffer;
+    for (int index = 0; index < surfaceCount; ++index)
+    {
+        int bytes = R_PreSkinStaticSurface(sceneEnt, ent, smodelIndex, model,
+            surfaces[index], index, lod, &needSkinningSurf, surfPos);
+        if (!bytes)
+        {
+            goto skinned;
+        }
+        surfPos += bytes;
+    }
+    int size = surfPos - surfBuffer;
+#else
+    int size = 0;
     for (int index = 0; index < surfaceCount; ++index)
     {
         int bytes = R_PreSkinStaticSurface(sceneEnt, ent, smodelIndex, model,
@@ -1285,6 +1299,7 @@ void R_SkinXModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex)
         }
         size += bytes;
     }
+#endif
     int offset = InterlockedExchangeAdd((long *)&frontEndDataOut->surfPos, size);
     if ((unsigned int)(offset + size) > 0x20000)
     {
