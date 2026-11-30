@@ -1030,11 +1030,11 @@ static void RB_StretchPicRotateCmd(GfxRenderCommandExecState *state)
     tess.indices[index + 3] = (unsigned short)(vertex + 2);
     tess.indices[index + 4] = (unsigned short)vertex;
     tess.indices[index + 5] = (unsigned short)(vertex + 1);
-    vertex = (unsigned short)vertex;
     float halfWidth = cmd->w * 0.5f, halfHeight = cmd->h * 0.5f;
     float centerX = cmd->x + halfWidth, centerY = cmd->y + halfHeight;
     float sine, cosine;
     FastSinCos(cmd->rotation * 0.017453292f, &sine, &cosine);
+    vertex = (unsigned short)vertex;
     float widthCos = cosine * halfWidth, widthSin = sine * halfWidth;
     float heightSin = -(sine * halfHeight), heightCos = cosine * halfHeight;
     float leftX = centerX - widthCos, topY = centerY - widthSin;
