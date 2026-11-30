@@ -3070,7 +3070,11 @@ void RB_ExecuteRenderCommands(const void *data)
         if (result == D3DERR_DEVICELOST || result == D3DERR_DEVICENOTRESET)
             dx.deviceLost = 1;
     }
+#if GFX_VERSION >= 13
+    Bool touchImages = dx.deviceLost;  // 1.3 reuses the loaded byte (10034139)
+#else
     Bool touchImages = dx.deviceLost != 0;
+#endif
     if (touchImages && !R_RecoverLostDevice())
         return;
     backEndData = (GfxBackEndData *)data;
