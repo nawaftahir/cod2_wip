@@ -1221,7 +1221,9 @@ static bool RB_HasTechnique(const GfxDrawMaterialView *view, int technique)
 {
     if (technique == -1)
         return false;
-    return view->techniqueSet->techniques[technique] ? true : false;
+    if (view->techniqueSet->techniques[technique])
+        return true;
+    return false;
 }
 
 // PINNED 1002f430: sorted runs share surfaces only across compatible entities.
@@ -1274,7 +1276,12 @@ static void RB_RenderDrawSurfList(GfxDrawSurf *drawSurfs, int count, int techniq
 #if GFX_VERSION >= 13
             // 1.3 retail 1002f8f0: each field shifts in its own branch
             unsigned int extended = sort & 0x80000000;
-            int entityIndex = (extended ? sort >> 19 : sort >> 4) & 0xfff;
+            int entityIndex;
+            if (extended)
+                entityIndex = sort >> 19;
+            else
+                entityIndex = sort >> 4;
+            entityIndex &= 0xfff;
             if (entityIndex >= 2048)
                 entityIndex = 2046;
             const Material *material = rgp.sortedMaterials[(extended ? sort >> 9 : sort >> 21) & 0x3ff];
@@ -1289,16 +1296,7 @@ static void RB_RenderDrawSurfList(GfxDrawSurf *drawSurfs, int count, int techniq
 #endif
             int actualTechnique = RB_DrawSurfTechnique(technique, entityIndex, lightmap);
             const GfxDrawMaterialView *view = (const GfxDrawMaterialView *)material;
-#if GFX_VERSION >= 13
-            if (RB_IsDecalHidden(view))
-            {
-                ignored = true;
-                continue;
-            }
-            if (!RB_HasTechnique(view, actualTechnique))
-#else
             if (RB_IsDecalHidden(view) || !RB_HasTechnique(view, actualTechnique))
-#endif
             {
                 ignored = true;
                 continue;
