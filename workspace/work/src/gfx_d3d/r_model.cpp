@@ -962,12 +962,12 @@ void R_SkinRigidSurface(const XSurface *xsurf, const DObjSkelMat *bone, const fl
 // PINNED 1001f030/195: cached byte offsets and per-surface rigid/blended routing.
 static __declspec(noinline) void R_SkinXSurfaceSkinned(GfxModelSkinnedSurface *modelSurface, const DObjSkelMat *bones)
 {
+    const XSurface *surface = modelSurface->surf.xsurf;
     void *out;
     if (modelSurface->skinnedCachedOffset >= 0)
         out = dx.skinnedCacheLockAddr + modelSurface->skinnedCachedOffset;
     else
         out = modelSurface->skinnedVert.variant;
-    const XSurface *surface = modelSurface->surf.xsurf;
     int boneOffset = surface->boneOffset;
     if (r_rendererInUse->current.integer == 2)
     {
