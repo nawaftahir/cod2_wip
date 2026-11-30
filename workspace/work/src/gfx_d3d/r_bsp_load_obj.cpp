@@ -24,7 +24,7 @@ typedef char staticModelEntityLayoutCheck[(sizeof(GfxStaticModelInstance) == 96
 extern GfxWorld s_world;
 extern const dvar_t *r_showGroundLit;
 // PINNED 100030d9/10003128 call model registration out of line.
-__declspec(noinline) XModel *R_RegisterModel(const char *name);
+XModel *R_RegisterModel(const char *name);
 bool R_ValidateStaticModel(XModel *model);
 void R_CreateStaticModel(GfxWorld *world, XModel *model, const float *origin,
     const float *angles, float scale, GfxStaticModelInstance *instance);
