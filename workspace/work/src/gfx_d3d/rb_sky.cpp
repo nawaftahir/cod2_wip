@@ -41,6 +41,7 @@ void RB_ClearScreen(byte which, const float *color, float depth, byte stencil);
 void RB_EndSurface();
 void RB_DrawStretchPic(const Material *material, float x, float y, float width, float height,
     float s0, float t0, float s1, float t1, unsigned int color);
+void RB_FullScreenColoredFilter(const Material *material, unsigned int color);
 
 // PINNED 101d1b38: a read-only view of the existing rgp allocation.
 struct TwoDPermanentView
@@ -584,9 +585,7 @@ static void RB_DrawSunBlindGlare(SunFlareDynamic *flare, int frameTime)
     color.array[1] = light;
     color.array[2] = light;
     color.array[3] = dark;
-    RB_DrawStretchPic(rgp.glareBlindMaterial, 0.0f, 0.0f,
-        (float)dxState.renderTargetWidth, (float)dxState.renderTargetHeight,
-        0.0f, 0.0f, 1.0f, 1.0f, color.packed);
+    RB_FullScreenColoredFilter(rgp.glareBlindMaterial, color.packed);
     RB_EndSurface();
 }
 

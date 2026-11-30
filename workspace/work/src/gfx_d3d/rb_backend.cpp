@@ -1760,8 +1760,7 @@ static void RB_DrawBlur(float radius)
     RB_GaussianFilterImage(radius, R_RENDERTARGET_BLURRED_SCREEN);
     RB_SetRenderTarget(R_RENDERTARGET_FRAME_BUFFER);
     backEnd.currentFeedbackImage = dx.renderTargets[R_RENDERTARGET_BLURRED_SCREEN].image;
-    RB_DrawStretchPic(rgp.feedbackBlendMaterial, 0.0f, 0.0f, (float)dxState.renderTargetWidth,
-        (float)dxState.renderTargetHeight, 0.0f, 0.0f, 1.0f, 1.0f, color);
+    RB_FullScreenColoredFilter(rgp.feedbackBlendMaterial, color);
     RB_EndSurface();
 }
 
@@ -1959,9 +1958,7 @@ static void RB_BlendSavedScreenCmd(GfxRenderCommandExecState *state)
         float scaled = (float)(alpha * 255.0f);
         unsigned int color = ((unsigned int)(byte)I_fround(scaled) << 24) | 0x00ffffff;
         backEnd.currentFeedbackImage = dx.renderTargets[R_RENDERTARGET_SAVED_SCREEN].image;
-        RB_DrawStretchPic(rgp.shellShockMaterial, 0.0f, 0.0f,
-            (float)dxState.renderTargetWidth, (float)dxState.renderTargetHeight,
-            0.0f, 0.0f, 1.0f, 1.0f, color);
+        RB_FullScreenColoredFilter(rgp.shellShockMaterial, color);
     }
     const GfxCmdHeader *header = (const GfxCmdHeader *)state->cmd;
     state->cmd = (const byte *)header + header->byteCount;
