@@ -1,19 +1,32 @@
-Continue gfx 1.0 (gfx_d3d_mp_x86_s.dll) to whole-file SHA 4553b22d...f634f6 in cod2_wip/.worktrees/gfx-one on gfx/one.
-Read docs/NEXT_SESSION.md (11-25 late checkpoint), docs/KNOWLEDGE.md, docs/TRIED.md first.
+gfx 1.3 (gfx_d3d_mp_x86_s.dll) to 100%, then backport to 1.0. Tree: cod2_wip/.worktrees/gfx-13, branch gfx/13.
+Start: 1.3 99.072%, 1.0 99.096% (clean, 74a17a0f). Read docs/NEXT_SESSION.md top two sections, KNOWLEDGE.md, TRIED.md
+(12-01 rows), skill client-recon + reference/msvc71-c2.md. Silent, percentages only, commit as Nawaf, no trailer, never push.
 
-State (s21, merge on gfx/one):
-- Release same-offset 1,772,598 / 1,851,392 (95.74%). .text 0x10a090 exact. Relocs 38357 vs 38356.
-- Function match (cmp.json, game objs): 2231/2674 fns, 565,051/636,623 B = 88.76%; 71,572 B left in 443 fns.
-  Biggest: r_dpvs 8.2K, r_bsp_load_obj 7.2K, rb_backend 7.1K, r_model 7.1K, r_material_load_obj 6.9K, rb_tess 3.6K, r_shadowcookie 3.1K.
-- Stable probe base: ~/gfx_tools/base/s21. Brief: ~/gfx_tools/measure/sz/BRIEF.md. Pool: POOL.txt.
+Rule for this session: explain the cause first, then fix it. No source spelling without a compiler log that says why.
+The residue is deterministic per-function source shape (symbol-count sweep 12-01: hash ties ruled out).
 
-Order of attack:
-1. Last reloc: Material_ParseCodeConstantSource_r 8 vs 7 (lead_10019a80_pccs_voldot_7reloc = 7 relocs, slot 0x240 vs 0x220; win back 0x20).
-2. .rdata ~23 KB: wip_mtok_Com_MatchToken_inline (proven) blocked only by LoadPassVertexDecl 576 vs 592; first "." Com_MatchToken must stay a call in the bottom-check shape.
-3. .data/.bss: walk pre-r_init bss drift front to back (/tmp/dl_deltas.txt if still there), then lead_bss_101d1af0_GetRefAPI_re_local.
-4. Function bodies, per obj above, largest first. Every source lever allowed (if(0) stand-ins, volatile, pragmas, inline/noinline, placeholder names, stubs); no byte arrays, _emit or post-link patching.
+Tools (1.3 release build must exist in the tree):
+- ~/gfx_tools/cb13.sh TREE: clean build both, prints 1.3 then 1.0 score.
+- ~/gfx_tools/g13/ow/gfxow.sh TREE PREFIX: c2 colour walk (GAIN=1 pop order/priority, GAIN=2 per-block score). Short prefix.
+- ~/gfx_tools/g13/inl/gfxinl.sh TREE FN: per call site inline decision, cost, site count.
+- cd workspace/build/codex_boundsoutside_1016_13/release && python3 ~/gfx_tools/g13/fnrank13.py: differing fns.
 
-Method: agents in own worktrees (tuprobe only, BASE=~/gfx_tools/base/<latest>), patches parked in ~/gfx_tools/measure/sz;
-I build sets with `BR=gfx/sNN-keep W=<gfx-sz> sh ~/gfx_tools/scripts/szset.sh sNN <patches>`, land when release so rises
-(tie re-rolls allowed), commit gfx/sNN-keep, merge to gfx/one, refresh the base snapshot.
-Commit as Nawaf, no Co-Authored-By, never push without "push it".
+Per function, in order:
+1. Log ours (gfxow GAIN=0 for node->variable names, then GAIN=1/2) and read retail's code at the same address.
+2. Write down the exact cause: which node gets which register and why (priority numbers), or which call inlines and why (count).
+3. Change the source only where that cause says; one build per change. Keep the fn at retail size.
+4. Record the cause in KNOWLEDGE.md (PINNED) even if the fix fails; add general rules to msvc71-c2.md.
+
+Start immediately with these four, closest first:
+1. RB_RenderDrawSurfList (rb_backend.cpp, 1.3 gate): apply probe A (entityIndex via if/else, TRIED 12-01): loop registers then
+   match retail; only the entry zero goes to ebx (retail esi, shares actualTechnique) and the nextDepth/materialTime zero to esi
+   (retail edi). Map probe A's nodes with GAIN=0 then GAIN=2, find why the zero shares lightmap's register, fix that.
+2. R_LoadLightmaps (r_bsp_load_obj.cpp): `short groupIndex` is PINNED retail but leaves the fn 16 B short, because c2 holds
+   0x200 in ebp (shared by six 512 stores and Hunk_AllocInternal(0x200)) so `load` goes to ebx. Log why 0x200 gets a colour node,
+   remove that cause, then add `short groupIndex`.
+3. R_SkinXSurfaceSkinned (r_model.cpp): with the BlendedSse index loop, `out` (node priority 0x2a) colours before boneOffset
+   (0x18) and takes ecx; retail builds out in edi. Use GAIN=2 to see which blocks feed out's 0x2a and cut them.
+4. Material_LoadPassVertexDecl (r_material_load_obj.cpp): at 592 B now via `|| !*token` (one extra cmp/je that retail lacks).
+   Retail needs one x0.5 branch above the first MatchToken(".") that emits no code. Use gfxinl.sh to test candidates.
+Then the rest of fnrank13 top down with the same method. Merge each win into gfx/13 after a clean cb13 build.
+Agents only for a function whose cause is already written down (one agent, one cause, own worktree, ~60 min).
