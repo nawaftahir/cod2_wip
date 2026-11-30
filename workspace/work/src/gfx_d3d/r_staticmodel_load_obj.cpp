@@ -389,7 +389,7 @@ void R_StaticModelBounds(XModel *model, const vec3_t *axis, float *mins, float *
     basePose = (const DObjAnimMat *)ri.XModelGetBasePose(model);
     if (numBones > 0)
     {
-        DObjSkelMat *volatile mat = matArray;
+        DObjSkelMat *mat = matArray;
         do
         {
             R_ConvertAnimMatToSkelMat(basePose, mat);
