@@ -554,13 +554,12 @@ void R_LoadSurfaces(GfxBspLoad *load)
         tris->indexCount = in[index].indexCount;
         tris->indices = (int (*)[4])indexMem;
         Com_Memcpy(indexMem, indexBase + in[index].firstIndex * 2, tris->indexCount * 2);
-        const r_lightmapMerge_t *merge = &load->lmapMergeInfo[(short)in[index].lightmapIndex];
-        R_SetSurfaceBoundsAndLmapCoords(tris, verts, diskVerts, merge);
+        R_SetSurfaceBoundsAndLmapCoords(tris, verts, diskVerts, &load->lmapMergeInfo[(short)in[index].lightmapIndex]);
         Material *material = Material_Register(load->materials[(short)in[index].materialIndex].material, 9);
         surfaces[index].material = material;
         surfaces[index].sortGroup = R_GetSurfaceSortGroup(surfaces[index].material, surfaces, index, tris);
         surfaces[index].tris = tris;
-        surfaces[index].lightmapIndex = merge->index;
+        surfaces[index].lightmapIndex = load->lmapMergeInfo[(short)in[index].lightmapIndex].index;
         indexMem += (tris->indexCount * 2 + 31) & ~31;
         if (material->info.gameFlags & 8)
         {

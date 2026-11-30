@@ -5766,3 +5766,4 @@ Reverted all.
 - R_AddWorldSurfaceWithCull (stackLevel/planes arg load order + viewCount store regs): no tris local / bounds local: fn shrinks. R_AddStaticModelDirect / WithCull: residue = eax/ecx/edx pick rotation in the publish block; entities + entIndex inert, no sceneEnt local shrinks.
 - XSurfaceGetVerts full build: residue = known surf/verts eax/ecx swap + first-row term order; not probed further.
 2026-11-30 gfx/13-b round 4: bool-as-zero-register scan over unowned differing fns: only R_DumpSceneEntities has a Bool local (diff is edi/edx RA, no zero reg); no other candidate. R_AddModelRefEntity: sceneEnt declared before the scale test (retail computes it there): fn size changes, 1.3 98.897 -> 49.564. Reverted.
+2026-11-30 gfx/13-b KEPT R_LoadSurfaces: no merge pointer local (Mac has none), lmapMergeInfo[...] indexed at both uses: 1.3 1835023 -> 1835059, 1.0 1831906 -> 1831942. R_LoadOccluders without the outPlane local: inert.
