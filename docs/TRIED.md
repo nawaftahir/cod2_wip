@@ -5679,3 +5679,10 @@ Reverted all.
 - 1.0 level dump (bulk2.cmd) ran: 1014 nodes, no edge lists in the dumped ranges, and no node for RB_SetSamplerFromArgument / R_CreateShadowCookie. Material_Init L4 fl0c11 (aligned subtree), Material_InitRawMaterial L1, R_GetConsoleIcon L2. Callers need wider x ranges in the cmd file.
 - PINNED 2026-11-30 1.3 .reloc fix: in-loop restore written out (helper body inlined, retail 1002fc16) + the decal check as its own `if (RB_IsDecalHidden(view)) { ignored = true; continue; }` before `if (!RB_HasTechnique(...))`: fn back to 1248 B at retail address, page 0x2f000 relocs = retail, so13 1794001 -> 1832359 (96.686 -> 98.753%). 1.0 unchanged (1829244). Open in the fn: setne/test after the technique load (retail plain test, its out-of-line HasTechnique copy keeps setne), entityIndex ebx vs retail ebp.
 - Inline `actualTechnique == -1 || !techniques[t]` in the caller instead of RB_HasTechnique: fn 1248 but the out-of-line copy (retail 1002f830) disappears, everything after shifts -0x20, so13 951425. Retail keeps the copy, so the call stays.
+
+2026-11-30 gfx/13-l3 (r_dpvs/r_image group):
+- KEPT: R_CreateOccluderEdgePlane stores coeffs[3] before `u.frontal = 255` (1.3 +26, 1.0 +25). Writing the dot terms in reverse text order (with either frontal placement) or moving side[0] above frontal: identical bytes.
+- Image_Register as `image = Image_Alloc(); if (!Image_LoadFromFile(image)) image = 0;` (also with a separate newImage + image = newImage): block layout becomes retail but imageTrack moves from eax to edi in the LTCG convention, fn shrinks and drops a pad, everything after drifts: 1.3 98.760 -> 46.454. Reverted.
+- R_SetPicmip: store minPicmip directly, setDvars reads imageGlobals.picmip: -251. Reverted.
+- R_ImageList_f: `/ 1024.0f` instead of `* 0.0009765625f`: identical (10.0/1/1024 rdata swap stays).
+- Image_GenerateWaterColor: color stores 1,0,2,3 re-colour the byte args (-8); 3,2,1,0 identical to baseline. Red store after the push not reached.
