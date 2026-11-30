@@ -48,7 +48,7 @@ int Com_sprintf(char *dest, size_t size, const char *format, ...);
 
 // Mac 1.3 name (SUPPORTED); 32x32 blend-weight image, 0x1000fe90.
 void Image_GenerateCube(GfxImage *image, int resolution, const byte *pixels,
-    volatile int faceBytes, D3DFORMAT format);
+    int faceBytes, D3DFORMAT format);
 Bool Image_LoadRaw(GfxImage *image, const char *filename, int imageTrack);
 void Image_GenerateSpecularity(GfxImage *image);
 void Image_GenerateSolidColor(GfxImage *image, byte red, byte green, byte blue, byte alpha);
@@ -84,7 +84,7 @@ void Image_LoadDxtc(GfxImage *image, const GfxImageFileHeader *fileHeader,
     const byte *data, D3DFORMAT format, int bytesPerBlock);
 void Image_LoadFromData(GfxImage *image, const GfxImageFileHeader *fileHeader, const byte *data);
 void Image_GenerateCube(GfxImage *image, int resolution, const byte *pixels,
-    volatile int faceBytes, D3DFORMAT format);
+    int faceBytes, D3DFORMAT format);
 Bool Image_LoadRaw(GfxImage *image, const char *filename, int imageTrack);
 void Image_GenerateSpecularity(GfxImage *image);
 void R_GetLightmapWeightsForDir(const float *dir, float *weights);
@@ -355,7 +355,7 @@ void Image_Generate3D(GfxImage *image, byte *pixels, int width, int height, int 
 
 // PINNED 1000fbd0/86: every face is uploaded from its own source slice.
 void Image_GenerateCube(GfxImage *image, int resolution, const byte *pixels,
-    volatile int faceBytes, D3DFORMAT format)
+    int faceBytes, D3DFORMAT format)
 {
     Image_Setup(image, resolution, resolution, 1, 7, 0, format);
     const byte *facePixels = pixels;
