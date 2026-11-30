@@ -552,14 +552,10 @@ void R_FrustumClipPlanes(const D3DMATRIX *viewProjection, const vec4_t *sides,
         for (int j = 0; j < 4; ++j)
         {
             axisPlanes[i].coeffs[j] = axisSign * matrix[j * 4 + axis] + matrix[j * 4 + 3];
-            float coeff = sides[i][1] * matrix[j * 4 + 1];
-            coeff += matrix[j * 4 + 3] * sides[i][3];
-            coeff += matrix[j * 4] * sides[i][0];
-            coeff += sides[i][2] * matrix[j * 4 + 2];
-            planes[i].coeffs[j] = coeff;
+            planes[i].coeffs[j] = DotProduct4(sides[i], &matrix[j * 4]);
         }
         float *coeffs = planes[i].coeffs;
-        VectorScale4(coeffs, 1.0f / VectorLength(coeffs), coeffs);
+        VectorScale4(planes[i].coeffs, 1.0f / VectorLength(planes[i].coeffs), planes[i].coeffs);
         planes[i].side[0] = FloatAsInt(&coeffs[0]) > 0 ? 12 : 0;
         planes[i].side[1] = FloatAsInt(&coeffs[1]) > 0 ? 16 : 4;
         planes[i].side[2] = FloatAsInt(&coeffs[2]) > 0 ? 20 : 8;
