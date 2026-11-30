@@ -277,10 +277,10 @@ void R_LoadLightmaps(GfxBspLoad *load)
     int heights[4];
     int bytesPerPixel[4];
     widths[0] = 512;
-    heights[0] = 512;
     widths[1] = 512;
-    heights[1] = 512;
     widths[2] = 512;
+    heights[0] = 512;
+    heights[1] = 512;
     heights[2] = 512;
     bytesPerPixel[0] = 4;
     bytesPerPixel[1] = 4;
@@ -289,8 +289,8 @@ void R_LoadLightmaps(GfxBspLoad *load)
     widths[3] = 1024;
     heights[3] = 1024;
     byte *images[4];
-    int wide0 = groupInfo[0].wideCount;
     int high0 = groupInfo[0].highCount;
+    int wide0 = groupInfo[0].wideCount;
     images[0] = (byte *)ri.Hunk_AllocateTempMemoryInternal(wide0 * high0 * 0x400000);
     int pageSize = high0 << 20;
     images[1] = images[0] + pageSize * wide0;
