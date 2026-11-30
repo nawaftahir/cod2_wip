@@ -5870,3 +5870,4 @@ Reverted all.
   +3/+4 per call block (6 calls, Q points of the arg copies) to n3 0x2a; boneOffset only gets the def, two `== -1` compares (N=1)
   and the two Rigid calls (Q4) = 0x18. Pop order surface 0x2b, out 0x2a, bones 0x1b, cachedOffset 0x1a, boneOffset 0x18. Retail
   needs boneOffset (ecx) coloured before out (edi). No source edit tried this round.
+- 2026-12-02 gfx-e R_LoadSurfaces VectorCopy on xyz+tangent+binormal+normal: c2 unrolls the vertex loop x4, 40.366%. Reverted (tangent-only landed).
