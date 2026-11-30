@@ -325,33 +325,37 @@ void R_DrawConsoleIcon(float x, float y, float w, float h, const float *color,
 void R_DrawConsoleText(const short *string, int maxChars, Font_s *font, float x,
     float y, float xScale, float yScale, const float *color, int style)
 {
-    float currentColor[4];
-    memcpy(currentColor, color, sizeof(currentColor));
-    float xOfs = 0.0f;
-    float fontHeight = (float)font->pixelHeight;
+    float iconWidth;
+    float iconHeight;
+    float xOfs;
+    float iconY;
+    Material *iconMaterial;
+    Bool iconWasFound;
+    Bool iconHorzFlip;
+    char convertedString[1024];
+    int stringRemaining;
+    float curColor[4];
+
+    memcpy(curColor, color, sizeof(curColor));
+    xOfs = 0.0f;
+    stringRemaining = maxChars;
     while (string)
     {
-        char text[1024];
-        Bool foundIcon;
-        string = R_GetConsoleString(string, &maxChars, text, currentColor, &foundIcon);
-        if (text[0])
+        string = R_GetConsoleString(string, &stringRemaining, convertedString, curColor, &iconWasFound);
+        if (convertedString[0])
         {
-            R_AddCmdDrawText(text, 0x7fffffff, font, xOfs + x, y, xScale, yScale, currentColor, style);
-            if (foundIcon)
-                xOfs += (float)R_TextWidth(text, maxChars, font) * xScale;
+            R_AddCmdDrawText(convertedString, 0x7fffffff, font, xOfs + x, y, xScale, yScale, curColor, style);
+            if (iconWasFound)
+                xOfs += (float)R_TextWidth(convertedString, stringRemaining, font) * xScale;
         }
-        if (foundIcon)
+        if (iconWasFound)
         {
-            float iconWidth, iconHeight;
-            Material *material;
-            Bool horzFlip;
-            string = R_GetConsoleIcon(string, &maxChars, &iconWidth, &iconHeight,
-                &material, currentColor, &horzFlip);
-            iconWidth = iconWidth * fontHeight * xScale;
-            iconHeight = iconHeight * fontHeight * yScale;
-            float iconY = y - (fontHeight * yScale * 0.8f + iconHeight) * 0.5f;
-            float iconX = xOfs + x;
-            R_DrawConsoleIcon(iconX, iconY, iconWidth, iconHeight, currentColor, material, horzFlip);
+            string = R_GetConsoleIcon(string, &stringRemaining, &iconWidth, &iconHeight,
+                &iconMaterial, curColor, &iconHorzFlip);
+            iconWidth = iconWidth * (float)font->pixelHeight * xScale;
+            iconHeight = iconHeight * (float)font->pixelHeight * yScale;
+            iconY = y - ((float)font->pixelHeight * yScale * 0.8f + iconHeight) * 0.5f;
+            R_DrawConsoleIcon(xOfs + x, iconY, iconWidth, iconHeight, curColor, iconMaterial, iconHorzFlip);
             xOfs += iconWidth;
         }
     }
