@@ -1,6 +1,6 @@
 # Update 2026-12-01 (session 2)
 
-Clean builds of gfx/13 HEAD: 1.3 99.027% (1837436), 1.0 99.051% (1833829). Start was 98.769 / 98.824.
+Clean builds of gfx/13 HEAD: 1.3 99.067% (1838179), 1.0 99.092% (1834573); Material_LoadTechniqueDx9/Dx7 exact (strlen before passSize, name from array end). Start was 98.769 / 98.824.
 Clean build both: `~/gfx_tools/cb13.sh <tree>` (prints 1.3 then 1.0; retries a wine flake once).
 Fast probe: ~/gfx_tools/s26/probe.sh needs build.log made from the release link line (see TRIED, gfx-d/e notes).
 
