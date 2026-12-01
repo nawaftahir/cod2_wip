@@ -6303,3 +6303,7 @@ No real helper found; nothing restored. The 0.125 slot stays open: no source in 
 - R_RecoverLostDevice: diff = retail 3 B alignment pad (lea esp,[esp+0]) before the RB_CalcSunSpriteSamples call after the r_xxx dvar block, i.e. a jump target ours does not align.
 Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSurface test 263; stride as `!= 2 ? 64 : 36` 78. Reverted.
 2026-12-02 gfx-c R_SkinXModel: 88af54ad (xdebug DObjSetModel from sceneEnt->u.model) beats e0a7971c (rigid surfCount re-read); the two together change size. Restored 88af54ad, dropped e0a7971c: 1.3 1842153, R_SkinXModel 331.
+2026-12-02 gfx-c R_SkinSceneDObj DObjGetRotTransArray(sceneEnt->u.obj): 374 -> 702. Reverted.
+2026-12-02 gfx-c R_SkinSceneDObj R_XModelDebugAxes gets sceneEnt->u.obj (sed also hit R_SkinXModel's copy): 374 -> 652. Reverted.
+2026-12-02 gfx-c R_SkinSceneDObj surfCount stored before surfs: identical (374).
+2026-12-02 gfx-c R_SkinSceneDObj 'GfxBackEndData *data = frontEndDataOut' for surfPos/surfsBuffer (FMARK shows frontEndDataOut coalesced with surfaceCount/boneCount): 374 -> 382. Reverted.
