@@ -6328,3 +6328,12 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 | R24 | RB_RenderDrawSurfList: flagged (loop-header) labels logged, ours = one (0x97/0x9b); retail and ours both have only the one loop-head pad (lea ecx,[ecx+0]) | alignment is not the 234 B cause; it is block layout | no edit |
 | R24 | R_RecoverLostDevice calls R_OptimizeAllModels (Mac decompile) instead of R_FinishLoadingModels | inert 34 | reverted |
 | R25 | read c2 writers 0x10718a2e / 0x10731249 | loop restructure + flag inheritance on block fold; no source shape on the R_RecoverLostDevice path | parked |
+| R26 | ternary->if/else local: RB_TessXModelSkinnedCached stride (rb_tess:885) | inert 75 | reverted |
+| R26 | RB_RenderDrawSurfList materialIndex if/else | inert 234 | reverted |
+| R26 | RB_RenderDrawSurfList lightmap if/else | 234->243 worse | reverted |
+| R26 | RB_RenderDrawSurfList materialTime if/else | inert | reverted |
+| R26 | RB_RenderDrawSurfList currentEntityLighting if/else | inert | reverted |
+| R26 | RB_DrawSurfTechnique (inlined) technique 12:9 if/else | inert | reverted |
+| R26 | RB_ApplyFilterPasses target if/else (RB_GaussianFilterImage 85) | inert | reverted |
+| R26 | RB_RenderDrawSurfList worldSpace || chain -> if/else | 234->858 size change | reverted |
+| R26 | stride if/else: RB_TessXModelRigid, RB_DrawOptimizedTessSurface, RB_DrawTessSurface (both), R_CreateSmodelCacheVertexBuffer | all already exact, total inert | reverted |
