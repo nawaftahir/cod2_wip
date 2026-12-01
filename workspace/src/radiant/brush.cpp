@@ -2100,7 +2100,7 @@ void FUN_00459ae0(brushdef_t *b, face_t *f, bool shear)
             face_t *f2 = &def2->faces[j];
             for (i = 0; i < 3; i++)
             {
-                if (fabs(DotProduct(f2->planepts[i], f->plane.normal) - f->plane.dist) > 0.01)
+                if (fabs(DotProduct(f->plane.normal, f2->planepts[i]) - f->plane.dist) > 0.01)
                     break;
             }
             if (i == 3)
