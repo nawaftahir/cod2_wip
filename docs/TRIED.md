@@ -5896,6 +5896,14 @@ Reverted all.
 2026-12-02 RB_SetIndexData late ebx save: assignment inside the if for Lock result, lockBytes copy local: inert; baseIndex dropped (offset >> 1 at return): 159 -> 248. Reverted.
 2026-12-02 RB_SetIndexData 1.3 flags: ->used ? KEPT (exact); flags inline in the Lock call: inert; '!overflow && offset': size change 54%.
 2026-12-02 R_CreateDevice 1.3 flags 'multithreaded *= MT; HW + multithreaded': 163 -> 304. Reverted.
+2026-12-02 gfx-b R_SkinXModel memcpy through a surfs local (retail builds dst in edi): byte-identical, inert. Reverted.
+2026-12-02 gfx-b R_SkinXModel PreSkin loop: `int index = 0;` declared before surfPos, `for (; ...)`: 347 -> 339, 1.3 1840116 -> 1840124. Kept. Left: index/surfPos still esi/edi swapped vs retail.
+2026-12-02 gfx-b R_SkinSceneDObj index declared before cursor (the R_SkinXModel win): inert 390. R_SkinXModel index declared before needSkinningSurf too: inert 339. R_AddXModelSurfaces count declared at the top: inert 175. All reverted.
+2026-12-02 gfx-b R_PreSkinXSurface (195; retail frontEndDataOut in ecx loaded before the renderer read, ours eax): 1.3-only GfxBackEndData *data local for the temp-skin block: inert. needed = vertCount * (ternary) operand swap: inert. Reverted.
+- 2026-12-02 R_LoadSurfaces KEPT indexBase = load->fileBase + indexLump->fileofs (reuse the lump pointer; commuted/&fileBase[] forms inert): 603 -> 71, .text diff 14928 -> 14396.
+- 2026-12-02 R_LoadSurfaces (71): &load->fileBase[indexLump->fileofs]: inert; int lmapIndex = (short)lightmapIndex local (sibling form) for merge: inert. Left: retail folds +1 of &lmapMergeInfo[i] into lea disp (lea eax,[eax+eax*4+5]), ours inc+lea; ecx/eax swap at add 0x44; indexBase reloads header (retail) while ours reads indexLump. Reverted.
+- 2026-12-02 R_LoadWorldInternal (176, inlined R_LoadLightGridColors: retail loads fileBase before the lump fields): Com_Memcpy src &load->fileBase[lump->fileofs]: size change 42.6% (inline decision moves). Reverted.
+- 2026-12-02 R_LoadSurfaces vertex loop IV order (retail bumps dst before src; ours src first), scratch ~/cltest/ls p1-p4: in/out pointer locals (either or both) flip the order only with out declared first, but every pointer-local form unrolls the loop (81 -> ~245 asm lines) = size change. Not built.
 2026-12-02 RB_TessSunBillboard offset[4] (frame pad try): inert, 155 lines unchanged.
 2026-12-02 RB_TessSunBillboard inline clip[3]*w/h/bias per vertex (no offset array, Mac has none): 155 -> 326 worse. Reverted.
 2026-12-02 RB_ExecuteRenderCommands 1.3 C++ bool touchImages = deviceLost != 0 (retail forwards al=1 from the set path): 328 -> 337 worse. Reverted.
