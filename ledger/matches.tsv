@@ -2742,6 +2742,7 @@ addr	size	source	symbol	name	tag
 0x004a0480	45	src/universal/splines/util_str.cpp	?BackSlashesToSlashes@idStr@@QAEXXZ	idStr::BackSlashesToSlashes	SUPPORTED
 0x004a04b0	146	src/universal/splines/util_str.cpp	?snprintf@idStr@@SAXPADHPBDZZ	idStr::snprintf	PINNED
 0x004a10f0	68	src/universal/splines/util_str.cpp	??_GidStr@@QAEPAXI@Z	idStr::scalar_deleting_dtor	SUPPORTED
+0x004a1140	38	src/universal/splines/util_str.cpp	?I_sgn@@YAMM@Z	I_sgn	SUPPORTED
 0x004a1170	719	src/xanim/dobj.cpp	?FUN_004a1170@@YAXPBUDObjAnimMat@@PAUDObjSkelMat_s@@@Z	FUN_004a1170	SUPPORTED
 0x004a1440	114	src/xanim/dobj.cpp	?DObjCalcTransWeight@@YAXPAUDObjAnimMat@@@Z	DObjCalcTransWeight	SUPPORTED
 0x004a14c0	49	src/xanim/dobj.cpp	?DObjInit@@YAXXZ	DObjInit	SUPPORTED
