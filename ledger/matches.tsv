@@ -1506,6 +1506,7 @@ addr	size	source	symbol	name	tag
 0x00448280	714	src/radiant/Winding.cpp	?FUN_00448280@@YAPAUwinding_t@@PAU1@PBUfacePlane_t@@H@Z	FUN_00448280	SUPPORTED
 0x00448550	1000	src/radiant/Winding.cpp	?FUN_00448550@@YAHPBUwinding_t@@QBMNMPAPAU1@2@Z	FUN_00448550	UNNAMED
 0x00448a10	746	src/radiant/Winding.cpp	?FUN_00448a10@@YAPAUwinding_t@@PBU1@0QBM_N@Z	FUN_00448a10	UNNAMED
+0x00448d00	916	src/radiant/Winding.cpp	?FUN_00448d00@@YAXPBUwinding_t@@QAMPAN@Z	FUN_00448d00	UNNAMED
 0x004490a0	220	src/radiant/Winding.cpp	?FUN_004490a0@@YAMPBUwinding_t@@@Z	FUN_004490a0	UNNAMED
 0x00449180	73	src/radiant/Winding.cpp	?FUN_00449180@@YAXPBUwinding_t@@QAM1@Z	FUN_00449180	UNNAMED
 0x004491d0	211	src/radiant/Winding.cpp	?FUN_004491d0@@YA_NPBUwinding_t@@PBUfacePlane_t@@QBMM@Z	FUN_004491d0	UNNAMED
@@ -1679,9 +1680,11 @@ addr	size	source	symbol	name	tag
 0x00459210	171	src/radiant/brush.cpp	?FUN_00459210@@YAXPAUbrush_t@@0@Z	FUN_00459210	SUPPORTED
 0x004592c0	36	src/radiant/brush.cpp	?FUN_004592c0@@YA_NPAUbrush_t@@@Z	FUN_004592c0	SUPPORTED
 0x004592f0	194	src/radiant/brush.cpp	?FUN_004592f0@@YAXPAUbrush_t@@@Z	FUN_004592f0	SUPPORTED
+0x004593c0	107	src/radiant/brush.cpp	?FUN_004593c0@@YAXPAUbrushdef_t@@PAUface_t@@PBUtexdef_t@@@Z	FUN_004593c0	UNNAMED
 0x00459430	256	src/radiant/brush.cpp	?FUN_00459430@@YAXPAUbrushdef_t@@PAUface_t@@PAUradmat_t@@@Z	FUN_00459430	UNNAMED
 0x00459530	354	src/radiant/brush.cpp	?FUN_00459530@@YAXPAUbrushdef_t@@PAUface_t@@PBUtexdef_t@@@Z	FUN_00459530	UNNAMED
 0x004596a0	322	src/radiant/brush.cpp	?FUN_004596a0@@YAXPAUbrushdef_t@@PAUface_t@@H@Z	FUN_004596a0	UNNAMED
+0x004597f0	191	src/radiant/brush.cpp	?FUN_004597f0@@YAXPAUbrushdef_t@@PBUtexdef_t@@_N22@Z	FUN_004597f0	UNNAMED
 0x004598b0	97	src/radiant/brush.cpp	?FUN_004598b0@@YAXPAUbrushdef_t@@PBUtexdef_t@@@Z	FUN_004598b0	UNNAMED
 0x00459920	144	src/radiant/brush.cpp	?FUN_00459920@@YAXPAUbrushdef_t@@H@Z	FUN_00459920	UNNAMED
 0x004599b0	233	src/radiant/brush.cpp	?FUN_004599b0@@YA_NQAM0PAUface_t@@@Z	FUN_004599b0	UNNAMED
@@ -3020,5 +3023,3 @@ addr	size	source	symbol	name	tag
 0x004f334d	12	src/	?IndexFromPImgThunkData@@YAIPBU_IMAGE_THUNK_DATA32@@0@Z	IndexFromPImgThunkData	SUPPORTED
 0x004f3359	18	src/	?CountOfImports@@YAIPBU_IMAGE_THUNK_DATA32@@@Z	CountOfImports	SUPPORTED
 0x004f336b	13	src/	??2ULI@@SAPAXI@Z	??2ULI@@SAPAXI@Z	SUPPORTED
-0x004593c0	107	src/radiant/brush.cpp	?FUN_004593c0@@YAXPAUbrushdef_t@@PAUface_t@@PBUtexdef_t@@@Z	FUN_004593c0	UNNAMED
-0x004597f0	191	src/radiant/brush.cpp	?FUN_004597f0@@YAXPAUbrushdef_t@@PBUtexdef_t@@_N22@Z	FUN_004597f0	UNNAMED
