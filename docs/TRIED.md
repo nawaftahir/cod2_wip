@@ -5889,3 +5889,4 @@ Reverted all.
 - 2026-12-02 R_DownsamplePixelData (fn 177): inner-loop adds in 2,0,1 order 178; frac adds in 2,0,1 order: size change, drift. Reverted.
 - 2026-12-02 r_model.cpp normal pointer local at each in->normal site (lines 783, 829, 866, 945: Skinned/Blended SSE and x87 rigid calls): all four inert (1839742). The normal-local lever pays only on the inlined x87 dot helpers (XSurfaceGetVerts).
 - 2026-12-02 XSurfaceGetVerts bone path: one boneMat local per vertex for both calls (after/before the normal local): fn 200 -> 457/455. Retail recomputes the matrix pointer per call. Reverted.
+- 2026-12-02 XSurfaceGetVerts common path: texCoord block before the normal block: fn 200 -> 228. Reverted.
