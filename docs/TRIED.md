@@ -6161,3 +6161,10 @@ Reverted all.
 2026-12-02 gfx-c R_MarkFragments facing test split into two ifs: identical (769).
 2026-12-02 gfx-c R_MarkFragments scaledDot via DotProduct(scaledNormal, axis[0]): identical (769).
 2026-12-02 gfx-c R_MarkFragments triangle counter (tri < indexCount/3, triIndex = 3*tri): size change (1744). Reverted.
+2026-12-02 gfx-c R_MarkFragments decode: retail stores triIndex=0 into [esp+0x48], the address-taken surfCount slot (lea 0x48 push before R_BoxSurfaces_r); the loop bound is a copy at [0x40], with a pointer walk [0x28] and index [0x24]. Ours already walks the pointer the same way (bound [0x2c], ptr [0x28], idx [0x24]); only triIndex's slot differs (ours 0x20). triIndex declared next to surfCount: identical (769).
+2026-12-02 gfx-c R_MarkFragments surfCount in its own block, copied to an outer surfaceCount bound: identical (769).
+2026-12-02 gfx-c R_MarkFragments explicit GfxSurface **surfIter walk: 769 -> 1009. Reverted.
+2026-12-02 gfx-c R_MarkFragments cached 'GfxSurface *surf = surfaces[surfIndex]': size change (1680). Reverted.
+2026-12-02 gfx-c R_MarkFragments tris block-scoped in the surface loop: identical (769).
+2026-12-02 gfx-c R_MarkFragments returnedFragments = 0 moved above normals[4] (retail zeroes [0x10] mid dists[4]): 769 -> 1150. Reverted.
+2026-12-02 gfx-c R_MarkFragments returnedFragments/returnedPoints init order swapped: identical (769).
