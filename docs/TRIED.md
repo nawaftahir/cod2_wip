@@ -5905,3 +5905,4 @@ Reverted all.
 - 2026-12-02 R_LoadOccluders (410) vertexCount moved up next to vertices: size change 42.95%. Reverted.
 - 2026-12-02 R_LoadPortals KEPT R_SetDpvsPlaneSides(&out->plane) (outPlane kept for the copy): 222 -> 206, 1.3 1840676 -> 1840692.
 - 2026-12-02 R_LoadPortals (206): VectorCopy(plane, out->plane.coeffs) 265; out->plane.coeffs[3] = -plane[3] 265 (both worse). KEPT outPlane = &portals[index].plane declared before out: 206 -> 205, 1.3 1840692 -> 1840693. Residue: retail reloads coeffs[0] from memory before the side test, ours forwards the copy register.
+- 2026-12-02 R_LoadOccluders (410) outPlane declared at the top of the plane loop body: size change 43.3%. Reverted. The +0xc bias on in never appeared in any real-build form tried this round.
