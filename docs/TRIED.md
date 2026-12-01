@@ -5960,3 +5960,4 @@ Reverted all.
 - KEPT 2026-12-02 gfx-e: Image_Register else arm as 'if (Image_LoadFromFile(newImage)) image = newImage; else image = 0;' plus Material_FinishLoadingTexdef single exit through bool loaded: Image_Register exact, FixupBinary 394 -> 8, sizes all retail, 1.3 99.216 -> 99.244%.
 - KEPT 2026-12-02 gfx-e: Material_FixupBinary constants pointer local assigned first, then stored (same lever as textures): FixupBinary exact, +8 B.
 - 2026-12-02 gfx-e R_DrawConsoleText without stringRemaining (&maxChars) retested after the Image_Register fix: still 480 B (16 short), 44.6%. Reverted.
+- 2026-12-02 gfx-e Image_GenerateCubemapFunction origin declared inside the face loop: identical (166). Reverted.
