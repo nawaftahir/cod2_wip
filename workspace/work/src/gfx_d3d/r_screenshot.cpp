@@ -116,7 +116,7 @@ void R_DownsamplePixelData(int oldSize, int newSize, int stride, int bytesPerPix
         color[0] = residual * src[0];
         color[1] = residual * src[1];
         src += nextSample;
-        for (int next = residual + newSize - oldSize; next <= 0; next += newSize)
+        while (residual + newSize - oldSize <= 0)
         {
             color[0] += newSize * src[0];
             color[1] += newSize * src[1];
