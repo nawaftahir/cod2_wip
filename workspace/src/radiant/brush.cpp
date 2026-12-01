@@ -169,7 +169,7 @@ void FUN_0042eaf0(patchMesh_t *p, const float *origin, const float *matrix, bool
 void FUN_00470ab0(vec3_t mins, vec3_t maxs);
 extern int dword_01128d94;
 extern float DAT_0109fdfc[3];
-void FUN_0045f6a0(float *out, brush_t *b);
+void FUN_0045f6a0(brush_t *b, float *out);
 void SinCosDegrees(float degrees, float *pSin, float *pCos);
 void AxisClear(vec3_t axis[3]);
 void Vec3Rotate(const vec3_t in, const vec3_t mat[3], vec3_t out);
@@ -1769,9 +1769,8 @@ brushdef_t *FUN_00458dc0(const brushdef_t *b)
     if (b->patch)
     {
         patchMesh_t *p = FUN_00434880(b->patch);
-        brushdef_t *def = *(brushdef_t **)((char *)p + 0x3828);
-        FUN_00467240(def);
-        return def;
+        FUN_00467240(*(brushdef_t **)((char *)p + 0x3828));
+        return *(brushdef_t **)((char *)p + 0x3828);
     }
     brushdef_t *n = new brushdef_t;
     memset(n, 0, sizeof(brushdef_t));
@@ -1789,8 +1788,8 @@ brushdef_t *FUN_00458eb0(brushdef_t *b)
     if (b->patch)
     {
         patchMesh_t *p = FUN_00434880(b->patch);
+        FUN_00467240(*(brushdef_t **)((char *)p + 0x3828));
         brushdef_t *def = *(brushdef_t **)((char *)p + 0x3828);
-        FUN_00467240(def);
         def->owner = b->owner;
         FUN_0045a220(def, true);
         if (g_qeglobals.d_select_mode == 1 || g_qeglobals.d_select_mode == 2)
@@ -2415,8 +2414,9 @@ void FUN_0045b260(brushdef_t *b, const float *rot, const float *origin)
 {
     for (int i = 0; i < b->faceCount; i++)
     {
+        face_t *f = &b->faces[i];
         for (int j = 0; j < 3; j++)
-            VectorRotateAroundOrigin(b->faces[i].planepts[j], rot, origin, b->faces[i].planepts[j]);
+            VectorRotateAroundOrigin(f->planepts[j], rot, origin, f->planepts[j]);
     }
 }
 
@@ -2903,22 +2903,26 @@ void FUN_0045c890()
 void FUN_0045c950()
 {
     bool first = true;
-    float last[2];
+    vec3_t last;
     for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
     {
         if (!b->owner || b->owner == world_entity)
             continue;
         entity_t *e = (entity_t *)b->def->owner;
-        float cur[2] = { e->origin[0], e->origin[1] };
-        if (first)
-            first = false;
-        else
+        float *org = e->origin;
+        vec3_t cur;
+        cur[0] = org[0];
+        cur[1] = org[1];
+        if (!first)
         {
-            float dx = cur[0] - last[0];
-            float dy = cur[1] - last[1];
-            float len = (float)sqrt(dy * dy + dx * dx);
-            Sys_Printf("Distance between entities: %f\n", len);
+            float d[2];
+            d[0] = cur[0] - last[0];
+            d[1] = cur[1] - last[1];
+            float len = d[1] * d[1] + d[0] * d[0];
+            Sys_Printf("Distance between entities: %f\n", (float)sqrt(len));
         }
+        else
+            first = false;
         last[0] = cur[0];
         last[1] = cur[1];
     }
@@ -3375,28 +3379,31 @@ void FUN_0045e0b0(brushdef_t *b)
 {
     if (b->patch)
         return;
-    if (b->owner->eclass->fixedsize == 0)
+    if (b->owner->eclass->fixedsize)
+    {
+        if (b->owner->modelClass)
+        {
+#line 3787
+            assert(b->owner->modelClass->model);
+            if (b->owner->modelClass->model->entities.next)
+                FUN_0045e070(&b->owner->modelClass->model->entities);
+        }
+    }
+    else
     {
         b->pad_41 = 0;
-        if (*(int *)(dword_01233b64 + 0x1d8) == 0)
-            return;
-        for (int i = 0; i < b->faceCount; i++)
+        if (*(int *)(dword_01233b64 + 0x1d8))
         {
-            if (b->faces[i].texdef[dword_01128d90].radMat->flags & 2)
+            for (int i = 0; i < b->faceCount; i++)
             {
-                b->pad_41 = 1;
-                return;
+                if (b->faces[i].texdef[dword_01128d90].radMat->flags & 2)
+                {
+                    b->pad_41 = 1;
+                    return;
+                }
             }
         }
-        return;
     }
-    if (!b->owner->modelClass)
-        return;
-#line 3787
-    assert(b->owner->modelClass->model);
-    if (!b->owner->modelClass->model->entities.next)
-        return;
-    FUN_0045e070(&b->owner->modelClass->model->entities);
 }
 
 void FUN_0045e1a0(brushdef_t *b, const vec3_t move, bool bSnap)
@@ -3730,7 +3737,7 @@ void FUN_0045f240(brush_t *b, int axis, float angle, bool markDirty, bool useCac
         origin[2] = DAT_0109fdfc[2];
     }
     else
-        FUN_0045f6a0(origin, b);
+        FUN_0045f6a0(b, origin);
     angle = -angle;
     float sinv, cosv;
     SinCosDegrees(angle, &sinv, &cosv);
@@ -3762,16 +3769,14 @@ void FUN_0045f240(brush_t *b, int axis, float angle, bool markDirty, bool useCac
         g_nUpdateBits = -1;
 }
 
-void FUN_0045f6a0(float *out, brush_t *b)
+void FUN_0045f6a0(brush_t *b, float *out)
 {
     for (int i = 0; i < 3; i++)
     {
-        float lo = b->def->mins[i];
-        float hi = b->def->maxs[i];
-        if (*(int *)(dword_01233b64 + 0x248) == 0)
-            out[i] = (float)(floor((hi + lo) * 0.5 / g_qeglobals.d_gridsize) * g_qeglobals.d_gridsize);
+        if (*(int *)(dword_01233b64 + 0x248))
+            out[i] = (b->def->maxs[i] - b->def->mins[i]) / 2.0f + b->def->mins[i];
         else
-            out[i] = (hi - lo) / 2.0f + lo;
+            out[i] = (float)(floor((b->def->maxs[i] + b->def->mins[i]) * 0.5 / g_qeglobals.d_gridsize) * g_qeglobals.d_gridsize);
     }
 }
 
@@ -3812,8 +3817,14 @@ void FUN_0045f7b0()
 #pragma auto_inline(off)
 void FUN_0045f7e0()
 {
-    for (int i = 0; i < dword_012485bc; i++)
+    int n = dword_012485bc;
+    for (int i = 0; i != n; i++)
+    {
+        // inlined CArray::ElementAt bounds check
+        if (i < 0 || i >= dword_012485bc)
+            AfxThrowInvalidArgException();
         FUN_0045a830(*(brush_t **)((char *)dword_012485b8 + i * 12));
+    }
 }
 #pragma auto_inline(on)
 
