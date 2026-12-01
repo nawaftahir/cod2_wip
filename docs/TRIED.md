@@ -5912,6 +5912,12 @@ Reverted all.
 - 2026-12-02 R_LoadSurfaces (71): &load->fileBase[indexLump->fileofs]: inert; int lmapIndex = (short)lightmapIndex local (sibling form) for merge: inert. Left: retail folds +1 of &lmapMergeInfo[i] into lea disp (lea eax,[eax+eax*4+5]), ours inc+lea; ecx/eax swap at add 0x44; indexBase reloads header (retail) while ours reads indexLump. Reverted.
 - 2026-12-02 R_LoadWorldInternal (176, inlined R_LoadLightGridColors: retail loads fileBase before the lump fields): Com_Memcpy src &load->fileBase[lump->fileofs]: size change 42.6% (inline decision moves). Reverted.
 - 2026-12-02 R_LoadSurfaces vertex loop IV order (retail bumps dst before src; ours src first), scratch ~/cltest/ls p1-p4: in/out pointer locals (either or both) flip the order only with out declared first, but every pointer-local form unrolls the loop (81 -> ~245 asm lines) = size change. Not built.
+- 2026-12-02 R_LoadSurfaces vertex-loop IV order, real build (base 71): block-scope out = &verts[index]: size change 39.8% (unrolled); fn-scope out = verts walked by index: inert (copy-propagated); out walked by ++out with src indexed: size change 39.6%. Reverted, 3 builds no gain.
+- 2026-12-02 R_LoadOccluders KEPT out->vertices statement first in the loop body: 413 -> 410, 1.3 1840674 -> 1840676.
+- 2026-12-02 R_LoadOccluders (410) vertexCount moved up next to vertices: size change 42.95%. Reverted.
+- 2026-12-02 R_LoadPortals KEPT R_SetDpvsPlaneSides(&out->plane) (outPlane kept for the copy): 222 -> 206, 1.3 1840676 -> 1840692.
+- 2026-12-02 R_LoadPortals (206): VectorCopy(plane, out->plane.coeffs) 265; out->plane.coeffs[3] = -plane[3] 265 (both worse). KEPT outPlane = &portals[index].plane declared before out: 206 -> 205, 1.3 1840692 -> 1840693. Residue: retail reloads coeffs[0] from memory before the side test, ours forwards the copy register.
+- 2026-12-02 R_LoadOccluders (410) outPlane declared at the top of the plane loop body: size change 43.3%. Reverted. The +0xc bias on in never appeared in any real-build form tried this round.
 2026-12-02 RB_TessSunBillboard offset[4] (frame pad try): inert, 155 lines unchanged.
 2026-12-02 RB_TessSunBillboard inline clip[3]*w/h/bias per vertex (no offset array, Mac has none): 155 -> 326 worse. Reverted.
 2026-12-02 RB_ExecuteRenderCommands 1.3 C++ bool touchImages = deviceLost != 0 (retail forwards al=1 from the set path): 328 -> 337 worse. Reverted.
@@ -5920,6 +5926,10 @@ Reverted all.
 2026-12-02 R_CreateDevice 1.3 'DWORD behavior = HW + (enabled != 0) * MT' local then pass: 163 -> 298. Reverted.
 2026-12-02 RB_GaussianFilterImage 1.3 sourceImage load hoisted above RB_VirtualToSceneRadius (retail loads esi at top, stores after the pushes): inert (152). Reverted.
 2026-12-02 RB_GaussianFilterImage 1.3 filter.sourceImage stored first (before finalTarget): 152 -> 85 KEPT.
+- 2026-12-02 R_LoadLightmaps: lmapData declared before lmapDataSize: inert. KEPT lump = &load->header->lumps[1] local for filelen/fileofs: 1103 -> 1098, 1.3 1840772 -> 1840777 (post gfx/13 merge base).
+- 2026-12-02 R_LoadLightmaps short groupIndex on top of the lump local: still -16 B (42.68%). Reverted. KEPT R_LoadLightGridColors source pointer computed before the alloc (const byte *in = fileBase + lump->fileofs): inlined copy in R_LoadWorldInternal 176 -> 33, out-of-line copy 0 -> 73, 1.3 1840777 -> 1840855.
+- 2026-12-02 R_LoadLightmaps (1098): pageSize = wide0 << 20 times high0: 1101 (worse); lump local moved above R_BuildLightmapMergability: size change 42.68%. Reverted. load still in ebx, 0x200 still in ebp.
+- 2026-12-02 R_BuildLightmapMergability: groupCount declared just before placed: 247 -> 298. Reverted.
 - 2026-12-02 gfx-e Image_GenerateCubemapFunction volatile rowOffset (after right/up fix): VectorMA(rowBase, row + 0.5f, up, direction) replacing copy+adds: 768 (-32, size); plain `rowOffset = row + 0.5f`: 784 (-16); `row + 0.5` (double): same 784; rowOffset at fn scope: same 784. Reverted. Retail row block: rowBase[0..1] fld'd onto x87, rowBase[2] copied as int to direction[2], rowOffset fstp to [esp+0x3c] and used as fmul memory operand, direction[0/1] = up*ro + st, direction[2] += up[2]*ro. The memory round trip still needs a real cause.
 - 2026-12-02 gfx-e R_DownsamplePixelData: inner loop as `int next = ...; while (next <= 0) { ...; next += newSize; }`: fn identical (177). Reverted.
 - 2026-12-02 gfx-e R_DownsamplePixelData: next = residual - oldSize + newSize: identical. Reverted.

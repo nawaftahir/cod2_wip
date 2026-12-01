@@ -296,8 +296,9 @@ void R_LoadLightmaps(GfxBspLoad *load)
     images[1] = images[0] + pageSize * wide0;
     images[2] = images[1] + pageSize * wide0;
     images[3] = images[2] + pageSize * wide0;
-    int lmapDataSize = load->header->lumps[1].filelen;
-    const byte *lmapData = load->fileBase + load->header->lumps[1].fileofs;
+    const lump_t *lump = &load->header->lumps[1];
+    int lmapDataSize = lump->filelen;
+    const byte *lmapData = load->fileBase + lump->fileofs;
     if (!lmapDataSize)
         memset(images[0], 0xff, wide0 * high0 * 0x400000);
     s_world.lightmaps = (GfxLightmapArray *)ri.Hunk_AllocInternal(32 * sizeof(GfxLightmapArray));
@@ -377,8 +378,9 @@ void R_LoadLightGridColors(GfxBspLoad *load)
 {
     const lump_t *lump = &load->header->lumps[3];
     s_world.lightGrid.colorCount = R_GetLumpElemCount(load, 3, sizeof(GfxLightGridColors));
+    const byte *in = load->fileBase + lump->fileofs;
     s_world.lightGrid.colors = (GfxLightGridColors *)ri.Hunk_AllocInternal(lump->filelen);
-    Com_Memcpy(s_world.lightGrid.colors, load->fileBase + lump->fileofs, lump->filelen);
+    Com_Memcpy(s_world.lightGrid.colors, in, lump->filelen);
 }
 
 // PINNED 10002620: lump 2, 8-byte points copied field by field.
@@ -1110,11 +1112,11 @@ void R_LoadPortals(GfxBspLoad *load)
     for (int index = 0; index < count; ++index)
     {
         const float *plane = (const float *)ri.CM_GetPlaneNum(in[index].planeIndex);
+        DpvsPlane *outPlane = &portals[index].plane;
         GfxPortal *out = &portals[index];
-        DpvsPlane *outPlane = &out->plane;
         VectorCopy(plane, outPlane->coeffs);
         outPlane->coeffs[3] = -plane[3];
-        R_SetDpvsPlaneSides(outPlane);
+        R_SetDpvsPlaneSides(&out->plane);
         out->cell = &s_world.cells[in[index].cellIndex];
         out->vertices = &rgl.portalVerts[in[index].firstPortalVertex];
         out->vertexCount = (byte)in[index].portalVertexCount;
@@ -1189,6 +1191,7 @@ void R_LoadOccluders(GfxBspLoad *load)
     if (remaining > 0)
     do
     {
+        out->vertices = &rgl.portalVerts[in->firstPortalVertex];
         out->planeCount = in->planeCount;
         out->planes = &planes[in->firstPlane];
         if (out->planeCount > 0)
@@ -1205,7 +1208,6 @@ void R_LoadOccluders(GfxBspLoad *load)
             R_SetDpvsPlaneSides(outPlane);
           }
         }
-        out->vertices = &rgl.portalVerts[in->firstPortalVertex];
         out->vertexCount = in->portalVertexCount;
         out->edgeCount = in->edgeCount;
         out->edges = &edges[in->firstEdge];
