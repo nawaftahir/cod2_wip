@@ -284,9 +284,9 @@ static GfxRenderTargetId RB_ApplyGlowFilter(GfxRenderTargetId source, GfxRenderT
     int width = dx.renderTargets[target].width, height = dx.renderTargets[target].height;
     GfxImageFilter filter;
     filter.sourceImage = dx.renderTargets[source].image;
-    filter.finalTarget = target;
     filter.pingPongTargets[0] = R_RENDERTARGET_PINGPONG_0;
     filter.pingPongTargets[1] = R_RENDERTARGET_PINGPONG_1;
+    filter.finalTarget = target;
     filter.passCount = 0;
     if (source == R_RENDERTARGET_RESOLVED_SCENE)
     {

@@ -6206,3 +6206,7 @@ All reverted.
   - R_AddShadowReceivers (82): copy through a GfxDrawSurf local: size -16. `0x100 & flags` operand order: inert.
   - R_FinishLoadingAabbTrees_r (139): child pointer computed before the call and passed in: 176.
   - NAMES walk not run: gfxow.sh/mkc2ow.sh dies with `AssertionError: 690` (patch offset check) on this tree.
+2026-12-02 gfx-d round 8 RB_StretchPicRotateCmd commuted adds only (forms that round the same; base 61): widthCos + centerX inert; heightSin/heightCos first on the v3 sums inert; widthSin + centerY inert; heightSin + (centerX + widthCos) on v2 is 221. Reverted.
+2026-12-02 gfx-d ~/gfx_fr_base.txt refreshed from gfx-13 0e9b16435 (138 fns, 12982 B).
+2026-12-02 gfx-d RB_ApplyGlowFilter (48): finalTarget stored after the ping-pong targets (retail store order): 48 -> 33, 1.3 1842106 -> 1842121, KEPT. Left: retail schedules the radius fld before the sourceImage store. filter + sourceImage store moved above the width/height read: 64, reverted. RB_GaussianFilterImage sourceImage stored after the ping-pongs: 85 -> 152, reverted.
+2026-12-02 gfx-d R_PickMaterial / RB_TraceSunVisibility (3 B each): the only diff is the fmul constant address, ours 262144.0f at 0x1019be40, retail 0x1019be44. This is .rdata pool placement (4 B shift), not code. Not built.
