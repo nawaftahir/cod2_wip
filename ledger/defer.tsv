@@ -250,7 +250,7 @@
 0x0044eb10	bulk-e2	2026-11-19	CXYWnd::DrawRotateIcon: bulk draft: 7%, sizes 263/903, first diff +0x3.
 0x0044eea0	bulk-e2	2026-11-19	CXYWnd::DrawCameraIcon: bulk draft: 21%, sizes 656/756, first diff +0x5.
 0x0044f630	claude-l24	2026-11-25	FUN_0044f630 (Brush_IsFiltered): 84%, sizes 2995/2994. Fixed: entity_t name (callee 0x465e10 binds, register convention), 0x28000000 test inverted, 0x44f560 kept out of line (auto_inline off; retail calls it at +0x70c), colon branch first and space skip only before the strtok loop. Open: first diff +0x5 (frame 0x814 vs 0x810): retail also spills b->owner at ebp-0x810 and eclass at ebp-0x814 (+0x725/+0x74b), ours hoists eclass before the world compare and rematerialises owner; lazy assignment form tried (77%, 2979). Last return (flags>>2)&1 is and al,1 in retail, and eax,1 ours.
-0x004501f0	bulk-e2	2026-11-19	ConnectEntitiesByTargetname: bulk draft: 36%, sizes 1938/1958, first diff +0x4.
+0x004501f0	l31b	2026-12-02	ConnectEntitiesByTargetname: 99%, first diff +0x347 after Vec3Avg/VectorSubtract/VectorMA/VectorAdd helpers; left is stack slot order of w/v (declaring them with arrow0 = no change)
 0x004509a0	bulk-e2	2026-11-19	ConnectEntitiesByScriptLinkName: bulk draft: 42%, sizes 1001/994, first diff +0x4.
 0x00450d90	bulk-e2	2026-11-19	DrawConnectionArrow: bulk draft: 19%, sizes 863/1176, first diff +0x5. Retail takes nDim1 in edi and nDim2 in ecx (LTCG); text centering helper 0x40c590 unwritten.
 0x00451230	bulk-e2	2026-11-19	DrawLightRadiusIcon: bulk draft: 20%, sizes 537/563, first diff +0x4.
@@ -343,7 +343,7 @@
 0x00456ff0	claude-f	2026-11-25	FUN_456ff0: decl FUN_00440c10 fixed to qtexture_s*(char*,int) in brush.cpp; still bulk draft: 53%, sizes 557/629, rewrite from retail asm next.
 0x00457270	claude-f	2026-11-25	FUN_00457270 (parse brush from map text, 1900 B): bulk draft 1299/1900. Retail has /GS cookie (mov eax,[0x58ea68]) and frame 0x2a01c, asserts are strings f->texdef[0].radMat->size[0]/size[1] (ours width/height), BrushDef alloc is an inline operator new + ctor, atol/atof via FUN_004da216 and _atof; no per-token Warning calls except too many faces / parsing patch/brush. Not worked beyond reading.
 0x00457dd0	bulk-d7	2026-11-22	FUN_457dd0: bulk draft: 24%, sizes 1065/1040, first diff +0xa
-0x00459ae0	claude-f	2026-11-25	FUN_459ae0 (Q3 Brush_SelectFaceForDragging): 93%, sizes 1346/1346, first diff +0x5. Fixed bool shear param + int-returning inlined 459aa0 (49% -> 93%). Left: frame 0x20 vs 0x18 (retail has an unused 4-byte top slot = alignment padding class, plus b2/j slot order swap), shear-loop dot term order (retail p2,p0 then n1*p1; ours p0 first).
+0x00459ae0	l31b	2026-12-02	FUN_459ae0 (Q3 Brush_SelectFaceForDragging): 94%, first diff +0xd2 after DotProduct helper in the shear loop
 0x0045afc0	bulk-d7	2026-11-22	FUN_45afc0: bulk draft: 29%, sizes 551/664, first diff +0x5. Body kept in workspace/drafts/brush_45afc0.cpp: compiled in, it flips matched GraphGetValueFromFraction 0x004832c0 (LTCG tie).
 0x0045b420	claude-f	2026-11-25	FUN_45b420 (model reload): 90%, 515/517 B, first diff +0x1cc. Only residue: callee 0x467470 (unmatched, entity.cpp) takes its arg in eax in retail; ours has no mov eax,esi.
 0x0045b660	bulk-d7	2026-11-22	FUN_45b660: bulk draft: 50%, sizes 463/467, first diff +0x5
@@ -390,7 +390,7 @@
 0x00436dc0	claude-e10	2026-11-24	NOT WRITTEN: 1480 B (PINNED), no decompile in data/decomp or opencod2_radiant_generated
 0x00420b30	claude-e12	2026-11-24	FUN_00420b30 (writes contents flags): 77%, 15/18, first diff +0x0. Retail: push eax; mov eax,table; mov ecx,key; call 0x420930; pop ecx with the stream already in ebx from its caller (unwritten); blocked on 0x420930 convention
 0x00420b50	claude-e12	2026-11-24	FUN_00420b50 (writes toolFlags flags): same shape as 0x420b30, 77%, 15/18, first diff +0x0; blocked on 0x420930 convention
-0x00466d80	bulk-f14	2026-11-24	Entity_Create (Q3 shape, selected-brush entity creation): best 91%, sizes 1059/1059, first diff +0x85 is a jump displacement; real residue: call 4671b0 operand order (+0x16f) and the non-fixedsize loop (retail keeps brush in esi and def in edi across the calls, ours reloads b from [ebp-8]). Layout (found path last), def local and mins/maxs order PINNED; 7 variants tried. Draft in workspace/drafts/entity_466d80_f14.cpp
+0x00466d80	l31b	2026-12-02	Entity_Create (Q3 shape, selected-brush entity creation): 99%, first diff +0x126 after VectorSubtract/VectorAdd helpers; retail adds origin+mins for [0] only, VectorAdd(origin,mins) gives 98%
 0x0040a530	claude-e14	2026-11-25	CDlgCamera::OnHScroll: draft 49%, 468/508 B, first diff +0x5. Retail inlines the IW startCamera body (vtable +0x20/+0x28 calls on cameraPosition, then buildCamera, fov start/end=90.0f) and its frame is 0x10 vs our 0xc; needs idCameraDef::startCamera (0x49be90) layout in splines.h which is a shared header.
 0x00403610	claude-f	2026-11-25	FUN_00403610 (Cam_ChangeFloor, __stdcall (cam, up)): best 98%, sizes 259/259, first diff +0x6a; fixed dir stores/branch order; remaining eax/ebx setup order for the Brush_Ray call; unresolved
 0x0040bff0	claude-f	2026-11-25	bulk draft: 51%, sizes 283/259, first diff +0x2d; vertCount flush forms tried (assigned vs trailing call), retail keeps vertCount in esi, ours propagates immediates

@@ -1129,16 +1129,9 @@ entity_t *FUN_00466d80(eclass_t *ec)
 		inst = FUN_00467770(e, &entityInsts, &active_brushes);
 		if (ec->fixedsize)
 		{
-			const float *sel = selected_brushes.next->def->mins;
-			e->origin[0] = sel[0] - ec->mins[0];
-			e->origin[1] = sel[1] - ec->mins[1];
-			e->origin[2] = sel[2] - ec->mins[2];
-			mins[0] = e->origin[0] + ec->mins[0];
-			mins[1] = ec->mins[1] + e->origin[1];
-			mins[2] = ec->mins[2] + e->origin[2];
-			maxs[0] = ec->maxs[0] + e->origin[0];
-			maxs[1] = ec->maxs[1] + e->origin[1];
-			maxs[2] = ec->maxs[2] + e->origin[2];
+			VectorSubtract(selected_brushes.next->def->mins, ec->mins, e->origin);
+			VectorAdd(ec->mins, e->origin, mins);
+			VectorAdd(ec->maxs, e->origin, maxs);
 			brushdef_t *def = Brush_CreateFromTexdef(ec, (const texdef_t *)ec->texdef);
 			Brush_InitSolid(def, mins, maxs, ec);
 			FUN_004671b0(e, def);

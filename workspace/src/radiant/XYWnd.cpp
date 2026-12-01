@@ -3013,12 +3013,10 @@ void ConnectEntitiesByTargetname(void)
             found = true;
             if (FUN_0044f5d0(tb))
                 continue;
-            Vec3Mid_XY(b->def->mins, b->def->maxs, c);
-            Vec3Mid_XY(tb->def->mins, tb->def->maxs, a);
+            Vec3Avg(b->def->mins, b->def->maxs, c);
+            Vec3Avg(tb->def->mins, tb->def->maxs, a);
             float d[3];
-            d[0] = c[0] - a[0];
-            d[1] = c[1] - a[1];
-            d[2] = c[2] - a[2];
+            VectorSubtract(c, a, d);
             float len = Vec3Normalize(d);
             float px = d[0] * 8.0f;
             float py = d[1] * 8.0f;
@@ -3044,23 +3042,17 @@ void ConnectEntitiesByTargetname(void)
             for (int s = 0; s < steps; s++)
             {
                 float t = (float)((s + 0.5) * len / steps);
-                c[0] = t * d[0] + a[0];
-                c[1] = t * d[1] + a[1];
-                c[2] = d[2] * t + a[2];
+                VectorMA(a, t, d, c);
                 float w[3], v[3];
-                w[0] = c[0] + arrow0[0];
-                w[1] = c[1] + arrow0[1];
-                w[2] = c[2] + arrow0[2];
-                v[0] = c[0] + arrow1[0];
-                v[1] = c[1] + arrow1[1];
-                v[2] = c[2] + arrow1[2];
+                VectorAdd(c, arrow0, w);
+                VectorAdd(c, arrow1, v);
                 numLines = R_Add3DLine(verts, c, w, &color, 1, numLines, 0x552);
                 numLines = R_Add3DLine(verts, c, v, &color, 1, numLines, 0x552);
             }
         }
         if (!found)
         {
-            Vec3Mid_XY(b->def->mins, b->def->maxs, a);
+            Vec3Avg(b->def->mins, b->def->maxs, a);
             for (int i = 0; i < 3; i++)
                 c[i] = (float)rand() / 32768.0f * 150.0f + a[i] - 75.0f;
             unsigned color;

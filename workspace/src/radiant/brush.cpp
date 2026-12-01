@@ -2142,7 +2142,7 @@ void FUN_00459ae0(brushdef_t *b, face_t *f, bool shear)
                 i = 0;
             // see if the next point is on the plane as well
             const float *p = w->points[i];
-            d = (float)(p[2] * f->plane.normal[2] + p[1] * f->plane.normal[1] + p[0] * f->plane.normal[0] - f->plane.dist);
+            d = (float)(DotProduct(p, f->plane.normal) - f->plane.dist);
             if (d > -0.01 && d < 0.01)
                 FUN_00459aa0(f2->planepts[1]);
             VectorCopy(w->points[i], f2->planepts[1]);
@@ -2184,12 +2184,8 @@ void FUN_0045a030(brushdef_t *b, const vec3_t origin, const vec3_t dir, bool fla
     for (int i = 0; i < b->faceCount; i++)
     {
         vec3_t p1, p2;
-        p1[0] = origin[0];
-        p1[1] = origin[1];
-        p1[2] = origin[2];
-        p2[0] = dir[0] * 262144.0f + origin[0];
-        p2[1] = dir[1] * 262144.0f + origin[1];
-        p2[2] = dir[2] * 262144.0f + origin[2];
+        VectorCopy(origin, p1);
+        VectorMA(origin, 262144.0f, dir, p2);
         for (int j = 0; j < b->faceCount; j++)
         {
             if (j != i)
