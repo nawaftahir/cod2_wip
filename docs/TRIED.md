@@ -5896,6 +5896,14 @@ Reverted all.
 2026-12-02 RB_SetIndexData late ebx save: assignment inside the if for Lock result, lockBytes copy local: inert; baseIndex dropped (offset >> 1 at return): 159 -> 248. Reverted.
 2026-12-02 RB_SetIndexData 1.3 flags: ->used ? KEPT (exact); flags inline in the Lock call: inert; '!overflow && offset': size change 54%.
 2026-12-02 R_CreateDevice 1.3 flags 'multithreaded *= MT; HW + multithreaded': 163 -> 304. Reverted.
+- 2026-12-02 gfx-e R_GetConsoleIcon (1.3, 276): `unsigned int entry = (unsigned short)string[index]`: identical; `int value = (unsigned char)entry`: 288 (+12). Reverted. Retail loads the word as `xor ecx,ecx; mov cx,[..]` then copies to eax for value; ours movzx. Value slot cause (string home reuse) still open.
+- 2026-12-02 gfx-e R_SetPicmip (1.3, 153): gfxow GAIN=1 walk run; `changed = true` moved between `picmip = minPicmip` and the global store: identical. Reverted.
+- 2026-12-02 gfx-e R_SetPicmip (1.3, 153): `imageGlobals.picmip = minPicmip; picmip = imageGlobals.picmip;` in the clamp: 155 (+2). Reverted.
+- 2026-12-02 gfx-e R_DownsamplePixelData (177): nextSample = bytesPerPixel * stride (Upsample sibling order), `next` declared at fn scope, no frac local (newSize - residual inline x3): all identical. Reverted. Retail keeps color[0] in edx, color[2] in ebx and `next` in a stack home; ours color[2] spilled and next in edx.
+- 2026-12-02 gfx-e R_DownsampleMipMapBilinear (257): srcRowPitch computed before dstWidth/dstHeight: 260 (+3, R_WaterMipmaps 7 -> 8); `if (dstWidth && dstHeight)`: identical; `dst[rowIndex * texelPitch * dstWidth]`: size change (45.2%). Reverted.
+- 2026-12-02 gfx-e Image_GenerateCubemapFunction (258): `float origin[3]` declared after rowBase/direction: identical (decl order inert). Diff is slot layout: retail faceAxis walker/face count at [esp+0x4c]/[esp+0x50], ours [esp+0x40]/[esp+0x44] (3 dwords lower). Reverted.
+- KEPT 2026-12-02 gfx-e Image_GenerateCubemapFunction: plain `float right[3], up[3]` instead of axes[2][3] + right/up pointers: fn 258 -> 166, 1.3 99.172 -> 99.176% (+92 B).
+- 2026-12-02 gfx-e Image_GenerateCubemapFunction (166 after right/up fix): origin declared last: identical. Left: origin slot (retail [esp+0x14], ours [esp+0x48]), face walker/count slots (retail 0x4c/0x50, ours 0x44/0x40), x87 order in the rowBase/direction copy. Reverted.
 2026-12-02 gfx-b R_SkinXModel memcpy through a surfs local (retail builds dst in edi): byte-identical, inert. Reverted.
 2026-12-02 gfx-b R_SkinXModel PreSkin loop: `int index = 0;` declared before surfPos, `for (; ...)`: 347 -> 339, 1.3 1840116 -> 1840124. Kept. Left: index/surfPos still esi/edi swapped vs retail.
 2026-12-02 gfx-b R_SkinSceneDObj index declared before cursor (the R_SkinXModel win): inert 390. R_SkinXModel index declared before needSkinningSurf too: inert 339. R_AddXModelSurfaces count declared at the top: inert 175. All reverted.
@@ -5922,3 +5930,6 @@ Reverted all.
 - 2026-12-02 R_LoadLightmaps short groupIndex on top of the lump local: still -16 B (42.68%). Reverted. KEPT R_LoadLightGridColors source pointer computed before the alloc (const byte *in = fileBase + lump->fileofs): inlined copy in R_LoadWorldInternal 176 -> 33, out-of-line copy 0 -> 73, 1.3 1840777 -> 1840855.
 - 2026-12-02 R_LoadLightmaps (1098): pageSize = wide0 << 20 times high0: 1101 (worse); lump local moved above R_BuildLightmapMergability: size change 42.68%. Reverted. load still in ebx, 0x200 still in ebp.
 - 2026-12-02 R_BuildLightmapMergability: groupCount declared just before placed: 247 -> 298. Reverted.
+- 2026-12-02 gfx-e Image_GenerateCubemapFunction volatile rowOffset (after right/up fix): VectorMA(rowBase, row + 0.5f, up, direction) replacing copy+adds: 768 (-32, size); plain `rowOffset = row + 0.5f`: 784 (-16); `row + 0.5` (double): same 784; rowOffset at fn scope: same 784. Reverted. Retail row block: rowBase[0..1] fld'd onto x87, rowBase[2] copied as int to direction[2], rowOffset fstp to [esp+0x3c] and used as fmul memory operand, direction[0/1] = up*ro + st, direction[2] += up[2]*ro. The memory round trip still needs a real cause.
+- 2026-12-02 gfx-e R_DownsamplePixelData: inner loop as `int next = ...; while (next <= 0) { ...; next += newSize; }`: fn identical (177). Reverted.
+- 2026-12-02 gfx-e R_DownsamplePixelData: next = residual - oldSize + newSize: identical. Reverted.
