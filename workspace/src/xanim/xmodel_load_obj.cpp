@@ -369,11 +369,11 @@ XModelParts_s *XModelPartsPrecache(XModel *model, const char *name, void *(*Allo
 
 
 
-
-
 XModel *XModelLoadFile(const char *name, void *(*Alloc)(int), void *(*AllocColl)(int))
 {
-	int fileSize, allocSize, i, j;
+	int fileSize, allocSize, i, j, numBones;
+	float *mins, *maxs, *offset;
+	vec3_t radius;
 	XBoneInfo *boneInfo;
 	void *buf;
 	char filename[64];
@@ -419,7 +419,7 @@ XModel *XModelLoadFile(const char *name, void *(*Alloc)(int), void *(*AllocColl)
 
 	for (i = 0; i < 4; i++)
 	{
-		lodStringLens[i] = I_strlen(config.entries[i].filename) + 1;
+		lodStringLens[i] = strlen(config.entries[i].filename) + 1;
 		nameLenTotal += lodStringLens[i];
 	}
 
@@ -472,27 +472,27 @@ XModel *XModelLoadFile(const char *name, void *(*Alloc)(int), void *(*AllocColl)
 		return 0;
 	}
 
-	boneInfo = (XBoneInfo *)Alloc(sizeof(XBoneInfo) * model->parts->numBones);
-	model->memUsage += sizeof(XBoneInfo) * model->parts->numBones;
+	numBones = model->parts->numBones;
+	allocSize = sizeof(XBoneInfo) * numBones;
+	boneInfo = (XBoneInfo *)Alloc(allocSize);
+	model->memUsage += allocSize;
 
-	for (i = 0; i < model->parts->numBones; i++)
+	for (i = 0; i < numBones; i++)
 	{
-		boneInfo[i].bounds[0][0] = XModelDataReadFloat(&pos);
-		boneInfo[i].bounds[0][1] = XModelDataReadFloat(&pos);
-		boneInfo[i].bounds[0][2] = XModelDataReadFloat(&pos);
-
-		boneInfo[i].bounds[1][0] = XModelDataReadFloat(&pos);
-		boneInfo[i].bounds[1][1] = XModelDataReadFloat(&pos);
-		boneInfo[i].bounds[1][2] = XModelDataReadFloat(&pos);
-
-		boneInfo[i].offset[0] = (boneInfo[i].bounds[0][0] + boneInfo[i].bounds[1][0]) * 0.5f;
-		boneInfo[i].offset[1] = (boneInfo[i].bounds[0][1] + boneInfo[i].bounds[1][1]) * 0.5f;
-		boneInfo[i].offset[2] = (boneInfo[i].bounds[0][2] + boneInfo[i].bounds[1][2]) * 0.5f;
-
-		vec3_t r;
-		VectorSubtract(boneInfo[i].bounds[1], boneInfo[i].offset, r);
-		boneInfo[i].radiusSquared = VectorLengthSquared(r);
+		mins = boneInfo[i].bounds[0];
+		mins[0] = XModelDataReadFloat(&pos);
+		mins[1] = XModelDataReadFloat(&pos);
+		mins[2] = XModelDataReadFloat(&pos);
+		maxs = boneInfo[i].bounds[1];
+		maxs[0] = XModelDataReadFloat(&pos);
+		maxs[1] = XModelDataReadFloat(&pos);
+		maxs[2] = XModelDataReadFloat(&pos);
+		offset = boneInfo[i].offset;
+		Vec3Avg(mins, maxs, offset);
+		VectorSubtract(maxs, offset, radius);
+		boneInfo[i].radiusSquared = VectorLengthSquared(radius);
 	}
+
 
 	model->boneInfo = boneInfo;
 
@@ -622,7 +622,7 @@ XModelSurfs_s *FUN_004ac650(short numsurfs, XModel *model, const char *name, voi
 	return surfs;
 }
 
-XModelSurfs_s *FUN_004ac860(void *(*Alloc)(int), const char *name, XModel *model, short numsurfs, const char *modelName)
+XModelSurfs_s *FUN_004ac860(XModel *model, const char *name, void *(*Alloc)(int), short numsurfs, const char *modelName)
 {
 	XModelSurfs_s *surfs;
 
@@ -660,7 +660,7 @@ bool FUN_004ac8d0(XModel *model, void *(*Alloc)(int))
 
 	for (i = 0; i < 4 && model->lodInfo[i].filename[0]; i++)
 	{
-		model->lodInfo[i].surfs = FUN_004ac860(Alloc, model->lodInfo[i].filename, model, model->lodInfo[i].numsurfs, model->name);
+		model->lodInfo[i].surfs = FUN_004ac860(model, model->lodInfo[i].filename, Alloc, model->lodInfo[i].numsurfs, model->name);
 		if (!model->lodInfo[i].surfs)
 			return false;
 	}
