@@ -10,10 +10,10 @@
  "failed_rows": 0,
  "order_warnings": 193,
  "unverified_in_src": 0,
- "matched_bytes": 431836,
+ "matched_bytes": 434791,
  "lib_bytes": 378312,
  "text_bytes": 1204750,
- "same_offset_bytes": 89370,
+ "same_offset_bytes": 94085,
  "file_bytes": 1794048,
  "sha_identical": false
 }
