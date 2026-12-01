@@ -5913,3 +5913,11 @@ Reverted all.
 2026-12-02 gfx-b R_SkinXSurfaceSkinned: boneOffset declared before out (assigned after): inert. Dx7 branch inverted (boneOffset != -1 -> RigidDx7 first, else-if chain): inert. Callers unchanged (R_SkinXModelSurface 1). Reverted.
 2026-12-02 gfx-b R_PreSkinStaticSurface cached-path pointer formed before the cachedLods test: inert. Reverted.
 2026-12-02 gfx-b XSurfaceGetVerts rigid vertCount assigned before the for: inert. boneOffset local dropped from the test (surf->boneOffset != -1, re-read inside): fn shrinks 736 -> 704, drift 51.1%. Reverted.
+2026-12-02 RB_TessSunBillboard offset[4] (frame pad try): inert, 155 lines unchanged.
+2026-12-02 RB_TessSunBillboard inline clip[3]*w/h/bias per vertex (no offset array, Mac has none): 155 -> 326 worse. Reverted.
+2026-12-02 RB_ExecuteRenderCommands 1.3 C++ bool touchImages = deviceLost != 0 (retail forwards al=1 from the set path): 328 -> 337 worse. Reverted.
+2026-12-02 R_ImageList_f sizeKB = mem / 1024.0f (pool slot 10 vs 1/1024): identical build. Reverted.
+2026-12-02 R_ImageList_f inline 10.0f > mem*k compare (10 textually first): fn 2 -> 179, pool order unchanged (TessCylinderDx7 163). Reverted; pool order is not plain textual order inside one statement.
+2026-12-02 R_CreateDevice 1.3 'DWORD behavior = HW + (enabled != 0) * MT' local then pass: 163 -> 298. Reverted.
+2026-12-02 RB_GaussianFilterImage 1.3 sourceImage load hoisted above RB_VirtualToSceneRadius (retail loads esi at top, stores after the pushes): inert (152). Reverted.
+2026-12-02 RB_GaussianFilterImage 1.3 filter.sourceImage stored first (before finalTarget): 152 -> 85 KEPT.
