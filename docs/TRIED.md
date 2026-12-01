@@ -6003,3 +6003,4 @@ Reverted all.
 2026-12-02 gfx-c R_PointLightRanksBefore 'const float *posA = a->position' alias: identical (165).
 2026-12-02 gfx-c R_MarkFragments 'const float *normal = axis[0]' for scaledDot: 769 -> 1026. Reverted.
 2026-12-02 gfx-c R_CellSurfaces 'GfxWorld *world = rgp.world' alias: identical (91).
+2026-12-02 gfx-c R_FilterStaticModelIntoCells_r split test as maxs[t] > localMins[t]: 31 -> 39. Reverted.
