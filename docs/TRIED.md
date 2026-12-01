@@ -5981,6 +5981,9 @@ Reverted all.
 2026-12-02 gfx-d R_SkinCachedVerticesDx7 1.3 normal copy locals y,z,x (the R_SkinCachedVertices form): 44 -> 36 KEPT (1.3 +8). y,x,z 46; z,x,y 52.
 2026-12-02 gfx-d R_WaterFFT 1.3 loop tests as 'water->N != (1 << log2N)' and log2M declared (= 0) after the first loop: 49 -> 10 KEPT (1.3 1841014 -> 1841053).
 2026-12-02 gfx-d R_WaterFFT 1.3 column loop as FFT(H + column, ...) (no columnData walker): 10 -> 0, R_WaterFFT exact KEPT (1.3 1841053 -> 1841063).
+- 2026-12-02 R_LoadLightmaps (966, base 1841658 after gfx/13 merge): dst offset (row * wide * rows + col): inert; wide/high via group pointer + wideCopy indexed (inverse of kept): 968; bytesPerPixel stores before the 512 stores: 973. Reverted.
+- 2026-12-02 R_LoadOccluders (410): in declared at its initialiser: inert. Both builds keep in spilled to a stack slot (ours too); the only difference left at the loop top is the +0xc base offset and the jmp entry.
+- 2026-12-02 R_LoadPortals (205): VectorCopy replaced by three coeff assigns through outPlane: inert. Reverted.
 2026-12-02 gfx-c KEPT R_CreateOccluderEdgePlane: dist + sides via R_DpvsPlaneSetDistAndSides(plane, v0, 0.0f), frontal after: 13 -> 11, 1.3 1841008 (99.220%, on merged gfx/13).
 2026-12-02 gfx-c R_MarkFragments normals[5] via VectorNegate(axis[0], normals[5]): 769 -> 1012. Reverted.
 2026-12-02 gfx-c KEPT R_StaticModelBounds: first max test as 'if (maxs[0] < dot)' (retail fcom form): 202 -> 40, 1.3 1841008 -> 1841172 (99.228%).
@@ -6004,3 +6007,7 @@ Reverted all.
 2026-12-02 gfx-c R_MarkFragments 'const float *normal = axis[0]' for scaledDot: 769 -> 1026. Reverted.
 2026-12-02 gfx-c R_CellSurfaces 'GfxWorld *world = rgp.world' alias: identical (91).
 2026-12-02 gfx-c R_FilterStaticModelIntoCells_r split test as maxs[t] > localMins[t]: 31 -> 39. Reverted.
+- 2026-12-02 lever sweep on r_bsp_load_obj differing fns (base 1841825 after gfx/13 merge): no compare-operand mismatches left in any of them (all cmp/test diffs are register colour); R_DpvsPlaneSetDistAndSides does not fit R_LoadPortals (dist comes from CM plane[3], not a point). R_BuildLightmapMergability int *firstRow = coupling[first] (retail keeps the row pointer in ebp across the += and best loops): size change 42.64%. R_LoadSurfaces merge as load->lmapMergeInfo + (short)idx: inert (71). Reverted.
+- 2026-12-02 Com_Filter (7; only unowned differing fn in gfx_fr_base besides lane-C inline copies): casesensitive compares spelled *name == / != *filter: 9; toupper operands swapped (filter left) at the 3 sites: 9; if (!casesensitive) branch first: 125. Reverted. Cause: ours reuses al (*filter loaded for the casesensitive compare) as the first toupper arg, retail reloads *name first.
+- 2026-12-02 R_BuildLightmapMergability frame read: ours has one extra 4-byte slot at 0x4c (coupling at 0x50 vs retail 0x4c); it holds the &coupling[0][first] column pointer, which retail parks in the free slot 0x24. Same value count, different slot packing. Not built.
+- 2026-12-02 R_DrawShadowCookies KEPT clearColor declared inside the cookie loop (retail stores it after the count guard, hoisted): 651 -> 650, 1.3 1841825 -> 1841826.
