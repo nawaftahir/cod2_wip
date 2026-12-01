@@ -6213,3 +6213,9 @@ All reverted.
 2026-12-02 gfx-d ~/gfx_fr_base.txt refreshed from gfx-13 0e9b16435 (138 fns, 12982 B).
 2026-12-02 gfx-d RB_ApplyGlowFilter (48): finalTarget stored after the ping-pong targets (retail store order): 48 -> 33, 1.3 1842106 -> 1842121, KEPT. Left: retail schedules the radius fld before the sourceImage store. filter + sourceImage store moved above the width/height read: 64, reverted. RB_GaussianFilterImage sourceImage stored after the ping-pongs: 85 -> 152, reverted.
 2026-12-02 gfx-d R_PickMaterial / RB_TraceSunVisibility (3 B each): the only diff is the fmul constant address, ours 262144.0f at 0x1019be40, retail 0x1019be44. This is .rdata pool placement (4 B shift), not code. Not built.
+2026-12-02 gfx-c R_AddWorldSurfaceWithCull nested scope with planes/bounds locals before the call: fn 27 -> 113 and a layout shift (44.5%). Reverted. Baseline after merge 1842125 (99.280%).
+2026-12-02 gfx-c R_AddWorldSurfaceWithCull bounds local before the dvar test: 27 -> 47. Reverted.
+2026-12-02 gfx-c R_AddWorldSurfaceWithCull 'DpvsPlane *cullPlanes = planes' copy: identical (27).
+2026-12-02 gfx-c R_AddWorldSurfaceWithCull tris read inline after the dvar test: same layout shift as the nested scope (fn 113, 44.5%). Reverted.
+2026-12-02 gfx-c R_PUBLISH_STATIC_MODEL without the sceneEnt local (sceneEnts[entIndex] twice): R_AddStaticModelDirect 58 -> 140. Reverted. NAMES walk with '?R_AddStaticModelDirect' asserts in gfxow (691); '?R_AddStatic' walks R_AddStaticModelToAabbTree_r instead.
+2026-12-02 gfx-c R_PUBLISH_STATIC_MODEL entity arg as scene.def.entities + entIndex: identical (58).
