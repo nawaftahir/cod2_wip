@@ -5997,3 +5997,7 @@ Reverted all.
 2026-12-02 gfx-d RB_RenderDrawSurfList 1.3 'bool mergeable = true;' moved above 'ignored = false;': inert (234). Reverted.
 2026-12-02 gfx-c KEPT R_StaticModelBounds per-vertex 'const float *v = vert' alias used in dot0 only: 40 -> 37 (merged base 1841828, 99.264%).
 2026-12-02 gfx-c KEPT R_StaticModelBounds v alias in all three dots: 37 -> 33, 1841832.
+2026-12-02 gfx-c R_StaticModelBounds (with v alias) dots written reverse + operand-flipped: identical (33); term text order is canonicalized.
+2026-12-02 gfx-c R_StaticModelBounds dot declared in the vertex loop: identical (33).
+2026-12-02 gfx-c R_StaticModelBounds + 'const vec3_t *a = axis' alias: 33 -> 41. Reverted.
+2026-12-02 gfx-c R_PointLightRanksBefore 'const float *posA = a->position' alias: identical (165).
