@@ -6210,3 +6210,8 @@ All reverted.
 2026-12-02 gfx-d ~/gfx_fr_base.txt refreshed from gfx-13 0e9b16435 (138 fns, 12982 B).
 2026-12-02 gfx-d RB_ApplyGlowFilter (48): finalTarget stored after the ping-pong targets (retail store order): 48 -> 33, 1.3 1842106 -> 1842121, KEPT. Left: retail schedules the radius fld before the sourceImage store. filter + sourceImage store moved above the width/height read: 64, reverted. RB_GaussianFilterImage sourceImage stored after the ping-pongs: 85 -> 152, reverted.
 2026-12-02 gfx-d R_PickMaterial / RB_TraceSunVisibility (3 B each): the only diff is the fmul constant address, ours 262144.0f at 0x1019be40, retail 0x1019be44. This is .rdata pool placement (4 B shift), not code. Not built.
+- 2026-12-02 (gfx-a) round 21 (base 1842125; walks use <=12-char prefixes):
+  - R_AddShadowReceivers (82) NAMES walk: the swapped regs are unnamed temps (material chain, struct copy). materialIndex local: inert. `GfxDrawSurf *dst` then `*dst = *surf`: inert.
+  - R_FinishLoadingAabbTrees_r (139) NAMES walk: pops tree, child, tris, temps, surf, totalTreesUsed; retail addresses child as offset+children. No child local (index tree->children[childIndex] in the axis loop): size 464, reverted.
+  - R_IsShadowReceiverOutside (15, `plane` pointer bias +8 ours vs +4 retail): `i < 5`: 16. Pointer walk ++plane: inert. coeffs*bounds operand order: inert. `sum <= -coeffs[3]`: 44.
+  - R_LoadMiscModel (15) SLOTS: ours packs origin+ground (shared 16 B entry, weight 0x11) below instance (4 B, weight 4); retail puts instance lowest. instance declared right before R_CreateStaticModel: 608. Reverted.
