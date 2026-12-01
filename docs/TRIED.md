@@ -6242,6 +6242,10 @@ All reverted.
 2026-12-02 gfx-b v6 BlendedSse (1842102) bone rows as named __m128 locals, transforms open-coded: normal/binormal loaded late 560 B drift; all inputs loaded at the top (offset, rows, normal, tangent, binormal): 576, 511, frame still 0x48. Reverted. v6 parked.
 2026-12-02 gfx-b R_SkinSceneDObj matOffset loop reads sceneEnt->u.obj (not the spilled obj): 390 -> 388, 1.3 1842125 -> 1842126. Kept.
 2026-12-02 gfx-b R_SkinSceneDObj R_DebugModelSurfaces gets sceneEnt->u.obj: 388 -> 385, 1.3 1842126 -> 1842129. Kept.
+2026-12-02 gfx-b R_SkinSceneDObj R_PreSkinXSurface gets sceneEnt->u.obj: size -16, drift. Reverted.
+2026-12-02 gfx-b R_SkinXModel XModelGetBasePose(sceneEnt->u.model): size +16, drift 43.9. Reverted.
+2026-12-02 gfx-b R_SkinXModel xdebug DObjSetModel gets sceneEnt->u.model: 339 -> 331, 1.3 1842129 -> 1842137. Kept.
+2026-12-02 gfx-b R_SkinXModel XModelBad debug path DObjSetModel(sceneEnt->u.model): size +16, drift. Reverted.
 2026-12-02 gfx-c R_AddWorldSurfaceWithCull nested scope with planes/bounds locals before the call: fn 27 -> 113 and a layout shift (44.5%). Reverted. Baseline after merge 1842125 (99.280%).
 2026-12-02 gfx-c R_AddWorldSurfaceWithCull bounds local before the dvar test: 27 -> 47. Reverted.
 2026-12-02 gfx-c R_AddWorldSurfaceWithCull 'DpvsPlane *cullPlanes = planes' copy: identical (27).
@@ -6276,3 +6280,4 @@ No real helper found; nothing restored. The 0.125 slot stays open: no source in 
   - R_IsShadowReceiverOutside (10): `float c1 = plane->coeffs[1]` read first: 73. coeffs local after side: inert (round 22).
   - R_SetShadowViewParms (6, projectedMins/Maxs slots swapped vs retail): declaration order swapped: inert (equal weights, order not from declaration).
   - R_CreateShadowCookie (488) cold re-read lever (lane B): `scene.def.entities[entIndex]` in the debug block instead of `ent`: size +16; `scene.sceneEnts[entIndex].cent` for CG_CullIn: size +32. Reverted. No other cold paths with spilled locals in my unmatched fns.
+2026-12-02 gfx-b cold re-read sweep (base 468dea14 1842142), all reverted: PreSkinStatic Material_UsesDx7GridLighting(sceneEnt->materials[surfaceIndex]): size +16 drift; R_CacheStaticModelSurface(..., sceneEnt->materials[surfaceIndex]): +64 drift; AddXModelSurfaces count = scene.sceneEnts[entIndex].surfCount: 175 -> 257 (96.9); PreSkinXSurface DObjGetSurface(obj, surface->modelIndex, ...): 195 -> 274; lods[surface->modelIndex]: size +16 drift; R_SkinXModel rigid command.surfCount = sceneEnt->surfCount: +16 drift.
