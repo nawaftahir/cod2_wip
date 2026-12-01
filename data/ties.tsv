@@ -3,3 +3,4 @@
 addr	name	evidence
 0x004832c0	GraphGetValueFromFraction	flips 76-79% on unrelated lane merges since 2026-11-17 (first diff +0x5), restored by other merges
 0x0048afb0	Com_Filter	adding z.cpp holding only `static int e_dummy_unused;` flips it to 32% (lane E r12, 2026-11-18)
+0x00454250	Face_WriteMaya	source unchanged; flips to 99% (two loads swapped at +0x357) when CMainFrame::OnCreate links (radiant/l32b, 2026-12-01)
