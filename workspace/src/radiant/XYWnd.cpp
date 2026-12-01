@@ -3043,11 +3043,11 @@ void ConnectEntitiesByTargetname(void)
             {
                 float t = (float)((s + 0.5) * len / steps);
                 VectorMA(a, t, d, c);
-                float w[3], v[3];
-                VectorAdd(c, arrow0, w);
-                VectorAdd(c, arrow1, v);
-                numLines = R_Add3DLine(verts, c, w, &color, 1, numLines, 0x552);
-                numLines = R_Add3DLine(verts, c, v, &color, 1, numLines, 0x552);
+                float tip[2][3];
+                VectorAdd(c, arrow0, tip[0]);
+                VectorAdd(c, arrow1, tip[1]);
+                numLines = R_Add3DLine(verts, c, tip[0], &color, 1, numLines, 0x552);
+                numLines = R_Add3DLine(verts, c, tip[1], &color, 1, numLines, 0x552);
             }
         }
         if (!found)
