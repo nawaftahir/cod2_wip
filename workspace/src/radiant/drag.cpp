@@ -2,6 +2,7 @@
 #include <math.h>
 #include "../universal/assertive.h"
 #include "../universal/com_math.h"
+#include "../universal/splines/util_list.h"
 
 struct patchMesh_t { unsigned char pad_00[0x18]; int field_18[1]; unsigned char pad_1c[0x3822 - 0x1c]; short version; };
 struct patch_t { patchMesh_t *def; };
@@ -12,20 +13,156 @@ struct brushdef_t { unsigned char pad_00[0x20]; vec3_t mins; vec3_t maxs; unsign
 struct faceInst_t { int field_00, field_04, field_08; };
 struct brush_t { brush_t *prev; brush_t *next; entity_t *owner; unsigned char pad_0c[8]; brushdef_t *def; int faceCount; faceInst_t *faces; patch_t *patch; short version; };
 struct trace_t { brush_t *brush; faceInst_t *face; float dist; bool selected; int field_10[3]; };
-class CSelectObject
-{
+// view of splines/math_vector.h idVec3_t (math_vector.h does not build next to com_math.h)
+#define	__VectorMA(v, s, b, o)	((o)[0]=(v)[0]+(b)[0]*(s),(o)[1]=(v)[1]+(b)[1]*(s),(o)[2]=(v)[2]+(b)[2]*(s))
+static inline float idSqrt(float x) {
+    return (float)sqrt(x);
+}
+class idVec3_t {
 public:
-    virtual void vfunc_00() = 0;
-    virtual void vfunc_04() = 0;
-    virtual void vfunc_08() = 0;
-    virtual void addPoint(float x, float y, float z) = 0;
-    virtual void vfunc_10() = 0;
-    virtual void vfunc_14() = 0;
-    virtual void vfunc_18() = 0;
-    virtual void updateSelection(float x, float y, float z) = 0;
-    int selectPointByRay(float ox, float oy, float oz, float dx, float dy, float dz, bool single);
+	float x,y,z;
+	idVec3_t() {};
+	idVec3_t( const float x, const float y, const float z );
+	float			operator[]( const int index ) const;
+	float			&operator[]( const int index );
+	idVec3_t			&operator=( const idVec3_t &a );
+	float			operator*( const idVec3_t &a ) const;
+	idVec3_t			&operator+=( const idVec3_t &a );
+	idVec3_t			&operator-=( const idVec3_t &a );
+	float			Length( void ) const;
 };
-struct qeglobals_t { unsigned char pad_00[0x18]; int d_gridsize; unsigned char pad_1c[0x24 - 0x1c]; vec3_t field_24; vec3_t field_30; unsigned char pad_3c[0x5c - 0x3c]; HWND d_hwndStatus; unsigned char pad_60[0x8070 - 0x60]; int d_num_move_points; float *d_move_points[4096]; unsigned char pad_c074[0x6cb9c - 0xc074]; int d_select_mode; CSelectObject *selectObject; };
+inline idVec3_t::idVec3_t( const float x, const float y, const float z ) {
+	this->x = x;
+	this->y = y;
+	this->z = z;
+}
+inline float idVec3_t::operator[]( const int index ) const {
+	return ( &x )[ index ];
+}
+inline float &idVec3_t::operator[]( const int index ) {
+	return ( &x )[ index ];
+}
+inline idVec3_t &idVec3_t::operator=( const idVec3_t &a ) {
+	x = a.x;
+	y = a.y;
+	z = a.z;
+
+	return *this;
+}
+inline float idVec3_t::operator*( const idVec3_t &a ) const {
+	return x * a.x + y * a.y + z * a.z;
+}
+inline idVec3_t &idVec3_t::operator+=( const idVec3_t &a ) {
+	x += a.x;
+	y += a.y;
+	z += a.z;
+
+	return *this;
+}
+inline idVec3_t &idVec3_t::operator-=( const idVec3_t &a ) {
+	x -= a.x;
+	y -= a.y;
+	z -= a.z;
+
+	return *this;
+}
+inline float idVec3_t::Length( void ) const {
+	float length;
+
+	length = x * x + y * y + z * z;
+	return ( float )idSqrt( length );
+}
+
+// splines.h idPointListInterface (splines.h does not build next to com_math.h)
+class idPointListInterface {
+public:
+	virtual ~idPointListInterface() {}
+	virtual int numPoints() { return 0; }
+	virtual void addPoint(const float x, const float y, const float z) {}
+	virtual void addPoint(const idVec3_t &v) {}
+	virtual void removePoint(int index) {}
+	virtual idVec3_t *getPoint(int index) { return NULL; }
+
+	int	selectPointByRay(float ox, float oy, float oz, float dx, float dy, float dz, bool single) {
+		idVec3_t origin(ox, oy, oz);
+		idVec3_t dir(dx, dy, dz);
+		return selectPointByRay(origin, dir, single);
+	}
+
+	int	selectPointByRay(const idVec3_t origin, const idVec3_t direction, bool single) {
+		int		i, besti, count;
+		float	d, bestd;
+		idVec3_t	temp, temp2;
+
+		besti = -1;
+		bestd = 8;
+		count = numPoints();
+
+		for (i=0; i < count; i++) {
+			temp = *getPoint(i);
+			temp2 = temp;
+			temp -= origin;
+			d = temp * direction;
+			__VectorMA (origin, d, direction, temp);
+			temp2 -= temp;
+			d = temp2.Length();
+			if (d <= bestd) {
+				bestd = d;
+				besti = i;
+			}
+		}
+
+		if (besti >= 0) {
+			selectPoint(besti, single);
+		}
+
+		return besti;
+	}
+
+	int isPointSelected(int index) {
+		int count = selectedPoints.Num();
+		for (int i = 0; i < count; i++) {
+			if (selectedPoints[i] == index) {
+				return i;
+			}
+		}
+		return -1;
+	}
+
+	int selectPoint(int index, bool single) {
+		if (index >= 0 && index < numPoints()) {
+			if (single) {
+				deselectAll();
+			} else {
+				if (isPointSelected(index) >= 0) {
+					selectedPoints.Remove(index);
+				}
+			}
+			return selectedPoints.Append(index);
+		}
+		return -1;
+	}
+
+	void deselectAll() {
+		selectedPoints.Clear();
+	}
+
+	virtual void updateSelection(float x, float y, float z) {
+		idVec3_t move(x, y, z);
+		updateSelection(move);
+	}
+
+	virtual void updateSelection(const idVec3_t &move) {
+		int count = selectedPoints.Num();
+		for (int i = 0; i < count; i++) {
+			*getPoint(selectedPoints[i]) += move;
+		}
+	}
+
+protected:
+	idList<int> selectedPoints;
+};
+struct qeglobals_t { unsigned char pad_00[0x18]; int d_gridsize; unsigned char pad_1c[0x24 - 0x1c]; vec3_t field_24; vec3_t field_30; unsigned char pad_3c[0x5c - 0x3c]; HWND d_hwndStatus; unsigned char pad_60[0x8070 - 0x60]; int d_num_move_points; float *d_move_points[4096]; unsigned char pad_c074[0x6cb9c - 0xc074]; int d_select_mode; idPointListInterface *selectObject; };
 class CXYWnd { public: unsigned char pad_00[0x60]; float field_60; unsigned char pad_64[0xf4 - 0x64]; int m_nViewType; void FUN_0044c5c0(int x, int y, float origin[3], float dir[3]); };
 class CMainFrame
 {

@@ -303,6 +303,7 @@ inline bool idList<type>::RemoveIndex( int index ) {
 		return false;
 	}
 
+#line 305
 	assert( index >= 0 );
 	assert( index < m_num );
 

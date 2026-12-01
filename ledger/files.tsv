@@ -49,7 +49,7 @@ src/radiant/XYWnd.cpp	PARTIAL	100	12270	PENDING	PENDING		Q3Radiant XYWnd.cpp (22
 src/radiant/ZWnd.cpp	PARTIAL	25	1519	PENDING	PENDING		Owner takeover: Codex repairs reviewed ZWnd dependencies; all original Gemini candidates preserved; no accepted source
 src/radiant/brush.cpp	PARTIAL	76	18280	PENDING	PENDING		Q3Radiant Brush.cpp (28/64 string funcs); iw3xo (21/64)
 src/radiant/csg.cpp	PARTIAL	5	1341	PENDING	PENDING		Q3Radiant CSG.CPP (1/7 string funcs); iw3xo (1/7)
-src/radiant/drag.cpp	PARTIAL	4	554	PENDING	PENDING		Q3Radiant DRAG.CPP (6/6 string funcs); iw3xo (2/6)
+src/radiant/drag.cpp	PARTIAL	12	1455	PENDING	PENDING		Q3Radiant DRAG.CPP (6/6 string funcs); iw3xo (2/6)
 src/radiant/eclass.cpp	PARTIAL	18	5516	PENDING	PENDING		Q3Radiant ECLASS.CPP (7/13 string funcs); iw3xo (4/13)
 src/radiant/entity.cpp	PARTIAL	56	8584	PENDING	PENDING		Q3Radiant DRAG.CPP (23/28 string funcs); iw3xo (20/28)
 src/radiant/map.cpp	PARTIAL	38	5015	PENDING	PENDING		Q3Radiant MAP.CPP (22/29 string funcs); iw3xo (12/29)

@@ -1718,6 +1718,14 @@ addr	size	source	symbol	name	tag
 0x00462b10	175	src/radiant/drag.cpp	?Resize@?$idList@H@@QAEXH@Z	idList<int>::Resize	SUPPORTED
 0x00462e50	4	src/radiant/drag.cpp	??AidVec3_t@@QBEMH@Z	idVec3_t::operator[]	SUPPORTED
 0x00462fa0	66	src/radiant/drag.cpp	?Append@?$idList@H@@QAEHABH@Z	idList<int>::Append	SUPPORTED
+0x00462bc0	46	src/radiant/drag.cpp	?Find@?$idList@H@@QAEPAHABHPAH@Z	idList<int>::Find	SUPPORTED
+0x00462bf0	201	src/radiant/drag.cpp	?RemoveIndex@?$idList@H@@QAE_NH@Z	idList<int>::RemoveIndex	SUPPORTED
+0x00462cc0	69	src/radiant/drag.cpp	?selectPointByRay@idPointListInterface@@QAEHMMMMMM_N@Z	idPointListInterface::selectPointByRay	SUPPORTED
+0x00462d10	306	src/radiant/drag.cpp	?selectPointByRay@idPointListInterface@@QAEHVidVec3_t@@0_N@Z	idPointListInterface::selectPointByRay	SUPPORTED
+0x00462e60	131	src/radiant/drag.cpp	?selectPoint@idPointListInterface@@QAEHH_N@Z	idPointListInterface::selectPoint	SUPPORTED
+0x00462ef0	38	src/radiant/drag.cpp	?deselectAll@idPointListInterface@@QAEXXZ	idPointListInterface::deselectAll	SUPPORTED
+0x00462f20	56	src/radiant/drag.cpp	?isPointSelected@idPointListInterface@@QAEHH@Z	idPointListInterface::isPointSelected	SUPPORTED
+0x00462f60	54	src/radiant/drag.cpp	?Remove@?$idList@H@@QAE_NABH@Z	idList<int>::Remove	SUPPORTED
 0x00462ff0	199	src/radiant/eclass.cpp	?FUN_00462ff0@@YAXPAUentitymodel_t@@@Z	FUN_00462ff0	UNNAMED
 0x004630c0	170	src/radiant/eclass.cpp	?FUN_004630c0@@YAXPAUeclass_t@@@Z	FUN_004630c0	PINNED
 0x00463170	35	src/radiant/eclass.cpp	?CleanEntityList@@YAXAAPAUeclass_t@@@Z	CleanEntityList	SUPPORTED
