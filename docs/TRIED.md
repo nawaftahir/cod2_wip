@@ -5942,6 +5942,11 @@ Reverted all.
 - 2026-12-02 gfx-e Image_GenerateCubemapFunction volatile rowOffset (after right/up fix): VectorMA(rowBase, row + 0.5f, up, direction) replacing copy+adds: 768 (-32, size); plain `rowOffset = row + 0.5f`: 784 (-16); `row + 0.5` (double): same 784; rowOffset at fn scope: same 784. Reverted. Retail row block: rowBase[0..1] fld'd onto x87, rowBase[2] copied as int to direction[2], rowOffset fstp to [esp+0x3c] and used as fmul memory operand, direction[0/1] = up*ro + st, direction[2] += up[2]*ro. The memory round trip still needs a real cause.
 - 2026-12-02 gfx-e R_DownsamplePixelData: inner loop as `int next = ...; while (next <= 0) { ...; next += newSize; }`: fn identical (177). Reverted.
 - 2026-12-02 gfx-e R_DownsamplePixelData: next = residual - oldSize + newSize: identical. Reverted.
+- 2026-12-02 gfx-e Image_LoadWavelet (441): mip loop as `for (dimension = 1; cond; ++levels) dimension <<= 1;` gives retail's shl-then-inc order but 442 (+1), picks unchanged; plus int width/height locals feeding decode and the loop: 560 B size change. Reverted. Named walk (NAMES=1): pick order dimension (n3 0x24) -> eax, one dims temp (0x1c), levels (0x1a) -> ecx; retail needs width/height temps above dimension and levels (width eax, height ecx, dimension edx, levels edi).
+- 2026-12-02 gfx-e R_DownsamplePixelData: next computed at the top of the column body (before the color loads): 183 (+6); `residual += newSize` first in the inner body: identical. Reverted. Retail spills next into the bytesPerPixel param home ([esp+0x60]) and reloads/stores it per inner iteration.
+- 2026-12-02 gfx-e 1 B SIB cases: R_CopyCubemapShot targa[offset + 18], (targa + 18)[offset]: identical; Material_CacheShaderText text = buffer + nameLength + 1: identical. Reverted.
+- 2026-12-02 gfx-e Image_Register retail Alloc/if(!Load) form + Material_FinishLoadingTexdef single-exit 'bool loaded' (to bring back retail's mov al,1 path): size ripple, FixupBinary start 0x1001c700 (+0x10), 1.3 46.7%. Reverted.
+- 2026-12-02 gfx-e Material_FinishLoadingTexdef bool-loaded single exit: alone 394 -> 419 (FixupBinary), FinishLoadingTexdef exact; 'loaded = true' default + if (!image) loaded = false: FixupBinary 336 B size change. Reverted.
 2026-12-02 gfx-d RB_TessSunBillboardDx7 1.3 clip sum as (m1*s1 + m2*s2) + m0*s0 and scale*clip[i] written out (retail fld m2 first, fld scale first): fully inert (49), operand order not from source order. Reverted.
 2026-12-02 gfx-d RB_TessXModelSkinnedCached 1.3 'int stride = renderer; stride = stride == 2 ? 36 : 64;' (retail shares edi for renderer+stride): inert (75). Reverted.
 2026-12-02 gfx-d RB_DrawTextQuad 1.3 y1/y2 as width[1] then += org[1] (retail loads width first): 37 -> 39, total -2. Reverted.
@@ -5963,6 +5968,10 @@ Reverted all.
 2026-12-02 gfx-c R_PortalClipPlanes normal-plane block via R_DpvsPlaneSetDistAndSides(plane, winding[index], 0.001f): PortalClipPlanes -> 32, 1840727. Reverted.
 2026-12-02 gfx-c KEPT R_AddBevelPlanes: bevel plane dist + sides via R_DpvsPlaneSetDistAndSides(&planes[planeCount], bevelVerts[index], 0.001f): 231 -> 177, 1.3 1840757 -> 1840812 (99.209%).
 2026-12-02 gfx-c R_AddBevelPlanes (on 5265ed79) bevel test DotProduct(windingNormals[v], coeffs): 177 -> 181. Reverted. Left: retail pushes the R_GetSidePlaneNormals args inside the 4th unrolled unproject.
+- KEPT 2026-12-02 gfx-e: Image_Register else arm as 'if (Image_LoadFromFile(newImage)) image = newImage; else image = 0;' plus Material_FinishLoadingTexdef single exit through bool loaded: Image_Register exact, FixupBinary 394 -> 8, sizes all retail, 1.3 99.216 -> 99.244%.
+- KEPT 2026-12-02 gfx-e: Material_FixupBinary constants pointer local assigned first, then stored (same lever as textures): FixupBinary exact, +8 B.
+- 2026-12-02 gfx-e R_DrawConsoleText without stringRemaining (&maxChars) retested after the Image_Register fix: still 480 B (16 short), 44.6%. Reverted.
+- 2026-12-02 gfx-e Image_GenerateCubemapFunction origin declared inside the face loop: identical (166). Reverted.
 2026-12-02 gfx-d R_SkinCachedVerticesDx7 1.3 normal copy locals y,z,x (the R_SkinCachedVertices form): 44 -> 36 KEPT (1.3 +8). y,x,z 46; z,x,y 52.
 2026-12-02 gfx-d R_WaterFFT 1.3 loop tests as 'water->N != (1 << log2N)' and log2M declared (= 0) after the first loop: 49 -> 10 KEPT (1.3 1841014 -> 1841053).
 2026-12-02 gfx-d R_WaterFFT 1.3 column loop as FFT(H + column, ...) (no columnData walker): 10 -> 0, R_WaterFFT exact KEPT (1.3 1841053 -> 1841063).

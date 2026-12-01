@@ -572,7 +572,10 @@ GfxImage *Image_Register(const char *name, byte semantic, int imageTrack)
     else
     {
         GfxImage *newImage = Image_Alloc(name, 3, semantic, imageTrack);
-        image = Image_LoadFromFile(newImage) ? newImage : 0;
+        if (Image_LoadFromFile(newImage))
+            image = newImage;
+        else
+            image = 0;
     }
     if (!image)
         R_Error(ERR_DROP, "failed to load image '%s'", name);
