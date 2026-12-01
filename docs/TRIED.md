@@ -6079,3 +6079,6 @@ Reverted all.
 - 2026-12-02 gfx-e R_DownsamplePixelData: bytesPerPixel copied to a local first: identical. Reverted.
 - 2026-12-02 gfx-e FFT: param renamed input, body works on a local copy 'data = input', radix-4 pa = input (no volatile): R_WaterFFT 192 size change (51.3%), same as every no-volatile form. Reverted. Cubemap/DrawConsoleText: retail stores no local into a param slot (only lea of maxChars), so the param-slot lever has no target there.
 - 2026-12-02 gfx-e Image_GenerateCubemapFunction direction block-scoped in the row loop: identical (166). Reverted. Note: ours has direction at [esp+0x14] and origin at [esp+0x48]; retail has them the other way (origin 0x14, direction 0x40).
+2026-12-02 gfx-d RB_SetSamplerFromArgument 1.3 'byte *state = &samplerState;' before RB_GetCodeImage: inert (4). Reverted.
+2026-12-02 gfx-d R_ProjectPortal 1.3 'area / 8.0f' for 'area * 0.125f': identical (352), 0.125 slot stays 0x1019be50 (owner r_dpvs). The other use is 'w < 0.125f' (compare, no alternate spelling). Pool slot is not set by spelling inside R_ProjectPortal. Reverted.
+2026-12-02 gfx-d RB_DrawTextInSpace param-slot lever: GfxColor local copy inert; text local copy 54 -> 395 (worse); font local copy inert; yPixelStep read through `const float *yStep` -> EXACT (1.3 1841875 -> 1841929). Kept.
