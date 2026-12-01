@@ -5895,3 +5895,4 @@ Reverted all.
 2026-12-02 client header helpers: I_sel as client ternary KEPT (R_WaterMipmaps 52 -> 7, 1.3 1839886 -> 1839931). I_clamp as client nested I_sel: size change, 48.9%, reverted.
 2026-12-02 RB_SetIndexData late ebx save: assignment inside the if for Lock result, lockBytes copy local: inert; baseIndex dropped (offset >> 1 at return): 159 -> 248. Reverted.
 2026-12-02 RB_SetIndexData 1.3 flags: ->used ? KEPT (exact); flags inline in the Lock call: inert; '!overflow && offset': size change 54%.
+2026-12-02 R_CreateDevice 1.3 flags 'multithreaded *= MT; HW + multithreaded': 163 -> 304. Reverted.
