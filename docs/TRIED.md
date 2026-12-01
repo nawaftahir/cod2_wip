@@ -6083,6 +6083,14 @@ Reverted all.
 2026-12-02 gfx-c R_AddStaticModelWithCull 'const float *bounds = instance->mins' alias: identical (143).
 2026-12-02 gfx-c R_PointLightRanksBefore param copy 'const GfxLight *lightA = a' for the position read: identical (165).
 2026-12-02 gfx-c R_PointLightRanksBefore param copy 'const GfxLight *lightB = b' for radius + position: identical (165). Param-slot lever does not move this frame.
+2026-12-02 gfx-c R_ProjectPortal param copy 'const vec3_t *points = winding': identical (352).
+2026-12-02 gfx-c R_MarkFragments surfCount declared first: identical (769).
+2026-12-02 gfx-c R_MarkFragments 'vec3_t edge' at fn scope: identical (769).
+2026-12-02 gfx-c R_MarkFragments 'vec3_t delta' at fn scope: identical (769).
+2026-12-02 gfx-c R_MarkFragments guarded do/while surface loop (to drop a surfCount ref; slot dump shows ours surfCount weight 4, retail's slot sits 0xc higher = after the weight-3 texCoordScale/triIndex/surfIndex group): 769 -> 1026. Reverted.
+2026-12-02 gfx-c R_MarkFragments: retail's surfCount slot [esp+0x48] is shared with triIndex (add 3 / cmp indexCount), ours [0x3c] with a float temp. 'int count = surfCount' after the call as loop bound: fn 1696 -> 1712 (size change). Reverted.
+2026-12-02 gfx-c R_ProjectPortal slot dump: only screenSpaceWinding is a packer item (0x420); the extra 4 B is the x spill temp from colouring, not a slot item, so param-copy/decl levers cannot move it.
+2026-12-02 gfx-c R_MarkFragments triIndex declared in the for-init: identical (769).
 - 2026-12-02 gfx-e R_DownsamplePixelData: bytesPerPixel copied to a local first: identical. Reverted.
 - 2026-12-02 gfx-e FFT: param renamed input, body works on a local copy 'data = input', radix-4 pa = input (no volatile): R_WaterFFT 192 size change (51.3%), same as every no-volatile form. Reverted. Cubemap/DrawConsoleText: retail stores no local into a param slot (only lea of maxChars), so the param-slot lever has no target there.
 - 2026-12-02 gfx-e Image_GenerateCubemapFunction direction block-scoped in the row loop: identical (166). Reverted. Note: ours has direction at [esp+0x14] and origin at [esp+0x48]; retail has them the other way (origin 0x14, direction 0x40).
