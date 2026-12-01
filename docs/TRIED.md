@@ -6012,6 +6012,9 @@ Reverted all.
 2026-12-02 gfx-d R_SkinCachedVerticesDx7 1.3 normal copy locals y,z,x (the R_SkinCachedVertices form): 44 -> 36 KEPT (1.3 +8). y,x,z 46; z,x,y 52.
 2026-12-02 gfx-d R_WaterFFT 1.3 loop tests as 'water->N != (1 << log2N)' and log2M declared (= 0) after the first loop: 49 -> 10 KEPT (1.3 1841014 -> 1841053).
 2026-12-02 gfx-d R_WaterFFT 1.3 column loop as FFT(H + column, ...) (no columnData walker): 10 -> 0, R_WaterFFT exact KEPT (1.3 1841053 -> 1841063).
+- 2026-12-02 R_LoadLightmaps (966, base 1841658 after gfx/13 merge): dst offset (row * wide * rows + col): inert; wide/high via group pointer + wideCopy indexed (inverse of kept): 968; bytesPerPixel stores before the 512 stores: 973. Reverted.
+- 2026-12-02 R_LoadOccluders (410): in declared at its initialiser: inert. Both builds keep in spilled to a stack slot (ours too); the only difference left at the loop top is the +0xc base offset and the jmp entry.
+- 2026-12-02 R_LoadPortals (205): VectorCopy replaced by three coeff assigns through outPlane: inert. Reverted.
 2026-12-02 gfx-c KEPT R_CreateOccluderEdgePlane: dist + sides via R_DpvsPlaneSetDistAndSides(plane, v0, 0.0f), frontal after: 13 -> 11, 1.3 1841008 (99.220%, on merged gfx/13).
 2026-12-02 gfx-c R_MarkFragments normals[5] via VectorNegate(axis[0], normals[5]): 769 -> 1012. Reverted.
 2026-12-02 gfx-c KEPT R_StaticModelBounds: first max test as 'if (maxs[0] < dot)' (retail fcom form): 202 -> 40, 1.3 1841008 -> 1841172 (99.228%).
@@ -6026,6 +6029,19 @@ Reverted all.
 2026-12-02 gfx-d RB_RenderDrawSurfList 1.3 'bool mergeable; if (entityIndex == previousEntity) mergeable = true; else {...}' (retail sets cl=1 only on the equal path): 234 -> 892, total -686. Reverted.
 2026-12-02 gfx-d R_SkinCachedVerticesDx7 1.3 params (axis, smodelIndex, normalAxis, baseVert, vertCount, src, material, out): Dx7 36 -> 32, caller R_SkinStaticModelCachedCmd 26 -> 29, net +1 (1841527). KEPT. TRIED-5742 order (baseVert before normalAxis): 33/30, net -1.
 2026-12-02 gfx-d RB_RenderDrawSurfList 1.3 'bool mergeable = true;' moved above 'ignored = false;': inert (234). Reverted.
+2026-12-02 gfx-c KEPT R_StaticModelBounds per-vertex 'const float *v = vert' alias used in dot0 only: 40 -> 37 (merged base 1841828, 99.264%).
+2026-12-02 gfx-c KEPT R_StaticModelBounds v alias in all three dots: 37 -> 33, 1841832.
+2026-12-02 gfx-c R_StaticModelBounds (with v alias) dots written reverse + operand-flipped: identical (33); term text order is canonicalized.
+2026-12-02 gfx-c R_StaticModelBounds dot declared in the vertex loop: identical (33).
+2026-12-02 gfx-c R_StaticModelBounds + 'const vec3_t *a = axis' alias: 33 -> 41. Reverted.
+2026-12-02 gfx-c R_PointLightRanksBefore 'const float *posA = a->position' alias: identical (165).
+2026-12-02 gfx-c R_MarkFragments 'const float *normal = axis[0]' for scaledDot: 769 -> 1026. Reverted.
+2026-12-02 gfx-c R_CellSurfaces 'GfxWorld *world = rgp.world' alias: identical (91).
+2026-12-02 gfx-c R_FilterStaticModelIntoCells_r split test as maxs[t] > localMins[t]: 31 -> 39. Reverted.
+- 2026-12-02 lever sweep on r_bsp_load_obj differing fns (base 1841825 after gfx/13 merge): no compare-operand mismatches left in any of them (all cmp/test diffs are register colour); R_DpvsPlaneSetDistAndSides does not fit R_LoadPortals (dist comes from CM plane[3], not a point). R_BuildLightmapMergability int *firstRow = coupling[first] (retail keeps the row pointer in ebp across the += and best loops): size change 42.64%. R_LoadSurfaces merge as load->lmapMergeInfo + (short)idx: inert (71). Reverted.
+- 2026-12-02 Com_Filter (7; only unowned differing fn in gfx_fr_base besides lane-C inline copies): casesensitive compares spelled *name == / != *filter: 9; toupper operands swapped (filter left) at the 3 sites: 9; if (!casesensitive) branch first: 125. Reverted. Cause: ours reuses al (*filter loaded for the casesensitive compare) as the first toupper arg, retail reloads *name first.
+- 2026-12-02 R_BuildLightmapMergability frame read: ours has one extra 4-byte slot at 0x4c (coupling at 0x50 vs retail 0x4c); it holds the &coupling[0][first] column pointer, which retail parks in the free slot 0x24. Same value count, different slot packing. Not built.
+- 2026-12-02 R_DrawShadowCookies KEPT clearColor declared inside the cookie loop (retail stores it after the count guard, hoisted): 651 -> 650, 1.3 1841825 -> 1841826.
 2026-12-02 gfx-b v6 (BlendedSse dst + Skinned rigid flag) on 2548ba0c: 1.3 1841825 -> 1841777, fns differ 139 -> 135; exact now: R_SkinXModelSurface, R_SkinXModelCmdSurface, R_SkinXModelCmd, R_SkinRigidXModelCmd (each was 1 B). v6 + Skinned without the flag, Rigid call first in each renderer branch: Skinned 192, drift. Reverted.
 2026-12-02 gfx-b v6 with the boneOffset/rigid flag read before out: Skinned 192, drift. Reverted.
 2026-12-02 gfx-b v6 Skinned without flag, rigid calls through an 'int rigidOffset' block local: 192, drift. Reverted.
@@ -6033,3 +6049,18 @@ Reverted all.
 2026-12-02 gfx-b v6 Skinned no flag, out via 'cachedOffset < 0' test and a cacheBase local: 192, drift. Reverted.
 2026-12-02 gfx-b v6 with 'const bool blended = boneOffset == -1' instead of rigid: identical to v6 (1841777). Retail BlendedSse also has a loop-entry jmp + pad (jmp; lea esp,[esp]; nop) and spills in->normal-side loads to [esp+0x70]; not reached.
 2026-12-02 gfx-b v6 BlendedSse dst declared after in/remaining: identical to v6. Reverted.
+- 2026-12-02 gfx-e R_DownsampleMipMapBilinear: srcPos/dstPos set before the early return: call convention now retail (dst in eax, srcHeight on the stack; R_WaterMipmaps exact, frame 0x24 vs retail 0x28) but fn 257 -> 283, net -19 B (99.248 -> 99.247). Plus a dstRowPitch local: +16 size. Reverted; lead: this convention plus retail's early dstWidth*texelPitch slot.
+- 2026-12-02 gfx-e R_DownsampleMipMapBilinear retail convention form + rowIndex * (texelPitch * (srcWidth >> 1)): same 283. Reverted.
+- 2026-12-02 gfx-e Image_LoadWavelet mip loop compares variable-first (decode.width > dimension ...): identical (441). Reverted.
+- 2026-12-02 gfx-e R_DownsampleMipMapBilinear convention form + dstRowPitch: block-scoped in the if (before the row loop): 368 B size change; at fn scope with `dst + dstRowPitch * rowIndex`: product now computed early like retail but the convention flips back (srcHeight in eax) and 368 B. Reverted. Any separate product local costs +16 here.
+- 2026-12-02 gfx-e Image_GenerateCubemapFunction rowOffset without volatile: macro-style `direction[i] = rowBase[i] + up[i] * (row + 0.5f)` and elementwise copy + plain `float rowOffset = row + 0.5f` + `+=`: both 768 (-32 size). Reverted. The volatile accounts for exactly retail's fstp/fmul-mem round trip; no plain form keeps rowOffset in memory.
+- KEPT 2026-12-02 gfx-e R_GetConsoleIcon: loop reads through a local copy 'const short *text = string' (return text + index): 276 -> 234, 1.3 99.255 -> 99.257%.
+- 2026-12-02 gfx-e R_DrawConsoleText: text local copy of string for the loop: identical; plus &maxChars (no stringRemaining): still 480 (16 short). R_GetConsoleIcon value via 'int value = entry; value &= 255': identical. Reverted.
+- 2026-12-02 gfx-e R_DownsamplePixelData: src read through a local copy (in): identical. Reverted.
+2026-12-02 gfx-d R_SkinStaticModelCachedCmd 1.3 (on the new Dx7 param order): src + baseVert locals before the call 29 -> 37; src local only: inert (29). Reverted.
+2026-12-02 gfx-d R_WatersEquivalent 1.3 Dot2Product(w1, w0): inert (10). Reverted.
+2026-12-02 gfx-d RB_GetCodeImage 1.3 params (code, image, samplerState): the three callers (SetSamplerFromArgument, SetPixelShaderArguments, SetupPassDx7) 4 -> 2 each (lea order now retail), but RB_GetCodeImage itself 0 -> 44, total -38. Reverted. Lead: keep that order and find the body form that keeps the callee exact.
+2026-12-02 gfx-d small tail: RB_TessRailCore, RB_ChangeState_1, R_WaterHkt, R_StoreWindowSettings, RB_TraceSunVisibility, RB_AverageLightColors, RB_FitDirectionalLight differ only in pool addresses: 0.125 (__real@3e000000) sits at 0x1019be50 vs retail 0x1019be34 (users r_dpvs, r_image, r_init R_CreateParticleCloudBuffer, rb_light). Not built.
+2026-12-02 gfx-d RB_RenderDrawSurfList 1.3 'if (!worldSpace || !previousWorldSpace) mergeable = false;' instead of mergeable = worldSpace && previousWorldSpace: 234 -> 857. Reverted.
+2026-12-02 gfx-d RB_GetCodeImage swapped params (image, samplerState): the whole 44 B body diff is esi/edi swapped (image edi, retail esi); the callee's register per param follows param position, so the swap that fixes the callers' lea order breaks the callee. Callers' lea order with the original params is evaluation order, not param order. Reverted.
+2026-12-02 gfx-d pool 0.125 (__real@3e000000): users are identical in both builds (r_dpvs 10006df8/10006fb4, r_image 10011dae, rb_light x6, r_init R_CreateParticleCloudBuffer). Retail slot 0x1019be34 sits between rb_backend 6.2831855 (be30, RB_StretchPicRotateCmd FastSinCos) and r_xsurface 1/65536 (be38); ours at be50 right after r_dpvs 0.25 (owner r_dpvs). Pool order follows the LTCG codegen first-use order across functions (rb_light, r_init, r_dpvs own constants at scattered slots), so the earliest-generated 0.125 user in ours precedes retail's. Moving it needs the F-order (compile slot) of the r_dpvs users, lane C.
