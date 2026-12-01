@@ -2,6 +2,7 @@
 #include "stdafx.h"
 #include <time.h>
 #include "../universal/assertive.h"
+#include "../qcommon/qcommon.h"
 #include "PrefsDlg.h"
 
 struct entity_t
@@ -372,4 +373,16 @@ bool FUN_0047ad20(const char *path, CString &dir, CString &file)
     else
         file = path;
     return true;
+}
+
+// 0x0047ae50
+void Com_Error(errorParm_t code, const char *fmt, ...)
+{
+    char text[0x8000];
+    va_list argptr;
+
+    va_start(argptr, fmt);
+    vsprintf(text, fmt, argptr);
+    va_end(argptr);
+    FUN_0047a760("FATAL ERROR: %s", TranslateString(text));
 }

@@ -371,7 +371,7 @@ unsigned int SL_GetStringOfLen(const char *str, unsigned int user, unsigned int 
 		newIndex = scrStringGlob.hashTable[0].status_next;
 
 		if (!newIndex)
-			FUN_0047ae50(1, "exceeded maximum number of script strings\n");
+			Com_Error(ERR_DROP, "exceeded maximum number of script strings\n");
 
 		stringValue = MT_AllocIndex(len + REFSTRING_STRING_OFFSET, type);
 
@@ -403,7 +403,7 @@ unsigned int SL_GetStringOfLen(const char *str, unsigned int user, unsigned int 
 			newIndex = scrStringGlob.hashTable[0].status_next;
 
 			if (!newIndex)
-				FUN_0047ae50(1, "exceeded maximum number of script strings\n");
+				Com_Error(ERR_DROP, "exceeded maximum number of script strings\n");
 
 			stringValue = MT_AllocIndex(len + REFSTRING_STRING_OFFSET, type);
 
@@ -472,7 +472,7 @@ unsigned int SL_GetLowercaseStringOfLen(const char *str, unsigned int user, unsi
 
 	if (len > sizeof(buf))
 	{
-		FUN_0047ae50(1, "max string length exceeded: \"%s\"", str);
+		Com_Error(ERR_DROP, "max string length exceeded: \"%s\"", str);
 		return 0;
 	}
 
@@ -826,7 +826,7 @@ void SL_CreateCanonicalFilename(char *newFilename, const char *filename, int cou
 			--count;
 
 			if (!count)
-				FUN_0047ae50(1, "Filename '%s' exceeds maximum length of %d", filename, count);
+				Com_Error(ERR_DROP, "Filename '%s' exceeds maximum length of %d", filename, count);
 
 			if (c == '/')
 				break;

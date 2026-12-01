@@ -1,5 +1,7 @@
 #pragma once
 
+#include "../qcommon/qcommon.h"
+
 // Script memory tree. From the server's script_public.h (lnxded-1.3), cut to what this binary's
 // script files use; GCC __attribute__((aligned)) written as MSVC __declspec(align).
 
@@ -93,7 +95,7 @@ enum
 void MT_Init();
 void SL_Clear();
 unsigned short MT_AllocIndex(int numBytes, int type);
-void FUN_0047ae50(int level, const char *fmt, ...);
+
 unsigned int SL_GetStringOfLen(const char *str, unsigned int user, unsigned int len, int type);
 void MT_FreeIndex(unsigned int nodeNum, int numBytes);
 unsigned int GetHashCode(const char *str, unsigned int len);

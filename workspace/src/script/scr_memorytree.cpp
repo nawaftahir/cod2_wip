@@ -547,7 +547,7 @@ MT_Error
 */
 void MT_Error( const char *funcName, int numBytes )
 {
-	FUN_0047ae50(1, "%s: failed allocation of %d bytes for script usage\n", funcName, numBytes);
+	Com_Error(ERR_DROP, "%s: failed allocation of %d bytes for script usage\n", funcName, numBytes);
 }
 
 /*

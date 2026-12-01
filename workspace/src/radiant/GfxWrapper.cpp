@@ -10,7 +10,7 @@
 #include <stdio.h>
 
 extern void Sys_Printf(const char *fmt, ...);
-extern void Com_Error(int code, const char *fmt, ...);
+#include "../qcommon/qcommon.h"
 
 extern "C" void FUN_004100c0(int, const char *fmt, ...)
 {
@@ -49,7 +49,7 @@ extern "C" int FUN_00410210() { return 0; }
 extern "C" const char *FUN_00410220() { return ""; }
 extern "C" void FUN_00410230() {}
 extern "C" void FUN_00410240() {}
-extern "C" void FUN_00410250() { Com_Error(0, "DirectX error during startup"); }
+extern "C" void FUN_00410250() { Com_Error(ERR_FATAL, "DirectX error during startup"); }
 extern "C" void FUN_00410260() {}
 extern "C" void FUN_00410270() {}
 extern "C" void FUN_00410280() {}
@@ -125,7 +125,7 @@ extern refexport_t re;
 HMODULE dword_0059c4fc;
 
 void FUN_0047a760(const char *fmt, ...);
-void FUN_0047ae50(int level, const char *fmt, ...);
+
 extern "C" void FUN_00410580();
 extern "C" void FUN_0048a480();
 extern "C" void FUN_004a5a60();
@@ -133,7 +133,6 @@ extern "C" bool FUN_00498660();
 extern "C" bool FUN_00498670();
 extern "C" void *FUN_00498690(int index);
 
-typedef int qboolean;
 typedef int fileHandle_t;
 struct dvar_s;
 typedef dvar_s dvar_t;
@@ -287,7 +286,7 @@ extern "C" void FUN_004105f0()
 	ri.fn[64] = (void *)FUN_00410220;
 	ri.fn[65] = (void *)FUN_00410230;
 	ri.fn[0] = (void *)FUN_004100c0;
-	ri.fn[1] = (void *)FUN_0047ae50;
+	ri.fn[1] = (void *)Com_Error;
 	ri.fn[2] = (void *)FUN_00410110;
 	ri.fn[3] = (void *)Hunk_AllocInternal;
 	ri.fn[4] = (void *)Hunk_AllocateTempMemoryInternal;

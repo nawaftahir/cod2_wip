@@ -2052,6 +2052,7 @@ addr	size	source	symbol	name	tag
 0x0047ab50	408	src/radiant/win_qe3.cpp	?SaveAsDialog@@YAX_N@Z	SaveAsDialog	SUPPORTED
 0x0047acf0	46	src/radiant/win_qe3.cpp	?AddSlash@@YAXAAV?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z	AddSlash	SUPPORTED
 0x0047ad20	296	src/radiant/win_qe3.cpp	?FUN_0047ad20@@YA_NPBDAAV?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@1@Z	FUN_0047ad20	UNNAMED
+0x0047ae50	80	src/radiant/win_qe3.cpp	?Com_Error@@YAXW4errorParm_t@@PBDZZ	Com_Error	SUPPORTED
 0x0047aea0	41	src/radiant/z.cpp	?Z_Init@@YAXXZ	Z_Init	SUPPORTED
 0x0047b030	8	src/radiant/z.cpp	?Z_MouseUp@@YAXHHH@Z	Z_MouseUp	SUPPORTED
 0x0047c4e0	128	src/universal/assertive.cpp	_FixWindowsDesktop	FixWindowsDesktop	SUPPORTED
