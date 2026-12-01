@@ -5981,6 +5981,15 @@ Reverted all.
 2026-12-02 gfx-d R_SkinCachedVerticesDx7 1.3 normal copy locals y,z,x (the R_SkinCachedVertices form): 44 -> 36 KEPT (1.3 +8). y,x,z 46; z,x,y 52.
 2026-12-02 gfx-d R_WaterFFT 1.3 loop tests as 'water->N != (1 << log2N)' and log2M declared (= 0) after the first loop: 49 -> 10 KEPT (1.3 1841014 -> 1841053).
 2026-12-02 gfx-d R_WaterFFT 1.3 column loop as FFT(H + column, ...) (no columnData walker): 10 -> 0, R_WaterFFT exact KEPT (1.3 1841053 -> 1841063).
+2026-12-02 gfx-c KEPT R_CreateOccluderEdgePlane: dist + sides via R_DpvsPlaneSetDistAndSides(plane, v0, 0.0f), frontal after: 13 -> 11, 1.3 1841008 (99.220%, on merged gfx/13).
+2026-12-02 gfx-c R_MarkFragments normals[5] via VectorNegate(axis[0], normals[5]): 769 -> 1012. Reverted.
+2026-12-02 gfx-c KEPT R_StaticModelBounds: first max test as 'if (maxs[0] < dot)' (retail fcom form): 202 -> 40, 1.3 1841008 -> 1841172 (99.228%).
+2026-12-02 gfx-c R_StaticModelBounds (on 5ccec689) running-sum dots in retail emit order: 40 -> 49. Reverted. Left: retail emits each dot in exact source term/operand order, ours reverses terms 1/3.
+2026-12-02 gfx-c R_SetShadowViewParms (6, projectedMins/Maxs slots swapped vs retail): decl order swapped: inert; decls moved to fn top: inert.
+2026-12-02 gfx-c R_SetShadowViewParms both min/max compares operand-swapped: 6 -> 16. Reverted.
+2026-12-02 gfx-c R_PUBLISH_STATIC_MODEL ent local before sceneEnt (retail computes entities[] first): Direct 58 / WithCull 143 identical. Reverted.
+2026-12-02 gfx-c R_PortalClipPlanes 0.001f - DotProduct(winding[index], plane->coeffs) on the new base: identical (2). Reverted.
+2026-12-02 gfx-c R_FilterEntityIntoCells_r split test as maxs[t] > localMins[t]: 24 -> 32. Reverted.
 2026-12-02 gfx-d R_SkinCachedVerticesDx7 1.3 on the y,z,x copy: retail param order (axis, smodelIndex, baseVert, normalAxis, vertCount, src, material, out): fn 36 -> 33 but caller R_SkinStaticModelCachedCmd 26 -> 30, total 1841063 -> 1841062. Reverted (net -1).
 2026-12-02 gfx-d cmp-operand sweep over every differing fn (fnd side, swapped cmp pair on the same line): only Image_LoadWavelet (lane D) and Com_Filter (call-order swap of the two toupper calls, already in TRIED 11-28). No lane-E hit.
 2026-12-02 gfx-d RB_RenderDrawSurfList 1.3 'bool mergeable; if (entityIndex == previousEntity) mergeable = true; else {...}' (retail sets cl=1 only on the equal path): 234 -> 892, total -686. Reverted.
