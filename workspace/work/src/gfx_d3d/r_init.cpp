@@ -673,6 +673,7 @@ void R_EnumerateDisplayModes(UINT adapter)
 	int resolutionCount;
 	int refreshCount;
 	int defaultIndex;
+	int defaultRefresh;
 	int i;
 	char *text;
 
@@ -712,16 +713,16 @@ void R_EnumerateDisplayModes(UINT adapter)
 	}
 	dx.resolutionNameTable[i] = 0;
 	r_mode = ri.Dvar_RegisterEnum("r_mode", dx.resolutionNameTable, defaultIndex, 0x2021);
-	defaultIndex = 0;
+	defaultRefresh = 0;
 	for (i = 0; i < refreshCount; ++i)
 	{
 		dx.refreshRateNameTable[i] = text;
 		text += sprintf(text, "%i Hz", refreshRates[i]) + 1;
-		if (refreshRates[defaultIndex] < 60)
-			defaultIndex = i;
+		if (refreshRates[defaultRefresh] < 60)
+			defaultRefresh = i;
 	}
 	dx.refreshRateNameTable[i] = 0;
-	r_displayRefresh = ri.Dvar_RegisterEnum("r_displayRefresh", dx.refreshRateNameTable, defaultIndex, 0x2021);
+	r_displayRefresh = ri.Dvar_RegisterEnum("r_displayRefresh", dx.refreshRateNameTable, defaultRefresh, 0x2021);
 }
 
 // PINNED 100126c0/6
