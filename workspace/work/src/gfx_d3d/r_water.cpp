@@ -56,18 +56,17 @@ __declspec(noinline) void R_WaterHkt(water_t *water, complex_t *H, float time)
 // PINNED 1002c570: rows first, then strided columns.
 __declspec(noinline) void R_WaterFFT(water_t *water, complex_t *H)
 {
-    int log2N = 0, log2M = 0;
+    int log2N = 0;
     int row, column;
-    complex_t *columnData;
-    while ((1 << log2N) != water->N)
+    while (water->N != (1 << log2N))
         ++log2N;
-    while ((1 << log2M) != water->M)
+    int log2M = 0;
+    while (water->M != (1 << log2M))
         ++log2M;
     for (row = 0; row < water->N; ++row)
         FFT(H + row * water->M, log2M, 1, rg.fftBitswap, rg.fftTrigTable);
-    columnData = H;
-    for (column = 0; column < water->M; ++column, ++columnData)
-        FFT(columnData, log2N, water->M, rg.fftBitswap, rg.fftTrigTable);
+    for (column = 0; column < water->M; ++column)
+        FFT(H + column, log2N, water->M, rg.fftBitswap, rg.fftTrigTable);
 }
 
 // PINNED 1002c620: overwrite real components with heights before differencing.

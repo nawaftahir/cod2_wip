@@ -280,7 +280,7 @@ static void R_SkinCachedVerticesDx7(int vertCount, const XVertexInfo *src, int s
         MatrixTransformVector43(in->offset, (const float (*)[3])axis, vertex->xyz);
         vertex->texCoord[0] = in->texCoordX;
         vertex->texCoord[1] = in->texCoordY;
-        AxisTransformVector(normalAxis, in->normal[0], in->normal[1], in->normal[2], normal);
+        { float yn = in->normal[1]; float zn = in->normal[2]; float xn = in->normal[0]; AxisTransformVector(normalAxis, xn, yn, zn, normal); }
         R_LightCachedVertex(normal, in->color, lights, lightCount, vertex->color.array);
     }
     R_UploadCachedVertices(baseVert, vertCount * sizeof(*out), out, sizeof(*out));
