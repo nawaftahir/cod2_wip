@@ -3144,7 +3144,6 @@ void RB_ExecuteRenderCommands(const void *data)
 #include <setjmp.h>
 
 // 1.3 only. Names unconfirmed; PINNED 10034350 and 10034370.
-static const void *s_renderThreadData;
 
 void RB_RenderFrame(const void *data)
 {
@@ -3155,6 +3154,8 @@ void RB_RenderFrame(const void *data)
 
 void RB_RenderThread()
 {
+    // retail keeps this as a function-local static (109be67c)
+    static const void *s_renderThreadData;
     while (setjmp(*(jmp_buf *)ri.Sys_GetValue(2)))
     {
         if (s_renderThreadData)
