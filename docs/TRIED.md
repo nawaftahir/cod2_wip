@@ -6068,3 +6068,5 @@ Reverted all.
 - 2026-12-02 gfx-e R_DownsamplePixelData: bytesPerPixel copied to a local first: identical. Reverted.
 - 2026-12-02 gfx-e FFT: param renamed input, body works on a local copy 'data = input', radix-4 pa = input (no volatile): R_WaterFFT 192 size change (51.3%), same as every no-volatile form. Reverted. Cubemap/DrawConsoleText: retail stores no local into a param slot (only lea of maxChars), so the param-slot lever has no target there.
 - 2026-12-02 gfx-e Image_GenerateCubemapFunction direction block-scoped in the row loop: identical (166). Reverted. Note: ours has direction at [esp+0x14] and origin at [esp+0x48]; retail has them the other way (origin 0x14, direction 0x40).
+- 2026-12-02 gfx-e Image_GenerateCubemapFunction rowBase VectorMA moved inside the row loop: 643 (worse). Reverted.
+- 2026-12-02 gfx-e R_ImageList_f: 'const float smallSizeKB = 10.0f;' declared first in the fn and used in the compare: identical (pool order unchanged; constant-propagated, a declaration is not a first use).
