@@ -1503,7 +1503,7 @@ skinned:
     memcpy(sceneEnt->surfs, surfBuffer, size);
     sceneEnt->surfCount = surfaceCount;
     if (r_xdebug->current.integer)
-        R_DebugModelSurfaces(sceneEnt, ent, obj);
+        R_DebugModelSurfaces(sceneEnt, ent, sceneEnt->u.obj);
     if (boneCount == 1)
     {
         SkinRigidXModelCmd command;

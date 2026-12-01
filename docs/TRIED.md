@@ -6205,3 +6205,4 @@ All reverted.
   Builds: inputs as an __m128 vecIn[3] array: identical to v6 (scalarised). position computed before the input loads: -16 B, drift. + coords late: 576, 516. + normalIn staged in vertex.normal: 544, frame 0x78. normalIn homed in vertex.normal for both uses (no normalIn local): 544, frame 0x78, 497. + position streamed via vertex.xyzw: 560. + texCoord streamed via vertex.texCoord: 576 slot, 520, frame 0x78. All reverted.
 2026-12-02 gfx-b v6 BlendedSse (1842102) bone rows as named __m128 locals, transforms open-coded: normal/binormal loaded late 560 B drift; all inputs loaded at the top (offset, rows, normal, tangent, binormal): 576, 511, frame still 0x48. Reverted. v6 parked.
 2026-12-02 gfx-b R_SkinSceneDObj matOffset loop reads sceneEnt->u.obj (not the spilled obj): 390 -> 388, 1.3 1842125 -> 1842126. Kept.
+2026-12-02 gfx-b R_SkinSceneDObj R_DebugModelSurfaces gets sceneEnt->u.obj: 388 -> 385, 1.3 1842126 -> 1842129. Kept.
