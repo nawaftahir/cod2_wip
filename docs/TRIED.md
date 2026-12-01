@@ -6212,3 +6212,9 @@ All reverted.
 - Not tried: `/ 8.0f` spellings. They emit the same 0.125 constant, so the order within one TU cannot change which TU holds the copy.
 2026-12-02 gfx-d round 11 codegen log (KNOWLEDGE same day). RB_AverageLightColors: stand-in removed: codegen #420, 1.3 1842125 -> 1841939 (34 fns change); stand-in XSurfaceFreeBuffers instead of XSurfaceTransfer: identical to base. Reverted.
 2026-12-02 gfx-d round 12 RB_AverageLightColors stand-in to the inlined leaf RB_IsLogging: codegen #420 (= no stand-in), 1.3 1841939. Reverted. Level rule in KNOWLEDGE same day.
+2026-12-02 gfx-d round 13 search for a dropped 0.125 helper in rb_backend / r_xsurface:
+- Mac 1.3 MP decompile (refrences/cod2-mp-macho/PC/gfx_d3d): rb_backend.c, r_xsurface*.c have no 0.125, /8 or 0.0625 term. Mac-only helpers checked: RB_SetClipSpaceVertex, RB_SetVertex3DWorld, RB_SetLineVertex, RB_WriteQuadIndices, RB_WriteLineQuadIndices, RB_CheckTessOverflow4, RB_BeginSurface2D, XSurfaceTransformPosWeighted, plus the benchmark set RB_TestFillPass3D(_impl) and RB_BenchmarkRepeatedCalls_impl (constants 0, 1, 90, 0.9, 60 only).
+- Mac 0.125 users match ours exactly: r_dpvs (x4), r_init particle cloud, rb_light (avg *0.125f*0.5f, ambient).
+- KisakCOD: rb_backend 0.125 is the CoD4 glyph pop/resize in RB_DrawTextWithCursor, not CoD2; xmodel.cpp trace DIST_EPSILON 0.125 is a double, and there is no trace code in the gfx dll.
+- Folded constants: /O2 without fast fp does not fold x*0.5f*0.25f, so no rb_backend function in the level can carry a hidden 0.125.
+No real helper found; nothing restored. The 0.125 slot stays open: no source in the references explains retail's be34 owner.
