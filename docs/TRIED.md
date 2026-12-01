@@ -5897,3 +5897,4 @@ Reverted all.
 2026-12-02 RB_SetIndexData 1.3 flags: ->used ? KEPT (exact); flags inline in the Lock call: inert; '!overflow && offset': size change 54%.
 2026-12-02 R_CreateDevice 1.3 flags 'multithreaded *= MT; HW + multithreaded': 163 -> 304. Reverted.
 - 2026-12-02 gfx-e R_GetConsoleIcon (1.3, 276): `unsigned int entry = (unsigned short)string[index]`: identical; `int value = (unsigned char)entry`: 288 (+12). Reverted. Retail loads the word as `xor ecx,ecx; mov cx,[..]` then copies to eax for value; ours movzx. Value slot cause (string home reuse) still open.
+- 2026-12-02 gfx-e R_SetPicmip (1.3, 153): gfxow GAIN=1 walk run; `changed = true` moved between `picmip = minPicmip` and the global store: identical. Reverted.
