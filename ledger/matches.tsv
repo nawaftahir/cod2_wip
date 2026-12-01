@@ -343,6 +343,7 @@ addr	size	source	symbol	name	tag
 0x0040c840	89	src/radiant/EntityListDlg.cpp	??1CEntityListDlg@@UAE@XZ	CEntityListDlg::~CEntityListDlg	SUPPORTED
 0x0040c8a0	49	src/radiant/EntityListDlg.cpp	?DoDataExchange@CEntityListDlg@@MAEXPAVCDataExchange@@@Z	CEntityListDlg::DoDataExchange	SUPPORTED
 0x0040c8e0	6	src/radiant/EntityListDlg.cpp	?GetMessageMap@CEntityListDlg@@MBEPBUAFX_MSGMAP@@XZ	CEntityListDlg::GetMessageMap	SUPPORTED
+0x0040c8f0	116	src/radiant/EntityListDlg.cpp	?FUN_0040c8f0@CEntityListDlg@@IAEXXZ	CEntityListDlg::FUN_0040c8f0	UNNAMED
 0x0040c970	407	src/radiant/EntityListDlg.cpp	?OnInitDialog@CEntityListDlg@@MAEHXZ	CEntityListDlg::OnInitDialog	SUPPORTED
 0x0040cb10	387	src/radiant/EntityListDlg.cpp	?OnSelchangedTreeEntity@CEntityListDlg@@IAEXPAUtagNMHDR@@PAJ@Z	CEntityListDlg::OnSelchangedTreeEntity	SUPPORTED
 0x0040cca0	1	src/radiant/EntityListDlg.cpp	_FUN_0040cca0	FUN_0040cca0	UNNAMED
@@ -1749,6 +1750,7 @@ addr	size	source	symbol	name	tag
 0x00463e90	13	src/radiant/eclass.cpp	?FUN_00463e90@@YAXPAUeclass_t@@@Z	FUN_00463e90	SUPPORTED
 0x00463ea0	712	src/radiant/eclass.cpp	?FUN_00463ea0@@YAXPBDH@Z	FUN_00463ea0	SUPPORTED
 0x00464170	1526	src/radiant/eclass.cpp	?FUN_00464170@@YAXPAD@Z	FUN_00464170	SUPPORTED
+0x00464770	188	src/radiant/eclass.cpp	?FUN_00464770@@YAPAUeclass_t@@PBDH@Z	FUN_00464770	UNNAMED
 0x00464830	251	src/radiant/eclass.cpp	?FUN_00464830@@YA_NPBD@Z	FUN_00464830	UNNAMED
 0x00464af0	13	src/radiant/eclass.cpp	?GetAt@CStringList@@QAEAAV?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@PAU__POSITION@@@Z	CStringList::GetAt	SUPPORTED
 0x00464b00	4	src/radiant/eclass.cpp	?GetCount@CStringList@@QBEHXZ	CStringList::GetCount	SUPPORTED

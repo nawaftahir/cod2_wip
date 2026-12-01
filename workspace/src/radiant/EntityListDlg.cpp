@@ -136,17 +136,15 @@ extern "C" void FUN_0040cca0() {}
 void CEntityListDlg::FUN_0040c8f0()
 {
     HTREEITEM hItem = m_treeEntity.GetSelectedItem();
-    if (hItem == NULL)
+    if (hItem)
     {
-        g_nUpdateBits = -1;
-        return;
-    }
-    entlist_owner_t *pEntity = reinterpret_cast<entlist_owner_t *>(m_treeEntity.GetItemData(hItem));
-    if (pEntity != NULL)
-    {
-        FUN_0046fbe0(true);
-        for (entlist_brush_t *b = pEntity->brushes.onext; b != &pEntity->brushes; b = b->onext)
-            FUN_0046f0b0(reinterpret_cast<brush_t *>(b), true, true, true);
+        entlist_owner_t *pEntity = reinterpret_cast<entlist_owner_t *>(m_treeEntity.GetItemData(hItem));
+        if (pEntity)
+        {
+            FUN_0046fbe0(true);
+            for (entlist_brush_t *b = pEntity->brushes.onext; b != &pEntity->brushes; b = b->onext)
+                FUN_0046f0b0(reinterpret_cast<brush_t *>(b), true, true, true);
+        }
     }
     g_nUpdateBits = -1;
 }

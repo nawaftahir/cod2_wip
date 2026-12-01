@@ -730,10 +730,15 @@ eclass_t *FUN_00464770(const char *name, int hasBrushes)
 		if (!_stricmp(name, e->name))
 			return e;
 	if (hasBrushes)
+	{
 		sprintf(init, "/*QUAKED %s (0 0.5 0) ?\nNot found in source.\n", name);
+		e = FUN_00463860(init);
+	}
 	else
+	{
 		sprintf(init, "/*QUAKED %s (0 0.5 0) (-8 -8 -8) (8 8 8)\nNot found in source.\n", name);
-	e = FUN_00463860(init);
+		e = FUN_00463860(init);
+	}
 	FUN_00463e40(e, &eclass);
 	return e;
 }
