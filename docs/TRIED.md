@@ -5921,3 +5921,13 @@ Reverted all.
 2026-12-02 R_CreateDevice 1.3 'DWORD behavior = HW + (enabled != 0) * MT' local then pass: 163 -> 298. Reverted.
 2026-12-02 RB_GaussianFilterImage 1.3 sourceImage load hoisted above RB_VirtualToSceneRadius (retail loads esi at top, stores after the pushes): inert (152). Reverted.
 2026-12-02 RB_GaussianFilterImage 1.3 filter.sourceImage stored first (before finalTarget): 152 -> 85 KEPT.
+2026-12-02 gfx-b R_SkinSceneDObj (Mac shape): one function-scope loop index 'i' shared by both loops: inert. No state local (cullState cast at each use): inert. Reverted.
+2026-12-02 gfx-b R_AddXModelSurfaces ent local declared after the loop: fn 304 -> 288 slot, drift 49.7%. Reverted.
+2026-12-02 gfx-b R_PreSkinStaticSurface: staticSurfs + surfaceIndex form: inert; one top 'out' shared by the cached path (cast) and the skinned path: inert. Reverted.
+2026-12-02 gfx-b R_SkinSceneDObj surfBuffer..surfCount in a block scope: inert. Reverted.
+2026-12-02 gfx-b R_SkinXSurfaceBlendedDx7Sse no dst copy (out stepped directly; retail spills out to the loop slot [esp+0x14]): 342 -> 371. Reverted.
+2026-12-02 gfx-b XSurfaceOptimizeRigid: size as (ternary) * vertCount: inert; no vb local (&surface->surfRigid.vb in the call): inert. Reverted.
+2026-12-02 gfx-b R_AddXModelSurfaces full Mac shape (no sceneEnt local, scene.sceneEnts[entIndex] at each use, three debug-string calls): 175 -> 288, 1.3 99.206 -> 96.834. Reverted.
+2026-12-02 gfx-b R_AddXModelSurfaces no sceneEnt local only: 175 -> 255, drift 96.836. Reverted.
+2026-12-02 gfx-b R_SkinXModel 'for (surfPos = surfBuffer, index = 0; ...)': size +16, drift 48.9. Reverted.
+2026-12-02 gfx-b R_SkinXSurfaceBlendedDx7Sse local order: (remaining, in, dst): 342 -> 337, total -14; (in, remaining, dst): 342 -> 331 but R_SkinXSurfaceSkinned 154 -> 172 (callee body moves the caller), total -8. Rejected. Lead: Dx7Sse's local order moves Skinned's bytes; find a Dx7Sse order that gains in both.
