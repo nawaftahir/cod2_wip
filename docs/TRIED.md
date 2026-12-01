@@ -5892,3 +5892,4 @@ Reverted all.
 - 2026-12-02 XSurfaceGetVerts common path: texCoord block before the normal block: fn 200 -> 228. Reverted.
 - 2026-12-02 helper-form batch on dccd20dc: RB_TessSunBillboardDx7 VectorCopy(clip, xyz) 53 -> 49 KEPT; inert: R_CreateParticleCloudBuffer VectorCopy, R_SortGfxAabbTree VectorCopy x6, Image_GenerateCubemapFunction VectorClear x3, R_CreateShadowCookie VectorLengthSquared, R_FinishLoadingAabbTrees_r ClearBounds, R_SkinXSurfaceBlended VectorScale; worse: RotatePointAroundVector VectorCopy 62 -> 74, R_LoadSurfaces Vector2Copy tex/lmap 603 -> 756, R_MarkFragments VectorNegate 769 -> 1012.
 2026-12-02 client header helpers: I_sel as client ternary KEPT (R_WaterMipmaps 52 -> 7, 1.3 1839886 -> 1839931). I_clamp as client nested I_sel: size change, 48.9%, reverted.
+2026-12-02 RB_SetIndexData late ebx save: assignment inside the if for Lock result, lockBytes copy local: inert; baseIndex dropped (offset >> 1 at return): 159 -> 248. Reverted.
