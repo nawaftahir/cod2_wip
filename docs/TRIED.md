@@ -5989,3 +5989,4 @@ Reverted all.
 - KEPT 2026-12-02 gfx-e R_GetConsoleIcon: loop reads through a local copy 'const short *text = string' (return text + index): 276 -> 234, 1.3 99.255 -> 99.257%.
 - 2026-12-02 gfx-e R_DrawConsoleText: text local copy of string for the loop: identical; plus &maxChars (no stringRemaining): still 480 (16 short). R_GetConsoleIcon value via 'int value = entry; value &= 255': identical. Reverted.
 - 2026-12-02 gfx-e R_DownsamplePixelData: src read through a local copy (in): identical. Reverted.
+- 2026-12-02 gfx-e Image_LoadWavelet: fileHeader read through a local copy for the flags/dims[2] test: identical. Reverted.
