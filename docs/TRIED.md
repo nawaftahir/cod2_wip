@@ -6272,3 +6272,7 @@ All reverted.
 - KisakCOD: rb_backend 0.125 is the CoD4 glyph pop/resize in RB_DrawTextWithCursor, not CoD2; xmodel.cpp trace DIST_EPSILON 0.125 is a double, and there is no trace code in the gfx dll.
 - Folded constants: /O2 without fast fp does not fold x*0.5f*0.25f, so no rb_backend function in the level can carry a hidden 0.125.
 No real helper found; nothing restored. The 0.125 slot stays open: no source in the references explains retail's be34 owner.
+- 2026-12-02 (gfx-a) round 23:
+  - R_IsShadowReceiverOutside (10): `float c1 = plane->coeffs[1]` read first: 73. coeffs local after side: inert (round 22).
+  - R_SetShadowViewParms (6, projectedMins/Maxs slots swapped vs retail): declaration order swapped: inert (equal weights, order not from declaration).
+  - R_CreateShadowCookie (488) cold re-read lever (lane B): `scene.def.entities[entIndex]` in the debug block instead of `ent`: size +16; `scene.sceneEnts[entIndex].cent` for CG_CullIn: size +32. Reverted. No other cold paths with spilled locals in my unmatched fns.
