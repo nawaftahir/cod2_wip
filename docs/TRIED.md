@@ -5952,3 +5952,4 @@ Reverted all.
 2026-12-02 gfx-c R_PortalClipPlanes normal-plane block via R_DpvsPlaneSetDistAndSides(plane, winding[index], 0.001f): PortalClipPlanes -> 32, 1840727. Reverted.
 2026-12-02 gfx-c KEPT R_AddBevelPlanes: bevel plane dist + sides via R_DpvsPlaneSetDistAndSides(&planes[planeCount], bevelVerts[index], 0.001f): 231 -> 177, 1.3 1840757 -> 1840812 (99.209%).
 2026-12-02 gfx-c R_AddBevelPlanes (on 5265ed79) bevel test DotProduct(windingNormals[v], coeffs): 177 -> 181. Reverted. Left: retail pushes the R_GetSidePlaneNormals args inside the 4th unrolled unproject.
+2026-12-02 gfx-c KEPT R_CreateOccluderEdgePlane: dist + sides via R_DpvsPlaneSetDistAndSides(plane, v0, 0.0f), frontal after: 13 -> 11, 1.3 1841008 (99.220%, on merged gfx/13).
