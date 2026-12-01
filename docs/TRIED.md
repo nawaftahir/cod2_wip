@@ -6320,3 +6320,4 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 | R23 | R_RecoverLostDevice: for(i<1) around sunSprite store | inert 34 | reverted |
 | R24 | RB_RenderDrawSurfList: flagged (loop-header) labels logged, ours = one (0x97/0x9b); retail and ours both have only the one loop-head pad (lea ecx,[ecx+0]) | alignment is not the 234 B cause; it is block layout | no edit |
 | R24 | R_RecoverLostDevice calls R_OptimizeAllModels (Mac decompile) instead of R_FinishLoadingModels | inert 34 | reverted |
+| R25 | read c2 writers 0x10718a2e / 0x10731249 | loop restructure + flag inheritance on block fold; no source shape on the R_RecoverLostDevice path | parked |
