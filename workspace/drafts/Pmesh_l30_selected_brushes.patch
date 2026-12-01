@@ -1,0 +1,711 @@
+--- a/workspace/src/radiant/Pmesh.cpp
++++ b/workspace/src/radiant/Pmesh.cpp
+@@ -168,8 +168,8 @@
+ 
+ class CSelectObject; struct qeglobals_t { unsigned char pad_00[0x18]; int d_gridsize; unsigned char pad_1c[0x5c - 0x1c]; HWND d_hwndStatus; unsigned char pad_60[0x68 - 0x60]; float d_points[2048][3]; int d_numpoints; unsigned char pad_606c[0x8070 - 0x606c]; int d_num_move_points; float *d_move_points[4096]; float field_c074[16384][3]; int field_3c074; float field_3c078[16384][3]; int field_6c078; unsigned char pad_6c07c[0x6cb84 - 0x6c07c]; int d_select_count; brush_t *d_select_order[2]; unsigned char pad_6cb90[0x6cb9c - 0x6cb90]; int d_select_mode; CSelectObject *selectObject; };
+ extern qeglobals_t g_qeglobals;
+-extern brush_t DAT_010a44b4;
+ extern brush_t selected_brushes;
++
+ int __fastcall FUN_00429df0(void *, int value);
+ void FUN_0042a0a0(patchMesh_t *p, PatchControl *c, bool weld);
+ void FUN_0042a3a0(patchMesh_t *p, int row, bool bMulti);
+@@ -1186,7 +1186,7 @@
+     }
+     else if (nOrientation == 1)
+         nSecond = 2;
+-    brush_t *sel = DAT_010a44b4.next;
++    brush_t *sel = selected_brushes.next;
+     brushdef_t *b = sel->def;
+     entity_t *owner = sel->owner;
+     int xStep = (int)b->mins[nFirst];
+@@ -1502,7 +1502,7 @@
+ {
+     if (!QE_SingleBrush_Pmesh())
+         return;
+-    brush_t *sel = DAT_010a44b4.next;
++    brush_t *sel = selected_brushes.next;
+     entity_t *owner = sel->owner;
+     brushdef_t *b = sel->def;
+     patchMesh_t *p = MakeNewPatch();
+@@ -1663,7 +1663,7 @@
+     }
+     else if (nOrientation == 1)
+         nSecond = 2;
+-    brush_t *sel = DAT_010a44b4.next;
++    brush_t *sel = selected_brushes.next;
+     brushdef_t *b = sel->def;
+     entity_t *owner = sel->owner;
+     int xStep = (int)b->mins[nFirst];
+@@ -1876,7 +1876,7 @@
+ // Retail 0x0042a040: add a control to the selection list (front if the patch is the first selected brush's).
+ void FUN_0042a040(patchMesh_t *p, PatchControl *c)
+ {
+-    if (g_qeglobals.d_num_move_points != 0 && p->cache_3828 == DAT_010a44b4.next->def && DAT_010a44b4.prev != DAT_010a44b4.next)
++    if (g_qeglobals.d_num_move_points != 0 && p->cache_3828 == selected_brushes.next->def && selected_brushes.prev != selected_brushes.next)
+     {
+         memmove(&g_qeglobals.d_move_points[1], &g_qeglobals.d_move_points[0], g_qeglobals.d_num_move_points * 4);
+         g_qeglobals.d_move_points[0] = (float *)c;
+@@ -1896,7 +1896,7 @@
+     FUN_0042a040(p, pt);
+     if ((!PREFS_BYTE(0x2e4) && !PREFS_BYTE(0x2e5)) || !bWeld)
+         return;
+-    for (brush_t *b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
++    for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
+     {
+         if (!b->patch)
+             continue;
+@@ -2008,7 +2008,7 @@
+     if (g_qeglobals.d_select_mode != 1 && g_qeglobals.d_select_mode != 4)
+         return false;
+     bool done = false;
+-    for (brush_t *b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
++    for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
+     {
+         if (b->patch)
+         {
+@@ -2029,7 +2029,7 @@
+         DAT_012334b8 = 1;
+         return;
+     }
+-    for (brush_t *b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
++    for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
+     {
+         if (!b->patch)
+             continue;
+@@ -2110,7 +2110,7 @@
+         p[1] += delta[1];
+         p[2] += delta[2];
+     }
+-    for (brush_t *b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
++    for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
+     {
+         if (!b->patch)
+             continue;
+@@ -2178,8 +2178,8 @@
+ }
+ 
+ extern HWND g_hwndCheck_01234004;
+-extern brush_t DAT_010a44b4;
+ extern brush_t selected_brushes;
++
+ void FUN_0042ae30(patchMesh_t *patch, float offset);
+ 
+ // Retail 0x0042ae30: raise every unlocked control point by its falloff weight times delta.
+@@ -2217,7 +2217,7 @@
+ {
+     if (SendMessageA(g_hwndCheck_01234004, 0xf0, 0, 0))
+         FUN_0042aed0(&DAT_010a44dc, offset);
+-    FUN_0042aed0(&DAT_010a44b4, offset);
++    FUN_0042aed0(&selected_brushes, offset);
+ }
+ 
+ extern bool FUN_0044f630(brushdef_t *b);
+@@ -2229,7 +2229,7 @@
+     float frac;
+     unsigned char info[4];
+     float best = 3.4028235e38f;
+-    for (brush_t *b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
++    for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
+     {
+         if (b->patch && !b->hiddenBrush && !FUN_0044f630(b->def)
+             && FUN_00436dc0(origin, dir, b->patch, &frac, 0, 0, info, 0) && best > frac)
+@@ -2340,7 +2340,7 @@
+ {
+     if (SendMessageA(g_hwndCheck_01234004, 0xf0, 0, 0))
+         FUN_0042b640(&DAT_010a44dc, flags, point, delta, func);
+-    FUN_0042b640(&DAT_010a44b4, flags, point, delta, func);
++    FUN_0042b640(&selected_brushes, flags, point, delta, func);
+ }
+ 
+ // Retail 0x0042b6d0, 14 B. Isolated exact MATCH in run 42070669799.
+@@ -2546,7 +2546,7 @@
+     Undo_GeneralStart("patch painting");
+     if (SendMessageA(g_hwndCheck_01234004, 0xf0, 0, 0))
+         FUN_0042bd10(&DAT_010a44dc);
+-    FUN_0042bd10(&DAT_010a44b4);
++    FUN_0042bd10(&selected_brushes);
+     return true;
+ }
+ 
+@@ -2585,7 +2585,7 @@
+         DAT_01233b68.FUN_00401df0(2);
+     if (SendMessageA(g_hwndCheck_01234004, 0xf0, 0, 0))
+         FUN_0042bde0(&DAT_010a44dc);
+-    FUN_0042bde0(&DAT_010a44b4);
++    FUN_0042bde0(&selected_brushes);
+     Undo_End();
+ }
+ 
+@@ -3113,7 +3113,7 @@
+     g_qeglobals.d_num_move_points = 0;
+     g_qeglobals.field_3c074 = 0;
+     g_qeglobals.field_6c078 = 0;
+-    for (brush_t *b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
++    for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
+     {
+         if (!b->patch)
+             continue;
+@@ -3147,7 +3147,7 @@
+     g_qeglobals.d_num_move_points = 0;
+     g_qeglobals.field_3c074 = 0;
+     g_qeglobals.field_6c078 = 0;
+-    for (brush_t *b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
++    for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
+     {
+         if (b->patch)
+         {
+@@ -3322,7 +3322,7 @@
+     else if (mode == 0xa)
+         FUN_0042beb0();
+     DAT_011298b4 = 0;
+-    for (brush_t *b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
++    for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
+     {
+         if (b->patch)
+             b->patch->field_06 = 0;
+@@ -3386,7 +3386,7 @@
+                 count = FUN_0042c3f0(b->patch->def, center, radius1, radius2, inner, 16, outer, 16, &color, count, 1362, verts);
+         }
+     }
+-    for (b = DAT_010a44b4.next; b && b != &DAT_010a44b4; b = b->next)
++    for (b = selected_brushes.next; b && b != &selected_brushes; b = b->next)
+     {
+         if (b->patch)
+             count = FUN_0042c3f0(b->patch->def, center, radius1, radius2, inner, 16, outer, 16, &color, count, 1362, verts);
+@@ -3394,7 +3394,7 @@
+     if (count)
+         (*FUN_0059c460)(count / 2, 1, verts);
+     count = 0;
+-    for (b = DAT_010a44b4.next; b && b != &DAT_010a44b4; b = b->next)
++    for (b = selected_brushes.next; b && b != &selected_brushes; b = b->next)
+     {
+         if (b->patch)
+             count = FUN_0042c790(b->patch->def, center, radius1, radius2, count, 1362, verts);
+@@ -4000,7 +4000,7 @@
+ // Retail 0x00430ff0: spread the controls of every selected patch evenly along its rows.
+ void FUN_00430ff0()
+ {
+-    for (brush_t *b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
++    for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
+     {
+         if (!b->patch)
+             continue;
+@@ -4034,7 +4034,7 @@
+ // Retail 0x004311a0: spread the controls of every selected patch evenly along its columns.
+ void FUN_004311a0()
+ {
+-    for (brush_t *b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
++    for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
+     {
+         if (!b->patch)
+             continue;
+@@ -4069,7 +4069,7 @@
+ void FUN_00431360(bool bInsert, bool bColumn, bool bFirst)
+ {
+     bool bUpdate = false;
+-    for (brush_t *b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
++    for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
+     {
+         if (!b->patch)
+             continue;
+@@ -4099,7 +4099,7 @@
+ // Retail 0x00431490: grow every selected patch by whole rows and columns.
+ void FUN_00431490(int nCols, int nRows)
+ {
+-    for (brush_t *b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
++    for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
+     {
+         if (!b->patch)
+             continue;
+@@ -4331,7 +4331,7 @@
+ void FUN_00432bb0()
+ {
+     bool bUpdate = false;
+-    for (brush_t *b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
++    for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
+     {
+         if (!b->patch)
+             continue;
+@@ -4355,7 +4355,7 @@
+ void FUN_00432ca0(bool bFlipWidth)
+ {
+     bool bUpdate = false;
+-    for (brush_t *b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
++    for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
+     {
+         if (!b->patch)
+             continue;
+@@ -4424,15 +4424,15 @@
+ // Retail 0x00432f60: set texture coordinates of every selected patch (mode 1 = by length, 2 = even grid).
+ void FUN_00432f60(float scaleS, float scaleT, int mode)
+ {
+-    brush_t *b = DAT_010a44b4.next;
+-    while (b != &DAT_010a44b4 && !b->patch)
++    brush_t *b = selected_brushes.next;
++    while (b != &selected_brushes && !b->patch)
+         b = b->next;
+-    if (b == &DAT_010a44b4)
++    if (b == &selected_brushes)
+         return;
+     FUN_004433b0();
+     Undo_GeneralStart("Patch set texturing");
+-    Undo_AddBrushList((selbrush_t *)&DAT_010a44b4);
+-    for (b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
++    Undo_AddBrushList((selbrush_t *)&selected_brushes);
++    for (b = selected_brushes.next; b != &selected_brushes; b = b->next)
+     {
+         if (!b->patch)
+             continue;
+@@ -4522,14 +4522,14 @@
+         p->cache_3824 = FUN_004267d0(p, DAT_01128d94, NULL, NULL);
+         p->version++;
+     }
+-    FUN_00443f80((selbrush_t *)&DAT_010a44b4);
++    FUN_00443f80((selbrush_t *)&selected_brushes);
+     Undo_End();
+ }
+ 
+ // Retail 0x00433910: apply a texture rotate, shift and scale to every selected patch.
+ void FUN_00433910(texdef_t *info)
+ {
+-    for (brush_t *b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
++    for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
+     {
+         if (!b->patch)
+             continue;
+@@ -4702,15 +4702,15 @@
+ // Retail 0x00434190: natural or cap texturing on every selected patch, as one undo step.
+ void FUN_00434190(bool bCap, bool bCycle, float fScaleS, float fScaleT)
+ {
+-    brush_t *b = DAT_010a44b4.next;
+-    while (b != &DAT_010a44b4 && !b->patch)
++    brush_t *b = selected_brushes.next;
++    while (b != &selected_brushes && !b->patch)
+         b = b->next;
+-    if (b == &DAT_010a44b4)
++    if (b == &selected_brushes)
+         return;
+     FUN_004433b0();
+     Undo_GeneralStart(bCycle ? "Patch cap texturing" : "Patch natural texturing");
+-    Undo_AddBrushList((selbrush_t *)&DAT_010a44b4);
+-    for (b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
++    Undo_AddBrushList((selbrush_t *)&selected_brushes);
++    for (b = selected_brushes.next; b != &selected_brushes; b = b->next)
+     {
+         if (!b->patch)
+             continue;
+@@ -4721,7 +4721,7 @@
+         else
+             Patch_Naturalize(b->patch->def);
+     }
+-    FUN_00443f80((selbrush_t *)&DAT_010a44b4);
++    FUN_00443f80((selbrush_t *)&selected_brushes);
+     Undo_End();
+ }
+ 
+@@ -4729,14 +4729,14 @@
+ void FUN_00434290()
+ {
+     brush_t *b; bool any = false;
+-    for (b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
++    for (b = selected_brushes.next; b != &selected_brushes; b = b->next)
+         if (b->patch) { any = true; break; }
+     if (!any)
+         return;
+     FUN_004433b0();
+     Undo_GeneralStart("Patch lightmap texturing");
+-    Undo_AddBrushList((selbrush_t *)&DAT_010a44b4);
+-    for (b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
++    Undo_AddBrushList((selbrush_t *)&selected_brushes);
++    for (b = selected_brushes.next; b != &selected_brushes; b = b->next)
+     {
+         if (!b->patch)
+             continue;
+@@ -4744,7 +4744,7 @@
+         assert( b->patch->def == b->def->patch );
+         FUN_004270e0(b->patch->def);
+     }
+-    FUN_00443f80((selbrush_t *)&DAT_010a44b4);
++    FUN_00443f80((selbrush_t *)&selected_brushes);
+     Undo_End();
+ }
+ 
+@@ -4753,7 +4753,7 @@
+ {
+     const hitplane_t *pl = (const hitplane_t *)planes;
+     bool bChanged = false;
+-    for (brush_t *b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
++    for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
+     {
+         if (!b->patch)
+             continue;
+@@ -4905,7 +4905,7 @@
+     }
+     FUN_004433b0();
+     Undo_GeneralStart("Patch thicken");
+-    Undo_AddBrushList((selbrush_t *)&DAT_010a44b4);
++    Undo_AddBrushList((selbrush_t *)&selected_brushes);
+     Patch_MeshNormals(p);
+     patchMesh_t *dup = FUN_00434880(p);
+     for (int x = 0; x < p->width; x++)
+@@ -4920,8 +4920,8 @@
+     }
+     FUN_004269d0(dup, true);
+     dup->type_10 |= 0x4000;
+-    brush_t *nb = FUN_00458440((brushdef_t *)dup->cache_3828, DAT_010a44b4.next->owner);
+-    FUN_00459210(nb, &DAT_010a44b4);
++    brush_t *nb = FUN_00458440((brushdef_t *)dup->cache_3828, selected_brushes.next->owner);
++    FUN_00459210(nb, &selected_brushes);
+     if (bSeam)
+     {
+         vec3_t mins, maxs;
+@@ -5040,14 +5040,14 @@
+     dup->version++;
+     if (g_PatchDialog.GetSafeHwnd())
+         g_PatchDialog.GetPatchInfo();
+-    FUN_00443f80((selbrush_t *)&DAT_010a44b4);
++    FUN_00443f80((selbrush_t *)&selected_brushes);
+     Undo_End();
+ }
+ 
+ // Retail 0x004353d0: transpose every selected patch (swap rows and columns, flip winding).
+ void FUN_004353d0()
+ {
+-    for (brush_t *b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
++    for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
+     {
+         if (!b->patch)
+             continue;
+@@ -5069,14 +5069,14 @@
+ {
+     float saved[1025][3];
+     bool bWholeBrushes = false;
+-    brush_t *b = DAT_010a44b4.next;
+-    if (g_qeglobals.d_num_move_points > 0 && b != &DAT_010a44b4)
++    brush_t *b = selected_brushes.next;
++    if (g_qeglobals.d_num_move_points > 0 && b != &selected_brushes)
+     {
+         brush_t *c = b;
+         while (c->patch)
+         {
+             c = c->next;
+-            if (c == &DAT_010a44b4)
++            if (c == &selected_brushes)
+             {
+                 bWholeBrushes = true;
+                 break;
+@@ -5085,7 +5085,7 @@
+     }
+     if (!bWholeBrushes)
+     {
+-        for (; b != &DAT_010a44b4; b = b->next)
++        for (; b != &selected_brushes; b = b->next)
+         {
+             if (b->patch)
+             {
+@@ -5121,7 +5121,7 @@
+         for (int k = 0; k < 3; k++)
+             pt[k] = (float)(floor(pt[k] / (float)DAT_010bcd2c + 0.5) * (double)DAT_010bcd2c);
+     }
+-    for (b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
++    for (b = selected_brushes.next; b != &selected_brushes; b = b->next)
+     {
+         if (b->patch)
+         {
+@@ -5344,7 +5344,7 @@
+     else
+         Sys_Printf("No vertices are close enough to do Tolerant Weld\n");
+     g_qeglobals.d_num_move_points = 0;
+-    for (brush_t *b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
++    for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
+         if (b->patch)
+             FUN_004269d0(b->patch->def, true);
+     DAT_0123348c = -1;
+@@ -5393,7 +5393,7 @@
+     } while (++i < g_qeglobals.d_num_move_points);
+     g_qeglobals.d_num_move_points = 0;
+     g_qeglobals.field_6c078 = 0;
+-    for (brush_t *b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
++    for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
+         if (b->patch)
+             FUN_004269d0(b->patch->def, true);
+     DAT_0123348c = -1;
+@@ -5408,12 +5408,12 @@
+         Sys_Printf("can only connect patch vertices if only patches are selected\n");
+         return;
+     }
+-    if (DAT_010a44b4.next == &DAT_010a44b4)
++    if (selected_brushes.next == &selected_brushes)
+     {
+         Sys_Printf("can only connect patch vertices if only patches are selected\n");
+         return;
+     }
+-    for (brush_t *b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
++    for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
+     {
+         if (!b->patch)
+         {
+@@ -5471,7 +5471,7 @@
+     else
+         Sys_Printf("No vertices are close enough to do Tolerant Weld\n");
+     g_qeglobals.d_num_move_points = 0;
+-    for (brush_t *q = DAT_010a44b4.next; q != &DAT_010a44b4; q = q->next)
++    for (brush_t *q = selected_brushes.next; q != &selected_brushes; q = q->next)
+         if (q->patch)
+             FUN_004269d0(q->patch->def, true);
+     DAT_0123348c = -1;
+@@ -5486,12 +5486,12 @@
+         Sys_Printf("can only connect patch vertices if only patches are selected\n");
+         return;
+     }
+-    if (DAT_010a44b4.next == &DAT_010a44b4)
++    if (selected_brushes.next == &selected_brushes)
+     {
+         Sys_Printf("can only connect patch vertices if only patches are selected\n");
+         return;
+     }
+-    for (brush_t *b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
++    for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
+     {
+         if (!b->patch)
+         {
+@@ -5542,7 +5542,7 @@
+         pt[0] = v[0] * radius + cx;
+         pt[1] = v[1] * radius + cy;
+     }
+-    for (b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
++    for (b = selected_brushes.next; b != &selected_brushes; b = b->next)
+         if (b->patch)
+             FUN_004269d0(b->patch->def, true);
+     DAT_0123348c = -1;
+@@ -5556,10 +5556,10 @@
+     float color[4] = {0.3f, 0.8f, 0.6f, 1.0f};
+     if (DAT_012485bc > 0)
+         return;
+-    brush_t *b = DAT_010a44b4.next;
+-    if (b == &DAT_010a44b4)
++    brush_t *b = selected_brushes.next;
++    if (b == &selected_brushes)
+         return;
+-    for (; b != &DAT_010a44b4; b = b->next)
++    for (; b != &selected_brushes; b = b->next)
+     {
+         if (!b->patch)
+             return;
+@@ -5567,7 +5567,7 @@
+     if (g_qeglobals.d_numpoints < 2)
+         return;
+     g_qeglobals.d_numpoints = 0;
+-    for (b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
++    for (b = selected_brushes.next; b != &selected_brushes; b = b->next)
+     {
+         if (!b->patch)
+             continue;
+@@ -5624,10 +5624,10 @@
+     float oldPos[0x401][3];
+     if (PREFS_INT(0x26c) != 1)
+     {
+-        brush_t *b = DAT_010a44b4.next;
++        brush_t *b = selected_brushes.next;
+         for (;;)
+         {
+-            if (b == &DAT_010a44b4)
++            if (b == &selected_brushes)
+             {
+                 Sys_Printf("can only connect patch vertices if a patch selected\n");
+                 return;
+@@ -5682,9 +5682,9 @@
+             if (++i >= g_qeglobals.d_num_move_points)
+                 break;
+         }
+-        b = DAT_010a44b4.next;
++        b = selected_brushes.next;
+         g_qeglobals.d_num_move_points = 0;
+-        for (; b != &DAT_010a44b4; b = b->next)
++        for (; b != &selected_brushes; b = b->next)
+             if (b->patch)
+                 FUN_004269d0(b->patch->def, true);
+         DAT_0123348c = -1;
+@@ -5695,13 +5695,13 @@
+         FUN_00435e40();
+         return;
+     }
+-    brush_t *b = DAT_010a44b4.next;
+-    if (b != &DAT_010a44b4)
++    brush_t *b = selected_brushes.next;
++    if (b != &selected_brushes)
+     {
+         while (b->patch)
+         {
+             b = b->next;
+-            if (b == &DAT_010a44b4)
++            if (b == &selected_brushes)
+             {
+                 FUN_00436170();
+                 return;
+@@ -5776,7 +5776,7 @@
+ {
+     int nFaces = 0;
+     int nBrushes = 0;
+-    for (brush_t *b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
++    for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
+     {
+         if (!b->patch || b->patch->def->type_10 != 0x40)
+             continue;
+@@ -5839,7 +5839,7 @@
+     int bestY = 0, y, x;
+     patchMesh_t *best = NULL;
+     int bestX = 0;
+-    for (brush_t *b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
++    for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
+     {
+         if (!b->patch || b->patch->def->type_10 != 0x40)
+             continue;
+@@ -5958,7 +5958,7 @@
+ {
+     PatchPair pair;
+     bool bUpdate = false;
+-    for (brush_t *b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
++    for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
+     {
+         if (!b->patch)
+             continue;
+@@ -6006,7 +6006,7 @@
+ void FUN_00438020()
+ {
+     bool bChanged = false;
+-    for (brush_t *b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
++    for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
+     {
+         if (!b->patch)
+             continue;
+@@ -6046,9 +6046,9 @@
+     int x, y;
+     bool bRemoved = false;
+     brush_t *b;
+-    for (b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
++    for (b = selected_brushes.next; b != &selected_brushes; b = b->next)
+     {
+-        if (!b->patch && DAT_010a44b4.next->next == &DAT_010a44b4 && FUN_00465d80(b->owner->def, "targetname"))
++        if (!b->patch && selected_brushes.next->next == &selected_brushes && FUN_00465d80(b->owner->def, "targetname"))
+             break;
+ #line 7604
+         assert( b->patch->def == b->def->patch );
+@@ -6063,7 +6063,7 @@
+             FUN_004269d0(p, bRemoved);
+         }
+     }
+-    if (b == &DAT_010a44b4)
++    if (b == &selected_brushes)
+     {
+         if (!bRemoved)
+             return;
+@@ -6101,8 +6101,8 @@
+     }
+     FUN_004433b0();
+     Undo_GeneralStart("delete");
+-    Undo_AddBrushList((selbrush_t *)&DAT_010a44b4);
+-    for (b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
++    Undo_AddBrushList((selbrush_t *)&selected_brushes);
++    for (b = selected_brushes.next; b != &selected_brushes; b = b->next)
+     {
+         entity_t *o = b->owner->def;
+         if (DAT_0109fdcc)
+@@ -6119,7 +6119,7 @@
+             Sys_Printf("Undo_AddEntity: no last undo.\n");
+     }
+     FUN_0046fb30();
+-    FUN_00443f80((selbrush_t *)&DAT_010a44b4);
++    FUN_00443f80((selbrush_t *)&selected_brushes);
+     Undo_End();
+     if (g_PatchDialog.GetSafeHwnd())
+         g_PatchDialog.GetPatchInfo();
+@@ -6362,7 +6362,7 @@
+     bool bWorld = false;
+     bool bOther = false;
+     entity_t *prev = NULL;
+-    for (brush_t *b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
++    for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
+     {
+         if (!b->patch)
+             return false;
+@@ -6385,25 +6385,25 @@
+     }
+     FUN_004433b0();
+     Undo_GeneralStart("weld meshes");
+-    Undo_AddBrushList((selbrush_t *)&DAT_010a44b4);
++    Undo_AddBrushList((selbrush_t *)&selected_brushes);
+     for (;;)
+     {
+-        brush_t *a = DAT_010a44b4.next;
+-        for (; a != &DAT_010a44b4; a = a->next)
++        brush_t *a = selected_brushes.next;
++        for (; a != &selected_brushes; a = a->next)
+         {
+             brush_t *b;
+-            for (b = a->next; b != &DAT_010a44b4; b = b->next)
++            for (b = a->next; b != &selected_brushes; b = b->next)
+             {
+                 if (!((b->def->patch->type_10 ^ a->def->patch->type_10) & 0x40) && FUN_004388b0(b, a))
+                     break;
+             }
+-            if (b != &DAT_010a44b4)
++            if (b != &selected_brushes)
+                 break;
+         }
+-        if (a == &DAT_010a44b4)
++        if (a == &selected_brushes)
+             break;
+     }
+-    FUN_00443f80((selbrush_t *)&DAT_010a44b4);
++    FUN_00443f80((selbrush_t *)&selected_brushes);
+     Undo_End();
+     if (g_PatchDialog.GetSafeHwnd())
+         g_PatchDialog.GetPatchInfo();
+@@ -6436,7 +6436,7 @@
+     assert( pNewBrush->owner == pm->symbiot->owner );
+ #line 7962
+     assert( pNewBrush->owner == owner->def );
+-    FUN_00459210(FUN_00458440((brushdef_t *)pNewBrush, owner), &DAT_010a44b4);
++    FUN_00459210(FUN_00458440((brushdef_t *)pNewBrush, owner), &selected_brushes);
+     if (col)
+         p->width = col + 1;
+     else
+@@ -6449,12 +6449,12 @@
+ {
+     FUN_004433b0();
+     Undo_GeneralStart("split patches");
+-    Undo_AddBrushList((selbrush_t *)&DAT_010a44b4);
++    Undo_AddBrushList((selbrush_t *)&selected_brushes);
+     bool bSplit = false;
+     for (;;)
+     {
+         brush_t *b;
+-        for (b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
++        for (b = selected_brushes.next; b != &selected_brushes; b = b->next)
+         {
+             if (!b->patch)
+                 continue;
+@@ -6488,10 +6488,10 @@
+                 Sys_Printf("can only split curves on odd rows and columns");
+             }
+         }
+-        if (b == &DAT_010a44b4)
++        if (b == &selected_brushes)
+             break;
+     }
+-    FUN_00443f80((selbrush_t *)&DAT_010a44b4);
++    FUN_00443f80((selbrush_t *)&selected_brushes);
+     Undo_End();
+     if (bSplit)
+     {
+@@ -6953,7 +6953,7 @@
+ // Q3 Patch_GetTextureName
+ const char *FUN_00434850()
+ {
+-    patch_t *pp = DAT_010a44b4.next->patch;
++    patch_t *pp = selected_brushes.next->patch;
+     if (pp)
+         return ((material_t *)(&pp->def->image_18)[DAT_01128d90])->name;
+     return "";

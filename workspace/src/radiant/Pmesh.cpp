@@ -5,7 +5,7 @@
 #include <string.h>
 #include "../universal/com_math.h"
 #include "../universal/assertive.h"
-
+#include <afxtempl.h>
 #define iassert(expr) \
     do { \
         static bool s_assertDisable; \
@@ -236,7 +236,7 @@ int R_Add3DLine(GfxPointVertex *verts, const float *p1, const float *p2, const v
 extern float DAT_01129878[4];
 void FUN_0042d720(patch_t *pm);
 void FUN_0042e7b0(const unsigned int *color, int width, patch_t *pm);
-struct patchTexInfo_proj { unsigned char pad[4]; float scale[2]; float shift[2]; float rotate; };
+
 struct selbrush_t;
 void Undo_AddBrushList(selbrush_t *list);
 void FUN_00443f80(selbrush_t *list);
@@ -3406,7 +3406,7 @@ void FUN_0042e290(const float *center)
 class CMainFrame;
 extern CMainFrame *g_pParentWnd;
 extern brush_t selected_brushes;
-extern CPtrArray g_ptrSelectedFaces;
+struct SelFace { brush_t *brush; void *face; int index; }; extern CArray<SelFace, const SelFace &> g_SelectedFaces;
 void UpdatePatchInspector();
 
 void FUN_0042ea50(patchMesh_t *p, const vec3_t v)
@@ -4279,11 +4279,13 @@ brushdef_t *FUN_00431890(const char **data_p, int version, bool bTerrain)
 // Retail 0x00432430: rotate the texture coordinates of a patch (selected points only in vertex mode).
 void FUN_00432430(patchMesh_t *p, float fAngle)
 {
+    vec3_t vMin, vMax;
+    Patch_CalcBounds(p, vMin, vMax, false);
     for (int i = 0; i < p->width; i++)
     {
         for (int j = 0; j < p->height; j++)
         {
-            if (g_qeglobals.d_select_mode == 4 && (g_qeglobals.d_num_move_points <= 0 || FUN_00429df0(0, (int)&p->ctrl[i][j]) == -1))
+            if (g_qeglobals.d_select_mode == 4 && FUN_00429df0(0, (int)&p->ctrl[i][j]) == -1)
                 continue;
             float x = p->ctrl[i][j].st[DAT_01128d94][0];
             float y = p->ctrl[i][j].st[DAT_01128d94][1];
@@ -4311,7 +4313,7 @@ void FUN_00432800(patchMesh_t *p, float fx, float fy)
     {
         for (int j = 0; j < p->height; j++)
         {
-            if (g_qeglobals.d_select_mode == 4 && (g_qeglobals.d_num_move_points <= 0 || FUN_00429df0(0, (int)&p->ctrl[i][j]) == -1))
+            if (g_qeglobals.d_select_mode == 4 && FUN_00429df0(0, (int)&p->ctrl[i][j]) == -1)
                 continue;
             p->ctrl[i][j].st[DAT_01128d94][0] += fx;
             p->ctrl[i][j].st[DAT_01128d94][1] += fy;
@@ -4525,7 +4527,7 @@ void FUN_00432f60(float scaleS, float scaleT, int mode)
 }
 
 // Retail 0x00433910: apply a texture rotate, shift and scale to every selected patch.
-void FUN_00433910(const patchTexInfo_proj *info)
+void FUN_00433910(texdef_t *info)
 {
     for (brush_t *b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
     {
@@ -6743,7 +6745,7 @@ void FUN_00432f30(patchMesh_t *p)
 
 bool OnlyPatchesSelected()
 {
-    if (g_ptrSelectedFaces.GetSize() > 0 || selected_brushes.next == &selected_brushes)
+    if (g_SelectedFaces.GetSize() > 0 || selected_brushes.next == &selected_brushes)
         return false;
     for (brush_t *pb = selected_brushes.next; pb != &selected_brushes; pb = pb->next)
     {

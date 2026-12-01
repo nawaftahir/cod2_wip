@@ -17,11 +17,11 @@ struct brush_t
     void *patch;
     short version;
 };
-struct selFace_t { brush_t *brush; faceRender_t *face; int index; };
+struct SelFace { brush_t *brush; faceRender_t *face; int index; };
 
 extern int DAT_01128d94;
 extern texdef_t DAT_01128da8;
-extern CArray<selFace_t, selFace_t &> DAT_012485b4;
+extern CArray<SelFace, const SelFace &> g_SelectedFaces;
 
 #include "TextureBar.h"
 
@@ -140,9 +140,9 @@ int CTextureBar::OnCreate(LPCREATESTRUCT lpCreateStruct)
 void CTextureBar::FUN_0043f460()
 {
     texdef_t *pt;
-    if (DAT_012485b4.GetSize() > 0)
+    if (g_SelectedFaces.GetSize() > 0)
     {
-        selFace_t selFace = DAT_012485b4[0];
+        SelFace selFace = g_SelectedFaces[0];
 #line 160
         assert( selFace.face == &selFace.brush->faces[selFace.index] );
 #line 161
@@ -170,9 +170,9 @@ void CTextureBar::OnBtnApplytexturestuff()
 
 void CTextureBar::SetSurfaceAttributes()
 {
-    if (DAT_012485b4.GetSize() != 0)
+    if (g_SelectedFaces.GetSize() != 0)
     {
-        selFace_t selFace = DAT_012485b4[0];
+        SelFace selFace = g_SelectedFaces[0];
 #line 187
         assert( selFace.face == &selFace.brush->faces[selFace.index] );
 #line 188

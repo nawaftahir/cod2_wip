@@ -101,7 +101,7 @@ extern void (*R_AddCmd_Line3D)(int count, int width, const void *verts);
 extern float DAT_011297a8[4];
 extern vp_prefs_t *DAT_01233b64;
 extern unsigned char DAT_01129888;
-extern brush_t DAT_010a44b4;
+extern brush_t selected_brushes;
 extern vp_entity_t DAT_010a43d0;
 extern unsigned char DAT_0124a4ce;
 extern unsigned char DAT_0124a4cf;
@@ -1033,10 +1033,10 @@ void FUN_00493390()
 
 	if ( (DAT_01129888 & 4) != 0 )
 		return;
-	if ( DAT_010a44b4.next == &DAT_010a44b4 )
+	if ( selected_brushes.next == &selected_brushes )
 		return;
 
-	brush = DAT_010a44b4.prev;
+	brush = selected_brushes.prev;
 
 #line 1276
 	vp_assert0( brush );

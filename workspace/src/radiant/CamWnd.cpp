@@ -59,7 +59,7 @@ struct brush_t
     unsigned char pad20[6];
     unsigned char hiddenBrush;
 };
-struct selFace_t { brush_t *brush; faceRender_t *face; int index; };
+struct SelFace { brush_t *brush; faceRender_t *face; int index; };
 struct CamWndKeyValue { int id; int pad; float value; unsigned char pad0c[0x14]; };
 
 char *ValueForKey(epair_t *&e, const char *key);
@@ -112,7 +112,7 @@ extern HWND dword_01233fb4;
 extern HWND dword_01233b84;
 extern CAdvCurveEditDlg DAT_01233b68;
 extern CamWndKeyValue DAT_0058fb80[3];
-extern CArray<selFace_t, selFace_t &> DAT_012485b4;
+extern CArray<SelFace, const SelFace &> g_SelectedFaces;
 extern int dword_01128d90;
 extern CPrefsDlg *dword_01233b64;
 extern bool byte_0123353c;
@@ -1259,7 +1259,7 @@ void __stdcall FUN_00406610(CCamWnd *camera)
     if (!dword_01129938)
     {
         re.field_94(0);
-        count = DAT_012485b4.GetSize();
+        count = g_SelectedFaces.GetSize();
         if (count > 0)
         {
             re.field_94(0);
@@ -1268,7 +1268,7 @@ void __stdcall FUN_00406610(CCamWnd *camera)
             vertCount = 0;
             for (i = 0; i < count; i++)
             {
-                selFace_t selFace = DAT_012485b4[i];
+                SelFace selFace = g_SelectedFaces[i];
 #line 1685
                 assert(selFace.face == &selFace.brush->faces[selFace.index]);
                 FUN_0045def0(&vertCount, &selFace.brush->def->faces[selFace.index], &color, &indexCount, 2043, indices, 1362,
@@ -1310,13 +1310,13 @@ void __stdcall FUN_00406610(CCamWnd *camera)
         for (brush = list->next; brush != list; brush = brush->next)
             FUN_0045d7f0(brush, -1, 0, 30, 0, 30, &color, 1, 1);
         re.EndBrushes();
-        count = DAT_012485b4.GetSize();
+        count = g_SelectedFaces.GetSize();
         if (count)
         {
             int lines = 0;
             for (i = 0; i < count; i++)
             {
-                selFace_t selFace = DAT_012485b4[i];
+                SelFace selFace = g_SelectedFaces[i];
 #line 1734
                 assert(selFace.face == &selFace.brush->faces[selFace.index]);
                 face_t *face = &selFace.brush->def->faces[selFace.index];

@@ -38,7 +38,7 @@ struct brush_t
     patch_t *patch;
     short version;
 };
-struct selFace_t { brush_t *brush; faceRender_t *face; int index; };
+struct SelFace { brush_t *brush; faceRender_t *face; int index; };
 struct surfDlgGlob_t
 {
     bool field_00;
@@ -55,7 +55,7 @@ struct surfDlgGlob_t
 extern surfDlgGlob_t surfDlgGlob;
 extern texdef_t DAT_01128da8;
 extern brush_t selected_brushes;
-extern CArray<selFace_t, selFace_t &> DAT_012485b4;
+extern CArray<SelFace, const SelFace &> g_SelectedFaces;
 extern int DAT_01128d90;
 extern int DAT_01128d94;
 extern bool DAT_0109fd70;
@@ -235,7 +235,7 @@ float FUN_0043cd60()
 }
 
 // Retail 0x0043cdf0: scale of one selected face.
-float FUN_0043cdf0(selFace_t *sf)
+float FUN_0043cdf0(SelFace *sf)
 {
     brush_t *b = sf->brush;
     if (b->patch)
@@ -246,14 +246,14 @@ float FUN_0043cdf0(selFace_t *sf)
 // Retail 0x0043ce20: the scale shared by every selected face.
 float FUN_0043ce20()
 {
-    int count = DAT_012485b4.GetSize();
-    selFace_t first = DAT_012485b4[0];
+    int count = g_SelectedFaces.GetSize();
+    SelFace first = g_SelectedFaces[0];
     float v = FUN_0043cdf0(&first);
     if (v == 0.0f)
         return 0.0f;
     for (int i = 1; i < count; i++)
     {
-        selFace_t sf = DAT_012485b4[i];
+        SelFace sf = g_SelectedFaces[i];
         if (v != FUN_0043cdf0(&sf))
             return 0.0f;
     }
@@ -270,6 +270,72 @@ void __stdcall FUN_0043cf20(char *buf, float f)
         sprintf(buf, "%.6g", f);
 }
 #pragma auto_inline(on)
+
+bool OnlyPatchesSelected();
+int FUN_0046e0c0(bool quiet);
+const char *FUN_00434850();
+
+// Retail 0x0043cf80: fill the controls from the selection's texdef (Q3 CSurfaceDlg::SetTexMods).
+void __stdcall FUN_0043cf80(void *p)
+{
+    CSurfaceDlg *dlg = (CSurfaceDlg *)p;
+    char buf[128];
+    texdef_t *td;
+
+    if (!surfDlgGlob.hwnd)
+        return;
+    if (OnlyPatchesSelected())
+    {
+        if (FUN_0046e0c0(false))
+            surfDlgGlob.patchTexdef.radMat = (radMat_t *)FUN_00440840((char *)FUN_00434850());
+        else
+            surfDlgGlob.patchTexdef.radMat = DAT_01128da8.radMat;
+        td = &surfDlgGlob.patchTexdef;
+        dlg->pad70 = 1;
+        surfDlgGlob.field_40 = FUN_0043cd60();
+    }
+    else
+    {
+        if (surfDlgGlob.field_00 && g_SelectedFaces.GetSize() > 0)
+        {
+            SelFace selFace = g_SelectedFaces[0];
+#line 263
+            assert( selFace.face == &selFace.brush->faces[selFace.index] );
+            assert( selFace.brush->version == selFace.brush->def->version );
+            td = &selFace.brush->def->faces[selFace.index].texdef[DAT_01128d94];
+            surfDlgGlob.field_40 = FUN_0043ce20();
+        }
+        else
+        {
+            td = &DAT_01128da8;
+            surfDlgGlob.field_40 = FUN_0043cd60();
+        }
+        dlg->pad70 = 0;
+    }
+    dlg->SetRedraw(FALSE);
+    FUN_0043cb00(dlg->GetDlgItem(0x4dd)->GetSafeHwnd(), td->radMat->name);
+    FUN_0043cf20(buf, td->shift[0]);
+    FUN_0043cb00(dlg->GetDlgItem(0x4ab)->GetSafeHwnd(), buf);
+    FUN_0043cf20(buf, td->shift[1]);
+    FUN_0043cb00(dlg->GetDlgItem(0x4ac)->GetSafeHwnd(), buf);
+    FUN_0043cf20(buf, dlg->pad70 ? td->scale[0] : td->scale[0] / (float)td->radMat->size[0]);
+    FUN_0043cb00(dlg->GetDlgItem(0x4bb)->GetSafeHwnd(), buf);
+    FUN_0043cf20(buf, td->scale[0]);
+    FUN_0043cb00(dlg->GetDlgItem(0x618)->GetSafeHwnd(), buf);
+    FUN_0043cf20(buf, dlg->pad70 ? td->scale[1] : td->scale[1] / (float)td->radMat->size[1]);
+    FUN_0043cb00(dlg->GetDlgItem(0x4bd)->GetSafeHwnd(), buf);
+    FUN_0043cf20(buf, td->scale[1]);
+    FUN_0043cb00(dlg->GetDlgItem(0x61a)->GetSafeHwnd(), buf);
+    FUN_0043cf20(buf, td->rotate);
+    FUN_0043cb00(dlg->GetDlgItem(0x4c1)->GetSafeHwnd(), buf);
+    if (surfDlgGlob.field_40 != 0.0f)
+        sprintf(buf, "%.6g", surfDlgGlob.field_40);
+    else
+        buf[0] = 0;
+    FUN_0043cb00(dlg->GetDlgItem(0x40b)->GetSafeHwnd(), buf);
+    dlg->SetRedraw(TRUE);
+    dlg->Invalidate(TRUE);
+}
 
 // Retail 0x0043d400 (557 B): read the patch texdef fields back from the controls.
 void __stdcall FUN_0043d400(CSurfaceDlg *dlg)
@@ -309,6 +375,7 @@ void FUN_00433910(texdef_t *td);
 void CSurfaceDlg::FUN_0043da00(int nID, bool bUp)
 {
 	texdef_t *pdef;
+	float f;
 	if (pad70)
 	{
 		texdef_t td;
@@ -318,27 +385,103 @@ void CSurfaceDlg::FUN_0043da00(int nID, bool bUp)
 		td.shift[1] = 0;
 		td.shift[0] = 0;
 		FUN_0043d400(this);
-		pdef = &DAT_01128da8;
 		if (nID == 1259)
-			td.rotate = bUp ? surfDlgGlob.patchTexdef.rotate : -surfDlgGlob.patchTexdef.rotate;
+		{
+			if (bUp)
+			{
+				td.rotate = surfDlgGlob.patchTexdef.rotate;
+				FUN_00433910(&td);
+				pdef = &DAT_01128da8;
+			}
+			else
+			{
+				td.rotate = -surfDlgGlob.patchTexdef.rotate;
+				FUN_00433910(&td);
+				pdef = &DAT_01128da8;
+			}
+		}
 		else if (nID == 1257)
-			td.scale[0] = bUp ? 1.0f - surfDlgGlob.patchTexdef.scale[0] : surfDlgGlob.patchTexdef.scale[0] + 1.0f;
+		{
+			if (bUp)
+			{
+				td.scale[0] = 1.0f - surfDlgGlob.patchTexdef.scale[0];
+				FUN_00433910(&td);
+				pdef = &DAT_01128da8;
+			}
+			else
+			{
+				td.scale[0] = surfDlgGlob.patchTexdef.scale[0] + 1.0f;
+				FUN_00433910(&td);
+				pdef = &DAT_01128da8;
+			}
+		}
 		else if (nID == 1254)
-			td.scale[1] = bUp ? 1.0f - surfDlgGlob.patchTexdef.scale[1] : surfDlgGlob.patchTexdef.scale[1] + 1.0f;
+		{
+			if (bUp)
+			{
+				td.scale[1] = 1.0f - surfDlgGlob.patchTexdef.scale[1];
+				FUN_00433910(&td);
+				pdef = &DAT_01128da8;
+			}
+			else
+			{
+				td.scale[1] = surfDlgGlob.patchTexdef.scale[1] + 1.0f;
+				FUN_00433910(&td);
+				pdef = &DAT_01128da8;
+			}
+		}
 		else if (nID == 1248)
-			td.shift[0] = bUp ? surfDlgGlob.patchTexdef.shift[0] : -surfDlgGlob.patchTexdef.shift[0];
+		{
+			if (bUp)
+			{
+				td.shift[0] = surfDlgGlob.patchTexdef.shift[0];
+				FUN_00433910(&td);
+				pdef = &DAT_01128da8;
+			}
+			else
+			{
+				td.shift[0] = -surfDlgGlob.patchTexdef.shift[0];
+				FUN_00433910(&td);
+				pdef = &DAT_01128da8;
+			}
+		}
 		else if (nID == 1251)
-			td.shift[1] = bUp ? surfDlgGlob.patchTexdef.shift[1] : -surfDlgGlob.patchTexdef.shift[1];
+		{
+			if (bUp)
+			{
+				td.shift[1] = surfDlgGlob.patchTexdef.shift[1];
+				FUN_00433910(&td);
+				pdef = &DAT_01128da8;
+			}
+			else
+			{
+				td.shift[1] = -surfDlgGlob.patchTexdef.shift[1];
+				FUN_00433910(&td);
+				pdef = &DAT_01128da8;
+			}
+		}
 		else if (nID == 1260 && surfDlgGlob.field_40 != 0.0f)
 		{
-			float f = bUp ? surfDlgGlob.field_40 + 4.0f : surfDlgGlob.field_40 - 4.0f;
-			surfDlgGlob.field_40 = f <= 4.0f ? 4.0f : f;
+			if (bUp)
+			{
+				f = surfDlgGlob.field_40 + 4.0f;
+				surfDlgGlob.field_40 = 4.0f > f ? 4.0f : f;
+			}
+			else
+			{
+				f = surfDlgGlob.field_40 - 4.0f;
+				surfDlgGlob.field_40 = 4.0f > f ? 4.0f : f;
+			}
 			FUN_00470690((int)surfDlgGlob.field_40);
 			FUN_0043cf80(this);
 			field_72 = false;
 			return;
 		}
-		FUN_00433910(&td);
+		else
+		{
+			FUN_00433910(&td);
+			pdef = &DAT_01128da8;
+		}
 	}
 	else
 	{
@@ -355,17 +498,45 @@ void CSurfaceDlg::FUN_0043da00(int nID, bool bUp)
 				pdef->rotate -= 360.0f;
 		}
 		else if (nID == 1257)
-			pdef->scale[0] += bUp ? 8.0f : -8.0f;
+		{
+			if (bUp)
+				pdef->scale[0] += 8.0f;
+			else
+				pdef->scale[0] -= 8.0f;
+		}
 		else if (nID == 1254)
-			pdef->scale[1] += bUp ? 8.0f : -8.0f;
+		{
+			if (bUp)
+				pdef->scale[1] += 8.0f;
+			else
+				pdef->scale[1] -= 8.0f;
+		}
 		else if (nID == 1248)
-			pdef->shift[0] += bUp ? 1.0f : -1.0f;
+		{
+			if (bUp)
+				pdef->shift[0] += 1.0f;
+			else
+				pdef->shift[0] -= 1.0f;
+		}
 		else if (nID == 1251)
-			pdef->shift[1] += bUp ? 1.0f : -1.0f;
+		{
+			if (bUp)
+				pdef->shift[1] += 1.0f;
+			else
+				pdef->shift[1] -= 1.0f;
+		}
 		else if (nID == 1260 && surfDlgGlob.field_40 != 0.0f)
 		{
-			float f = bUp ? surfDlgGlob.field_40 + 4.0f : surfDlgGlob.field_40 - 4.0f;
-			surfDlgGlob.field_40 = f <= 4.0f ? 4.0f : f;
+			if (bUp)
+			{
+				f = surfDlgGlob.field_40 + 4.0f;
+				surfDlgGlob.field_40 = 4.0f > f ? 4.0f : f;
+			}
+			else
+			{
+				f = surfDlgGlob.field_40 - 4.0f;
+				surfDlgGlob.field_40 = 4.0f > f ? 4.0f : f;
+			}
 			FUN_00470690((int)surfDlgGlob.field_40);
 			FUN_0043cf80(this);
 			field_72 = false;
@@ -439,10 +610,10 @@ void FUN_0043dff0()
     surfDlgGlob.pending = false;
     for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
         FUN_0045f070(b->def);
-    int count = DAT_012485b4.GetSize();
+    int count = g_SelectedFaces.GetSize();
     for (int i = 0; i < count; i++)
     {
-        selFace_t selFace = DAT_012485b4[i];
+        SelFace selFace = g_SelectedFaces[i];
 #line 632
         assert( selFace.face == &selFace.brush->faces[selFace.index] );
 #line 633
@@ -465,10 +636,10 @@ void FUN_0043e1f0()
     surfDlgGlob.pending = false;
     for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
         FUN_0045f150(b->def);
-    int count = DAT_012485b4.GetSize();
+    int count = g_SelectedFaces.GetSize();
     for (int i = 0; i < count; i++)
     {
-        selFace_t selFace = DAT_012485b4[i];
+        SelFace selFace = g_SelectedFaces[i];
 #line 659
         assert( selFace.face == &selFace.brush->faces[selFace.index] );
 #line 660

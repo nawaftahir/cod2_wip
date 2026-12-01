@@ -12,8 +12,8 @@ void Brush_FitTexture(float fS, float fT, int nZero);
 patchMesh_t* SinglePatchSelected();
 void Patch_ResetTexturing(float fx, float fy, int nOrientation);
 
-struct patchTexInfo_proj { unsigned char pad[4]; float scale[2]; float shift[2]; float rotate; };
-void FUN_00433910(const patchTexInfo_proj *info);
+struct texdef_t { void *mat; float scale[2]; float shift[2]; float rotate; float skew; };
+void FUN_00433910(texdef_t *td);
 
 
 
@@ -256,7 +256,7 @@ void CPatchDialog::OnApply()
 
 void CPatchDialog::UpdateSpinners(bool bUp, int nID)
 {
-	patchTexInfo_proj td;
+	texdef_t td;
 
 	td.rotate = 0.0f;
 	td.scale[0] = td.scale[1] = 0.0f;
