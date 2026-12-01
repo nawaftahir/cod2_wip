@@ -1036,6 +1036,7 @@ void RotatePointAroundVector( vec3_t dst, const vec3_t dir, const vec3_t point, 
 	float rot[3][3];
 	int i;
 	vec3_t vr, vup, vf;
+	float rad;
 
 	vf[0] = dir[0];
 	vf[1] = dir[1];
@@ -1068,7 +1069,8 @@ void RotatePointAroundVector( vec3_t dst, const vec3_t dir, const vec3_t point, 
 	memset(zrot, 0, sizeof(zrot));
 	zrot[0][0] = zrot[1][1] = zrot[2][2] = 1.0f;
 
-	FastSinCos(degrees * 0.017453292519943295f, &zrot[0][1], &zrot[0][0]);
+	rad = (degrees * 0.017453292519943295f);
+	FastSinCos(rad, &zrot[0][1], &zrot[0][0]);
 	zrot[1][0] = -zrot[0][1];
 	zrot[1][1] = zrot[0][0];
 
@@ -1077,7 +1079,7 @@ void RotatePointAroundVector( vec3_t dst, const vec3_t dir, const vec3_t point, 
 
 	for ( i = 0; i < 3; i++ )
 	{
-		dst[i] = DotProduct(rot[i], point);
+		dst[i] = rot[i][0] * point[0] + rot[i][1] * point[1] + rot[i][2] * point[2];
 	}
 }
 
@@ -1642,18 +1644,18 @@ MatrixMultiply43
 */
 void MatrixMultiply43( const float in1[4][3], const float in2[4][3], float out[4][3] )
 {
-	out[0][0] = ((in1[0][0] * in2[0][0]) + (in1[0][1] * in2[1][0])) + (in1[0][2] * in2[2][0]);
-	out[1][0] = ((in1[1][1] * in2[1][0]) + (in1[1][0] * in2[0][0])) + (in1[1][2] * in2[2][0]);
-	out[2][0] = ((in1[2][1] * in2[1][0]) + (in1[2][0] * in2[0][0])) + (in1[2][2] * in2[2][0]);
-	out[0][1] = ((in1[0][1] * in2[1][1]) + (in2[2][1] * in1[0][2])) + (in2[0][1] * in1[0][0]);
-	out[1][1] = ((in1[1][2] * in2[2][1]) + (in1[1][1] * in2[1][1])) + (in1[1][0] * in2[0][1]);
-	out[2][1] = ((in1[2][2] * in2[2][1]) + (in1[2][1] * in2[1][1])) + (in1[2][0] * in2[0][1]);
-	out[0][2] = ((in1[0][0] * in2[0][2]) + (in1[0][1] * in2[1][2])) + (in2[2][2] * in1[0][2]);
-	out[1][2] = ((in1[1][2] * in2[2][2]) + (in1[1][1] * in2[1][2])) + (in1[1][0] * in2[0][2]);
-	out[2][2] = ((in1[2][2] * in2[2][2]) + (in1[2][1] * in2[1][2])) + (in1[2][0] * in2[0][2]);
-	out[3][0] = (((in1[3][1] * in2[1][0]) + (in1[3][0] * in2[0][0])) + (in1[3][2] * in2[2][0])) + in2[3][0];
-	out[3][1] = (((in1[3][2] * in2[2][1]) + (in1[3][1] * in2[1][1])) + (in1[3][0] * in2[0][1])) + in2[3][1];
-	out[3][2] = (((in1[3][2] * in2[2][2]) + (in1[3][1] * in2[1][2])) + (in1[3][0] * in2[0][2])) + in2[3][2];
+	out[0][0] = in1[0][0] * in2[0][0] + in1[0][1] * in2[1][0] + in1[0][2] * in2[2][0];
+	out[1][0] = in1[1][0] * in2[0][0] + in1[1][1] * in2[1][0] + in1[1][2] * in2[2][0];
+	out[2][0] = in1[2][0] * in2[0][0] + in1[2][1] * in2[1][0] + in1[2][2] * in2[2][0];
+	out[0][1] = in1[0][0] * in2[0][1] + in1[0][1] * in2[1][1] + in1[0][2] * in2[2][1];
+	out[1][1] = in1[1][0] * in2[0][1] + in1[1][1] * in2[1][1] + in1[1][2] * in2[2][1];
+	out[2][1] = in1[2][0] * in2[0][1] + in1[2][1] * in2[1][1] + in1[2][2] * in2[2][1];
+	out[0][2] = in1[0][0] * in2[0][2] + in1[0][1] * in2[1][2] + in1[0][2] * in2[2][2];
+	out[1][2] = in1[1][0] * in2[0][2] + in1[1][1] * in2[1][2] + in1[1][2] * in2[2][2];
+	out[2][2] = in1[2][0] * in2[0][2] + in1[2][1] * in2[1][2] + in1[2][2] * in2[2][2];
+	out[3][0] = in1[3][0] * in2[0][0] + in1[3][1] * in2[1][0] + in1[3][2] * in2[2][0] + in2[3][0];
+	out[3][1] = in1[3][0] * in2[0][1] + in1[3][1] * in2[1][1] + in1[3][2] * in2[2][1] + in2[3][1];
+	out[3][2] = in1[3][0] * in2[0][2] + in1[3][1] * in2[1][2] + in1[3][2] * in2[2][2] + in2[3][2];
 }
 
 /*
@@ -2189,7 +2191,7 @@ void MatrixRotationX( vec3_t m[3], float angle )
 	float c;
 	float s;
 
-	FastSinCos(angle * 0.017453292519943295f, &s, &c);
+	FastSinCos((angle * 0.017453292519943295f), &s, &c);
 	m[0][0] = 1.0f;
 	m[0][1] = 0;
 	m[0][2] = 0;
@@ -3171,7 +3173,7 @@ int IntersectPlanes( const float **plane, vec3_t xyz )
 
 	invDet = 1.0f / det;
 
-	v[0] = plane[0][3] * (plane[1][1] * plane[2][2] - plane[2][1] * plane[1][2]);
+	v[0] = ((plane[0][3] * (plane[1][1] * plane[2][2] - plane[2][1] * plane[1][2])));
 	v[1] = plane[1][3] * (plane[2][1] * plane[0][2] - plane[0][1] * plane[2][2]);
 	v[2] = plane[2][3] * (plane[0][1] * plane[1][2] - plane[1][1] * plane[0][2]);
 	xyz[0] = (v[0] + v[1] + v[2]) * invDet;
@@ -3182,7 +3184,7 @@ int IntersectPlanes( const float **plane, vec3_t xyz )
 	xyz[1] = (v[0] + v[1] + v[2]) * invDet;
 
 	v[0] = plane[0][3] * (plane[1][0] * plane[2][1] - plane[2][0] * plane[1][1]);
-	v[1] = (plane[2][0] * plane[0][1] - plane[0][0] * plane[2][1]) * plane[1][3];
+	v[1] = plane[1][3] * (plane[2][0] * plane[0][1] - plane[0][0] * plane[2][1]);
 	v[2] = plane[2][3] * (plane[0][0] * plane[1][1] - plane[1][0] * plane[0][1]);
 	xyz[2] = (v[0] + v[1] + v[2]) * invDet;
 
@@ -3648,9 +3650,8 @@ void VectorRotate( const vec3_t vIn, const vec3_t vRotation, vec3_t out )
 	vec3_t va;
 	int nIndex[3][2];
 	int i;
-	double dAngle;
-	double c;
 	double s;
+	double c;
 
 	VectorCopy(vIn, va);
 	VectorCopy(va, vWork);
@@ -3666,8 +3667,7 @@ void VectorRotate( const vec3_t vIn, const vec3_t vRotation, vec3_t out )
 	{
 		if ( vRotation[i] != 0 )
 		{
-			dAngle = vRotation[i] * M_PI / 180.0;
-			SinCos(dAngle, &s, &c);
+			SinCos((vRotation[i] * M_PI / 180.0), &s, &c);
 			vWork[nIndex[i][0]] = va[nIndex[i][0]] * c - va[nIndex[i][1]] * s;
 			vWork[nIndex[i][1]] = va[nIndex[i][0]] * s + va[nIndex[i][1]] * c;
 		}
