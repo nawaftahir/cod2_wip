@@ -6303,3 +6303,4 @@ No real helper found; nothing restored. The 0.125 slot stays open: no source in 
 - RB_TessXModelSkinnedCached: log first, cold block already reads tess.material; diff = registers for the renderer value and backEndData chain.
 - R_RecoverLostDevice: diff = retail 3 B alignment pad (lea esp,[esp+0]) before the RB_CalcSunSpriteSamples call after the r_xxx dvar block, i.e. a jump target ours does not align.
 Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSurface test 263; stride as `!= 2 ? 64 : 36` 78. Reverted.
+- 2026-12-02 gfx-e round 29 FFT pragma test: drop #pragma optimize("y", off), keep volatile pa: FFT 544 -> 560, R_WaterFFT moves, 79.0%. Drop both pragma and volatile: FFT 560, 55.3%. Kept pragma, no volatile (round 28): 51.3%. So the pragma buys its own 16 B (frame form) and is not what makes the no-volatile forms shift; both stand-ins are independent.

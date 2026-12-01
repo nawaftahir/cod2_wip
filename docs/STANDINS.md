@@ -19,7 +19,7 @@ Totals: 156 sites: noinline 91, volatile 28, pragma 21, dead-call 16
 | universal/com_shared.cpp:175 | _copyDWord | noinline |  | blocks LTCG inlining to keep an out-of-line copy | attribute; plausible as tidy source, not measured |
 | universal/com_shared.cpp:231 | Com_Memcpy | noinline | optimized memory copy routine that handles all alignment cases and block sizes efficiently | blocks LTCG inlining to keep an out-of-line copy | attribute; plausible as tidy source, not measured |
 | universal/com_shared.cpp:352 | Com_Memset | noinline |  | blocks LTCG inlining to keep an out-of-line copy | attribute; plausible as tidy source, not measured |
-| universal/fft.cpp:28 | FFT_Init | pragma |  | per-function optimizer switch for retail codegen | MSVC pragma; IW may have used it, not measured |
+| universal/fft.cpp:28 | FFT_Init | pragma |  | FFT 16 B: without it FFT 560 vs 544, 79.0% (TRIED round 29) | MSVC pragma; IW may have used it, not measured |
 | universal/fft.cpp:55 | FFT | volatile |  | makes FFT/R_WaterFFT keep retail size; every no-volatile form changes R_WaterFFT size (~-940k score, TRIED 5758/5788/5853/6095) | unlikely as written; real form not found |
 | universal/fft.cpp:109 | FFT | pragma |  | per-function optimizer switch for retail codegen | MSVC pragma; IW may have used it, not measured |
 | universal/q_parse.cpp:250 | SkipWhitespace | noinline |  | blocks LTCG inlining to keep an out-of-line copy | attribute; plausible as tidy source, not measured |
@@ -162,3 +162,28 @@ Totals: 156 sites: noinline 91, volatile 28, pragma 21, dead-call 16
 | gfx_d3d/rb_tess.cpp:790 | RB_SetParticleCloudConstants | volatile |  | local codegen stand-in | not measured |
 | gfx_d3d/rb_tess.cpp:791 | RB_SetParticleCloudConstants | volatile |  | local codegen stand-in | not measured |
 | jpeg-6b/jdhuff.c:369 | - | volatile |  | local codegen stand-in | not measured |
+
+## Dead-call stand-ins: retail evidence
+
+Why they exist: a dead call to a function that compiles later raises this function's LTCG compile level (lane E codegen rule), and c2 emits its float pool constants in first-user codegen order (KNOWLEDGE line 481). Each stand-in moves this function to the codegen slot that retail's .rdata pool order shows. Retail evidence = the float pool / literal layout in the retail dll, measured with the F-order oracle (TRIED 5243-5244, 5314).
+
+| Site | Function | Dead call | Retail evidence |
+|---|---|---|---|
+| universal/com_math.cpp:2085 | SinSquaredDeg | vectosignedyaw | F-order oracle: com_math pool group order (TRIED 5243) |
+| universal/com_math.cpp:2121 | RotationToYaw | YawVectors | pool group position, moved into retail's slot (TRIED 5241) |
+| universal/com_math.cpp:2261 | InfinitePerspectiveMatrix | AngleVectors | same pool group as RotationToYaw (TRIED 5241, KNOWLEDGE 481) |
+| gfx_d3d/r_bsp_load_obj.cpp:800 | R_ParseSunLight | R_LoadLightGridColors | F-order round 2/3, pool slot = retail (TRIED 5244) |
+| gfx_d3d/r_dpvs.cpp:886 | R_ChopPortalWinding | R_FurthestPointOnWinding | TRIED 5244 |
+| gfx_d3d/r_dpvs.cpp:1593 | R_VisitPortalsForCell | RB_TessOverflow | pool tail -0.125/0/2/0.0167 = retail, pool diff 35 -> 28 (TRIED 5314) |
+| gfx_d3d/r_image.cpp:857 | R_ImageList_f | R_GetImageMemory | TRIED 5244 |
+| gfx_d3d/r_material_load_obj.cpp:1007 | Material_CodeSamplerSource_r | address use | not a slot stand-in: keeps retail's plain cdecl (retail call sites push all args); see round 22 TRIED |
+| gfx_d3d/r_material_load_obj.cpp:1167 | Material_ParseCodeConstantSource_r | address use | same: retail is cdecl with a tail jmp after the prologue; without it LTCG register params, 592 B (TRIED round 22) |
+| gfx_d3d/r_scene.cpp:1160 | R_SetLodOrigin | R_InitFrameBuffer | TRIED 5244 |
+| gfx_d3d/r_texturemem.cpp:94 | R_VideoMemory | R_DDEnumCallback(.., "NULL device") | retail keeps an unreferenced "NULL device" literal at 10197600; .text exact with it (TRIED 5366) |
+| gfx_d3d/r_utils.cpp:117 | R_PickMaterial | R_ConvertColorToBytes | first-user pool slot (KNOWLEDGE 481) |
+| gfx_d3d/r_utils.cpp:183 | FresnelTerm | R_IsBoundsOutsideView | TRIED 5244 |
+| gfx_d3d/rb_backend.cpp:1960 | RB_BlendSavedScreenCmd | RB_TestFill | pool tail = retail (TRIED 5314) |
+| gfx_d3d/rb_light.cpp:467 | RB_AverageLightColors | XSurfaceTransfer | without it slot #420, pool + 34 fns change, 1.3 -186; with it #1420 (KNOWLEDGE 483) |
+| gfx_d3d/rb_sky.cpp:218 | RB_TessSunBillboardDx7 | RB_UpdateColor | TRIED 5244 |
+
+Real-source form: the original likely had the extra call graph or a different TU order; none recovered. Line numbers in the evidence column point into docs/TRIED.md / docs/KNOWLEDGE.md as of 2026-12-02.
