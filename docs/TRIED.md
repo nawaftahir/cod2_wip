@@ -6059,6 +6059,8 @@ Reverted all.
 - KEPT 2026-12-02 gfx-e R_GetConsoleIcon: loop reads through a local copy 'const short *text = string' (return text + index): 276 -> 234, 1.3 99.255 -> 99.257%.
 - 2026-12-02 gfx-e R_DrawConsoleText: text local copy of string for the loop: identical; plus &maxChars (no stringRemaining): still 480 (16 short). R_GetConsoleIcon value via 'int value = entry; value &= 255': identical. Reverted.
 - 2026-12-02 gfx-e R_DownsamplePixelData: src read through a local copy (in): identical. Reverted.
+- 2026-12-02 gfx-e Image_LoadWavelet: fileHeader read through a local copy for the flags/dims[2] test: identical. Reverted.
+- 2026-12-02 gfx-e R_GetConsoleIcon (234): entry = text[index] without cast, text as const unsigned short *, do/while loop under if (*limit > 0): all identical. Reverted. Left: retail loads entry as xor ecx,ecx; mov cx,[..] and copies to eax for value; no loop-head jmp.
 2026-12-02 gfx-d R_SkinStaticModelCachedCmd 1.3 (on the new Dx7 param order): src + baseVert locals before the call 29 -> 37; src local only: inert (29). Reverted.
 2026-12-02 gfx-d R_WatersEquivalent 1.3 Dot2Product(w1, w0): inert (10). Reverted.
 2026-12-02 gfx-d RB_GetCodeImage 1.3 params (code, image, samplerState): the three callers (SetSamplerFromArgument, SetPixelShaderArguments, SetupPassDx7) 4 -> 2 each (lea order now retail), but RB_GetCodeImage itself 0 -> 44, total -38. Reverted. Lead: keep that order and find the body form that keeps the callee exact.
@@ -6074,3 +6076,6 @@ Reverted all.
 2026-12-02 gfx-c R_AddStaticModelWithCull 'const float *bounds = instance->mins' alias: identical (143).
 2026-12-02 gfx-c R_PointLightRanksBefore param copy 'const GfxLight *lightA = a' for the position read: identical (165).
 2026-12-02 gfx-c R_PointLightRanksBefore param copy 'const GfxLight *lightB = b' for radius + position: identical (165). Param-slot lever does not move this frame.
+- 2026-12-02 gfx-e R_DownsamplePixelData: bytesPerPixel copied to a local first: identical. Reverted.
+- 2026-12-02 gfx-e FFT: param renamed input, body works on a local copy 'data = input', radix-4 pa = input (no volatile): R_WaterFFT 192 size change (51.3%), same as every no-volatile form. Reverted. Cubemap/DrawConsoleText: retail stores no local into a param slot (only lea of maxChars), so the param-slot lever has no target there.
+- 2026-12-02 gfx-e Image_GenerateCubemapFunction direction block-scoped in the row loop: identical (166). Reverted. Note: ours has direction at [esp+0x14] and origin at [esp+0x48]; retail has them the other way (origin 0x14, direction 0x40).
