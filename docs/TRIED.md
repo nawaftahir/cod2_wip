@@ -6126,3 +6126,4 @@ Reverted all.
 2026-12-02 gfx-c R_PointLightRanksBefore radius locals dropped (inlined in the return): size change (208). Reverted.
 2026-12-02 gfx-c R_MarkFragments 'const float *sn = scaledNormal' alias for scaledDot: identical (769).
 - R_MarkFragments slot map (retail vs ours, esp offsets): retail first-loop edge and edge01 share 0x18, scaledNormal 0x2c, scaledDot 0x38, texCoordScale 0x44, triIndex shares surfCount's 0x48, delta 0x4c; ours edge shares scaledNormal (0x18), edge01 0x48, scaledDot 0x2c, texCoordScale 0x38, surfCount 0x3c shared with delta. Retail texcoord loop walks two pointers (esi = vert, eax = vert+0x14), ours one. scaledDot: retail emits source term order (sN[2]a[2], sN[1]a[1], sN[0]a[0]).
+2026-12-02 gfx-c R_MarkFragments edge21 computed before edge01: 769 -> 829. Reverted.
