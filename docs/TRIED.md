@@ -6088,3 +6088,7 @@ Reverted all.
 - 2026-12-02 R_CreateDevice (163): multithreaded * MT + HW operand order: inert. Reverted.
 - 2026-12-02 RB_TessSunBillboard KEPT (lane E lead) float w = width, h = height declared at fn top (after the Dx7 branch), used for offset[2]/offset[0]: 155 -> 137, 1.3 1841929 -> 1841947. Same locals declared just before offset[]: inert.
 - 2026-12-02 RB_TessSunBillboard KEPT offset[1] (-0.001) computed before offset[0]: 137 -> 113, 1.3 1841947 -> 1841972.
+- 2026-12-02 RB_TessSunBillboard (113): clip[3] as (m[1][3]*sun[1] + m[2][3]*sun[2]) + m[0][3]*sun[0]: inert (canonicalized; retail loads m[2][3]*sun[2] first). Frame still 0x5c vs 0x64.
+- 2026-12-02 RB_ExecuteRenderCommands (328): touchImages = dx.deviceLost first, set path touchImages = dx.deviceLost = 1: 367 (worse). Reverted.
+- 2026-12-02 RB_UpdateViewportConstants (127): GfxViewport viewport declared first: inert. Retail keeps normalized[1] and half[1] in separate slots (fst [0x18]/[0x20], frame 0x34) where ours reuses one slot (0x24, frame 0x28).
+- 2026-12-02 R_CreateDevice (163): unsigned int multithreaded: inert. Reverted.
