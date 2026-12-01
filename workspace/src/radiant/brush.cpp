@@ -10,9 +10,9 @@
 #define MAX_POINTS_ON_WINDING 64
 struct radmat_t { void *handle; const char *name; int pad_08; int flags; int pad_10; int size[2]; };
 struct texdef_t { radmat_t *radMat; float scale[2]; float shift[2]; float rotate; float crossterm; };
-struct facePlane_t { vec3_t normal; int type; double dist; };
+struct facePlane_t { vec3_t normal; double dist; int type; };
 struct winding_t { int pointCount; vec3_t points[4]; }; struct brushVertex_t { vec3_t xyz; int faceIndex[3]; };
-struct face_t { vec3_t planepts[3]; texdef_t texdef[2]; texdef_t lmTexdef; int contents; int toolFlags; facePlane_t plane; unsigned char field_98[8]; winding_t *w; unsigned int color; };
+struct face_t { vec3_t planepts[3]; texdef_t texdef[2]; texdef_t lmTexdef; int contents; int toolFlags; facePlane_t plane; winding_t *w; unsigned int color; };
 struct entity_t; struct epair_t; struct brushdef_t; struct entityList_t { entityList_t *prev; entityList_t *next; brushdef_t *oprev; brushdef_t *onext; }; struct entModel_t { unsigned char pad_00[8]; entityList_t entities; }; struct patchMesh_t; struct patch_t; struct faceRender_t { void *matHandle; int vertCount; void *vertHandle; };
 struct brushdef_t { brushdef_t *oprev; brushdef_t *onext; entity_t *owner; int pad_0c[4]; int refCount; vec3_t mins; vec3_t maxs; int faceCount; face_t *faces; bool modelFailed; char pad_41; short version; patchMesh_t *patch; };
 struct brush_t { brush_t *prev; brush_t *next; entity_t *owner; brush_t *ownerNext; brush_t *ownerPrev; brushdef_t *def; int faceCount; faceRender_t *faces; patch_t *patch; short version; unsigned char field_26; unsigned char pad_27; };
@@ -718,7 +718,7 @@ winding_t *FUN_00455800(const brushdef_t *b, const face_t *face)
             pastSelf = true;
             continue;
         }
-        if (DotProduct(face->plane.normal, clip->plane.normal) > 0.999f && fabs(face->plane.dist - clip->plane.dist) <= 0.01)
+        if (DotProduct(face->plane.normal, clip->plane.normal) > 0.999f && fabs(face->plane.dist - clip->plane.dist) < 0.01)
         {
             if (pastSelf)
             {
@@ -739,8 +739,8 @@ winding_t *FUN_00455800(const brushdef_t *b, const face_t *face)
     if (w->pointCount < 3)
     {
         delete w;
+        w = NULL;
         printf("unused plane\n");
-        return NULL;
     }
     return w;
 }
@@ -3832,11 +3832,8 @@ void FUN_0045f830(const vec3_t a, const vec3_t b, vec3_t out, float t)
 int FUN_0045f860(const vec3_t a, const vec3_t b, float eps)
 {
     for (int i = 0; i < 3; i++)
-    {
-        float d = a[i] - b[i];
-        if (d * d > eps * eps)
+        if ((a[i] - b[i]) * (a[i] - b[i]) > eps * eps)
             return 0;
-    }
     return 1;
 }
 
