@@ -6116,3 +6116,6 @@ Reverted all.
 - 2026-12-02 (gfx-a) RB_TessSunBillboard SLOTS: ours identity 64 + clip 16 + offset 12 = 0x5c, no shared entries; retail 0x64 needs 8 B more (two extra stack dwords, likely w/h floats spilled). Not built yet.
 - 2026-12-02 (gfx-a) RB_TessSunBillboard: offset array -> scalars dz/dy/dx (same order): fn 113 -> 204, total -91. Reverted.
 - 2026-12-02 (gfx-a) RB_TessCylinderDx7 (66 difflines): center[1]/[2] written endpos+origin (retail loads origin first for [1],[2]): inert, c2 picks the same load order. `desired` folded into the I_fround call: inert (desired/fistp slots still 4 B higher than retail). Remaining: fmul const 0x1019bf5c vs bf58 (pool order), CheckOverflow lea base reg swap.
+- 2026-12-02 (gfx-a) RB_CheckOverflow `vertexCount + tess.vertexCount`: inert (Cylinder lea base swap stays). Caller arg `2 + vertCount`: inert.
+- 2026-12-02 (gfx-a) R_CreateDevice SLOTS: only `present` (0x38) on stack, so the diff is pure register rotation from the flags lea. `multithreaded = HW + multithreaded*MT;` then pass it: 163 -> 298. Reverted.
+- 2026-12-02 (gfx-a) R_BuildLightmapMergability (lane D drop-counter lever): placedInGroup removed, loop counts tileCount down: 247 -> 298. Reverted.
