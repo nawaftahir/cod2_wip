@@ -438,7 +438,7 @@ int FUN_0046d680(const char *file)
 {
 	FILE *f = fopen(file, "w+");
 	if (!f)
-		Error("Could not open project file!");
+		FUN_0047a760("Could not open project file!");
 	fprintf(f, "{\n");
 	for (epair_t *ep = *(epair_t **)((char *)dword_010bcd34 + 0x64); ep; ep = ep->next)
 	{
@@ -994,7 +994,7 @@ int FUN_0046e3f0(const char *s)
 		else if (*p >= 'A' && *p <= 'F')
 			n += *p - 'A' + 10;
 		else
-			Error("Bad hex number: %s", s);
+			FUN_0047a760("Bad hex number: %s", s);
 	}
 	return n;
 }

@@ -2040,6 +2040,7 @@ addr	size	source	symbol	name	tag
 0x0047a5b0	254	src/radiant/win_qe3.cpp	?Sys_Printf@@YAXPBDZZ	Sys_Printf	SUPPORTED
 0x0047a6b0	33	src/radiant/win_qe3.cpp	?Sys_DoubleTime@@YANXZ	Sys_DoubleTime	SUPPORTED
 0x0047a6e0	123	src/radiant/win_qe3.cpp	?PrintPixels@@YAXPAUHDC__@@@Z	PrintPixels	SUPPORTED
+0x0047a760	137	src/radiant/win_qe3.cpp	?FUN_0047a760@@YAXPBDZZ	FUN_0047a760	UNNAMED
 0x0047a7f0	70	src/radiant/win_qe3.cpp	?Warning@@YAXPBDZZ	Warning	SUPPORTED
 0x0047a840	31	src/radiant/win_qe3.cpp	?FUN_0047a840@@YA_NXZ	FUN_0047a840	UNNAMED
 0x0047a860	43	src/radiant/win_qe3.cpp	?ConfirmModified@@YA_NXZ	ConfirmModified	SUPPORTED

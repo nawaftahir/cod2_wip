@@ -2,6 +2,7 @@
 #include "stdafx.h"
 #include <time.h>
 #include "../universal/assertive.h"
+#include "PrefsDlg.h"
 
 struct entity_t
 {
@@ -30,6 +31,8 @@ extern char currentmap[];
 void ConvertDOSToUnixName(char *dst, const char *src);
 void Sys_Printf(const char *text, ...);
 void Error(const char *error, ...);
+void FUN_0047a760(const char *error, ...);
+extern CPrefsDlg *dword_01233b64;
 
 char *ValueForKey(entity_t *ent, const char *key);
 void AddNewItem(MRUMENU *lpMruMenu, LPSTR lpItem);
@@ -107,7 +110,7 @@ char *TranslateString(const char *string)
     {
         if (out == 0x10000)
         {
-            Error("TranslateString buffer exceeded");
+            FUN_0047a760("TranslateString buffer exceeded");
             return 0;
         }
         if (string[i] == '\n')
@@ -182,6 +185,31 @@ void PrintPixels(HDC hDC)
                p[i].bReserved);
     }
     printf("%i modes\n", i - 1);
+}
+
+// real name unknown; cmdlib already owns Error
+void FUN_0047a760(const char *error, ...)
+{
+    va_list argptr;
+    char text[1024];
+    char text2[1024];
+    int err;
+
+    err = GetLastError();
+
+    va_start(argptr, error);
+    vsprintf(text, error, argptr);
+    va_end(argptr);
+
+    sprintf(text2, "%s\nGetLastError() = %i\nAn unrecoverable error has occured. Would you like to edit Preferences before exiting Q3Radiant?", text, err);
+
+    if (MessageBox(g_qeglobals.d_hwndMain, text2, "Error", MB_YESNO) == IDYES)
+    {
+        dword_01233b64->LoadPrefs();
+        dword_01233b64->DoModal();
+    }
+
+    exit(1);
 }
 
 void Warning(const char *error, ...)
@@ -282,7 +310,7 @@ void ProjectDialog(void)
         return;
     PlaceMenuMRUItem(g_qeglobals.d_lpMruMenu, GetSubMenu(GetMenu(g_qeglobals.d_hwndMain), 0), 0x80b7);
     if (!QE_LoadProject(ofn.lpstrFile))
-        Error("Couldn't load project file");
+        FUN_0047a760("Couldn't load project file");
 }
 
 // Q3Radiant WIN_QE3.CPP SaveAsDialog shape, retail uses the same mapspath/basepath fallback as OpenDialog

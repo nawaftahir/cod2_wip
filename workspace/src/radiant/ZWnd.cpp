@@ -81,6 +81,7 @@ void Z_MouseMoved(int x, int y, int buttons);
 void Z_Draw(void);
 void Drag_MouseUp(int buttons);
 void Error(const char *fmt, ...);
+void FUN_0047a760(const char *error, ...);
 
 
 IMPLEMENT_DYNCREATE(CZWnd, CWnd)
@@ -267,7 +268,7 @@ BOOL CZWnd::PreCreateWindow(CREATESTRUCT& cs)
 		wc.hCursor = ::LoadCursor(NULL, IDC_ARROW);
 		wc.lpfnWndProc = ::DefWindowProc;
 		if (!AfxRegisterClass(&wc))
-			Error("CZWnd RegisterClass: failed");
+			FUN_0047a760("CZWnd RegisterClass: failed");
 	}
 
 	cs.lpszClass = "QZ";

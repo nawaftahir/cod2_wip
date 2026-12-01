@@ -13,6 +13,7 @@
 #define assert1(expr) do { static bool s_assertDisable; if (!(expr) && !s_assertDisable) { switch (FUN_0047d980(#expr, __FILE__, __LINE__, 1, 1)) { case 0: DebugBreak(); break; case 2: s_assertDisable = true; break; } } } while (0)
 
 void Error(const char *error, ...);
+void FUN_0047a760(const char *error, ...);
 void Sys_Printf(const char *text, ...);
 int LoadFile(const char *filename, void **bufferptr);
 void Com_BeginParseSession(const char *filename);
@@ -1256,7 +1257,7 @@ BOOL CTexWnd::PreCreateWindow(CREATESTRUCT &cs)
         wc.hCursor = LoadCursor(NULL, IDC_ARROW);
         wc.lpfnWndProc = FUN_004429f0;
         if (AfxRegisterClass(&wc) == FALSE)
-            Error("CZWnd RegisterClass: failed");
+            FUN_0047a760("CZWnd RegisterClass: failed");
     }
     cs.lpszClass = "QTEX";
     cs.lpszName = "TEX";
