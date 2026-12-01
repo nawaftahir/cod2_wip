@@ -5983,3 +5983,4 @@ Reverted all.
 2026-12-02 gfx-d R_WaterFFT 1.3 column loop as FFT(H + column, ...) (no columnData walker): 10 -> 0, R_WaterFFT exact KEPT (1.3 1841053 -> 1841063).
 - 2026-12-02 R_LoadLightmaps (966, base 1841658 after gfx/13 merge): dst offset (row * wide * rows + col): inert; wide/high via group pointer + wideCopy indexed (inverse of kept): 968; bytesPerPixel stores before the 512 stores: 973. Reverted.
 - 2026-12-02 R_LoadOccluders (410): in declared at its initialiser: inert. Both builds keep in spilled to a stack slot (ours too); the only difference left at the loop top is the +0xc base offset and the jmp entry.
+- 2026-12-02 R_LoadPortals (205): VectorCopy replaced by three coeff assigns through outPlane: inert. Reverted.
