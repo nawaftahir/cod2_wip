@@ -916,12 +916,14 @@ addr	size	source	symbol	name	tag
 0x0041e4f0	37	src/radiant/MainFrm.cpp	?Clear@?$idList@PAVidCameraEvent@@@@QAEXXZ	?Clear@?$idList@PAVidCameraEvent@@@@QAEXXZ	SUPPORTED
 0x0041e520	25	src/radiant/MainFrm.cpp	?WindowFromPoint@CWnd@@SGPAV1@UtagPOINT@@@Z	CWnd::WindowFromPoint	SUPPORTED
 0x0041e640	82	src/radiant/MainFrm.cpp	??0idSplinePosition@@QAE@XZ	idSplinePosition::idSplinePosition	SUPPORTED
+0x0041e6a0	34	src/radiant/MainFrm.cpp	??_GidSplinePosition@@UAEPAXI@Z	??_GidSplinePosition@@UAEPAXI@Z	SUPPORTED
 0x0041e6d0	81	src/radiant/MainFrm.cpp	??1idSplinePosition@@UAE@XZ	idSplinePosition::~idSplinePosition	SUPPORTED
 0x0041e730	4	src/radiant/MainFrm.cpp	@FUN_0041e730@4	FUN_0041e730	UNNAMED
 0x0041e740	4	src/radiant/MainFrm.cpp	@FUN_0041e740@4	FUN_0041e740	UNNAMED
 0x0041e750	3	src/radiant/MainFrm.cpp	@FUN_0041e750@4	FUN_0041e750	UNNAMED
 0x0041e760	20	src/radiant/MainFrm.cpp	?addPoint@idSplinePosition@@UAEXABVidVec3_t@@@Z	idSplinePosition::addPoint	SUPPORTED
 0x0041e780	94	src/radiant/MainFrm.cpp	?addPoint@idSplineList@@QAEXABVidVec3_t@@@Z	idSplineList::addPoint	SUPPORTED
+0x0041e830	29	src/radiant/MainFrm.cpp	?addPoint@idSplinePosition@@UAEXMMM@Z	idSplinePosition::addPoint	SUPPORTED
 0x0041e8c0	18	src/radiant/MainFrm.cpp	?getPoint@idSplinePosition@@UAEPAVidVec3_t@@H@Z	idSplinePosition::getPoint	SUPPORTED
 0x0041e8e0	100	src/radiant/MainFrm.cpp	?getPoint@idSplineList@@QAEPAVidVec3_t@@H@Z	idSplineList::getPoint	SUPPORTED
 0x0041e950	142	src/radiant/MainFrm.cpp	??A?$idList@PAVidVec3_t@@@@QAEAAPAVidVec3_t@@H@Z	idList<idVec3_t *>::operator[]	SUPPORTED
@@ -957,6 +959,7 @@ addr	size	source	symbol	name	tag
 0x0041f290	28	src/radiant/MainFrm.cpp	?PostMessageA@CWnd@@QAEHIIJ@Z	CWnd::PostMessageA	SUPPORTED
 0x0041f3e0	37	src/radiant/MainFrm.cpp	?SetFont@CWnd@@QAEXPAVCFont@@H@Z	CWnd::SetFont	SUPPORTED
 0x0041f450	11	src/radiant/MainFrm.cpp	??1CGdiObject@@UAE@XZ	??1CGdiObject@@UAE@XZ	SUPPORTED
+0x0041f460	30	src/radiant/MainFrm.cpp	??_GCFont@@UAEPAXI@Z	??_GCFont@@UAEPAXI@Z	SUPPORTED
 0x0041f480	11	src/radiant/MainFrm.cpp	??1CFont@@UAE@XZ	??1CFont@@UAE@XZ	SUPPORTED
 0x0041f580	28	src/radiant/MainFrm.cpp	?PostMessageA@CWnd@@QAEHIIJ@Z	CWnd::PostMessageA	SUPPORTED
 0x0041f5a0	3	src/radiant/MainFrm.cpp	?GetToolBarCtrl@CToolBar@@QBEAAVCToolBarCtrl@@XZ	CToolBar::GetToolBarCtrl	SUPPORTED
@@ -2604,6 +2607,8 @@ addr	size	source	symbol	name	tag
 0x00498750	306	src/universal/splines/math_angles.cpp	?toAngles@@YAXAAVmat3_t@@AAVangles_t@@@Z	toAngles	SUPPORTED
 0x00498890	27	src/universal/splines/math_angles.cpp	?toAngles@@YAXAAVquat_t@@AAVangles_t@@@Z	toAngles	SUPPORTED
 0x004988b0	17	src/universal/splines/math_angles.cpp	?toAngles@@YAXAAVidVec3_t@@AAVangles_t@@@Z	toAngles	SUPPORTED
+0x004988d0	368	src/universal/splines/math_angles.cpp	?toVectors@angles_t@@QAEXPAVidVec3_t@@00@Z	angles_t::toVectors	SUPPORTED
+0x00498a40	133	src/universal/splines/math_angles.cpp	?toForward@angles_t@@QAE?AVidVec3_t@@XZ	angles_t::toForward	SUPPORTED
 0x00498ad0	128	src/universal/splines/math_angles.cpp	?Normalize360@angles_t@@QAEAAV1@XZ	angles_t::Normalize360	SUPPORTED
 0x00498b50	93	src/universal/splines/math_angles.cpp	?Normalize180@angles_t@@QAEAAV1@XZ	angles_t::Normalize180	SUPPORTED
 0x00498bb0	21	src/universal/splines/math_angles.cpp	??DidVec3_t@@QBEMABV0@@Z	??DidVec3_t@@QBEMABV0@@Z	SUPPORTED
@@ -2612,6 +2617,8 @@ addr	size	source	symbol	name	tag
 0x00498c40	17	src/universal/splines/math_angles.cpp	?toAngles@@YAXAAVidVec3_t@@AAVangles_t@@@Z	toAngles	SUPPORTED
 0x00498c60	64	src/universal/splines/math_angles.cpp	??0mat3_t@@QAE@ABVidVec3_t@@00@Z	??0mat3_t@@QAE@ABVidVec3_t@@00@Z	SUPPORTED
 0x00498ca0	209	src/universal/splines/math_matrix.cpp	?toMatrix@@YAXABVquat_t@@AAVmat3_t@@@Z	toMatrix	SUPPORTED
+0x00498d80	366	src/universal/splines/math_matrix.cpp	?toMatrix@@YAXABVangles_t@@AAVmat3_t@@@Z	toMatrix	SUPPORTED
+0x00498ef0	40	src/universal/splines/math_matrix.cpp	?toMatrix@@YAXABVidVec3_t@@AAVmat3_t@@@Z	toMatrix	SUPPORTED
 0x00498f20	71	src/universal/splines/math_matrix.cpp	?ProjectVector@mat3_t@@QBEXABVidVec3_t@@AAV2@@Z	mat3_t::ProjectVector	SUPPORTED
 0x00498f70	174	src/universal/splines/math_matrix.cpp	?UnprojectVector@mat3_t@@QBEXABVidVec3_t@@AAV2@@Z	mat3_t::UnprojectVector	SUPPORTED
 0x00499020	140	src/universal/splines/math_matrix.cpp	?Transpose@mat3_t@@QAEXAAV1@@Z	mat3_t::Transpose	SUPPORTED
@@ -2620,6 +2627,7 @@ addr	size	source	symbol	name	tag
 0x004991e0	34	src/universal/splines/math_matrix.cpp	?Clear@mat3_t@@QAEXXZ	mat3_t::Clear	SUPPORTED
 0x00499210	88	src/universal/splines/math_matrix.cpp	??Aquat_t@@QAEAAMH@Z	quat_t::operator[]	SUPPORTED
 0x00499270	24	src/universal/splines/math_quaternion.cpp	?toQuat@@YAXAAVidVec3_t@@AAVquat_t@@@Z	toQuat	SUPPORTED
+0x00499290	32	src/universal/splines/math_quaternion.cpp	?toQuat@@YAXAAVangles_t@@AAVquat_t@@@Z	toQuat	SUPPORTED
 0x004994a0	1	src/universal/splines/math_quaternion.cpp	_FUN_004994a0	FUN_004994a0	UNNAMED
 0x004994b0	146	src/universal/splines/math_vector.cpp	?toYaw@idVec3_t@@QAEMXZ	idVec3_t::toYaw	SUPPORTED
 0x00499550	222	src/universal/splines/math_vector.cpp	?toPitch@idVec3_t@@QAEMXZ	idVec3_t::toPitch	SUPPORTED

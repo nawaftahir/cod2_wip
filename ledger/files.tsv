@@ -18,7 +18,7 @@ src/radiant/FindTextureDlg.cpp	PARTIAL	15	1013	PENDING	PENDING		Q3Radiant FindTe
 src/radiant/GfxWrapper.cpp	PARTIAL	29	2872	PENDING	PENDING		Q3Radiant Win_main.cpp (1/11 string funcs); iw3xo (8/11)
 src/radiant/KeyValueSelectDlg.cpp	VERIFIED	3	360	PASS	PENDING	workspace/research/gemini_review/test_keyvalue_complete.py	
 src/radiant/LstToolBar.cpp	VERIFIED	4	42	PASS	PENDING	workspace/research/gemini_review/test_finished_small.py	
-src/radiant/MainFrm.cpp	PARTIAL	492	39486	PENDING	PENDING		Q3Radiant MainFrm.cpp (78/94 string funcs); iw3xo (26/94)
+src/radiant/MainFrm.cpp	PARTIAL	495	39579	PENDING	PENDING		Q3Radiant MainFrm.cpp (78/94 string funcs); iw3xo (26/94)
 src/radiant/MapInfo.cpp	PARTIAL	20	2638	PENDING	PENDING		Q3Radiant WIN_DLG.CPP (1/2 string funcs); iw3xo (1/2)
 src/radiant/UNKNOWN_00420930.cpp	PARTIAL	13	705	PENDING	PENDING		Q3Radiant PatchDialog.cpp (3/6 string funcs); iw3xo (4/6)
 src/radiant/mesh.cpp	PARTIAL	12	6407	PENDING	PENDING		none: from make show
@@ -76,9 +76,9 @@ src/universal/q_parse.cpp	PARTIAL	37	4698	PENDING	PENDING		server source (copy-r
 src/universal/q_shared.cpp	PARTIAL	70	8140	PENDING	PENDING		server source (copy-ready)
 src/universal/win_common.cpp	PARTIAL	11	1951	PENDING	PENDING		6 matched; five enumeration/path dependency drafts held
 src/universal/UNKNOWN_004985d0.cpp	PARTIAL	15	179	PENDING	PENDING		none: from make show
-src/universal/splines/math_angles.cpp	PARTIAL	10	768	PENDING	PENDING		none: from make show
-src/universal/splines/math_matrix.cpp	PARTIAL	8	999	PENDING	PENDING		none: from make show
-src/universal/splines/math_quaternion.cpp	PARTIAL	2	25	PENDING	PENDING		none: from make show
+src/universal/splines/math_angles.cpp	PARTIAL	12	1269	PENDING	PENDING		none: from make show
+src/universal/splines/math_matrix.cpp	PARTIAL	10	1405	PENDING	PENDING		none: from make show
+src/universal/splines/math_quaternion.cpp	PARTIAL	3	57	PENDING	PENDING		none: from make show
 src/universal/splines/math_vector.cpp	PARTIAL	26	2252	PENDING	PENDING		Q3Radiant splines.h (3/3 string funcs); iw3xo (1/3)
 src/universal/splines/splines.cpp	PARTIAL	76	17434	PENDING	PENDING		Q3Radiant splines.cpp (32/33 string funcs); iw3xo (3/33)
 src/universal/splines/util_str.cpp	PARTIAL	20	2042	PENDING	PENDING		Q3Radiant util_str.h (5/6 string funcs); iw3xo (2/6)

@@ -1,4 +1,6 @@
 #pragma once
+// COM_MATH_SINCOS_ONLY: splines TUs take only FastSinCos (their q_shared.h has its own vector types)
+#ifndef COM_MATH_SINCOS_ONLY
 
 #include "math.h"
 
@@ -351,6 +353,10 @@ TU_STATIC float lerp(float from, float to, float t)
 	return (1 - t) * from + to * t;
 }
 
+#endif
+#ifndef TU_STATIC
+#define TU_STATIC static inline
+#endif
 /*
 ==============
 FastSinCos
@@ -373,6 +379,7 @@ TU_STATIC void FastSinCos(const float value, float *pSin, float *pCos)
 		pop eax
 	}
 }
+#ifndef COM_MATH_SINCOS_ONLY
 
 /*
 ==============
@@ -928,3 +935,4 @@ float Vec2Distance(const vec2_t v1, const vec2_t v2);
 void CreateRotationMatrix( const vec3_t angles, vec3_t matrix[3] );
 bool Vec3IsNormalized(const vec3_t v);
 bool Vec4IsNormalized(const vec4_t v);
+#endif

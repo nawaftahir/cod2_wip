@@ -20,6 +20,8 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 ===========================================================================
 */
 #include "q_shared.h"
+#define COM_MATH_SINCOS_ONLY
+#include "../com_math.h"
 
 mat3_t mat3_default( idVec3_t( 1, 0, 0 ), idVec3_t( 0, 1, 0 ), idVec3_t( 0, 0, 1 ) );
 
@@ -61,18 +63,15 @@ void toMatrix( quat_t const &src, mat3_t &dst ) {
 void toMatrix( angles_t const &src, mat3_t &dst ) {
 	float			angle;
 	static float	sr, sp, sy, cr, cp, cy; // static to help MS compiler fp bugs
-		
+
 	angle = src.yaw * ( M_PI * 2.0f / 360.0f );
-	sy = sin( angle );
-	cy = cos( angle );
+	FastSinCos( angle, &sy, &cy );
 
 	angle = src.pitch * ( M_PI * 2.0f / 360.0f );
-	sp = sin( angle );
-	cp = cos( angle );
+	FastSinCos( angle, &sp, &cp );
 
 	angle = src.roll * ( M_PI * 2.0f / 360.0f );
-	sr = sin( angle );
-	cr = cos( angle );
+	FastSinCos( angle, &sr, &cr );
 
 	dst[ 0 ].set( cp * cy, cp * sy, -sp );
 	dst[ 1 ].set( sr * sp * cy + cr * -sy, sr * sp * sy + cr * cy, sr * cp );

@@ -21,6 +21,8 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 #include "q_shared.h"
 #include <float.h>
+#define COM_MATH_SINCOS_ONLY
+#include "../com_math.h"
 
 angles_t ang_zero( 0.0f, 0.0f, 0.0f );
 
@@ -70,16 +72,13 @@ void angles_t::toVectors( idVec3_t *forward, idVec3_t *right, idVec3_t *up ) {
 	static float	sr, sp, sy, cr, cp, cy; // static to help MS compiler fp bugs
 	
 	angle = yaw * ( M_PI * 2 / 360 );
-	sy = sin( angle );
-	cy = cos( angle );
+	FastSinCos( angle, &sy, &cy );
 
 	angle = pitch * ( M_PI * 2 / 360 );
-	sp = sin( angle );
-	cp = cos( angle );
+	FastSinCos( angle, &sp, &cp );
 
 	angle = roll * ( M_PI * 2 / 360 );
-	sr = sin( angle );
-	cr = cos( angle );
+	FastSinCos( angle, &sr, &cr );
 
 	if ( forward ) {
 		forward->set( cp * cy, cp * sy, -sp );
@@ -99,12 +98,10 @@ idVec3_t angles_t::toForward( void ) {
 	static float	sp, sy, cp, cy; // static to help MS compiler fp bugs
 	
 	angle = yaw * ( M_PI * 2 / 360 );
-	sy = sin( angle );
-	cy = cos( angle );
+	FastSinCos( angle, &sy, &cy );
 
 	angle = pitch * ( M_PI * 2 / 360 );
-	sp = sin( angle );
-	cp = cos( angle );
+	FastSinCos( angle, &sp, &cp );
 
 	return idVec3_t( cp * cy, cp * sy, -sp );
 }
