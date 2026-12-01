@@ -5960,3 +5960,4 @@ Reverted all.
 2026-12-02 gfx-c R_SetShadowViewParms both min/max compares operand-swapped: 6 -> 16. Reverted.
 2026-12-02 gfx-c R_PUBLISH_STATIC_MODEL ent local before sceneEnt (retail computes entities[] first): Direct 58 / WithCull 143 identical. Reverted.
 2026-12-02 gfx-c R_PortalClipPlanes 0.001f - DotProduct(winding[index], plane->coeffs) on the new base: identical (2). Reverted.
+2026-12-02 gfx-c R_FilterEntityIntoCells_r split test as maxs[t] > localMins[t]: 24 -> 32. Reverted.
