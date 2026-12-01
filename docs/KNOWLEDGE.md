@@ -455,3 +455,4 @@ PINNED (2026-11-30 gfx-b, 1.3 level dump + alnsim.py, 0 of 2205 nodes off): c2 p
   passed to the inlined XSurfaceRotateNormal, renames the normal loads (operand-order naming lever) and moves the fn 42 B
   toward retail; writing row 0 terms in retail order is inert. Residue: vert IV base +0x34 in ecx (ours eax).
   Same normal local in the per-vertex-bone loop: fn diff 228 -> 200 (1.3 99.151%). A pos local for TransformPos: worse (246).
+- PINNED 2026-12-02: shared universal code takes the SHA-verified client text (cod2engine/archive/mp-1.3/src/universal). RotatePointAroundVector (rad local, open-coded dot), MatrixMultiply43 (plain left-to-right terms), VectorRotate (no dAngle local), MatrixRotationX and IntersectPlanes (redundant parens) all became exact with the client text verbatim; earlier hand-tuned spellings of the same fns were worse. Check any differing fn against the client/server source before tuning it.
