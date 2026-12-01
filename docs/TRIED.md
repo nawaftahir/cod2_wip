@@ -6063,3 +6063,9 @@ Reverted all.
 2026-12-02 gfx-d RB_RenderDrawSurfList 1.3 'if (!worldSpace || !previousWorldSpace) mergeable = false;' instead of mergeable = worldSpace && previousWorldSpace: 234 -> 857. Reverted.
 2026-12-02 gfx-d RB_GetCodeImage swapped params (image, samplerState): the whole 44 B body diff is esi/edi swapped (image edi, retail esi); the callee's register per param follows param position, so the swap that fixes the callers' lea order breaks the callee. Callers' lea order with the original params is evaluation order, not param order. Reverted.
 2026-12-02 gfx-d pool 0.125 (__real@3e000000): users are identical in both builds (r_dpvs 10006df8/10006fb4, r_image 10011dae, rb_light x6, r_init R_CreateParticleCloudBuffer). Retail slot 0x1019be34 sits between rb_backend 6.2831855 (be30, RB_StretchPicRotateCmd FastSinCos) and r_xsurface 1/65536 (be38); ours at be50 right after r_dpvs 0.25 (owner r_dpvs). Pool order follows the LTCG codegen first-use order across functions (rb_light, r_init, r_dpvs own constants at scattered slots), so the earliest-generated 0.125 user in ours precedes retail's. Moving it needs the F-order (compile slot) of the r_dpvs users, lane C.
+2026-12-02 gfx-c R_PointLightRanksBefore 'const float *posB = b->position' alias: identical (165).
+2026-12-02 gfx-c R_StaticModelBounds 'XSurface **list = surfaces' alias for the surface load: 33 -> 40. Reverted.
+2026-12-02 gfx-c R_FilterStaticModelIntoCells_r 'int cellIndex = node->cellIndex' local: identical (31).
+2026-12-02 gfx-c R_AddStaticModelWithCull 'const float *bounds = instance->mins' alias: identical (143).
+2026-12-02 gfx-c R_PointLightRanksBefore param copy 'const GfxLight *lightA = a' for the position read: identical (165).
+2026-12-02 gfx-c R_PointLightRanksBefore param copy 'const GfxLight *lightB = b' for radius + position: identical (165). Param-slot lever does not move this frame.
