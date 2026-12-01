@@ -1114,7 +1114,7 @@ void R_LoadPortals(GfxBspLoad *load)
         DpvsPlane *outPlane = &out->plane;
         VectorCopy(plane, outPlane->coeffs);
         outPlane->coeffs[3] = -plane[3];
-        R_SetDpvsPlaneSides(outPlane);
+        R_SetDpvsPlaneSides(&out->plane);
         out->cell = &s_world.cells[in[index].cellIndex];
         out->vertices = &rgl.portalVerts[in[index].firstPortalVertex];
         out->vertexCount = (byte)in[index].portalVertexCount;

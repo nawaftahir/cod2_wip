@@ -5902,3 +5902,5 @@ Reverted all.
 - 2026-12-02 R_LoadSurfaces vertex loop IV order (retail bumps dst before src; ours src first), scratch ~/cltest/ls p1-p4: in/out pointer locals (either or both) flip the order only with out declared first, but every pointer-local form unrolls the loop (81 -> ~245 asm lines) = size change. Not built.
 - 2026-12-02 R_LoadSurfaces vertex-loop IV order, real build (base 71): block-scope out = &verts[index]: size change 39.8% (unrolled); fn-scope out = verts walked by index: inert (copy-propagated); out walked by ++out with src indexed: size change 39.6%. Reverted, 3 builds no gain.
 - 2026-12-02 R_LoadOccluders KEPT out->vertices statement first in the loop body: 413 -> 410, 1.3 1840674 -> 1840676.
+- 2026-12-02 R_LoadOccluders (410) vertexCount moved up next to vertices: size change 42.95%. Reverted.
+- 2026-12-02 R_LoadPortals KEPT R_SetDpvsPlaneSides(&out->plane) (outPlane kept for the copy): 222 -> 206, 1.3 1840676 -> 1840692.
