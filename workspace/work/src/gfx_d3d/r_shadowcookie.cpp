@@ -302,9 +302,9 @@ void R_DrawShadowCookies(int viewIndex, const GfxViewParms *viewParms,
 {
     int first = !R_BeginDrawGroupSection(1);
     R_BeginDrawGroupLoop(1, viewIndex);
-    const float clearColor[4] = {0.5f, 0.5f, 0.5f, 0.0f};
     for (int i = 0; i != shadows->cookieCount; ++i)
     {
+        const float clearColor[4] = {0.5f, 0.5f, 0.5f, 0.0f};
         {
             const ShadowCookie *cookie = &shadows->cookies[i];
             int casterCount = cookie->firstReceiverDrawSurf - cookie->firstCasterDrawSurf;
