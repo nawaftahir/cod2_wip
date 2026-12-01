@@ -6215,3 +6215,6 @@ All reverted.
   - R_FinishLoadingAabbTrees_r (139) NAMES walk: pops tree, child, tris, temps, surf, totalTreesUsed; retail addresses child as offset+children. No child local (index tree->children[childIndex] in the axis loop): size 464, reverted.
   - R_IsShadowReceiverOutside (15, `plane` pointer bias +8 ours vs +4 retail): `i < 5`: 16. Pointer walk ++plane: inert. coeffs*bounds operand order: inert. `sum <= -coeffs[3]`: 44.
   - R_LoadMiscModel (15) SLOTS: ours packs origin+ground (shared 16 B entry, weight 0x11) below instance (4 B, weight 4); retail puts instance lowest. instance declared right before R_CreateStaticModel: 608. Reverted.
+- 2026-12-02 (gfx-a) round 22 (base 1842125):
+  - R_IsShadowReceiverOutside: KEPT `const byte *side = plane->side;` with side[k] in the sum: 15 -> 10 (+5, f03571b5d). Bias now side+1 (0x11) vs retail coeffs+1 (+4). Inert or worse: planes[i].x indexing (inert), `float dist = coeffs[3]` read first (73), pointer loop `plane != planes + 5` (size +16), coeffs pointer local (inert, alone and with side), side declared before plane (inert).
+  - R_LoadMiscModel: gndLt lookup moved before R_CreateStaticModel to overlap origin/ground: 386 (call order). smodelCount++ must stay before R_CreateStaticModel (callee reads smodelCount - 1). No real extra use exists for instance; not faked.
