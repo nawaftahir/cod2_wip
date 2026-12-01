@@ -1001,7 +1001,7 @@ void FUN_00470a50(float mins[3], float maxs[3])
 
 class CPrefsDlg { public: unsigned char pad_00[0x248]; BOOL m_bNoClamp; };
 extern CPrefsDlg *dword_01233b64;
-void FUN_00458c00(brush_t *b);
+void Brush_Free(brush_t *b);
 void FUN_004678c0(entityInst_t *e);
 void FUN_0046fb30()
 {
@@ -1021,7 +1021,7 @@ void FUN_0046fb30()
     while ((b = selected_brushes.next) != &selected_brushes)
     {
         entityInst_t *e = b->owner;
-        FUN_00458c00(b);
+        Brush_Free(b);
         if (e->ownerHead() == e->ownerEnd() && e != DAT_012334ec)
             FUN_004678c0(e);
     }

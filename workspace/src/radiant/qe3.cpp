@@ -300,7 +300,7 @@ void FS_FreeFile(void *buffer);
 int Com_sprintf(char *dest, unsigned int size, const char *fmt, ...);
 const char *Info_ValueForKey(const char *s, const char *key);
 void FUN_00463e40(eclass_t *e, eclass_t **head);
-extern "C" eclass_t *FUN_00463860(const char *text);
+eclass_t *FUN_00463860(char *text);
 extern eclass_t *dword_012334dc;
 struct qeglobals_proj_t { unsigned char pad[0x20]; entity_t *d_project_entity; };
 extern qeglobals_proj_t g_qeglobals;
