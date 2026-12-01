@@ -1895,6 +1895,7 @@ addr	size	source	symbol	name	tag
 0x0046f0b0	522	src/radiant/select.cpp	?FUN_0046f0b0@@YAXPAUbrush_t@@_N11@Z	Select_Brush	SUPPORTED
 0x0046f2c0	367	src/radiant/select.cpp	?FUN_0046f2c0@@YAXPAUbrush_t@@@Z	FUN_0046f2c0	SUPPORTED
 0x0046f430	188	src/radiant/select.cpp	?FUN_0046f430@@YAXPAUbrush_t@@@Z	FUN_0046f430	SUPPORTED
+0x0046f4f0	438	src/radiant/select.cpp	?FUN_0046f4f0@@YAXXZ	FUN_0046f4f0	PINNED
 0x0046fbe0	355	src/radiant/select.cpp	?FUN_0046fbe0@@YAX_N@Z	FUN_0046fbe0	SUPPORTED
 0x0046fe50	183	src/radiant/select.cpp	?FUN_0046fe50@@YAXXZ	FUN_0046fe50	UNNAMED
 0x0046ff10	953	src/radiant/select.cpp	?FUN_0046ff10@@YAXPBUtexdef_t@@_N@Z	FUN_0046ff10	PINNED
@@ -2100,11 +2101,13 @@ addr	size	source	symbol	name	tag
 0x0047f660	159	src/universal/com_files.cpp	?FS_Write@@YAHPBXHH@Z	FS_Write	SUPPORTED
 0x0047f700	105	src/universal/com_files.cpp	?FS_Printf@@YAXHPBDZZ	FS_Printf	SUPPORTED
 0x0047f770	719	src/universal/com_files.cpp	?FS_SeekInternal@@YAHHHH@Z	FS_SeekInternal	SUPPORTED
+0x0047fa40	181	src/universal/com_files.cpp	?FS_ReadFile@@YAHPBDPAPAX@Z	FS_ReadFile	SUPPORTED
 0x0047fb00	11	src/universal/com_files.cpp	?FS_ResetFiles@@YAXXZ	FS_ResetFiles	SUPPORTED
 0x0047fb10	119	src/universal/com_files.cpp	?FS_FreeFile@@YAXPAX@Z	FS_FreeFile	SUPPORTED
 0x0047fb90	245	src/universal/com_files.cpp	?FS_WriteFile@@YAHPBDPBXH@Z	FS_WriteFile	SUPPORTED
 0x0047fc90	300	src/universal/com_files.cpp	?FS_GetOSPath@@YAHPBDPAD@Z	FS_GetOSPath	PINNED
 0x0047fdc0	259	src/universal/com_files.cpp	?FS_OpenFileForWrite@@YAHPBD@Z	FS_OpenFileForWrite	PINNED
+0x0047fed0	1194	src/universal/com_files.cpp	?FS_LoadZipFile@@YAPAUiwd_t@@PADPBD@Z	FS_LoadZipFile	SUPPORTED
 0x00480380	92	src/universal/com_files.cpp	?FS_ReturnPath@@YAHPBDPADPAH@Z	FS_ReturnPath	SUPPORTED
 0x004803e0	81	src/universal/com_files.cpp	?FS_AddFileToList@@YAHPADQAPADHH@Z	FS_AddFileToList	SUPPORTED
 0x00480440	1267	src/universal/com_files.cpp	?FS_ListFilteredFiles@@YAPAPADPAUsearchpath_t@@PBD11W4FsListBehavior@@PAHH@Z	FUN_00480440	PINNED
@@ -2188,6 +2191,7 @@ addr	size	source	symbol	name	tag
 0x00484360	127	src/universal/com_math.cpp	?FUN_00484360@@YAXQAY02MM@Z	FUN_00484360	UNNAMED
 0x004843e0	147	src/universal/com_math.cpp	?MakeNormalVectors@@YAXQBMQAM1@Z	MakeNormalVectors	SUPPORTED
 0x00484480	146	src/universal/com_math.cpp	?vectoyaw@@YAMQBM@Z	vectoyaw	SUPPORTED
+0x00484520	278	src/universal/com_math.cpp	?vectosignedyaw@@YAMQAM@Z	vectosignedyaw	SUPPORTED
 0x00484640	222	src/universal/com_math.cpp	?vectopitch@@YAMQBM@Z	vectopitch	SUPPORTED
 0x00484720	194	src/universal/com_math.cpp	?vectosignedpitch@@YAMQBM@Z	vectosignedpitch	SUPPORTED
 0x004847f0	348	src/universal/com_math.cpp	?vectoangles@@YAXQBMQAM@Z	vectoangles	PINNED
@@ -2273,7 +2277,10 @@ addr	size	source	symbol	name	tag
 0x00487ff0	78	src/universal/com_math.cpp	?AxisTransformComponents@@YAXQAY02$$CBMMMMQAM@Z	AxisTransformComponents	SUPPORTED
 0x00488040	65	src/universal/com_math.cpp	?AnglesToAxis@@YAXQBMQAY02M@Z	AnglesToAxis	SUPPORTED
 0x00488090	78	src/universal/com_math.cpp	?YawToAxis@@YAXMQAY02M@Z	YawToAxis	SUPPORTED
+0x004880e0	275	src/universal/com_math.cpp	?AxisToAngles@@YAXQAY02MQAM@Z	AxisToAngles	SUPPORTED
+0x00488200	275	src/universal/com_math.cpp	?AxisToSignedAngles@@YAXQAY02$$CBMQAM@Z	AxisToSignedAngles	SUPPORTED
 0x00488320	381	src/universal/com_math.cpp	?IntersectPlanes@@YAHPAPBMQAM@Z	IntersectPlanes	SUPPORTED
+0x00488630	958	src/universal/com_math.cpp	?SnapPointToPlanes@@YAXPAY03$$CBMHQAMMM@Z	SnapPointToPlanes	SUPPORTED
 0x004889f0	204	src/universal/com_math.cpp	?PointInPolygon@@YAHPAY02$$CBMHQBM1@Z	PointInPolygon	SUPPORTED
 0x00488ac0	169	src/universal/com_math.cpp	?PlaneFromPoints@@YAHQAMQBM11@Z	PlaneFromPoints	SUPPORTED
 0x00488b70	185	src/universal/com_math.cpp	?ProjectPointOnPlane@@YAXQBM0QAM@Z	ProjectPointOnPlane	SUPPORTED
@@ -2591,6 +2598,7 @@ addr	size	source	symbol	name	tag
 0x00497950	137	src/universal/q_shared.cpp	?OrientationDirToLocal@@YAXPBUorientation_t@@PBMPAM@Z	OrientationDirToLocal	SUPPORTED
 0x004979e0	216	src/universal/q_shared.cpp	?OrientationConcatenate@@YAXPBUorientation_t@@0PAU1@@Z	OrientationConcatenate	PINNED
 0x00497ac0	109	src/universal/q_shared.cpp	?OrientationPlaneToLocal@@YAXPBUorientation_t@@PBMPAM@Z	OrientationPlaneToLocal	SUPPORTED
+0x00497b30	158	src/universal/q_shared.cpp	?ScaledOrientationPosToWorld@@YAXPBUorientation_t@@MPBMPAM@Z	ScaledOrientationPosToWorld	SUPPORTED
 0x00497bd0	118	src/universal/q_shared.cpp	?OrientationPlaneToWorldScaled@@YAXPBUorientation_t@@PBMMPAM@Z	OrientationPlaneToWorldScaled	SUPPORTED
 0x00497c50	274	src/universal/q_shared.cpp	?OrientationPosToLocalScaled@@YAXPBUorientation_t@@PBMMPAM@Z	OrientationPosToLocalScaled	PINNED
 0x00497d70	116	src/universal/q_shared.cpp	?OrientationPlaneToLocalScaled@@YAXPBUorientation_t@@PBMMPAM@Z	OrientationPlaneToLocalScaled	SUPPORTED
@@ -2811,6 +2819,7 @@ addr	size	source	symbol	name	tag
 0x004a5a60	117	src/xanim/dobj.cpp	_FUN_004a5a60	FUN_004a5a60	UNNAMED
 0x004a5ae0	12	src/xanim/dobj.cpp	?DObjNumBones@@YAHPBUDObj_s@@@Z	DObjNumBones	SUPPORTED
 0x004a5af0	120	src/xanim/dobj.cpp	?InvMatrixTransformVectorQuatTrans@@YAXPBMPBUDObjAnimMat@@PAM@Z	InvMatrixTransformVectorQuatTrans	SUPPORTED
+0x004a5b70	3787	src/xanim/dobj.cpp	?DObjTraceline@@YAXPAUDObj_s@@PAM1PAEPAUDObjTrace_s@@@Z	DObjTraceline	PINNED
 0x004a6a40	299	src/xanim/dobj.cpp	?DObjGeomTraceline@@YAXPAUDObj_s@@PAM1HPAUDObjTrace_s@@@Z	DObjGeomTraceline	PINNED
 0x004a6b70	28	src/xanim/dobj.cpp	?DObjGetModelLodForDist@@YAHPBUDObj_s@@HM@Z	DObjGetModelLodForDist	SUPPORTED
 0x004a6b90	356	src/xanim/dobj.cpp	?DObjGetMaxLodOutDist@@YAMPBUDObj_s@@@Z	DObjGetMaxLodOutDist	SUPPORTED
@@ -3023,7 +3032,3 @@ addr	size	source	symbol	name	tag
 0x004f334d	12	src/	?IndexFromPImgThunkData@@YAIPBU_IMAGE_THUNK_DATA32@@0@Z	IndexFromPImgThunkData	SUPPORTED
 0x004f3359	18	src/	?CountOfImports@@YAIPBU_IMAGE_THUNK_DATA32@@@Z	CountOfImports	SUPPORTED
 0x004f336b	13	src/	??2ULI@@SAPAXI@Z	??2ULI@@SAPAXI@Z	SUPPORTED
-0x0046f4f0	438	src/radiant/select.cpp	?FUN_0046f4f0@@YAXXZ	FUN_0046f4f0	PINNED
-0x004a5b70	3787	src/xanim/dobj.cpp	?DObjTraceline@@YAXPAUDObj_s@@PAM1PAEPAUDObjTrace_s@@@Z	DObjTraceline	PINNED
-0x0047fed0	1194	src/universal/com_files.cpp	?FS_LoadZipFile@@YAPAUiwd_t@@PADPBD@Z	FS_LoadZipFile	SUPPORTED
-0x00488630	958	src/universal/com_math.cpp	?SnapPointToPlanes@@YAXPAY03$$CBMHQAMMM@Z	SnapPointToPlanes	SUPPORTED

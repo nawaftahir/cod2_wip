@@ -1718,14 +1718,16 @@ int FS_SeekInternal( int f, int offset, int origin )
 
 int FS_ReadFile(const char* qpath, void** buffer)
 {
+	fileHandle_t h;
 	char* buf;
 	int len;
-	fileHandle_t h;
 
 	FS_CheckFileSystemStarted();
 
 	if ( !qpath || !qpath[0] )
 		Com_Error(ERR_FATAL, "FS_ReadFile with empty name\n");
+
+	buf = NULL;
 
 	len = FS_FOpenFileRead(qpath, &h, 0);
 

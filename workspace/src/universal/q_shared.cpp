@@ -1606,17 +1606,14 @@ void OrientationPlaneToLocal( const orientation_t *orient, const float *plane, f
 	out[3] = plane[3] - (orient->origin[0] * plane[0] + orient->origin[1] * plane[1] + orient->origin[2] * plane[2]);
 }
 
-/* DEFERRED 0x00497b30 (158B): 3/3 tries mismatched at +0x46 (axis[0]*pos[0] vs axis[2]*pos[2] order)
-void OrientationPosToWorldScaled( const orientation_t *orient, const float *pos, float scale, float *out )
+void ScaledOrientationPosToWorld( const orientation_t *orient, float scale, const float *pos, float *out )
 {
 #line 1565
 	assert( pos != out );
-#line 1578
-	out[0] = scale * ( orient->axis[0][0] * pos[0] + orient->axis[1][0] * pos[1] + orient->axis[2][0] * pos[2] ) + orient->origin[0];
-	out[1] = scale * ( orient->axis[0][1] * pos[0] + orient->axis[1][1] * pos[1] + orient->axis[2][1] * pos[2] ) + orient->origin[1];
-	out[2] = scale * ( orient->axis[0][2] * pos[0] + orient->axis[1][2] * pos[1] + orient->axis[2][2] * pos[2] ) + orient->origin[2];
+	out[0] = orient->origin[0] + ( pos[0] * orient->axis[0][0] + pos[1] * orient->axis[1][0] + pos[2] * orient->axis[2][0] ) * scale;
+	out[1] = orient->origin[1] + ( pos[0] * orient->axis[0][1] + pos[1] * orient->axis[1][1] + pos[2] * orient->axis[2][1] ) * scale;
+	out[2] = orient->origin[2] + ( pos[0] * orient->axis[0][2] + pos[1] * orient->axis[1][2] + pos[2] * orient->axis[2][2] ) * scale;
 }
-*/
 
 #line 1572
 void OrientationPlaneToWorldScaled( const orientation_t *orient, const float *plane, float scale, float *out )
