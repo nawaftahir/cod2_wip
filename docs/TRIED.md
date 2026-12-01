@@ -6276,3 +6276,4 @@ No real helper found; nothing restored. The 0.125 slot stays open: no source in 
   - R_IsShadowReceiverOutside (10): `float c1 = plane->coeffs[1]` read first: 73. coeffs local after side: inert (round 22).
   - R_SetShadowViewParms (6, projectedMins/Maxs slots swapped vs retail): declaration order swapped: inert (equal weights, order not from declaration).
   - R_CreateShadowCookie (488) cold re-read lever (lane B): `scene.def.entities[entIndex]` in the debug block instead of `ent`: size +16; `scene.sceneEnts[entIndex].cent` for CG_CullIn: size +32. Reverted. No other cold paths with spilled locals in my unmatched fns.
+- 2026-12-02 (gfx-a) round 24 R_SetShadowViewParms (6) slot tie: declaration swap, if-order swap, renames (upper/lower, boxMin/boxMax), (max + min) operand order: all inert. See KNOWLEDGE.
