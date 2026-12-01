@@ -1503,7 +1503,7 @@ skinned:
     memcpy(sceneEnt->surfs, surfBuffer, size);
     sceneEnt->surfCount = surfaceCount;
     if (r_xdebug->current.integer)
-        R_DebugModelSurfaces(sceneEnt, ent, obj);
+        R_DebugModelSurfaces(sceneEnt, ent, sceneEnt->u.obj);
     if (boneCount == 1)
     {
         SkinRigidXModelCmd command;
@@ -1516,7 +1516,7 @@ skinned:
     else
     {
         for (int index = 0; index < surfaceCount; ++index)
-            skinCmd.matOffset[index] = (byte)ri.DObjGetMatOffset(obj, surfaces[index].modelIndex);
+            skinCmd.matOffset[index] = (byte)ri.DObjGetMatOffset(sceneEnt->u.obj, surfaces[index].modelIndex);
         skinCmd.surfs = sceneEnt->surfs;
         skinCmd.e = ent;
         skinCmd.mat = boneMatrix;
