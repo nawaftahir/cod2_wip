@@ -6273,3 +6273,5 @@ All reverted.
 - KisakCOD: rb_backend 0.125 is the CoD4 glyph pop/resize in RB_DrawTextWithCursor, not CoD2; xmodel.cpp trace DIST_EPSILON 0.125 is a double, and there is no trace code in the gfx dll.
 - Folded constants: /O2 without fast fp does not fold x*0.5f*0.25f, so no rb_backend function in the level can carry a hidden 0.125.
 No real helper found; nothing restored. The 0.125 slot stays open: no source in the references explains retail's be34 owner.
+- 2026-12-02 gfx-e round 26 ParseCodeConstantSource_r tail shapes: '[' arm written as early-return (token[0] != '[' warns first): 83 diff, 99.272%. `else if (token[0] == '[')`: identical (11). Reverted.
+- 2026-12-02 gfx-e round 26 FMARK walk '?Mat': Material_LoadPassSamplerDx7 pops only 2 nodes (text 0x12, no tie) and Material_ParseRuleSetCondition has no pair within 4 (0x78/0x78 pi pair is same-name); both diffs are block order / bool-convert shape, not register ties.
