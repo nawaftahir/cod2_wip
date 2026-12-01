@@ -627,9 +627,10 @@ void FUN_004aadb0(void *arg0)
 	re.Load_XSurfaceGlue(arg0, DAT_01233438);
 }
 
-short XModelDataReadShort(const unsigned char **pos)
+XModelFileShort XModelDataReadShort(const unsigned char **pos)
 {
-	short value = *(const short *)*pos;
+	XModelFileShort value;
+	value.value = *(const short *)*pos;
 	*pos += 2;
 	return value;
 }

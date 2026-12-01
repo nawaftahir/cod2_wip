@@ -653,7 +653,9 @@ int XAnim_ReadUnsignedShort(const unsigned char **pos);
 int XAnim_ReadInt(const unsigned char **pos);
 float XAnim_ReadFloat(const unsigned char **pos);
 void ConsumeQuat(const unsigned char **pos, short *out);
-short XModelDataReadShort(const unsigned char **pos);
+// Preserve word-sized count stores in the 2005 compiler.
+struct XModelFileShort { short value; };
+XModelFileShort XModelDataReadShort(const unsigned char **pos);
 
 inline unsigned short XModelDataReadUnsignedShort(const unsigned char **pos)
 {

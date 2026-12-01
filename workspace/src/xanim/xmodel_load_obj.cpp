@@ -24,9 +24,9 @@ void ConsumeQuat(const unsigned char **pos, short *out)
 	int iQ[4];
 	int temp;
 
-	out[0] = XModelDataReadShort(pos);
-	out[1] = XModelDataReadShort(pos);
-	out[2] = XModelDataReadShort(pos);
+	out[0] = XModelDataReadShort(pos).value;
+	out[1] = XModelDataReadShort(pos).value;
+	out[2] = XModelDataReadShort(pos).value;
 
 	iQ[0] = out[0];
 	iQ[1] = out[1];
@@ -93,6 +93,7 @@ void XModelCalcBasePose(XModelParts_s *modelParts)
 
 XModelParts_s *XModelPartsLoadFile(XModel *model, const char *name, void *(*Alloc)(int))
 {
+	int size;
 	int fileSize;
 	short *quats;
 	short version;
@@ -117,7 +118,6 @@ XModelParts_s *XModelPartsLoadFile(XModel *model, const char *name, void *(*Allo
 		Com_Printf("^1ERROR: filename '%s' too long\n", filename);
 		return 0;
 	}
-
 	fileSize = FS_ReadFile(filename, &buf);
 
 	if (fileSize < 0)
@@ -136,7 +136,7 @@ XModelParts_s *XModelPartsLoadFile(XModel *model, const char *name, void *(*Allo
 
 	assert(buf);
 	pos = (const unsigned char *)buf;
-	version = XModelDataReadShort(&pos);
+	version = XModelDataReadShort(&pos).value;
 
 	if (version != XMODEL_VERSION)
 	{
@@ -145,13 +145,12 @@ XModelParts_s *XModelPartsLoadFile(XModel *model, const char *name, void *(*Allo
 		return 0;
 	}
 
-	numChildBones = XModelDataReadShort(&pos);
-	numRootBones = XModelDataReadShort(&pos);
-	numBones = numRootBones + numChildBones;
-
-
-	boneNames = (unsigned short *)Alloc(sizeof(short) * numBones);
-	model->memUsage += sizeof(short) * numBones;
+	numChildBones = XModelDataReadShort(&pos).value;
+	numRootBones = XModelDataReadShort(&pos).value;
+	numBones = numChildBones + numRootBones;
+	size = sizeof(*boneNames) * numBones;
+	boneNames = (unsigned short *)Alloc(size);
+	model->memUsage += size;
 
 	if (numBones >= 128)
 	{
@@ -160,24 +159,26 @@ XModelParts_s *XModelPartsLoadFile(XModel *model, const char *name, void *(*Allo
 		return 0;
 	}
 
-	boneHiearchy = (XBoneHierarchy *)Alloc(numChildBones + sizeof(XBoneHierarchy) - 1);
-	model->memUsage += numChildBones + sizeof(XBoneHierarchy) - 1;
-
-
+	size = numChildBones + sizeof(XBoneHierarchy) - 1;
+	boneHiearchy = (XBoneHierarchy *)Alloc(size);
+	model->memUsage += size;
 	boneHiearchy->names = boneNames;
 	parentList = boneHiearchy->parentList;
-	modelParts = (XModelParts_s *)Alloc(sizeof(DObjAnimMat) * numBones + (sizeof(XModelParts_s) - sizeof(DObjAnimMat)));
-	model->memUsage += sizeof(DObjAnimMat) * numBones + sizeof(XModelParts_s) - sizeof(DObjAnimMat);
+
+	size = sizeof(DObjAnimMat) * numBones + sizeof(XModelParts_s) - sizeof(DObjAnimMat);
+	modelParts = (XModelParts_s *)Alloc(size);
+	model->memUsage += size;
 	modelParts->hierarchy = boneHiearchy;
-
-
 
 	if (numChildBones)
 	{
-		modelParts->quats = (short *)Alloc(8 * numChildBones);
-		model->memUsage += 8 * numChildBones;
-		modelParts->trans = (float *)Alloc(16 * numChildBones);
-		model->memUsage += 16 * numChildBones;
+		size = 4 * sizeof(short) * numChildBones;
+		modelParts->quats = (short *)Alloc(size);
+		model->memUsage += size;
+
+		size = 4 * sizeof(float) * numChildBones;
+		modelParts->trans = (float *)Alloc(size);
+		model->memUsage += size;
 	}
 	else
 	{
@@ -185,24 +186,23 @@ XModelParts_s *XModelPartsLoadFile(XModel *model, const char *name, void *(*Allo
 		modelParts->trans = 0;
 	}
 
-
-
-	modelParts->partClassification = (byte *)Alloc(numBones);
-	model->memUsage += numBones;
-
+	size = numBones;
+	modelParts->partClassification = (byte *)Alloc(size);
+	model->memUsage += size;
 
 	modelParts->numBones = numBones;
 	modelParts->numRootBones = numRootBones;
+
 	quats = modelParts->quats;
 	trans = modelParts->trans;
-	boneIter = numRootBones;
 
 
 
 
 
 
-	while (boneIter < numBones)
+
+	for (boneIter = numRootBones; boneIter < numBones; )
 	{
 		index = *pos++;
 		assert(index >= 0);
@@ -221,12 +221,12 @@ XModelParts_s *XModelPartsLoadFile(XModel *model, const char *name, void *(*Allo
 
 	for (num = 0; num < numBones; ++num)
 	{
-		len = I_strlen((char *)pos) + 1;
+		len = strlen((const char *)pos) + 1;
 		boneNames[num] = SL_GetStringOfLen((const char *)pos, 0, len, 10);
 		pos += len;
 	}
-
 	memcpy(modelParts->partClassification, pos, numBones);
+	pos += numBones;
 	FS_FreeFile(buf);
 	XModelCalcBasePose(modelParts);
 
@@ -238,7 +238,7 @@ bool XModelLoadConfigFile(const char *name, const unsigned char **pos, XModelCon
 	short version;
 	int i;
 
-	version = XModelDataReadShort(pos);
+	version = XModelDataReadShort(pos).value;
 
 	if (version != XMODEL_VERSION)
 	{
@@ -439,7 +439,7 @@ XModel *XModelLoadFile(const char *name, void *(*Alloc)(int), void *(*AllocColl)
 		if (*dest)
 		{
 			model->numLods++;
-			model->lodInfo[i].numsurfs = XModelDataReadShort(&pos);
+			model->lodInfo[i].numsurfs = XModelDataReadShort(&pos).value;
 
 			allocSize = sizeof(short) * model->lodInfo[i].numsurfs;
 
@@ -597,7 +597,7 @@ XModelSurfs_s *FUN_004ac650(short numsurfs, XModel *model, const char *name, voi
 
 	assert(buf);
 	pos = (const unsigned char *)buf;
-	version = XModelDataReadShort(&pos);
+	version = XModelDataReadShort(&pos).value;
 
 	if (version != XMODEL_VERSION)
 	{
@@ -606,7 +606,7 @@ XModelSurfs_s *FUN_004ac650(short numsurfs, XModel *model, const char *name, voi
 		return 0;
 	}
 
-	if (XModelDataReadShort(&pos) != numsurfs)
+	if (XModelDataReadShort(&pos).value != numsurfs)
 	{
 		FS_FreeFile(buf);
 		Com_Printf("^1ERROR: File conflict (between non-iwd and iwd file) on xmodelsurfs '%s' for xmodel '%s'.\nRename the export file to fix.\n", name, modelName);
