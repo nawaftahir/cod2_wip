@@ -5966,3 +5966,5 @@ Reverted all.
 2026-12-02 gfx-d R_SkinCachedVerticesDx7 1.3 normal copy locals y,z,x (the R_SkinCachedVertices form): 44 -> 36 KEPT (1.3 +8). y,x,z 46; z,x,y 52.
 2026-12-02 gfx-d R_WaterFFT 1.3 loop tests as 'water->N != (1 << log2N)' and log2M declared (= 0) after the first loop: 49 -> 10 KEPT (1.3 1841014 -> 1841053).
 2026-12-02 gfx-d R_WaterFFT 1.3 column loop as FFT(H + column, ...) (no columnData walker): 10 -> 0, R_WaterFFT exact KEPT (1.3 1841053 -> 1841063).
+2026-12-02 gfx-d R_SkinCachedVerticesDx7 1.3 on the y,z,x copy: retail param order (axis, smodelIndex, baseVert, normalAxis, vertCount, src, material, out): fn 36 -> 33 but caller R_SkinStaticModelCachedCmd 26 -> 30, total 1841063 -> 1841062. Reverted (net -1).
+2026-12-02 gfx-d cmp-operand sweep over every differing fn (fnd side, swapped cmp pair on the same line): only Image_LoadWavelet (lane D) and Com_Filter (call-order swap of the two toupper calls, already in TRIED 11-28). No lane-E hit.
