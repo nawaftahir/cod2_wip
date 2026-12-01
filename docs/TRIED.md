@@ -5880,3 +5880,4 @@ Reverted all.
 - 2026-12-02 gfx-d R_ProjectPortal 1.3: `float *point = screenSpaceWinding[index]` for the stores + min/max ifs: 43.789%, size changes. Reverted. Scratch ~/cltest/pp does not reproduce our build (spills w too).
 - 2026-12-02 gfx-d XSurfaceRotateNormal row 0 written in retail emitted order (n2,n0,n1): total identical 1839672 (inert, as the operand-order rule says). Lever left: name the normal/pos addresses differently (retail biases the vert pointer +0x34 in ecx, ours in eax).
 - 2026-12-02 gfx-e XSurfaceGetVerts `const float *pos = vert->offset` in both loops on top of the normal locals: fn 200 -> 246 diff bytes, 99.149%. Reverted.
+- 2026-12-02 XSurfaceGetVerts on dccd20dc (fn 200): normal at fn scope 294, vert assigned before boneOffset 236, both 293. All reverted.
