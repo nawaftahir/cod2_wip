@@ -5990,3 +5990,4 @@ Reverted all.
 - 2026-12-02 gfx-e R_DrawConsoleText: text local copy of string for the loop: identical; plus &maxChars (no stringRemaining): still 480 (16 short). R_GetConsoleIcon value via 'int value = entry; value &= 255': identical. Reverted.
 - 2026-12-02 gfx-e R_DownsamplePixelData: src read through a local copy (in): identical. Reverted.
 - 2026-12-02 gfx-e Image_LoadWavelet: fileHeader read through a local copy for the flags/dims[2] test: identical. Reverted.
+- 2026-12-02 gfx-e R_GetConsoleIcon (234): entry = text[index] without cast, text as const unsigned short *, do/while loop under if (*limit > 0): all identical. Reverted. Left: retail loads entry as xor ecx,ecx; mov cx,[..] and copies to eax for value; no loop-head jmp.
