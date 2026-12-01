@@ -6026,3 +6026,9 @@ Reverted all.
 2026-12-02 gfx-d RB_RenderDrawSurfList 1.3 'bool mergeable; if (entityIndex == previousEntity) mergeable = true; else {...}' (retail sets cl=1 only on the equal path): 234 -> 892, total -686. Reverted.
 2026-12-02 gfx-d R_SkinCachedVerticesDx7 1.3 params (axis, smodelIndex, normalAxis, baseVert, vertCount, src, material, out): Dx7 36 -> 32, caller R_SkinStaticModelCachedCmd 26 -> 29, net +1 (1841527). KEPT. TRIED-5742 order (baseVert before normalAxis): 33/30, net -1.
 2026-12-02 gfx-d RB_RenderDrawSurfList 1.3 'bool mergeable = true;' moved above 'ignored = false;': inert (234). Reverted.
+2026-12-02 gfx-b v6 (BlendedSse dst + Skinned rigid flag) on 2548ba0c: 1.3 1841825 -> 1841777, fns differ 139 -> 135; exact now: R_SkinXModelSurface, R_SkinXModelCmdSurface, R_SkinXModelCmd, R_SkinRigidXModelCmd (each was 1 B). v6 + Skinned without the flag, Rigid call first in each renderer branch: Skinned 192, drift. Reverted.
+2026-12-02 gfx-b v6 with the boneOffset/rigid flag read before out: Skinned 192, drift. Reverted.
+2026-12-02 gfx-b v6 Skinned without flag, rigid calls through an 'int rigidOffset' block local: 192, drift. Reverted.
+2026-12-02 gfx-b v6 Skinned no flag, boneOffset != -1 as the outer if (Rigid calls first): 192, drift (c2 normalizes the layout). Reverted.
+2026-12-02 gfx-b v6 Skinned no flag, out via 'cachedOffset < 0' test and a cacheBase local: 192, drift. Reverted.
+2026-12-02 gfx-b v6 with 'const bool blended = boneOffset == -1' instead of rigid: identical to v6 (1841777). Retail BlendedSse also has a loop-entry jmp + pad (jmp; lea esp,[esp]; nop) and spills in->normal-side loads to [esp+0x70]; not reached.
