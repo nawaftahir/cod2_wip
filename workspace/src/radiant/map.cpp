@@ -687,8 +687,8 @@ void FUN_00468910(const char *filename, bool use_region)
 			fprintf(log, "%s", filename);
 			fclose(log);
 			DAT_01129894 = 0;
-			fclose(log);
 		}
+		fclose(log);
 		SendMessage(DAT_010bcd70, 0x401, 0, (LPARAM)"Saved.\n");
 	}
 }

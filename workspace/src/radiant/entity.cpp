@@ -1211,9 +1211,12 @@ void FUN_00466970(entity_t *e, bool use_region, FILE *f)
 			fprintf(f, "}\n");
 			return;
 		}
-		brushdef_t *b = e->brushes.onext;
-		while (b != &e->brushes && Map_IsBrushFiltered((brushDef_t *)b))
-			b = b->onext;
+		brushdef_t *b;
+		for (b = e->brushes.onext; b != &e->brushes; b = b->onext)
+		{
+			if (!Map_IsBrushFiltered((brushDef_t *)b))
+				break;
+		}
 		if (b == &e->brushes)
 			return;
 	}
@@ -1224,23 +1227,20 @@ void FUN_00466970(entity_t *e, bool use_region, FILE *f)
 	}
 	fprintf(f, "{\n");
 	for (epair_t *ep = e->epairs; ep; ep = ep->next)
-		FUN_00466940(ep->key, f, ep->value);
+	{
+		const char *value = ep->value;
+		FUN_004668f0(ep->key, f);
+		fputc(' ', f);
+		FUN_004668f0(value, f);
+		fputc('\n', f);
+	}
 	if (!e->eclass->fixedsize)
 	{
 		int count = 0;
 		for (brushdef_t *b = e->brushes.onext; b != &e->brushes; b = b->onext)
 		{
-			if (use_region)
-			{
-				int i;
-				for (i = 0; i < 3; i++)
-				{
-					if (b->mins[i] > DAT_00591ce8[i] || b->maxs[i] < DAT_00591cdc[i])
-						break;
-				}
-				if (i < 3)
-					continue;
-			}
+			if (use_region && Map_IsBrushFiltered((brushDef_t *)b))
+				continue;
 			fprintf(f, "// brush %i\n", count);
 			count++;
 			FUN_004579e0(b, &wrapper);

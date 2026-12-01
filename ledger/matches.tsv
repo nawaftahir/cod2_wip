@@ -1817,6 +1817,7 @@ addr	size	source	symbol	name	tag
 0x004668b0	51	src/radiant/entity.cpp	?FUN_004668b0@@YAXPBM0PAM@Z	FUN_004668b0	UNNAMED
 0x004668f0	73	src/radiant/entity.cpp	?FUN_004668f0@@YAXPBDPAU_iobuf@@@Z	FUN_004668f0	UNNAMED
 0x00466940	41	src/radiant/entity.cpp	?FUN_00466940@@YAXPBDPAU_iobuf@@0@Z	FUN_00466940	UNNAMED
+0x00466970	649	src/radiant/entity.cpp	?FUN_00466970@@YAXPAUentity_t@@_NPAU_iobuf@@@Z	FUN_00466970	UNNAMED
 0x00466c00	383	src/radiant/entity.cpp	?FUN_00466c00@@YAXPAUentity_t@@PAVAbstractFileWrapper@@@Z	FUN_00466c00	UNNAMED
 0x004671b0	142	src/radiant/entity.cpp	?FUN_004671b0@@YAXPAUentity_t@@PAUbrushdef_t@@@Z	FUN_004671b0	UNNAMED
 0x00467240	152	src/radiant/entity.cpp	?FUN_00467240@@YAXPAUbrushdef_t@@@Z	FUN_00467240	PINNED
@@ -1844,6 +1845,7 @@ addr	size	source	symbol	name	tag
 0x004681b0	27	src/radiant/map.cpp	?FUN_004681b0@@YAPAUentity_t@@XZ	FUN_004681b0	UNNAMED
 0x004681d0	134	src/radiant/map.cpp	?FUN_004681d0@@YAHPAPBD@Z	FUN_004681d0	UNNAMED
 0x00468260	373	src/radiant/map.cpp	?FUN_00468260@@YAHPBDPAUentity_t@@@Z	FUN_00468260	SUPPORTED
+0x00468910	1022	src/radiant/map.cpp	?FUN_00468910@@YAXPBD_N@Z	FUN_00468910	UNNAMED
 0x00468d10	238	src/radiant/map.cpp	?Map_New@@YAXXZ	Map_New	SUPPORTED
 0x004690d0	37	src/radiant/map.cpp	?FUN_004690d0@@YAXXZ	FUN_004690d0	UNNAMED
 0x00469100	53	src/radiant/map.cpp	?Map_IsBrushFiltered@@YA_NPAUbrushDef_t@@@Z	Map_IsBrushFiltered	SUPPORTED
