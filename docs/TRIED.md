@@ -6303,3 +6303,4 @@ No real helper found; nothing restored. The 0.125 slot stays open: no source in 
 - RB_TessXModelSkinnedCached: log first, cold block already reads tess.material; diff = registers for the renderer value and backEndData chain.
 - R_RecoverLostDevice: diff = retail 3 B alignment pad (lea esp,[esp+0]) before the RB_CalcSunSpriteSamples call after the r_xxx dvar block, i.e. a jump target ours does not align.
 Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSurface test 263; stride as `!= 2 ? 64 : 36` 78. Reverted.
+- 2026-12-02 (gfx-a) round 28 R_SetShadowViewParms (6) chain order: `scale = -(min - max)`: code changes (407). KisakCOD shape `projectedMaxs[i] < coordinate` / `projectedMins[i] > coordinate`: 16. Kisak keeps the max-first span line like ours. Tuple-order hook at 0x10788642 not written yet.
