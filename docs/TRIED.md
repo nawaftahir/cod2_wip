@@ -5918,3 +5918,4 @@ Reverted all.
 2026-12-02 R_CreateDevice 1.3 'DWORD behavior = HW + (enabled != 0) * MT' local then pass: 163 -> 298. Reverted.
 2026-12-02 RB_GaussianFilterImage 1.3 sourceImage load hoisted above RB_VirtualToSceneRadius (retail loads esi at top, stores after the pushes): inert (152). Reverted.
 2026-12-02 RB_GaussianFilterImage 1.3 filter.sourceImage stored first (before finalTarget): 152 -> 85 KEPT.
+- 2026-12-02 R_LoadLightmaps: lmapData declared before lmapDataSize: inert. KEPT lump = &load->header->lumps[1] local for filelen/fileofs: 1103 -> 1098, 1.3 1840772 -> 1840777 (post gfx/13 merge base).
