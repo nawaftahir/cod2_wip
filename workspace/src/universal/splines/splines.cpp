@@ -582,8 +582,12 @@ void idCameraDef::getActiveSegmentInfo(int segment, idVec3_t &origin, idVec3_t &
 */
 }
 
+extern idCameraDef camera[64];
+qboolean loadCamera(int camNum, const char *name);
+
 bool idCameraDef::getCameraInfo(long time, idVec3_t &origin, idVec3_t &direction, float *fv) {
 
+	char buff[1024];
 
 	if ((time - startTime) / 1000 > totalTime) {
 		return false;
@@ -605,7 +609,32 @@ bool idCameraDef::getCameraInfo(long time, idVec3_t &origin, idVec3_t &direction
 				//	ent->ProcessEvent( &EV_Activate, world );
 				//}
 			} else if (events[i]->getType() == idCameraEvent::EVENT_FOV) {
+				memset(buff, 0, sizeof(buff));
+				strcpy(buff, events[i]->getParam());
+				const char *param1 = strtok(buff, " \t,");
+				const char *param2 = strtok(NULL, " \t,");
+				float len;
+				if (param2) len = atof(param2); else len = 0;
+				float newfov;
+				if (param1) newfov = atof(param1); else newfov = 90;
+				fov.reset(fov.getFOV(time), newfov, time, len);
 				//*fv = fov = atof(events[i]->getParam());
+			} else if (events[i]->getType() == idCameraEvent::EVENT_FADEIN) {
+			} else if (events[i]->getType() == idCameraEvent::EVENT_FADEOUT) {
+			} else if (events[i]->getType() == idCameraEvent::EVENT_CAMERA) {
+				memset(buff, 0, sizeof(buff));
+				strcpy(buff, events[i]->getParam());
+				const char *param1 = strtok(buff, " \t,");
+				const char *param2 = strtok(NULL, " \t,");
+
+				if (param2) {
+					loadCamera(atoi(param1), va("cameras/%s.camera", param2));
+					startCamera(time);
+				} else {
+					loadCamera(0, va("cameras/%s.camera", events[i]->getParam()));
+					startCamera(time);
+				}
+				return true;
 			} else if (events[i]->getType() == idCameraEvent::EVENT_STOP) {
 				return false;
 			}
@@ -613,29 +642,75 @@ bool idCameraDef::getCameraInfo(long time, idVec3_t &origin, idVec3_t &direction
 	}
 
 	origin = *cameraPosition->getPosition(time);
-	
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	assert(!IS_NAN((origin)[0]) && !IS_NAN((origin)[1]) && !IS_NAN((origin)[2]));
+
 	*fv = fov.getFOV(time);
 
 	idVec3_t temp = origin;
 
 	int numTargets = targetPositions.Num();
 	if (numTargets == 0) {
-/*
-		// follow the path
-		if (cameraSpline.getActiveSegment() < count - 1) {
-			temp = *cameraSpline.splinePoints[cameraSpline.getActiveSegment()+1];
-			if (temp == origin) {
-				int index = cameraSpline.getActiveSegment() + 2;
-				while (temp == origin && index < count - 1) {
-					temp = *cameraSpline.splinePoints[index++];
-				}
-			}
-		}
-*/
 	} else {
 		temp = *getActiveTarget()->getPosition(time);
 	}
-	
+
 	temp -= origin;
 	temp.Normalize();
 	direction = temp;
