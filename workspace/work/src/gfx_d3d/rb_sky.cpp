@@ -234,9 +234,7 @@ static void RB_TessSunBillboardDx7(float width, float height, GfxColor color)
     GfxVertexDx7 *vertices = RB_SetTessQuadDx7(color);
     for (int index = 0; index < 4; ++index)
     {
-        vertices[index].xyz[0] = clip[0];
-        vertices[index].xyz[1] = clip[1];
-        vertices[index].xyz[2] = clip[2];
+        VectorCopy(clip, vertices[index].xyz);
     }
     vertices[0].xyz[0] += width; vertices[0].xyz[1] += height; vertices[0].xyz[2] -= 0.001f;
     vertices[1].xyz[0] += width; vertices[1].xyz[1] -= height; vertices[1].xyz[2] -= 0.001f;
