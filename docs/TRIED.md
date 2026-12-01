@@ -6066,3 +6066,5 @@ Reverted all.
 2026-12-02 gfx-d RB_SetSamplerFromArgument 1.3 'byte *state = &samplerState;' before RB_GetCodeImage: inert (4). Reverted.
 2026-12-02 gfx-d R_ProjectPortal 1.3 'area / 8.0f' for 'area * 0.125f': identical (352), 0.125 slot stays 0x1019be50 (owner r_dpvs). The other use is 'w < 0.125f' (compare, no alternate spelling). Pool slot is not set by spelling inside R_ProjectPortal. Reverted.
 2026-12-02 gfx-d RB_DrawTextInSpace param-slot lever: GfxColor local copy inert; text local copy 54 -> 395 (worse); font local copy inert; yPixelStep read through `const float *yStep` -> EXACT (1.3 1841875 -> 1841929). Kept.
+2026-12-02 gfx-d RB_StretchPicRotateCmd param-slot lever: RB_AdvanceCmd(state) at the end inert (65); sine/cosine declared at function top inert; state read through a local copy inert. Retail frame stays 0x24 vs ours 0x20.
+2026-12-02 gfx-d RB_TessSunBillboard `float w = width, h = height;` locals used for offset[0]/[2]: 155 -> 137 (total bytes 13162 -> 13144); not kept, the fn moved to lane A mid-try. Lead for lane A.
