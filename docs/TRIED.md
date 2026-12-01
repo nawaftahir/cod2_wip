@@ -5957,3 +5957,9 @@ Reverted all.
 2026-12-02 gfx-d RB_TessSunBillboardDx7 1.3 column pointer local (column[8]*sun[2] + column[4]*sun[1] + column[0]*sun[0]): inert (49). Reverted. Note: gfxow.sh needs an absolute TREE path and a short prefix (cave < 688 B: '?RB_TessXModelSki' fits, '?RB_TessXModelSkinnedC' does not).
 2026-12-02 gfx-d R_SkinCachedVerticesDx7 1.3 normal copy locals before AxisTransformVector: z,y,x inert (44); x,z,y 50. Retail slots n0 0x14, n1 0x18, n2 0x1c with n2 loaded first; ours n1/n2 swapped. Reverted.
 2026-12-02 gfx-d RB_TessXModelSkinnedCached colour walk (gfxow '?RB_TessXModelSki'): pop order xsurf, stride, renderer temp (n3 0x16), buffer; renderer temp is a nameless node popped after stride, so it cannot take stride's edi. Lever: make the renderer value a node popped before stride (not yet found; local/same-var forms inert).
+2026-12-02 gfx-c R_DpvsPlaneSetDist written out point[k]*coeffs[k] x,y,z: 1840426 (-331, 175 fns). Reverted. Standalone SetDist copy (6) still loads coeffs first on all three terms.
+2026-12-02 gfx-c R_AddStaticModelWithCull if (!outside) { store; publish } form: identical (143). Reverted.
+2026-12-02 gfx-c R_AddBevelPlanes VectorCopy(bevelVerts[0], bevelVerts[4]) moved after R_GetSidePlaneNormals (callee never reads [4]): 231 -> 352. Reverted.
+2026-12-02 gfx-c R_PortalClipPlanes normal-plane block via R_DpvsPlaneSetDistAndSides(plane, winding[index], 0.001f): PortalClipPlanes -> 32, 1840727. Reverted.
+2026-12-02 gfx-c KEPT R_AddBevelPlanes: bevel plane dist + sides via R_DpvsPlaneSetDistAndSides(&planes[planeCount], bevelVerts[index], 0.001f): 231 -> 177, 1.3 1840757 -> 1840812 (99.209%).
+2026-12-02 gfx-c R_AddBevelPlanes (on 5265ed79) bevel test DotProduct(windingNormals[v], coeffs): 177 -> 181. Reverted. Left: retail pushes the R_GetSidePlaneNormals args inside the 4th unrolled unproject.
