@@ -32,7 +32,7 @@ void ExpandBounds(const vec3_t mins, const vec3_t maxs, vec3_t outMins, vec3_t o
 inline void R_DpvsPlaneSetDist(DpvsPlane *plane, const float *point, float dist)
 {
     float *coeffs = plane->coeffs;
-    coeffs[3] = dist - DotProduct(plane->coeffs, point);
+    coeffs[3] = dist - DotProduct(point, coeffs);
 }
 
 // Name unconfirmed; PINNED out-of-line copy 10005c50.
