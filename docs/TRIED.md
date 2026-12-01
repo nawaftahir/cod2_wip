@@ -5915,3 +5915,5 @@ Reverted all.
 2026-12-02 RB_GaussianFilterImage pingPong[1] before [0]: inert (85). Reverted.
 2026-12-02 RB_GaussianFilterImage finalTarget after pingPongs: inert (85). Reverted.
 2026-12-02 RB_StretchPicRotateCmd radians local (Mac L663) before FastSinCos: inert (65). Reverted. Mac shows per-vertex inline helper scopes (L358-363 x/y/v) = vertices built by a helper, untried.
+2026-12-02 gfx-d RB_ApplyGlowFilter 1.3 sourceImage via a local loaded after RB_VirtualToSceneRadius (GaussianFilterImage twin form): inert (48). Reverted.
+2026-12-02 gfx-d R_SkinCachedVertices 1.3 normal copy locals: y,x,z 135; z,y,x 136 (copy order = retail z,y,x but slots z 0x20/y 0x1c/x 0x18 vs retail x 0x20/z 0x1c/y 0x18); `float xn, zn, yn;` then z,y,x assigns: identical 136. Slots follow assign order, not decl. Base 134. Reverted.
