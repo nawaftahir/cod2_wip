@@ -5955,3 +5955,8 @@ Reverted all.
 2026-12-02 gfx-c KEPT R_CreateOccluderEdgePlane: dist + sides via R_DpvsPlaneSetDistAndSides(plane, v0, 0.0f), frontal after: 13 -> 11, 1.3 1841008 (99.220%, on merged gfx/13).
 2026-12-02 gfx-c R_MarkFragments normals[5] via VectorNegate(axis[0], normals[5]): 769 -> 1012. Reverted.
 2026-12-02 gfx-c KEPT R_StaticModelBounds: first max test as 'if (maxs[0] < dot)' (retail fcom form): 202 -> 40, 1.3 1841008 -> 1841172 (99.228%).
+2026-12-02 gfx-c R_StaticModelBounds (on 5ccec689) running-sum dots in retail emit order: 40 -> 49. Reverted. Left: retail emits each dot in exact source term/operand order, ours reverses terms 1/3.
+2026-12-02 gfx-c R_SetShadowViewParms (6, projectedMins/Maxs slots swapped vs retail): decl order swapped: inert; decls moved to fn top: inert.
+2026-12-02 gfx-c R_SetShadowViewParms both min/max compares operand-swapped: 6 -> 16. Reverted.
+2026-12-02 gfx-c R_PUBLISH_STATIC_MODEL ent local before sceneEnt (retail computes entities[] first): Direct 58 / WithCull 143 identical. Reverted.
+2026-12-02 gfx-c R_PortalClipPlanes 0.001f - DotProduct(winding[index], plane->coeffs) on the new base: identical (2). Reverted.
