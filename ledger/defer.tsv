@@ -439,3 +439,5 @@
 0x0041e850	bulk-g18	2026-11-25	idSplineList::addPoint(x,y,z): see 0x41e830, 101/97 B in the full build
 0x0041f430	bulk-d6	2026-11-22	FUN_0041f430: not drafted. inline/template shim emitted in this TU (ATL CStringT, MFC inline, idCameraDef/idList/idStr instances) with register-passed arguments; not drafted: no shared header for these types.
 0x004884a0	l34f	2026-12-02	SnapPointToIntersectingPlanes: Q_rint -> I_fround gives MATCH (retail bias 2^-30 at 0x556b28), but the gate then fails: Brush_ForEachVertex 0x454d90 calls a local label instead of it (CALLEE fail). Not kept; land together with Brush_ForEachVertex call shape.
+0x004aa9e0	l34f	2026-12-02	XModelPartsSetData: body live in xmodel.cpp but NOT-LINKED: no retail callers, and calling it from xmodel_load_obj (client shape) inlines it away; retail keeps an out-of-line (eax,ecx,esi) copy.
+0x004aaa10	l34f	2026-12-02	XModelSurfsSetData: same as 0x004aa9e0 (NOT-LINKED even with the xmodel_load_obj call).

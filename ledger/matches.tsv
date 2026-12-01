@@ -2895,7 +2895,9 @@ addr	size	source	symbol	name	tag
 0x004aa9c0	30	src/xanim/xmodel.cpp	?XModelPartsFindData@@YAPAUXModelParts_s@@PBD@Z	XModelPartsFindData	SUPPORTED
 0x004aa9f0	30	src/xanim/xmodel.cpp	?XModelSurfsFindData@@YAPAUXModelSurfs_s@@PBD@Z	XModelSurfsFindData	SUPPORTED
 0x004aaa20	30	src/xanim/xmodel.cpp	?XModelFindExisting@@YAPAUXModel@@PBD@Z	XModelFindExisting	SUPPORTED
+0x004aaa40	47	src/xanim/xmodel.cpp	?XModelDefaultModel@@YAPAUXModel@@PBDP6APAXH@Z@Z	XModelDefaultModel	SUPPORTED
 0x004aaa70	133	src/xanim/xmodel.cpp	?XModelReplace@@YAXPAUXModel@@0@Z	XModelReplace	SUPPORTED
+0x004aab00	138	src/xanim/xmodel.cpp	?XModelPrecache@@YAPAUXModel@@PBDP6APAXH@Z1@Z	XModelPrecache	SUPPORTED
 0x004aab90	8	src/xanim/xmodel.cpp	?XModelBoneNames@@YAPAGPAUXModel@@@Z	XModelBoneNames	SUPPORTED
 0x004aaba0	102	src/xanim/xmodel.cpp	?XModelGetBoneIndex@@YAHPBUXModel@@I@Z	XModelGetBoneIndex	PINNED
 0x004aac10	37	src/xanim/xmodel.cpp	?XModelGetBounds@@YAXPBUXModel@@PAM1@Z	XModelGetBounds	SUPPORTED
