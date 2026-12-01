@@ -6184,6 +6184,13 @@ Reverted all.
 2026-12-02 gfx-c R_MarkFragments facing test split into two ifs: identical (769).
 2026-12-02 gfx-c R_MarkFragments scaledDot via DotProduct(scaledNormal, axis[0]): identical (769).
 2026-12-02 gfx-c R_MarkFragments triangle counter (tri < indexCount/3, triIndex = 3*tri): size change (1744). Reverted.
+2026-12-02 gfx-c R_MarkFragments decode: retail stores triIndex=0 into [esp+0x48], the address-taken surfCount slot (lea 0x48 push before R_BoxSurfaces_r); the loop bound is a copy at [0x40], with a pointer walk [0x28] and index [0x24]. Ours already walks the pointer the same way (bound [0x2c], ptr [0x28], idx [0x24]); only triIndex's slot differs (ours 0x20). triIndex declared next to surfCount: identical (769).
+2026-12-02 gfx-c R_MarkFragments surfCount in its own block, copied to an outer surfaceCount bound: identical (769).
+2026-12-02 gfx-c R_MarkFragments explicit GfxSurface **surfIter walk: 769 -> 1009. Reverted.
+2026-12-02 gfx-c R_MarkFragments cached 'GfxSurface *surf = surfaces[surfIndex]': size change (1680). Reverted.
+2026-12-02 gfx-c R_MarkFragments tris block-scoped in the surface loop: identical (769).
+2026-12-02 gfx-c R_MarkFragments returnedFragments = 0 moved above normals[4] (retail zeroes [0x10] mid dists[4]): 769 -> 1150. Reverted.
+2026-12-02 gfx-c R_MarkFragments returnedFragments/returnedPoints init order swapped: identical (769).
 - 2026-12-02 gfx-e drop-a-variable sweep: cubemap rowOffset written inline as (row + 0.5f) x3 (struct copy kept): 784 (-16); Bilinear convention form + no srcRowPitch: 336 (-16); + no dstHeight: 368 (+16). Reverted.
 - 2026-12-02 gfx-e R_DownsamplePixelData colour rotation (named walk on 47 B build): picks src 0x23e, newSize 0x20c, residual 0x14c, frac 0x108 (-> edx), then the two colour temps tied at 0xe8 (-> edi, ebx). Retail = frac below the colour temps (colours edx/edi, frac ebx). frac at fn scope: identical. Lever: lower frac's n3 below 0xe8 without inlining it (inline = 260).
 - 2026-12-02 gfx-e R_DownsamplePixelData frac * src[k] operand order: identical. Reverted.
@@ -6208,6 +6215,13 @@ All reverted.
   - NAMES walk not run: gfxow.sh/mkc2ow.sh dies with `AssertionError: 690` (patch offset check) on this tree.
 2026-12-02 gfx-b v6 (1842087) BlendedSse: input loads reordered (tangent, position, normal at use, binormal at use): size -16 drift; + coords late: 576 slot, 521. Full GfxVertex stage (_mm_store_ps into an aligned vertex, then stream from loads): frame becomes retail's 0x88 (so retail has a 64-byte vertex local) but fn grows to 656, drift. Reverted.
 2026-12-02 gfx-b v6 BlendedSse vertex-local probes: position staged via vertex + reload: 0x88 frame, size +32; dead store only: +16 (not real source anyway); normalIn staged in vertex.normal and read back in the normalColor shuffle: same size, frame 0x78, 476 -> 488; + coords staged in vertex.texCoord: 506. Lead: retail's 0x88 frame holds a 64-byte GfxVertex; find the staging form that keeps the size (retail folds one stack read into 'shufps xmm,[esp+0x10]').
+2026-12-02 gfx-c R_AddStaticModelWithCull 'int level = stackLevel' param copy: fn identical (143), total +4 (tie). Reverted.
+2026-12-02 gfx-c R_AddStaticModelWithCull cullDist compare written 'dist > cullDist': identical (143).
+2026-12-02 gfx-c R_AddStaticModelToCell smodelIndex local dropped (expression used twice): size change (112). Reverted.
+2026-12-02 gfx-c R_PUBLISH_STATIC_MODEL 'if (entIndex < 0) break;' form: R_AddStaticModelDirect identical (58).
+2026-12-02 gfx-c R_AddWorldSurfaceWithCull bounds passed as tris->bounds[0]: identical (27).
+2026-12-02 gfx-c R_AddWorldSurfaceWithCull 'int level = stackLevel' copy: identical (27).
+2026-12-02 gfx-c R_FilterStaticModelIntoCells_r plane local taken before the localMins store: 31 -> 132. Reverted.
 2026-12-02 gfx-d round 8 RB_StretchPicRotateCmd commuted adds only (forms that round the same; base 61): widthCos + centerX inert; heightSin/heightCos first on the v3 sums inert; widthSin + centerY inert; heightSin + (centerX + widthCos) on v2 is 221. Reverted.
 2026-12-02 gfx-d ~/gfx_fr_base.txt refreshed from gfx-13 0e9b16435 (138 fns, 12982 B).
 2026-12-02 gfx-d RB_ApplyGlowFilter (48): finalTarget stored after the ping-pong targets (retail store order): 48 -> 33, 1.3 1842106 -> 1842121, KEPT. Left: retail schedules the radius fld before the sourceImage store. filter + sourceImage store moved above the width/height read: 64, reverted. RB_GaussianFilterImage sourceImage stored after the ping-pongs: 85 -> 152, reverted.
@@ -6225,3 +6239,9 @@ All reverted.
 2026-12-02 gfx-b v6 BlendedSse (1842102) bone rows as named __m128 locals, transforms open-coded: normal/binormal loaded late 560 B drift; all inputs loaded at the top (offset, rows, normal, tangent, binormal): 576, 511, frame still 0x48. Reverted. v6 parked.
 2026-12-02 gfx-b R_SkinSceneDObj matOffset loop reads sceneEnt->u.obj (not the spilled obj): 390 -> 388, 1.3 1842125 -> 1842126. Kept.
 2026-12-02 gfx-b R_SkinSceneDObj R_DebugModelSurfaces gets sceneEnt->u.obj: 388 -> 385, 1.3 1842126 -> 1842129. Kept.
+2026-12-02 gfx-c R_AddWorldSurfaceWithCull nested scope with planes/bounds locals before the call: fn 27 -> 113 and a layout shift (44.5%). Reverted. Baseline after merge 1842125 (99.280%).
+2026-12-02 gfx-c R_AddWorldSurfaceWithCull bounds local before the dvar test: 27 -> 47. Reverted.
+2026-12-02 gfx-c R_AddWorldSurfaceWithCull 'DpvsPlane *cullPlanes = planes' copy: identical (27).
+2026-12-02 gfx-c R_AddWorldSurfaceWithCull tris read inline after the dvar test: same layout shift as the nested scope (fn 113, 44.5%). Reverted.
+2026-12-02 gfx-c R_PUBLISH_STATIC_MODEL without the sceneEnt local (sceneEnts[entIndex] twice): R_AddStaticModelDirect 58 -> 140. Reverted. NAMES walk with '?R_AddStaticModelDirect' asserts in gfxow (691); '?R_AddStatic' walks R_AddStaticModelToAabbTree_r instead.
+2026-12-02 gfx-c R_PUBLISH_STATIC_MODEL entity arg as scene.def.entities + entIndex: identical (58).
