@@ -1634,16 +1634,6 @@ void DObjTraceline(DObj_s *obj, float *start, float *end, unsigned char *priorit
 	float deltaLengthSq;
 	unsigned short classificationArray[128];
 
-	skel = obj->skel;
-#line 1838
-	assert(skel);
-#line 1840
-	assert(obj->duplicateParts);
-#line 1844
-	assert(!IS_NAN((start)[0]) && !IS_NAN((start)[1]) && !IS_NAN((start)[2]));
-#line 1845
-	assert(!IS_NAN((end)[0]) && !IS_NAN((end)[1]) && !IS_NAN((end)[2]));
-
 	trace->surfaceflags = 0;
 	trace->partName = 0;
 	trace->partGroup = 0;
@@ -1651,7 +1641,7 @@ void DObjTraceline(DObj_s *obj, float *start, float *end, unsigned char *priorit
 	VectorSubtract(end, start, delta);
 	deltaLengthSq = VectorLengthSquared(delta);
 
-	if ( deltaLengthSq == 0.0 )
+	if ( deltaLengthSq == 0.0f )
 		return;
 
 	boneMatrix = DObjGetRotTransArray(obj);
@@ -1661,11 +1651,20 @@ void DObjTraceline(DObj_s *obj, float *start, float *end, unsigned char *priorit
 
 	invL2 = 1.0f / deltaLengthSq;
 	lowestPriority = 2;
+	skel = obj->skel;
+#line 1838
+	assert(skel);
+#line 1840
+	assert(obj->duplicateParts);
 	pos = (const unsigned char *)(SL_ConvertToString(obj->duplicateParts) + 16);
+#line 1844
+	assert(!IS_NAN((start)[0]) && !IS_NAN((start)[1]) && !IS_NAN((start)[2]));
+#line 1845
+	assert(!IS_NAN((end)[0]) && !IS_NAN((end)[1]) && !IS_NAN((end)[2]));
 	globalBoneIndex = 0;
 	hitT = -1;
 	traceHitT = -1;
-	hitSign = 0.0;
+	hitSign = 0.0f;
 	hitBoneMatrix = 0;
 	solidHitFrac = trace->fraction;
 
@@ -1680,13 +1679,6 @@ void DObjTraceline(DObj_s *obj, float *start, float *end, unsigned char *priorit
 
 		for ( localBoneIndex = 0; localBoneIndex < numBones; ++localBoneIndex, ++boneMatrix, ++globalBoneIndex )
 		{
-#line 1904
-			assert(skel->partBits.skel[globalBoneIndex >> 5] & (1 << (globalBoneIndex & 31)));
-#line 1909
-			assert(!IS_NAN((boneMatrix->quat)[0]) && !IS_NAN((boneMatrix->quat)[1]) && !IS_NAN((boneMatrix->quat)[2]) && !IS_NAN((boneMatrix->quat)[3]));
-#line 1910
-			assert(!IS_NAN((boneMatrix->trans)[0]) && !IS_NAN((boneMatrix->trans)[1]) && !IS_NAN((boneMatrix->trans)[2]));
-
 			classification = parts->partClassification[localBoneIndex];
 			currentPriority = priorityMap[classification];
 
@@ -1724,149 +1716,170 @@ void DObjTraceline(DObj_s *obj, float *start, float *end, unsigned char *priorit
 
 			boneInfo = &model->boneInfo[localBoneIndex];
 
-			if ( boneInfo->radiusSquared == 0.0 )
+			if ( boneInfo->radiusSquared == 0.0f )
 				continue;
+#line 1904
+			assert(skel->partBits.skel[globalBoneIndex >> 5] & (1 << (globalBoneIndex & 31)));
 			if ( lowestPriority > currentPriority )
 				continue;
+#line 1909
+			assert(!IS_NAN((boneMatrix->quat)[0]) && !IS_NAN((boneMatrix->quat)[1]) && !IS_NAN((boneMatrix->quat)[2]) && !IS_NAN((boneMatrix->quat)[3]));
+#line 1910
+			assert(!IS_NAN((boneMatrix->trans)[0]) && !IS_NAN((boneMatrix->trans)[1]) && !IS_NAN((boneMatrix->trans)[2]));
 
-			MatrixTransformVectorQuatTrans(boneInfo->offset, boneMatrix, center);
-			VectorSubtract(start, center, startOffset);
-			sphereFraction = -DotProduct(startOffset, delta) * invL2;
-
-			if ( sphereFraction < 1.0f )
 			{
-				if ( sphereFraction > 0.0f )
+				MatrixTransformVectorQuatTrans(boneInfo->offset, boneMatrix, center);
+				VectorSubtract(start, center, startOffset);
+				sphereFraction = -DotProduct(startOffset, delta) * invL2;
+
+				if ( sphereFraction < 1.0f )
 				{
-					VectorMA(startOffset, sphereFraction, delta, offset);
-					d2 = VectorLengthSquared(offset);
+					if ( sphereFraction > 0.0f )
+					{
+						VectorMA(startOffset, sphereFraction, delta, offset);
+						d2 = VectorLengthSquared(offset);
+					}
+					else
+					{
+						d2 = VectorLengthSquared(startOffset);
+					}
 				}
 				else
 				{
-					d2 = VectorLengthSquared(startOffset);
+					VectorSubtract(end, center, enfOffset);
+					d2 = VectorLengthSquared(enfOffset);
 				}
-			}
-			else
-			{
-				VectorSubtract(end, center, enfOffset);
-				d2 = VectorLengthSquared(enfOffset);
-			}
 
-			diff2 = boneInfo->radiusSquared - d2;
+				diff2 = boneInfo->radiusSquared - d2;
 
-			if ( diff2 <= 0.0f )
-				continue;
-			if ( lowestPriority == currentPriority
-			        && (float)(sphereFraction - sqrtf(diff2 * invL2)) >= trace->fraction )
-				continue;
+				if ( diff2 <= 0.0f )
+					continue;
+				if ( lowestPriority == currentPriority
+				        && (float)(sphereFraction - sqrtf(diff2 * invL2)) >= trace->fraction )
+					continue;
 
-			InvMatrixTransformVectorQuatTrans(start, boneMatrix, localStart);
-			InvMatrixTransformVectorQuatTrans(end, boneMatrix, localEnd);
+				{
+					InvMatrixTransformVectorQuatTrans(start, boneMatrix, localStart);
+					InvMatrixTransformVectorQuatTrans(end, boneMatrix, localEnd);
 #line 1947
-			assert(!IS_NAN((localStart)[0]) && !IS_NAN((localStart)[1]) && !IS_NAN((localStart)[2]));
+					assert(!IS_NAN((localStart)[0]) && !IS_NAN((localStart)[1]) && !IS_NAN((localStart)[2]));
 #line 1948
-			assert(!IS_NAN((localEnd)[0]) && !IS_NAN((localEnd)[1]) && !IS_NAN((localEnd)[2]));
-			enterFrac = 0.0;
+					assert(!IS_NAN((localEnd)[0]) && !IS_NAN((localEnd)[1]) && !IS_NAN((localEnd)[2]));
+					enterFrac = 0.0f;
 
-			if ( lowestPriority == currentPriority )
-				fraction = trace->fraction;
-			else
-				fraction = solidHitFrac;
+					if ( lowestPriority == currentPriority )
+						fraction = trace->fraction;
+					else
+						fraction = solidHitFrac;
 
-			bStartSolid = 1;
-			bEndSolid = 1;
-			sign = -1.0;
+					bStartSolid = 1;
+					bEndSolid = 1;
+					sign = -1.0;
 
-			for ( bounds = boneInfo->bounds[0]; ; bounds += 3 )
-			{
+					for ( bounds = boneInfo->bounds[0]; ; bounds += 3 )
+					{
 #line 1963
-				assert(!IS_NAN((bounds)[0]) && !IS_NAN((bounds)[1]) && !IS_NAN((bounds)[2]));
+						assert(!IS_NAN((bounds)[0]) && !IS_NAN((bounds)[1]) && !IS_NAN((bounds)[2]));
 
-				for ( i = 0; i < 3; ++i )
-				{
-					dist1 = (localStart[i] - bounds[i]) * sign;
-					dist2 = (localEnd[i] - bounds[i]) * sign;
+						for ( i = 0; i < 3; ++i )
+						{
+							dist1 = (localStart[i] - bounds[i]) * sign;
+							dist2 = (localEnd[i] - bounds[i]) * sign;
 
-					if ( dist1 > 0.0 )
-					{
-						if ( dist2 > 0.0 )
-							goto out;
+							if ( dist1 > 0.0f )
+							{
+								if ( dist2 > 0.0f )
+									goto out;
 
-						bStartSolid = 0;
-						dist = dist1 - dist2;
+								bStartSolid = 0;
+								dist = dist1 - dist2;
 #line 1977
-						assert(dist > 0);
+								assert(dist > 0);
 
-						if ( dist1 > enterFrac * dist )
-						{
-							enterFrac = dist1 / dist;
-							if ( enterFrac >= fraction )
-								goto out;
+								if ( dist1 > enterFrac * dist )
+								{
+									enterFrac = dist1 / dist;
+									if ( enterFrac >= fraction )
+										goto out;
 
-							hitSign = sign;
-							hitT = i;
-						}
-					}
-					else if ( dist2 > 0.0 )
-					{
-						bEndSolid = 0;
-						dist = dist1 - dist2;
+									hitSign = sign;
+									hitT = i;
+								}
+							}
+							else
+							{
+								if ( dist2 > 0.0f )
+								{
+									bEndSolid = 0;
+									dist = dist1 - dist2;
 #line 1991
-						assert(dist < 0);
+									assert(dist < 0);
 
-						if ( dist1 > fraction * dist )
-						{
-							fraction = dist1 / dist;
+									if ( dist1 > fraction * dist )
+									{
+										fraction = dist1 / dist;
 
-							if ( enterFrac >= fraction )
-								goto out;
+										if ( enterFrac >= fraction )
+											goto out;
+									}
+								}
+							}
 						}
+
+						if ( sign == 1.0f )
+							break;
+
+						sign = 1.0;
+					}
+
+					if ( bStartSolid )
+					{
+						if ( bEndSolid == 0 )
+							continue;
+						if ( Dot2Product(delta, start) > 0.0f )
+							continue;
+
+						trace->fraction = 0.0f;
+						trace->partName = name[localBoneIndex];
+						trace->partGroup = classification;
+
+						if ( delta[0] != 0.0f || delta[1] != 0.0f )
+						{
+							Vector2Copy(start, trace->normal);
+							Vec2Normalize(trace->normal);
+						}
+						else
+						{
+							trace->normal[2] = -I_sgn(delta[2]);
+						}
+						return;
+					}
+					else
+					{
+						if ( lowestPriority == currentPriority )
+						{
+							if ( enterFrac >= trace->fraction )
+								continue;
+						}
+						else
+						{
+							lowestPriority = currentPriority;
+						}
+
+						trace->fraction = enterFrac;
+#line 2047
+						vassert((trace->fraction >= 0.0f && trace->fraction <= 1.0f), "(trace->fraction) = %g", trace->fraction);
+						trace->partName = name[localBoneIndex];
+						trace->partGroup = classification;
+#line 2050
+						assert(hitT >= 0);
+#line 2051
+						assert(hitT < 3);
+						traceHitT = hitT;
+						hitBoneMatrix = boneMatrix;
 					}
 				}
-
-				if ( sign == 1.0 )
-					break;
-
-				sign = 1.0;
 			}
-
-			if ( bStartSolid )
-			{
-				if ( bEndSolid == 0 )
-					continue;
-				if ( Dot2Product(delta, start) > 0.0 )
-					continue;
-
-				trace->fraction = 0.0;
-				trace->partName = name[localBoneIndex];
-				trace->partGroup = classification;
-
-				if ( delta[0] != 0.0 || delta[1] != 0.0 )
-				{
-					Vector2Copy(start, trace->normal);
-					Vec2Normalize(trace->normal);
-				}
-				else
-				{
-					trace->normal[2] = -I_sgn(delta[2]);
-				}
-				return;
-			}
-
-			if ( lowestPriority == currentPriority )
-			{
-				if ( enterFrac >= trace->fraction )
-					continue;
-			}
-			else
-			{
-				lowestPriority = currentPriority;
-			}
-
-			trace->fraction = enterFrac;
-			trace->partName = name[localBoneIndex];
-			trace->partGroup = classification;
-			traceHitT = hitT;
-			hitBoneMatrix = boneMatrix;
 out:
 			;
 		}
@@ -1874,10 +1887,6 @@ out:
 
 	if ( hitBoneMatrix )
 	{
-#line 2050
-		assert(hitT >= 0);
-#line 2051
-		assert(hitT < 3);
 #line 2061
 		assert(traceHitT >= 0);
 #line 2062
