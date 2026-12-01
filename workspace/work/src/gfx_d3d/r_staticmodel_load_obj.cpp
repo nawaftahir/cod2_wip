@@ -340,7 +340,9 @@ static void R_FilterStaticModelIntoCells_r(GfxWorld *world, mnode_t *node, GfxSt
         {
             if (node->u.node.plane->type < 3)
             {
-                VectorCopy(mins, localMins);
+                localMins[1] = mins[1];
+                localMins[0] = mins[0];
+                localMins[2] = mins[2];
                 localMins[node->u.node.plane->type] = node->u.node.plane->dist;
                 VectorCopy(maxs, localMaxs);
                 plane = node->u.node.plane;

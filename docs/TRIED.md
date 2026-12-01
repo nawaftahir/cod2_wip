@@ -6347,3 +6347,5 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 2026-12-02 gfx-c R_FrustumClipPlanes explicit 4-term dot in retail's emitted order (row alias): 13 -> 39. Reverted.
 2026-12-02 gfx-c R_DpvsPlaneSetDist explicit dot y,x,z order: OccluderEdgePlane 11 -> 42, AddBevelPlanes 177 -> 250. Reverted.
 2026-12-02 gfx-c R_FilterEntityIntoCells_r localMins copied y,x,z (retail load order): 24 -> 19, 1.3 1842524 -> 1842529. Kept.
+2026-12-02 gfx-c R_FilterEntityIntoCells_r localMaxs copied x,z,y: 19 -> 191. Reverted.
+2026-12-02 gfx-c R_FilterStaticModelIntoCells_r localMins copied y,x,z: 31 -> 30, 1.3 1842529 -> 1842530. Kept.
