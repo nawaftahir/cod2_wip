@@ -92,7 +92,7 @@ BOOL DoMru(HWND hWnd, WORD wId)
 }
 
 // Q3 MFCCreate: load the saved info, fill defaults when its size changed, tick the view menu
-void MFCCreate(void)
+void MFCCreate(HINSTANCE hInstance)
 {
     HMENU hMenu = NULL;
     int i = sizeof(g_savedinfo);

@@ -1637,7 +1637,6 @@ addr	size	source	symbol	name	tag
 0x00453da0	28	src/radiant/brush.cpp	?BrushDef_Alloc@@YAPAUbrushdef_t@@XZ	BrushDef_Alloc	HYPOTHESIS
 0x00453dc0	111	src/radiant/brush.cpp	?FaceRender_Free@@YAXPAUfaceRender_t@@@Z	FaceRender_Free	PINNED
 0x00453e30	90	src/radiant/brush.cpp	?Face_FreeWinding@@YAXPAUface_t@@@Z	Face_FreeWinding	PINNED
-0x00454250	955	src/radiant/brush.cpp	?Face_WriteMaya@@YA_NPBUfaceRender_t@@PBUface_t@@PBUorientation_t@@PAU_iobuf@@_NM@Z	Face_WriteMaya	SUPPORTED
 0x00454610	27	src/radiant/brush.cpp	?FUN_00454610@@YAXPAUface_t@@PBUwinding_t@@@Z	FUN_00454610	SUPPORTED
 0x00454630	109	src/radiant/brush.cpp	?Face_AllocArray@@YAPAUface_t@@H@Z	Face_AllocArray	PINNED
 0x004546a0	254	src/radiant/brush.cpp	?Face_FreeArray@@YAXPAUface_t@@H@Z	Face_FreeArray	PINNED
@@ -1994,7 +1993,7 @@ addr	size	source	symbol	name	tag
 0x00479a00	6	src/radiant/win_main.cpp	?GetMessageMap@CMyColorDialog@@MBEPBUAFX_MSGMAP@@XZ	CMyColorDialog::GetMessageMap	SUPPORTED
 0x00479ab0	336	src/radiant/win_main.cpp	?DoColor@@YAHH@Z	DoColor	SUPPORTED
 0x00479c00	290	src/radiant/win_main.cpp	?DoMru@@YAHPAUHWND__@@G@Z	DoMru	SUPPORTED
-0x00479d30	1034	src/radiant/win_main.cpp	?MFCCreate@@YAXXZ	MFCCreate	SUPPORTED
+0x00479d30	1034	src/radiant/win_main.cpp	?MFCCreate@@YAXPAUHINSTANCE__@@@Z	MFCCreate	SUPPORTED
 0x0047a140	141	src/radiant/win_main.cpp	?SaveRegistryInfo@@YAHPBDPAXJ@Z	SaveRegistryInfo	SUPPORTED
 0x0047a1d0	119	src/radiant/win_main.cpp	?LoadRegistryInfo@@YAHPBDPAXPAJ@Z	LoadRegistryInfo	SUPPORTED
 0x0047a250	93	src/radiant/win_main.cpp	?FUN_0047a250@@YAXPAUHWND__@@PBD@Z	FUN_0047a250	UNNAMED
@@ -3017,3 +3016,6 @@ addr	size	source	symbol	name	tag
 0x004f336b	13	src/	??2ULI@@SAPAXI@Z	??2ULI@@SAPAXI@Z	SUPPORTED
 0x00449bd0	102	src/radiant/XYWnd.cpp	?OnLButtonDown@CXYWnd@@IAEXIVCPoint@@@Z	CXYWnd::OnLButtonDown	SUPPORTED
 0x0044a030	149	src/radiant/XYWnd.cpp	?OnRButtonDown@CXYWnd@@IAEXIVCPoint@@@Z	CXYWnd::OnRButtonDown	SUPPORTED
+0x004121e0	2215	src/radiant/MainFrm.cpp	?OnCreate@CMainFrame@@QAEHPAUtagCREATESTRUCTA@@@Z	CMainFrame::OnCreate	SUPPORTED
+0x0041f3c0	29	src/radiant/MainFrm.cpp	?SetActiveXY@CMainFrame@@QAEXPAVCXYWnd@@@Z	CMainFrame::SetActiveXY	SUPPORTED
+0x0041f490	14	src/radiant/MainFrm.cpp	?LoadToolBar@CToolBar@@QAEHI@Z	CToolBar::LoadToolBar	SUPPORTED

@@ -27,6 +27,8 @@ public:
   afx_msg void OnSizing(UINT nSide, LPRECT pRect);
   afx_msg void OnFileExit();
   CMainFrame();
+  afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
+  void SetActiveXY(CXYWnd *p);
   void FUN_004115b0();
   void FUN_0041b590(int id);
   void FUN_0041b820();

@@ -338,6 +338,7 @@ extern int DAT_01128da0;
 IMPLEMENT_DYNAMIC(CMainFrame, CFrameWnd)
 
 BEGIN_MESSAGE_MAP(CMainFrame, CFrameWnd)
+  ON_WM_CREATE()
   ON_WM_TIMER()
   ON_WM_DESTROY()
   ON_WM_CLOSE()
@@ -635,7 +636,199 @@ int FUN_00412060(char **arg)
   return 0;
 }
 
+void Map_LoadFile(const char *filename);
+int ParseCommandLine(char *cmdLine, char **argv, int maxArgs);
+const char *Com_GetExtensionSubString(const char *filename);
+
+// 0x004120e0: loads the maps and runs the "+Command" switches given on the command line
+void FUN_004120e0(const char *cmdLine)
+{
+  char *argv[128];
+  char buf[0x10000];
+
+  strncpy(buf, cmdLine, sizeof(buf));
+  buf[sizeof(buf) - 1] = 0;
+  int argc = ParseCommandLine(buf, argv, 128);
+#line 1093
+  assert(argc >= 1);
+  int n;
+  for (int i = 1; i < argc; i += n)
+  {
+    n = FUN_00412060(&argv[i]);
+    if (!n)
+    {
+      n = 1;
+      if (!_stricmp(Com_GetExtensionSubString(argv[1]), ".map"))
+        Map_LoadFile(argv[1]);
+    }
+  }
+}
+
 extern CString g_strAppPath;
+extern UINT DAT_01233490[];
+struct orientation_t { float origin[3]; float axis[3][3]; };
+extern orientation_t dword_01129950;
+void MFCCreate(HINSTANCE hInstance);
+void SL_Restart(void);
+extern "C" void FUN_004944d0(void);
+MRUMENU *CreateMruMenuDefault();
+void FUN_00412a90();
+
+// Q3Radiant SetActiveXY
+inline void CMainFrame::SetActiveXY(CXYWnd *p)
+{
+  if (field_07e0)
+    ((CXYWnd *)field_07e0)->m_bActive = false;
+  field_07e0 = p;
+  if (field_07e0)
+    ((CXYWnd *)field_07e0)->m_bActive = true;
+}
+
+int CMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
+{
+  char *pBuffer = g_strAppPath.GetBufferSetLength(_MAX_PATH + 1);
+  int nResult = ::GetModuleFileName(NULL, pBuffer, _MAX_PATH);
+#line 1114
+  assert(nResult != 0);
+  pBuffer[g_strAppPath.ReverseFind('\\') + 1] = '\0';
+  g_strAppPath.ReleaseBuffer();
+
+  InitCommonControls();
+  g_qeglobals.d_hInstance = AfxGetInstanceHandle();
+  MFCCreate(AfxGetInstanceHandle());
+
+  if (CFrameWnd::OnCreate(lpCreateStruct) == -1)
+    return -1;
+
+  UINT nStyle;
+  UINT nID = 152;
+  if (!m_wndToolBar.CreateEx(this, TBSTYLE_FLAT, WS_CHILD | WS_VISIBLE | CBRS_TOP | CBRS_GRIPPER | CBRS_TOOLTIPS | CBRS_FLYBY | CBRS_SIZE_DYNAMIC) ||
+      !m_wndToolBar.LoadToolBar(nID))
+    return -1;
+
+  if (!m_wndStatusBar.Create(this) ||
+      !m_wndStatusBar.SetIndicators(DAT_01233490, 6))
+    return -1;
+
+  SL_Restart();
+  FUN_004944d0();
+
+  m_wndToolBar.EnableDocking(CBRS_ALIGN_ANY);
+  EnableDocking(CBRS_ALIGN_ANY);
+  DockControlBar(&m_wndToolBar);
+
+  int nImage;
+  int nIndex = m_wndToolBar.CommandToIndex(0x8008);
+  if (nIndex >= 0)
+  {
+    m_wndToolBar.GetButtonInfo(nIndex, nID, nStyle, nImage);
+    m_wndToolBar.SetButtonInfo(nIndex, nID, TBBS_CHECKBOX, nImage);
+    m_wndToolBar.GetToolBarCtrl().CheckButton(nID);
+  }
+  field_07e4 = true;
+
+#define CHECKBOX(id) \
+  nIndex = m_wndToolBar.CommandToIndex(id); \
+  if (nIndex >= 0) \
+  { \
+    m_wndToolBar.GetButtonInfo(nIndex, nID, nStyle, nImage); \
+    m_wndToolBar.SetButtonInfo(nIndex, nID, TBBS_CHECKBOX, nImage); \
+  }
+#define CHECKBOX_SET(id, b) \
+  nIndex = m_wndToolBar.CommandToIndex(id); \
+  if (nIndex >= 0) \
+  { \
+    m_wndToolBar.GetButtonInfo(nIndex, nID, nStyle, nImage); \
+    m_wndToolBar.SetButtonInfo(nIndex, nID, TBBS_CHECKBOX, nImage); \
+    m_wndToolBar.GetToolBarCtrl().CheckButton(id, b); \
+  }
+  CHECKBOX(0x8031)
+  CHECKBOX(0x80f9)
+  CHECKBOX(0x800f)
+  CHECKBOX(0x802a)
+  CHECKBOX(0x802d)
+  CHECKBOX_SET(0x802e, FALSE)
+  CHECKBOX_SET(0x802f, FALSE)
+  CHECKBOX_SET(0x8030, FALSE)
+  CHECKBOX(0x8054)
+  CHECKBOX_SET(0x8057, TRUE)
+  CHECKBOX_SET(0x805a, TRUE)
+  CHECKBOX_SET(0x8061, TRUE)
+  CHECKBOX(0x8072)
+  CHECKBOX(0x8068)
+#undef CHECKBOX
+#undef CHECKBOX_SET
+  m_wndToolBar.GetToolBarCtrl().CheckButton(0x80a8, dword_01233b64->m_bCameraMode != 0);
+  m_wndToolBar.GetToolBarCtrl().CheckButton(0x8172, dword_01233b64->m_bCameraMasked != 0);
+  m_wndToolBar.GetToolBarCtrl().CheckButton(0x8019, dword_01233b64->m_bNoClamp == 0);
+  DAT_0109fe60 = 0;
+
+  g_pParentWnd->GetMenu()->DestroyMenu();
+  HMENU hMenu = ::LoadMenu(AfxGetInstanceHandle(), MAKEINTRESOURCE(214));
+  ::SetMenu(m_hWnd, hMenu);
+
+  m_wndTextureBar.Create(this, 154, CBRS_BOTTOM, 7433);
+  m_wndTextureBar.EnableDocking(CBRS_ALIGN_ANY);
+  DockControlBar(&m_wndTextureBar);
+
+  g_qeglobals.d_lpMruMenu = CreateMruMenuDefault();
+
+  m_bAutoMenuEnable = FALSE;
+
+  FUN_00412a90();
+  FUN_00411de0(hMenu);
+
+  CFont *pFont = new CFont();
+  pFont->CreatePointFont(dword_01233b64->m_nStatusSize * 10, "Arial");
+  m_wndStatusBar.SetFont(pFont);
+  delete pFont;
+
+  if (dword_01233b64->m_bRunBefore == FALSE)
+  {
+    dword_01233b64->m_bRunBefore = TRUE;
+    dword_01233b64->SavePrefs();
+  }
+  else
+  {
+    if (dword_01233b64->m_bLoadLastMap && dword_01233b64->m_strLastMap.GetLength() > 0)
+      Map_LoadFile(dword_01233b64->m_strLastMap.GetBuffer(0));
+  }
+
+  FUN_00419560();
+  FUN_00419560();
+  FUN_004115b0();
+  FUN_0041b820();
+  LoadBarState("RadiantToolBars2");
+  if (!dword_01233b64->m_bTextureBar)
+    ShowControlBar(&m_wndTextureBar, FALSE, TRUE);
+  else
+    ShowControlBar(&m_wndTextureBar, TRUE, TRUE);
+
+  ShowControlBar(&m_wndToolBar, (m_wndToolBar.GetStyle() & WS_VISIBLE), TRUE);
+
+  SetActiveXY(field_0788);
+  field_0788->SetFocus();
+  field_0788->FUN_0044be20();
+
+  PostMessage(WM_KEYDOWN, 'O', NULL);
+
+  dword_01129950.axis[0][0] = 1.0f;
+  dword_01129950.axis[0][1] = 0.0f;
+  dword_01129950.axis[0][2] = 0.0f;
+  dword_01129950.axis[1][0] = 0.0f;
+  dword_01129950.axis[1][1] = 1.0f;
+  dword_01129950.axis[1][2] = 0.0f;
+  dword_01129950.axis[2][0] = 0.0f;
+  dword_01129950.axis[2][1] = 0.0f;
+  dword_01129950.axis[2][2] = 1.0f;
+  dword_01129950.origin[0] = 0.0f;
+  dword_01129950.origin[1] = 0.0f;
+  dword_01129950.origin[2] = 0.0f;
+
+  FUN_004120e0(AfxGetApp()->m_lpCmdLine);
+  return 0;
+}
+
 void FindReplace(CString &strContents, const char *pTag, const char *pValue);
 
 // 0x00412a90 (861 B): LoadCommandMap
