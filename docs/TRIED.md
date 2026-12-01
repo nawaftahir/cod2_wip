@@ -6253,3 +6253,22 @@ All reverted.
 - 2026-12-02 gfx-e round 24 tool note: gfxow NAMES=1 now overflows the cave (689/690 > 688) unless the prefix is very short; '?Mat' works with NAMES=1 GAIN=1, GAIN=2 works only without NAMES. The '?Mat' walk covers several Material_* fns and the node ids don't say which fn, so the text/routing tie in ParseCodeConstantSource_r could not be isolated.
 - 2026-12-02 gfx-e round 24 Mac STABS for R_DrawConsoleText (macshape.txt L417): locals iconWidth, iconHeight(reg), xOfs, iconY(reg), iconWasFound, iconHorzFlip(reg), convertedString, stringRemaining, curColor = our current shape; the extra scopes are inlined R_GetConsoleString/R_TextWidth bodies (Mac only). Nothing new to copy.
 - 2026-12-02 gfx-e round 24 ParseCodeConstantSource_r text/routing swap: typeInfo pointer hoisted to the top: 576 B, 47.6%. index store moved after Com_ParseInt: 37 diff (was 11), 99.278%. typeInfo local at the Class test: identical. Reverted.
+2026-12-02 gfx-d round 9 RB_ApplyGlowFilter (33): sourceImage local loaded before RB_VirtualToSceneRadius and stored after it: inert. `float radiusY, radiusX;` declaration order: inert. width/height read before the radius call: 249. Reverted.
+2026-12-02 gfx-d 262144.0f slot: not its own problem. Retail pool from 0x1019be30: 6.2832, 0.125, 1/65536, 1/256, 162.97, 262144, -FLT_MAX, 16, 0.25. Ours is the same run without 0.125, which sits at be50 after r_dpvs 0.25. Every constant from be34 to be4c shifts by 4 because of that one 0.125 slot (TRIED 5323/6070). The retail references to be34 are the same users as ours (r_dpvs 10006dfa/10006fb6, r_image 10011db0, rb_light x6), so no first-use reorder inside my files moves it. Its codegen-order slot belongs to lane C (r_dpvs) or to an inlined helper that is gone. Not built.
+2026-12-02 gfx-d round 10 pool 0.125 (__real@3e000000), retail be34 vs ours be50.
+- Which TU holds it: the retail users at 10011db0 are in r_init R_CreateParticleCloudBuffer, not r_image. r_dpvs's first uses run 0.125 (l.580), 0.25 (l.605), 0.125 (l.616), so its reversed pool is 0.25 then 0.125. That matches ours at be4c/be50, so r_dpvs (R_ProjectPortal) holds the kept copy in ours. In retail r_dpvs still holds 0.25 (be50) but 0.125 comes from a function codegen'd between RB_StretchPicRotateCmd (6.2832, be30) and the r_xsurface 1/65536 user (be38).
+- Builds:
+  - RB_AverageLightColors: extra dead call RB_IsDecalHidden next to its XSurfaceTransfer stand-in. Byte-identical.
+  - R_CreateParticleCloudBuffer: new dead-call stand-in RB_IsDecalHidden. Byte-identical.
+  - R_ProjectPortal: dead-call stand-in XSurfaceTransfer. Byte-identical (score, fn diffs and the pool unchanged).
+  - Two link failures: RB_SetVertex2D and RB_SetMaterialTime are static/inlined, with no external symbol.
+  All reverted. Dead-call stand-ins do not move these functions' codegen slots.
+- Not tried: `/ 8.0f` spellings. They emit the same 0.125 constant, so the order within one TU cannot change which TU holds the copy.
+2026-12-02 gfx-d round 11 codegen log (KNOWLEDGE same day). RB_AverageLightColors: stand-in removed: codegen #420, 1.3 1842125 -> 1841939 (34 fns change); stand-in XSurfaceFreeBuffers instead of XSurfaceTransfer: identical to base. Reverted.
+2026-12-02 gfx-d round 12 RB_AverageLightColors stand-in to the inlined leaf RB_IsLogging: codegen #420 (= no stand-in), 1.3 1841939. Reverted. Level rule in KNOWLEDGE same day.
+2026-12-02 gfx-d round 13 search for a dropped 0.125 helper in rb_backend / r_xsurface:
+- Mac 1.3 MP decompile (refrences/cod2-mp-macho/PC/gfx_d3d): rb_backend.c, r_xsurface*.c have no 0.125, /8 or 0.0625 term. Mac-only helpers checked: RB_SetClipSpaceVertex, RB_SetVertex3DWorld, RB_SetLineVertex, RB_WriteQuadIndices, RB_WriteLineQuadIndices, RB_CheckTessOverflow4, RB_BeginSurface2D, XSurfaceTransformPosWeighted, plus the benchmark set RB_TestFillPass3D(_impl) and RB_BenchmarkRepeatedCalls_impl (constants 0, 1, 90, 0.9, 60 only).
+- Mac 0.125 users match ours exactly: r_dpvs (x4), r_init particle cloud, rb_light (avg *0.125f*0.5f, ambient).
+- KisakCOD: rb_backend 0.125 is the CoD4 glyph pop/resize in RB_DrawTextWithCursor, not CoD2; xmodel.cpp trace DIST_EPSILON 0.125 is a double, and there is no trace code in the gfx dll.
+- Folded constants: /O2 without fast fp does not fold x*0.5f*0.25f, so no rb_backend function in the level can carry a hidden 0.125.
+No real helper found; nothing restored. The 0.125 slot stays open: no source in the references explains retail's be34 owner.
