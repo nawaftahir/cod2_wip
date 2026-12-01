@@ -6121,6 +6121,17 @@ Reverted all.
 2026-12-02 gfx-d RB_TessSunBillboard `float w = width, h = height;` locals used for offset[0]/[2]: 155 -> 137 (total bytes 13162 -> 13144); not kept, the fn moved to lane A mid-try. Lead for lane A.
 2026-12-02 gfx-d round 2 param-copy sweep. A scan for diff lines where one side reads [esp+] and the other a register found only RB_GaussianFilterImage, R_SkinStaticModelCachedCmd, R_SkinCachedVerticesDx7, R_WaterNormalMap and RB_GenerateGaussianFilterChain; all but R_SkinStaticModelCachedCmd turn out to be scheduling/register diffs, not param-slot ones. Builds: R_SkinStaticModelCachedCmd skinBuffers local copy inert (29); skinCmd local copy with all reads redirected inert (29); RB_TessSunBillboardDx7 `float w = width, h = height;` inert (49). The rest of the ranking (FresnelTerm, RB_BuildSprite, RB_TessXModelSkinnedCached, RB_SunSpriteScreenFraction, RB_GetObjectiveColorDx7, ...) shows no param-slot diff, so not built.
 2026-12-02 gfx-d RB_StretchPicRotateCmd inline vertex helper: skipped. The only 2D vertex setter is RB_SetVertex2D, and retail calls it out of line. The Mac x/y/v scopes (L358-363) match RB_SetVertex2D's own params/local inlined on Mac; no separate helper exists in our source or retail.
+2026-12-02 gfx-c R_MarkFragments delta from outVerts[pointIndex].xyz (retail walks two pointers esi/esi+0x14 in the texcoord loop): 769 -> 1009. Reverted.
+2026-12-02 gfx-c R_MarkFragments walking 'vert' pointer (++vert in the texcoord loop): 770 (base 769). Reverted.
+2026-12-02 gfx-c R_MarkFragments outVerts assigned after the R_AddMarkFragment call (call takes &verts[returnedPoints]): size change (1712). Reverted.
+2026-12-02 gfx-c R_MarkFragments outVerts assigned before fragment: identical (769).
+2026-12-02 gfx-c R_MarkFragments 'const unsigned short *tri' index pointer: size change (1664). Reverted.
+2026-12-02 gfx-c R_MarkFragments length test via VectorLengthSquared(scaledNormal) (retail shares edge's slot with edge01, ours with scaledNormal): 769 -> 1017. Reverted.
+2026-12-02 gfx-c R_CellSurfaces surfNodes local dropped (surf from world->surfaces[start + i]): 91 -> 379. Reverted.
+2026-12-02 gfx-c R_PointLightRanksBefore radius locals dropped (inlined in the return): size change (208). Reverted.
+2026-12-02 gfx-c R_MarkFragments 'const float *sn = scaledNormal' alias for scaledDot: identical (769).
+- R_MarkFragments slot map (retail vs ours, esp offsets): retail first-loop edge and edge01 share 0x18, scaledNormal 0x2c, scaledDot 0x38, texCoordScale 0x44, triIndex shares surfCount's 0x48, delta 0x4c; ours edge shares scaledNormal (0x18), edge01 0x48, scaledDot 0x2c, texCoordScale 0x38, surfCount 0x3c shared with delta. Retail texcoord loop walks two pointers (esi = vert, eax = vert+0x14), ours one. scaledDot: retail emits source term order (sN[2]a[2], sN[1]a[1], sN[0]a[0]).
+2026-12-02 gfx-c R_MarkFragments edge21 computed before edge01: 769 -> 829. Reverted.
 - 2026-12-02 (gfx-a) RB_UpdateViewportConstants SLOTS: ours packs halfViewportSize+normalizedViewport into one 8 B entry (fffffff8), viewportCenter+viewport share fffffff0..; retail keeps both. Tried center = normalized*0.5f + offset (keeps normalized live): fn 127 -> 316 (size change), total -205. Reverted.
 - 2026-12-02 (gfx-a) RB_TessSunBillboard SLOTS: ours identity 64 + clip 16 + offset 12 = 0x5c, no shared entries; retail 0x64 needs 8 B more (two extra stack dwords, likely w/h floats spilled). Not built yet.
 - 2026-12-02 (gfx-a) RB_TessSunBillboard: offset array -> scalars dz/dy/dx (same order): fn 113 -> 204, total -91. Reverted.
@@ -6162,3 +6173,8 @@ Reverted all.
 2026-12-02 gfx-b R_SkinXSurfaceBlendedDx7 'GfxVertexDx7 *dst = out' alias for the memcpy target: 17 -> 13, 1.3 1842102 -> 1842106. Kept. v6 + Rigid without its dst copy: Rigid shrinks (128), drift.
 2026-12-02 gfx-b v6 callee tries (base d5c77add 1842106): v6 alone 1842058; + BlendedDx7/Blended dst alias: Skinned stays 190; + Rigid reads in/count before bone: inert; + BlendedSse 'if (remaining <= 0) return; do {} while (--remaining)': BlendedSse 501 -> 476 (base 488), total 1842083 (-23 vs base). The same do-while on the plain base: inert. Blended 'GfxVertex *dst' alias on the base: -1. Skinned stays 190 in all (out still ecx).
 2026-12-02 gfx-b on v6+BlendedSse do-while: Rigid early return + do-while: Rigid 26 -> 32, total -6; BlendedDx7Sse early return + do-while: 342 -> 350. Skinned 190 throughout. Reverted.
+2026-12-02 gfx-c R_MarkFragments scaledNormal block-scoped in the tri loop: identical (769).
+2026-12-02 gfx-c R_MarkFragments edge01 renamed to a function-scope edge shared with the first loop (retail packs them together): 769 -> 985. Reverted.
+2026-12-02 gfx-c R_MarkFragments facing test split into two ifs: identical (769).
+2026-12-02 gfx-c R_MarkFragments scaledDot via DotProduct(scaledNormal, axis[0]): identical (769).
+2026-12-02 gfx-c R_MarkFragments triangle counter (tri < indexCount/3, triIndex = 3*tri): size change (1744). Reverted.
