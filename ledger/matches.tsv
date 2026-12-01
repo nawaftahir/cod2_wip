@@ -541,6 +541,9 @@ addr	size	source	symbol	name	tag
 0x00415e80	21	src/radiant/MainFrm.cpp	_FUN_00415e80	FUN_00415e80	UNNAMED
 0x00415ea0	80	src/radiant/MainFrm.cpp	_FUN_00415ea0	FUN_00415ea0	UNNAMED
 0x00415ef0	319	src/radiant/MainFrm.cpp	?FUN_00415ef0@@YAXPBDH@Z	FUN_00415ef0	SUPPORTED
+0x00416030	18	src/radiant/MainFrm.cpp	?FUN_00416030@CMainFrame@@QAEXXZ	CMainFrame::FUN_00416030	UNNAMED
+0x00416050	21	src/radiant/MainFrm.cpp	?FUN_00416050@CMainFrame@@QAEXXZ	CMainFrame::FUN_00416050	UNNAMED
+0x00416070	21	src/radiant/MainFrm.cpp	?FUN_00416070@CMainFrame@@QAEXXZ	CMainFrame::FUN_00416070	UNNAMED
 0x00416090	146	src/radiant/MainFrm.cpp	_FUN_00416090	FUN_00416090	UNNAMED
 0x00416130	146	src/radiant/MainFrm.cpp	_FUN_00416130	FUN_00416130	UNNAMED
 0x004161d0	146	src/radiant/MainFrm.cpp	_FUN_004161d0	FUN_004161d0	UNNAMED
@@ -1650,6 +1653,7 @@ addr	size	source	symbol	name	tag
 0x004630c0	170	src/radiant/eclass.cpp	?FUN_004630c0@@YAXPAUeclass_t@@@Z	FUN_004630c0	PINNED
 0x00463170	35	src/radiant/eclass.cpp	?CleanEntityList@@YAXAAPAUeclass_t@@@Z	CleanEntityList	SUPPORTED
 0x004631a0	155	src/radiant/eclass.cpp	?CleanUpEntities@@YAXXZ	CleanUpEntities	SUPPORTED
+0x00463240	203	src/radiant/eclass.cpp	?FUN_00463240@@YA_NPAPAUentitymodel_t@@PBD@Z	FUN_00463240	UNNAMED
 0x00463310	179	src/radiant/eclass.cpp	?FUN_00463310@@YAXPBDPAPAUentitymodel_t@@@Z	FUN_00463310	UNNAMED
 0x004634f0	98	src/radiant/eclass.cpp	?FUN_004634f0@@YAXXZ	FUN_004634f0	SUPPORTED
 0x00463560	429	src/radiant/eclass.cpp	?FUN_00463560@@YAXPAUeclass_t@@@Z	FUN_00463560	PINNED
@@ -1837,6 +1841,7 @@ addr	size	source	symbol	name	tag
 0x00472860	870	src/radiant/select.cpp	?FUN_00472860@@YAXMM@Z	FUN_00472860	SUPPORTED
 0x00472bd0	1055	src/radiant/select.cpp	?FUN_00472bd0@@YAXH@Z	FUN_00472bd0	SUPPORTED
 0x00472ff0	1012	src/radiant/select.cpp	?FUN_00472ff0@@YAXHH@Z	FUN_00472ff0	SUPPORTED
+0x004733f0	1054	src/radiant/select.cpp	?FUN_004733f0@@YAXH@Z	FUN_004733f0	UNNAMED
 0x00473940	136	src/radiant/select.cpp	?FindReplaceTextures@@YA_NPBD0_N11@Z	FindReplaceTextures	SUPPORTED
 0x00473f50	649	src/radiant/select.cpp	?FUN_00473f50@@YAXXZ	FUN_00473f50	SUPPORTED
 0x004741e0	65	src/radiant/select.cpp	?FUN_004741e0@@YAXH@Z	FUN_004741e0	SUPPORTED

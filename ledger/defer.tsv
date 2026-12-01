@@ -176,9 +176,6 @@
 0x00488c70	lane-d-r41	2026-11-19	BoxOnPlaneSide verbatim lnxded-1.0 source: 20%, 580/652, first diff +0x0. Not kept.
 0x004884a0	lane-d-r41	2026-11-19	SnapPointToIntersectingPlanes verbatim lnxded-1.0 source: 21%, 398/392 (SnapPointToPlanes 60% 974/958 vs 0x488630). Not kept.
 0x00497b30	lane-d-r41	2026-11-19	ScaledOrientationPosToWorld verbatim lnxded-1.0 source: 23%, 93/158. Not kept.
-0x00416030	lane-d10	2026-11-24	bulk draft: 55%, sizes 16/18, first diff +0x0 [r2: member+msgmap, 55%, sizes 16/18]
-0x00416050	lane-d10	2026-11-24	bulk draft: 61%, sizes 16/21, first diff +0x0 [r2: member+msgmap, 61%, sizes 16/21]
-0x00416070	lane-d10	2026-11-24	bulk draft: 61%, sizes 16/21, first diff +0x0 [r2: member+msgmap, 61%, sizes 16/21]
 0x00418ec0	lane-d10	2026-11-24	bulk draft: 49%, sizes 201/203, first diff +0xb [r2: member+msgmap, 49%, sizes 201/203]
 0x004493c0	bulk-d	2026-11-19	FUN_004493c0 (returns its 2nd stack arg): bulk draft: 0%, sizes 1/5; LTCG drops the unused result in ours
 0x00429f40	claude-d15	2026-11-25	FUN_00429f40 (remove a point from the move list): 99%, sizes 146/146, first diff +0x32 (reloc-normalised +0x30): only fld [ecx+esi] (retail) vs fld [esi+ecx] (ours), same SIB-order residue as FUN_00439620 (98%, row 0x00439620). Tried 2026-11-25: pointer-walk loop *v1++ - *v2++ in FUN_00439620 (worse: 429f40 and 439620 stop binding). Together with the earlier d=v1[i]-v2[i], -v2[i]+v1[i], swapped params: 4 variants.
@@ -319,7 +316,6 @@
 0x00469950	bulk-d3	2026-11-20	bulk draft: written, not linked as its own symbol (inlined into its caller)
 0x004651e0	bulk-d3	2026-11-20	bulk draft: 53%, sizes 876/876, first diff +0x9
 0x00465580	bulk-d3	2026-11-20	bulk draft: written, not linked as its own symbol (inlined into its caller)
-0x00463240	bulk-d3	2026-11-20	bulk draft: written, not linked as its own symbol (inlined into its caller)
 0x004633d0	bulk-d3	2026-11-20	bulk draft: written, not linked as its own symbol (inlined into its caller)
 0x00463bf0	bulk-d3	2026-11-20	bulk draft: 63%, sizes 367/357, first diff +0x1a
 0x00464930	bulk-d3	2026-11-20	bulk draft: 99%, sizes 436/436, first diff +0xfd Re-sweep 11-22: eclass_t **head = &g_modelClasses before FUN_00463e40 (ebx/edi mov order) -> 46%, 428/436, worse; reverted.
@@ -447,7 +443,6 @@
 0x0045ebf0	bulk-d7	2026-11-22	FUN_45ebf0: bulk draft: 94%, sizes 877/877, first diff +0xa9 || l19 (claude-f): 94% first diff +0xa9 (fstp ang scheduled before the lea setup in ours). Also retail dot terms: x term is vecs*mins, y/z terms mins*vecs; axis alias pointers for vecs[0]/vecs[1] did not change it.
 0x0045f240	bulk-d7	2026-11-22	FUN_45f240: bulk draft: 40%, sizes 251/251, first diff +0x5
 0x0045f340	bulk-d7	2026-11-22	FUN_45f340: bulk draft: 30%, sizes 882/855, first diff +0x5. Body kept in workspace/drafts/brush_45f340.cpp: compiled in, it flips matched entity.cpp 0x004656b0, 0x00465780, 0x00467510 (LTCG).
-0x004733f0	bulk-d7	2026-11-22	FUN_4733f0: bulk draft: 61%, sizes 1042/1054, first diff +0x6
 0x00473810	bulk-d7	2026-11-22	FUN_473810: bulk draft: 39%, sizes 314/301, first diff +0x12
 0x004739d0	bulk-d7	2026-11-22	FUN_4739d0: bulk draft: 31%, sizes 614/658, first diff +0x2a
 0x00473c70	bulk-d7	2026-11-22	FUN_473c70: bulk draft: 50%, sizes 734/725, first diff +0x53
@@ -512,6 +507,6 @@
 0x0041f2b0	bulk-d6	2026-11-22	FUN_0041f2b0: not drafted. inline/template shim emitted in this TU (ATL CStringT, MFC inline, idCameraDef/idList/idStr instances) with register-passed arguments; not drafted: no shared header for these types.
 0x0041e830	bulk-g18	2026-11-25	idSplinePosition::addPoint(x,y,z): MATCH alone (symbol ?addPoint@idSplinePosition@@UAEXMMM@Z, 29 B) but in the full build LTCG inlines idSplineList::addPoint into it (12 B) and 0x41e850 grows to 101 B; an inline tie that re-rolls with symbol count. Retail keeps 0x41e850 out of line (ebx = this).
 0x0041e850	bulk-g18	2026-11-25	idSplineList::addPoint(x,y,z): see 0x41e830, 101/97 B in the full build
-0x00448d00	bulk-d	2026-11-19	FUN_00448d00 (Q3 Winding_Plane, edge^2 > 0.25): bulk draft: matches 100%, 916/916 in incremental make try, but flips to 33%, 917/916 on a clean gate (LTCG tie); kept as body
 0x00448020	lane-f-r24	2026-11-18	Winding_RemovePoint (name from its own error string): best 25%, sizes 78/64 on the clean gate (it matched 100% in an incremental make try). Retail out-of-line copy takes w in edi, point in esi and has no direct callers (its use in 0x455ee0 is inlined); ours has no callers either and stays cdecl on a clean build. LTCG tie; defer until 0x455ee0 / drag.cpp land. || l19 (claude-f): Winding_RemovePoint matches 100% (64/64) only while its row is NOT in matches.tsv (placed at 0x440990, never at retail address); as soon as the row is claimed it returns to 78/64 (25%). Do not claim.
 0x0043cf80	claude-l30	2026-12-01	CSurfaceDlg SetTexMods (1140 B): body written, MATCHES when Pmesh.cpp names 0x10a44b4 selected_brushes (not DAT_010a44b4) so the inlined Patch_GetTextureName reuses the brush pointer; that rename flips Pmesh 0x4275a0 (2369 B, swap loop operand order +0x718; tried ctrl[x][height-1-r] form, still 99%). Without the rename: 57%, 1145/1140, +0x1a. Needs the 0x4275a0 tie fixed first.
+0x00448d00	bulk-d	2026-11-19	FUN_00448d00 (Q3 Winding_Plane, edge^2 > 0.25): bulk draft: matches 100%, 916/916 in incremental make try, but flips to 33%, 917/916 on a clean gate (LTCG tie); kept as body
