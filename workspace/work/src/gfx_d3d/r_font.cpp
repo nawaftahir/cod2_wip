@@ -248,9 +248,10 @@ static const short *R_GetConsoleIcon(const short *string, int *limit, float *wid
     *material = 0;
     if (horzFlip)
         *horzFlip = 0;
+    const short *text = string;
     for (int index = 0; index < *limit; ++index)
     {
-        unsigned short entry = (unsigned short)string[index];
+        unsigned short entry = (unsigned short)text[index];
         int value = entry & 255;
         switch (entry >> 8)
         {
@@ -278,7 +279,7 @@ static const short *R_GetConsoleIcon(const short *string, int *limit, float *wid
             ++index;
             *material = !name[0] ? rgp.defaultMaterial : Material_Register(name, 7);
             *limit -= index;
-            return string + index;
+            return text + index;
         }
         case 19:
             *width = (float)value * *width * 0.03125f;
