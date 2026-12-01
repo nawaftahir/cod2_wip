@@ -5985,3 +5985,4 @@ Reverted all.
 - 2026-12-02 gfx-e R_DownsampleMipMapBilinear retail convention form + rowIndex * (texelPitch * (srcWidth >> 1)): same 283. Reverted.
 - 2026-12-02 gfx-e Image_LoadWavelet mip loop compares variable-first (decode.width > dimension ...): identical (441). Reverted.
 - 2026-12-02 gfx-e R_DownsampleMipMapBilinear convention form + dstRowPitch: block-scoped in the if (before the row loop): 368 B size change; at fn scope with `dst + dstRowPitch * rowIndex`: product now computed early like retail but the convention flips back (srcHeight in eax) and 368 B. Reverted. Any separate product local costs +16 here.
+- 2026-12-02 gfx-e Image_GenerateCubemapFunction rowOffset without volatile: macro-style `direction[i] = rowBase[i] + up[i] * (row + 0.5f)` and elementwise copy + plain `float rowOffset = row + 0.5f` + `+=`: both 768 (-32 size). Reverted. The volatile accounts for exactly retail's fstp/fmul-mem round trip; no plain form keeps rowOffset in memory.
