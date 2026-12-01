@@ -5898,3 +5898,6 @@ Reverted all.
 2026-12-02 R_CreateDevice 1.3 flags 'multithreaded *= MT; HW + multithreaded': 163 -> 304. Reverted.
 - 2026-12-02 gfx-e R_GetConsoleIcon (1.3, 276): `unsigned int entry = (unsigned short)string[index]`: identical; `int value = (unsigned char)entry`: 288 (+12). Reverted. Retail loads the word as `xor ecx,ecx; mov cx,[..]` then copies to eax for value; ours movzx. Value slot cause (string home reuse) still open.
 - 2026-12-02 gfx-e R_SetPicmip (1.3, 153): gfxow GAIN=1 walk run; `changed = true` moved between `picmip = minPicmip` and the global store: identical. Reverted.
+- 2026-12-02 gfx-e R_SetPicmip (1.3, 153): `imageGlobals.picmip = minPicmip; picmip = imageGlobals.picmip;` in the clamp: 155 (+2). Reverted.
+- 2026-12-02 gfx-e R_DownsamplePixelData (177): nextSample = bytesPerPixel * stride (Upsample sibling order), `next` declared at fn scope, no frac local (newSize - residual inline x3): all identical. Reverted. Retail keeps color[0] in edx, color[2] in ebx and `next` in a stack home; ours color[2] spilled and next in edx.
+- 2026-12-02 gfx-e R_DownsampleMipMapBilinear (257): srcRowPitch computed before dstWidth/dstHeight: 260 (+3, R_WaterMipmaps 7 -> 8); `if (dstWidth && dstHeight)`: identical; `dst[rowIndex * texelPitch * dstWidth]`: size change (45.2%). Reverted.
