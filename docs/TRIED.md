@@ -5904,3 +5904,5 @@ Reverted all.
 2026-12-02 R_CreateDevice 1.3 'DWORD behavior = HW + (enabled != 0) * MT' local then pass: 163 -> 298. Reverted.
 2026-12-02 RB_GaussianFilterImage 1.3 sourceImage load hoisted above RB_VirtualToSceneRadius (retail loads esi at top, stores after the pushes): inert (152). Reverted.
 2026-12-02 RB_GaussianFilterImage 1.3 filter.sourceImage stored first (before finalTarget): 152 -> 85 KEPT.
+2026-12-02 RB_GaussianFilterImage pingPong[1] before [0]: inert (85). Reverted.
+2026-12-02 RB_GaussianFilterImage finalTarget after pingPongs: inert (85). Reverted.
