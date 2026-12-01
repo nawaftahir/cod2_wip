@@ -6316,3 +6316,5 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 2026-12-02 gfx-d round 19 R_RecoverLostDevice: retail and ours have the same call list. All 17 call lines line up 1:1 in the fnd side-by-side (TestCooperativeLevel vcall, 2 ri.Printf, ri.DB_EnumXAssets x2, 10 direct calls in the same order), and the only diff is the 7 B alignment pad. So retail inlines no extra looping callee there. There is no STANDINS file in this tree and no noinline on R_ReloadLostImages / Material_ReloadDeviceObjects / R_FinishLoadingModels. Not an inlining difference.
 | R21 | ALIGNLOG hook 0x107c4d85 | only inline-asm ALIGN labels hit (8, CRT/Com_Memcpy); compiled-code pads come from 0x1078a5c4 decider, decoded into KNOWLEDGE | no source edit |
 | R22 | R_FinishLoadingModels if-form instead of early return (inlined into R_RecoverLostDevice) | inert, RecoverLostDevice still 34 | reverted |
+| R23 | R_RecoverLostDevice: do{sunSprite store}while(0) | inert 34 | reverted |
+| R23 | R_RecoverLostDevice: for(i<1) around sunSprite store | inert 34 | reverted |
