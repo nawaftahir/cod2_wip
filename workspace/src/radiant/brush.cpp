@@ -1606,8 +1606,10 @@ brushdef_t *BrushDef_Create(const vec3_t mins, const vec3_t maxs, eclass_t *ecla
     return def;
 }
 
+bool QE_SingleBrush(bool bQuiet = false);
+
 // 0x00458670 (1149 B): Q3 Brush_MakeSided, in place on the selected brush def
-void FUN_00458670(int sides)
+void Brush_MakeSided(int sides)
 {
     if (sides < 3)
     {
@@ -1619,81 +1621,79 @@ void FUN_00458670(int sides)
         Sys_Printf("too many sides.\n");
         return;
     }
+    if (!QE_SingleBrush())
+    {
+        SendMessageA(STATUS_HWND, 0x401, 0, (LPARAM)"Must have a single brush selected");
+        return;
+    }
     brush_t *b = selected_brushes.next;
-    if (b == &selected_brushes || b->next != &selected_brushes)
-    {
-        Sys_Printf("Error: you must have a single brush selected\n");
-        SendMessageA(STATUS_HWND, 0x401, 0, (LPARAM)"Must have a single brush selected");
-        return;
-    }
-    if (((entity_t *)b->owner->def)->eclass->fixedsize)
-    {
-        Sys_Printf("Error: you cannot manipulate fixed size entities\n");
-        SendMessageA(STATUS_HWND, 0x401, 0, (LPARAM)"Must have a single brush selected");
-        return;
-    }
     brushdef_t *def = b->def;
     vec3_t mins, maxs, mid;
+    float sv, cv;
     VectorCopy(def->mins, mins);
     VectorCopy(def->maxs, maxs);
-    CXYWnd *xy = ((MainFrameXY *)g_pParentWnd)->m_pActiveXY;
     int axis = 2;
+    CXYWnd *xy = ((MainFrameXY *)g_pParentWnd)->m_pActiveXY;
     if (xy)
     {
         axis = 0;
-        if (xy->m_nViewType == 1)
+        switch (xy->m_nViewType)
+        {
+        case 0:
+            axis = 0;
+            break;
+        case 1:
             axis = 1;
-        else if (xy->m_nViewType == 2)
+            break;
+        case 2:
             axis = 2;
+            break;
+        }
     }
     float width = 8;
     for (int i = 0; i < 3; i++)
     {
-        mid[i] = (maxs[i] + mins[i]) * 0.5f;
+        mid[i] = (maxs[i] + mins[i]) * 0.5;
         if (i == axis)
             continue;
-        if ((maxs[i] - mins[i]) * 0.5f > width)
-            width = (maxs[i] - mins[i]) * 0.5f;
+        if ((maxs[i] - mins[i]) * 0.5 > width)
+            width = (maxs[i] - mins[i]) * 0.5;
     }
     Face_FreeArray(def->faces, def->faceCount);
     def->faceCount = sides + 2;
     def->faces = Face_AllocArray(def->faceCount);
     unsigned int color;
     FUN_0059c468(brush_colorWhite, &color);
-    int a1 = (axis + 1) % 3;
-    int a2 = (axis + 2) % 3;
     face_t *f = def->faces;
     // top face
     f->texdef[0] = QE_TEXDEF;
     f->color = color;
-    f->planepts[2][a1] = mins[a1]; f->planepts[2][a2] = mins[a2]; f->planepts[2][axis] = maxs[axis];
-    f->planepts[1][a1] = maxs[a1]; f->planepts[1][a2] = mins[a2]; f->planepts[1][axis] = maxs[axis];
-    f->planepts[0][a1] = maxs[a1]; f->planepts[0][a2] = maxs[a2]; f->planepts[0][axis] = maxs[axis];
+    f->planepts[2][(axis + 1) % 3] = mins[(axis + 1) % 3]; f->planepts[2][(axis + 2) % 3] = mins[(axis + 2) % 3]; f->planepts[2][axis] = maxs[axis];
+    f->planepts[1][(axis + 1) % 3] = maxs[(axis + 1) % 3]; f->planepts[1][(axis + 2) % 3] = mins[(axis + 2) % 3]; f->planepts[1][axis] = maxs[axis];
+    f->planepts[0][(axis + 1) % 3] = maxs[(axis + 1) % 3]; f->planepts[0][(axis + 2) % 3] = maxs[(axis + 2) % 3]; f->planepts[0][axis] = maxs[axis];
     // bottom face
     f++;
     f->texdef[0] = QE_TEXDEF;
     f->color = color;
-    f->planepts[0][a1] = mins[a1]; f->planepts[0][a2] = mins[a2]; f->planepts[0][axis] = mins[axis];
-    f->planepts[1][a1] = maxs[a1]; f->planepts[1][a2] = mins[a2]; f->planepts[1][axis] = mins[axis];
-    f->planepts[2][a1] = maxs[a1]; f->planepts[2][a2] = maxs[a2]; f->planepts[2][axis] = mins[axis];
+    f->planepts[0][(axis + 1) % 3] = mins[(axis + 1) % 3]; f->planepts[0][(axis + 2) % 3] = mins[(axis + 2) % 3]; f->planepts[0][axis] = mins[axis];
+    f->planepts[1][(axis + 1) % 3] = maxs[(axis + 1) % 3]; f->planepts[1][(axis + 2) % 3] = mins[(axis + 2) % 3]; f->planepts[1][axis] = mins[axis];
+    f->planepts[2][(axis + 1) % 3] = maxs[(axis + 1) % 3]; f->planepts[2][(axis + 2) % 3] = maxs[(axis + 2) % 3]; f->planepts[2][axis] = mins[axis];
     // sides
-    float step = 6.2831855f / (float)sides;
     for (int i = 0; i < sides; i++)
     {
         f++;
         f->texdef[0] = QE_TEXDEF;
         f->color = color;
-        float ang = (float)i * step;
-        float sv = (float)sin(ang);
-        float cv = (float)cos(ang);
-        f->planepts[0][a1] = (float)floor(mid[a1] + width * cv + 0.5f);
-        f->planepts[0][a2] = (float)floor(mid[a2] + width * sv + 0.5f);
+        float ang = (float)i * (6.2831855f / (float)sides);
+        FastSinCos(ang, &sv, &cv);
+        f->planepts[0][(axis + 1) % 3] = (float)floor(mid[(axis + 1) % 3] + width * cv + 0.5f);
+        f->planepts[0][(axis + 2) % 3] = (float)floor(mid[(axis + 2) % 3] + width * sv + 0.5f);
         f->planepts[0][axis] = mins[axis];
-        f->planepts[1][a1] = f->planepts[0][a1];
-        f->planepts[1][a2] = f->planepts[0][a2];
+        f->planepts[1][(axis + 1) % 3] = f->planepts[0][(axis + 1) % 3];
+        f->planepts[1][(axis + 2) % 3] = f->planepts[0][(axis + 2) % 3];
         f->planepts[1][axis] = maxs[axis];
-        f->planepts[2][a1] = (float)floor(f->planepts[0][a1] - width * sv + 0.5f);
-        f->planepts[2][a2] = (float)floor(f->planepts[0][a2] + width * cv + 0.5f);
+        f->planepts[2][(axis + 1) % 3] = (float)floor(f->planepts[0][(axis + 1) % 3] - width * sv + 0.5f);
+        f->planepts[2][(axis + 2) % 3] = (float)floor(f->planepts[0][(axis + 2) % 3] + width * cv + 0.5f);
         f->planepts[2][axis] = maxs[axis];
     }
     for (int i = 0; i < def->faceCount; i++)
@@ -3449,28 +3449,22 @@ void FUN_0045e2c0(brushdef_t *b)
 
 
 // 0x0045e370 (~640 B): Q3 Brush_MakeSidedCone, in place on the selected brush def
-void FUN_0045e370(int sides)
+void Brush_MakeSidedCone(int sides)
 {
     if (sides < 3)
     {
         SendMessageA(STATUS_HWND, 0x401, 0, (LPARAM)"Bad sideCount number");
         return;
     }
+    if (!QE_SingleBrush())
+    {
+        SendMessageA(STATUS_HWND, 0x401, 0, (LPARAM)"Must have a single brush selected");
+        return;
+    }
     brush_t *b = selected_brushes.next;
-    if (b == &selected_brushes || b->next != &selected_brushes)
-    {
-        Sys_Printf("Error: you must have a single brush selected\n");
-        SendMessageA(STATUS_HWND, 0x401, 0, (LPARAM)"Must have a single brush selected");
-        return;
-    }
-    if (((entity_t *)b->owner->def)->eclass->fixedsize)
-    {
-        Sys_Printf("Error: you cannot manipulate fixed size entities\n");
-        SendMessageA(STATUS_HWND, 0x401, 0, (LPARAM)"Must have a single brush selected");
-        return;
-    }
     brushdef_t *def = b->def;
     vec3_t mins, maxs, mid;
+    float sv, cv;
     VectorCopy(def->mins, mins);
     VectorCopy(def->maxs, maxs);
     float width = 8;
@@ -3489,14 +3483,12 @@ void FUN_0045e370(int sides)
     f->planepts[0][0] = mins[0]; f->planepts[0][1] = mins[1]; f->planepts[0][2] = mins[2];
     f->planepts[1][0] = maxs[0]; f->planepts[1][1] = mins[1]; f->planepts[1][2] = mins[2];
     f->planepts[2][0] = maxs[0]; f->planepts[2][1] = maxs[1]; f->planepts[2][2] = mins[2];
-    float step = 6.2831855f / (float)sides;
     for (int i = 0; i < sides; i++)
     {
         f++;
         f->texdef[0] = QE_TEXDEF;
-        float ang = (float)i * step;
-        float sv = (float)sin(ang);
-        float cv = (float)cos(ang);
+        float ang = (float)i * (6.2831855f / (float)sides);
+        FastSinCos(ang, &sv, &cv);
         f->planepts[0][0] = (float)floor(cv * width + mid[0] + 0.5f);
         f->planepts[0][1] = (float)floor(sv * width + mid[1] + 0.5f);
         f->planepts[0][2] = mins[2];
@@ -3528,24 +3520,23 @@ static void SpherePoint(float *out, float radius, float theta, float phi)
     out[2] = sp * radius;
 }
 
-void FUN_0045e670(int sides)
+void Brush_MakeSidedSphere(int sides)
 {
     if (sides < 4)
     {
         SendMessageA(STATUS_HWND, 0x401, 0, (LPARAM)"Bad sideCount number");
         return;
     }
-    brush_t *b = selected_brushes.next;
-    if (b == &selected_brushes || b->next != &selected_brushes || ((entity_t *)b->owner->def)->eclass->fixedsize)
+    if (!QE_SingleBrush())
     {
-        Sys_Printf(b == &selected_brushes || b->next != &selected_brushes ? "Error: you must have a single brush selected\n" : "Error: you cannot manipulate fixed size entities\n");
         SendMessageA(STATUS_HWND, 0x401, 0, (LPARAM)"Must have a single brush selected");
         return;
     }
+    brush_t *b = selected_brushes.next;
     brushdef_t *def = b->def;
-    float mins[3] = { def->mins[0], def->mins[1], def->mins[2] };
-    float maxs[3] = { def->maxs[0], def->maxs[1], def->maxs[2] };
-    float mid[3];
+    vec3_t mins, maxs, mid;
+    VectorCopy(def->mins, mins);
+    VectorCopy(def->maxs, maxs);
     float radius = 8;
     // retail centres only x and y; mid[2] stays unset like the original
     for (int i = 0; i < 2; i++)
@@ -3559,13 +3550,14 @@ void FUN_0045e670(int sides)
     def->faceCount = sides * sides;
     def->faces = Face_AllocArray(def->faceCount);
     face_t *f = def->faces;
+    float t, t2;
     float dt = 6.2831855f / (float)sides;
     for (int i = 0; i <= sides - 1; i++)
     {
         for (int j = 0; j <= sides - 2; j++)
         {
-            float t = (float)i * dt;
-            float t2 = t + dt;
+            t = (float)i * dt;
+            t2 = t + dt;
             f->texdef[0] = QE_TEXDEF;
             SpherePoint(f->planepts[0], radius, t, t);
             SpherePoint(f->planepts[1], radius, t, t);
@@ -3577,11 +3569,11 @@ void FUN_0045e670(int sides)
     }
     for (int i = 0; i <= sides - 1; i++)
     {
-        float t = (float)i * dt;
+        t = (float)i * dt;
         f->texdef[0] = QE_TEXDEF;
         SpherePoint(f->planepts[0], radius, t, t);
         t += dt;
-        float t2 = t;
+        t2 = t;
         SpherePoint(f->planepts[1], radius, t, t);
         SpherePoint(f->planepts[2], radius, t2, t2);
         for (int k = 0; k < 3; k++)
