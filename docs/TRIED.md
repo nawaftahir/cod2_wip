@@ -5967,3 +5967,9 @@ Reverted all.
 2026-12-02 gfx-c R_ProjectPortal x accumulated directly in screenSpaceWinding[index][0] (array the only spelling, *= invW): identical (352). Reverted.
 2026-12-02 gfx-c R_DrawShadowCookies retail first is a byte (sete [esp+3]); bool first on current base: 832 (-16, 50.3%); + clearColor via Vector4Set: identical 832. Retail stores clearColor as 4 immediates after the count load and has no zero register; ours holds 0.5 in eax and 0 in ebx/ebp. Reverted.
 2026-12-02 gfx-c KEPT R_DpvsPlaneSetDist: coeffs[3] = dist - DotProduct(point, coeffs) (local, point first): SetDistAndSides 12 -> 8, SetDist 6 unchanged, 1.3 1840753 -> 1840757.
+2026-12-02 gfx-b R_SkinXSurfaceBlendedDx7Sse round 5 (base after merge 1840951, Dx7Sse 342, Skinned 154). Base already has retail's convention (surface eax, out ecx); only out's separate home [esp+0xc] and the in/count registers differ (retail in edx, count eax). Every variant that changes the first reads flips the convention and costs Skinned +18 (a 'mov edx,ecx' at the call):
+  (remaining, in, dst) and (remaining, dst, in): 337, surface eax / out edx, total 1840937.
+  no dst copy on (remaining, in, dst): 371, frame 0x38 (retail 0x48, so dst is a real slot), Skinned 189.
+  (dst, in, remaining) with --remaining before the memcpy (retail loads count before the copy, dst after): 342, out arrives eax, 1840932.
+  (dst, in, remaining) as if (remaining <= 0) return; do {} while (--remaining): 350, 1840924.
+  All rejected. The named walk (gfxow NAMES=1) hit an AssertionError (696) inside gfxow.sh; no names were printed.
