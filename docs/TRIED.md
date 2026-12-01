@@ -6111,3 +6111,4 @@ Reverted all.
 2026-12-02 gfx-d RB_StretchPicRotateCmd inline vertex helper: skipped. The only 2D vertex setter is RB_SetVertex2D, and retail calls it out of line. The Mac x/y/v scopes (L358-363) match RB_SetVertex2D's own params/local inlined on Mac; no separate helper exists in our source or retail.
 - 2026-12-02 gfx-e R_DownsamplePixelData: inner loop as if (next <= 0) do { ... } while ((next += newSize) <= 0): identical (177). Reverted.
 - KEPT 2026-12-02 gfx-e R_DownsamplePixelData: inner loop driven by residual alone, 'while (residual + newSize - oldSize <= 0)' (no next variable): 177 -> 47, 1.3 99.272 -> 99.279%.
+- 2026-12-02 gfx-e R_DownsamplePixelData (47 after the residual loop): top color stores 2,1,0: 51; frac inline: 260; inner src[k] * newSize: identical; top 0,2,1: identical. Reverted. Left: colour rotation (ours color0 edi / color1 ebx / temp edx, retail color0 edx / color1 edi / temp ebx).
