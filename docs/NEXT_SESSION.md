@@ -108,4 +108,14 @@ Open leads, best first:
 
 Dead (do not repeat): TRIED.md 11-28..11-30. Any change that shrinks or grows a fn drifts everything
 after it (1.3 falls to ~44-50%): keep sizes fixed unless the fn reaches retail size.
-Disk: D: holds the WSL disk and is nearly full; wipe merged build dirs and finished worktrees.
+Disk: D: holds the WSL disk and is nearly full; wipe merged build dirs and finished worktrees.## Update 2026-12-02 late: 1.3 99.162%, 1.0 99.116% (clean cb13 on c30866fb)
+
+- PAID: shared universal code copied verbatim from the SHA-verified client (cod2engine/archive/mp-1.3/src/universal):
+  RotatePointAroundVector, MatrixMultiply43, VectorRotate, MatrixRotationX, IntersectPlanes all exact; I_sel as the
+  client ternary (R_WaterMipmaps 52 -> 7). RB_TessSunBillboardDx7 VectorCopy (+4).
+- Not paid: client Com_Filter (worse), client I_clamp (size change), FloatAsInt by reference (retail strings show the
+  pointer form). Helper-form sweep results in TRIED 2026-12-02.
+- Next: any fn shared with the client/server source is checked against that text first; scan is done for universal/,
+  remaining work is gfx-only code.
+
+
