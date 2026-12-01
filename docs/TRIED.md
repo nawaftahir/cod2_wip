@@ -6287,6 +6287,9 @@ No real helper found; nothing restored. The 0.125 slot stays open: no source in 
 2026-12-02 gfx-c R_SkinSceneDObj skinCmd.surfCount from sceneEnt->surfCount: identical (385).
 2026-12-02 gfx-c R_SkinSceneDObj frontend cmd selector reads sceneEnt->surfCount: 385 -> 389. Reverted.
 2026-12-02 gfx-c R_SkinSceneDObj matOffset loop bound sceneEnt->surfCount: 385 -> 375, 1.3 1842138 -> 1842148. Kept.
+2026-12-02 gfx-c R_SkinSceneDObj skinCmd.surfCount re-read on top of the bound re-read: 375 -> 378. Reverted.
+2026-12-02 gfx-c R_SkinXModel surfCount store before the memcpy: 1842148 -> 1842141. Reverted.
+2026-12-02 gfx-c R_SkinSceneDObj surfCount stored before the memcpy: 375 -> 374, 1.3 1842148 -> 1842149. Kept.
 - 2026-12-02 gfx-e round 26 ParseCodeConstantSource_r tail shapes: '[' arm written as early-return (token[0] != '[' warns first): 83 diff, 99.272%. `else if (token[0] == '[')`: identical (11). Reverted.
 - 2026-12-02 gfx-e round 26 FMARK walk '?Mat': Material_LoadPassSamplerDx7 pops only 2 nodes (text 0x12, no tie) and Material_ParseRuleSetCondition has no pair within 4 (0x78/0x78 pi pair is same-name); both diffs are block order / bool-convert shape, not register ties.
 - 2026-12-02 gfx-e round 27 cold re-read sweep (lane B lever) over lane D diffs: no candidate. Remaining diffs in Material_ParseShaderArguments (18), Material_SetPassShaderArguments (8), Material_PreloadShaderText (22) are scratch eax/ecx/edx picks and store order; the warning/error calls already read params from their stack homes in both builds; no spilled local with a cold use found in r_image*/r_font/r_screenshot/fft diffs either.

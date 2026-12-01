@@ -1390,7 +1390,7 @@ void R_SkinXModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex)
     sceneEnt->surfCount = surfaceCount;
     if (r_xdebug->current.integer)
     {
-        ri.DObjSetModel(rg.modelDObj, sceneEnt->u.model);
+        ri.DObjSetModel(rg.modelDObj, model);
         R_DebugModelSurfaces(sceneEnt, ent, rg.modelDObj);
     }
     if (!needSkinningSurf)
@@ -1500,8 +1500,8 @@ skinned:
         return;
     }
     sceneEnt->surfs = (surfaceType_t *)(frontEndDataOut->surfsBuffer + offset);
-    memcpy(sceneEnt->surfs, surfBuffer, size);
     sceneEnt->surfCount = surfaceCount;
+    memcpy(sceneEnt->surfs, surfBuffer, size);
     if (r_xdebug->current.integer)
         R_DebugModelSurfaces(sceneEnt, ent, sceneEnt->u.obj);
     if (boneCount == 1)
