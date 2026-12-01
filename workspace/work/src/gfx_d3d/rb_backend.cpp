@@ -1037,13 +1037,12 @@ static void RB_StretchPicRotateCmd(GfxRenderCommandExecState *state)
     vertex = (unsigned short)vertex;
     float widthCos = cosine * halfWidth, widthSin = sine * halfWidth;
     float heightSin = -(sine * halfHeight), heightCos = cosine * halfHeight;
-    float leftX = centerX - widthCos, topY = centerY - widthSin;
-    RB_SetVertex2D(vertex, leftX - heightSin, topY - heightCos, cmd->s0, cmd->t0, cmd->color);
+    RB_SetVertex2D(vertex, (centerX - widthCos) - heightSin, (centerY - widthSin) - heightCos, cmd->s0, cmd->t0, cmd->color);
     RB_SetVertex2D(vertex + 1, centerX + widthCos - heightSin,
         centerY + widthSin - heightCos, cmd->s1, cmd->t0, cmd->color);
     RB_SetVertex2D(vertex + 2, centerX + widthCos + heightSin,
         centerY + widthSin + heightCos, cmd->s1, cmd->t1, cmd->color);
-    RB_SetVertex2D(vertex + 3, leftX + heightSin, topY + heightCos, cmd->s0, cmd->t1, cmd->color);
+    RB_SetVertex2D(vertex + 3, (centerX - widthCos) + heightSin, (centerY - widthSin) + heightCos, cmd->s0, cmd->t1, cmd->color);
     const GfxCmdHeader *header = (const GfxCmdHeader *)state->cmd;
     state->cmd = (const byte *)header + header->byteCount;
 }
