@@ -6085,3 +6085,5 @@ Reverted all.
 2026-12-02 gfx-d RB_DrawTextInSpace param-slot lever: GfxColor local copy inert; text local copy 54 -> 395 (worse); font local copy inert; yPixelStep read through `const float *yStep` -> EXACT (1.3 1841875 -> 1841929). Kept.
 - 2026-12-02 cross-TU helper check: only Vector4Set (TU_STATIC in com_math.h, out-of-line copy only in r_bsp_load_obj.obj) fits a vec4 set; in r_shadowcookie it inlines at compile time (= the 832 Vector4Set try), so no real cross-TU form exists. const aggregate at loop top + bool first was already 832 (round 9). Not built.
 - 2026-12-02 R_LoadOccluders (410, base 1841929): const int *firstVertex = &in->firstPortalVertex at loop top for the vertices store: inert. Reverted.
+- 2026-12-02 R_CreateDevice (163): multithreaded * MT + HW operand order: inert. Reverted.
+- 2026-12-02 RB_TessSunBillboard KEPT (lane E lead) float w = width, h = height declared at fn top (after the Dx7 branch), used for offset[2]/offset[0]: 155 -> 137, 1.3 1841929 -> 1841947. Same locals declared just before offset[]: inert.
