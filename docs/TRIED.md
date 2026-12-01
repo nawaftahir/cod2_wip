@@ -5973,3 +5973,6 @@ Reverted all.
   (dst, in, remaining) with --remaining before the memcpy (retail loads count before the copy, dst after): 342, out arrives eax, 1840932.
   (dst, in, remaining) as if (remaining <= 0) return; do {} while (--remaining): 350, 1840924.
   All rejected. The named walk (gfxow NAMES=1) hit an AssertionError (696) inside gfxow.sh; no names were printed.
+2026-12-02 gfx-b R_SkinXSurfaceBlendedSse (retail frame 0x88 = more xmm spills): coords unpack moved after the weight loop: size 576 -> 592 slot, drift 48.8. normalColor first shuffle before the weight loop: same size drift. Reverted.
+2026-12-02 gfx-b R_SkinXSurfaceSkinned out = variant; if (cached >= 0) out = lock + offset (lane D fresh-local/if shape): fn 208 -> 192, drift 48.6. Reverted.
+2026-12-02 gfx-b R_SkinXSurfaceBlendedSse with a 'GfxVertex *dst = out;' copy (stores via dst): Skinned's prologue becomes retail's (modelSurface edx, surface eax, bones esi; was ecx/edi) but Skinned keeps out in ecx and is 16 short (192 vs slot 208), drift 48.58. Same coupling as the index-loop form (11-30). On top of it, all inert for Skinned (192, 172 diff): boneOffset read before out; typed out locals per renderer branch; boneOffset == -1 as the outer if. Remaining gap: retail gives boneOffset ecx (Rigid's arg) and keeps out in edi; ours gives out ecx (Blended* arg) and boneOffset edx.
