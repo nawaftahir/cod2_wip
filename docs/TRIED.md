@@ -6201,3 +6201,8 @@ Reverted all.
 - `-sine * halfHeight`: 77.
 All reverted.
 2026-12-02 gfx-d RB_DrawLines3D GAIN=2 walk ('?RB_DrawLin'; NAMES=1 + GAIN=2 overflows the cave at 688 B, so no names): 33 I / 65 P / 15 X integer picks only. The diff is x87 term order, which the walk does not cover. RB_GetObjectiveColorDx7: its diff is the known floor(float) copy-placement tie (TRIED 4867/4868), not built.
+- 2026-12-02 (gfx-a) round 20 (base 1842110):
+  - R_LoadNodesAndLeafs (82): pointer per arm `child >= 0 ? &nodes[child] : &nodes[n-1-child]`: size +16 (336), 216. `8 * (child >= 0 ? child*3 : (n-1-child)*3)` byte offset: 176. Reversed arms `child < 0 ? ... : child`: inert.
+  - R_AddShadowReceivers (82): copy through a GfxDrawSurf local: size -16. `0x100 & flags` operand order: inert.
+  - R_FinishLoadingAabbTrees_r (139): child pointer computed before the call and passed in: 176.
+  - NAMES walk not run: gfxow.sh/mkc2ow.sh dies with `AssertionError: 690` (patch offset check) on this tree.
