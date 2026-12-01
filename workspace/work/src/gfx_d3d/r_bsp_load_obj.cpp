@@ -1110,8 +1110,8 @@ void R_LoadPortals(GfxBspLoad *load)
     for (int index = 0; index < count; ++index)
     {
         const float *plane = (const float *)ri.CM_GetPlaneNum(in[index].planeIndex);
+        DpvsPlane *outPlane = &portals[index].plane;
         GfxPortal *out = &portals[index];
-        DpvsPlane *outPlane = &out->plane;
         VectorCopy(plane, outPlane->coeffs);
         outPlane->coeffs[3] = -plane[3];
         R_SetDpvsPlaneSides(&out->plane);
