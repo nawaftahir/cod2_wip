@@ -6388,3 +6388,10 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 | R28 | RB_RenderDrawSurfList change test as `(...) ? true : !mergeable` | size change | reverted |
 | R28 | RB_RenderDrawSurfList materialTime set before mergeable | size change | reverted |
 | R28 | RB_RenderDrawSurfList `if (!worldSpace || !previousWorldSpace) mergeable = false;` | 234 -> 857 | reverted |
+| R29 | RB_RenderDrawSurfList `!(materialTime == previousTime)` | inert 234 | reverted |
+| R29 | RB_RenderDrawSurfList change test inverted to `if (all equal && mergeable) {} else` | inert | reverted |
+| R29 | RB_RenderDrawSurfList material/lightmap/tech `goto changeSurface`, time/mergeable in own if | inert | reverted |
+| R29 | RB_RenderDrawSurfList `GfxEntity *entities` local (Mac shape) for worldSpace/materialTime | inert | reverted |
+| R29 | same plus currentEntity = &entities[entityIndex] | 234 -> 892 | reverted |
+| R29 | RB_RenderDrawSurfList sort decode via R_DecomposeSort (Mac helper, r_scene.cpp) | inert, bytes identical (cross-TU inline) | reverted |
+| R29 | RB_RenderDrawSurfList Mac nested mergeable if/else-if | 234 -> 819 | reverted |
