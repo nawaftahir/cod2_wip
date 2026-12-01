@@ -1189,6 +1189,7 @@ void R_LoadOccluders(GfxBspLoad *load)
     if (remaining > 0)
     do
     {
+        out->vertices = &rgl.portalVerts[in->firstPortalVertex];
         out->planeCount = in->planeCount;
         out->planes = &planes[in->firstPlane];
         if (out->planeCount > 0)
@@ -1205,7 +1206,6 @@ void R_LoadOccluders(GfxBspLoad *load)
             R_SetDpvsPlaneSides(outPlane);
           }
         }
-        out->vertices = &rgl.portalVerts[in->firstPortalVertex];
         out->vertexCount = in->portalVertexCount;
         out->edgeCount = in->edgeCount;
         out->edges = &edges[in->firstEdge];
