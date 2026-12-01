@@ -2952,19 +2952,6 @@ static void EntityColor(entityInst_t *e, brush_t *b, unsigned *out)
     (*FUN_0059c468)(color, out);
 }
 
-static inline void Vec3Mid_XY(const float *a, const float *b, float *out)
-{
-    out[0] = (a[0] + b[0]) * 0.5f;
-    out[1] = (a[1] + b[1]) * 0.5f;
-    out[2] = (a[2] + b[2]) * 0.5f;
-}
-
-static inline void Vec3Mid_Loop(const float *a, const float *b, float *out)
-{
-    for (int k = 0; k < 3; k++)
-        out[k] = (a[k] + b[k]) * 0.5f;
-}
-
 static inline void Vec3Mad_XY(const float *start, float scale, const float *dir, float *out)
 {
     out[0] = start[0] + dir[0] * scale;
@@ -3052,7 +3039,8 @@ void ConnectEntitiesByTargetname(void)
         }
         if (!found)
         {
-            Vec3Avg(b->def->mins, b->def->maxs, a);
+            brushdef_t *def = b->def;
+            Vec3Avg(def->mins, def->maxs, a);
             for (int i = 0; i < 3; i++)
                 c[i] = (float)rand() / 32768.0f * 150.0f + a[i] - 75.0f;
             unsigned color;
@@ -3112,8 +3100,9 @@ void ConnectEntitiesByScriptLinkName(void)
                     if (FUN_0044f5d0(tb))
                         break;
                     float from[3], to[3];
-                    Vec3Mid_Loop(b->def->mins, b->def->maxs, from);
-                    Vec3Mid_Loop(tb->def->mins, tb->def->maxs, to);
+                    brushdef_t *def = b->def;
+                    Vec3Avg(def->mins, def->maxs, from);
+                    Vec3Avg(tb->def->mins, tb->def->maxs, to);
 #line 3248
                     assert(tb->owner && tb->owner == te);
                     float col[4];

@@ -1575,6 +1575,8 @@ addr	size	source	symbol	name	tag
 0x0044f560	42	src/radiant/XYWnd.cpp	?FUN_0044f560@brushdef_t@@QAE_NH@Z	brushdef_t::FUN_0044f560	UNNAMED
 0x0044f590	53	src/radiant/XYWnd.cpp	?FUN_0044f590@@YA_NPAUbrushdef_t@@H@Z	FUN_0044f590	UNNAMED
 0x0044f5d0	86	src/radiant/XYWnd.cpp	?FUN_0044f5d0@@YA_NPAUbrush_t@@@Z	FUN_0044f5d0	UNNAMED
+0x004501f0	1958	src/radiant/XYWnd.cpp	?ConnectEntitiesByTargetname@@YAXXZ	ConnectEntitiesByTargetname	SUPPORTED
+0x004509a0	994	src/radiant/XYWnd.cpp	?ConnectEntitiesByScriptLinkName@@YAXXZ	ConnectEntitiesByScriptLinkName	SUPPORTED
 0x00451470	219	src/radiant/XYWnd.cpp	?DrawLight_Radius@CXYWnd@@QAEXPAUbrush_t@@HPAI@Z	CXYWnd::DrawLight_Radius	SUPPORTED
 0x00451550	391	src/radiant/XYWnd.cpp	?DrawLight_Color@CXYWnd@@QAEXPAUbrush_t@@H@Z	CXYWnd::DrawLight_Color	SUPPORTED
 0x004516e0	561	src/radiant/XYWnd.cpp	?DrawLight_Box@CXYWnd@@QAEXPBMPAIHMMMH@Z	CXYWnd::DrawLight_Box	SUPPORTED
