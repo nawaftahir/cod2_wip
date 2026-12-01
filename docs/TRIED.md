@@ -5898,3 +5898,5 @@ Reverted all.
 2026-12-02 R_CreateDevice 1.3 flags 'multithreaded *= MT; HW + multithreaded': 163 -> 304. Reverted.
 2026-12-02 gfx-b R_SkinXModel memcpy through a surfs local (retail builds dst in edi): byte-identical, inert. Reverted.
 2026-12-02 gfx-b R_SkinXModel PreSkin loop: `int index = 0;` declared before surfPos, `for (; ...)`: 347 -> 339, 1.3 1840116 -> 1840124. Kept. Left: index/surfPos still esi/edi swapped vs retail.
+2026-12-02 gfx-b R_SkinSceneDObj index declared before cursor (the R_SkinXModel win): inert 390. R_SkinXModel index declared before needSkinningSurf too: inert 339. R_AddXModelSurfaces count declared at the top: inert 175. All reverted.
+2026-12-02 gfx-b R_PreSkinXSurface (195; retail frontEndDataOut in ecx loaded before the renderer read, ours eax): 1.3-only GfxBackEndData *data local for the temp-skin block: inert. needed = vertCount * (ternary) operand swap: inert. Reverted.
