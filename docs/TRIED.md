@@ -5937,3 +5937,4 @@ Reverted all.
 - 2026-12-02 gfx-e R_DownsamplePixelData: next computed at the top of the column body (before the color loads): 183 (+6); `residual += newSize` first in the inner body: identical. Reverted. Retail spills next into the bytesPerPixel param home ([esp+0x60]) and reloads/stores it per inner iteration.
 - 2026-12-02 gfx-e 1 B SIB cases: R_CopyCubemapShot targa[offset + 18], (targa + 18)[offset]: identical; Material_CacheShaderText text = buffer + nameLength + 1: identical. Reverted.
 - 2026-12-02 gfx-e Image_Register retail Alloc/if(!Load) form + Material_FinishLoadingTexdef single-exit 'bool loaded' (to bring back retail's mov al,1 path): size ripple, FixupBinary start 0x1001c700 (+0x10), 1.3 46.7%. Reverted.
+- 2026-12-02 gfx-e Material_FinishLoadingTexdef bool-loaded single exit: alone 394 -> 419 (FixupBinary), FinishLoadingTexdef exact; 'loaded = true' default + if (!image) loaded = false: FixupBinary 336 B size change. Reverted.
