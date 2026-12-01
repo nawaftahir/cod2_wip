@@ -169,7 +169,8 @@ def address_taken(addresses):
     ext = extlib_calls()
     # Retail 0x410000 has no executable literal reference; its raw PE matches
     # are unrelated byte patterns. Its real caller uses the optimized register form.
-    ignored_raw_hits = {0x00410000}
+    # 0x448d00: both hits straddle "call [0x528498]; lea"; 0x448020: hit is .rsrc data.
+    ignored_raw_hits = {0x00410000, 0x00448d00, 0x00448020}
     return {a for a in addresses
             if a in ext or (a not in ignored_raw_hits and image.find(struct.pack("<I", a)) != -1)}
 
