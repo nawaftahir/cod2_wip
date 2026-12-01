@@ -297,23 +297,23 @@ void R_LoadLightmaps(GfxBspLoad *load)
     images[2] = images[1] + pageSize * wide0;
     images[3] = images[2] + pageSize * wide0;
     const lump_t *lump = &load->header->lumps[1];
-    int lmapDataSize = lump->filelen;
     const byte *lmapData = load->fileBase + lump->fileofs;
+    int lmapDataSize = lump->filelen;
     if (!lmapDataSize)
         memset(images[0], 0xff, wide0 * high0 * 0x400000);
     s_world.lightmaps = (GfxLightmapArray *)ri.Hunk_AllocInternal(32 * sizeof(GfxLightmapArray));
-    int groupIndex = 0;
+    short groupIndex = 0;
     for (int placed = 0; placed < lmapCount; ++groupIndex)
     {
         const r_lightmapGroup_t *group = &groupInfo[groupIndex];
-        int wide = group->wideCount;
-        int high = group->highCount;
+        int wide = groupInfo[groupIndex].wideCount;
+        int high = groupInfo[groupIndex].highCount;
         int tileCount = wide * high;
-        float scaleX = 1.0f / wide;
-        float scaleY = 1.0f / high;
-        int wideCopy = group->wideCount;
         for (int tile = 0; tile < tileCount; ++tile)
         {
+            float scaleX = 1.0f / wide;
+            float scaleY = 1.0f / high;
+            int wideCopy = group->wideCount;
             int oldIndex = reorder[placed + tile];
             int row = tile / wideCopy;
             int col = tile % wideCopy;
