@@ -539,8 +539,7 @@ void Image_GenerateCubemapFunction(GfxImage *image, byte *pixels, int resolution
     float origin[3];
     float inverseResolution = 1.0f / resolution;
     int pixelIndex = 0;
-    float axes[2][3];
-    float *right = axes[0], *up = axes[1];
+    float right[3], up[3];
     float rowBase[3], direction[3];
     for (int face = 0; face < 6; ++face)
     {
