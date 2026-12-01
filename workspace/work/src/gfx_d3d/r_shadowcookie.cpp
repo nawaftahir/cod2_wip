@@ -193,9 +193,10 @@ static bool R_IsShadowReceiverOutside(const DpvsPlane *planes, const float *boun
     for (int i = 0; i != 5; ++i)
     {
         const DpvsPlane *plane = &planes[i];
-        if (*(const float *)((const byte *)bounds + plane->side[0]) * plane->coeffs[0]
-            + *(const float *)((const byte *)bounds + plane->side[1]) * plane->coeffs[1]
-            + *(const float *)((const byte *)bounds + plane->side[2]) * plane->coeffs[2]
+        const byte *side = plane->side;
+        if (*(const float *)((const byte *)bounds + side[0]) * plane->coeffs[0]
+            + *(const float *)((const byte *)bounds + side[1]) * plane->coeffs[1]
+            + *(const float *)((const byte *)bounds + side[2]) * plane->coeffs[2]
             + plane->coeffs[3] <= 0.0f)
             return true;
     }
