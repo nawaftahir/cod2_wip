@@ -934,29 +934,17 @@ extern "C" void FUN_00469350()
 }
 
 // 0x00469420 (162 B)
+bool QE_SingleBrush(bool bQuiet = false);
 void FUN_00469420()
 {
-	brush_t *b = selected_brushes.next;
+	brush_t *b;
 
-	if (b != &selected_brushes && b->next == &selected_brushes)
-	{
-		if (b->owner->def->eclass->fixedsize)
-		{
-			Sys_Printf("Error: you cannot manipulate fixed size entities\n");
-			return;
-		}
-	}
-	else
-	{
-		Sys_Printf("Error: you must have a single brush selected\n");
+	if (!QE_SingleBrush())
 		return;
-	}
+	b = selected_brushes.next;
 	Map_RemoveRegion();
-	dword_00591cdc[0] = b->def->mins[0];
-	dword_00591cdc[1] = b->def->mins[1];
-	dword_00591cdc[2] = b->def->mins[2];
-	dword_00591ce8[0] = b->def->maxs[0];
-	dword_00591ce8[1] = b->def->maxs[1];
+	Map_VectorCopy(b->def->mins, dword_00591cdc);
+	Map_VectorCopy(b->def->maxs, dword_00591ce8);
 	dword_00591cdc[2] = -131072.0f;
 	dword_00591ce8[2] = 131072.0f;
 	FUN_0046fb30();
@@ -964,24 +952,16 @@ void FUN_00469420()
 }
 
 // 0x004694d0 (150 B)
-static inline void Vec3Copy(const float *in, float *out) { out[0] = in[0]; out[1] = in[1]; out[2] = in[2]; }
 void FUN_004694d0()
 {
-	brush_t *b = selected_brushes.next;
+	brush_t *b;
 
-	if (b == &selected_brushes || b->next != &selected_brushes)
-	{
-		Sys_Printf("Error: you must have a single brush selected\n");
+	if (!QE_SingleBrush())
 		return;
-	}
-	if (b->owner->def->eclass->fixedsize)
-	{
-		Sys_Printf("Error: you cannot manipulate fixed size entities\n");
-		return;
-	}
+	b = selected_brushes.next;
 	Map_RemoveRegion();
-	Vec3Copy(b->def->mins, dword_00591cdc);
-	Vec3Copy(b->def->maxs, dword_00591ce8);
+	Map_VectorCopy(b->def->mins, dword_00591cdc);
+	Map_VectorCopy(b->def->maxs, dword_00591ce8);
 	FUN_0046fb30();
 	FUN_00469210();
 }

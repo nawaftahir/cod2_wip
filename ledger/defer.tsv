@@ -278,8 +278,6 @@
 0x00405640	bulk-e3	2026-11-20	FUN_00405640 light sphere tessellation (asserts 1227/1236 level 1): bulk draft 17%, sizes 1542/1389, NOT committed: the body flips matched RemoveLinearMeshColumnsRows (mesh.cpp, 99% +0x305), so left unwritten
 0x004061f0	claude-l22	2026-11-25	FUN_004061f0 light sphere (ecx=brush, ret 4): 56%, 445/448 B. Same keep-camera trick gives ret 4. Left: retail loads mins first (fld [def+0x20]; fadd [def+0x2c]) and a second [esi+0x14] into ecx for the assert, ours maxs first and ecx=[esi+8]; source order mins+maxs vs maxs+mins gives the same code; 3 B size gap (edi save/restore placement).
 0x00468030	bulk-d3	2026-11-20	bulk draft: 76%, sizes 210/203, first diff +0x0
-0x00469420	bulk-d3	2026-11-20	bulk draft: written, not linked as its own symbol (inlined into its caller)
-0x004694d0	bulk-d3	2026-11-20	bulk draft: 78%, sizes 156/150, first diff +0xe
 0x00469950	bulk-d3	2026-11-20	bulk draft: written, not linked as its own symbol (inlined into its caller)
 0x004651e0	bulk-d3	2026-11-20	bulk draft: 53%, sizes 876/876, first diff +0x9
 0x00465580	bulk-d3	2026-11-20	bulk draft: written, not linked as its own symbol (inlined into its caller)

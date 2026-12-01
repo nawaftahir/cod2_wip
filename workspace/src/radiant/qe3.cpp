@@ -1008,3 +1008,20 @@ int FUN_0046e460(const char *s)
 		return FUN_0046e3f0(s + 2);
 	return atol(s);
 }
+
+bool QE_SingleBrush(bool bQuiet)
+{
+	if (selected_brushes.next == &selected_brushes || selected_brushes.next->next != &selected_brushes)
+	{
+		if (!bQuiet)
+			Sys_Printf("Error: you must have a single brush selected\n");
+		return false;
+	}
+	if (selected_brushes.next->owner->def->eclass->fixedsize)
+	{
+		if (!bQuiet)
+			Sys_Printf("Error: you cannot manipulate fixed size entities\n");
+		return false;
+	}
+	return true;
+}
