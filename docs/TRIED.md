@@ -5919,3 +5919,4 @@ Reverted all.
 2026-12-02 RB_GaussianFilterImage 1.3 sourceImage load hoisted above RB_VirtualToSceneRadius (retail loads esi at top, stores after the pushes): inert (152). Reverted.
 2026-12-02 RB_GaussianFilterImage 1.3 filter.sourceImage stored first (before finalTarget): 152 -> 85 KEPT.
 - 2026-12-02 R_LoadLightmaps: lmapData declared before lmapDataSize: inert. KEPT lump = &load->header->lumps[1] local for filelen/fileofs: 1103 -> 1098, 1.3 1840772 -> 1840777 (post gfx/13 merge base).
+- 2026-12-02 R_LoadLightmaps short groupIndex on top of the lump local: still -16 B (42.68%). Reverted. KEPT R_LoadLightGridColors source pointer computed before the alloc (const byte *in = fileBase + lump->fileofs): inlined copy in R_LoadWorldInternal 176 -> 33, out-of-line copy 0 -> 73, 1.3 1840777 -> 1840855.
