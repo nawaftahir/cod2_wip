@@ -5904,3 +5904,19 @@ Reverted all.
 - 2026-12-02 gfx-e Image_GenerateCubemapFunction (258): `float origin[3]` declared after rowBase/direction: identical (decl order inert). Diff is slot layout: retail faceAxis walker/face count at [esp+0x4c]/[esp+0x50], ours [esp+0x40]/[esp+0x44] (3 dwords lower). Reverted.
 - KEPT 2026-12-02 gfx-e Image_GenerateCubemapFunction: plain `float right[3], up[3]` instead of axes[2][3] + right/up pointers: fn 258 -> 166, 1.3 99.172 -> 99.176% (+92 B).
 - 2026-12-02 gfx-e Image_GenerateCubemapFunction (166 after right/up fix): origin declared last: identical. Left: origin slot (retail [esp+0x14], ours [esp+0x48]), face walker/count slots (retail 0x4c/0x50, ours 0x44/0x40), x87 order in the rowBase/direction copy. Reverted.
+2026-12-02 gfx-b R_SkinXModel memcpy through a surfs local (retail builds dst in edi): byte-identical, inert. Reverted.
+2026-12-02 gfx-b R_SkinXModel PreSkin loop: `int index = 0;` declared before surfPos, `for (; ...)`: 347 -> 339, 1.3 1840116 -> 1840124. Kept. Left: index/surfPos still esi/edi swapped vs retail.
+2026-12-02 gfx-b R_SkinSceneDObj index declared before cursor (the R_SkinXModel win): inert 390. R_SkinXModel index declared before needSkinningSurf too: inert 339. R_AddXModelSurfaces count declared at the top: inert 175. All reverted.
+2026-12-02 gfx-b R_PreSkinXSurface (195; retail frontEndDataOut in ecx loaded before the renderer read, ours eax): 1.3-only GfxBackEndData *data local for the temp-skin block: inert. needed = vertCount * (ternary) operand swap: inert. Reverted.
+- 2026-12-02 R_LoadSurfaces KEPT indexBase = load->fileBase + indexLump->fileofs (reuse the lump pointer; commuted/&fileBase[] forms inert): 603 -> 71, .text diff 14928 -> 14396.
+- 2026-12-02 R_LoadSurfaces (71): &load->fileBase[indexLump->fileofs]: inert; int lmapIndex = (short)lightmapIndex local (sibling form) for merge: inert. Left: retail folds +1 of &lmapMergeInfo[i] into lea disp (lea eax,[eax+eax*4+5]), ours inc+lea; ecx/eax swap at add 0x44; indexBase reloads header (retail) while ours reads indexLump. Reverted.
+- 2026-12-02 R_LoadWorldInternal (176, inlined R_LoadLightGridColors: retail loads fileBase before the lump fields): Com_Memcpy src &load->fileBase[lump->fileofs]: size change 42.6% (inline decision moves). Reverted.
+- 2026-12-02 R_LoadSurfaces vertex loop IV order (retail bumps dst before src; ours src first), scratch ~/cltest/ls p1-p4: in/out pointer locals (either or both) flip the order only with out declared first, but every pointer-local form unrolls the loop (81 -> ~245 asm lines) = size change. Not built.
+2026-12-02 RB_TessSunBillboard offset[4] (frame pad try): inert, 155 lines unchanged.
+2026-12-02 RB_TessSunBillboard inline clip[3]*w/h/bias per vertex (no offset array, Mac has none): 155 -> 326 worse. Reverted.
+2026-12-02 RB_ExecuteRenderCommands 1.3 C++ bool touchImages = deviceLost != 0 (retail forwards al=1 from the set path): 328 -> 337 worse. Reverted.
+2026-12-02 R_ImageList_f sizeKB = mem / 1024.0f (pool slot 10 vs 1/1024): identical build. Reverted.
+2026-12-02 R_ImageList_f inline 10.0f > mem*k compare (10 textually first): fn 2 -> 179, pool order unchanged (TessCylinderDx7 163). Reverted; pool order is not plain textual order inside one statement.
+2026-12-02 R_CreateDevice 1.3 'DWORD behavior = HW + (enabled != 0) * MT' local then pass: 163 -> 298. Reverted.
+2026-12-02 RB_GaussianFilterImage 1.3 sourceImage load hoisted above RB_VirtualToSceneRadius (retail loads esi at top, stores after the pushes): inert (152). Reverted.
+2026-12-02 RB_GaussianFilterImage 1.3 filter.sourceImage stored first (before finalTarget): 152 -> 85 KEPT.

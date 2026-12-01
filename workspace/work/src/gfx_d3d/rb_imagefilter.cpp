@@ -257,11 +257,13 @@ void RB_GaussianFilterImage(float radius, GfxRenderTargetId target)
     GfxImage *sourceImage = dx.renderTargets[R_RENDERTARGET_RESOLVED_SCENE].image;
     int width = dx.renderTargets[target].width, height = dx.renderTargets[target].height;
     GfxImageFilter filter;
+#if GFX_VERSION >= 13
+    filter.sourceImage = sourceImage;  // 1.3 stores it before the chain call (10035a20)
+#endif
     filter.finalTarget = target;
     filter.pingPongTargets[0] = R_RENDERTARGET_PINGPONG_0;
     filter.pingPongTargets[1] = R_RENDERTARGET_PINGPONG_1;
 #if GFX_VERSION >= 13
-    filter.sourceImage = sourceImage;  // 1.3 stores it before the chain call (10035a20)
     filter.passCount = RB_GenerateGaussianFilterChain(radiusX, radiusY,
         vidConfig.width, vidConfig.height, width, height, filter.passes);
 #else

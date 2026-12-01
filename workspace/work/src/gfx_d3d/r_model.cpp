@@ -1343,9 +1343,10 @@ void R_SkinXModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex)
     sceneEnt->materials = scene.sceneMaterials + firstMaterial;
     byte surfBuffer[3584];
 #if GFX_VERSION >= 13
-    byte *surfPos = surfBuffer;
     qboolean needSkinningSurf = 0;
-    for (int index = 0; index < surfaceCount; ++index)
+    int index = 0;
+    byte *surfPos = surfBuffer;
+    for (; index < surfaceCount; ++index)
     {
         int bytes = R_PreSkinStaticSurface(sceneEnt, ent, smodelIndex, model,
             surfaces[index], index, lod, &needSkinningSurf, surfPos);
