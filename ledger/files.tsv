@@ -79,7 +79,7 @@ src/universal/UNKNOWN_004985d0.cpp	PARTIAL	15	179	PENDING	PENDING		none: from ma
 src/universal/splines/math_angles.cpp	PARTIAL	12	1269	PENDING	PENDING		none: from make show
 src/universal/splines/math_matrix.cpp	PARTIAL	10	1405	PENDING	PENDING		none: from make show
 src/universal/splines/math_quaternion.cpp	PARTIAL	3	57	PENDING	PENDING		none: from make show
-src/universal/splines/math_vector.cpp	PARTIAL	26	2252	PENDING	PENDING		Q3Radiant splines.h (3/3 string funcs); iw3xo (1/3)
+src/universal/splines/math_vector.cpp	PARTIAL	27	2381	PENDING	PENDING		Q3Radiant splines.h (3/3 string funcs); iw3xo (1/3)
 src/universal/splines/splines.cpp	PARTIAL	76	17434	PENDING	PENDING		Q3Radiant splines.cpp (32/33 string funcs); iw3xo (3/33)
 src/universal/splines/util_str.cpp	PARTIAL	20	2042	PENDING	PENDING		Q3Radiant util_str.h (5/6 string funcs); iw3xo (2/6)
 src/xanim/dobj.cpp	PARTIAL	53	10537	PENDING	PENDING		server source (copy-ready)

@@ -413,7 +413,6 @@
 0x00474230	claude-e12	2026-11-24	FUN_00474230 (fit texture to tiles, undo): 78%, 784/782, first diff +0x23 (arg-load order of the float args). hoisted selCount and d local applied; 2 extra bytes from an ebx hoist of the faces pointer that retail does not have
 0x00475150	bulk-d7	2026-11-22	FUN_475150: not drafted (21 B): inline CDWordArray member, no caller identified
 0x00499890	lane-d	2026-11-24	idVec3_t::operator==: bulk draft: 26%, sizes 100/152, first diff +0x0; retail uses LTCG register args (esi/edi)
-0x00499d80	lane-d	2026-11-24	idCameraDef::idCameraDef: bulk draft: 77%, sizes 123/129, first diff +0x5b
 0x0049a1a0	lane-d	2026-11-24	startCamera(int,int): bulk draft: 54%, sizes 46/28, first diff +0x6
 0x0049bed0	lane-d	2026-11-24	idCameraDef::parse: bulk draft: 34%, sizes 1222/988, first diff +0x18; retail inlines the parse-session buffer handling
 0x0049ce70	lane-d	2026-11-24	idCameraFOV::parse: bulk draft: 47%, sizes 1031/997, first diff +0x3

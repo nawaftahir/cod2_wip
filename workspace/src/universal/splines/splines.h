@@ -697,6 +697,8 @@ public:
 	
 	idCameraFOV() {
 		time = 0;
+		field_14 = 0;
+#line 816
 		fov = 90;
 	}
 
@@ -742,6 +744,8 @@ protected:
 	float endFOV;
 	int startTime;
 	int time;
+	float field_14;
+#line 861
 };
 
 
@@ -855,6 +859,8 @@ public:
 	}
 
 	idCameraDef() {
+		cameraPosition = NULL;
+#line 974
 		clear();
 	}
 
@@ -1172,7 +1178,7 @@ protected:
 	idList<idCameraPosition*> targetPositions;
 	idList<idCameraEvent*> events;
 	idCameraFOV fov;
-	float field_50; // set in startCamera
+#line 1302
 	int activeTarget;
 	float totalTime;
 	float baseTime;

@@ -2652,6 +2652,7 @@ addr	size	source	symbol	name	tag
 0x00499d50	4	src/universal/splines/math_vector.cpp	?getTime@idCameraEvent@@QAEJXZ	idCameraEvent::getTime	SUPPORTED
 0x00499d60	4	src/universal/splines/math_vector.cpp	?setTriggered@idCameraEvent@@QAEX_N@Z	idCameraEvent::setTriggered	SUPPORTED
 0x00499d70	4	src/universal/splines/math_vector.cpp	?getTriggered@idCameraEvent@@QAE_NXZ	idCameraEvent::getTriggered	SUPPORTED
+0x00499d80	129	src/universal/splines/math_vector.cpp	??0idCameraDef@@QAE@XZ	??0idCameraDef@@QAE@XZ	SUPPORTED
 0x00499e10	168	src/universal/splines/math_vector.cpp	??1idCameraDef@@QAE@XZ	?1idCameraDef	SUPPORTED
 0x00499ec0	227	src/universal/splines/math_vector.cpp	?newFromType@idCameraDef@@SAPAVidCameraPosition@@W4positionType@2@@Z	idCameraDef::newFromType	SUPPORTED
 0x00499fb0	241	src/universal/splines/math_vector.cpp	?setActiveTargetByName@idCameraDef@@QAEXPBD@Z	idCameraDef::setActiveTargetByName	SUPPORTED
