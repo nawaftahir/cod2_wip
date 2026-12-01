@@ -5997,3 +5997,6 @@ Reverted all.
 2026-12-02 gfx-d RB_RenderDrawSurfList 1.3 'bool mergeable = true;' moved above 'ignored = false;': inert (234). Reverted.
 2026-12-02 gfx-d R_SkinStaticModelCachedCmd 1.3 (on the new Dx7 param order): src + baseVert locals before the call 29 -> 37; src local only: inert (29). Reverted.
 2026-12-02 gfx-d R_WatersEquivalent 1.3 Dot2Product(w1, w0): inert (10). Reverted.
+2026-12-02 gfx-d RB_GetCodeImage 1.3 params (code, image, samplerState): the three callers (SetSamplerFromArgument, SetPixelShaderArguments, SetupPassDx7) 4 -> 2 each (lea order now retail), but RB_GetCodeImage itself 0 -> 44, total -38. Reverted. Lead: keep that order and find the body form that keeps the callee exact.
+2026-12-02 gfx-d small tail: RB_TessRailCore, RB_ChangeState_1, R_WaterHkt, R_StoreWindowSettings, RB_TraceSunVisibility, RB_AverageLightColors, RB_FitDirectionalLight differ only in pool addresses: 0.125 (__real@3e000000) sits at 0x1019be50 vs retail 0x1019be34 (users r_dpvs, r_image, r_init R_CreateParticleCloudBuffer, rb_light). Not built.
+2026-12-02 gfx-d RB_RenderDrawSurfList 1.3 'if (!worldSpace || !previousWorldSpace) mergeable = false;' instead of mergeable = worldSpace && previousWorldSpace: 234 -> 857. Reverted.
