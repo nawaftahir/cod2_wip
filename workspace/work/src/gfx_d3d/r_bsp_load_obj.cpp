@@ -297,8 +297,8 @@ void R_LoadLightmaps(GfxBspLoad *load)
     images[2] = images[1] + pageSize * wide0;
     images[3] = images[2] + pageSize * wide0;
     const lump_t *lump = &load->header->lumps[1];
-    int lmapDataSize = lump->filelen;
     const byte *lmapData = load->fileBase + lump->fileofs;
+    int lmapDataSize = lump->filelen;
     if (!lmapDataSize)
         memset(images[0], 0xff, wide0 * high0 * 0x400000);
     s_world.lightmaps = (GfxLightmapArray *)ri.Hunk_AllocInternal(32 * sizeof(GfxLightmapArray));
