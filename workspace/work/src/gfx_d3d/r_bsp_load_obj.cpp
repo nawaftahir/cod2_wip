@@ -531,7 +531,7 @@ void R_LoadSurfaces(GfxBspLoad *load)
     int indexLen = indexLump->filelen;
     if (indexLen < 0 || indexLen / 2 * 2 != indexLen)
         R_Error(ERR_DROP, "LoadMap: funny lump size in %s", s_world.name);
-    const byte *indexBase = load->fileBase + load->header->lumps[9].fileofs;
+    const byte *indexBase = load->fileBase + indexLump->fileofs;
     s_world.surfaceCount = surfCount;
     s_world.surfaces = (GfxSurface *)ri.Hunk_AllocInternal(surfCount * sizeof(GfxSurface));
     int indexBytes = 0;
