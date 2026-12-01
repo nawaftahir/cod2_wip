@@ -198,9 +198,7 @@
 0x00439580	claude-e	2026-11-19	bulk draft: 21%, sizes 28/27, first difference at +0x0. Prior: bulk draft: 21%, sizes 28/27, first difference at +0x0
 0x0042ae30	claude-e	2026-11-19	bulk draft: 49%, sizes 146/149, first difference at +0x14
 0x00433da0	claude-e	2026-11-19	bulk draft: 77%, sizes 136/134, first difference at +0xb
-0x00434630	claude-e	2026-11-19	bulk draft: 65%, sizes 79/82, first difference at +0x2
 0x00434690	claude-e	2026-11-19	bulk draft: 45%, sizes 391/381, first difference at +0x5
-0x00434810	claude-e	2026-11-19	bulk draft: 62%, sizes 61/64, first difference at +0x2
 0x00435760	claude-e	2026-11-19	bulk draft: 50%, sizes 214/220, first difference at +0x3
 0x00435900	claude-e	2026-11-19	bulk draft: 18%, sizes 355/373, first difference at +0x5 | l19: draft had a wrong skip-after-second (removed: 369/373 B, 16%); if-order flip + indexed access no change. Retail p in edi, row on stack, reloads [ebp+8] per iter; blocked on 435d20 caller convention
 0x00435a80	claude-e	2026-11-19	bulk draft: 14%, sizes 356/379, first difference at +0x5

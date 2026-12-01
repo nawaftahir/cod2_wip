@@ -260,7 +260,7 @@ static inline int IndexOfMovePoint(const void *c)
     return -1;
 }
 struct hitplane_t { float n[3]; float pad_c; double d; double pad_18; };
-bool FUN_00434690(const hitplane_t *pl, bool bRemove);
+int FUN_00434690(const hitplane_t *pl, bool bRemove);
 extern int DAT_0109c528[3];
 extern float DAT_0109fdfc[3];
 extern int DAT_012334c0;
@@ -268,7 +268,7 @@ extern bool DAT_00590a04;
 extern bool DAT_00590a05;
 extern int DAT_005909f8;
 void FUN_00433ad0();
-bool FUN_00434360(const float *planes, bool bRemove);
+int FUN_00434360(const float *planes, bool bRemove);
 void FUN_00433f20();
 void FUN_00434630(const float *planes, bool bAdd);
 void FUN_00434810(const hitplane_t *planes, bool bAdd);
@@ -4749,7 +4749,7 @@ void FUN_00434290()
 }
 
 // Retail 0x00434360: add (or remove) the control points inside a drag quad in the move list.
-bool FUN_00434360(const float *planes, bool bRemove)
+int FUN_00434360(const float *planes, bool bRemove)
 {
     const hitplane_t *pl = (const hitplane_t *)planes;
     bool bChanged = false;
@@ -4808,11 +4808,11 @@ bool FUN_00434360(const float *planes, bool bRemove)
 // Retail 0x00434630: apply a drag quad to the selected patch points, retrying in add mode.
 void FUN_00434630(const float *planes, bool bAdd)
 {
-    bool bRetry = true;
+    int bRetry = 1;
     if (!bAdd || DAT_0112993e || DAT_0112993f)
     {
         g_qeglobals.d_num_move_points = 0;
-        bRetry = false;
+        bRetry = 0;
     }
     DAT_005909f8 = -1;
     if (!FUN_00434360(planes, false) && bRetry)
@@ -4820,7 +4820,7 @@ void FUN_00434630(const float *planes, bool bAdd)
 }
 
 // Retail 0x00434690: add or remove the unique points that lie inside four planes (selection quad).
-bool FUN_00434690(const hitplane_t *pl, bool bRemove)
+int FUN_00434690(const hitplane_t *pl, bool bRemove)
 {
     bool bChanged = false;
     if (DAT_0112993e || DAT_0112993f)
@@ -4866,11 +4866,11 @@ bool FUN_00434690(const hitplane_t *pl, bool bRemove)
 // Retail 0x00434810: apply a drag quad to the unique point list, retrying in add mode.
 void FUN_00434810(const hitplane_t *planes, bool bAdd)
 {
-    bool bRetry = true;
+    int bRetry = 1;
     if (!bAdd)
     {
         g_qeglobals.field_6c078 = 0;
-        bRetry = false;
+        bRetry = 0;
     }
     DAT_005909f8 = -1;
     if (!FUN_00434690(planes, false) && bRetry)
