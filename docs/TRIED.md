@@ -6088,3 +6088,4 @@ Reverted all.
 2026-12-02 gfx-d RB_SetSamplerFromArgument 1.3 'byte *state = &samplerState;' before RB_GetCodeImage: inert (4). Reverted.
 2026-12-02 gfx-d R_ProjectPortal 1.3 'area / 8.0f' for 'area * 0.125f': identical (352), 0.125 slot stays 0x1019be50 (owner r_dpvs). The other use is 'w < 0.125f' (compare, no alternate spelling). Pool slot is not set by spelling inside R_ProjectPortal. Reverted.
 2026-12-02 gfx-d RB_DrawTextInSpace param-slot lever: GfxColor local copy inert; text local copy 54 -> 395 (worse); font local copy inert; yPixelStep read through `const float *yStep` -> EXACT (1.3 1841875 -> 1841929). Kept.
+2026-12-02 gfx-b walk v6 Skinned: surface 0x2b, out 0x2a, bones 0x1b, boneOffset 0x18, modelSurface 0x18 (base: out 0x27). v6-dst + boneOffset before out (no flag): 192 drift. v6-dst + SSE test via an inline helper: 192 drift.
