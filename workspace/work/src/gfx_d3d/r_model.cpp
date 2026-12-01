@@ -1390,7 +1390,7 @@ void R_SkinXModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex)
     sceneEnt->surfCount = surfaceCount;
     if (r_xdebug->current.integer)
     {
-        ri.DObjSetModel(rg.modelDObj, model);
+        ri.DObjSetModel(rg.modelDObj, sceneEnt->u.model);
         R_DebugModelSurfaces(sceneEnt, ent, rg.modelDObj);
     }
     if (!needSkinningSurf)
@@ -1407,7 +1407,7 @@ void R_SkinXModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex)
     {
         SkinRigidXModelCmd command;
         command.surfs = sceneEnt->surfs;
-        command.surfCount = surfaceCount;
+        command.surfCount = sceneEnt->surfCount;
         command.e = ent;
         command.mat = *boneMatrix;
         R_SkinRigidXModelCmd(&command);
@@ -1500,8 +1500,8 @@ skinned:
         return;
     }
     sceneEnt->surfs = (surfaceType_t *)(frontEndDataOut->surfsBuffer + offset);
-    memcpy(sceneEnt->surfs, surfBuffer, size);
     sceneEnt->surfCount = surfaceCount;
+    memcpy(sceneEnt->surfs, surfBuffer, size);
     if (r_xdebug->current.integer)
         R_DebugModelSurfaces(sceneEnt, ent, sceneEnt->u.obj);
     if (boneCount == 1)
@@ -1515,7 +1515,7 @@ skinned:
     }
     else
     {
-        for (int index = 0; index < surfaceCount; ++index)
+        for (int index = 0; index < sceneEnt->surfCount; ++index)
             skinCmd.matOffset[index] = (byte)ri.DObjGetMatOffset(sceneEnt->u.obj, surfaces[index].modelIndex);
         skinCmd.surfs = sceneEnt->surfs;
         skinCmd.e = ent;
