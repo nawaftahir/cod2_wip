@@ -6121,6 +6121,17 @@ Reverted all.
 2026-12-02 gfx-d RB_TessSunBillboard `float w = width, h = height;` locals used for offset[0]/[2]: 155 -> 137 (total bytes 13162 -> 13144); not kept, the fn moved to lane A mid-try. Lead for lane A.
 2026-12-02 gfx-d round 2 param-copy sweep. A scan for diff lines where one side reads [esp+] and the other a register found only RB_GaussianFilterImage, R_SkinStaticModelCachedCmd, R_SkinCachedVerticesDx7, R_WaterNormalMap and RB_GenerateGaussianFilterChain; all but R_SkinStaticModelCachedCmd turn out to be scheduling/register diffs, not param-slot ones. Builds: R_SkinStaticModelCachedCmd skinBuffers local copy inert (29); skinCmd local copy with all reads redirected inert (29); RB_TessSunBillboardDx7 `float w = width, h = height;` inert (49). The rest of the ranking (FresnelTerm, RB_BuildSprite, RB_TessXModelSkinnedCached, RB_SunSpriteScreenFraction, RB_GetObjectiveColorDx7, ...) shows no param-slot diff, so not built.
 2026-12-02 gfx-d RB_StretchPicRotateCmd inline vertex helper: skipped. The only 2D vertex setter is RB_SetVertex2D, and retail calls it out of line. The Mac x/y/v scopes (L358-363) match RB_SetVertex2D's own params/local inlined on Mac; no separate helper exists in our source or retail.
+2026-12-02 gfx-c R_MarkFragments delta from outVerts[pointIndex].xyz (retail walks two pointers esi/esi+0x14 in the texcoord loop): 769 -> 1009. Reverted.
+2026-12-02 gfx-c R_MarkFragments walking 'vert' pointer (++vert in the texcoord loop): 770 (base 769). Reverted.
+2026-12-02 gfx-c R_MarkFragments outVerts assigned after the R_AddMarkFragment call (call takes &verts[returnedPoints]): size change (1712). Reverted.
+2026-12-02 gfx-c R_MarkFragments outVerts assigned before fragment: identical (769).
+2026-12-02 gfx-c R_MarkFragments 'const unsigned short *tri' index pointer: size change (1664). Reverted.
+2026-12-02 gfx-c R_MarkFragments length test via VectorLengthSquared(scaledNormal) (retail shares edge's slot with edge01, ours with scaledNormal): 769 -> 1017. Reverted.
+2026-12-02 gfx-c R_CellSurfaces surfNodes local dropped (surf from world->surfaces[start + i]): 91 -> 379. Reverted.
+2026-12-02 gfx-c R_PointLightRanksBefore radius locals dropped (inlined in the return): size change (208). Reverted.
+2026-12-02 gfx-c R_MarkFragments 'const float *sn = scaledNormal' alias for scaledDot: identical (769).
+- R_MarkFragments slot map (retail vs ours, esp offsets): retail first-loop edge and edge01 share 0x18, scaledNormal 0x2c, scaledDot 0x38, texCoordScale 0x44, triIndex shares surfCount's 0x48, delta 0x4c; ours edge shares scaledNormal (0x18), edge01 0x48, scaledDot 0x2c, texCoordScale 0x38, surfCount 0x3c shared with delta. Retail texcoord loop walks two pointers (esi = vert, eax = vert+0x14), ours one. scaledDot: retail emits source term order (sN[2]a[2], sN[1]a[1], sN[0]a[0]).
+2026-12-02 gfx-c R_MarkFragments edge21 computed before edge01: 769 -> 829. Reverted.
 - 2026-12-02 (gfx-a) RB_UpdateViewportConstants SLOTS: ours packs halfViewportSize+normalizedViewport into one 8 B entry (fffffff8), viewportCenter+viewport share fffffff0..; retail keeps both. Tried center = normalized*0.5f + offset (keeps normalized live): fn 127 -> 316 (size change), total -205. Reverted.
 - 2026-12-02 (gfx-a) RB_TessSunBillboard SLOTS: ours identity 64 + clip 16 + offset 12 = 0x5c, no shared entries; retail 0x64 needs 8 B more (two extra stack dwords, likely w/h floats spilled). Not built yet.
 - 2026-12-02 (gfx-a) RB_TessSunBillboard: offset array -> scalars dz/dy/dx (same order): fn 113 -> 204, total -91. Reverted.
@@ -6160,3 +6171,33 @@ Reverted all.
   - R_AddShadowReceivers (82, ecx/edx swaps only): split `continue` for techniques[32] / casterIndex: inert. techSet local: inert.
   - R_FinishLoadingAabbTrees_r (139; retail child addr = offset + children): call result in a temp assigned after `child`: inert. `childIndex + tree->children`: inert.
   - R_PopulateCandidates / R_DrawShadowCookieOverlay / R_CombineLightmapsForDx7 / R_SetShadowViewParms: diffs are address drift and an .rdata constant shift only, no source cause.
+2026-12-02 gfx-b (clean base 99.279%) R_SkinXSurfaceSkinned without the surface local (modelSurface->surf.xsurf at each use): 154 -> 160. Same on v6 (BlendedSse dst, no flag): 192, drift. Reverted.
+2026-12-02 gfx-b R_PreSkinStaticSurface without the material local (re-read sceneEnt->materials[surfaceIndex]): size +64, drift 43.97. Reverted.
+2026-12-02 gfx-b R_SkinSceneDObj without the size local (cursor - surfBuffer at each use): size +16, drift 49.0. Reverted.
+2026-12-02 gfx-b R_SkinSceneDObj loop driven by size alone (surfBuffer + size, no cursor): 390 -> 442. Reverted.
+2026-12-02 gfx-b R_AddXModelSurfaces without the count local (result folded into triCount): 175 -> 221. Reverted.
+2026-12-02 gfx-b R_SkinXSurfaceBlendedDx7 'GfxVertexDx7 *dst = out' alias for the memcpy target: 17 -> 13, 1.3 1842102 -> 1842106. Kept. v6 + Rigid without its dst copy: Rigid shrinks (128), drift.
+2026-12-02 gfx-b v6 callee tries (base d5c77add 1842106): v6 alone 1842058; + BlendedDx7/Blended dst alias: Skinned stays 190; + Rigid reads in/count before bone: inert; + BlendedSse 'if (remaining <= 0) return; do {} while (--remaining)': BlendedSse 501 -> 476 (base 488), total 1842083 (-23 vs base). The same do-while on the plain base: inert. Blended 'GfxVertex *dst' alias on the base: -1. Skinned stays 190 in all (out still ecx).
+2026-12-02 gfx-b on v6+BlendedSse do-while: Rigid early return + do-while: Rigid 26 -> 32, total -6; BlendedDx7Sse early return + do-while: 342 -> 350. Skinned 190 throughout. Reverted.
+2026-12-02 gfx-c R_MarkFragments scaledNormal block-scoped in the tri loop: identical (769).
+2026-12-02 gfx-c R_MarkFragments edge01 renamed to a function-scope edge shared with the first loop (retail packs them together): 769 -> 985. Reverted.
+2026-12-02 gfx-c R_MarkFragments facing test split into two ifs: identical (769).
+2026-12-02 gfx-c R_MarkFragments scaledDot via DotProduct(scaledNormal, axis[0]): identical (769).
+2026-12-02 gfx-c R_MarkFragments triangle counter (tri < indexCount/3, triIndex = 3*tri): size change (1744). Reverted.
+- 2026-12-02 gfx-e drop-a-variable sweep: cubemap rowOffset written inline as (row + 0.5f) x3 (struct copy kept): 784 (-16); Bilinear convention form + no srcRowPitch: 336 (-16); + no dstHeight: 368 (+16). Reverted.
+- 2026-12-02 gfx-e R_DownsamplePixelData colour rotation (named walk on 47 B build): picks src 0x23e, newSize 0x20c, residual 0x14c, frac 0x108 (-> edx), then the two colour temps tied at 0xe8 (-> edi, ebx). Retail = frac below the colour temps (colours edx/edi, frac ebx). frac at fn scope: identical. Lever: lower frac's n3 below 0xe8 without inlining it (inline = 260).
+- 2026-12-02 gfx-e R_DownsamplePixelData frac * src[k] operand order: identical. Reverted.
+- 2026-12-02 gfx-e R_DownsamplePixelData (47) frac/colour batch, 10 builds: frac = oldSize - residual before the update 54; color[k] = color[k] + ... 47; unsigned frac 47; frac folded back into residual 218; frac two-step 47; frac declared at column top 47; top init src[k] * residual 47; I_fround(color[k] * colorScale) 47; residual += first in the inner body 83; src = src + nextSample 47. All reverted; colour rotation unchanged.
+2026-12-02 gfx-d round 6 RB_RenderDrawSurfList (234): RB_IsDecalHidden single exit through a bool local: main inert, its out-of-line copy 0 -> 27. RB_HasTechnique as one `if (t != -1 && techniques[t]) return true;`: main inert, copy 0 -> 18. goto to a shared label at the loop end: inert (234). goto to a label in an `if (0)` block right after the entity test (mergeable declared above the test): 239 (= the mergeable move alone, so the label itself is inert). All reverted. The layout of this block does not follow source placement.
+2026-12-02 gfx-d drop-a-rebuildable-variable lever (lane D PIN): RB_StretchPicRotateCmd without the leftX/topY locals (inline centerX - widthCos / centerY - widthSin): 65 -> 61, 1.3 1841972 -> 1841976, KEPT. Size changes (reverted): no widthCos/widthSin locals 608 B; no heightSin local 640 B; no centerX/centerY locals 608 B. RB_GenerateGaussianFilterChain: no curPass (&filterPass[passCount]) inert (68); loop driven by curPass alone, passCount = curPass - filterPass: 576 B size change. RB_TessXModelSkinnedCached without the buffer local: inert (75). R_SkinCachedVertices without the vertex local (out[vertexIndex]): 134 -> 161. Reverted.
+- 2026-12-02 gfx-e Material_ParseRuleSetCondition default arm: Bool matched = Material_MatchToken(...) then ((matched != 0) - 1) & 2: identical (52). Reverted. Material_LoadPassSamplerDx7 (48, fail tail layout) not retried: all if/return shapes in TRIED.
+2026-12-02 gfx-d round 7 RB_StretchPicRotateCmd (base 61, 1.3 1842106). Tries:
+- heightCos declared before heightSin: 85.
+- widthSin before widthCos and heightSin before heightCos: 92.
+- heightSin positive with the +/- signs flipped: 287.
+- swap form (no widthCos/widthSin; leftX/rightX/topY/bottomY named): 592 B, size change.
+- heightSin/heightCos line before the widthCos line: 592 B, size change.
+- widthCos and widthSin as separate statements: inert (61).
+- `-sine * halfHeight`: 77.
+All reverted.
+2026-12-02 gfx-d RB_DrawLines3D GAIN=2 walk ('?RB_DrawLin'; NAMES=1 + GAIN=2 overflows the cave at 688 B, so no names): 33 I / 65 P / 15 X integer picks only. The diff is x87 term order, which the walk does not cover. RB_GetObjectiveColorDx7: its diff is the known floor(float) copy-placement tie (TRIED 4867/4868), not built.
