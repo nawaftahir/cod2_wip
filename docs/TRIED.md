@@ -6210,3 +6210,4 @@ All reverted.
   - Two link failures: RB_SetVertex2D and RB_SetMaterialTime are static/inlined, with no external symbol.
   All reverted. Dead-call stand-ins do not move these functions' codegen slots.
 - Not tried: `/ 8.0f` spellings. They emit the same 0.125 constant, so the order within one TU cannot change which TU holds the copy.
+2026-12-02 gfx-d round 11 codegen log (KNOWLEDGE same day). RB_AverageLightColors: stand-in removed: codegen #420, 1.3 1842125 -> 1841939 (34 fns change); stand-in XSurfaceFreeBuffers instead of XSurfaceTransfer: identical to base. Reverted.
