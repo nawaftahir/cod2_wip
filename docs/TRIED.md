@@ -6084,3 +6084,4 @@ Reverted all.
 2026-12-02 gfx-d RB_SetSamplerFromArgument 1.3 'byte *state = &samplerState;' before RB_GetCodeImage: inert (4). Reverted.
 2026-12-02 gfx-d R_ProjectPortal 1.3 'area / 8.0f' for 'area * 0.125f': identical (352), 0.125 slot stays 0x1019be50 (owner r_dpvs). The other use is 'w < 0.125f' (compare, no alternate spelling). Pool slot is not set by spelling inside R_ProjectPortal. Reverted.
 2026-12-02 gfx-d RB_DrawTextInSpace param-slot lever: GfxColor local copy inert; text local copy 54 -> 395 (worse); font local copy inert; yPixelStep read through `const float *yStep` -> EXACT (1.3 1841875 -> 1841929). Kept.
+- 2026-12-02 gfx-e Image_GenerateCubemapFunction row block: direction[i] = rowBase[i] + up[i]*rowOffset (volatile kept): 768 (-32); rowBase[0/1] float locals + int copy of [2] + +=: 784 (-16). Reverted.
