@@ -3023,3 +3023,4 @@ addr	size	source	symbol	name	tag
 0x004f334d	12	src/	?IndexFromPImgThunkData@@YAIPBU_IMAGE_THUNK_DATA32@@0@Z	IndexFromPImgThunkData	SUPPORTED
 0x004f3359	18	src/	?CountOfImports@@YAIPBU_IMAGE_THUNK_DATA32@@@Z	CountOfImports	SUPPORTED
 0x004f336b	13	src/	??2ULI@@SAPAXI@Z	??2ULI@@SAPAXI@Z	SUPPORTED
+0x0046f4f0	438	src/radiant/select.cpp	?FUN_0046f4f0@@YAXXZ	FUN_0046f4f0	PINNED

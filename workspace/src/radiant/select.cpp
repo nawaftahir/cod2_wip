@@ -189,7 +189,8 @@ extern int DAT_01129894;
 
 extern bool DAT_0112993c;
 extern bool DAT_0112993d;
-extern int DAT_01234694;
+class CPatchDialog : public CDialog { public: void GetPatchInfo(); };
+extern CPatchDialog g_PatchDialog;
 extern entityInst_t *DAT_012334ec;
 extern float DAT_010bcd38[3];
 extern float DAT_010bcd44[3];
@@ -197,7 +198,6 @@ extern int g_nUpdateBits;
 void FUN_004592f0(brush_t *b);
 void FUN_00459210(brush_t *b, brush_t *list);
 void FUN_0045a830(brush_t *b);
-void FUN_00424b10();
 void FUN_0042f5d0();
 void Brush_Free(brush_t *b);
 void FUN_004678c0(entityInst_t *e);
@@ -415,17 +415,22 @@ trace_t FUN_0046eca0(const float *origin, const float *dir, int flags)
                     array.Add(brush);
             }
         }
-        if (array.GetSize() > 0)
+        int nSize = array.GetSize();
+        if (nSize > 0)
         {
-            int i;
-            for (i = 0; i < array.GetSize(); i++)
+            bool bFound = false;
+            for (int i = 0; i < nSize; i++)
             {
-                if (array[i] == pToSelect)
+                brush_t *b = (brush_t *)array[i];
+                if (b == pToSelect)
+                {
+                    int n = (i > 0) ? i - 1 : nSize - 1;
+                    pToSelect = (brush_t *)array[n];
+                    bFound = true;
                     break;
+                }
             }
-            if (i < array.GetSize())
-                pToSelect = (brush_t *)array[i > 0 ? i - 1 : array.GetSize() - 1];
-            else
+            if (!bFound)
                 pToSelect = (brush_t *)array[0];
         }
         if (pToSelect)
@@ -433,9 +438,10 @@ trace_t FUN_0046eca0(const float *origin, const float *dir, int flags)
             t.field_10[0] = 0;
             t.field_10[1] = 0;
             t.field_10[2] = 0x3f800000;
-            t.face = (faceInst_t *)FUN_00458fa0(pToSelect, origin, dir, &dist, (float *)t.field_10);
+            faceInst_t *face = (faceInst_t *)FUN_00458fa0(pToSelect, origin, dir, &dist, (float *)t.field_10);
             t.dist = dist;
             t.brush = pToSelect;
+            t.face = face;
             t.selected = false;
             return t;
         }
@@ -592,6 +598,8 @@ void FUN_0046f4f0()
 {
     brush_t *b, *next;
 
+    if (selected_brushes.next == &selected_brushes)
+        return;
     for (b = selected_brushes.next; b != &selected_brushes; b = b->next)
     {
         if (b->patch == NULL)
@@ -622,8 +630,8 @@ void FUN_0046f4f0()
         }
     }
     g_qeglobals.d_select_count = 0;
-    if (DAT_01234694)
-        FUN_00424b10();
+    if (g_PatchDialog.GetSafeHwnd())
+        g_PatchDialog.GetPatchInfo();
 }
 
 // Q3 Select_Ray: pick a brush or face under the ray and toggle its selection
@@ -750,8 +758,8 @@ void FUN_0046f6b0(const float *origin, const float *dir, int flags)
             FUN_004592f0(t.brush);
             FUN_00459210(t.brush, &active_brushes);
         }
-        if (DAT_01234694)
-            FUN_00424b10();
+        if (g_PatchDialog.GetSafeHwnd())
+            g_PatchDialog.GetPatchInfo();
         DAT_0112993d = true;
     }
     g_nUpdateBits = -1;
