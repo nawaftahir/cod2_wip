@@ -413,7 +413,7 @@ public:
 
 	virtual void setTime(long t) {
 		time = t;
-	}
+	}	float getBaseVelocity() { return baseVelocity; }
 
 	float getVelocity(long t) {
 		long check = t - startTime;
@@ -731,7 +731,7 @@ public:
 		return fov;
 	}
 
-	void start(long t) {
+	void reset(float startfov, float endfov, int start, float len) { startFOV = startfov; endFOV = endfov; startTime = start; field_14 = len * 1000; }	void start(long t) {
 		startTime = t;
 	}
 
@@ -763,7 +763,7 @@ public:
 		EVENT_FOV,
 		EVENT_SCRIPT,
 		EVENT_TRIGGER,
-		EVENT_STOP,
+		EVENT_STOP, EVENT_CAMERA, EVENT_FADEOUT, EVENT_FADEIN, EVENT_FEATHER,
 		EVENT_COUNT
 	};
 

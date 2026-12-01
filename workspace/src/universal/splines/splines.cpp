@@ -676,7 +676,53 @@ void idCameraDef::buildCamera() {
 			}
 			case idCameraEvent::EVENT_WAIT : {
 				waits.Append(atof(events[i]->getParam()));
+				long startTime = events[i]->getTime() - 1000;
+				if (startTime < 0) {
+					startTime = 0;
+				}
+				float speed = cameraPosition->getBaseVelocity();
+				long loopTime = 10;
+				float steps = speed / ((events[i]->getTime() - startTime) / loopTime);
+				while (startTime <= events[i]->getTime() - loopTime) {
+					cameraPosition->addVelocity(startTime, loopTime, speed);
+					speed -= steps;
+					startTime += loopTime;
+				}
 				cameraPosition->addVelocity(events[i]->getTime(), atof(events[i]->getParam()) * 1000, 0);
+				startTime = events[i]->getTime() + atof(events[i]->getParam()) * 1000;
+				long endTime = startTime + 1000;
+				speed = 0;
+				while (startTime <= endTime) {
+					cameraPosition->addVelocity(startTime, loopTime, speed);
+					speed += steps;
+					startTime += loopTime;
+				}
+				break;
+			}
+			case idCameraEvent::EVENT_FEATHER : {
+				long startTime = 0;
+				float speed = 0;
+				long loopTime = 10;
+				float stepGoal = cameraPosition->getBaseVelocity() / (1000 / loopTime);
+				while (startTime <= 1000) {
+					cameraPosition->addVelocity(startTime, loopTime, speed);
+					speed += stepGoal;
+					if (speed > cameraPosition->getBaseVelocity()) {
+						speed = cameraPosition->getBaseVelocity();
+					}
+					startTime += loopTime;
+				}
+				startTime = totalTime * 1000 - 1000;
+				long endTime = startTime + 1000;
+				speed = cameraPosition->getBaseVelocity();
+				while (startTime < endTime) {
+					speed -= stepGoal;
+					if (speed < 0) {
+						speed = 0;
+					}
+					cameraPosition->addVelocity(startTime, loopTime, speed);
+					startTime += loopTime;
+				}
 				break;
 			}
 			case idCameraEvent::EVENT_TARGETWAIT : {
@@ -745,8 +791,10 @@ void idCameraDef::buildCamera() {
 }
 
 void idCameraDef::startCamera(long t) {
-	buildCamera();
+	cameraPosition->FUN_0040b710();
 	cameraPosition->start(t);
+	buildCamera();
+	fov.reset(90, 90, t, 0);
 	//for (int i = 0; i < targetPositions.Num(); i++) {
 	//	targetPositions[i]->
 	//}
@@ -902,9 +950,9 @@ const char *idCameraEvent::eventStr[] = {
 	"TARGET",
 	"SNAPTARGET",
 	"FOV",
-	"SCRIPT",
+	"CMD",
 	"TRIGGER",
-	"STOP"
+	"STOP", "CAMERA", "FADEOUT", "FADEIN", "FEATHER"
 };
 
 void idCameraEvent::parse(const char *(*text)  ) {
@@ -1305,6 +1353,8 @@ void idSplinePosition::write(fileHandle_t file, const char *p) {
 	FS_Write(s.c_str(), s.length(), file);
 }
 
+// retail calls this out of line from buildCamera (0x49be18)
+#pragma auto_inline(off)
 void idCameraDef::addTarget(const char *name, idCameraPosition::positionType type) {
 	//const char *text = (name == NULL) ? va("target0%d", numTargets()+1) : name; // TTimo: unused
 	idCameraPosition *pos = newFromType(type);
@@ -1318,6 +1368,7 @@ void idCameraDef::addTarget(const char *name, idCameraPosition::positionType typ
 		}
 	}
 }
+#pragma auto_inline(on)
 
 const idVec3_t *idSplinePosition::getPosition(long t) {
 	static idVec3_t interpolatedPos;
