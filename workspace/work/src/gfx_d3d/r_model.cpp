@@ -1515,7 +1515,7 @@ skinned:
     }
     else
     {
-        for (int index = 0; index < surfaceCount; ++index)
+        for (int index = 0; index < sceneEnt->surfCount; ++index)
             skinCmd.matOffset[index] = (byte)ri.DObjGetMatOffset(sceneEnt->u.obj, surfaces[index].modelIndex);
         skinCmd.surfs = sceneEnt->surfs;
         skinCmd.e = ent;

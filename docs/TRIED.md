@@ -6274,3 +6274,6 @@ All reverted.
 - Folded constants: /O2 without fast fp does not fold x*0.5f*0.25f, so no rb_backend function in the level can carry a hidden 0.125.
 No real helper found; nothing restored. The 0.125 slot stays open: no source in the references explains retail's be34 owner.
 2026-12-02 gfx-c R_SkinXModel rigid command.surfCount = sceneEnt->surfCount (cold re-read): 1.3 1842125 -> 1842138, R_SkinXModel -> 335. Kept. Same in R_SkinSceneDObj: 385 -> 389. Reverted.
+2026-12-02 gfx-c R_SkinSceneDObj skinCmd.surfCount from sceneEnt->surfCount: identical (385).
+2026-12-02 gfx-c R_SkinSceneDObj frontend cmd selector reads sceneEnt->surfCount: 385 -> 389. Reverted.
+2026-12-02 gfx-c R_SkinSceneDObj matOffset loop bound sceneEnt->surfCount: 385 -> 375, 1.3 1842138 -> 1842148. Kept.
