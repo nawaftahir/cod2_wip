@@ -6342,3 +6342,8 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 2026-12-02 gfx-c ternary sweep: R_DpvsPlaneSetDistAndSides sides as an if/else loop: AddBevelPlanes 177 -> 453, CreateOccluderEdgePlane 11 -> 87. Reverted.
 2026-12-02 gfx-c ternary sweep: R_DpvsPlaneSetDistAndSides sides as three if/else: AddBevelPlanes 177 -> 181. Reverted. r_marks has no runtime ternaries; r_light/r_staticmodel_load_obj ternaries are in matched fns.
 2026-12-02 gfx-b round 20 ternary -> if/else local sweep (base 0a413527 1842371): XSurfaceOptimizeRigid size stride if/else: EXACT +153 (1842524), KEPT 5729e9b3. R_AllocSkinnedCachedVerts stride if/else: inert (already exact). R_SkinXModel cmd = surfaceCount > 10 ? 7 : 6 as if/else: size drift 49%. R_SkinSceneDObj same: inert (374). AddXModelSurfaces drawEnt = surfType == 5 ? 2047 : entIndex as if/else: inert (175). R_RenderScene cullView / R_DecomposeSort ent if/else: inert (already exact). Open candidate: PreSkinStatic stride if/else (+54 total, own fn 141 -> 143), held per own-fn rule.
+2026-12-02 gfx-c R_OccluderBehindPlane DotProduct(vertex, coeffs) swap: identical (IsOccluderOutsideView 2, PortalClipPlanes 2).
+2026-12-02 gfx-c R_OccluderBehindPlane explicit dot (coeffs[0]*v[0] first, v alias): identical. The 2 B is which of ecx/esi holds coeffs vs vertex, not term order.
+2026-12-02 gfx-c R_FrustumClipPlanes explicit 4-term dot in retail's emitted order (row alias): 13 -> 39. Reverted.
+2026-12-02 gfx-c R_DpvsPlaneSetDist explicit dot y,x,z order: OccluderEdgePlane 11 -> 42, AddBevelPlanes 177 -> 250. Reverted.
+2026-12-02 gfx-c R_FilterEntityIntoCells_r localMins copied y,x,z (retail load order): 24 -> 19, 1.3 1842524 -> 1842529. Kept.
