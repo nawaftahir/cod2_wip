@@ -2422,8 +2422,8 @@ bool Material_FixupBinary(Material *material, int imageTrack)
         if (!Material_FinishLoadingTexdef(&textures[index], base, imageTrack))
             return false;
     }
-    material->constants = (MaterialConstantDef *)(base + (uintptr_t)material->constants);
-    MaterialConstantDef *constant = material->constants;
+    MaterialConstantDef *constant = (MaterialConstantDef *)(base + (uintptr_t)material->constants);
+    material->constants = constant;
     for (int index = 0; index < material->constantCount; ++index, ++constant)
     {
         constant->name = Material_RegisterString((const char *)(base + (uintptr_t)constant->name));
