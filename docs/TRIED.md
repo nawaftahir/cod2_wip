@@ -5887,3 +5887,4 @@ Reverted all.
 - 2026-12-02 R_AddXModelSurfaces 1.3 (fn 175, sceneEnt/surface ebx/ebp swap): surfType local for both uses 224; xsurf local for the count adds: size change, drift. Reverted.
 - 2026-12-02 R_AddXModelSurfaces: sceneEnt->materials[index] read twice (no material local): inert 175. Reverted.
 - 2026-12-02 R_DownsamplePixelData (fn 177): inner-loop adds in 2,0,1 order 178; frac adds in 2,0,1 order: size change, drift. Reverted.
+- 2026-12-02 r_model.cpp normal pointer local at each in->normal site (lines 783, 829, 866, 945: Skinned/Blended SSE and x87 rigid calls): all four inert (1839742). The normal-local lever pays only on the inlined x87 dot helpers (XSurfaceGetVerts).
