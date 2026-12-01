@@ -6050,6 +6050,7 @@ Reverted all.
 2026-12-02 gfx-b v6 Skinned no flag, boneOffset != -1 as the outer if (Rigid calls first): 192, drift (c2 normalizes the layout). Reverted.
 2026-12-02 gfx-b v6 Skinned no flag, out via 'cachedOffset < 0' test and a cacheBase local: 192, drift. Reverted.
 2026-12-02 gfx-b v6 with 'const bool blended = boneOffset == -1' instead of rigid: identical to v6 (1841777). Retail BlendedSse also has a loop-entry jmp + pad (jmp; lea esp,[esp]; nop) and spills in->normal-side loads to [esp+0x70]; not reached.
+2026-12-02 gfx-b v6 BlendedSse dst declared after in/remaining: identical to v6. Reverted.
 - 2026-12-02 gfx-e R_DownsampleMipMapBilinear: srcPos/dstPos set before the early return: call convention now retail (dst in eax, srcHeight on the stack; R_WaterMipmaps exact, frame 0x24 vs retail 0x28) but fn 257 -> 283, net -19 B (99.248 -> 99.247). Plus a dstRowPitch local: +16 size. Reverted; lead: this convention plus retail's early dstWidth*texelPitch slot.
 - 2026-12-02 gfx-e R_DownsampleMipMapBilinear retail convention form + rowIndex * (texelPitch * (srcWidth >> 1)): same 283. Reverted.
 - 2026-12-02 gfx-e Image_LoadWavelet mip loop compares variable-first (decode.width > dimension ...): identical (441). Reverted.
@@ -6058,6 +6059,8 @@ Reverted all.
 - KEPT 2026-12-02 gfx-e R_GetConsoleIcon: loop reads through a local copy 'const short *text = string' (return text + index): 276 -> 234, 1.3 99.255 -> 99.257%.
 - 2026-12-02 gfx-e R_DrawConsoleText: text local copy of string for the loop: identical; plus &maxChars (no stringRemaining): still 480 (16 short). R_GetConsoleIcon value via 'int value = entry; value &= 255': identical. Reverted.
 - 2026-12-02 gfx-e R_DownsamplePixelData: src read through a local copy (in): identical. Reverted.
+- 2026-12-02 gfx-e Image_LoadWavelet: fileHeader read through a local copy for the flags/dims[2] test: identical. Reverted.
+- 2026-12-02 gfx-e R_GetConsoleIcon (234): entry = text[index] without cast, text as const unsigned short *, do/while loop under if (*limit > 0): all identical. Reverted. Left: retail loads entry as xor ecx,ecx; mov cx,[..] and copies to eax for value; no loop-head jmp.
 2026-12-02 gfx-d R_SkinStaticModelCachedCmd 1.3 (on the new Dx7 param order): src + baseVert locals before the call 29 -> 37; src local only: inert (29). Reverted.
 2026-12-02 gfx-d R_WatersEquivalent 1.3 Dot2Product(w1, w0): inert (10). Reverted.
 2026-12-02 gfx-d RB_GetCodeImage 1.3 params (code, image, samplerState): the three callers (SetSamplerFromArgument, SetPixelShaderArguments, SetupPassDx7) 4 -> 2 each (lea order now retail), but RB_GetCodeImage itself 0 -> 44, total -38. Reverted. Lead: keep that order and find the body form that keeps the callee exact.
@@ -6068,3 +6071,15 @@ Reverted all.
 - 2026-12-02 R_DrawShadowCookies zero-register chase (base 650): bool first set by if (!section) first = true: 832 (-16). bool first + clearColor declared right before R_ClearShadowCookieTarget: size back to 848 and the prologue matches retail byte for byte (no zero register), but 708 because clearColor is stored in the loop instead of retail's preheader immediates; clearColor at the top of the inner block: 709. Cause: clearColor[3] = 0 in the preheader is what makes the zero web; retail has it in the preheader without one. Reverted.
 - 2026-12-02 param-local-copy lever: R_BuildLightmapMergability reorder copy / groupInfo copy: inert (247); R_CreateShadowCookie shadows copy: inert (488). Copy-propagated away. Reverted.
 - 2026-12-02 R_DrawShadowCookies clearColor placement on the 848 form (bool first, saved as branch night/a-sc848 a6a33501b, fn 708, total -57 vs base): non-const aggregate at fn top: 832; element stores at loop top (0 element first): 832; vec4_t + Vector4Set at loop top: 832. Every pre-loop form brings back the ebx zero and the 0.5 held in eax; retail stores 0.5 x3 and 0 as immediates before the loop. Also the 848 form stores the in-loop colour with 0.5 in eax (not immediates). Not landed.
+2026-12-02 gfx-c R_PointLightRanksBefore 'const float *posB = b->position' alias: identical (165).
+2026-12-02 gfx-c R_StaticModelBounds 'XSurface **list = surfaces' alias for the surface load: 33 -> 40. Reverted.
+2026-12-02 gfx-c R_FilterStaticModelIntoCells_r 'int cellIndex = node->cellIndex' local: identical (31).
+2026-12-02 gfx-c R_AddStaticModelWithCull 'const float *bounds = instance->mins' alias: identical (143).
+2026-12-02 gfx-c R_PointLightRanksBefore param copy 'const GfxLight *lightA = a' for the position read: identical (165).
+2026-12-02 gfx-c R_PointLightRanksBefore param copy 'const GfxLight *lightB = b' for radius + position: identical (165). Param-slot lever does not move this frame.
+- 2026-12-02 gfx-e R_DownsamplePixelData: bytesPerPixel copied to a local first: identical. Reverted.
+- 2026-12-02 gfx-e FFT: param renamed input, body works on a local copy 'data = input', radix-4 pa = input (no volatile): R_WaterFFT 192 size change (51.3%), same as every no-volatile form. Reverted. Cubemap/DrawConsoleText: retail stores no local into a param slot (only lea of maxChars), so the param-slot lever has no target there.
+- 2026-12-02 gfx-e Image_GenerateCubemapFunction direction block-scoped in the row loop: identical (166). Reverted. Note: ours has direction at [esp+0x14] and origin at [esp+0x48]; retail has them the other way (origin 0x14, direction 0x40).
+2026-12-02 gfx-d RB_SetSamplerFromArgument 1.3 'byte *state = &samplerState;' before RB_GetCodeImage: inert (4). Reverted.
+2026-12-02 gfx-d R_ProjectPortal 1.3 'area / 8.0f' for 'area * 0.125f': identical (352), 0.125 slot stays 0x1019be50 (owner r_dpvs). The other use is 'w < 0.125f' (compare, no alternate spelling). Pool slot is not set by spelling inside R_ProjectPortal. Reverted.
+2026-12-02 gfx-d RB_DrawTextInSpace param-slot lever: GfxColor local copy inert; text local copy 54 -> 395 (worse); font local copy inert; yPixelStep read through `const float *yStep` -> EXACT (1.3 1841875 -> 1841929). Kept.
