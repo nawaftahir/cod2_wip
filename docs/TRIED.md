@@ -5916,6 +5916,15 @@ Reverted all.
 - 2026-12-02 R_LoadSurfaces (71): &load->fileBase[indexLump->fileofs]: inert; int lmapIndex = (short)lightmapIndex local (sibling form) for merge: inert. Left: retail folds +1 of &lmapMergeInfo[i] into lea disp (lea eax,[eax+eax*4+5]), ours inc+lea; ecx/eax swap at add 0x44; indexBase reloads header (retail) while ours reads indexLump. Reverted.
 - 2026-12-02 R_LoadWorldInternal (176, inlined R_LoadLightGridColors: retail loads fileBase before the lump fields): Com_Memcpy src &load->fileBase[lump->fileofs]: size change 42.6% (inline decision moves). Reverted.
 - 2026-12-02 R_LoadSurfaces vertex loop IV order (retail bumps dst before src; ours src first), scratch ~/cltest/ls p1-p4: in/out pointer locals (either or both) flip the order only with out declared first, but every pointer-local form unrolls the loop (81 -> ~245 asm lines) = size change. Not built.
+2026-12-02 gfx-b XSurfaceRotateNormal row 0 natural order (n0,n1,n2): XSurfaceGetVerts 200 unchanged, inert. Reverted. Skinned arg regs: both callers (R_SkinXModelSurface, R_SkinXModelCmdSurface) differ only in 'mov ecx,edi' vs retail 'mov edx,edi' (2 lines each), so the convention is callee-chosen; no caller-side shape to change.
+2026-12-02 gfx-b R_SkinXSurfaceBlended 'if (weights) {...} else ++in;' (retail falls through into the weighted path): fn size changes, 1.3 48.511% drift. Reverted.
+2026-12-02 gfx-b R_SkinXSurfaceBlendedDx7Sse 'in' declared before 'remaining' (retail reads verts first): fn 342 unchanged, 1.3 1840682 -> 1840663. Reverted.
+2026-12-02 gfx-b R_PreSkinStaticSurface (141 B; retail surfaceIndex in edi, out in esi, ours swapped): skinned 'out' declared at fn top: inert. Reverted.
+2026-12-02 gfx-b R_PreSkinStaticSurface GfxStaticSurface *surface local hoisted to after the material store: 141 -> 406 B, 1.3 1840682 -> 1840404. Reverted.
+2026-12-02 gfx-b XSurfaceGetVerts pos local in the rigid loop only: 200 -> 202, total -2. Reverted.
+2026-12-02 gfx-b R_SkinXSurfaceSkinned: boneOffset declared before out (assigned after): inert. Dx7 branch inverted (boneOffset != -1 -> RigidDx7 first, else-if chain): inert. Callers unchanged (R_SkinXModelSurface 1). Reverted.
+2026-12-02 gfx-b R_PreSkinStaticSurface cached-path pointer formed before the cachedLods test: inert. Reverted.
+2026-12-02 gfx-b XSurfaceGetVerts rigid vertCount assigned before the for: inert. boneOffset local dropped from the test (surf->boneOffset != -1, re-read inside): fn shrinks 736 -> 704, drift 51.1%. Reverted.
 - 2026-12-02 R_LoadSurfaces vertex-loop IV order, real build (base 71): block-scope out = &verts[index]: size change 39.8% (unrolled); fn-scope out = verts walked by index: inert (copy-propagated); out walked by ++out with src indexed: size change 39.6%. Reverted, 3 builds no gain.
 - 2026-12-02 R_LoadOccluders KEPT out->vertices statement first in the loop body: 413 -> 410, 1.3 1840674 -> 1840676.
 - 2026-12-02 R_LoadOccluders (410) vertexCount moved up next to vertices: size change 42.95%. Reverted.
@@ -5930,6 +5939,18 @@ Reverted all.
 2026-12-02 R_CreateDevice 1.3 'DWORD behavior = HW + (enabled != 0) * MT' local then pass: 163 -> 298. Reverted.
 2026-12-02 RB_GaussianFilterImage 1.3 sourceImage load hoisted above RB_VirtualToSceneRadius (retail loads esi at top, stores after the pushes): inert (152). Reverted.
 2026-12-02 RB_GaussianFilterImage 1.3 filter.sourceImage stored first (before finalTarget): 152 -> 85 KEPT.
+2026-12-02 gfx-b R_SkinSceneDObj (Mac shape): one function-scope loop index 'i' shared by both loops: inert. No state local (cullState cast at each use): inert. Reverted.
+2026-12-02 gfx-b R_AddXModelSurfaces ent local declared after the loop: fn 304 -> 288 slot, drift 49.7%. Reverted.
+2026-12-02 gfx-b R_PreSkinStaticSurface: staticSurfs + surfaceIndex form: inert; one top 'out' shared by the cached path (cast) and the skinned path: inert. Reverted.
+2026-12-02 gfx-b R_SkinSceneDObj surfBuffer..surfCount in a block scope: inert. Reverted.
+2026-12-02 gfx-b R_SkinXSurfaceBlendedDx7Sse no dst copy (out stepped directly; retail spills out to the loop slot [esp+0x14]): 342 -> 371. Reverted.
+2026-12-02 gfx-b XSurfaceOptimizeRigid: size as (ternary) * vertCount: inert; no vb local (&surface->surfRigid.vb in the call): inert. Reverted.
+2026-12-02 gfx-b R_AddXModelSurfaces full Mac shape (no sceneEnt local, scene.sceneEnts[entIndex] at each use, three debug-string calls): 175 -> 288, 1.3 99.206 -> 96.834. Reverted.
+2026-12-02 gfx-b R_AddXModelSurfaces no sceneEnt local only: 175 -> 255, drift 96.836. Reverted.
+2026-12-02 gfx-b R_SkinXModel 'for (surfPos = surfBuffer, index = 0; ...)': size +16, drift 48.9. Reverted.
+2026-12-02 gfx-b R_SkinXSurfaceBlendedDx7Sse local order: (remaining, in, dst): 342 -> 337, total -14; (in, remaining, dst): 342 -> 331 but R_SkinXSurfaceSkinned 154 -> 172 (callee body moves the caller), total -8. Rejected. Lead: Dx7Sse's local order moves Skinned's bytes; find a Dx7Sse order that gains in both.
+2026-12-02 gfx-b R_SkinXSurfaceBlendedDx7Sse (in, dst, remaining): same as (in, remaining, dst), 331 / Skinned 172. Cause seen: with 'in' read first, Dx7Sse's LTCG convention becomes surface=ecx, out=edx (retail surface=eax, out=ecx), but the out spill now lands at retail's [esp+0x14]. The surface register follows where the vertCount ends up (retail count in eax, in in edx; ours in in eax, count in ecx). Lead: an in-first form that keeps the count in eax, which should give back retail's eax/ecx convention and stop Skinned from worsening.
+2026-12-02 gfx-b R_SkinXSurfaceBlendedDx7Sse in-first with a counted for loop (remaining in the for): identical to the while form (331 / Skinned 172). Reverted.
 2026-12-02 RB_GaussianFilterImage pingPong[1] before [0]: inert (85). Reverted.
 2026-12-02 RB_GaussianFilterImage finalTarget after pingPongs: inert (85). Reverted.
 2026-12-02 RB_StretchPicRotateCmd radians local (Mac L663) before FastSinCos: inert (65). Reverted. Mac shows per-vertex inline helper scopes (L358-363 x/y/v) = vertices built by a helper, untried.
@@ -5962,6 +5983,16 @@ Reverted all.
 2026-12-02 gfx-c R_ProjectPortal x accumulated directly in screenSpaceWinding[index][0] (array the only spelling, *= invW): identical (352). Reverted.
 2026-12-02 gfx-c R_DrawShadowCookies retail first is a byte (sete [esp+3]); bool first on current base: 832 (-16, 50.3%); + clearColor via Vector4Set: identical 832. Retail stores clearColor as 4 immediates after the count load and has no zero register; ours holds 0.5 in eax and 0 in ebx/ebp. Reverted.
 2026-12-02 gfx-c KEPT R_DpvsPlaneSetDist: coeffs[3] = dist - DotProduct(point, coeffs) (local, point first): SetDistAndSides 12 -> 8, SetDist 6 unchanged, 1.3 1840753 -> 1840757.
+2026-12-02 gfx-b R_SkinXSurfaceBlendedDx7Sse round 5 (base after merge 1840951, Dx7Sse 342, Skinned 154). Base already has retail's convention (surface eax, out ecx); only out's separate home [esp+0xc] and the in/count registers differ (retail in edx, count eax). Every variant that changes the first reads flips the convention and costs Skinned +18 (a 'mov edx,ecx' at the call):
+  (remaining, in, dst) and (remaining, dst, in): 337, surface eax / out edx, total 1840937.
+  no dst copy on (remaining, in, dst): 371, frame 0x38 (retail 0x48, so dst is a real slot), Skinned 189.
+  (dst, in, remaining) with --remaining before the memcpy (retail loads count before the copy, dst after): 342, out arrives eax, 1840932.
+  (dst, in, remaining) as if (remaining <= 0) return; do {} while (--remaining): 350, 1840924.
+  All rejected. The named walk (gfxow NAMES=1) hit an AssertionError (696) inside gfxow.sh; no names were printed.
+2026-12-02 gfx-b R_SkinXSurfaceBlendedSse (retail frame 0x88 = more xmm spills): coords unpack moved after the weight loop: size 576 -> 592 slot, drift 48.8. normalColor first shuffle before the weight loop: same size drift. Reverted.
+2026-12-02 gfx-b R_SkinXSurfaceSkinned out = variant; if (cached >= 0) out = lock + offset (lane D fresh-local/if shape): fn 208 -> 192, drift 48.6. Reverted.
+2026-12-02 gfx-b R_SkinXSurfaceBlendedSse with a 'GfxVertex *dst = out;' copy (stores via dst): Skinned's prologue becomes retail's (modelSurface edx, surface eax, bones esi; was ecx/edi) but Skinned keeps out in ecx and is 16 short (192 vs slot 208), drift 48.58. Same coupling as the index-loop form (11-30). On top of it, all inert for Skinned (192, 172 diff): boneOffset read before out; typed out locals per renderer branch; boneOffset == -1 as the outer if. Remaining gap: retail gives boneOffset ecx (Rigid's arg) and keeps out in edi; ours gives out ecx (Blended* arg) and boneOffset edx.
+2026-12-02 gfx-b BlendedSse dst copy + Skinned 'const bool rigid = boneOffset != -1' tested in both renderer branches: NO drift (Skinned back to its 208 slot), BlendedSse prologue now retail (out edx -> edi = out+0x20), fns differ 142 -> 138, but bytes 14130 -> 14175 (BlendedSse 488 -> 501, Skinned 154 -> 190: setne flag + ebp frame, out still not in edi), 1.3 1840951 -> 1840903. Rejected. Same dst + Skinned without a boneOffset local (surface->boneOffset at each use): Skinned 192, drift. Reverted.
 - 2026-12-02 R_LoadLightmaps zero-in-ebx chase (base 1098): groupIndex/placed = 0 hoisted before memset (+ short groupIndex): 1552 B, 1298; group->wideCount in the tile loop instead of wideCopy: identical. Retail preheader reloads wideCopy through the group pointer after the tileCount guard and divides by memory. KEPT short groupIndex + scaleX/scaleY/wideCopy declared inside the tile loop + wide/high read as groupInfo[groupIndex].x (group pointer only for wideCopy): size back to 1568, 1098 -> 967, 1.3 1840855 -> 1841082.
 - 2026-12-02 R_LoadLightmaps (967): interleaved 512 stores 970 (worse); bytesPerPixel declared first: inert; header-relative lumps[1] with fileofs first: size change 42.68%. KEPT lump local with lmapData (fileofs) before lmapDataSize: 967 -> 966, 1.3 1841082 -> 1841083.
 - 2026-12-02 R_LoadLightmaps (966): oldIndex read after row/col (retail loads reorder[] after the idiv): size change 42.68%; dst offset as rows * row * wide: inert. Reverted. Residue: retail keeps the group pointer (lea) and stores the sign-extended groupIndex to a slot; product order wide-then-row in the dst offset.
@@ -6011,3 +6042,9 @@ Reverted all.
 - 2026-12-02 Com_Filter (7; only unowned differing fn in gfx_fr_base besides lane-C inline copies): casesensitive compares spelled *name == / != *filter: 9; toupper operands swapped (filter left) at the 3 sites: 9; if (!casesensitive) branch first: 125. Reverted. Cause: ours reuses al (*filter loaded for the casesensitive compare) as the first toupper arg, retail reloads *name first.
 - 2026-12-02 R_BuildLightmapMergability frame read: ours has one extra 4-byte slot at 0x4c (coupling at 0x50 vs retail 0x4c); it holds the &coupling[0][first] column pointer, which retail parks in the free slot 0x24. Same value count, different slot packing. Not built.
 - 2026-12-02 R_DrawShadowCookies KEPT clearColor declared inside the cookie loop (retail stores it after the count guard, hoisted): 651 -> 650, 1.3 1841825 -> 1841826.
+2026-12-02 gfx-b v6 (BlendedSse dst + Skinned rigid flag) on 2548ba0c: 1.3 1841825 -> 1841777, fns differ 139 -> 135; exact now: R_SkinXModelSurface, R_SkinXModelCmdSurface, R_SkinXModelCmd, R_SkinRigidXModelCmd (each was 1 B). v6 + Skinned without the flag, Rigid call first in each renderer branch: Skinned 192, drift. Reverted.
+2026-12-02 gfx-b v6 with the boneOffset/rigid flag read before out: Skinned 192, drift. Reverted.
+2026-12-02 gfx-b v6 Skinned without flag, rigid calls through an 'int rigidOffset' block local: 192, drift. Reverted.
+2026-12-02 gfx-b v6 Skinned no flag, boneOffset != -1 as the outer if (Rigid calls first): 192, drift (c2 normalizes the layout). Reverted.
+2026-12-02 gfx-b v6 Skinned no flag, out via 'cachedOffset < 0' test and a cacheBase local: 192, drift. Reverted.
+2026-12-02 gfx-b v6 with 'const bool blended = boneOffset == -1' instead of rigid: identical to v6 (1841777). Retail BlendedSse also has a loop-entry jmp + pad (jmp; lea esp,[esp]; nop) and spills in->normal-side loads to [esp+0x70]; not reached.
