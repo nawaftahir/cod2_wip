@@ -163,7 +163,7 @@ protected:
 	idList<int> selectedPoints;
 };
 struct qeglobals_t { unsigned char pad_00[0x18]; int d_gridsize; unsigned char pad_1c[0x24 - 0x1c]; vec3_t field_24; vec3_t field_30; unsigned char pad_3c[0x5c - 0x3c]; HWND d_hwndStatus; unsigned char pad_60[0x8070 - 0x60]; int d_num_move_points; float *d_move_points[4096]; unsigned char pad_c074[0x6cb9c - 0xc074]; int d_select_mode; idPointListInterface *selectObject; };
-class CXYWnd { public: unsigned char pad_00[0x60]; float field_60; unsigned char pad_64[0xf4 - 0x64]; int m_nViewType; void FUN_0044c5c0(int x, int y, float origin[3], float dir[3]); };
+class CXYWnd { public: unsigned char pad_00[0x60]; float field_60; unsigned char pad_64[0xf4 - 0x64]; int m_nViewType; void FUN_0044c5c0(int x, int y, float origin[3], float dir[3]); BOOL AreaSelectOK(); };
 class CMainFrame
 {
 public:
@@ -205,7 +205,7 @@ extern bool FUN_0042fb50(const float *delta, patchMesh_t *p, const float *anchor
 extern int FUN_00449760();
 extern void FUN_00433f20();
 extern void FUN_00433ed0();
-extern void Select_RotateAxis(int axis, float deg, bool bPaint, bool bMouse);
+extern void FUN_00470ef0(int axis, float deg, bool bUpdate, bool bMouse);
 extern "C" void FUN_0041b190(CMainFrame *self);
 void FUN_0042beb0(void);
 void FUN_0042b870(int buttons, const float *origin, const float *dir);
@@ -235,39 +235,42 @@ extern void FUN_0046e4a0(void);
 extern trace_t FUN_0046eca0(const float *origin, const float *dir, int flags);
 extern void FUN_0046f6b0(const float *origin, const float *dir, int flags);
 extern void FUN_004758e0(const float *origin, const float *dir, unsigned int buttons);
-extern void FUN_00475790(const float *origin, const float *dir);
-extern void FUN_004755b0(const float *origin, const float *dir);
-extern void FUN_0045a030(brushdef_t *b, const vec3_t origin, const vec3_t dir, int flag);
+extern void SelectVertexByRay(vec3_t org, vec3_t dir);
+extern void SelectEdgeByRay(vec3_t org, vec3_t dir);
+extern void FUN_0045a030(brushdef_t *b, const vec3_t origin, const vec3_t dir, bool flag);
 struct face_t;
 struct texdef_t;
 struct radmat_t;
 extern void FUN_00459ae0(brushdef_t *b, face_t *face, bool shear);
 extern void FUN_00437730(const float *origin, const float *dir);
-extern bool FUN_004532a0();
+
 struct CAdvCurveEditDlg { bool FUN_00401d30(); bool FUN_00401f70(); };
 extern bool OnlyPatchesSelected();
 extern bool FUN_0042bd90();
 extern CAdvCurveEditDlg DAT_01233b68;
 extern void FUN_00434630(const float *planes, bool bAdd);
-extern void FUN_00434810(const void *planes, bool bAdd);
-extern void FUN_00471160(const float *mins, const float *maxs, bool inside);
 extern bool FUN_004379f0(patchMesh_t *p, float *out);
 struct TexExtra;
 struct TexDef;
 extern void FUN_00441a40(TexExtra *extra, TexDef *tex);
 extern void FUN_0043e400();
 extern void UpdatePatchInspector();
-extern void FUN_00424b10();
+class CPatchDialog : public CDialog { public: void GetPatchInfo(); };
+extern CPatchDialog g_PatchDialog;
 extern void FUN_004597f0(brushdef_t *b, const texdef_t *td, bool a, bool c, bool flag);
 extern void FUN_004593c0(brushdef_t *b, face_t *face, const texdef_t *tex);
 extern void FUN_00459430(brushdef_t *b, face_t *face, radmat_t *mat);
 extern void FUN_0045a220(brushdef_t *b, bool snap);
 extern void FUN_00475350();
 extern void Sys_MarkMapModified();
-extern int DAT_01234694;
 extern float FUN_004396d0(const vec3_t v);
 
 #define MK_ALT 0x20
+
+static __forceinline bool AltDown()
+{
+    return (unsigned)GetAsyncKeyState(VK_MENU) >> 15 & 1;
+}
 #define SCALE_X 0x01
 #define SCALE_Y 0x02
 #define SCALE_Z 0x04
@@ -311,10 +314,10 @@ void Drag_Setup(int x, int y, int buttons, const float *xaxis, const float *yaxi
     brush_t *b;
 
     VectorClear(pressdelta);
-    VectorCopy(xaxis, drag_xvec);
     pressx = x;
-    drag_first = true;
     pressy = y;
+    drag_first = true;
+    VectorCopy(xaxis, drag_xvec);
     AxializeVector(drag_xvec);
     VectorCopy(yaxis, drag_yvec);
     AxializeVector(drag_yvec);
@@ -344,7 +347,7 @@ void Drag_Setup(int x, int y, int buttons, const float *xaxis, const float *yaxi
     }
     if (g_qeglobals.d_select_mode == 4)
     {
-        if (GetAsyncKeyState(VK_MENU) & 0x8000)
+        if (AltDown())
             drag_ok = g_qeglobals.d_num_move_points > 0;
         else
         {
@@ -352,8 +355,10 @@ void Drag_Setup(int x, int y, int buttons, const float *xaxis, const float *yaxi
             if (g_qeglobals.d_num_move_points || g_qeglobals.d_select_mode == 5)
             {
                 drag_ok = true;
-                DAT_011298dc = DAT_011298e0 = x;
-                DAT_011298e4 = DAT_011298e8 = 0;
+                DAT_011298dc = x;
+                DAT_011298e4 = y;
+                DAT_011298e0 = x;
+                DAT_011298e8 = y;
             }
         }
         g_nUpdateBits = -1;
@@ -369,17 +374,16 @@ void Drag_Setup(int x, int y, int buttons, const float *xaxis, const float *yaxi
     }
 
     g_qeglobals.d_num_move_points = 0;
-    if (DAT_005909f8 != 1 && FUN_004532a0() && buttons == 5 || buttons == 6)
+    if (DAT_005909f8 != 1 && (char)g_pParentWnd->ActiveXY()->AreaSelectOK() && buttons == 5 && AltDown() || buttons == 6 && AltDown())
     {
-        if (GetAsyncKeyState(VK_MENU) & 0x8000)
-        {
-            g_qeglobals.d_select_mode = ((buttons & 2) | 0x1c) >> 1;
-            DAT_011298dc = DAT_011298e0 = x;
-            DAT_011298e4 = DAT_011298e8 = 0;
+            g_qeglobals.d_select_mode = (unsigned)((char)buttons & 2 | 0x1c) >> 1;
+            DAT_011298dc = x;
+            DAT_011298e4 = y;
+            DAT_011298e0 = x;
+            DAT_011298e8 = y;
             drag_ok = true;
             g_nUpdateBits = -1;
             return;
-        }
     }
     if (selected_brushes.next == &selected_brushes)
     {
@@ -390,7 +394,7 @@ void Drag_Setup(int x, int y, int buttons, const float *xaxis, const float *yaxi
     }
     if (g_qeglobals.d_select_mode == 1)
     {
-        FUN_00475790(origin, dir);
+        SelectVertexByRay((float *)origin, (float *)dir);
         if (g_qeglobals.d_num_move_points)
         {
             drag_ok = true;
@@ -402,7 +406,7 @@ void Drag_Setup(int x, int y, int buttons, const float *xaxis, const float *yaxi
     }
     if (g_qeglobals.d_select_mode == 2)
     {
-        FUN_004755b0(origin, dir);
+        SelectEdgeByRay((float *)origin, (float *)dir);
         if (g_qeglobals.d_num_move_points)
         {
             drag_ok = true;
@@ -414,17 +418,24 @@ void Drag_Setup(int x, int y, int buttons, const float *xaxis, const float *yaxi
     }
 
     t = FUN_0046eca0(origin, dir, 0x101);
-    if (!t.selected && (!g_PrefsDlg->field_220 || !(GetAsyncKeyState(VK_MENU) & 0x8000)))
+    if (!t.selected && (!g_PrefsDlg->field_220 || !(AltDown())))
     {
         if (g_qeglobals.d_select_mode == 1 || g_qeglobals.d_select_mode == 2)
             return;
         if (selected_brushes.next->next != &selected_brushes)
         {
             for (b = selected_brushes.next; b != &selected_brushes; b = b->next)
-                FUN_0045a030(b->def, origin, dir, (buttons & 8) != 0);
+            {
+                if (buttons & 8)
+                    FUN_0045a030(b->def, origin, dir, true);
+                else
+                    FUN_0045a030(b->def, origin, dir, false);
+            }
         }
+        else if (buttons & 8)
+            FUN_0045a030(selected_brushes.next->def, origin, dir, true);
         else
-            FUN_0045a030(selected_brushes.next->def, origin, dir, (buttons & 8) != 0);
+            FUN_0045a030(selected_brushes.next->def, origin, dir, false);
         Sys_Printf("Side stretch\n");
         drag_ok = true;
         FUN_004433b0();
@@ -481,7 +492,7 @@ void Drag_Begin(int x, int y, int buttons, const float *xaxis, const float *yaxi
 
     if (buttons == 5 || buttons == 6)
     {
-        if (GetAsyncKeyState(VK_MENU) & 0x8000)
+        if (AltDown())
         {
             if (g_qeglobals.d_select_mode != 4)
             {
@@ -505,7 +516,7 @@ void Drag_Begin(int x, int y, int buttons, const float *xaxis, const float *yaxi
     }
     else if (buttons == 13)
     {
-        if ((GetAsyncKeyState(VK_MENU) & 0x8000) && g_qeglobals.d_select_mode != 4)
+        if (AltDown() && g_qeglobals.d_select_mode != 4)
         {
             if (dir[0] && dir[1] && dir[2])
                 FUN_0046f6b0(origin, dir, flags | 0x40);
@@ -513,14 +524,14 @@ void Drag_Begin(int x, int y, int buttons, const float *xaxis, const float *yaxi
                 FUN_0046f6b0(origin, dir, flags | 0x44);
             return;
         }
-        if (!(GetAsyncKeyState(VK_MENU) & 0x8000) && g_qeglobals.d_select_mode != 4)
+        if (!AltDown() && g_qeglobals.d_select_mode != 4)
         {
             FUN_0046f6b0(origin, dir, 0x208);
             return;
         }
     }
 
-    if ((GetAsyncKeyState(VK_MENU) & 0x8000) && (buttons == 1 || buttons == 2))
+    if (AltDown() && (buttons == 1 || buttons == 2))
     {
         mode = g_qeglobals.d_select_mode;
         if ((mode == 0 || mode == 10) && DAT_01233b68.FUN_00401d30())
@@ -544,7 +555,7 @@ void Drag_Begin(int x, int y, int buttons, const float *xaxis, const float *yaxi
     }
 
     int texButtons = (g_PrefsDlg->field_2b0 != 2) ? 0x10 : 0x2;
-    if (buttons == texButtons && !(GetAsyncKeyState(VK_MENU) & 0x8000))
+    if (buttons == texButtons && !AltDown())
     {
         t = FUN_0046eca0(origin, dir, 0x200);
         if (!t.face)
@@ -568,7 +579,7 @@ void Drag_Begin(int x, int y, int buttons, const float *xaxis, const float *yaxi
         UpdatePatchInspector();
         return;
     }
-    if (buttons == (texButtons | 8) && !(GetAsyncKeyState(VK_MENU) & 0x8000))
+    if (buttons == (texButtons | 8) && !AltDown())
     {
         t = FUN_0046eca0(origin, dir, 0);
         if (t.brush)
@@ -583,7 +594,7 @@ void Drag_Begin(int x, int y, int buttons, const float *xaxis, const float *yaxi
             return;
         }
     }
-    else if (buttons == (texButtons | 0xc) && !(GetAsyncKeyState(VK_MENU) & 0x8000))
+    else if (buttons == (texButtons | 0xc) && !AltDown())
     {
         t = FUN_0046eca0(origin, dir, 0);
         if (t.brush)
@@ -612,7 +623,7 @@ void Drag_Begin(int x, int y, int buttons, const float *xaxis, const float *yaxi
             return;
         }
     }
-    else if (buttons == (texButtons | 4) && !(GetAsyncKeyState(VK_MENU) & 0x8000))
+    else if (buttons == (texButtons | 4) && !AltDown())
     {
         Sys_Printf("Set brush face texture but leave info\n");
         t = FUN_0046eca0(origin, dir, 0);
@@ -631,9 +642,9 @@ void Drag_Begin(int x, int y, int buttons, const float *xaxis, const float *yaxi
             patchMesh_t *p = t.brush->patch->def;
             p->field_18[DAT_01128d90] = DAT_01128da8;
             p->version++;
-            if (DAT_01234694)
+            if (g_PatchDialog.GetSafeHwnd())
             {
-                FUN_00424b10();
+                g_PatchDialog.GetPatchInfo();
                 g_nUpdateBits = -1;
                 return;
             }
@@ -710,13 +721,13 @@ void MoveSelection(vec3_t move)
         if (g_bPatchBendMode)
         {
             FUN_00433f20();
-            Select_RotateAxis(nAxis, fDeg * 2, false, true);
+            FUN_00470ef0(nAxis, fDeg * 2, false, true);
             FUN_00433ed0();
-            Select_RotateAxis(nAxis, fDeg, false, true);
+            FUN_00470ef0(nAxis, fDeg, false, true);
         }
         else
         {
-            Select_RotateAxis(nAxis, fDeg, false, true);
+            FUN_00470ef0(nAxis, fDeg, false, true);
         }
         return;
     }
