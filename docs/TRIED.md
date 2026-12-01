@@ -6219,3 +6219,4 @@ All reverted.
 2026-12-02 gfx-c R_AddWorldSurfaceWithCull tris read inline after the dvar test: same layout shift as the nested scope (fn 113, 44.5%). Reverted.
 2026-12-02 gfx-c R_PUBLISH_STATIC_MODEL without the sceneEnt local (sceneEnts[entIndex] twice): R_AddStaticModelDirect 58 -> 140. Reverted. NAMES walk with '?R_AddStaticModelDirect' asserts in gfxow (691); '?R_AddStatic' walks R_AddStaticModelToAabbTree_r instead.
 2026-12-02 gfx-c R_PUBLISH_STATIC_MODEL entity arg as scene.def.entities + entIndex: identical (58).
+2026-12-02 gfx-c 1.0 port check of gfx/13 changes since 7e572ce6: shared forms give 1.0 1836911 (99.218%) vs 1835028 (99.116%) with the old forms (+1883). Every changed fn gains or holds on 1.0 except out-of-line R_LoadLightGridColors (0 -> 73); guarding it (old form for 1.0) matches the out-of-line copy but the inlined copy in R_LoadWorldInternal goes 33 -> 175 (net -77), so it stays shared. No guards added.
