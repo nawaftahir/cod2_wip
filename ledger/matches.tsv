@@ -208,6 +208,7 @@ addr	size	source	symbol	name	tag
 0x004095f0	19	src/radiant/CommandsDlg.cpp	?SetTabStops@CListBox@@QAEHABH@Z	CListBox::SetTabStops	SUPPORTED
 0x00409610	16	src/radiant/CommandsDlg.cpp	??0CListBox@@QAE@XZ	CListBox::CListBox	SUPPORTED
 0x00409620	30	src/radiant/CommandsDlg.cpp	??_GCListBox@@UAEPAXI@Z	CListBox::scalar_deleting_dtor	SUPPORTED
+0x00409690	66	src/radiant/DialogInfo.cpp	?ShowInfoDialog@@YAXPBD@Z	ShowInfoDialog	SUPPORTED
 0x004096e0	22	src/radiant/DialogInfo.cpp	?HideInfoDialog@@YAXXZ	HideInfoDialog	SUPPORTED
 0x00409700	94	src/radiant/DialogInfo.cpp	??0CDialogInfo@@QAE@PAVCWnd@@@Z	CDialogInfo::CDialogInfo	SUPPORTED
 0x00409790	25	src/radiant/DialogInfo.cpp	?DoDataExchange@CDialogInfo@@MAEXPAVCDataExchange@@@Z	CDialogInfo::DoDataExchange	SUPPORTED
@@ -1188,10 +1189,13 @@ addr	size	source	symbol	name	tag
 0x00433a20	44	src/radiant/Pmesh.cpp	?OnlyPatchesSelected@@YA_NXZ	OnlyPatchesSelected	SUPPORTED
 0x00433a50	39	src/radiant/Pmesh.cpp	?AnyPatchesSelected@@YA_NXZ	AnyPatchesSelected	SUPPORTED
 0x00433a80	79	src/radiant/Pmesh.cpp	?SinglePatchSelected@@YAPAUpatchMesh_t@@XZ	SinglePatchSelected	SUPPORTED
+0x00433ad0	177	src/radiant/Pmesh.cpp	?FUN_00433ad0@@YAXXZ	FUN_00433ad0	UNNAMED
 0x00433b90	515	src/radiant/Pmesh.cpp	?FUN_00433b90@@YAXXZ	FUN_00433b90	SUPPORTED
+0x00433da0	134	src/radiant/Pmesh.cpp	?FUN_00433da0@@YAXXZ	FUN_00433da0	UNNAMED
 0x00433e30	79	src/radiant/Pmesh.cpp	?FUN_00433e30@@YAXXZ	FUN_00433e30	SUPPORTED
 0x00433e80	79	src/radiant/Pmesh.cpp	?Patch_SetBendRotateOrigin@@YAXXZ	Patch_SetBendRotateOrigin	SUPPORTED
 0x00433ed0	80	src/radiant/Pmesh.cpp	?FUN_00433ed0@@YAXXZ	FUN_00433ed0	SUPPORTED
+0x00434040	159	src/radiant/Pmesh.cpp	?FUN_00434040@@YAXXZ	FUN_00434040	UNNAMED
 0x004340e0	25	src/radiant/Pmesh.cpp	?FUN_004340e0@@YAXXZ	FUN_004340e0	UNNAMED
 0x00434100	1	src/radiant/Pmesh.cpp	_FUN_00434100	FUN_00434100	UNNAMED
 0x00434110	119	src/radiant/Pmesh.cpp	?FUN_00434110@@YAXXZ	FUN_00434110	SUPPORTED

@@ -19,10 +19,17 @@ extern CMainFrame *g_pParentWnd;
 
 void ShowInfoDialog(const char *pText)
 {
-    if (g_dlgInfo.GetSafeHwnd() == NULL)
+    if (g_dlgInfo.GetSafeHwnd())
+    {
+        g_dlgInfo.m_wndInfo.SetWindowText(pText);
+        g_dlgInfo.ShowWindow(SW_SHOW);
+    }
+    else
+    {
         g_dlgInfo.Create(CDialogInfo::IDD);
-    g_dlgInfo.m_wndInfo.SetWindowText(pText);
-    g_dlgInfo.ShowWindow(SW_SHOW);
+        g_dlgInfo.m_wndInfo.SetWindowText(pText);
+        g_dlgInfo.ShowWindow(SW_SHOW);
+    }
     g_pParentWnd->SetFocus();
 }
 

@@ -279,8 +279,8 @@ extern int DAT_005909fc;
 extern const char *DAT_00590a08[];
 extern int DAT_012334bc;
 void ShowInfoDialog(const char *pText);
-extern int DAT_012335bc;
-extern CWnd DAT_012335a0;
+void HideInfoDialog();
+void FUN_00432f00(patchMesh_t *p);
 patchMesh_t *SinglePatchSelected();
 bool FUN_00435760(brushdef_t *b, const char *oldName, char *newName, bool bForce);
 void FUN_00433b90();
@@ -4550,8 +4550,7 @@ void FUN_00433ad0()
     if (DAT_012334ba)
     {
         DAT_012334ba = false;
-        if (DAT_012335bc)
-            DAT_012335a0.ShowWindow(SW_HIDE);
+        HideInfoDialog();
         FUN_0041b190(dword_01233488);
         return;
     }
@@ -4566,10 +4565,7 @@ void FUN_00433ad0()
         Sys_Printf("Patch_BendToggle: Bending of terrain curves not implemented\n");
         return;
     }
-    DAT_0109c538.width = p->width;
-    DAT_0109c538.height = p->height;
-    DAT_0109c538.type_10 = p->type_10;
-    memcpy(DAT_0109c538.ctrl, p->ctrl, sizeof(p->ctrl));
+    FUN_00432f00(p);
     DAT_012334ba = true;
     DAT_005909fc = 0;
     DAT_00590a04 = true;
@@ -4676,8 +4672,7 @@ void FUN_00434040()
     if (DAT_012334b9)
     {
         DAT_012334b9 = false;
-        if (DAT_012335bc)
-            DAT_012335a0.ShowWindow(SW_HIDE);
+        HideInfoDialog();
         FUN_0041b190(dword_01233488);
         return;
     }
@@ -4687,10 +4682,7 @@ void FUN_00434040()
         Sys_Printf("Must work with a single patch");
         return;
     }
-    DAT_0109c538.width = p->width;
-    DAT_0109c538.height = p->height;
-    DAT_0109c538.type_10 = p->type_10;
-    memcpy(DAT_0109c538.ctrl, p->ctrl, sizeof(p->ctrl));
+    FUN_00432f00(p);
     DAT_012334b9 = true;
     DAT_00590a00 = 0;
     DAT_00590a04 = true;
@@ -6906,7 +6898,6 @@ patchMesh_t *SinglePatchSelected()
 
 extern patchMesh_t DAT_0109c538;
 extern int DAT_0123348c;
-extern CWnd DAT_012335a0;
 extern int DAT_005909fc;
 extern bool DAT_00590a04;
 extern bool DAT_00590a05;
