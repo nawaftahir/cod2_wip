@@ -364,7 +364,7 @@ void __stdcall FUN_0043d400(CSurfaceDlg *dlg)
 }
 
 void * __stdcall FUN_0043d630(CSurfaceDlg *dlg);
-void FUN_0046ff10(const texdef_t *td, int flags);
+void FUN_0046ff10(const texdef_t *td, bool flags);
 extern int g_nUpdateBits;
 
 void FUN_00470690(int value);

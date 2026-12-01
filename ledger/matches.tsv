@@ -1894,7 +1894,7 @@ addr	size	source	symbol	name	tag
 0x0046f430	188	src/radiant/select.cpp	?FUN_0046f430@@YAXPAUbrush_t@@@Z	FUN_0046f430	SUPPORTED
 0x0046fbe0	355	src/radiant/select.cpp	?FUN_0046fbe0@@YAX_N@Z	FUN_0046fbe0	SUPPORTED
 0x0046fe50	183	src/radiant/select.cpp	?FUN_0046fe50@@YAXXZ	FUN_0046fe50	UNNAMED
-0x0046ff10	953	src/radiant/select.cpp	?FUN_0046ff10@@YAXPBUtexdef_t@@H@Z	FUN_0046ff10	PINNED
+0x0046ff10	953	src/radiant/select.cpp	?FUN_0046ff10@@YAXPBUtexdef_t@@_N@Z	FUN_0046ff10	PINNED
 0x004702d0	957	src/radiant/select.cpp	?FUN_004702d0@@YAXPBUtexdef_t@@@Z	FUN_004702d0	UNNAMED
 0x00470690	960	src/radiant/select.cpp	?FUN_00470690@@YAXH@Z	FUN_00470690	PINNED
 0x00470a50	94	src/radiant/select.cpp	?FUN_00470a50@@YAXQAM0@Z	FUN_00470a50	SUPPORTED
@@ -3020,3 +3020,5 @@ addr	size	source	symbol	name	tag
 0x004f334d	12	src/	?IndexFromPImgThunkData@@YAIPBU_IMAGE_THUNK_DATA32@@0@Z	IndexFromPImgThunkData	SUPPORTED
 0x004f3359	18	src/	?CountOfImports@@YAIPBU_IMAGE_THUNK_DATA32@@@Z	CountOfImports	SUPPORTED
 0x004f336b	13	src/	??2ULI@@SAPAXI@Z	??2ULI@@SAPAXI@Z	SUPPORTED
+0x004593c0	107	src/radiant/brush.cpp	?FUN_004593c0@@YAXPAUbrushdef_t@@PAUface_t@@PBUtexdef_t@@@Z	FUN_004593c0	UNNAMED
+0x004597f0	191	src/radiant/brush.cpp	?FUN_004597f0@@YAXPAUbrushdef_t@@PBUtexdef_t@@_N22@Z	FUN_004597f0	UNNAMED

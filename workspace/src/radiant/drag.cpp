@@ -258,7 +258,7 @@ extern void FUN_00441a40(TexExtra *extra, TexDef *tex);
 extern void FUN_0043e400();
 extern void UpdatePatchInspector();
 extern void FUN_00424b10();
-extern void FUN_004597f0(brushdef_t *b, const texdef_t *td, int a, int c, bool flag);
+extern void FUN_004597f0(brushdef_t *b, const texdef_t *td, bool a, bool c, bool flag);
 extern void FUN_004593c0(brushdef_t *b, face_t *face, const texdef_t *tex);
 extern void FUN_00459430(brushdef_t *b, face_t *face, radmat_t *mat);
 extern void FUN_0045a220(brushdef_t *b, bool snap);

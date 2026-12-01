@@ -803,7 +803,7 @@ extern int dword_01128dd0;
 extern TexCell dword_01128dd4[][16];
 extern unsigned dword_0123348c;
 struct texdef_t;
-void FUN_0046ff10(const texdef_t *td, int flags);
+void FUN_0046ff10(const texdef_t *td, bool flags);
 void FUN_00442140(int pos);
 
 // 0x00441a40 (517 B), extra in eax, tex on the stack

@@ -47,7 +47,7 @@ src/radiant/VertEditDlg.cpp	PARTIAL	15	3845	PENDING	PENDING		none: from make sho
 src/radiant/Winding.cpp	PARTIAL	18	4900	PENDING	PENDING		Q3Radiant Winding.cpp (7/7 string funcs)
 src/radiant/XYWnd.cpp	PARTIAL	100	12270	PENDING	PENDING		Q3Radiant XYWnd.cpp (22/26 string funcs); iw3xo (12/26)
 src/radiant/ZWnd.cpp	PARTIAL	25	1519	PENDING	PENDING		Owner takeover: Codex repairs reviewed ZWnd dependencies; all original Gemini candidates preserved; no accepted source
-src/radiant/brush.cpp	PARTIAL	76	18280	PENDING	PENDING		Q3Radiant Brush.cpp (28/64 string funcs); iw3xo (21/64)
+src/radiant/brush.cpp	PARTIAL	78	18578	PENDING	PENDING		Q3Radiant Brush.cpp (28/64 string funcs); iw3xo (21/64)
 src/radiant/csg.cpp	PARTIAL	5	1341	PENDING	PENDING		Q3Radiant CSG.CPP (1/7 string funcs); iw3xo (1/7)
 src/radiant/drag.cpp	PARTIAL	12	1455	PENDING	PENDING		Q3Radiant DRAG.CPP (6/6 string funcs); iw3xo (2/6)
 src/radiant/eclass.cpp	PARTIAL	18	5516	PENDING	PENDING		Q3Radiant ECLASS.CPP (7/13 string funcs); iw3xo (4/13)

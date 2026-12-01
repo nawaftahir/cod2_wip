@@ -831,12 +831,12 @@ void Undo_AddBrush(brushdef_t *brush);
 void FUN_00459530(brushdef_t *b, face_t *f, const texdef_t *td);
 void FUN_004598b0(brushdef_t *b, const texdef_t *td);
 void FUN_004593c0(brushdef_t *b, face_t *face, const texdef_t *td);
-void FUN_004597f0(brushdef_t *b, const texdef_t *td, int a, int c, bool flag);
+void FUN_004597f0(brushdef_t *b, const texdef_t *td, bool a, bool c, bool flag);
 void FUN_004596a0(brushdef_t *b, face_t *f, int scale);
 void FUN_00459920(brushdef_t *b, int size);
 
 // 0x0046ff10 (953 B): set the texture of the selected faces or brushes, with undo
-void FUN_0046ff10(const texdef_t *td, int flags)
+void FUN_0046ff10(const texdef_t *td, bool flags)
 {
     int selCount = g_SelectedFaces.GetSize();
     const char *name;

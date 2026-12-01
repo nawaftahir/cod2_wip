@@ -1949,7 +1949,7 @@ void FUN_004592f0(brush_t *b)
 void FUN_004593c0(brushdef_t *b, face_t *face, const texdef_t *td)
 {
     memcpy(&face->texdef[brush_layer], td, sizeof(texdef_t));
-    if (b->patch && b->faceCount > 0)
+    if (b->patch)
     {
         for (int i = 0; i < b->faceCount; i++)
             memcpy(&b->faces[i].texdef[brush_layer], &face->texdef[brush_layer], sizeof(texdef_t));
@@ -1999,7 +1999,7 @@ void FUN_004596a0(brushdef_t *b, face_t *f, int scale)
 }
 
 
-void FUN_004597f0(brushdef_t *b, const texdef_t *td, int a, int c, bool flag)
+void FUN_004597f0(brushdef_t *b, const texdef_t *td, bool a, bool c, bool flag)
 {
     for (int i = 0; i < b->faceCount; i++)
         FUN_004593c0(b, &b->faces[i], td);
@@ -2010,13 +2010,13 @@ void FUN_004597f0(brushdef_t *b, const texdef_t *td, int a, int c, bool flag)
         if (flag)
         {
             *(int *)((char *)p + g_qeglobals.activeMaterial * 4 + 0x18) = *(const int *)td;
-            (*(int *)((char *)p + 0x382c))++;
+            (*(short *)((char *)p + 0x382c))++;
             if (g_PatchDialog.GetSafeHwnd())
                 g_PatchDialog.GetPatchInfo();
         }
         else
         {
-            FUN_0042f970(p, td, a != 0, c != 0);
+            FUN_0042f970(p, td, a, c);
         }
     }
     FUN_0045e0b0(b);
@@ -2186,8 +2186,8 @@ void FUN_0045a030(brushdef_t *b, const vec3_t origin, const vec3_t dir, bool fla
     {
         vec3_t p1, p2;
         p1[0] = origin[0];
-        p1[2] = origin[2];
         p1[1] = origin[1];
+        p1[2] = origin[2];
         p2[0] = dir[0] * 262144.0f + origin[0];
         p2[1] = dir[1] * 262144.0f + origin[1];
         p2[2] = dir[2] * 262144.0f + origin[2];
@@ -2196,15 +2196,16 @@ void FUN_0045a030(brushdef_t *b, const vec3_t origin, const vec3_t dir, bool fla
             if (j != i)
                 FUN_004599b0(p1, p2, &b->faces[j]);
         }
-        int k;
-        for (k = 0; k < 3; k++)
+        for (int k = 0; k < 3; k++)
         {
             float d = p1[k] - origin[k];
             if (d * d > 0.000001f)
+            {
+                if (!FUN_004599b0(p1, p2, &b->faces[i]))
+                    FUN_00459ae0(b, &b->faces[i], flag);
                 break;
+            }
         }
-        if (k < 3 && !FUN_004599b0(p1, p2, &b->faces[i]))
-            FUN_00459ae0(b, &b->faces[i], flag);
     }
 }
 
