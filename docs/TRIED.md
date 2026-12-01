@@ -5896,3 +5896,7 @@ Reverted all.
 2026-12-02 RB_SetIndexData late ebx save: assignment inside the if for Lock result, lockBytes copy local: inert; baseIndex dropped (offset >> 1 at return): 159 -> 248. Reverted.
 2026-12-02 RB_SetIndexData 1.3 flags: ->used ? KEPT (exact); flags inline in the Lock call: inert; '!overflow && offset': size change 54%.
 2026-12-02 R_CreateDevice 1.3 flags 'multithreaded *= MT; HW + multithreaded': 163 -> 304. Reverted.
+2026-12-02 gfx-c R_AddStaticModelWithCull 1.3 (143): final store as rg.smodelDyncs[smodelIndex].viewCount (twin R_AddStaticModelDirect form): fn 288 -> 304, size change. Reverted. viewCount local declared after instance: inert 143. Residue = reg colour (retail ecx/edx for viewCount/dpvsGlob after the cull call, eax pushed for stackLevel arg).
+2026-12-02 gfx-c R_ProjectPortal 1.3 (352): invW computed after the x sum: inert; x and y stores together after both sums: inert. Reverted.
+2026-12-02 gfx-c R_MarkFragments 1.3 (769): dists[4] written out as n[2]*p[2] + n[1]*p[1] + n[0]*p[0] - radius: that dot now matches retail term order (y,z,x emit), but fn 769 -> 1035 (slot/reg cascade later), score 99.172 -> 99.157. Reverted. Lead: term order fixable locally; needs a paired change that keeps the rest.
+2026-12-02 gfx-c R_MarkFragments 1.3: same z,y,x write-out on both dists[4] and dists[5]: 1026, 99.158%. Reverted. 3 builds on R_MarkFragments family/ProjectPortal with no gain; parked.
