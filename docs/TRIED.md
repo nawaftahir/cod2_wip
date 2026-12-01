@@ -6218,3 +6218,5 @@ All reverted.
 - KisakCOD: rb_backend 0.125 is the CoD4 glyph pop/resize in RB_DrawTextWithCursor, not CoD2; xmodel.cpp trace DIST_EPSILON 0.125 is a double, and there is no trace code in the gfx dll.
 - Folded constants: /O2 without fast fp does not fold x*0.5f*0.25f, so no rb_backend function in the level can carry a hidden 0.125.
 No real helper found; nothing restored. The 0.125 slot stays open: no source in the references explains retail's be34 owner.
+2026-12-02 gfx-d 0.125 file placement: all 9 retail be34 reference sites sit inside R_ProjectPortal (r_dpvs 10006dfa/10006fb6), R_CreateParticleCloudBuffer (r_init 10011db0), RB_AverageLightColors (rb_light 10036cdd..cf4) and RB_FitDirectionalLight (rb_light 1003750c..520), at the same addresses and objs as ours. No retail rb_backend/r_xsurface function inlines a 0.125 user, so the placement is identical and not the cause.
+2026-12-02 gfx-d R_SkinCachedVertices (134): normal through `vec3_t normal; VectorCopy(in->normal, normal);` 181; y,x copies with z read inside the AxisTransformVector call 135. Reverted.
