@@ -3237,7 +3237,7 @@ void SnapPointToPlanes( const vec4_t *planes, int planeCount, vec3_t xyz, float 
 
 	for ( planeIndex = 0; planeIndex < planeCount; planeIndex++ )
 	{
-		d = DotProduct(xyz, planes[planeIndex]) - planes[planeIndex][3];
+		d = DotProduct(planes[planeIndex], xyz) - planes[planeIndex][3];
 
 		if ( d <= snapEpsilon && -snapEpsilon <= d )
 		{
@@ -3247,7 +3247,7 @@ void SnapPointToPlanes( const vec4_t *planes, int planeCount, vec3_t xyz, float 
 
 	for ( axis = 0; axis < 3; axis++ )
 	{
-		rounded = Q_rint(xyz[axis] / snapGrid) * snapGrid;
+		rounded = I_fround(xyz[axis] / snapGrid) * snapGrid;
 
 		if ( I_fabs(rounded - xyz[axis]) < snapEpsilon )
 		{

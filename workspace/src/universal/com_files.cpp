@@ -2668,7 +2668,7 @@ iwd_t *FS_LoadZipFile(char *zipfile, const char *basename)
 	unz_global_info gi;
 	char filename_inzip[MAX_ZPATH];
 	unz_file_info file_info;
-	unsigned long i;
+	int i;
 	int len;
 	long hash;
 	int fs_numHeaderLongs;
@@ -2678,8 +2678,6 @@ iwd_t *FS_LoadZipFile(char *zipfile, const char *basename)
 	fs_numHeaderLongs = 0;
 
 	uf = unzOpen(zipfile);
-	if ( !uf )
-		return NULL;
 	err = unzGetGlobalInfo(uf, &gi);
 
 	if ( err != UNZ_OK )
@@ -2717,7 +2715,7 @@ iwd_t *FS_LoadZipFile(char *zipfile, const char *basename)
 	iwd = (iwd_t *)Z_Malloc(sizeof(iwd_t) + i * sizeof(fileInIwd_t *));
 	iwd->hashSize = i;
 	iwd->hashTable = (fileInIwd_t **)(((char *)iwd) + sizeof(iwd_t));
-	for ( i = 0; i < (unsigned long)iwd->hashSize; i++ )
+	for ( i = 0; i < iwd->hashSize; i++ )
 	{
 		iwd->hashTable[i] = NULL;
 	}
@@ -3560,7 +3558,6 @@ static void FS_AddIwdFilesForGameDirectory( const char *path, const char *dir )
 	char *sorted[MAX_IWDFILES];
 	qboolean islocalized;
 	const char *language;
-	int langindex;
 	iwd_t *iwd;
 	searchpath_t *search;
 
@@ -3603,12 +3600,10 @@ static void FS_AddIwdFilesForGameDirectory( const char *path, const char *dir )
 			if ( I_stricmp(language, "english") )
 				continue;
 
-			langindex = 0;
 		}
 		else
 		{
 			islocalized = qfalse;
-			langindex = 0;
 		}
 
 		FS_BuildOSPath(path, dir, sorted[i], iwdfile);
@@ -3624,7 +3619,7 @@ static void FS_AddIwdFilesForGameDirectory( const char *path, const char *dir )
 		search = (searchpath_t *)S_Malloc(sizeof(searchpath_t));
 		search->iwd = iwd;
 		search->localized = islocalized;
-		search->language = langindex;
+		search->language = 0;
 		FS_AddSearchPath(search);
 	}
 

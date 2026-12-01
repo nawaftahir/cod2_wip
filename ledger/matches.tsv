@@ -3025,3 +3025,5 @@ addr	size	source	symbol	name	tag
 0x004f336b	13	src/	??2ULI@@SAPAXI@Z	??2ULI@@SAPAXI@Z	SUPPORTED
 0x0046f4f0	438	src/radiant/select.cpp	?FUN_0046f4f0@@YAXXZ	FUN_0046f4f0	PINNED
 0x004a5b70	3787	src/xanim/dobj.cpp	?DObjTraceline@@YAXPAUDObj_s@@PAM1PAEPAUDObjTrace_s@@@Z	DObjTraceline	PINNED
+0x0047fed0	1194	src/universal/com_files.cpp	?FS_LoadZipFile@@YAPAUiwd_t@@PADPBD@Z	FS_LoadZipFile	SUPPORTED
+0x00488630	958	src/universal/com_math.cpp	?SnapPointToPlanes@@YAXPAY03$$CBMHQAMMM@Z	SnapPointToPlanes	SUPPORTED
