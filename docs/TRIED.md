@@ -6145,3 +6145,13 @@ Reverted all.
 2026-12-02 gfx-d RB_RenderDrawSurfList ignore-block placement (base 234). Inert (234): (a) rest of body wrapped in `if (!decal && has) { ignored = false; ... } else { ignored = true; continue; }`; (b) the same wrap with the tess call inside and no continue. Worse: `ignored = true; if (...) continue; ignored = false;` 880; `bool mergeable;` + `else mergeable = true;` on the entity test 892. Reverted. c2 gives the same layout for every equivalent if/else/continue shape. Not tried, because they change behaviour: the ignore test inside the entity-change branch, or after the entity block. Next: a different inline shape for RB_HasTechnique/RB_IsDecalHidden (the block comes from their exits) or a goto to one shared label.
 2026-12-02 gfx-d round 6 RB_RenderDrawSurfList (234): RB_IsDecalHidden single exit through a bool local: main inert, its out-of-line copy 0 -> 27. RB_HasTechnique as one `if (t != -1 && techniques[t]) return true;`: main inert, copy 0 -> 18. goto to a shared label at the loop end: inert (234). goto to a label in an `if (0)` block right after the entity test (mergeable declared above the test): 239 (= the mergeable move alone, so the label itself is inert). All reverted. The layout of this block does not follow source placement.
 2026-12-02 gfx-d drop-a-rebuildable-variable lever (lane D PIN): RB_StretchPicRotateCmd without the leftX/topY locals (inline centerX - widthCos / centerY - widthSin): 65 -> 61, 1.3 1841972 -> 1841976, KEPT. Size changes (reverted): no widthCos/widthSin locals 608 B; no heightSin local 640 B; no centerX/centerY locals 608 B. RB_GenerateGaussianFilterChain: no curPass (&filterPass[passCount]) inert (68); loop driven by curPass alone, passCount = curPass - filterPass: 576 B size change. RB_TessXModelSkinnedCached without the buffer local: inert (75). R_SkinCachedVertices without the vertex local (out[vertexIndex]): 134 -> 161. Reverted.
+2026-12-02 gfx-d round 7 RB_StretchPicRotateCmd (base 61, 1.3 1842106). Tries:
+- heightCos declared before heightSin: 85.
+- widthSin before widthCos and heightSin before heightCos: 92.
+- heightSin positive with the +/- signs flipped: 287.
+- swap form (no widthCos/widthSin; leftX/rightX/topY/bottomY named): 592 B, size change.
+- heightSin/heightCos line before the widthCos line: 592 B, size change.
+- widthCos and widthSin as separate statements: inert (61).
+- `-sine * halfHeight`: 77.
+All reverted.
+2026-12-02 gfx-d RB_DrawLines3D GAIN=2 walk ('?RB_DrawLin'; NAMES=1 + GAIN=2 overflows the cave at 688 B, so no names): 33 I / 65 P / 15 X integer picks only. The diff is x87 term order, which the walk does not cover. RB_GetObjectiveColorDx7: its diff is the known floor(float) copy-placement tie (TRIED 4867/4868), not built.
