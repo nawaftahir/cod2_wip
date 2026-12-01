@@ -6338,3 +6338,11 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 | R26 | RB_RenderDrawSurfList worldSpace || chain -> if/else | 234->858 size change | reverted |
 | R26 | stride if/else: RB_TessXModelRigid, RB_DrawOptimizedTessSurface, RB_DrawTessSurface (both), R_CreateSmodelCacheVertexBuffer | all already exact, total inert | reverted |
 2026-12-02 gfx-b round 20 ternary -> if/else local sweep (base 0a413527 1842371): XSurfaceOptimizeRigid size stride if/else: EXACT +153 (1842524), KEPT 5729e9b3. R_AllocSkinnedCachedVerts stride if/else: inert (already exact). R_SkinXModel cmd = surfaceCount > 10 ? 7 : 6 as if/else: size drift 49%. R_SkinSceneDObj same: inert (374). AddXModelSurfaces drawEnt = surfType == 5 ? 2047 : entIndex as if/else: inert (175). R_RenderScene cullView / R_DecomposeSort ent if/else: inert (already exact). Open candidate: PreSkinStatic stride if/else (+54 total, own fn 141 -> 143), held per own-fn rule.
+| R27 | RB_TessXModelSkinnedCached stride: if/else on `int stride` local (rb_tess:885) was built in R26: inert 75 | - | reverted |
+| R27 | RB_RenderDrawSurfList `if (sort != previousSort) {...}` + `if (!ignored)` tess | size change 1232 | reverted |
+| R27 | RB_RenderDrawSurfList same-sort `{ if (ignored) continue; } else {...}` | size change 1232 | reverted |
+| R27 | RB_RenderDrawSurfList same-sort `if (ignored) continue; tess; continue;` | inert 234 | reverted |
+| R27 | RB_RenderDrawSurfList `ignored = hidden || !hasTech; if (ignored) continue;` | 234 -> 831 | reverted |
+| R27 | R_SkinCachedVertices normal via vec3_t component copies y,x,z / y,z,x | 134 -> 168 both | reverted |
+| R27 | R_SkinCachedVertices offset copied y,x,z into vec3_t before MatrixTransformVector43 | size change | reverted |
+| R27 | RB_AddQuadStamp (in RB_BuildSprite) VectorCopy(up, binormal) -> 3 component copies | inert 11 | reverted |
