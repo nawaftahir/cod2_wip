@@ -1,4 +1,4 @@
-// l22: 56% (4601/4448 B) with dword_011298d4 = 0 and map.SetAt (retail inline SetString, strlen of value). l20 draft, 51% (4764/4448 B). Kept out of the build: in-tree it flips FUN_004656b0/465780/467510 (gate 3 failures, game bytes 359,364).
+// l31b: 71% (4453/4448 B): FindEntity (0x4673f0) for the target/targetname checks, worldspawn branch first, single found flag in the renumber loop, cached token id, linkTotal = 0 after Undo_GeneralStart.
 // Insert in map.cpp between FUN_00469950 and FUN_0046ab20, replacing the 'void FUN_004699b0(const char **data, int flags);' forward declaration.
 // 0x004699b0 (4448 B): import a map buffer; renumbers script links, makes target names unique
 #define MAX_LINKS 4096
@@ -20,6 +20,7 @@ void FUN_00469690(CString &name);
 void UniqueTargetName(CString &name);
 bool FUN_0045b420(brush_t *b);
 int FUN_0046d710(int *out, const char *linkTo);
+entity_t *FUN_004673f0(const char *key, const char *value);
 extern bool DAT_0058fbed;
 extern int dword_011298d4;
 char *va(const char *format, ...);
@@ -34,7 +35,7 @@ void FUN_004699b0(const char **data, int version)
 	int linkIds[MAX_LINKS];
 	int newIds[MAX_LINKS];
 	char buf[32];
-	int linkTotal = 0;
+	int linkTotal;
 	int i;
 	int j;
 
@@ -42,6 +43,7 @@ void FUN_004699b0(const char **data, int version)
 	FUN_004433b0();
 	Undo_GeneralStart("import buffer");
 	dword_011298d4 = 0;
+	linkTotal = 0;
 	for (brush_t *b = active_brushes.next; b != &active_brushes; b = b->next)
 	{
 		entity_t *ent = b->owner->def;
@@ -71,14 +73,16 @@ void FUN_004699b0(const char **data, int version)
 			map_assert1(tokens.size <= MAX_LINKS);
 			for (i = 0; i < tokens.size; i++)
 			{
+				int id = tokens.id[i];
+
 				for (j = 0; j < linkTotal; j++)
 				{
-					if (linkIds[j] == tokens.id[i])
+					if (linkIds[j] == id)
 						break;
 				}
 				if (j >= linkTotal)
 				{
-					linkIds[linkTotal] = tokens.id[i];
+					linkIds[linkTotal] = id;
 					linkTotal++;
 #line 940
 					map_assert1(linkTotal < MAX_LINKS);
@@ -92,15 +96,14 @@ void FUN_004699b0(const char **data, int version)
 
 		for (;;)
 		{
-			bool inOld = false;
-			bool inNew = false;
+			bool found = false;
 
 			newNum++;
 			for (j = 0; j < linkTotal; j++)
 			{
 				if (newNum == linkIds[j])
 				{
-					inOld = true;
+					found = true;
 					break;
 				}
 			}
@@ -108,11 +111,11 @@ void FUN_004699b0(const char **data, int version)
 			{
 				if (newNum == newIds[j])
 				{
-					inNew = true;
+					found = true;
 					break;
 				}
 			}
-			if (!inOld && !inNew)
+			if (!found)
 				break;
 		}
 #line 971
@@ -126,7 +129,26 @@ void FUN_004699b0(const char **data, int version)
 		FUN_00444110(ent);
 		for (brushHead_t *b = ent->brushes.onext; b && b != &ent->brushes; b = b->onext)
 			FUN_00443f50((brushdef_t *)b);
-		if (!FUN_00465e10(ent, "classname", "worldspawn"))
+		if (FUN_00465e10(ent, "classname", "worldspawn"))
+		{
+			brushHead_t *next;
+
+			for (brushHead_t *b = ent->brushes.onext; b != &ent->brushes; b = next)
+			{
+				next = b->onext;
+				FUN_00467240((brushdef_t *)b);
+				FUN_004671b0(DAT_012334ec->def, (brushdef_t *)b);
+				DAT_0058fbed = false;
+				FUN_0045a220((brushdef_t *)b, true);
+				if (DAT_011298b0 == 1 || DAT_011298b0 == 2)
+					FUN_00475350();
+				((brushDef_t *)b)->version++;
+				FUN_00459210(FUN_00458440((brushdef_t *)b, (entity_t *)DAT_012334ec), &selected_brushes);
+				DAT_0058fbed = true;
+			}
+			FUN_004661f0(ent);
+		}
+		else
 		{
 			entityInst_t *inst = FUN_00467770(ent, &DAT_010a43d0, &active_brushes);
 
@@ -135,14 +157,7 @@ void FUN_004699b0(const char **data, int version)
 				str = ValueForKey(ent->epairs, "target");
 				if (str.GetLength() > 0)
 				{
-					entity_t *other;
-
-					for (other = entities.next; other != &entities; other = other->next)
-					{
-						if (FUN_00465e10(other, "target", str))
-							break;
-					}
-					if (other != &entities && other)
+					if (FUN_004673f0("target", str))
 					{
 						if (!map.Lookup(str, strUnique))
 						{
@@ -164,14 +179,7 @@ void FUN_004699b0(const char **data, int version)
 				str = ValueForKey(ent->epairs, "targetname");
 				if (str.GetLength() > 0)
 				{
-					entity_t *other;
-
-					for (other = entities.next; other != &entities; other = other->next)
-					{
-						if (FUN_00465e10(other, "targetname", str))
-							break;
-					}
-					if (other != &entities && other)
+					if (FUN_004673f0("targetname", str))
 					{
 						if (!map.Lookup(str, strUnique))
 						{
@@ -243,25 +251,6 @@ void FUN_004699b0(const char **data, int version)
 			brush_t *head = (brush_t *)((char *)inst + 0xc);
 			for (brush_t *sb = (brush_t *)inst->field18; sb != head; sb = *(brush_t **)((char *)sb + 0xc))
 				FUN_0046f0b0(sb, true, false, false);
-		}
-		else
-		{
-			brushHead_t *next;
-
-			for (brushHead_t *b = ent->brushes.onext; b != &ent->brushes; b = next)
-			{
-				next = b->onext;
-				FUN_00467240((brushdef_t *)b);
-				FUN_004671b0((brushdef_t *)b, DAT_012334ec->def);
-				DAT_0058fbed = false;
-				FUN_0045a220((brushdef_t *)b, true);
-				if (DAT_011298b0 == 1 || DAT_011298b0 == 2)
-					FUN_00475350();
-				((brushDef_t *)b)->version++;
-				FUN_00459210(FUN_00458440((brushdef_t *)b, (entity_t *)DAT_012334ec), &selected_brushes);
-				DAT_0058fbed = true;
-			}
-			FUN_004661f0(ent);
 		}
 	}
 	for (entityInst_t *entInst = DAT_010a43d0.next; entInst != &DAT_010a43d0; entInst = entInst->next)
