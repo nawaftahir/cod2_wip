@@ -1,19 +1,19 @@
 {
- "linked_matches": 3052,
+ "linked_matches": 3054,
  "game_functions": 3580,
  "game_bytes": 699780,
  "placed_functions": 3510,
  "lib_functions": 4628,
  "auto_functions": 637,
  "extlib_functions": 1779,
- "matched_functions": 3052,
+ "matched_functions": 3054,
  "failed_rows": 0,
  "order_warnings": 194,
  "unverified_in_src": 0,
- "matched_bytes": 443615,
+ "matched_bytes": 443927,
  "lib_bytes": 378312,
  "text_bytes": 1204750,
- "same_offset_bytes": 94113,
+ "same_offset_bytes": 93794,
  "file_bytes": 1794048,
  "sha_identical": false
 }
