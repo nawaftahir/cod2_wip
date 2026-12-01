@@ -89,6 +89,7 @@ public:
     virtual void addPoint(const float *v) {}
     virtual void removePoint(int index) {}
     virtual float *getPoint(int index) { return NULL; }
+    void drawSelection();
     idList<int> selectedPoints;
 };
 
@@ -1454,6 +1455,14 @@ void CCamWnd::OnSysKeyDown(UINT key, UINT repeat, UINT flags)
 
 extern "C" void FUN_004077c0() {}
 
+// 0x004076e0: splines.h drawSelection, glBox call not in this build
+void idPointListInterface::drawSelection()
+{
+    int count = selectedPoints.Num();
+    for (int i = 0; i < count; i++)
+        getPoint(selectedPoints[i]);
+}
+
 // 0x004077d0: four words stored in a row
 struct CamWords4
 {
@@ -1505,6 +1514,15 @@ char *FUN_00407d70(char *p) { return p + 0x54; }
 // 0x00407e80, 0x00407e90
 int FUN_00407e80(char *p) { return *(int *)(p + 0xf4); }
 char FUN_00407e90(char *p) { return p[0x18]; }
+
+// 0x00407ec0
+void __stdcall FUN_00407ec0(CMainFrame *frame, UINT key, bool down, UINT repeat, UINT flags)
+{
+    if (down)
+        frame->OnKeyDown(key, repeat, flags);
+    else
+        FUN_004137d0(frame, key);
+}
 
 // 0x00407f40
 void FUN_00407f40(const float *src, float *dst)
