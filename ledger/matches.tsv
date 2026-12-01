@@ -69,6 +69,7 @@ addr	size	source	symbol	name	tag
 0x00402b30	164	src/radiant/cameratargetdlg.cpp	?SetString@?$CSimpleStringT@D$0A@@ATL@@QAEXPBDH@Z	ATL::CSimpleStringT::SetString(n)	SUPPORTED
 0x00402be0	97	src/radiant/cameratargetdlg.cpp	?Empty@?$CSimpleStringT@D$0A@@ATL@@QAEXXZ	ATL::CSimpleStringT::Empty	SUPPORTED
 0x00402c60	40	src/radiant/cameratargetdlg.cpp	?ReleaseBufferSetLength@?$CSimpleStringT@D$0A@@ATL@@QAEXH@Z	ATL::CSimpleStringT::ReleaseBufferSetLength	SUPPORTED
+0x00402c90	22	src/radiant/cameratargetdlg.cpp	?AtlThrow@ATL@@YGXJ@Z	ATL::AtlThrow	SUPPORTED
 0x00402cb0	6	src/radiant/cameratargetdlg.cpp	?GetLength@?$CSimpleStringT@D$0A@@ATL@@QBEHXZ	ATL::CSimpleStringT::GetLength	SUPPORTED
 0x00402cc0	3	src/radiant/cameratargetdlg.cpp	?GetString@?$CSimpleStringT@D$0A@@ATL@@QBEPBDXZ	ATL::CSimpleStringT::GetString	SUPPORTED
 0x00402e20	10	src/radiant/cameratargetdlg.cpp	?ThrowMemoryException@?$CSimpleStringT@D$0A@@ATL@@KAXXZ	ATL::CSimpleStringT::ThrowMemoryException	SUPPORTED
@@ -125,7 +126,9 @@ addr	size	source	symbol	name	tag
 0x00407a60	50	src/radiant/CamWnd.cpp	?AtlGetStringResourceImage@ATL@@YAPBUATLSTRINGRESOURCEIMAGE@1@PAUHINSTANCE__@@I@Z	ATL::AtlGetStringResourceImage	SUPPORTED
 0x00407aa0	96	src/radiant/CamWnd.cpp	?_AtlGetStringResourceImage@ATL@@YAPBUATLSTRINGRESOURCEIMAGE@1@PAUHINSTANCE__@@PAUHRSRC__@@I@Z	ATL::_AtlGetStringResourceImage	SUPPORTED
 0x00407b00	26	src/radiant/CamWnd.cpp	?GetBaseTypeLength@?$ChTraitsCRT@D@ATL@@SAHPBGH@Z	ATL::ChTraitsCRT::GetBaseTypeLength	SUPPORTED
+0x00407b30	97	src/radiant/CamWnd.cpp	?_AtlGetThreadACPThunk@ATL@@YGIXZ	ATL::_AtlGetThreadACPThunk	SUPPORTED
 0x00407ba0	6	src/radiant/CamWnd.cpp	_FUN_00407ba0	FUN_00407ba0	UNNAMED
+0x00407bb0	113	src/radiant/CamWnd.cpp	?_AtlGetThreadACPFake@ATL@@YGIXZ	ATL::_AtlGetThreadACPFake	SUPPORTED
 0x00407c40	31	src/radiant/CamWnd.cpp	?ConvertToBaseType@?$ChTraitsCRT@D@ATL@@SAXPADHPBGH@Z	ATL::ChTraitsCRT::ConvertToBaseType	SUPPORTED
 0x00407c60	43	src/radiant/CamWnd.cpp	?Vec3Avg@@YAXQBM0QAM@Z	Vec3Avg	SUPPORTED
 0x00407c90	26	src/radiant/CamWnd.cpp	?FUN_00407c90@@YAXMPBM0PAM@Z	FUN_00407c90	UNNAMED
@@ -416,6 +419,9 @@ addr	size	source	symbol	name	tag
 0x0040fb80	18	src/radiant/filtersettings.cpp	?FindStringExact@CListBox@@QBEHHPBD@Z	CListBox::FindStringExact	SUPPORTED
 0x0040fba0	20	src/radiant/filtersettings.cpp	?GetCount@CListBox@@QBEHXZ	CListBox::GetCount	SUPPORTED
 0x0040fbc0	25	src/radiant/filtersettings.cpp	?DeleteString@CListBox@@QAEHI@Z	CListBox::DeleteString	SUPPORTED
+0x0040fbe0	8	src/radiant/filtersettings.cpp	?OnShowWindow@CWnd@@IAEXHI@Z	CWnd::OnShowWindow	SUPPORTED
+0x0040fbf0	8	src/radiant/filtersettings.cpp	?OnLButtonDblClk@CWnd@@IAEXIVCPoint@@@Z	CWnd::OnLButtonDblClk	SUPPORTED
+0x0040fc00	8	src/radiant/filtersettings.cpp	?OnLButtonDown@CWnd@@IAEXIVCPoint@@@Z	CWnd::OnLButtonDown	SUPPORTED
 0x0040fc10	65	src/radiant/FindTextureDlg.cpp	??1CFindTextureDlg@@UAE@XZ	CFindTextureDlg::~CFindTextureDlg	SUPPORTED
 0x0040fc60	53	src/radiant/FindTextureDlg.cpp	?updateTextures@CFindTextureDlg@@SAXPBD@Z	CFindTextureDlg::updateTextures	SUPPORTED
 0x0040fca0	180	src/radiant/FindTextureDlg.cpp	??0CFindTextureDlg@@QAE@PAVCWnd@@@Z	CFindTextureDlg::CFindTextureDlg	SUPPORTED
@@ -907,6 +913,7 @@ addr	size	source	symbol	name	tag
 0x0041e420	14	src/radiant/MainFrm.cpp	?StringFindCharRev@?$ChTraitsCRT@D@ATL@@SAPBDPBDD@Z	StringFindCharRev	SUPPORTED
 0x0041e430	10	src/radiant/MainFrm.cpp	?StringUppercase@?$ChTraitsCRT@D@ATL@@SAPADPAD@Z	?StringUppercase@?$ChTraitsCRT@D@ATL@@SAPADPAD@Z	SUPPORTED
 0x0041e440	175	src/radiant/MainFrm.cpp	?Resize@?$idList@PAVidVec3_t@@@@QAEXH@Z	idList<idVec3_t *>::Resize	SUPPORTED
+0x0041e4f0	37	src/radiant/MainFrm.cpp	?Clear@?$idList@PAVidCameraEvent@@@@QAEXXZ	?Clear@?$idList@PAVidCameraEvent@@@@QAEXXZ	SUPPORTED
 0x0041e520	25	src/radiant/MainFrm.cpp	?WindowFromPoint@CWnd@@SGPAV1@UtagPOINT@@@Z	CWnd::WindowFromPoint	SUPPORTED
 0x0041e640	82	src/radiant/MainFrm.cpp	??0idSplinePosition@@QAE@XZ	idSplinePosition::idSplinePosition	SUPPORTED
 0x0041e6d0	81	src/radiant/MainFrm.cpp	??1idSplinePosition@@UAE@XZ	idSplinePosition::~idSplinePosition	SUPPORTED
@@ -921,6 +928,11 @@ addr	size	source	symbol	name	tag
 0x0041e9e0	29	src/radiant/MainFrm.cpp	?updateSelection@idSplinePosition@@UAEXABVidVec3_t@@@Z	idSplinePosition::updateSelection	SUPPORTED
 0x0041eaa0	3	src/radiant/MainFrm.cpp	?draw@idSplinePosition@@UAEX_N@Z	idSplinePosition::draw	SUPPORTED
 0x0041eab0	124	src/radiant/MainFrm.cpp	??0idSplineList@@QAE@XZ	idSplineList::idSplineList	SUPPORTED
+0x0041eb30	88	src/radiant/MainFrm.cpp	??0?$idList@PAVidCameraEvent@@@@QAE@H@Z	??0?$idList@PAVidCameraEvent@@@@QAE@H@Z	SUPPORTED
+0x0041eb90	37	src/radiant/MainFrm.cpp	??1?$idList@PAVidCameraPosition@@@@QAE@XZ	??1?$idList@PAVidCameraPosition@@@@QAE@XZ	SUPPORTED
+0x0041ebc0	88	src/radiant/MainFrm.cpp	??0?$idList@M@@QAE@H@Z	??0?$idList@M@@QAE@H@Z	SUPPORTED
+0x0041ec20	37	src/radiant/MainFrm.cpp	??1?$idList@PAVidCameraEvent@@@@QAE@XZ	??1?$idList@PAVidCameraEvent@@@@QAE@XZ	SUPPORTED
+0x0041ec50	37	src/radiant/MainFrm.cpp	??1?$idList@M@@QAE@XZ	??1?$idList@M@@QAE@XZ	SUPPORTED
 0x0041ec80	110	src/radiant/MainFrm.cpp	?clear@idSplineList@@QAEXXZ	idSplineList::clear	SUPPORTED
 0x0041ecf0	78	src/radiant/MainFrm.cpp	?clearControl@idSplineList@@QAEXXZ	idSplineList::clearControl	SUPPORTED
 0x0041ed40	78	src/radiant/MainFrm.cpp	?clearSpline@idSplineList@@QAEXXZ	idSplineList::clearSpline	SUPPORTED
@@ -933,14 +945,19 @@ addr	size	source	symbol	name	tag
 0x0041ef30	62	src/radiant/MainFrm.cpp	?addPoint@idInterpolatedPosition@@UAEXMMM@Z	idInterpolatedPosition::addPoint	SUPPORTED
 0x0041ef70	96	src/radiant/MainFrm.cpp	?getPoint@idInterpolatedPosition@@UAEPAVidVec3_t@@H@Z	idInterpolatedPosition::getPoint	SUPPORTED
 0x0041f080	25	src/radiant/MainFrm.cpp	??ZidVec3_t@@QAEAAV0@ABV0@@Z	idVec3_t::operator-=	SUPPORTED
+0x0041f0a0	75	src/radiant/MainFrm.cpp	?Length@idVec3_t@@QBEMXZ	idVec3_t::Length	SUPPORTED
+0x0041f0f0	28	src/radiant/MainFrm.cpp	_floorf	_floorf	SUPPORTED
 0x0041f150	3	src/radiant/MainFrm.cpp	?draw@idInterpolatedPosition@@UAEX_N@Z	idInterpolatedPosition::draw	SUPPORTED
 0x0041f160	32	src/radiant/MainFrm.cpp	?init@idInterpolatedPosition@@QAEXXZ	idInterpolatedPosition::init	SUPPORTED
 0x0041f190	11	src/radiant/MainFrm.cpp	?VectorClear@@YAXQAM@Z	VectorClear	SUPPORTED
+0x0041f1a0	13	src/radiant/MainFrm.cpp	?GetForegroundWindow@CWnd@@SGPAV1@XZ	CWnd::GetForegroundWindow	SUPPORTED
 0x0041f200	4	src/radiant/MainFrm.cpp	@FUN_0041f200@4	FUN_0041f200	UNNAMED
 0x0041f210	4	src/radiant/MainFrm.cpp	@FUN_0041f210@4	FUN_0041f210	UNNAMED
 0x0041f240	7	src/radiant/MainFrm.cpp	@FUN_0041f240@4	FUN_0041f240	UNNAMED
 0x0041f290	28	src/radiant/MainFrm.cpp	?PostMessageA@CWnd@@QAEHIIJ@Z	CWnd::PostMessageA	SUPPORTED
 0x0041f3e0	37	src/radiant/MainFrm.cpp	?SetFont@CWnd@@QAEXPAVCFont@@H@Z	CWnd::SetFont	SUPPORTED
+0x0041f450	11	src/radiant/MainFrm.cpp	??1CGdiObject@@UAE@XZ	??1CGdiObject@@UAE@XZ	SUPPORTED
+0x0041f480	11	src/radiant/MainFrm.cpp	??1CFont@@UAE@XZ	??1CFont@@UAE@XZ	SUPPORTED
 0x0041f580	28	src/radiant/MainFrm.cpp	?PostMessageA@CWnd@@QAEHIIJ@Z	CWnd::PostMessageA	SUPPORTED
 0x0041f5a0	3	src/radiant/MainFrm.cpp	?GetToolBarCtrl@CToolBar@@QBEAAVCToolBarCtrl@@XZ	CToolBar::GetToolBarCtrl	SUPPORTED
 0x0041f5b0	25	src/radiant/MainFrm.cpp	?CheckButton@CToolBarCtrl@@QAEHHH@Z	CToolBarCtrl::CheckButton	SUPPORTED
@@ -961,12 +978,27 @@ addr	size	source	symbol	name	tag
 0x00420020	26	src/radiant/MapInfo.cpp	?AtlThrowLastWin32@ATL@@YGXXZ	ATL::AtlThrowLastWin32	SUPPORTED
 0x00420040	64	src/radiant/MapInfo.cpp	?_AtlInstallStringThunk@ATL@@YAXPAPAXPAX1@Z	ATL::_AtlInstallStringThunk	SUPPORTED
 0x00420080	432	src/radiant/MapInfo.cpp	?GetEnvironmentVariableWFake@ATL@@YGKPBGPAGK@Z	ATL::GetEnvironmentVariableWFake	SUPPORTED
+0x00420230	71	src/radiant/MapInfo.cpp	?GetEnvironmentVariableWThunk@ATL@@YGKPBGPAGK@Z	ATL::GetEnvironmentVariableWThunk	SUPPORTED
 0x00420280	415	src/radiant/MapInfo.cpp	?CompareStringWFake@ATL@@YGHKKPBGH0H@Z	ATL::CompareStringWFake	SUPPORTED
+0x00420420	71	src/radiant/MapInfo.cpp	?CompareStringWThunk@ATL@@YGHKKPBGH0H@Z	ATL::CompareStringWThunk	SUPPORTED
 0x00420470	252	src/radiant/MapInfo.cpp	?GetStringTypeExWFake@ATL@@YGHKKPBGHPAG@Z	ATL::GetStringTypeExWFake	SUPPORTED
+0x00420570	71	src/radiant/MapInfo.cpp	?GetStringTypeExWThunk@ATL@@YGHKKPBGHPAG@Z	ATL::GetStringTypeExWThunk	SUPPORTED
+0x00420690	71	src/radiant/MapInfo.cpp	?lstrcmpiWThunk@ATL@@YGHPBG0@Z	ATL::lstrcmpiWThunk	SUPPORTED
+0x004207a0	71	src/radiant/MapInfo.cpp	?CharLowerWThunk@ATL@@YGPAGPAG@Z	ATL::CharLowerWThunk	SUPPORTED
+0x004208b0	71	src/radiant/MapInfo.cpp	?CharUpperWThunk@ATL@@YGPAGPAG@Z	ATL::CharUpperWThunk	SUPPORTED
 0x004209a0	385	src/radiant/UNKNOWN_00420930.cpp	?FUN_004209a0@@YAHPAPBDPBDPBUContentFlag_t@@@Z	FUN_004209a0	HYPOTHESIS
 0x00420b70	20	src/radiant/UNKNOWN_00420930.cpp	?FUN_00420b70@@YAHPAPBD@Z	FUN_00420b70	HYPOTHESIS
 0x00420b90	20	src/radiant/UNKNOWN_00420930.cpp	?FUN_00420b90@@YAHPAPBD@Z	FUN_00420b90	HYPOTHESIS
+0x00420c00	9	src/radiant/UNKNOWN_00420930.cpp	??0?$CAtlSafeAllocBufferManager@VCCRTAllocator@ATL@@@_ATL_SAFE_ALLOCA_IMPL@ATL@@QAE@XZ	??0?$CAtlSafeAllocBufferManager@VCCRTAllocator@ATL@@@_ATL_SAFE_ALLOCA_IMPL@ATL@@QAE@XZ	SUPPORTED
+0x00420c60	9	src/radiant/UNKNOWN_00420930.cpp	??0?$CTempBuffer@D$0IA@VCCRTAllocator@ATL@@@ATL@@QAE@XZ	??0?$CTempBuffer@D$0IA@VCCRTAllocator@ATL@@@ATL@@QAE@XZ	SUPPORTED
+0x00420cc0	21	src/radiant/UNKNOWN_00420930.cpp	??0?$CW2AEX@$0IA@@ATL@@QAE@PBG@Z	??0?$CW2AEX@$0IA@@ATL@@QAE@PBG@Z	SUPPORTED
+0x00420d50	103	src/radiant/UNKNOWN_00420930.cpp	?Init@?$CW2AEX@$0IA@@ATL@@AAEXPBGI@Z	?Init@?$CW2AEX@$0IA@@ATL@@AAEXPBGI@Z	SUPPORTED
+0x00420dd0	39	src/radiant/UNKNOWN_00420930.cpp	?AllocateHeap@?$CTempBuffer@D$0IA@VCCRTAllocator@ATL@@@ATL@@AAEXI@Z	?AllocateHeap@?$CTempBuffer@D$0IA@VCCRTAllocator@ATL@@@ATL@@AAEXI@Z	SUPPORTED
 0x00420e00	11	src/radiant/UNKNOWN_00420930.cpp	?VectorClear@@YAXQAM@Z	VectorClear	SUPPORTED
+0x00420e10	17	src/radiant/UNKNOWN_00420930.cpp	??0angles_t@@QAE@ABVidVec3_t@@@Z	??0angles_t@@QAE@ABVidVec3_t@@@Z	SUPPORTED
+0x00420e30	25	src/radiant/UNKNOWN_00420930.cpp	?VectorAdd@@YAXQBM0QAM@Z	VectorAdd	SUPPORTED
+0x00420e50	25	src/radiant/UNKNOWN_00420930.cpp	?VectorSubtract@@YAXQBM0QAM@Z	VectorSubtract	SUPPORTED
+0x00420e70	21	src/radiant/UNKNOWN_00420930.cpp	?DotProduct@@YAMQBM0@Z	DotProduct	SUPPORTED
 0x00420e90	69	src/radiant/mesh.cpp	?FUN_00420e90@@YAMABUvec3_s@@@Z	FUN_00420e90	UNNAMED
 0x00420ee0	165	src/radiant/mesh.cpp	?LerpDrawVert@@YAXPAUdrawVert_t@@00@Z	LerpDrawVert	SUPPORTED
 0x00420f90	8	src/radiant/mesh.cpp	?FreeMesh@@YAXPAUmesh_t@@@Z	FreeMesh	SUPPORTED
@@ -1439,6 +1471,7 @@ addr	size	source	symbol	name	tag
 0x00446010	26	src/radiant/VehicleDlg.cpp	?FUN_00446010@CVehicleDlg@@IAEXXZ	CVehicleDlg::FUN_00446010	SUPPORTED
 0x00446070	9	src/radiant/VehicleDlg.cpp	?StringCompare@?$ChTraitsCRT@D@ATL@@SAHPBD0@Z	ATL::ChTraitsCRT::StringCompare	SUPPORTED
 0x00446080	20	src/radiant/VehicleDlg.cpp	?GetRangeMax@CSliderCtrl@@QBEHXZ	CSliderCtrl::GetRangeMax	SUPPORTED
+0x004460c0	25	src/radiant/VehicleDlg.cpp	?lerp@@YAMMMM@Z	lerp	SUPPORTED
 0x004460e0	6	src/radiant/VertEditDlg.cpp	?GetRuntimeClass@CVertEditDlg@@UBEPAUCRuntimeClass@@XZ	CVertEditDlg::GetRuntimeClass	SUPPORTED
 0x004460f0	311	src/radiant/VertEditDlg.cpp	??0CVertEditDlg@@QAE@PAVCWnd@@@Z	CVertEditDlg::CVertEditDlg	SUPPORTED
 0x00446260	174	src/radiant/VertEditDlg.cpp	??1CVertEditDlg@@UAE@XZ	CVertEditDlg::~CVertEditDlg	SUPPORTED
@@ -1558,6 +1591,7 @@ addr	size	source	symbol	name	tag
 0x00453390	11	src/radiant/XYWnd.cpp	?OpenClipboard@CWnd@@QAEHXZ	CWnd::OpenClipboard	SUPPORTED
 0x004533d0	13	src/radiant/XYWnd.cpp	_FUN_004533d0	FUN_004533d0	UNNAMED
 0x004533e0	14	src/radiant/XYWnd.cpp	_FUN_004533e0	FUN_004533e0	UNNAMED
+0x004533f0	31	src/radiant/XYWnd.cpp	?NoiseFloor@@YAHM@Z	NoiseFloor	SUPPORTED
 0x00453410	67	src/radiant/XYWnd.cpp	?Vector4Compare@@YA_NQBM0@Z	Vector4Compare	SUPPORTED
 0x004534b0	119	src/radiant/XYWnd.cpp	??0XYWndNode@@QAE@HPBD@Z	XYWndNode::XYWndNode	UNNAMED
 0x00453530	14	src/radiant/XYWnd.cpp	?FUN_00453530@@YAXPAH@Z	FUN_00453530	SUPPORTED
@@ -1896,6 +1930,7 @@ addr	size	source	symbol	name	tag
 0x00475040	56	src/radiant/select.cpp	?SetAtGrow@?$CArray@USelFace@@ABU1@@@QAEXHABUSelFace@@@Z	CArray<SelFace,const SelFace &>::SetAtGrow	SUPPORTED
 0x00475090	35	src/radiant/select.cpp	??_G?$CArray@USelFace@@ABU1@@@UAEPAXI@Z	CArray<SelFace,const SelFace &>::scalar deleting dtor	SUPPORTED
 0x004750c0	82	src/radiant/select.cpp	?Serialize@?$CArray@USelFace@@ABU1@@@UAEXAAVCArchive@@@Z	CArray<SelFace,const SelFace &>::Serialize	SUPPORTED
+0x00475120	27	src/radiant/select.cpp	?GetAt@CPtrArray@@QBEPAXH@Z	CPtrArray::GetAt	SUPPORTED
 0x00475140	4	src/radiant/select.cpp	?GetSize@CPtrArray@@QBEHXZ	CPtrArray::GetSize	SUPPORTED
 0x00475170	21	src/radiant/select.cpp	??1?$CArray@USelFace@@ABU1@@@UAE@XZ	CArray<SelFace,const SelFace &>::dtor	SUPPORTED
 0x00475190	180	src/radiant/vertsel.cpp	?FindPoint@@YAHQAM@Z	FindPoint	SUPPORTED
@@ -2571,7 +2606,11 @@ addr	size	source	symbol	name	tag
 0x004988b0	17	src/universal/splines/math_angles.cpp	?toAngles@@YAXAAVidVec3_t@@AAVangles_t@@@Z	toAngles	SUPPORTED
 0x00498ad0	128	src/universal/splines/math_angles.cpp	?Normalize360@angles_t@@QAEAAV1@XZ	angles_t::Normalize360	SUPPORTED
 0x00498b50	93	src/universal/splines/math_angles.cpp	?Normalize180@angles_t@@QAEAAV1@XZ	angles_t::Normalize180	SUPPORTED
+0x00498bb0	21	src/universal/splines/math_angles.cpp	??DidVec3_t@@QBEMABV0@@Z	??DidVec3_t@@QBEMABV0@@Z	SUPPORTED
+0x00498bd0	49	src/universal/splines/math_angles.cpp	??DidVec3_t@@QBE?AV0@M@Z	??DidVec3_t@@QBE?AV0@M@Z	SUPPORTED
+0x00498c10	46	src/universal/splines/math_angles.cpp	??HidVec3_t@@QBE?AV0@ABV0@@Z	??HidVec3_t@@QBE?AV0@ABV0@@Z	SUPPORTED
 0x00498c40	17	src/universal/splines/math_angles.cpp	?toAngles@@YAXAAVidVec3_t@@AAVangles_t@@@Z	toAngles	SUPPORTED
+0x00498c60	64	src/universal/splines/math_angles.cpp	??0mat3_t@@QAE@ABVidVec3_t@@00@Z	??0mat3_t@@QAE@ABVidVec3_t@@00@Z	SUPPORTED
 0x00498ca0	209	src/universal/splines/math_matrix.cpp	?toMatrix@@YAXABVquat_t@@AAVmat3_t@@@Z	toMatrix	SUPPORTED
 0x00498f20	71	src/universal/splines/math_matrix.cpp	?ProjectVector@mat3_t@@QBEXABVidVec3_t@@AAV2@@Z	mat3_t::ProjectVector	SUPPORTED
 0x00498f70	174	src/universal/splines/math_matrix.cpp	?UnprojectVector@mat3_t@@QBEXABVidVec3_t@@AAV2@@Z	mat3_t::UnprojectVector	SUPPORTED
@@ -2953,3 +2992,8 @@ addr	size	source	symbol	name	tag
 0x004b3c80	17	src/zlib/zutil.c	_zError	zError	SUPPORTED
 0x004b3ca0	56	src/zlib/zutil.c	_zcalloc	zcalloc	SUPPORTED
 0x004b3ce0	17	src/zlib/zutil.c	_zcfree	zcfree	PINNED
+0x004d942e	155	src/	___RTtypeid	___RTtypeid	SUPPORTED
+0x004d9554	92	src/	___RTCastToVoid	___RTCastToVoid	SUPPORTED
+0x004f334d	12	src/	?IndexFromPImgThunkData@@YAIPBU_IMAGE_THUNK_DATA32@@0@Z	IndexFromPImgThunkData	SUPPORTED
+0x004f3359	18	src/	?CountOfImports@@YAIPBU_IMAGE_THUNK_DATA32@@@Z	CountOfImports	SUPPORTED
+0x004f336b	13	src/	??2ULI@@SAPAXI@Z	??2ULI@@SAPAXI@Z	SUPPORTED
