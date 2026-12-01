@@ -6149,3 +6149,4 @@ Reverted all.
 2026-12-02 gfx-b R_SkinSceneDObj loop driven by size alone (surfBuffer + size, no cursor): 390 -> 442. Reverted.
 2026-12-02 gfx-b R_AddXModelSurfaces without the count local (result folded into triCount): 175 -> 221. Reverted.
 2026-12-02 gfx-b R_SkinXSurfaceBlendedDx7 'GfxVertexDx7 *dst = out' alias for the memcpy target: 17 -> 13, 1.3 1842102 -> 1842106. Kept. v6 + Rigid without its dst copy: Rigid shrinks (128), drift.
+2026-12-02 gfx-b v6 callee tries (base d5c77add 1842106): v6 alone 1842058; + BlendedDx7/Blended dst alias: Skinned stays 190; + Rigid reads in/count before bone: inert; + BlendedSse 'if (remaining <= 0) return; do {} while (--remaining)': BlendedSse 501 -> 476 (base 488), total 1842083 (-23 vs base). The same do-while on the plain base: inert. Blended 'GfxVertex *dst' alias on the base: -1. Skinned stays 190 in all (out still ecx).
