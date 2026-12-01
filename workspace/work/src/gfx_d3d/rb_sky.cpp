@@ -265,8 +265,8 @@ static void RB_TessSunBillboard(float width, float height, GfxColor color)
     RB_SetViewMatrix(&identity);
     GfxVertex *vertices = RB_SetTessQuad(color);
     float offset[3];
-    offset[0] = clip[3] * h;
     offset[1] = clip[3] * -0.001f;
+    offset[0] = clip[3] * h;
     offset[2] = clip[3] * w;
     for (int index = 0; index < 4; ++index)
     {
