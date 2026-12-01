@@ -5946,3 +5946,9 @@ Reverted all.
 2026-12-02 gfx-c R_ProjectPortal x accumulated directly in screenSpaceWinding[index][0] (array the only spelling, *= invW): identical (352). Reverted.
 2026-12-02 gfx-c R_DrawShadowCookies retail first is a byte (sete [esp+3]); bool first on current base: 832 (-16, 50.3%); + clearColor via Vector4Set: identical 832. Retail stores clearColor as 4 immediates after the count load and has no zero register; ours holds 0.5 in eax and 0 in ebx/ebp. Reverted.
 2026-12-02 gfx-c KEPT R_DpvsPlaneSetDist: coeffs[3] = dist - DotProduct(point, coeffs) (local, point first): SetDistAndSides 12 -> 8, SetDist 6 unchanged, 1.3 1840753 -> 1840757.
+2026-12-02 gfx-c R_DpvsPlaneSetDist written out point[k]*coeffs[k] x,y,z: 1840426 (-331, 175 fns). Reverted. Standalone SetDist copy (6) still loads coeffs first on all three terms.
+2026-12-02 gfx-c R_AddStaticModelWithCull if (!outside) { store; publish } form: identical (143). Reverted.
+2026-12-02 gfx-c R_AddBevelPlanes VectorCopy(bevelVerts[0], bevelVerts[4]) moved after R_GetSidePlaneNormals (callee never reads [4]): 231 -> 352. Reverted.
+2026-12-02 gfx-c R_PortalClipPlanes normal-plane block via R_DpvsPlaneSetDistAndSides(plane, winding[index], 0.001f): PortalClipPlanes -> 32, 1840727. Reverted.
+2026-12-02 gfx-c KEPT R_AddBevelPlanes: bevel plane dist + sides via R_DpvsPlaneSetDistAndSides(&planes[planeCount], bevelVerts[index], 0.001f): 231 -> 177, 1.3 1840757 -> 1840812 (99.209%).
+2026-12-02 gfx-c R_AddBevelPlanes (on 5265ed79) bevel test DotProduct(windingNormals[v], coeffs): 177 -> 181. Reverted. Left: retail pushes the R_GetSidePlaneNormals args inside the 4th unrolled unproject.
