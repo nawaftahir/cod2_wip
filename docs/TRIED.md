@@ -5916,3 +5916,9 @@ Reverted all.
 2026-12-02 R_CreateDevice 1.3 'DWORD behavior = HW + (enabled != 0) * MT' local then pass: 163 -> 298. Reverted.
 2026-12-02 RB_GaussianFilterImage 1.3 sourceImage load hoisted above RB_VirtualToSceneRadius (retail loads esi at top, stores after the pushes): inert (152). Reverted.
 2026-12-02 RB_GaussianFilterImage 1.3 filter.sourceImage stored first (before finalTarget): 152 -> 85 KEPT.
+2026-12-02 gfx-c round 2 (base after gfx/13 merge 1840753 99.206%): R_MarkFragments dists[4] z,y,x write-out alone: 1035, 99.191%. It fixes the dists[4] order and the pointIndex-loop slot pair (0x10/0x14), but flips the loop dot (fld [ebx+4] first, retail [ebx]) and later fld/fmul operand orders. DotProduct(points[0], normals[4]): identical (c2 canonicalizes). Plus the loop dot written out x,y,z: size change (46.6%).
+2026-12-02 gfx-c R_MarkFragments dists[4] z,y,x + edge01/edge21/scaledNormal block-scoped in the tri loop: same as dists[4] alone (1035). Reverted. 5 builds, parked. Next: what pins the pointIndex-loop dot order once dists[4] changes (maybe normals[4] via VectorCopy vs axis[0] directly).
+2026-12-02 gfx-c R_PointLightRanksBefore int return + retail compare + deltaA declared at its use (own statement): 165 -> 166, 99.206 -> 1840750 (-3). Reverted.
+2026-12-02 gfx-c R_MarkFragments dists[4] = DotProduct(axis[0], points[0]) - radius: 1049, 99.191%. Reverted.
+2026-12-02 gfx-c R_PointLightRanksBefore Bool kept, deltaA declared at its use: identical (165).
+2026-12-02 gfx-c R_PointLightRanksBefore deltaA in its own block (distA outside): identical (165). Reverted. R_CreateShadowCookie pad: not built (no new lead beyond the 11-30 level-dump notes).
