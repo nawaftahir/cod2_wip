@@ -6114,3 +6114,4 @@ Reverted all.
 2026-12-02 gfx-b R_PreSkinStaticSurface cached path written through surfPos casts (no cached out local): inert 141 (base 1841972).
 2026-12-02 gfx-b R_PreSkinStaticSurface MaterialHandle row alias (materials[surfaceIndex]): inert 141. 3 builds this round, no movement of the surfaceIndex/surfPos order.
 2026-12-02 gfx-b R_AddXModelSurfaces named walk ('?R_AddXModelS'): sceneEnt 0x7a, surface 0x31, index 0x30, material 0x2c, ent 0x2a. Ours surface gets ebx, ent ebp; retail the reverse, so retail ranks ent above surface (gap ~7). The surfType local (tried 12-02) lowers surface's uses but changes size.
+2026-12-02 gfx-b R_AddXModelSurfaces: (surfaceType_t *)surface as the draw-surf arg: inert; ternary inverted (!= 5 ? entIndex : 2047): 175 -> 176. Reverted.
