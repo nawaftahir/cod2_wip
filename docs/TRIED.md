@@ -6276,3 +6276,7 @@ No real helper found; nothing restored. The 0.125 slot stays open: no source in 
 2026-12-02 gfx-d R_SkinCachedVertices (134): normal through `vec3_t normal; VectorCopy(in->normal, normal);` 181; y,x copies with z read inside the AxisTransformVector call 135. Reverted.
 2026-12-02 gfx-d round 14 AxisTransformVector body (com_math, shared; base 1842134, R_SkinCachedVertices 134 / Dx7 32): `axis[i][#] * x` operand order inert; `y*a1 + x*a0 + z*a2` inert; `z*a2 + (x*a0 + y*a1)` 1841893 (160/84). Reverted.
 2026-12-02 gfx-d RB_DrawLines3D: the 8 xyz rows as a static inline RB_TransformLinePoint(transform, in, out) with plain x,y,z,w order: rb_backend grows +0x70 (an out-of-line copy is emitted, fn moves 10031c10 -> 10031c80), score 50.8%. Reverted. Explicit grouping in retail order was already byte-identical (TRIED 5675), so not rebuilt.
+2026-12-02 gfx-d round 15 cold re-read sweep. Differing fns in my files with a late print/error call: RB_TessXModelSkinnedCached, R_RecoverLostDevice, RB_ChangeState_1 (1 B, pool), R_CreateDevice (lane A). None keeps a spilled local across a cold call:
+- RB_TessXModelSkinnedCached: log first, cold block already reads tess.material; diff = registers for the renderer value and backEndData chain.
+- R_RecoverLostDevice: diff = retail 3 B alignment pad (lea esp,[esp+0]) before the RB_CalcSunSpriteSamples call after the r_xxx dvar block, i.e. a jump target ours does not align.
+Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSurface test 263; stride as `!= 2 ? 64 : 36` 78. Reverted.
