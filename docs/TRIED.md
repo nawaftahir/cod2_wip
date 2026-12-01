@@ -5985,3 +5985,4 @@ Reverted all.
 2026-12-02 gfx-d cmp-operand sweep over every differing fn (fnd side, swapped cmp pair on the same line): only Image_LoadWavelet (lane D) and Com_Filter (call-order swap of the two toupper calls, already in TRIED 11-28). No lane-E hit.
 2026-12-02 gfx-d RB_RenderDrawSurfList 1.3 'bool mergeable; if (entityIndex == previousEntity) mergeable = true; else {...}' (retail sets cl=1 only on the equal path): 234 -> 892, total -686. Reverted.
 2026-12-02 gfx-d R_SkinCachedVerticesDx7 1.3 params (axis, smodelIndex, normalAxis, baseVert, vertCount, src, material, out): Dx7 36 -> 32, caller R_SkinStaticModelCachedCmd 26 -> 29, net +1 (1841527). KEPT. TRIED-5742 order (baseVert before normalAxis): 33/30, net -1.
+2026-12-02 gfx-d RB_RenderDrawSurfList 1.3 'bool mergeable = true;' moved above 'ignored = false;': inert (234). Reverted.
