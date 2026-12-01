@@ -6076,3 +6076,4 @@ Reverted all.
 2026-12-02 gfx-c R_MarkFragments guarded do/while surface loop (to drop a surfCount ref; slot dump shows ours surfCount weight 4, retail's slot sits 0xc higher = after the weight-3 texCoordScale/triIndex/surfIndex group): 769 -> 1026. Reverted.
 2026-12-02 gfx-c R_MarkFragments: retail's surfCount slot [esp+0x48] is shared with triIndex (add 3 / cmp indexCount), ours [0x3c] with a float temp. 'int count = surfCount' after the call as loop bound: fn 1696 -> 1712 (size change). Reverted.
 2026-12-02 gfx-c R_ProjectPortal slot dump: only screenSpaceWinding is a packer item (0x420); the extra 4 B is the x spill temp from colouring, not a slot item, so param-copy/decl levers cannot move it.
+2026-12-02 gfx-c R_MarkFragments triIndex declared in the for-init: identical (769).
