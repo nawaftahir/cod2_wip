@@ -1983,6 +1983,7 @@ addr	size	source	symbol	name	tag
 0x00475170	21	src/radiant/select.cpp	??1?$CArray@USelFace@@ABU1@@@UAE@XZ	CArray<SelFace,const SelFace &>::dtor	SUPPORTED
 0x00475190	180	src/radiant/vertsel.cpp	?FindPoint@@YAHQAM@Z	FindPoint	SUPPORTED
 0x00475250	104	src/radiant/vertsel.cpp	?FindEdge@@YAHHHPAUface_t@@@Z	FindEdge	SUPPORTED
+0x00475790	335	src/radiant/vertsel.cpp	?SelectVertexByRay@@YAXQAM0@Z	SelectVertexByRay	SUPPORTED
 0x004758e0	435	src/radiant/vertsel.cpp	?FUN_004758e0@@YAXPBM0I@Z	FUN_004758e0	UNNAMED
 0x00475aa0	509	src/radiant/win_dlg.cpp	?ProjectDlgProc@@YGHPAUHWND__@@IIJ@Z	ProjectDlgProc	SUPPORTED
 0x00475ca0	32	src/radiant/win_dlg.cpp	?DoProjectSettings@@YAXXZ	DoProjectSettings	SUPPORTED

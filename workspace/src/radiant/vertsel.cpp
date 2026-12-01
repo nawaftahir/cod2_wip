@@ -1,7 +1,6 @@
 #include "stdafx.h"
 #include <math.h>
-
-typedef float vec3_t[3];
+#include "../universal/com_math.h"
 
 struct face_t;
 
@@ -174,18 +173,11 @@ void SelectEdgeByRay(vec3_t org, vec3_t dir)
     {
         for (j = 0; j < 3; j++)
             mid[j] = 0.5 * (g_qeglobals.points[g_qeglobals.edges[i].p1][j] + g_qeglobals.points[g_qeglobals.edges[i].p2][j]);
-        temp[0] = mid[0] - org[0];
-        temp[1] = mid[1] - org[1];
-        temp[2] = mid[2] - org[2];
-        d = temp[2] * dir[2] + temp[1] * dir[1] + temp[0] * dir[0];
-        temp[0] = d * dir[0] + org[0];
-        temp[1] = d * dir[1] + org[1];
-        temp[2] = d * dir[2] + org[2];
-        temp[0] = mid[0] - temp[0];
-        temp[1] = mid[1] - temp[1];
-        temp[2] = mid[2] - temp[2];
-        d = temp[2] * temp[2] + temp[1] * temp[1] + temp[0] * temp[0];
-        d = (float)sqrt(d);
+        VectorSubtract(mid, org, temp);
+        d = DotProduct(temp, dir);
+        VectorMA(org, d, dir, temp);
+        VectorSubtract(mid, temp, temp);
+        d = VectorLength(temp);
         if (d < bestd)
         {
             bestd = d;
@@ -218,19 +210,11 @@ void SelectVertexByRay(vec3_t org, vec3_t dir)
     bestd = 8;
     for (i = 0; i < g_qeglobals.numpoints; i++)
     {
-        const float *p = g_qeglobals.points[i];
-        temp[0] = p[0] - org[0];
-        temp[1] = p[1] - org[1];
-        temp[2] = p[2] - org[2];
-        d = temp[2] * dir[2] + temp[1] * dir[1] + temp[0] * dir[0];
-        temp[0] = d * dir[0] + org[0];
-        temp[1] = d * dir[1] + org[1];
-        temp[2] = d * dir[2] + org[2];
-        temp[0] = p[0] - temp[0];
-        temp[1] = p[1] - temp[1];
-        temp[2] = p[2] - temp[2];
-        d = temp[0] * temp[0] + temp[1] * temp[1] + temp[2] * temp[2];
-        d = (float)sqrt(d);
+        VectorSubtract(g_qeglobals.points[i], org, temp);
+        d = DotProduct(temp, dir);
+        VectorMA(org, d, dir, temp);
+        VectorSubtract(g_qeglobals.points[i], temp, temp);
+        d = VectorLength(temp);
         if (d < bestd)
         {
             bestd = d;
