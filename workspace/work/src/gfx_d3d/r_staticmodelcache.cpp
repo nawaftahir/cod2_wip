@@ -80,7 +80,7 @@ void R_LeaveCriticalSection(int index);
 static void R_SkinCachedVertices(const vec3_t *axis, const vec3_t *normalAxis,
     int smodelIndex, int baseVert, int vertCount, const XVertexInfo *src,
     GfxSModelCachedVertex *out);
-static void R_SkinCachedVerticesDx7(int vertCount, const XVertexInfo *src, int smodelIndex, int baseVert, const vec3_t *axis, const vec3_t *normalAxis, const Material *material, GfxSModelCachedVertexDx7 *out);
+static void R_SkinCachedVerticesDx7(const vec3_t *axis, int smodelIndex, const vec3_t *normalAxis, int baseVert, int vertCount, const XVertexInfo *src, const Material *material, GfxSModelCachedVertexDx7 *out);
 void R_SkinStaticModelCachedCmd(SkinStaticModelCachedCmd *skinCmd, SkinBuffers *skinBuffers);
 static void SMC_FreeCachedSurface_r(static_model_cache_t *cache, static_model_tree_t *tree, int nodeIndex, int levelsToLeaf);
 static Bool SMC_ForceFreeBlock(static_model_cache_t *cache);
@@ -265,7 +265,7 @@ static void R_LightCachedVertex(const float *normal, const byte *color,
 }
 
 // PINNED 1002b3c0: DX7 cached vertices have a 24-byte stride.
-static void R_SkinCachedVerticesDx7(int vertCount, const XVertexInfo *src, int smodelIndex, int baseVert, const vec3_t *axis, const vec3_t *normalAxis, const Material *material, GfxSModelCachedVertexDx7 *out)
+static void R_SkinCachedVerticesDx7(const vec3_t *axis, int smodelIndex, const vec3_t *normalAxis, int baseVert, int vertCount, const XVertexInfo *src, const Material *material, GfxSModelCachedVertexDx7 *out)
 {
     void *data;
     D3DLIGHT9 lights[8];
@@ -293,7 +293,7 @@ void R_SkinCachedVerticesForRenderer(const vec3_t *axis, const vec3_t *normalAxi
     const Material *material, SkinBuffers *skinBuffers)
 {
     if (r_rendererInUse->current.integer == 2)
-        R_SkinCachedVerticesDx7(vertCount, src, smodelIndex, baseVert, axis, normalAxis, material, skinBuffers->verts.dx7);
+        R_SkinCachedVerticesDx7(axis, smodelIndex, normalAxis, baseVert, vertCount, src, material, skinBuffers->verts.dx7);
     else
         R_SkinCachedVertices(axis, normalAxis, smodelIndex,
             baseVert, vertCount, src, skinBuffers->verts.dx9);
