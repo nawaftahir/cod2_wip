@@ -1095,7 +1095,9 @@ int R_FilterEntityIntoCells_r(mnode_t *node, int entIndex, const vec_t *mins, co
             if (node->u.node.plane->type < 3)
             {
                 vec3_t localMins, localMaxs;
-                VectorCopy(mins, localMins);
+                localMins[1] = mins[1];
+                localMins[0] = mins[0];
+                localMins[2] = mins[2];
                 localMins[node->u.node.plane->type] = node->u.node.plane->dist;
                 VectorCopy(maxs, localMaxs);
                 localMaxs[node->u.node.plane->type] = node->u.node.plane->dist;
