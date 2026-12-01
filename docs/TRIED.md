@@ -6048,3 +6048,11 @@ Reverted all.
 2026-12-02 gfx-b v6 Skinned no flag, boneOffset != -1 as the outer if (Rigid calls first): 192, drift (c2 normalizes the layout). Reverted.
 2026-12-02 gfx-b v6 Skinned no flag, out via 'cachedOffset < 0' test and a cacheBase local: 192, drift. Reverted.
 2026-12-02 gfx-b v6 with 'const bool blended = boneOffset == -1' instead of rigid: identical to v6 (1841777). Retail BlendedSse also has a loop-entry jmp + pad (jmp; lea esp,[esp]; nop) and spills in->normal-side loads to [esp+0x70]; not reached.
+- 2026-12-02 gfx-e R_DownsampleMipMapBilinear: srcPos/dstPos set before the early return: call convention now retail (dst in eax, srcHeight on the stack; R_WaterMipmaps exact, frame 0x24 vs retail 0x28) but fn 257 -> 283, net -19 B (99.248 -> 99.247). Plus a dstRowPitch local: +16 size. Reverted; lead: this convention plus retail's early dstWidth*texelPitch slot.
+- 2026-12-02 gfx-e R_DownsampleMipMapBilinear retail convention form + rowIndex * (texelPitch * (srcWidth >> 1)): same 283. Reverted.
+- 2026-12-02 gfx-e Image_LoadWavelet mip loop compares variable-first (decode.width > dimension ...): identical (441). Reverted.
+- 2026-12-02 gfx-e R_DownsampleMipMapBilinear convention form + dstRowPitch: block-scoped in the if (before the row loop): 368 B size change; at fn scope with `dst + dstRowPitch * rowIndex`: product now computed early like retail but the convention flips back (srcHeight in eax) and 368 B. Reverted. Any separate product local costs +16 here.
+- 2026-12-02 gfx-e Image_GenerateCubemapFunction rowOffset without volatile: macro-style `direction[i] = rowBase[i] + up[i] * (row + 0.5f)` and elementwise copy + plain `float rowOffset = row + 0.5f` + `+=`: both 768 (-32 size). Reverted. The volatile accounts for exactly retail's fstp/fmul-mem round trip; no plain form keeps rowOffset in memory.
+- KEPT 2026-12-02 gfx-e R_GetConsoleIcon: loop reads through a local copy 'const short *text = string' (return text + index): 276 -> 234, 1.3 99.255 -> 99.257%.
+- 2026-12-02 gfx-e R_DrawConsoleText: text local copy of string for the loop: identical; plus &maxChars (no stringRemaining): still 480 (16 short). R_GetConsoleIcon value via 'int value = entry; value &= 255': identical. Reverted.
+- 2026-12-02 gfx-e R_DownsamplePixelData: src read through a local copy (in): identical. Reverted.
