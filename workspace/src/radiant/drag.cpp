@@ -249,6 +249,10 @@ extern bool OnlyPatchesSelected();
 extern bool FUN_0042bd90();
 extern CAdvCurveEditDlg DAT_01233b68;
 extern void FUN_00434630(const float *planes, bool bAdd);
+// view of Pmesh.cpp hitplane_t
+struct hitplane_t { float n[3]; float pad_c; double d; double pad_18; };
+extern void FUN_00434810(const hitplane_t *planes, bool bAdd);
+extern void FUN_00471160(float *mins, float *maxs, bool bSelect);
 extern bool FUN_004379f0(patchMesh_t *p, float *out);
 struct TexExtra;
 struct TexDef;
@@ -315,8 +319,8 @@ void Drag_Setup(int x, int y, int buttons, const float *xaxis, const float *yaxi
 
     VectorClear(pressdelta);
     pressx = x;
-    pressy = y;
     drag_first = true;
+    pressy = y;
     VectorCopy(xaxis, drag_xvec);
     AxializeVector(drag_xvec);
     VectorCopy(yaxis, drag_yvec);
@@ -376,7 +380,7 @@ void Drag_Setup(int x, int y, int buttons, const float *xaxis, const float *yaxi
     g_qeglobals.d_num_move_points = 0;
     if (DAT_005909f8 != 1 && (char)g_pParentWnd->ActiveXY()->AreaSelectOK() && buttons == 5 && AltDown() || buttons == 6 && AltDown())
     {
-            g_qeglobals.d_select_mode = (unsigned)((char)buttons & 2 | 0x1c) >> 1;
+            g_qeglobals.d_select_mode = (buttons & MK_RBUTTON) ? 0xf : 0xe;
             DAT_011298dc = x;
             DAT_011298e4 = y;
             DAT_011298e0 = x;
@@ -940,3 +944,89 @@ void Drag_MouseMoved(int x, int y, int buttons, float *origin, float *dir)
     }
 }
 
+// 0x00462760
+void Drag_MouseUp(int buttons)
+{
+    hitplane_t planes[4];
+    int mode;
+
+    DAT_0112993c = false;
+    DAT_0112993d = false;
+    drag_ok = false;
+    SendMessage(g_qeglobals.d_hwndStatus, WM_USER + 1, 0, (LPARAM)"drag completed.");
+
+    if (g_qeglobals.d_select_mode == 5 && g_pfnDragRect)
+    {
+        g_pfnDragRect(DAT_011298dc, DAT_011298e4, DAT_011298e0, DAT_011298e8, (float *)planes);
+        bool bAdd = ((unsigned)buttons >> 3) & 1;
+        FUN_00434630((float *)planes, bAdd);
+        FUN_00434810(planes, bAdd);
+        mode = g_qeglobals.d_select_mode;
+        g_qeglobals.d_select_mode = 4;
+        if (mode == 11)
+            FUN_0041b190(g_pParentWnd);
+        else if (mode == 10)
+            FUN_0042beb0();
+        g_nUpdateBits = -1;
+    }
+
+    if (DAT_005909f8 != 1)
+    {
+        if (g_qeglobals.d_select_mode == 0xf && FUN_004396d0(pressdelta) < 1.0f)
+        {
+            vec3_t origin, dir;
+            VectorClear(dir);
+            g_pParentWnd->ActiveXY()->FUN_0044c5c0(DAT_011298dc, DAT_011298e4, origin, dir);
+            int flags;
+            if (buttons == 4 && AltDown() && g_qeglobals.d_select_mode != 4
+                && g_qeglobals.d_select_mode != 6 && g_qeglobals.d_select_mode != 7)
+                flags = 4;
+            else
+                flags = 0x40;
+            FUN_0046f6b0(origin, dir, flags);
+            g_qeglobals.d_select_mode = 0;
+            g_nUpdateBits = -1;
+            return;
+        }
+        else if (g_qeglobals.d_select_mode == 0xe || g_qeglobals.d_select_mode == 0xf)
+        {
+            vec3_t p1, p2, dir, mins, maxs;
+            g_pParentWnd->ActiveXY()->FUN_0044c5c0(DAT_011298dc, DAT_011298e4, p1, dir);
+            g_pParentWnd->ActiveXY()->FUN_0044c5c0(DAT_011298e0, DAT_011298e8, p2, dir);
+            mins[0] = p1[0] < p2[0] ? p1[0] : p2[0];
+            maxs[0] = p1[0] > p2[0] ? p1[0] : p2[0];
+            mins[1] = p1[1] < p2[1] ? p1[1] : p2[1];
+            maxs[1] = p1[1] > p2[1] ? p1[1] : p2[1];
+            mins[2] = p1[2] < p2[2] ? p1[2] : p2[2];
+            maxs[2] = p1[2] > p2[2] ? p1[2] : p2[2];
+            if (g_qeglobals.d_select_mode == 0xf)
+                FUN_00471160(mins, maxs, false);
+            else
+                FUN_00471160(mins, maxs, true);
+            g_qeglobals.d_select_mode = 0;
+            g_nUpdateBits = -1;
+        }
+        else if (g_qeglobals.d_select_mode == 0x10 || g_qeglobals.d_select_mode == 0x11)
+        {
+            g_qeglobals.d_select_mode = 1;
+            g_nUpdateBits = -1;
+        }
+    }
+
+    if (DAT_011298a4[0] != 0 || DAT_011298a4[1] != 0 || DAT_011298a4[2] != 0)
+    {
+        FUN_0046fd50(DAT_011298a4, true);
+        VectorClear(DAT_011298a4);
+        g_nUpdateBits |= 1;
+    }
+
+    g_pParentWnd->SetStatusText(3, "");
+    if (g_qeglobals.d_select_mode == 10)
+    {
+        g_qeglobals.d_select_mode = 0;
+        FUN_0042beb0();
+        return;
+    }
+    FUN_00443f80((selbrush_t *)&selected_brushes);
+    Undo_End();
+}
