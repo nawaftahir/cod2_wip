@@ -5896,3 +5896,8 @@ Reverted all.
 2026-12-02 RB_SetIndexData late ebx save: assignment inside the if for Lock result, lockBytes copy local: inert; baseIndex dropped (offset >> 1 at return): 159 -> 248. Reverted.
 2026-12-02 RB_SetIndexData 1.3 flags: ->used ? KEPT (exact); flags inline in the Lock call: inert; '!overflow && offset': size change 54%.
 2026-12-02 R_CreateDevice 1.3 flags 'multithreaded *= MT; HW + multithreaded': 163 -> 304. Reverted.
+2026-12-02 RB_TessSunBillboard offset[4] (frame pad try): inert, 155 lines unchanged.
+2026-12-02 RB_TessSunBillboard inline clip[3]*w/h/bias per vertex (no offset array, Mac has none): 155 -> 326 worse. Reverted.
+2026-12-02 RB_ExecuteRenderCommands 1.3 C++ bool touchImages = deviceLost != 0 (retail forwards al=1 from the set path): 328 -> 337 worse. Reverted.
+2026-12-02 R_ImageList_f sizeKB = mem / 1024.0f (pool slot 10 vs 1/1024): identical build. Reverted.
+2026-12-02 R_ImageList_f inline 10.0f > mem*k compare (10 textually first): fn 2 -> 179, pool order unchanged (TessCylinderDx7 163). Reverted; pool order is not plain textual order inside one statement.
