@@ -32,7 +32,7 @@ void ExpandBounds(const vec3_t mins, const vec3_t maxs, vec3_t outMins, vec3_t o
 inline void R_DpvsPlaneSetDist(DpvsPlane *plane, const float *point, float dist)
 {
     float *coeffs = plane->coeffs;
-    coeffs[3] = dist - DotProduct(plane->coeffs, point);
+    coeffs[3] = dist - DotProduct(point, coeffs);
 }
 
 // Name unconfirmed; PINNED out-of-line copy 10005c50.
@@ -692,10 +692,7 @@ static int R_AddBevelPlanes(DpvsPlane *planes, int vertexCount, const vec3_t *wi
         }
         if (r_showPortals->current.integer)
             R_AddPortalDebugLine(bevelVerts[index], bevelVerts[index + 1], 0.75f);
-        planes[planeCount].coeffs[3] = 0.001f - DotProduct(bevelVerts[index], planes[planeCount].coeffs);
-        planes[planeCount].side[0] = FloatAsInt(&planes[planeCount].coeffs[0]) > 0 ? 12 : 0;
-        planes[planeCount].side[1] = FloatAsInt(&planes[planeCount].coeffs[1]) > 0 ? 16 : 4;
-        planes[planeCount].side[2] = FloatAsInt(&planes[planeCount].coeffs[2]) > 0 ? 20 : 8;
+        R_DpvsPlaneSetDistAndSides(&planes[planeCount], bevelVerts[index], 0.001f);
         planes[planeCount].u.frontal = 255;
         ++planeCount;
     nextBevel:;

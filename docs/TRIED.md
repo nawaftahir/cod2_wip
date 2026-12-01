@@ -5904,6 +5904,10 @@ Reverted all.
 - 2026-12-02 gfx-e Image_GenerateCubemapFunction (258): `float origin[3]` declared after rowBase/direction: identical (decl order inert). Diff is slot layout: retail faceAxis walker/face count at [esp+0x4c]/[esp+0x50], ours [esp+0x40]/[esp+0x44] (3 dwords lower). Reverted.
 - KEPT 2026-12-02 gfx-e Image_GenerateCubemapFunction: plain `float right[3], up[3]` instead of axes[2][3] + right/up pointers: fn 258 -> 166, 1.3 99.172 -> 99.176% (+92 B).
 - 2026-12-02 gfx-e Image_GenerateCubemapFunction (166 after right/up fix): origin declared last: identical. Left: origin slot (retail [esp+0x14], ours [esp+0x48]), face walker/count slots (retail 0x4c/0x50, ours 0x44/0x40), x87 order in the rowBase/direction copy. Reverted.
+2026-12-02 gfx-c R_AddStaticModelWithCull 1.3 (143): final store as rg.smodelDyncs[smodelIndex].viewCount (twin R_AddStaticModelDirect form): fn 288 -> 304, size change. Reverted. viewCount local declared after instance: inert 143. Residue = reg colour (retail ecx/edx for viewCount/dpvsGlob after the cull call, eax pushed for stackLevel arg).
+2026-12-02 gfx-c R_ProjectPortal 1.3 (352): invW computed after the x sum: inert; x and y stores together after both sums: inert. Reverted.
+2026-12-02 gfx-c R_MarkFragments 1.3 (769): dists[4] written out as n[2]*p[2] + n[1]*p[1] + n[0]*p[0] - radius: that dot now matches retail term order (y,z,x emit), but fn 769 -> 1035 (slot/reg cascade later), score 99.172 -> 99.157. Reverted. Lead: term order fixable locally; needs a paired change that keeps the rest.
+2026-12-02 gfx-c R_MarkFragments 1.3: same z,y,x write-out on both dists[4] and dists[5]: 1026, 99.158%. Reverted. 3 builds on R_MarkFragments family/ProjectPortal with no gain; parked.
 2026-12-02 gfx-b R_SkinXModel memcpy through a surfs local (retail builds dst in edi): byte-identical, inert. Reverted.
 2026-12-02 gfx-b R_SkinXModel PreSkin loop: `int index = 0;` declared before surfPos, `for (; ...)`: 347 -> 339, 1.3 1840116 -> 1840124. Kept. Left: index/surfPos still esi/edi swapped vs retail.
 2026-12-02 gfx-b R_SkinSceneDObj index declared before cursor (the R_SkinXModel win): inert 390. R_SkinXModel index declared before needSkinningSurf too: inert 339. R_AddXModelSurfaces count declared at the top: inert 175. All reverted.
@@ -5938,3 +5942,18 @@ Reverted all.
 - 2026-12-02 gfx-e 1 B SIB cases: R_CopyCubemapShot targa[offset + 18], (targa + 18)[offset]: identical; Material_CacheShaderText text = buffer + nameLength + 1: identical. Reverted.
 - 2026-12-02 gfx-e Image_Register retail Alloc/if(!Load) form + Material_FinishLoadingTexdef single-exit 'bool loaded' (to bring back retail's mov al,1 path): size ripple, FixupBinary start 0x1001c700 (+0x10), 1.3 46.7%. Reverted.
 - 2026-12-02 gfx-e Material_FinishLoadingTexdef bool-loaded single exit: alone 394 -> 419 (FixupBinary), FinishLoadingTexdef exact; 'loaded = true' default + if (!image) loaded = false: FixupBinary 336 B size change. Reverted.
+2026-12-02 gfx-c round 2 (base after gfx/13 merge 1840753 99.206%): R_MarkFragments dists[4] z,y,x write-out alone: 1035, 99.191%. It fixes the dists[4] order and the pointIndex-loop slot pair (0x10/0x14), but flips the loop dot (fld [ebx+4] first, retail [ebx]) and later fld/fmul operand orders. DotProduct(points[0], normals[4]): identical (c2 canonicalizes). Plus the loop dot written out x,y,z: size change (46.6%).
+2026-12-02 gfx-c R_MarkFragments dists[4] z,y,x + edge01/edge21/scaledNormal block-scoped in the tri loop: same as dists[4] alone (1035). Reverted. 5 builds, parked. Next: what pins the pointIndex-loop dot order once dists[4] changes (maybe normals[4] via VectorCopy vs axis[0] directly).
+2026-12-02 gfx-c R_PointLightRanksBefore int return + retail compare + deltaA declared at its use (own statement): 165 -> 166, 99.206 -> 1840750 (-3). Reverted.
+2026-12-02 gfx-c R_MarkFragments dists[4] = DotProduct(axis[0], points[0]) - radius: 1049, 99.191%. Reverted.
+2026-12-02 gfx-c R_PointLightRanksBefore Bool kept, deltaA declared at its use: identical (165).
+2026-12-02 gfx-c R_PointLightRanksBefore deltaA in its own block (distA outside): identical (165). Reverted. R_CreateShadowCookie pad: not built (no new lead beyond the 11-30 level-dump notes).
+2026-12-02 gfx-c R_ProjectPortal x accumulated directly in screenSpaceWinding[index][0] (array the only spelling, *= invW): identical (352). Reverted.
+2026-12-02 gfx-c R_DrawShadowCookies retail first is a byte (sete [esp+3]); bool first on current base: 832 (-16, 50.3%); + clearColor via Vector4Set: identical 832. Retail stores clearColor as 4 immediates after the count load and has no zero register; ours holds 0.5 in eax and 0 in ebx/ebp. Reverted.
+2026-12-02 gfx-c KEPT R_DpvsPlaneSetDist: coeffs[3] = dist - DotProduct(point, coeffs) (local, point first): SetDistAndSides 12 -> 8, SetDist 6 unchanged, 1.3 1840753 -> 1840757.
+2026-12-02 gfx-c R_DpvsPlaneSetDist written out point[k]*coeffs[k] x,y,z: 1840426 (-331, 175 fns). Reverted. Standalone SetDist copy (6) still loads coeffs first on all three terms.
+2026-12-02 gfx-c R_AddStaticModelWithCull if (!outside) { store; publish } form: identical (143). Reverted.
+2026-12-02 gfx-c R_AddBevelPlanes VectorCopy(bevelVerts[0], bevelVerts[4]) moved after R_GetSidePlaneNormals (callee never reads [4]): 231 -> 352. Reverted.
+2026-12-02 gfx-c R_PortalClipPlanes normal-plane block via R_DpvsPlaneSetDistAndSides(plane, winding[index], 0.001f): PortalClipPlanes -> 32, 1840727. Reverted.
+2026-12-02 gfx-c KEPT R_AddBevelPlanes: bevel plane dist + sides via R_DpvsPlaneSetDistAndSides(&planes[planeCount], bevelVerts[index], 0.001f): 231 -> 177, 1.3 1840757 -> 1840812 (99.209%).
+2026-12-02 gfx-c R_AddBevelPlanes (on 5265ed79) bevel test DotProduct(windingNormals[v], coeffs): 177 -> 181. Reverted. Left: retail pushes the R_GetSidePlaneNormals args inside the 4th unrolled unproject.
