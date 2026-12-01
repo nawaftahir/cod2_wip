@@ -108,7 +108,13 @@ Open leads, best first:
 
 Dead (do not repeat): TRIED.md 11-28..11-30. Any change that shrinks or grows a fn drifts everything
 after it (1.3 falls to ~44-50%): keep sizes fixed unless the fn reaches retail size.
-Disk: D: holds the WSL disk and is nearly full; wipe merged build dirs and finished worktrees.## Update 2026-12-02 late: 1.3 99.162%, 1.0 99.116% (clean cb13 on c30866fb)
+Disk: D: holds the WSL disk and is nearly full; wipe merged build dirs and finished worktrees.## Update 2026-12-02 pause: 1.3 99.172%, 1.0 99.116% (clean cb13 on c962459d). Owner: 1.3 only until 100%.
+
+- PAID after c30866fb: RB_SetIndexData 1.3 flags read ->used (exact); RB_RenderThread data as a function-local static (exact, .data diff 0).
+- Next lead: RB_TessSunBillboard (155): retail sums the projected rows as row0*m[0] first, ours row2 first (operand pairs
+  0x10981bf0/0x10981c10 swapped); frame 0x64 vs ours 0x5c. Try the naming lever / VectorCopy / matrix local.
+
+## Update 2026-12-02 late: 1.3 99.162%, 1.0 99.116% (clean cb13 on c30866fb)
 
 - PAID: shared universal code copied verbatim from the SHA-verified client (cod2engine/archive/mp-1.3/src/universal):
   RotatePointAroundVector, MatrixMultiply43, VectorRotate, MatrixRotationX, IntersectPlanes all exact; I_sel as the
