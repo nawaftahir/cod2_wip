@@ -5930,6 +5930,11 @@ Reverted all.
 2026-12-02 R_CreateDevice 1.3 'DWORD behavior = HW + (enabled != 0) * MT' local then pass: 163 -> 298. Reverted.
 2026-12-02 RB_GaussianFilterImage 1.3 sourceImage load hoisted above RB_VirtualToSceneRadius (retail loads esi at top, stores after the pushes): inert (152). Reverted.
 2026-12-02 RB_GaussianFilterImage 1.3 filter.sourceImage stored first (before finalTarget): 152 -> 85 KEPT.
+2026-12-02 RB_GaussianFilterImage pingPong[1] before [0]: inert (85). Reverted.
+2026-12-02 RB_GaussianFilterImage finalTarget after pingPongs: inert (85). Reverted.
+2026-12-02 RB_StretchPicRotateCmd radians local (Mac L663) before FastSinCos: inert (65). Reverted. Mac shows per-vertex inline helper scopes (L358-363 x/y/v) = vertices built by a helper, untried.
+2026-12-02 gfx-d RB_ApplyGlowFilter 1.3 sourceImage via a local loaded after RB_VirtualToSceneRadius (GaussianFilterImage twin form): inert (48). Reverted.
+2026-12-02 gfx-d R_SkinCachedVertices 1.3 normal copy locals: y,x,z 135; z,y,x 136 (copy order = retail z,y,x but slots z 0x20/y 0x1c/x 0x18 vs retail x 0x20/z 0x1c/y 0x18); `float xn, zn, yn;` then z,y,x assigns: identical 136. Slots follow assign order, not decl. Base 134. Reverted.
 - 2026-12-02 R_LoadLightmaps: lmapData declared before lmapDataSize: inert. KEPT lump = &load->header->lumps[1] local for filelen/fileofs: 1103 -> 1098, 1.3 1840772 -> 1840777 (post gfx/13 merge base).
 - 2026-12-02 R_LoadLightmaps short groupIndex on top of the lump local: still -16 B (42.68%). Reverted. KEPT R_LoadLightGridColors source pointer computed before the alloc (const byte *in = fileBase + lump->fileofs): inlined copy in R_LoadWorldInternal 176 -> 33, out-of-line copy 0 -> 73, 1.3 1840777 -> 1840855.
 - 2026-12-02 R_LoadLightmaps (1098): pageSize = wide0 << 20 times high0: 1101 (worse); lump local moved above R_BuildLightmapMergability: size change 42.68%. Reverted. load still in ebx, 0x200 still in ebp.
@@ -5942,6 +5947,9 @@ Reverted all.
 - 2026-12-02 gfx-e 1 B SIB cases: R_CopyCubemapShot targa[offset + 18], (targa + 18)[offset]: identical; Material_CacheShaderText text = buffer + nameLength + 1: identical. Reverted.
 - 2026-12-02 gfx-e Image_Register retail Alloc/if(!Load) form + Material_FinishLoadingTexdef single-exit 'bool loaded' (to bring back retail's mov al,1 path): size ripple, FixupBinary start 0x1001c700 (+0x10), 1.3 46.7%. Reverted.
 - 2026-12-02 gfx-e Material_FinishLoadingTexdef bool-loaded single exit: alone 394 -> 419 (FixupBinary), FinishLoadingTexdef exact; 'loaded = true' default + if (!image) loaded = false: FixupBinary 336 B size change. Reverted.
+2026-12-02 gfx-d RB_TessSunBillboardDx7 1.3 clip sum as (m1*s1 + m2*s2) + m0*s0 and scale*clip[i] written out (retail fld m2 first, fld scale first): fully inert (49), operand order not from source order. Reverted.
+2026-12-02 gfx-d RB_TessXModelSkinnedCached 1.3 'int stride = renderer; stride = stride == 2 ? 36 : 64;' (retail shares edi for renderer+stride): inert (75). Reverted.
+2026-12-02 gfx-d RB_DrawTextQuad 1.3 y1/y2 as width[1] then += org[1] (retail loads width first): 37 -> 39, total -2. Reverted.
 2026-12-02 gfx-c round 2 (base after gfx/13 merge 1840753 99.206%): R_MarkFragments dists[4] z,y,x write-out alone: 1035, 99.191%. It fixes the dists[4] order and the pointIndex-loop slot pair (0x10/0x14), but flips the loop dot (fld [ebx+4] first, retail [ebx]) and later fld/fmul operand orders. DotProduct(points[0], normals[4]): identical (c2 canonicalizes). Plus the loop dot written out x,y,z: size change (46.6%).
 2026-12-02 gfx-c R_MarkFragments dists[4] z,y,x + edge01/edge21/scaledNormal block-scoped in the tri loop: same as dists[4] alone (1035). Reverted. 5 builds, parked. Next: what pins the pointIndex-loop dot order once dists[4] changes (maybe normals[4] via VectorCopy vs axis[0] directly).
 2026-12-02 gfx-c R_PointLightRanksBefore int return + retail compare + deltaA declared at its use (own statement): 165 -> 166, 99.206 -> 1840750 (-3). Reverted.
@@ -5951,6 +5959,9 @@ Reverted all.
 2026-12-02 gfx-c R_ProjectPortal x accumulated directly in screenSpaceWinding[index][0] (array the only spelling, *= invW): identical (352). Reverted.
 2026-12-02 gfx-c R_DrawShadowCookies retail first is a byte (sete [esp+3]); bool first on current base: 832 (-16, 50.3%); + clearColor via Vector4Set: identical 832. Retail stores clearColor as 4 immediates after the count load and has no zero register; ours holds 0.5 in eax and 0 in ebx/ebp. Reverted.
 2026-12-02 gfx-c KEPT R_DpvsPlaneSetDist: coeffs[3] = dist - DotProduct(point, coeffs) (local, point first): SetDistAndSides 12 -> 8, SetDist 6 unchanged, 1.3 1840753 -> 1840757.
+2026-12-02 gfx-d RB_TessSunBillboardDx7 1.3 column pointer local (column[8]*sun[2] + column[4]*sun[1] + column[0]*sun[0]): inert (49). Reverted. Note: gfxow.sh needs an absolute TREE path and a short prefix (cave < 688 B: '?RB_TessXModelSki' fits, '?RB_TessXModelSkinnedC' does not).
+2026-12-02 gfx-d R_SkinCachedVerticesDx7 1.3 normal copy locals before AxisTransformVector: z,y,x inert (44); x,z,y 50. Retail slots n0 0x14, n1 0x18, n2 0x1c with n2 loaded first; ours n1/n2 swapped. Reverted.
+2026-12-02 gfx-d RB_TessXModelSkinnedCached colour walk (gfxow '?RB_TessXModelSki'): pop order xsurf, stride, renderer temp (n3 0x16), buffer; renderer temp is a nameless node popped after stride, so it cannot take stride's edi. Lever: make the renderer value a node popped before stride (not yet found; local/same-var forms inert).
 2026-12-02 gfx-c R_DpvsPlaneSetDist written out point[k]*coeffs[k] x,y,z: 1840426 (-331, 175 fns). Reverted. Standalone SetDist copy (6) still loads coeffs first on all three terms.
 2026-12-02 gfx-c R_AddStaticModelWithCull if (!outside) { store; publish } form: identical (143). Reverted.
 2026-12-02 gfx-c R_AddBevelPlanes VectorCopy(bevelVerts[0], bevelVerts[4]) moved after R_GetSidePlaneNormals (callee never reads [4]): 231 -> 352. Reverted.
@@ -5961,3 +5972,6 @@ Reverted all.
 - KEPT 2026-12-02 gfx-e: Material_FixupBinary constants pointer local assigned first, then stored (same lever as textures): FixupBinary exact, +8 B.
 - 2026-12-02 gfx-e R_DrawConsoleText without stringRemaining (&maxChars) retested after the Image_Register fix: still 480 B (16 short), 44.6%. Reverted.
 - 2026-12-02 gfx-e Image_GenerateCubemapFunction origin declared inside the face loop: identical (166). Reverted.
+2026-12-02 gfx-d R_SkinCachedVerticesDx7 1.3 normal copy locals y,z,x (the R_SkinCachedVertices form): 44 -> 36 KEPT (1.3 +8). y,x,z 46; z,x,y 52.
+2026-12-02 gfx-d R_WaterFFT 1.3 loop tests as 'water->N != (1 << log2N)' and log2M declared (= 0) after the first loop: 49 -> 10 KEPT (1.3 1841014 -> 1841053).
+2026-12-02 gfx-d R_WaterFFT 1.3 column loop as FFT(H + column, ...) (no columnData walker): 10 -> 0, R_WaterFFT exact KEPT (1.3 1841053 -> 1841063).
