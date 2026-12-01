@@ -5990,3 +5990,8 @@ Reverted all.
 2026-12-02 gfx-c R_PUBLISH_STATIC_MODEL ent local before sceneEnt (retail computes entities[] first): Direct 58 / WithCull 143 identical. Reverted.
 2026-12-02 gfx-c R_PortalClipPlanes 0.001f - DotProduct(winding[index], plane->coeffs) on the new base: identical (2). Reverted.
 2026-12-02 gfx-c R_FilterEntityIntoCells_r split test as maxs[t] > localMins[t]: 24 -> 32. Reverted.
+2026-12-02 gfx-d R_SkinCachedVerticesDx7 1.3 on the y,z,x copy: retail param order (axis, smodelIndex, baseVert, normalAxis, vertCount, src, material, out): fn 36 -> 33 but caller R_SkinStaticModelCachedCmd 26 -> 30, total 1841063 -> 1841062. Reverted (net -1).
+2026-12-02 gfx-d cmp-operand sweep over every differing fn (fnd side, swapped cmp pair on the same line): only Image_LoadWavelet (lane D) and Com_Filter (call-order swap of the two toupper calls, already in TRIED 11-28). No lane-E hit.
+2026-12-02 gfx-d RB_RenderDrawSurfList 1.3 'bool mergeable; if (entityIndex == previousEntity) mergeable = true; else {...}' (retail sets cl=1 only on the equal path): 234 -> 892, total -686. Reverted.
+2026-12-02 gfx-d R_SkinCachedVerticesDx7 1.3 params (axis, smodelIndex, normalAxis, baseVert, vertCount, src, material, out): Dx7 36 -> 32, caller R_SkinStaticModelCachedCmd 26 -> 29, net +1 (1841527). KEPT. TRIED-5742 order (baseVert before normalAxis): 33/30, net -1.
+2026-12-02 gfx-d RB_RenderDrawSurfList 1.3 'bool mergeable = true;' moved above 'ignored = false;': inert (234). Reverted.
