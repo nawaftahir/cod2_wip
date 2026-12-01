@@ -6001,3 +6001,5 @@ Reverted all.
 2026-12-02 gfx-c R_StaticModelBounds dot declared in the vertex loop: identical (33).
 2026-12-02 gfx-c R_StaticModelBounds + 'const vec3_t *a = axis' alias: 33 -> 41. Reverted.
 2026-12-02 gfx-c R_PointLightRanksBefore 'const float *posA = a->position' alias: identical (165).
+2026-12-02 gfx-c R_MarkFragments 'const float *normal = axis[0]' for scaledDot: 769 -> 1026. Reverted.
+2026-12-02 gfx-c R_CellSurfaces 'GfxWorld *world = rgp.world' alias: identical (91).
