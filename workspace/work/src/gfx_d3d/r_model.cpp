@@ -1390,7 +1390,7 @@ void R_SkinXModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex)
     sceneEnt->surfCount = surfaceCount;
     if (r_xdebug->current.integer)
     {
-        ri.DObjSetModel(rg.modelDObj, sceneEnt->u.model);
+        ri.DObjSetModel(rg.modelDObj, model);
         R_DebugModelSurfaces(sceneEnt, ent, rg.modelDObj);
     }
     if (!needSkinningSurf)
