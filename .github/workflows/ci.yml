@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: ${{ !startsWith(github.ref, 'refs/heads/radiant/web/') }}
 
 env:
-  IMAGE: ghcr.io/nawaftahir/cod2-radiant-msvc71@sha256:be71e0d2b7f7e51a873c472e81872d0aa125a4fe5b2a4522bf8abb247b45008f
+  IMAGE: ghcr.io/nawaftahir/cod2-radiant-msvc71@sha256:2402409f7e243352c3bad977221eac0d7671947bc083c2d129dc7fee4d71d803
 
 jobs:
   gate:
@@ -52,6 +52,9 @@ jobs:
           docker pull "$IMAGE"
       - name: Full retail source gate
         run: |
+          # Perforce API libs ship in the private image (untracked in git)
+          docker run --rm --platform linux/386 -v "$PWD:/w" -w /w "$IMAGE" \
+            sh -c 'mkdir -p toolchain/p4api && cp /opt/p4api/*.lib toolchain/p4api/ && chown -R '"$(id -u):$(id -g)"' toolchain/p4api'
           docker run --rm --platform linux/386 -v "$PWD:/w" -w /w \
             -e METER_BASELINE=/w/build/baseline.json -e RADIANT_CI_NO_NOTIFY=1 \
             "$IMAGE" python3 -u tools/ci_gate.py
