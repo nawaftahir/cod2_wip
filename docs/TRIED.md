@@ -6148,3 +6148,4 @@ Reverted all.
 2026-12-02 gfx-b R_SkinSceneDObj without the size local (cursor - surfBuffer at each use): size +16, drift 49.0. Reverted.
 2026-12-02 gfx-b R_SkinSceneDObj loop driven by size alone (surfBuffer + size, no cursor): 390 -> 442. Reverted.
 2026-12-02 gfx-b R_AddXModelSurfaces without the count local (result folded into triCount): 175 -> 221. Reverted.
+2026-12-02 gfx-b R_SkinXSurfaceBlendedDx7 'GfxVertexDx7 *dst = out' alias for the memcpy target: 17 -> 13, 1.3 1842102 -> 1842106. Kept. v6 + Rigid without its dst copy: Rigid shrinks (128), drift.
