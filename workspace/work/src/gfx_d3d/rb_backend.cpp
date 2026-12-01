@@ -2578,22 +2578,23 @@ static void RB_DrawTextQuad(const Material *material, const float *org,
 void RB_DrawTextInSpace(const char *text, Font_s *font, const float *org,
     const float *xPixelStep, const float *yPixelStep, GfxColor color)
 {
+    const float *yStep = yPixelStep;
     const Material *material = font->material;
     RB_SetMatricesForView(backEnd.viewParms);
     float start[3];
     for (int axis = 0; axis < 3; ++axis)
         start[axis] = org[axis] - xPixelStep[axis] * 0.5f;
     for (int axis = 0; axis < 3; ++axis)
-        start[axis] -= yPixelStep[axis] * 0.5f;
+        start[axis] -= yStep[axis] * 0.5f;
     while (*text)
     {
         unsigned int letter = ri.SEH_ReadCharFromString(&text, 0);
         Glyph *glyph = R_GetCharacterGlyph(font, letter);
         float pos[3], width[3], height[3];
         VectorMA(start, glyph->x0, xPixelStep, pos);
-        VectorMA(pos, glyph->y0, yPixelStep, pos);
+        VectorMA(pos, glyph->y0, yStep, pos);
         VectorScale(xPixelStep, glyph->pixelWidth, width);
-        VectorScale(yPixelStep, glyph->pixelHeight, height);
+        VectorScale(yStep, glyph->pixelHeight, height);
         RB_DrawTextQuad(material, pos, width, height, glyph, color);
         VectorMA(start, glyph->dx, xPixelStep, start);
     }
