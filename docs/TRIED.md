@@ -5938,3 +5938,6 @@ Reverted all.
 - 2026-12-02 gfx-e Image_GenerateCubemapFunction volatile rowOffset (after right/up fix): VectorMA(rowBase, row + 0.5f, up, direction) replacing copy+adds: 768 (-32, size); plain `rowOffset = row + 0.5f`: 784 (-16); `row + 0.5` (double): same 784; rowOffset at fn scope: same 784. Reverted. Retail row block: rowBase[0..1] fld'd onto x87, rowBase[2] copied as int to direction[2], rowOffset fstp to [esp+0x3c] and used as fmul memory operand, direction[0/1] = up*ro + st, direction[2] += up[2]*ro. The memory round trip still needs a real cause.
 - 2026-12-02 gfx-e R_DownsamplePixelData: inner loop as `int next = ...; while (next <= 0) { ...; next += newSize; }`: fn identical (177). Reverted.
 - 2026-12-02 gfx-e R_DownsamplePixelData: next = residual - oldSize + newSize: identical. Reverted.
+2026-12-02 gfx-d RB_TessSunBillboardDx7 1.3 clip sum as (m1*s1 + m2*s2) + m0*s0 and scale*clip[i] written out (retail fld m2 first, fld scale first): fully inert (49), operand order not from source order. Reverted.
+2026-12-02 gfx-d RB_TessXModelSkinnedCached 1.3 'int stride = renderer; stride = stride == 2 ? 36 : 64;' (retail shares edi for renderer+stride): inert (75). Reverted.
+2026-12-02 gfx-d RB_DrawTextQuad 1.3 y1/y2 as width[1] then += org[1] (retail loads width first): 37 -> 39, total -2. Reverted.
