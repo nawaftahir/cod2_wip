@@ -3015,3 +3015,5 @@ addr	size	source	symbol	name	tag
 0x004f334d	12	src/	?IndexFromPImgThunkData@@YAIPBU_IMAGE_THUNK_DATA32@@0@Z	IndexFromPImgThunkData	SUPPORTED
 0x004f3359	18	src/	?CountOfImports@@YAIPBU_IMAGE_THUNK_DATA32@@@Z	CountOfImports	SUPPORTED
 0x004f336b	13	src/	??2ULI@@SAPAXI@Z	??2ULI@@SAPAXI@Z	SUPPORTED
+0x00449bd0	102	src/radiant/XYWnd.cpp	?OnLButtonDown@CXYWnd@@IAEXIVCPoint@@@Z	CXYWnd::OnLButtonDown	SUPPORTED
+0x0044a030	149	src/radiant/XYWnd.cpp	?OnRButtonDown@CXYWnd@@IAEXIVCPoint@@@Z	CXYWnd::OnRButtonDown	SUPPORTED

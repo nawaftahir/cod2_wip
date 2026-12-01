@@ -498,10 +498,9 @@ struct CMainFrameXYView
 // 0x00449bd0: Q3Radiant CXYWnd::OnLButtonDown.
 void CXYWnd::OnLButtonDown(UINT nFlags, CPoint point)
 {
-    CMainFrameXYView *frame = reinterpret_cast<CMainFrameXYView *>(g_pParentWnd);
-    if (frame->m_pActiveXY)
-        frame->m_pActiveXY->m_bActive = false;
-    frame->m_pActiveXY = this;
+    if (reinterpret_cast<CMainFrameXYView *>(g_pParentWnd)->m_pActiveXY)
+        reinterpret_cast<CMainFrameXYView *>(g_pParentWnd)->m_pActiveXY->m_bActive = false;
+    reinterpret_cast<CMainFrameXYView *>(g_pParentWnd)->m_pActiveXY = this;
     if (this)
         m_bActive = true;
     if (ClipMode() && !RogueClipMode())
@@ -643,23 +642,27 @@ void FUN_00449ff0(brush_t *to, brush_t *from)
 // 0x0044a030: Q3Radiant CXYWnd::OnRButtonDown.
 void CXYWnd::OnRButtonDown(UINT nFlags, CPoint point)
 {
-    CMainFrameXYView *frame = reinterpret_cast<CMainFrameXYView *>(g_pParentWnd);
-    if (frame->m_pActiveXY)
-        frame->m_pActiveXY->m_bActive = false;
-    frame->m_pActiveXY = this;
+    if (reinterpret_cast<CMainFrameXYView *>(g_pParentWnd)->m_pActiveXY)
+        reinterpret_cast<CMainFrameXYView *>(g_pParentWnd)->m_pActiveXY->m_bActive = false;
+    reinterpret_cast<CMainFrameXYView *>(g_pParentWnd)->m_pActiveXY = this;
     if (this)
         m_bActive = true;
     m_ptDown = point;
     m_bRButtonDown = true;
-    if (dword_01233b64->m_nMouseButtons == 3 && (GetKeyState(VK_CONTROL) & 0x8000))
+    if (dword_01233b64->m_nMouseButtons == 3)
     {
-        if (!ClipMode())
+        if ((GetKeyState(VK_CONTROL) & 0x8000))
         {
-            SetClipMode(true);
-            g_bRogueClipMode = true;
+            if (ClipMode())
+                DropClipPoint(nFlags, point);
+            else
+            {
+                SetClipMode(true);
+                g_bRogueClipMode = true;
+                DropClipPoint(nFlags, point);
+            }
+            return;
         }
-        DropClipPoint(nFlags, point);
-        return;
     }
     OriginalButtonDown(nFlags, point);
 }
