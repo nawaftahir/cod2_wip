@@ -6277,3 +6277,6 @@ No real helper found; nothing restored. The 0.125 slot stays open: no source in 
 2026-12-02 gfx-c R_SkinSceneDObj skinCmd.surfCount from sceneEnt->surfCount: identical (385).
 2026-12-02 gfx-c R_SkinSceneDObj frontend cmd selector reads sceneEnt->surfCount: 385 -> 389. Reverted.
 2026-12-02 gfx-c R_SkinSceneDObj matOffset loop bound sceneEnt->surfCount: 385 -> 375, 1.3 1842138 -> 1842148. Kept.
+2026-12-02 gfx-c R_SkinSceneDObj skinCmd.surfCount re-read on top of the bound re-read: 375 -> 378. Reverted.
+2026-12-02 gfx-c R_SkinXModel surfCount store before the memcpy: 1842148 -> 1842141. Reverted.
+2026-12-02 gfx-c R_SkinSceneDObj surfCount stored before the memcpy: 375 -> 374, 1.3 1842148 -> 1842149. Kept.

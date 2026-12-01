@@ -1500,8 +1500,8 @@ skinned:
         return;
     }
     sceneEnt->surfs = (surfaceType_t *)(frontEndDataOut->surfsBuffer + offset);
-    memcpy(sceneEnt->surfs, surfBuffer, size);
     sceneEnt->surfCount = surfaceCount;
+    memcpy(sceneEnt->surfs, surfBuffer, size);
     if (r_xdebug->current.integer)
         R_DebugModelSurfaces(sceneEnt, ent, sceneEnt->u.obj);
     if (boneCount == 1)
