@@ -6299,3 +6299,4 @@ No real helper found; nothing restored. The 0.125 slot stays open: no source in 
 - RB_TessXModelSkinnedCached: log first, cold block already reads tess.material; diff = registers for the renderer value and backEndData chain.
 - R_RecoverLostDevice: diff = retail 3 B alignment pad (lea esp,[esp+0]) before the RB_CalcSunSpriteSamples call after the r_xxx dvar block, i.e. a jump target ours does not align.
 Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSurface test 263; stride as `!= 2 ? 64 : 36` 78. Reverted.
+2026-12-02 gfx-b round 18 on merged gfx/13 3abc1c53 (base itself drifts: 813904 43.865%, PreSkinStatic at 0x1001f480 diff 465), all reverted: PreSkinStatic fresh `byte *dst = surfPos` in cached path and in uncached path: both inert (465, same total); AddXModelSurfaces ent declared late before debug call: total 808293, fn 283; ent re-read scene.def.entities[entIndex].origin: total 808295, fn 281 (both lower total than base).
