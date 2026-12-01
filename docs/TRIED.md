@@ -5908,3 +5908,8 @@ Reverted all.
 2026-12-02 gfx-b R_SkinXSurfaceBlended 'if (weights) {...} else ++in;' (retail falls through into the weighted path): fn size changes, 1.3 48.511% drift. Reverted.
 2026-12-02 gfx-b R_SkinXSurfaceBlendedDx7Sse 'in' declared before 'remaining' (retail reads verts first): fn 342 unchanged, 1.3 1840682 -> 1840663. Reverted.
 2026-12-02 gfx-b R_PreSkinStaticSurface (141 B; retail surfaceIndex in edi, out in esi, ours swapped): skinned 'out' declared at fn top: inert. Reverted.
+2026-12-02 gfx-b R_PreSkinStaticSurface GfxStaticSurface *surface local hoisted to after the material store: 141 -> 406 B, 1.3 1840682 -> 1840404. Reverted.
+2026-12-02 gfx-b XSurfaceGetVerts pos local in the rigid loop only: 200 -> 202, total -2. Reverted.
+2026-12-02 gfx-b R_SkinXSurfaceSkinned: boneOffset declared before out (assigned after): inert. Dx7 branch inverted (boneOffset != -1 -> RigidDx7 first, else-if chain): inert. Callers unchanged (R_SkinXModelSurface 1). Reverted.
+2026-12-02 gfx-b R_PreSkinStaticSurface cached-path pointer formed before the cachedLods test: inert. Reverted.
+2026-12-02 gfx-b XSurfaceGetVerts rigid vertCount assigned before the for: inert. boneOffset local dropped from the test (surf->boneOffset != -1, re-read inside): fn shrinks 736 -> 704, drift 51.1%. Reverted.
