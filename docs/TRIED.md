@@ -5983,3 +5983,5 @@ Reverted all.
 2026-12-02 gfx-d R_WaterFFT 1.3 column loop as FFT(H + column, ...) (no columnData walker): 10 -> 0, R_WaterFFT exact KEPT (1.3 1841053 -> 1841063).
 - 2026-12-02 gfx-e R_DownsampleMipMapBilinear: srcPos/dstPos set before the early return: call convention now retail (dst in eax, srcHeight on the stack; R_WaterMipmaps exact, frame 0x24 vs retail 0x28) but fn 257 -> 283, net -19 B (99.248 -> 99.247). Plus a dstRowPitch local: +16 size. Reverted; lead: this convention plus retail's early dstWidth*texelPitch slot.
 - 2026-12-02 gfx-e R_DownsampleMipMapBilinear retail convention form + rowIndex * (texelPitch * (srcWidth >> 1)): same 283. Reverted.
+- 2026-12-02 gfx-e Image_LoadWavelet mip loop compares variable-first (decode.width > dimension ...): identical (441). Reverted.
+- 2026-12-02 gfx-e R_DownsampleMipMapBilinear convention form + dstRowPitch: block-scoped in the if (before the row loop): 368 B size change; at fn scope with `dst + dstRowPitch * rowIndex`: product now computed early like retail but the convention flips back (srcHeight in eax) and 368 B. Reverted. Any separate product local costs +16 here.
