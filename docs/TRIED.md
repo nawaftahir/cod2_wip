@@ -6335,3 +6335,9 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 | R24 | RB_RenderDrawSurfList: flagged (loop-header) labels logged, ours = one (0x97/0x9b); retail and ours both have only the one loop-head pad (lea ecx,[ecx+0]) | alignment is not the 234 B cause; it is block layout | no edit |
 | R24 | R_RecoverLostDevice calls R_OptimizeAllModels (Mac decompile) instead of R_FinishLoadingModels | inert 34 | reverted |
 | R25 | read c2 writers 0x10718a2e / 0x10731249 | loop restructure + flag inheritance on block fold; no source shape on the R_RecoverLostDevice path | parked |
+2026-12-02 gfx-c ternary sweep: R_AddBevelPlanes projected[0]/[1] ternaries as if/else: identical (base 1842371).
+2026-12-02 gfx-c ternary sweep: R_FrustumClipPlanes axisSign as if/else: identical (13).
+2026-12-02 gfx-c ternary sweep: R_FilterEntityIntoCells_r 'front == back ? front : -2' as if/else result: identical (24).
+2026-12-02 gfx-c ternary sweep: R_CreateSmodelCacheVertexBuffer size ternary as if/else local: identical (already exact).
+2026-12-02 gfx-c ternary sweep: R_DpvsPlaneSetDistAndSides sides as an if/else loop: AddBevelPlanes 177 -> 453, CreateOccluderEdgePlane 11 -> 87. Reverted.
+2026-12-02 gfx-c ternary sweep: R_DpvsPlaneSetDistAndSides sides as three if/else: AddBevelPlanes 177 -> 181. Reverted. r_marks has no runtime ternaries; r_light/r_staticmodel_load_obj ternaries are in matched fns.
