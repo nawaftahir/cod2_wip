@@ -6209,3 +6209,4 @@ All reverted.
 2026-12-02 gfx-b R_SkinSceneDObj R_PreSkinXSurface gets sceneEnt->u.obj: size -16, drift. Reverted.
 2026-12-02 gfx-b R_SkinXModel XModelGetBasePose(sceneEnt->u.model): size +16, drift 43.9. Reverted.
 2026-12-02 gfx-b R_SkinXModel xdebug DObjSetModel gets sceneEnt->u.model: 339 -> 331, 1.3 1842129 -> 1842137. Kept.
+2026-12-02 gfx-b R_SkinXModel XModelBad debug path DObjSetModel(sceneEnt->u.model): size +16, drift. Reverted.
