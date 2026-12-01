@@ -278,7 +278,7 @@ void FUN_00433da0();
 extern int DAT_005909fc;
 extern const char *DAT_00590a08[];
 extern int DAT_012334bc;
-extern "C" void FUN_00409690(const char *text);
+void ShowInfoDialog(const char *pText);
 extern int DAT_012335bc;
 extern CWnd DAT_012335a0;
 patchMesh_t *SinglePatchSelected();
@@ -307,7 +307,8 @@ void FUN_00436170();
 void FUN_004369b0();
 #define PREFS_BYTE(off) (*(unsigned char *)((char *)dword_01233b64 + (off)))
 
-bool FUN_00436dc0(const float *origin, const float *dir, patch_t *pm, float *t, int *y, int *x, int a, int b);
+bool FUN_00436dc0(const float *origin, const float *dir, patch_t *patch, float *dist, int *row, int *col, unsigned char *hitInfo, float *normal);
+int PlaneFromPoints(float plane[4], const float a[3], const float b[3], const float c[3]);
 void FUN_00437730(const float *origin, const float *dir);
 void Undo_AddBrush(brushdef_t *brush);
 struct trace_t { brush_t *brush; void *face; float dist; bool selected; int field_10[3]; };
@@ -2221,8 +2222,6 @@ void FUN_0042af50(float offset)
 }
 
 extern bool FUN_0044f630(brushdef_t *b);
-extern bool FUN_00436dc0(const float *origin, const float *dir, patch_t *patch, float *frac, int a5, int a6,
-                         unsigned char *hitInfo, int a8);
 
 bool FUN_0042af90(const float *origin, unsigned char *hitInfo, const float *dir, float *hit)
 {
@@ -4575,7 +4574,7 @@ void FUN_00433ad0()
     DAT_005909fc = 0;
     DAT_00590a04 = true;
     DAT_012334c0 = 1;
-    FUN_00409690(DAT_00590a08[0]);
+    ShowInfoDialog(DAT_00590a08[0]);
 }
 
 // Retail 0x00433da0: step the bend tool to its next state.
@@ -4586,7 +4585,7 @@ void FUN_00433da0()
     if (DAT_005909fc < 3)
     {
         DAT_005909fc++;
-        FUN_00409690(DAT_00590a08[DAT_005909fc]);
+        ShowInfoDialog(DAT_00590a08[DAT_005909fc]);
         if (DAT_005909fc == 1)
         {
             DAT_0109c528[2] = 0;
@@ -4696,7 +4695,7 @@ void FUN_00434040()
     DAT_00590a00 = 0;
     DAT_00590a04 = true;
     DAT_012334c0 = 0;
-    FUN_00409690(DAT_00590a1c[0]);
+    ShowInfoDialog(DAT_00590a1c[0]);
 }
 
 // Retail 0x00434190: natural or cap texturing on every selected patch, as one undo step.
@@ -5832,18 +5831,128 @@ void FUN_00437400()
     DAT_0123348c = -1;
 }
 
+// Retail 0x00436dc0: ray against a patch's drawn triangles; nearest hit past 2 units.
+#line 7080
+bool FUN_00436dc0(const float *origin, const float *dir, patch_t *pm, float *dist, int *row, int *col, unsigned char *hitInfo, float *normal)
+{
+    bool hit = false;
+    float best = 3.402823466e+38f;
+    float t, u, v, w;
+    float plane[4];
+    float color[4];
+    mesh_t *mesh;
+    int bestRow, bestCol, i, j;
+    drawVert_t *a, *b, *c, *d;
+
+#line 7087
+    assertText(pm, "pm");
+    assertText(pm->def, "pm->def");
+    mesh = (mesh_t *)pm->def->cache_3824;
+    if (!mesh)
+        return false;
+    bestRow = 0;
+    bestCol = 0;
+    for (j = 0; j < mesh->height - 1; j++)
+    {
+        for (i = 0; i < mesh->width - 1; i++)
+        {
+            int idx = mesh->width * j + i;
+            if ((pm->def->type_10 & 0x40) && (pm->def->ctrl[i][j].flags_34 & 1))
+            {
+                a = &mesh->verts[idx];
+                b = &mesh->verts[idx + 1];
+                c = &mesh->verts[idx + mesh->width + 1];
+                d = &mesh->verts[idx + mesh->width];
+            }
+            else
+            {
+                b = &mesh->verts[idx];
+                c = &mesh->verts[idx + 1];
+                a = &mesh->verts[idx + mesh->width];
+                d = &mesh->verts[idx + mesh->width + 1];
+            }
+            if ((FUN_00436bc0(c->xyz, b->xyz, 0, a->xyz, origin, dir, &t, &u, &v)
+                 || FUN_00436bc0(b->xyz, c->xyz, 0, a->xyz, origin, dir, &t, &v, &u))
+                && t > 2.0f)
+            {
+                hit = true;
+                if (best > t)
+                {
+                    if (normal)
+                    {
+                        PlaneFromPoints(plane, b->xyz, a->xyz, c->xyz);
+                        normal[0] = plane[0];
+                        normal[1] = plane[1];
+                        normal[2] = plane[2];
+                    }
+                    w = 1.0f - u - v;
+                    bestRow = i;
+                    best = t;
+                    bestCol = j;
+                    color[0] = a->color[0] * w + b->color[0] * u + c->color[0] * v;
+                    color[1] = a->color[1] * w + b->color[1] * u + c->color[1] * v;
+                    color[2] = a->color[2] * w + b->color[2] * u + c->color[2] * v;
+                    color[3] = a->color[3] * w + b->color[3] * u + c->color[3] * v;
+                }
+            }
+            if ((FUN_00436bc0(d->xyz, c->xyz, 0, a->xyz, origin, dir, &t, &u, &v)
+                 || FUN_00436bc0(c->xyz, d->xyz, 0, a->xyz, origin, dir, &t, &v, &u))
+                && t > 2.0f)
+            {
+                hit = true;
+                if (best > t)
+                {
+                    if (normal)
+                    {
+                        PlaneFromPoints(plane, c->xyz, a->xyz, d->xyz);
+                        normal[0] = plane[0];
+                        normal[1] = plane[1];
+                        normal[2] = plane[2];
+                    }
+                    w = 1.0f - u - v;
+                    bestRow = i;
+                    best = t;
+                    bestCol = j;
+                    color[0] = a->color[0] * w + d->color[0] * u + c->color[0] * v;
+                    color[1] = a->color[1] * w + d->color[1] * u + c->color[1] * v;
+                    color[2] = a->color[2] * w + d->color[2] * u + c->color[2] * v;
+                    color[3] = a->color[3] * w + d->color[3] * u + c->color[3] * v;
+                }
+            }
+        }
+    }
+    if (hit)
+    {
+        *dist = best;
+        if (row)
+            *row = bestRow;
+        if (col)
+            *col = bestCol;
+        if (hitInfo)
+        {
+            hitInfo[0] = I_fround(color[0]);
+            hitInfo[1] = I_fround(color[1]);
+            hitInfo[2] = I_fround(color[2]);
+            hitInfo[3] = I_fround(color[3]);
+        }
+    }
+    return hit;
+}
+
+
+#line 7119
 // Retail 0x00437730: pick the terrain patch edge under a ray and flip its diagonal.
 void FUN_00437730(const float *origin, const float *dir)
 {
     float t, bestT = 3.402823466e+38f;
-    int bestY = 0, y, x;
+    int bestY = 0, x, y;
     patchMesh_t *best = NULL;
     int bestX = 0;
     for (brush_t *b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
     {
         if (!b->patch || b->patch->def->type_10 != 0x40)
             continue;
-        if (FUN_00436dc0(origin, dir, b->patch, &t, &y, &x, 0, 0) && bestT > t)
+        if (FUN_00436dc0(origin, dir, b->patch, &t, &x, &y, 0, 0) && bestT > t)
         {
             bestT = t;
             bestY = y;
@@ -6804,7 +6913,7 @@ extern bool DAT_00590a05;
 extern const char *DAT_00590a08[];
 extern int DAT_012334bc;
 extern int DAT_012334c0;
-extern "C" void FUN_00409690(const char *text);
+void ShowInfoDialog(const char *pText);
 
 void FUN_00433b90()
 {

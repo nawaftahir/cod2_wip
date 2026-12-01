@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "MainFrm.h"
 
 class CDialogInfo : public CDialog
 {
@@ -14,6 +15,16 @@ protected:
 };
 
 CDialogInfo g_dlgInfo;
+extern CMainFrame *g_pParentWnd;
+
+void ShowInfoDialog(const char *pText)
+{
+    if (g_dlgInfo.GetSafeHwnd() == NULL)
+        g_dlgInfo.Create(CDialogInfo::IDD);
+    g_dlgInfo.m_wndInfo.SetWindowText(pText);
+    g_dlgInfo.ShowWindow(SW_SHOW);
+    g_pParentWnd->SetFocus();
+}
 
 void HideInfoDialog()
 {

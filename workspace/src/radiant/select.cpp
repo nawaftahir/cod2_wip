@@ -226,7 +226,7 @@ void OrientationDirToLocal(const orientation_t *or, const float *world, float *l
 bool FUN_00465d80(entity_t *ent, const char *key);
 char *ValueForKey(epair_t *&e, const char *key);
 bool FUN_00436bc0(const float *tri0, const float *org, int mode, const float *tri1, const float *pt, const float *nrm, float *outT, float *outU, float *outV);
-bool FUN_00436dc0(const float *origin, const float *dir, patch_t *patch, float *dist, int a, int b, int c, float *normal);
+bool FUN_00436dc0(const float *origin, const float *dir, patch_t *patch, float *dist, int *row, int *col, unsigned char *hitInfo, float *normal);
 faceRender_t *FUN_00458fa0(brush_t *b, const float *origin, const float *dir, float *dist, float *outNormal);
 bool FUN_0045b420(brush_t *b);
 int PlaneFromPoints(float plane[4], const float a[3], const float b[3], const float c[3]);
