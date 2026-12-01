@@ -6202,3 +6202,10 @@ Reverted all.
 - `-sine * halfHeight`: 77.
 All reverted.
 2026-12-02 gfx-d RB_DrawLines3D GAIN=2 walk ('?RB_DrawLin'; NAMES=1 + GAIN=2 overflows the cave at 688 B, so no names): 33 I / 65 P / 15 X integer picks only. The diff is x87 term order, which the walk does not cover. RB_GetObjectiveColorDx7: its diff is the known floor(float) copy-placement tie (TRIED 4867/4868), not built.
+2026-12-02 gfx-c R_AddStaticModelWithCull 'int level = stackLevel' param copy: fn identical (143), total +4 (tie). Reverted.
+2026-12-02 gfx-c R_AddStaticModelWithCull cullDist compare written 'dist > cullDist': identical (143).
+2026-12-02 gfx-c R_AddStaticModelToCell smodelIndex local dropped (expression used twice): size change (112). Reverted.
+2026-12-02 gfx-c R_PUBLISH_STATIC_MODEL 'if (entIndex < 0) break;' form: R_AddStaticModelDirect identical (58).
+2026-12-02 gfx-c R_AddWorldSurfaceWithCull bounds passed as tris->bounds[0]: identical (27).
+2026-12-02 gfx-c R_AddWorldSurfaceWithCull 'int level = stackLevel' copy: identical (27).
+2026-12-02 gfx-c R_FilterStaticModelIntoCells_r plane local taken before the localMins store: 31 -> 132. Reverted.
