@@ -1085,7 +1085,12 @@ static int R_PreSkinXSurface(GfxSceneEntity *sceneEnt, const DObj *obj,
     }
     out->skinnedCachedOffset = -1;
     {
-        int needed = (r_rendererInUse->current.integer == 2 ? 36 : 64) * xsurf->vertCount;
+        int stride;
+        if (r_rendererInUse->current.integer == 2)
+            stride = 36;
+        else
+            stride = 64;
+        int needed = stride * xsurf->vertCount;
         if (R_TEMP_SKIN->tempSkinPos + needed > 0xa00000)
         {
             if (dynamicSkinWarnFrame != frontEndDataOut->frameCount)
