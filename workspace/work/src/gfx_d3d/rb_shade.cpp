@@ -517,8 +517,8 @@ int RB_SetIndexData(const unsigned short *indices, int indexCount)
     int baseIndex = (unsigned int)offset >> 1;
     IDirect3DIndexBuffer9 *dxIb = dx.dynamicIndexBuffer->buffer;
 #if GFX_VERSION >= 13
-    // 1.3 retail 10038b10: offset alone selects the lock flags
-    DWORD flags = offset ? D3DLOCK_NOOVERWRITE : D3DLOCK_DISCARD;
+    // 1.3 retail 10038b10: the buffer use count selects the lock flags, as in RB_SetVertexData
+    DWORD flags = dx.dynamicIndexBuffer->used ? D3DLOCK_NOOVERWRITE : D3DLOCK_DISCARD;
 #else
     DWORD flags = !overflow && (dx.gpuSync || offset) ? D3DLOCK_NOOVERWRITE : D3DLOCK_DISCARD;
 #endif
