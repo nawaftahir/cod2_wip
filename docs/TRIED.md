@@ -5988,3 +5988,4 @@ Reverted all.
 - 2026-12-02 gfx-e Image_GenerateCubemapFunction rowOffset without volatile: macro-style `direction[i] = rowBase[i] + up[i] * (row + 0.5f)` and elementwise copy + plain `float rowOffset = row + 0.5f` + `+=`: both 768 (-32 size). Reverted. The volatile accounts for exactly retail's fstp/fmul-mem round trip; no plain form keeps rowOffset in memory.
 - KEPT 2026-12-02 gfx-e R_GetConsoleIcon: loop reads through a local copy 'const short *text = string' (return text + index): 276 -> 234, 1.3 99.255 -> 99.257%.
 - 2026-12-02 gfx-e R_DrawConsoleText: text local copy of string for the loop: identical; plus &maxChars (no stringRemaining): still 480 (16 short). R_GetConsoleIcon value via 'int value = entry; value &= 255': identical. Reverted.
+- 2026-12-02 gfx-e R_DownsamplePixelData: src read through a local copy (in): identical. Reverted.
