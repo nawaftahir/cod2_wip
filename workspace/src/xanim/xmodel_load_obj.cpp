@@ -39,58 +39,58 @@ void ConsumeQuat(const unsigned char **pos, short *out)
 
 void XModelCalcBasePose(XModelParts_s *modelParts)
 {
-	vec4_t tempQuat;
-	unsigned char *parentList;
-	DObjAnimMat *quatTrans;
-	int numBones, numRootBones;
-	float *trans;
+	int numRootBones;
 	short *quats;
-	parentList = modelParts->hierarchy->parentList;
+	float *trans;
+	XBoneHierarchy *hierarchy;
+	int numBones;
+	DObjAnimMat *quatTrans;
+	unsigned char *parentList;
+	vec4_t tempQuat;
+
+	hierarchy = modelParts->hierarchy;
+	parentList = hierarchy->parentList;
 	numBones = modelParts->numBones;
 	quats = modelParts->quats;
 	trans = modelParts->trans;
-
-
 	quatTrans = &modelParts->skel.Mat;
 	numRootBones = modelParts->numRootBones;
-	while (numRootBones)
+
+	for ( ; numRootBones; --numRootBones, ++quatTrans )
 	{
 		VectorClear(quatTrans->quat);
-		quatTrans->quat[3] = 1.0;
+		quatTrans->quat[3] = 1.0f;
 		VectorClear(quatTrans->trans);
-		quatTrans->transWeight = 2.0;
-		--numRootBones;
-		++quatTrans;
+		quatTrans->transWeight = 2.0f;
 	}
+
 	numRootBones = numBones - modelParts->numRootBones;
-	while (numRootBones)
+
+	while ( numRootBones )
 	{
 		tempQuat[0] = (float)quats[0] * 0.000030518509f;
 		tempQuat[1] = (float)quats[1] * 0.000030518509f;
 		tempQuat[2] = (float)quats[2] * 0.000030518509f;
 		tempQuat[3] = (float)quats[3] * 0.000030518509f;
-		QuatMultiply(tempQuat, quatTrans[-*parentList].quat, quatTrans->quat);
+
+		QuatMultiply(tempQuat, (quatTrans - *parentList)->quat, quatTrans->quat);
 		DObjCalcTransWeight(quatTrans);
+		MatrixTransformVectorQuatTrans(trans, quatTrans - *parentList, quatTrans->trans);
 
-
-
-
-
-
-
-
-
-
-		MatrixTransformVectorQuatTrans(trans, &quatTrans[-*parentList], quatTrans->trans);
 		--numRootBones;
 		quats += 4;
 		trans += 3;
 		++quatTrans;
 		++parentList;
 	}
+
 	memset(&modelParts->skel, 255, 0x10u);
 	memset(modelParts->skel.partBits.skel, 255, sizeof(modelParts->skel.partBits.skel));
 }
+
+
+
+
 XModelParts_s *XModelPartsLoadFile(XModel *model, const char *name, void *(*Alloc)(int))
 {
 	int fileSize;

@@ -211,8 +211,9 @@ unsigned int SL_FindStringOfLen(const char *str, unsigned int len)
 
 		prev = hash;
 		newIndex = entry->status_next & HASH_NEXT_MASK;
+		newEntry = &scrStringGlob.hashTable[newIndex];
 
-		for (newEntry = &scrStringGlob.hashTable[newIndex]; newEntry != entry; newEntry = &scrStringGlob.hashTable[newIndex])
+		while (newEntry != entry)
 		{
 #line 358
 			assert((newEntry->status_next & HASH_STAT_MASK) == HASH_STAT_MOVABLE);
@@ -240,6 +241,7 @@ unsigned int SL_FindStringOfLen(const char *str, unsigned int len)
 
 			prev = newIndex;
 			newIndex = newEntry->status_next & HASH_NEXT_MASK;
+			newEntry = &scrStringGlob.hashTable[newIndex];
 		}
 	}
 
