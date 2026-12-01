@@ -5886,3 +5886,4 @@ Reverted all.
 - 2026-12-02 R_StaticModelBounds 1.3 (fn 202): per-vertex `const float *v = vert` alias 201 (flips the dot0 term order, now reverse of retail; retail emits dot0 in exact source term and operand order); `const vec3_t *ax = axis` inert 202; dots as `dot = t0; dot += t1; dot += t2;` 204, with v alias 206; v alias in dot0 only 203. Reverted.
 - 2026-12-02 R_AddXModelSurfaces 1.3 (fn 175, sceneEnt/surface ebx/ebp swap): surfType local for both uses 224; xsurf local for the count adds: size change, drift. Reverted.
 - 2026-12-02 R_AddXModelSurfaces: sceneEnt->materials[index] read twice (no material local): inert 175. Reverted.
+- 2026-12-02 R_DownsamplePixelData (fn 177): inner-loop adds in 2,0,1 order 178; frac adds in 2,0,1 order: size change, drift. Reverted.
