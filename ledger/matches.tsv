@@ -1865,6 +1865,7 @@ addr	size	source	symbol	name	tag
 0x0046b550	96	src/radiant/map.cpp	?FUN_0046b550@@YA_NXZ	FUN_0046b550	UNNAMED
 0x0046b5b0	1017	src/radiant/map.cpp	?FUN_0046b5b0@@YAXXZ	FUN_0046b5b0	UNNAMED
 0x0046b9b0	91	src/radiant/map.cpp	?FUN_0046b9b0@@YAXXZ	FUN_0046b9b0	UNNAMED
+0x0046ba10	54	src/radiant/map.cpp	?FUN_0046ba10@@YA_NXZ	FUN_0046ba10	UNNAMED
 0x0046bb70	34	src/radiant/map.cpp	??A?$CSimpleStringT@D$0A@@ATL@@QBEDH@Z	CSimpleStringT::operator[]	SUPPORTED
 0x0046bba0	18	src/radiant/map.cpp	?FUN_0046bba0@@YAXPAUUNKNOWN_0046bba0@@PBM@Z	FUN_0046bba0	SUPPORTED
 0x0046bbc0	18	src/radiant/map.cpp	?FUN_0046bbc0@@YAXPAUUNKNOWN_0046bba0@@PAM@Z	FUN_0046bbc0	SUPPORTED

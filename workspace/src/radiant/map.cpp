@@ -1700,6 +1700,45 @@ void FUN_0046b9b0()
 	}
 }
 
+// any unsaved change in the map or an entered prefab; retail calls it out of line (0x47a890)
+#pragma auto_inline(off)
+bool FUN_0046ba10(void)
+{
+	if (DAT_010a4908)
+		return true;
+	for (int i = 0; i < DAT_012334f0; i++)
+	{
+		if (prefabStack[i].dirty)
+			return true;
+	}
+	return false;
+}
+#pragma auto_inline(on)
+
+void FUN_0045af00(brush_t *b);
+void FUN_00465580(entityInst_t *inst);
+
+#if 0
+// 0x0046ba50 (282 B)
+void FUN_0046ba50()
+{
+	FUN_0041d5e0(&active_brushes, va("%s - active_brushes", "before lost visuals"));
+	FUN_0041d5e0(&selected_brushes, va("%s - active_brushes", "before lost visuals"));
+	FUN_0041d930(&entityInsts, "before lost visuals");
+	for (int i = 0; i < DAT_012334f0; i++)
+	{
+		prefabLevel_t *lv = &prefabStack[i];
+		for (brush_t *b = lv->activeNext; b != &active_brushes; b = b->next)
+			FUN_0045af00(b);
+		for (entityInst_t *e = lv->instNext; e != &entityInsts; e = e->next)
+			FUN_00465580(e);
+	}
+	FUN_0041d5e0(&active_brushes, va("%s - active_brushes", "after lost visuals"));
+	FUN_0041d5e0(&selected_brushes, va("%s - active_brushes", "after lost visuals"));
+	FUN_0041d930(&entityInsts, "after lost visuals");
+}
+#endif
+
 // 0x0046bba0 (18 B)
 void FUN_0046bba0(UNKNOWN_0046bba0 *obj, const float *v)
 {
