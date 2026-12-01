@@ -5964,3 +5964,4 @@ Reverted all.
 2026-12-02 gfx-c KEPT R_AddBevelPlanes: bevel plane dist + sides via R_DpvsPlaneSetDistAndSides(&planes[planeCount], bevelVerts[index], 0.001f): 231 -> 177, 1.3 1840757 -> 1840812 (99.209%).
 2026-12-02 gfx-c R_AddBevelPlanes (on 5265ed79) bevel test DotProduct(windingNormals[v], coeffs): 177 -> 181. Reverted. Left: retail pushes the R_GetSidePlaneNormals args inside the 4th unrolled unproject.
 2026-12-02 gfx-d R_SkinCachedVerticesDx7 1.3 normal copy locals y,z,x (the R_SkinCachedVertices form): 44 -> 36 KEPT (1.3 +8). y,x,z 46; z,x,y 52.
+2026-12-02 gfx-d R_WaterFFT 1.3 loop tests as 'water->N != (1 << log2N)' and log2M declared (= 0) after the first loop: 49 -> 10 KEPT (1.3 1841014 -> 1841053).
