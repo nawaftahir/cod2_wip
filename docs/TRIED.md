@@ -6273,3 +6273,4 @@ All reverted.
 - KisakCOD: rb_backend 0.125 is the CoD4 glyph pop/resize in RB_DrawTextWithCursor, not CoD2; xmodel.cpp trace DIST_EPSILON 0.125 is a double, and there is no trace code in the gfx dll.
 - Folded constants: /O2 without fast fp does not fold x*0.5f*0.25f, so no rb_backend function in the level can carry a hidden 0.125.
 No real helper found; nothing restored. The 0.125 slot stays open: no source in the references explains retail's be34 owner.
+2026-12-02 gfx-c R_SkinXModel rigid command.surfCount = sceneEnt->surfCount (cold re-read): 1.3 1842125 -> 1842138, R_SkinXModel -> 335. Kept. Same in R_SkinSceneDObj: 385 -> 389. Reverted.
