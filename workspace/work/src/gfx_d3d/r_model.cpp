@@ -896,6 +896,7 @@ static void R_SkinXSurfaceBlendedDx7Sse(const XSurface *surface, const DObjSkelM
 
 static void R_SkinXSurfaceBlendedDx7(const XSurface *surface, const DObjSkelMat *bones, GfxVertexDx7 *out)
 {
+    GfxVertexDx7 *dst = out;
     const XVertexInfo *in = &surface->verts->v;
     int vertCount = surface->vertCount;
     for (int vertIndex = 0; vertIndex < vertCount; ++vertIndex)
@@ -926,7 +927,7 @@ static void R_SkinXSurfaceBlendedDx7(const XSurface *surface, const DObjSkelMat 
         }
         else
             ++in;
-        memcpy(&out[vertIndex], &vertex, sizeof(vertex));
+        memcpy(&dst[vertIndex], &vertex, sizeof(vertex));
     }
 }
 
