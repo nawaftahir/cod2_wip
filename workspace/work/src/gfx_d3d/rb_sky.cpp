@@ -250,6 +250,7 @@ static void RB_TessSunBillboard(float width, float height, GfxColor color)
         RB_TessSunBillboardDx7(width, height, color);
         return;
     }
+    float w = width, h = height;
     const D3DMATRIX *matrix = &backEnd.viewProjectionMatrix;
     const float *sun = ((const GfxSunWorldView *)rgp.world)->sun.sunFxPosition;
     float clip[4];
@@ -264,9 +265,9 @@ static void RB_TessSunBillboard(float width, float height, GfxColor color)
     RB_SetViewMatrix(&identity);
     GfxVertex *vertices = RB_SetTessQuad(color);
     float offset[3];
-    offset[0] = clip[3] * height;
     offset[1] = clip[3] * -0.001f;
-    offset[2] = clip[3] * width;
+    offset[0] = clip[3] * h;
+    offset[2] = clip[3] * w;
     for (int index = 0; index < 4; ++index)
     {
         vertices[index].xyzw[0] = clip[0];
