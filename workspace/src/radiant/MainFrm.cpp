@@ -331,7 +331,7 @@ extern bool DAT_012334f6;
 
 
 // 0x00411004
-void FUN_00441f80(int y, int x);
+void FUN_00441f80(int mx, int my);
 extern int DAT_01128da0;
 
 // 0x00411210

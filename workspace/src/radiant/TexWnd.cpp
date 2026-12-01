@@ -532,7 +532,7 @@ void Texture_ClearInUse(void)
     }
 }
 
-void FUN_00441f80(int y, int x);
+void FUN_00441f80(int mx, int my);
 extern int dword_01128da0;
 
 // 0x00441420 (23 B)
@@ -945,16 +945,16 @@ extern HWND dword_010bcd70;
 extern float dword_01128dc4;
 
 // 0x00441f80 (438 B), x and y come in registers
-void FUN_00441f80(int y, int x)
+void FUN_00441f80(int mx, int my)
 {
     TexIter iter;
-    int my = y + dword_01128da0;
+    my += dword_01128da0;
     FUN_00441750(&iter, dword_011298c4);
     while (FUN_004417f0(&iter))
     {
 #line 920
         assert(iter.radMat);
-        if (x >= iter.field_08 && x < iter.field_08 + iter.field_18
+        if (mx >= iter.field_08 && mx < iter.field_08 + iter.field_18
             && my >= iter.field_0c && my <= iter.field_0c + iter.field_1c + iter.field_24)
         {
             TexDef tex;
@@ -1022,7 +1022,7 @@ void FUN_00442200(int flags, int x, int y)
     dword_0109fdbc = pt.y;
     if (flags == 1 || flags == 5 || flags == 9)
     {
-        FUN_00441f80(y, x);
+        FUN_00441f80(x, y);
         if (dword_0109fdb4)
         {
             FUN_0043dff0();
