@@ -6143,3 +6143,8 @@ Reverted all.
 2026-12-02 gfx-d RB_DrawLines3D: walk not run; its diff is FP term order (no register pick involved), which the colour walk does not show.
 2026-12-02 gfx-d round 5: gfxow.sh now deletes ow.txt before each run (shared ~/gfx_tools/g13/ow/gfxow.sh line 4).
 2026-12-02 gfx-d RB_RenderDrawSurfList ignore-block placement (base 234). Inert (234): (a) rest of body wrapped in `if (!decal && has) { ignored = false; ... } else { ignored = true; continue; }`; (b) the same wrap with the tess call inside and no continue. Worse: `ignored = true; if (...) continue; ignored = false;` 880; `bool mergeable;` + `else mergeable = true;` on the entity test 892. Reverted. c2 gives the same layout for every equivalent if/else/continue shape. Not tried, because they change behaviour: the ignore test inside the entity-change branch, or after the entity block. Next: a different inline shape for RB_HasTechnique/RB_IsDecalHidden (the block comes from their exits) or a goto to one shared label.
+2026-12-02 gfx-b (clean base 99.279%) R_SkinXSurfaceSkinned without the surface local (modelSurface->surf.xsurf at each use): 154 -> 160. Same on v6 (BlendedSse dst, no flag): 192, drift. Reverted.
+2026-12-02 gfx-b R_PreSkinStaticSurface without the material local (re-read sceneEnt->materials[surfaceIndex]): size +64, drift 43.97. Reverted.
+2026-12-02 gfx-b R_SkinSceneDObj without the size local (cursor - surfBuffer at each use): size +16, drift 49.0. Reverted.
+2026-12-02 gfx-b R_SkinSceneDObj loop driven by size alone (surfBuffer + size, no cursor): 390 -> 442. Reverted.
+2026-12-02 gfx-b R_AddXModelSurfaces without the count local (result folded into triCount): 175 -> 221. Reverted.
