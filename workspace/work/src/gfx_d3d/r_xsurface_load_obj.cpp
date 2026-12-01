@@ -171,7 +171,12 @@ void XSurfaceOptimizeRigid(XModel *model, XSurface *surface, XVertexBuffer *surf
 
     if (surface->surfRigid.vb)
         return;
-    int size = surface->vertCount * (r_rendererInUse->current.integer == 2 ? 36 : 64);
+    int stride;
+    if (r_rendererInUse->current.integer == 2)
+        stride = 36;
+    else
+        stride = 64;
+    int size = surface->vertCount * stride;
     IDirect3DDevice9 *device = dx.device;
     hr = device->CreateVertexBuffer(size, 8, 0, D3DPOOL_DEFAULT, vb, 0);
     if (hr < 0)
