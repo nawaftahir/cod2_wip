@@ -286,7 +286,36 @@ extern int DAT_010bcd2c;
 extern float DAT_01128dc4;
 
 // 0x00411001
-class idCameraDef { public: bool load(const char *filename); void save(const char *filename); void buildCamera(); };
+// view of splines.h idCameraDef (splines.h does not build next to com_math.h)
+class idVec3_t { public: float x, y, z; };
+class idCameraDef {
+public:
+  bool load(const char *filename);
+  void save(const char *filename);
+  void buildCamera();
+  void setRunning(bool b) { cameraRunning = b; }
+  float getTotalTime() { return totalTime; }
+  void startCamera(long t);
+  bool getCameraInfo(long time, idVec3_t &origin, idVec3_t &direction, float *fv);
+  bool getCameraInfo(long time, float *origin, float *direction, float *fv) {
+    idVec3_t org, dir;
+    org.x = origin[0]; org.y = origin[1]; org.z = origin[2];
+    dir.x = direction[0]; dir.y = direction[1]; dir.z = direction[2];
+    bool b = getCameraInfo(time, org, dir, fv);
+    origin[0] = org.x; origin[1] = org.y; origin[2] = org.z;
+    direction[0] = dir.x; direction[1] = dir.y; direction[2] = dir.z;
+    return b;
+  }
+protected:
+  char *name;
+  int currentCameraPosition;
+  idVec3_t lastDirection;
+  bool cameraRunning;
+  void *cameraPosition;
+  char targetsEventsFov[0x58 - 0x1c];
+  float totalTime;
+};
+#line 290
 void FUN_00444a00();
 void FUN_00439160(int a);
 void FUN_00473f50();
@@ -430,7 +459,7 @@ BEGIN_MESSAGE_MAP(CMainFrame, CFrameWnd)
   ON_COMMAND(0x8092, FUN_0041ba10)
   ON_COMMAND(0x8094, FUN_0041ba40)
   ON_COMMAND(0x8150, FUN_0041c1d0)
-  ON_COMMAND(0x80ad, FUN_0041be80)
+  ON_COMMAND(0x80ad, FUN_0041be80) ON_COMMAND(0x80b0, OnSplineTest)
   ON_WM_MOUSEWHEEL()
   ON_COMMAND(0x81d6, FUN_00415240)
   ON_COMMAND(0x81d0, FUN_00415260)
@@ -4639,7 +4668,9 @@ void CMainFrame::FUN_0041be80()
   DAT_00597154->load("maps/test.camera");
   DAT_00597154->buildCamera();
 }
-
+// 0x0041bed0
+void CMainFrame::OnSplineTest() { long start = GetTickCount(); DAT_00597154->startCamera(start); float cycle = DAT_00597154->getTotalTime(); long msecs = cycle * 1000; long current = start; float lookat[3]; lookat[0] = lookat[1] = lookat[2] = 0; float dir[3]; while (current < start + msecs) { float fov; DAT_00597154->getCameraInfo(current, &g_pParentWnd->field_078c->m_Camera.origin[0], &dir[0], &fov); g_pParentWnd->field_078c->m_Camera.angles[1] = atan2(dir[1], dir[0]) * 180 / 3.14159; g_pParentWnd->field_078c->m_Camera.angles[0] = asin(dir[2]) * 180 / 3.14159; g_pParentWnd->UpdateWindows(3); current = GetTickCount(); } DAT_00597154->setRunning(false); }
+#line 4643
 // 0x0041bea0
 extern "C" void FUN_0041bea0() { DAT_00597154->save("maps/test.camera"); }
 
