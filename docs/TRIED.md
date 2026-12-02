@@ -6470,3 +6470,4 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 | R35 | R_PointLightRanksBefore distB via Vec3DistanceSq (B only), A explicit, bool + retail compare: inlined `dir` stays an aggregate and merges with deltaA | 165 | reverted |
 | R35 | R_PUBLISH_STATIC_MODEL: `XModel *model = instance->model;` local for the XModelGetName arg | Direct 58 -> 0, WithCull 59 -> 0, 1843560 -> 1843681 | KEPT |
 | R35 | publish block: `const char *name = ri.XModelGetName(...)` local: Direct 13 lines (base 13), DebugGlobals *debug local: 17 | - | reverted |
+| R35 | R_AddShadowReceivers (82, ecx/edx rotation from the material load on): techniqueSet/technique/surface locals, no material local, split continue, materialIndex local, merged `& 0x3ff`/`& 0xfff` outside the ternary (entIndex merged: size change), drawSurfCount split stores, shadowViewParms local: all identical | 28 lines | reverted |
