@@ -1013,14 +1013,7 @@ static int R_FinishLoadingAabbTrees_r(GfxAabbTree *tree, int totalTreesUsed)
     for (int childIndex = 0; childIndex < tree->childCount; ++childIndex)
     {
         totalTreesUsed = R_FinishLoadingAabbTrees_r(&tree->children[childIndex], totalTreesUsed);
-        const GfxAabbTree *child = &tree->children[childIndex];
-        for (int axis = 0; axis < 3; ++axis)
-        {
-            if (tree->mins[axis] > child->mins[axis])
-                tree->mins[axis] = child->mins[axis];
-            if (tree->maxs[axis] < child->maxs[axis])
-                tree->maxs[axis] = child->maxs[axis];
-        }
+        ExpandBounds(tree->children[childIndex].mins, tree->children[childIndex].maxs, tree->mins, tree->maxs);
     }
     return totalTreesUsed;
 }
