@@ -232,10 +232,10 @@ static void RB_TessSunBillboardDx7(float width, float height, GfxColor color)
     RB_ProjectionMatrixChanged();
     RB_SetViewMatrix(&identity);
     GfxVertexDx7 *vertices = RB_SetTessQuadDx7(color);
-    for (int index = 0; index < 4; ++index)
-    {
-        VectorCopy(clip, vertices[index].xyz);
-    }
+    VectorCopy(clip, vertices[0].xyz);
+    VectorCopy(clip, vertices[1].xyz);
+    VectorCopy(clip, vertices[2].xyz);
+    VectorCopy(clip, vertices[3].xyz);
     vertices[0].xyz[0] += width; vertices[0].xyz[1] += height; vertices[0].xyz[2] -= 0.001f;
     vertices[1].xyz[0] += width; vertices[1].xyz[1] -= height; vertices[1].xyz[2] -= 0.001f;
     vertices[2].xyz[0] -= width; vertices[2].xyz[1] -= height; vertices[2].xyz[2] -= 0.001f;
