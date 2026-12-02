@@ -231,8 +231,8 @@ static void R_SkinCachedVertices(const vec3_t *axis, const vec3_t *normalAxis,
         vertex->texCoord[1] = in->texCoordY;
         vertex->baseLightingCoords[0] = baseLighting[0];
         vertex->baseLightingCoords[1] = baseLighting[1];
-        { float yb = in->binormal[1]; float zb = in->binormal[2]; float xb = in->binormal[0]; AxisTransformVector(normalAxis, xb, yb, zb, vertex->binormal); }
-        { float yt = in->tangent[1]; float zt = in->tangent[2]; float xt = in->tangent[0]; AxisTransformVector(normalAxis, xt, yt, zt, vertex->tangent); }
+        { float yb = in->binormal[1]; float xb = in->binormal[0]; float zb = in->binormal[2]; AxisTransformVector(normalAxis, xb, yb, zb, vertex->binormal); }
+        { float yt = in->tangent[1]; float xt = in->tangent[0]; float zt = in->tangent[2]; AxisTransformVector(normalAxis, xt, yt, zt, vertex->tangent); }
     }
     R_UploadCachedVertices(baseVert, vertCount * sizeof(*out), out, sizeof(*out));
 }
@@ -289,7 +289,7 @@ static void R_SkinCachedVerticesDx7(const vec3_t *axis, int smodelIndex, const v
 /* Name unconfirmed. PINNED 1002b630/82: renderer dispatch, kept out of line
    (no callers) and inlined into R_SkinStaticModelCachedCmd. */
 void R_SkinCachedVerticesForRenderer(const vec3_t *axis, const vec3_t *normalAxis,
-    int smodelIndex, int baseVert, int vertCount, const XVertexInfo *src,
+    int baseVert, int vertCount, const XVertexInfo *src, int smodelIndex,
     const Material *material, SkinBuffers *skinBuffers)
 {
     if (r_rendererInUse->current.integer == 2)
@@ -313,8 +313,8 @@ void R_SkinStaticModelCachedCmd(SkinStaticModelCachedCmd *skinCmd, SkinBuffers *
     Vec3NormalizeTo(axis[0], normalAxis[0]);
     Vec3NormalizeTo(axis[1], normalAxis[1]);
     Vec3NormalizeTo(axis[2], normalAxis[2]);
-    R_SkinCachedVerticesForRenderer(axis, normalAxis, skinCmd->smodelIndex,
-        cached->baseVertIndex, surface->vertCount, (const XVertexInfo *)surface->verts,
+    R_SkinCachedVerticesForRenderer(axis, normalAxis, cached->baseVertIndex,
+        surface->vertCount, (const XVertexInfo *)surface->verts, skinCmd->smodelIndex,
         skinCmd->material, skinBuffers);
 }
 
