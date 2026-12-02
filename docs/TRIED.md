@@ -6407,3 +6407,17 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 | R29 | RB_RenderDrawSurfList sort decode via R_DecomposeSort (Mac helper, r_scene.cpp) | inert, bytes identical (cross-TU inline) | reverted |
 | R29 | RB_RenderDrawSurfList Mac nested mergeable if/else-if | 234 -> 819 | reverted |
 - 2026-12-02 gfx-e round 37 double-read lever sweep: no other byte/high-byte split in lane D or rb_* differing fns (R_GetConsoleString already exact; rb_logfile only). R_DownsampleMipMapBilinear (257; retail computes dstWidth*texelPitch into ebp right after the shifts, src in ebx): dstPos index as rowIndex * (texelPitch * (srcWidth >> 1)) or rowIndex * (srcWidth >> 1) * texelPitch: identical; rowIndex * texelPitch * dstWidth: 368 (+16). Reverted.
+| R30 | RB_RenderDrawSurfList `GfxEntity *entities` at function top, all uses | 234 -> 1185 | reverted |
+| R30 | RB_ExecuteRenderCommands deviceLost set as if / else-if | inert 328 | reverted |
+| R30 | RB_ExecuteRenderCommands deviceLost set via switch | 328 -> 331 | reverted |
+| R30 | RB_TessCylinderDx7 center[1..2] operand order endpos+origin | inert 163 | reverted |
+| R30 | RB_TessCylinderDx7 center via VectorAdd + VectorScale | size change | reverted |
+| R30 | RB_TessCylinderDx7 loop: first vertex tex1, color, tex0 right after its xyz (split chained stores) | 163 -> 74, +89 | KEPT 46593fcee |
+| R30 | RB_TessCylinderDx7 second vertex tex1, color, tex0 | 74 -> 65, +9 | KEPT |
+| R30 | RB_TessCylinderDx7 cap vertices per vertex: xyz, tex0, tex1, color (RB_TessCylinder shape) | 65 -> 30, +35 | KEPT |
+| R30 | RB_TessCylinderDx7 nextY before nextX (RB_TessCylinder form) | inert | reverted |
+| R31 | twin pairs in my files: no Dx7/DX9 pair with one side exact besides the cylinder (TessSunBillboard 113/49, SkinCachedVertices 134/32, GetObjectiveColorDx7 has no twin) | - | - |
+| R31 | R_SkinCachedVertices texCoord before normal (Dx7 order) | 134 -> 200 | reverted |
+| R31 | RB_TessSunBillboardDx7 VectorCopy loop -> four VectorCopy statements | 49 -> 45 | KEPT 544309678 |
+| R31 | RB_TessSunBillboardDx7 `scale * clip[i]` explicit | inert | reverted |
+| R31 | RB_ExecuteRenderCommands touchImages via if/else 1/0 | size change | reverted |
