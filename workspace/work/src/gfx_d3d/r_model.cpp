@@ -617,17 +617,18 @@ static void R_TransformRigidVertex(const float *position, const DObjSkelMat *bon
 static void R_TransformRigidVertexDx7(const float *position, const float *normal, GfxVertexDx7 *out, const DObjSkelMat *bone)
 {
     float d;
-    d = normal[0] * bone->axis[0][0];
-    d += normal[1] * bone->axis[1][0];
-    d += normal[2] * bone->axis[2][0];
+    const float (*axis)[4] = bone->axis;
+    d = normal[0] * axis[0][0];
+    d += normal[1] * axis[1][0];
+    d += normal[2] * axis[2][0];
     out->normal[0] = d;
     d = normal[0] * bone->axis[0][1];
     d += bone->axis[2][1] * normal[2];
     d += normal[1] * bone->axis[1][1];
     out->normal[1] = d;
-    d = normal[0] * bone->axis[0][2];
-    d += bone->axis[2][2] * normal[2];
-    d += bone->axis[1][2] * normal[1];
+    d = normal[0] * axis[0][2];
+    d += axis[2][2] * normal[2];
+    d += axis[1][2] * normal[1];
     out->normal[2] = d;
     d = position[2] * bone->axis[2][0];
     d += position[1] * bone->axis[1][0];
