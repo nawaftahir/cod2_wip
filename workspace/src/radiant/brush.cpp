@@ -2100,7 +2100,8 @@ void FUN_00459ae0(brushdef_t *b, face_t *f, bool shear)
             face_t *f2 = &def2->faces[j];
             for (i = 0; i < 3; i++)
             {
-                if (fabs(DotProduct(f->plane.normal, f2->planepts[i]) - f->plane.dist) > 0.01)
+                const float *n = f->plane.normal;
+                if (fabs(DotProduct(f2->planepts[i], n) - f->plane.dist) > 0.01)
                     break;
             }
             if (i == 3)
@@ -2121,9 +2122,10 @@ void FUN_00459ae0(brushdef_t *b, face_t *f, bool shear)
         winding_t *w = FUN_00455800(b, f2);
         if (!w)
             continue;
+        const float *n = f->plane.normal;
         for (i = 0; i < w->pointCount; i++)
         {
-            d = (float)(DotProduct(w->points[i], f->plane.normal) - f->plane.dist);
+            d = (float)(DotProduct(w->points[i], n) - f->plane.dist);
             if (d > -0.01 && d < 0.01)
                 break;
         }
@@ -2132,7 +2134,7 @@ void FUN_00459ae0(brushdef_t *b, face_t *f, bool shear)
             if (i == 0)
             {
                 const float *p = w->points[w->pointCount - 1];
-                d = (float)(DotProduct(p, f->plane.normal) - f->plane.dist);
+                d = (float)(DotProduct(p, n) - f->plane.dist);
                 if (d > -0.01 && d < 0.01)
                     i = w->pointCount - 1;
             }
@@ -2142,7 +2144,7 @@ void FUN_00459ae0(brushdef_t *b, face_t *f, bool shear)
                 i = 0;
             // see if the next point is on the plane as well
             const float *p = w->points[i];
-            d = (float)(DotProduct(p, f->plane.normal) - f->plane.dist);
+            d = (float)(DotProduct(p, n) - f->plane.dist);
             if (d > -0.01 && d < 0.01)
                 FUN_00459aa0(f2->planepts[1]);
             VectorCopy(w->points[i], f2->planepts[1]);
