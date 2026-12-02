@@ -85,7 +85,9 @@ static Bool R_PointLightRanksBefore(const GfxLight *b, const GfxLight *a)
 {
     float radiusB = b->position[3] * b->position[3];
     float radiusA = a->position[3] * a->position[3];
-    vec3_t deltaB, deltaA;
+    vec3_t delta[2];
+    float *deltaB = delta[0];
+    float *deltaA = delta[1];
     VectorSubtract(rg.viewOrg, b->position, deltaB);
     float distB = deltaB[2] * deltaB[2] + deltaB[1] * deltaB[1] + deltaB[0] * deltaB[0];
     VectorSubtract(rg.viewOrg, a->position, deltaA);
