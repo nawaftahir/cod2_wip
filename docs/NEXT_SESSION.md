@@ -1,6 +1,7 @@
 # Update 2026-12-02 (end of day)
-Last clean build (bdf92a3cd): 1.3 99.510%, 1.0 99.397%. Since then gfx/13 has lane 5 (RB_DrawLines3D, f6dcec8ed,
-+17 B in its own build), not clean-built. Lanes gfx/13-lb and gfx/13-l6 may hold unmerged commits: check `git log gfx/13..gfx/13-lb` and `..gfx/13-l6`.
+Merged at handoff (463d1b410): lanes 5, B, 6. Incremental 1.3 reads: lane B +103 (RB_TessXModelSkinnedCached exact,
+RB_GetObjectiveColorDx7 floorf), lane 6 +49 (Dx7Sse normalIn load, R_StaticModelBounds per-row alias), lane 5 +17.
+Clean build of 463d1b410 was running at handoff: CLEAN_LINE
 Start of day 99.331%. xhigh effort paid (night at low effort gave ~0).
 
 Read first: ~/gfx_tools/g13/lab/LEVERS_1202.md (13 source levers that paid today, each PINNED in KNOWLEDGE).
@@ -30,7 +31,13 @@ Open leads, in order:
    temp in the original; the rest of the diff is the register shift that follows.
 3. R_NearestPointOnWinding / R_FurthestPointOnWinding: one x87 operand swap in the last dot of each loop
    (retail `fld [plane+4]; fmul [pt]`). Client KNOWLEDGE section 26: a double conversion on one operand flips roles.
-4. Re-run the permsw batch on the FAITHFUL list (gfx-s2) now that builds are settled.
+4. R_TransformRigidVertexDx7: `const float (*axis)[4]` alias of bone->axis in normal rows 0 and 2 only = 28 -> 12 lines,
+   1.3 +16; 1.0 never checked, so it was reverted. Re-apply, check 1.0. Lever 12 is per row: sweep the 2^rows splits.
+5. Frame-size class: RB_TessSunBillboard (8 B bigger retail frame, whole diff) and R_CreateShadowCookie (4 B) share it.
+   Find what makes c2 reserve the extra slot (dead local, double temp, address-taken local) and both may fall.
+6. Pool order (after the code levers): 0.125f sits after 2*pi in retail, after 0.25 in ours (~10 fns x 2-4 B);
+   10.0f and 1/1024 swapped (RB_TessCylinder/Dx7, R_ImageList_f, 4 B each; cause in r_material_load_obj).
+7. Re-run the permsw batch on the FAITHFUL list (gfx-s2) now that builds are settled.
 Biggest 1.3 residue: R_LoadLightmaps, R_MarkFragments, R_DrawShadowCookies, R_SkinXSurfaceBlendedSse,
 R_CreateShadowCookie, Image_LoadWavelet, FFT, R_SkinSceneDObj (fnrank13.py for the live list).
 
