@@ -412,18 +412,18 @@ void R_StaticModelBounds(XModel *model, const vec3_t *axis, float *mins, float *
             vert = verts;
             do
             {
-                const float *v = vert;
-                dot = axis[1][0] * v[1] + v[0] * axis[0][0] + v[2] * axis[2][0];
+                const vec3_t *a = axis;
+                dot = (a[1][0] * vert[1] + vert[0] * a[0][0]) + vert[2] * a[2][0];
                 if (dot < mins[0])
                     mins[0] = dot;
                 if (maxs[0] < dot)
                     maxs[0] = dot;
-                dot = v[1] * axis[1][1] + axis[2][1] * v[2] + v[0] * axis[0][1];
+                dot = (vert[1] * a[1][1] + a[2][1] * vert[2]) + vert[0] * a[0][1];
                 if (dot < mins[1])
                     mins[1] = dot;
                 if (dot > maxs[1])
                     maxs[1] = dot;
-                dot = axis[1][2] * v[1] + v[2] * axis[2][2] + v[0] * axis[0][2];
+                dot = (a[1][2] * vert[1] + vert[2] * a[2][2]) + vert[0] * a[0][2];
                 if (dot < mins[2])
                     mins[2] = dot;
                 if (dot > maxs[2])
