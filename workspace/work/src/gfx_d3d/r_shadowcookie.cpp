@@ -245,8 +245,8 @@ GfxViewParms *R_AllocViewParms();
 static void R_CreateShadowCookie(const GfxViewParms *viewParms, int sourceCount,
     int entIndex, float fade, ShadowCookieList *shadows)
 {
-    GfxSceneEntity *sceneEnt = &scene.sceneEnts[entIndex];
     GfxEntity *ent = &scene.def.entities[entIndex];
+    GfxSceneEntity *sceneEnt = &scene.sceneEnts[entIndex];
     ri.CG_UsedDObjCalcPose(sceneEnt->cent);
     R_UpdateXModelBounds(sceneEnt, ent);
     vec3_t size;
