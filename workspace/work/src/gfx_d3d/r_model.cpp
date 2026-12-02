@@ -849,8 +849,9 @@ static void R_SkinXSurfaceBlendedDx7Sse(const XSurface *surface, const DObjSkelM
     while (remaining > 0)
     {
         const DObjSkelMat *bone = (const DObjSkelMat *)((const byte *)bones + in->boneOffset);
+        __m128 normalIn = _mm_load_ps(in->normal);
         __m128 position = R_SkinPositionSse(_mm_load_ps(in->offset), bone);
-        __m128 normal = R_SkinVectorSse(_mm_load_ps(in->normal), bone);
+        __m128 normal = R_SkinVectorSse(normalIn, bone);
         const XVertexInfo *original = in;
         unsigned int weights = in->numWeights;
         if (weights)
