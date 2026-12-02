@@ -6457,3 +6457,5 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 | R34 | R_CreateShadowCookie `ent` declared before `sceneEnt` | 484 -> 473, +11 | KEPT 1060ecf6a |
 - 2026-12-02 (s1) 0.125 pool: unreferenced extern `float XSurfacePoolStandIn(float v){return v*0.125f;}` before XSurfaceFreeBuffers: NOT dropped by the linker (kept at 1002e080), its constant lands at 1019bde4 (leaf compiled in an early level), 1.3 -> 51.637%. Unreferenced externs survive; a dropped retail user must be something else. Reverted.
 | R35 | R_AddAabbTreeSurfaces_r Mac locals: fn-scope childIndex/surfNodeIndex/surfIndex/smodelChildIndex shared by both branches' loops | 16 -> 6, 1843070 -> 1843080 | KEPT |
+| R35 | R_AddStaticModelDirect/WithCull Mac locals: smodelDync pointer local in Direct + fn-scope entIndex/sceneEnt in both (macro uses caller's) | identical 58/143 | reverted |
+| R35 | R_IsAabbOutsideView/R_AabbNeedsChildClipping params (bounds, planes, planeCount, stackLevel): caller loads arg regs right to left, retail loads bounds last | AabbTree 6 -> 0 exact, 1843080 -> 1843086 | KEPT |

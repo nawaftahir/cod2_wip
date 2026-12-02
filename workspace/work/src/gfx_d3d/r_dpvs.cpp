@@ -210,10 +210,10 @@ int R_CellForPoint(const vec_t *origin);
 void R_CullSceneLights(const DpvsPlane *planes, int planeCount);
 __declspec(noinline) bool R_IsBoundsOutsideView(DpvsPlane *planes, int planeCount,
     const float *bounds, int stackLevel);
-__declspec(noinline) bool R_IsAabbOutsideView(DpvsPlane *planes, int planeCount,
-    const float *bounds, int stackLevel);
-__declspec(noinline) bool R_AabbNeedsChildClipping(DpvsPlane *planes, int planeCount,
-    const float *bounds, int stackLevel);
+__declspec(noinline) bool R_IsAabbOutsideView(const float *bounds, DpvsPlane *planes,
+    int planeCount, int stackLevel);
+__declspec(noinline) bool R_AabbNeedsChildClipping(const float *bounds, DpvsPlane *planes,
+    int planeCount, int stackLevel);
 static void R_AddWorldSurfaceDirect(int surfIndex);
 static void R_AddStaticModelDirect(int smodelIndex);
 static void R_AddWorldSurfaceWithCull(int surfIndex, DpvsPlane *planes,
@@ -393,8 +393,8 @@ bool R_IsBoundsOutsideViewNoStack(DpvsPlane *planes, int planeCount, const float
 }
 
 // PINNED 100064b0/264: rejected occluder planes keep their parent stack stamp.
-__declspec(noinline) bool R_IsAabbOutsideView(DpvsPlane *planes, int planeCount,
-    const float *bounds, int stackLevel)
+__declspec(noinline) bool R_IsAabbOutsideView(const float *bounds, DpvsPlane *planes,
+    int planeCount, int stackLevel)
 {
     for (int i = 0; i < planeCount; ++i)
     {
@@ -433,8 +433,8 @@ __declspec(noinline) bool R_IsAabbOutsideView(DpvsPlane *planes, int planeCount,
 }
 
 // PINNED 100065c0/157: unordered near-corner distances require child clipping.
-__declspec(noinline) bool R_AabbNeedsChildClipping(DpvsPlane *planes, int planeCount,
-    const float *bounds, int stackLevel)
+__declspec(noinline) bool R_AabbNeedsChildClipping(const float *bounds, DpvsPlane *planes,
+    int planeCount, int stackLevel)
 {
     bool partial = false;
     DpvsPlane *plane = planes;
@@ -962,9 +962,9 @@ static void R_AddAabbTreeSurfaces_r(GfxAabbTree *tree, DpvsPlane *planes,
     int surfIndex;
     int smodelChildIndex;
 
-    if (R_IsAabbOutsideView(planes, planeCount, tree->mins, stackLevel))
+    if (R_IsAabbOutsideView(tree->mins, planes, planeCount, stackLevel))
         return;
-    if (!R_AabbNeedsChildClipping(planes, planeCount, tree->mins, stackLevel))
+    if (!R_AabbNeedsChildClipping(tree->mins, planes, planeCount, stackLevel))
     {
         if (dpvsGlob.debug.drawSModels)
             for (smodelChildIndex = 0; smodelChildIndex < tree->staticModelCount; ++smodelChildIndex)
