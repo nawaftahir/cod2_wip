@@ -188,22 +188,22 @@ extern void (*FUN_0059c464)(void *material, int a, unsigned short indexCount, co
                             float (*xyzw)[4], float (*normal)[3], const unsigned int *colors, float (*st)[2]);
 extern void *dword_011298c8;
 
+union GfxColor
+{
+    unsigned int packed;
+    unsigned char array[4];
+};
+
 // 0x0040c4a0 (226 B): draw a quad of the given corners in translucent blue
 void FUN_0040c4a0(float (*xyzw)[4])
 {
     unsigned short indices[6];
     float st[4][2];
     float normals[4][3];
+    GfxColor colors[4];
+    GfxColor packed;
     float rgba[4];
-    unsigned int packed;
-    unsigned int colors[4];
 
-    indices[0] = 3;
-    indices[1] = 0;
-    indices[2] = 2;
-    indices[3] = 2;
-    indices[4] = 0;
-    indices[5] = 1;
     st[0][0] = 0.0f;
     st[0][1] = 0.0f;
     st[1][0] = 0.0f;
@@ -212,11 +212,17 @@ void FUN_0040c4a0(float (*xyzw)[4])
     st[2][1] = 1.0f;
     st[3][0] = 1.0f;
     st[3][1] = 0.0f;
+    indices[0] = 3;
+    indices[1] = 0;
+    indices[2] = 2;
+    indices[3] = 2;
+    indices[4] = 0;
+    indices[5] = 1;
     rgba[0] = 0.0f;
     rgba[1] = 0.0f;
     rgba[2] = 1.0f;
     rgba[3] = 0.25f;
-    (*FUN_0059c468)(rgba, &packed);
+    (*FUN_0059c468)(rgba, &packed.packed);
     colors[0] = packed;
     colors[1] = packed;
     colors[2] = packed;
@@ -227,7 +233,7 @@ void FUN_0040c4a0(float (*xyzw)[4])
         normals[i][1] = 0.0f;
         normals[i][2] = 1.0f;
     }
-    (*FUN_0059c464)(dword_011298c8, 3, 6, indices, 4, xyzw, normals, colors, st);
+    (*FUN_0059c464)(dword_011298c8, 3, 6, indices, 4, xyzw, normals, &colors[0].packed, st);
 }
 
 // 0x0040c590 (107 B): offset a point by half a pixel on two axes when the view size is even
