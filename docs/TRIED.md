@@ -6466,3 +6466,4 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 | R35 | ... no named dists (DotProduct inline in the return) | size change 208 (46%) | reverted |
 | R35 | R_ProjectPortal min/max ifs read through `const float *point = screenSpaceWinding[index]` declared after the stores (stores stay direct): x*invW no longer forwarded via an fst temp, frame 0x420 = retail | 352 -> 7, 1843204 -> 1843556 | KEPT |
 | R35 | R_ProjectPortal first compare as `(*(screenSpaceWinding + index))[0]`: identical; compares as `ssw[i][0] < mins[0]`: worse (124 lines) | - | reverted |
+| R35 | R_ProjectPortal x term reads `winding[index][0]` (not the xyz local): retail fld xyz[0] / fmul m[0][0] order | 7 -> 3 (only the 0.125 pool slot left), 1843556 -> 1843560 | KEPT |

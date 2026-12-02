@@ -589,7 +589,7 @@ static void R_ProjectPortal(int vertexCount, const vec3_t *winding, float *mins,
         float invW = 1.0f / w;
         float x = portalViewProjectionMatrix->m[2][0] * xyz[2];
         x += portalViewProjectionMatrix->m[1][0] * xyz[1];
-        x += xyz[0] * portalViewProjectionMatrix->m[0][0];
+        x += winding[index][0] * portalViewProjectionMatrix->m[0][0];
         x += portalViewProjectionMatrix->m[3][0];
         screenSpaceWinding[index][0] = x * invW;
         float y = portalViewProjectionMatrix->m[0][1] * xyz[0];
