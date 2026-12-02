@@ -121,14 +121,14 @@ radix4:
 		jnz radix4
 	}
 
-	bitshave = 5;
-	for (mmax = 4; mmax < count; mmax = iStep)
+	for (mmax = 4, bitshave = 5; mmax < count; mmax = iStep, bitshave--)
 	{
 		iStep = mmax * 2;
 		for (m = 0; m < mmax; m++)
 		{
-			float wr = trigTable[m << bitshave].real;
-			float wi = trigTable[m << bitshave].imag;
+			complex_s w = trigTable[m << bitshave];
+			float wr = w.real;
+			float wi = w.imag;
 			for (unsigned long k = m * stride; k < count * stride; k += iStep * stride)
 			{
 				complex_s *b = &data[k + mmax * stride];
@@ -140,6 +140,5 @@ radix4:
 				data[k].imag += tempi;
 			}
 		}
-		bitshave--;
 	}
 }
