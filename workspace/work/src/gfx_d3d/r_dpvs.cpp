@@ -29,16 +29,16 @@ const vec4_t standardFrustumSidePlanes[4] = {{-1.0f, 0.0f, 0.0f, 1.0f}, {1.0f, 0
 void ExpandBounds(const vec3_t mins, const vec3_t maxs, vec3_t outMins, vec3_t outMaxs);
 
 // Name unconfirmed; PINNED out-of-line copy 10005c30.
-inline void R_DpvsPlaneSetDist(DpvsPlane *plane, const float *point, float dist)
+inline void R_DpvsPlaneSetDist(const float *point, DpvsPlane *plane, float dist)
 {
     float *coeffs = plane->coeffs;
     coeffs[3] = dist - DotProduct(point, coeffs);
 }
 
 // Name unconfirmed; PINNED out-of-line copy 10005c50.
-inline void R_DpvsPlaneSetDistAndSides(DpvsPlane *plane, const float *point, float dist)
+inline void R_DpvsPlaneSetDistAndSides(const float *point, DpvsPlane *plane, float dist)
 {
-    R_DpvsPlaneSetDist(plane, point, dist);
+    R_DpvsPlaneSetDist(point, plane, dist);
     plane->side[0] = FloatAsInt(&plane->coeffs[0]) > 0 ? 12 : 0;
     plane->side[1] = FloatAsInt(&plane->coeffs[1]) > 0 ? 16 : 4;
     plane->side[2] = FloatAsInt(&plane->coeffs[2]) > 0 ? 20 : 8;
@@ -259,7 +259,7 @@ static void R_CreateOccluderEdgePlane(const float *v0, const float *v1, DpvsPlan
         Vec3Cross(dpvsViewOrg, delta0, plane->coeffs);
     }
     Vec3Normalize(plane->coeffs);
-    R_DpvsPlaneSetDistAndSides(plane, v0, 0.0f);
+    R_DpvsPlaneSetDistAndSides(v0, plane, 0.0f);
     plane->u.frontal = 255;
 }
 
@@ -690,7 +690,7 @@ static int R_AddBevelPlanes(DpvsPlane *planes, int vertexCount, const vec3_t *wi
         }
         if (r_showPortals->current.integer)
             R_AddPortalDebugLine(bevelVerts[index], bevelVerts[index + 1], 0.75f);
-        R_DpvsPlaneSetDistAndSides(&planes[planeCount], bevelVerts[index], 0.001f);
+        R_DpvsPlaneSetDistAndSides(bevelVerts[index], &planes[planeCount], 0.001f);
         planes[planeCount].u.frontal = 255;
         ++planeCount;
     nextBevel:;
@@ -1715,7 +1715,7 @@ void R_SetupDpvsForPoint(const GfxViewParms *viewParms)
     VectorCopy(viewParms->origin, dpvsViewOrg);
     dpvsViewOrg[3] = 1.0f;
     VectorCopy(viewParms->axis[0], portalViewPlane.coeffs);
-    R_DpvsPlaneSetDistAndSides(&portalViewPlane, dpvsViewOrg, 0.1f);
+    R_DpvsPlaneSetDistAndSides(dpvsViewOrg, &portalViewPlane, 0.1f);
     portalViewPlane.u.frontal = 255;
     portalNearPlane = &portalViewPlane;
     float zfar = R_GetFarPlaneDist();

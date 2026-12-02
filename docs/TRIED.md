@@ -6518,3 +6518,7 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 | R35 | R_AddShadowReceivers (82, ecx/edx rotation from the material load on): techniqueSet/technique/surface locals, no material local, split continue, materialIndex local, merged `& 0x3ff`/`& 0xfff` outside the ternary (entIndex merged: size change), drawSurfCount split stores, shadowViewParms local: all identical | 28 lines | reverted |
 | R35 | R_AddShadowReceivers: key-only forms (`scene.drawSurfs[i].sort`, no key local, surf after the continue, no surf pointer), Mac-style fn-scope locals, bounds/ent forms, R_SortKeyEntIndex/R_SortKeyMaterial helpers (either or both) | 28 lines, inert | reverted |
 | R35 | R_AddShadowReceivers: entIndex/material via the Mac R_DecomposeSort(key, &entIndex, &material, &lmapIndex) (r_scene, retail out-of-line copy 10024310) | 82 -> 0, 1843681 -> 1843767 | KEPT |
+| R36 | R_PointLightRanksBefore B delta as dx/dy/dz scalars + vec3_t deltaA, bool + retail compare (SLOTS walk): 60 -> 34 lines but total 1843767 -> 1843763; entries dx+distA / dy+distB / dz, retail needs dx+distB / dy+distA | -4 | reverted |
+| R36 | R_DpvsPlaneSetDist body forms (no coeffs local, swapped dot, mixed naming, -dot + dist): out-of-line copy inert (12 lines, lab) | - | reverted |
+| R36 | R_DpvsPlaneSetDist params (point, plane, dist) (lab: also dist-first/point-first orders exact; plane-first inert) | out-of-line copy 12 -> 0 lines, +6 | KEPT |
+| R36 | R_DpvsPlaneSetDistAndSides params (point, plane, dist) | 6 -> 0 lines, +8 | KEPT |
