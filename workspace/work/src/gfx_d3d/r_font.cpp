@@ -251,9 +251,8 @@ static const short *R_GetConsoleIcon(const short *string, int *limit, float *wid
     const short *text = string;
     for (int index = 0; index < *limit; ++index)
     {
-        unsigned short entry = (unsigned short)text[index];
-        int value = entry & 255;
-        switch (entry >> 8)
+        int value = text[index] & 255;
+        switch ((unsigned short)text[index] >> 8)
         {
         case 13:
             if (color)
