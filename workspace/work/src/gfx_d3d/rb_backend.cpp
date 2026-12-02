@@ -3075,7 +3075,7 @@ void RB_ExecuteRenderCommands(const void *data)
 #else
     Bool touchImages = dx.deviceLost != 0;
 #endif
-    if (touchImages && !R_RecoverLostDevice())
+    if (dx.deviceLost && !R_RecoverLostDevice())
         return;
     backEndData = (GfxBackEndData *)data;
     RB_UpdateBackendDvars();
