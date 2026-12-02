@@ -152,6 +152,8 @@ static int R_BuildLightmapCoupling(const GfxBspLoad *load, int (*coupling)[31])
 // PINNED 10001bc0: greedy grouping of strongly coupled lightmaps into tiles.
 static int R_BuildLightmapMergability(const GfxBspLoad *load, r_lightmapGroup_t *groupInfo, int *reorder)
 {
+    int index;
+    int other;
     int coupling[31][31];
     int lmapCount = R_BuildLightmapCoupling(load, coupling);
     byte used[31];
@@ -163,7 +165,8 @@ static int R_BuildLightmapMergability(const GfxBspLoad *load, r_lightmapGroup_t 
     int placed = 0;
     while (placed < lmapCount)
     {
-        int remaining = lmapCount - placed;
+        // stand-in: keep lmapCount spilled so ebx holds first*0x7c and ebp hoists &coupling[first][0]
+        int remaining = *(const volatile int *)&lmapCount - placed;
         while (highCount * wideCount > remaining)
         {
             if (wideCount >= highCount)
@@ -176,16 +179,17 @@ static int R_BuildLightmapMergability(const GfxBspLoad *load, r_lightmapGroup_t 
         {
             int first = 31;
             int best = 31;
-            for (int index = 0; index < lmapCount; ++index)
+            for (index = 0; index < lmapCount; ++index)
             {
-                if (used[index])
-                    continue;
-                for (int other = index + 1; other < lmapCount; ++other)
+                if (!used[index])
                 {
-                    if (!used[other] && (first == 31 || coupling[index][other] > coupling[first][best]))
+                    for (other = index + 1; other < lmapCount; ++other)
                     {
-                        first = index;
-                        best = other;
+                        if (!used[other] && (first == 31 || coupling[index][other] > coupling[first][best]))
+                        {
+                            first = index;
+                            best = other;
+                        }
                     }
                 }
             }
@@ -195,16 +199,16 @@ static int R_BuildLightmapMergability(const GfxBspLoad *load, r_lightmapGroup_t 
             used[first] = 1;
             for (int placedInGroup = 2; placedInGroup < tileCount; ++placedInGroup)
             {
-                for (int index = 0; index < lmapCount; ++index)
+                for (index = 0; index < lmapCount; ++index)
                 {
                     coupling[first][index] += coupling[best][index];
                     coupling[index][first] = coupling[first][index];
                 }
                 best = 31;
-                for (int index = 0; index < lmapCount; ++index)
+                for (other = 0; other < lmapCount; ++other)
                 {
-                    if (!used[index] && (best == 31 || coupling[first][index] > coupling[first][best]))
-                        best = index;
+                    if (!used[other] && (best == 31 || coupling[first][other] > coupling[first][best]))
+                        best = other;
                 }
                 reorder[placed++] = best;
                 used[best] = 1;
@@ -212,7 +216,7 @@ static int R_BuildLightmapMergability(const GfxBspLoad *load, r_lightmapGroup_t 
         }
         else
         {
-            for (int index = 0; index < lmapCount; ++index)
+            for (index = 0; index < lmapCount; ++index)
             {
                 if (!used[index])
                 {
