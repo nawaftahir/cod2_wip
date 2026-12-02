@@ -6501,3 +6501,20 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
   - heights copied from widths (aggregate {widths[0..3]}, loop heights[i] = widths[i], chained): 0x200 still in ebp; loop forms 1552.
   - inlined helper R_LightmapSubImageEnd(image, w, h, bpp, wide, high) in a k loop: still CSE'd, plus an out-of-line copy (793662). Reverted.
   - Mac 1.3 STABS locals for this function: buf, len, image, groupInfo, reorder, subImgBytes, subImgWidth, subImgHeight, reg totalImageSize, oldLmapIndex, oldLmapBaseIndex, reg lmapSubIndex, tileIndex, groupCount (no wide0/high0/pageSize/images names). The Mac GL renderer differs, so the shape is a hint only.
+| R35 | R_AddAabbTreeSurfaces_r Mac locals: fn-scope childIndex/surfNodeIndex/surfIndex/smodelChildIndex shared by both branches' loops | 16 -> 6, 1843070 -> 1843080 | KEPT |
+| R35 | R_AddStaticModelDirect/WithCull Mac locals: smodelDync pointer local in Direct + fn-scope entIndex/sceneEnt in both (macro uses caller's) | identical 58/143 | reverted |
+| R35 | R_IsAabbOutsideView/R_AabbNeedsChildClipping params (bounds, planes, planeCount, stackLevel): caller loads arg regs right to left, retail loads bounds last | AabbTree 6 -> 0 exact, 1843080 -> 1843086 | KEPT |
+| R35 | R_IsBoundsOutsideView params (bounds, planes, planeCount, stackLevel), same rule | R_AddWorldSurfaceWithCull 27 -> 0 exact, R_AddStaticModelWithCull 143 -> 59, 1843086 -> 1843204 | KEPT |
+| R35 | R_PointLightRanksBefore B-side delta as three float scalars dx/dy/dz + vec3_t deltaA (SLOTS: frame 0x20 = retail, deltaA entry on top) | 165 -> 168 (slots permuted) | reverted |
+| R35 | ... + `bool` return + `return distA * radiusB >= distB * radiusA`: radiusB 0xc / radiusA 0x10 = retail, tail exact (mov eax,1), caller unchanged; + A dot spelled x-first gives retail z-first x87 order | 167, 22 difflines (left: B scalars dz,dy,dx at 0,4,8 vs retail x,y,z; dists in wrong entries) | reverted (fn > 162) |
+| R35 | ... `float dz, dy, dx;` declared reversed | identical | reverted |
+| R35 | ... no named dists (DotProduct inline in the return) | size change 208 (46%) | reverted |
+| R35 | R_ProjectPortal min/max ifs read through `const float *point = screenSpaceWinding[index]` declared after the stores (stores stay direct): x*invW no longer forwarded via an fst temp, frame 0x420 = retail | 352 -> 7, 1843204 -> 1843556 | KEPT |
+| R35 | R_ProjectPortal first compare as `(*(screenSpaceWinding + index))[0]`: identical; compares as `ssw[i][0] < mins[0]`: worse (124 lines) | - | reverted |
+| R35 | R_ProjectPortal x term reads `winding[index][0]` (not the xyz local): retail fld xyz[0] / fmul m[0][0] order | 7 -> 3 (only the 0.125 pool slot left), 1843556 -> 1843560 | KEPT |
+| R35 | R_PointLightRanksBefore distB via Vec3DistanceSq (B only), A explicit, bool + retail compare: inlined `dir` stays an aggregate and merges with deltaA | 165 | reverted |
+| R35 | R_PUBLISH_STATIC_MODEL: `XModel *model = instance->model;` local for the XModelGetName arg | Direct 58 -> 0, WithCull 59 -> 0, 1843560 -> 1843681 | KEPT |
+| R35 | publish block: `const char *name = ri.XModelGetName(...)` local: Direct 13 lines (base 13), DebugGlobals *debug local: 17 | - | reverted |
+| R35 | R_AddShadowReceivers (82, ecx/edx rotation from the material load on): techniqueSet/technique/surface locals, no material local, split continue, materialIndex local, merged `& 0x3ff`/`& 0xfff` outside the ternary (entIndex merged: size change), drawSurfCount split stores, shadowViewParms local: all identical | 28 lines | reverted |
+| R35 | R_AddShadowReceivers: key-only forms (`scene.drawSurfs[i].sort`, no key local, surf after the continue, no surf pointer), Mac-style fn-scope locals, bounds/ent forms, R_SortKeyEntIndex/R_SortKeyMaterial helpers (either or both) | 28 lines, inert | reverted |
+| R35 | R_AddShadowReceivers: entIndex/material via the Mac R_DecomposeSort(key, &entIndex, &material, &lmapIndex) (r_scene, retail out-of-line copy 10024310) | 82 -> 0, 1843681 -> 1843767 | KEPT |

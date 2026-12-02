@@ -613,7 +613,7 @@ void R_SetViewParmsViewProjection(GfxViewParms *viewParms)
         (float *)&viewParms->inverseViewProjectionMatrix);
 }
 
-// Mac name R_DecomposeSort; retail 10024310/102, uncalled here.
+// Mac name R_DecomposeSort; retail 10024310/102, inlined in R_AddShadowReceivers.
 void R_DecomposeSort(unsigned int sortValue, int *entIndex, const Material **material, int *lmapIndex)
 {
     unsigned int fxSort = sortValue & 0x80000000;

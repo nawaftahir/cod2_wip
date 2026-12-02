@@ -75,6 +75,7 @@ static bool R_CompareShadowCandidates(const ShadowCandidate &a, const ShadowCand
 static void R_GetShadowLightAxis(vec3_t *axis);
 static void R_SetShadowViewParms(GfxViewParms *view, const float *mins, const float *maxs);
 static bool R_IsShadowReceiverOutside(const DpvsPlane *planes, const float *bounds);
+void R_DecomposeSort(unsigned int sortValue, int *entIndex, const Material **material, int *lmapIndex);
 static void R_AddShadowReceivers(ShadowCookie *cookie, int sourceCount, int casterIndex);
 static void R_CreateShadowCookie(const GfxViewParms *viewParms, int sourceCount,
     int entIndex, float fade, ShadowCookieList *shadows);
@@ -217,10 +218,10 @@ static void R_AddShadowReceivers(ShadowCookie *cookie, int sourceCount, int cast
     {
         const GfxDrawSurf *surf = &scene.drawSurfs[i];
         unsigned int key = surf->sort;
-        int entIndex = (key & 0x80000000u) ? (key >> 19) & 0xfff : (key >> 4) & 0xfff;
-        if (entIndex >= 0x800)
-            entIndex = 0x7fe;
-        const Material *material = rgp.sortedMaterials[(key & 0x80000000u) ? (key >> 9) & 0x3ff : (key >> 21) & 0x3ff];
+        int entIndex;
+        const Material *material;
+        int lmapIndex;
+        R_DecomposeSort(key, &entIndex, &material, &lmapIndex);
         if (!material->techniqueSet->techniques[32] || entIndex == casterIndex)
             continue;
         const float *bounds;

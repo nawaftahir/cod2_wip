@@ -208,12 +208,12 @@ void R_SetupOccludersForCell(const GfxCell *cell, const DpvsPlane *planes, int p
 void R_DrawModel(int entIndex);
 int R_CellForPoint(const vec_t *origin);
 void R_CullSceneLights(const DpvsPlane *planes, int planeCount);
-__declspec(noinline) bool R_IsBoundsOutsideView(DpvsPlane *planes, int planeCount,
-    const float *bounds, int stackLevel);
-__declspec(noinline) bool R_IsAabbOutsideView(DpvsPlane *planes, int planeCount,
-    const float *bounds, int stackLevel);
-__declspec(noinline) bool R_AabbNeedsChildClipping(DpvsPlane *planes, int planeCount,
-    const float *bounds, int stackLevel);
+__declspec(noinline) bool R_IsBoundsOutsideView(const float *bounds, DpvsPlane *planes,
+    int planeCount, int stackLevel);
+__declspec(noinline) bool R_IsAabbOutsideView(const float *bounds, DpvsPlane *planes,
+    int planeCount, int stackLevel);
+__declspec(noinline) bool R_AabbNeedsChildClipping(const float *bounds, DpvsPlane *planes,
+    int planeCount, int stackLevel);
 static void R_AddWorldSurfaceDirect(int surfIndex);
 static void R_AddStaticModelDirect(int smodelIndex);
 static void R_AddWorldSurfaceWithCull(int surfIndex, DpvsPlane *planes,
@@ -320,8 +320,8 @@ __declspec(noinline) int R_AppendNearFarPlanes(DpvsPlane *planes, int planeCount
 }
 
 // PINNED 10006300/214: stack stamps skip planes proved inside by an ancestor.
-__declspec(noinline) bool R_IsBoundsOutsideView(DpvsPlane *planes, int planeCount,
-    const float *bounds, int stackLevel)
+__declspec(noinline) bool R_IsBoundsOutsideView(const float *bounds, DpvsPlane *planes,
+    int planeCount, int stackLevel)
 {
     for (int i = 0; i < planeCount; ++i)
     {
@@ -393,8 +393,8 @@ bool R_IsBoundsOutsideViewNoStack(DpvsPlane *planes, int planeCount, const float
 }
 
 // PINNED 100064b0/264: rejected occluder planes keep their parent stack stamp.
-__declspec(noinline) bool R_IsAabbOutsideView(DpvsPlane *planes, int planeCount,
-    const float *bounds, int stackLevel)
+__declspec(noinline) bool R_IsAabbOutsideView(const float *bounds, DpvsPlane *planes,
+    int planeCount, int stackLevel)
 {
     for (int i = 0; i < planeCount; ++i)
     {
@@ -433,8 +433,8 @@ __declspec(noinline) bool R_IsAabbOutsideView(DpvsPlane *planes, int planeCount,
 }
 
 // PINNED 100065c0/157: unordered near-corner distances require child clipping.
-__declspec(noinline) bool R_AabbNeedsChildClipping(DpvsPlane *planes, int planeCount,
-    const float *bounds, int stackLevel)
+__declspec(noinline) bool R_AabbNeedsChildClipping(const float *bounds, DpvsPlane *planes,
+    int planeCount, int stackLevel)
 {
     bool partial = false;
     DpvsPlane *plane = planes;
@@ -589,7 +589,7 @@ static void R_ProjectPortal(int vertexCount, const vec3_t *winding, float *mins,
         float invW = 1.0f / w;
         float x = portalViewProjectionMatrix->m[2][0] * xyz[2];
         x += portalViewProjectionMatrix->m[1][0] * xyz[1];
-        x += xyz[0] * portalViewProjectionMatrix->m[0][0];
+        x += winding[index][0] * portalViewProjectionMatrix->m[0][0];
         x += portalViewProjectionMatrix->m[3][0];
         screenSpaceWinding[index][0] = x * invW;
         float y = portalViewProjectionMatrix->m[0][1] * xyz[0];
@@ -597,10 +597,11 @@ static void R_ProjectPortal(int vertexCount, const vec3_t *winding, float *mins,
         y += portalViewProjectionMatrix->m[1][1] * xyz[1];
         y += portalViewProjectionMatrix->m[3][1];
         screenSpaceWinding[index][1] = y * invW;
-        if (mins[0] > screenSpaceWinding[index][0]) mins[0] = screenSpaceWinding[index][0];
-        if (maxs[0] < screenSpaceWinding[index][0]) maxs[0] = screenSpaceWinding[index][0];
-        if (mins[1] > screenSpaceWinding[index][1]) mins[1] = screenSpaceWinding[index][1];
-        if (maxs[1] < screenSpaceWinding[index][1]) maxs[1] = screenSpaceWinding[index][1];
+        const float *point = screenSpaceWinding[index];
+        if (mins[0] > point[0]) mins[0] = point[0];
+        if (maxs[0] < point[0]) maxs[0] = point[0];
+        if (mins[1] > point[1]) mins[1] = point[1];
+        if (maxs[1] < point[1]) maxs[1] = point[1];
     }
     if ((maxs[1] - mins[1]) * (maxs[0] - mins[0]) * 0.25f < r_portalMinClipArea->current.value)
     {
@@ -948,7 +949,7 @@ static void R_AddWorldSurfaceWithCull(int surfIndex, DpvsPlane *planes,
         return;
     const srfTriangles_t *tris = rgp.world->surfaces[surfIndex].tris;
     if (r_portalFineCull->current.enabled &&
-        R_IsBoundsOutsideView(planes, planeCount, (const float *)tris->bounds, stackLevel))
+        R_IsBoundsOutsideView((const float *)tris->bounds, planes, planeCount, stackLevel))
         return;
     R_AddWorldSurfaceDirect(surfIndex);
 }
@@ -957,30 +958,35 @@ static void R_AddWorldSurfaceWithCull(int surfIndex, DpvsPlane *planes,
 static void R_AddAabbTreeSurfaces_r(GfxAabbTree *tree, DpvsPlane *planes,
     int planeCount, int stackLevel)
 {
-    if (R_IsAabbOutsideView(planes, planeCount, tree->mins, stackLevel))
+    int childIndex;
+    int surfNodeIndex;
+    int surfIndex;
+    int smodelChildIndex;
+
+    if (R_IsAabbOutsideView(tree->mins, planes, planeCount, stackLevel))
         return;
-    if (!R_AabbNeedsChildClipping(planes, planeCount, tree->mins, stackLevel))
+    if (!R_AabbNeedsChildClipping(tree->mins, planes, planeCount, stackLevel))
     {
         if (dpvsGlob.debug.drawSModels)
-            for (int i = 0; i < tree->staticModelCount; ++i)
-                R_AddStaticModelDirect(tree->staticModels[i]);
-        int startSurfIndex = tree->startSurfIndex;
-        for (int i = 0; i < tree->surfaceCount; ++i)
-            if (rg.surfaces[startSurfIndex + i].viewCount != scene.viewCount)
-                R_AddWorldSurfaceDirect(startSurfIndex + i);
+            for (smodelChildIndex = 0; smodelChildIndex < tree->staticModelCount; ++smodelChildIndex)
+                R_AddStaticModelDirect(tree->staticModels[smodelChildIndex]);
+        surfIndex = tree->startSurfIndex;
+        for (surfNodeIndex = 0; surfNodeIndex < tree->surfaceCount; ++surfNodeIndex)
+            if (rg.surfaces[surfIndex + surfNodeIndex].viewCount != scene.viewCount)
+                R_AddWorldSurfaceDirect(surfIndex + surfNodeIndex);
     }
     else if (tree->childCount)
     {
-        for (int i = 0; i < tree->childCount; ++i)
-            R_AddAabbTreeSurfaces_r(&tree->children[i], planes, planeCount, stackLevel + 1);
+        for (childIndex = 0; childIndex < tree->childCount; ++childIndex)
+            R_AddAabbTreeSurfaces_r(&tree->children[childIndex], planes, planeCount, stackLevel + 1);
     }
     else
     {
         if (dpvsGlob.debug.drawSModels)
-            for (int i = 0; i < tree->staticModelCount; ++i)
-                R_AddStaticModelWithCull(tree->staticModels[i], planes, planeCount, stackLevel + 1);
-        int surfIndex = tree->startSurfIndex;
-        for (int i = 0; i < tree->surfaceCount; ++i, ++surfIndex)
+            for (smodelChildIndex = 0; smodelChildIndex < tree->staticModelCount; ++smodelChildIndex)
+                R_AddStaticModelWithCull(tree->staticModels[smodelChildIndex], planes, planeCount, stackLevel + 1);
+        surfIndex = tree->startSurfIndex;
+        for (surfNodeIndex = 0; surfNodeIndex < tree->surfaceCount; ++surfNodeIndex, ++surfIndex)
             R_AddWorldSurfaceWithCull(surfIndex, planes, planeCount, stackLevel + 1);
     }
 }
@@ -1269,8 +1275,11 @@ static void R_AddCullGroup(int groupIndex, DpvsPlane *planes, int planeCount)
 #define R_PUBLISH_STATIC_MODEL(smodelIndex, instance) \
     do { \
         if (r_showSModelNames->current.enabled) \
+        { \
+            XModel *model = (instance)->model; \
             R_AddDebugString(&frontEndDataOut->debugGlobals, (instance)->origin, colorWhite, \
-                0.3f, ri.XModelGetName((instance)->model)); \
+                0.3f, ri.XModelGetName(model)); \
+        } \
         int entIndex = R_AddStaticModelToScene(smodelIndex); \
         if (entIndex >= 0) \
         { \
@@ -1308,7 +1317,7 @@ static void R_AddStaticModelWithCull(int smodelIndex, DpvsPlane *planes,
         dync->viewCount = viewCount;
         return;
     }
-    if (R_IsBoundsOutsideView(planes, planeCount, instance->mins, stackLevel))
+    if (R_IsBoundsOutsideView(instance->mins, planes, planeCount, stackLevel))
         return;
     dync->viewCount = scene.viewCount;
     R_PUBLISH_STATIC_MODEL(smodelIndex, instance);
