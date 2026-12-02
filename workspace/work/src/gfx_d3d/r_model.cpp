@@ -557,7 +557,6 @@ static void R_DebugModelSurfaces(const GfxSceneEntity *sceneEnt, const GfxEntity
 }
 static void R_TransformRigidVertex(const float *position, const DObjSkelMat *bone, const float *normal, const float *binormal, GfxVertex *out, const float *tangent)
 {
-#if GFX_VERSION >= 13
     float d;
     d = normal[1] * bone->axis[1][0];
     d += normal[2] * bone->axis[2][0];
@@ -611,21 +610,6 @@ static void R_TransformRigidVertex(const float *position, const DObjSkelMat *bon
     d += bone->origin[2];
     out->xyzw[2] = d;
     out->xyzw[3] = 1.0f;
-#else
-    out->normal[0] = normal[0] * bone->axis[0][0] + normal[1] * bone->axis[1][0] + normal[2] * bone->axis[2][0];
-    out->normal[1] = normal[0] * bone->axis[0][1] + normal[1] * bone->axis[1][1] + normal[2] * bone->axis[2][1];
-    out->normal[2] = normal[0] * bone->axis[0][2] + normal[1] * bone->axis[1][2] + normal[2] * bone->axis[2][2];
-    out->binormal[0] = binormal[0] * bone->axis[0][0] + binormal[1] * bone->axis[1][0] + binormal[2] * bone->axis[2][0];
-    out->binormal[1] = binormal[0] * bone->axis[0][1] + binormal[1] * bone->axis[1][1] + binormal[2] * bone->axis[2][1];
-    out->binormal[2] = binormal[0] * bone->axis[0][2] + binormal[1] * bone->axis[1][2] + binormal[2] * bone->axis[2][2];
-    out->tangent[0] = tangent[0] * bone->axis[0][0] + tangent[1] * bone->axis[1][0] + tangent[2] * bone->axis[2][0];
-    out->tangent[1] = tangent[0] * bone->axis[0][1] + tangent[1] * bone->axis[1][1] + tangent[2] * bone->axis[2][1];
-    out->tangent[2] = tangent[0] * bone->axis[0][2] + tangent[1] * bone->axis[1][2] + tangent[2] * bone->axis[2][2];
-    out->xyzw[0] = position[0] * bone->axis[0][0] + position[1] * bone->axis[1][0] + position[2] * bone->axis[2][0] + bone->origin[0];
-    out->xyzw[1] = position[0] * bone->axis[0][1] + position[1] * bone->axis[1][1] + position[2] * bone->axis[2][1] + bone->origin[1];
-    out->xyzw[2] = position[0] * bone->axis[0][2] + position[1] * bone->axis[1][2] + position[2] * bone->axis[2][2] + bone->origin[2];
-    out->xyzw[3] = 1.0f;
-#endif
 }
 
 static void R_TransformRigidVertexDx7(const float *position, const float *normal, GfxVertexDx7 *out, const DObjSkelMat *bone)
@@ -858,8 +842,8 @@ static void R_SkinXSurfaceBlended(const XSurface *surface, const DObjSkelMat *bo
 static void R_SkinXSurfaceBlendedDx7Sse(const XSurface *surface, const DObjSkelMat *bones, GfxVertexDx7 *out)
 {
     GfxVertexDx7 *dst = out;
-    int remaining = surface->vertCount;
     const XVertexInfo *in = &surface->verts->v;
+    int remaining = surface->vertCount;
     while (remaining > 0)
     {
         const DObjSkelMat *bone = (const DObjSkelMat *)((const byte *)bones + in->boneOffset);
@@ -1174,7 +1158,12 @@ uncached:
     }
     out->skinnedCachedOffset = -1;
     {
-        int needed = (r_rendererInUse->current.integer == 2 ? 36 : 64) * xsurf->vertCount;
+        int stride;
+        if (r_rendererInUse->current.integer == 2)
+            stride = 36;
+        else
+            stride = 64;
+        int needed = stride * xsurf->vertCount;
         if (R_TEMP_SKIN->tempSkinPos + needed > 0xa00000)
         {
             if (dynamicSkinWarnFrame != frontEndDataOut->frameCount)
@@ -1184,15 +1173,9 @@ uncached:
             }
             return 0;
         }
-#if GFX_VERSION >= 13
-        R_TEMP_SKIN->tempSkinPos += needed;
-        out->skinnedVert.variant = R_TEMP_SKIN->tempSkinBuf + R_TEMP_SKIN->tempSkinPos - needed;
-        ri.Z_VirtualCommitInternal(out->skinnedVert.variant, needed);
-#else
         out->skinnedVert.variant = R_TEMP_SKIN->tempSkinBuf + R_TEMP_SKIN->tempSkinPos;
         R_TEMP_SKIN->tempSkinPos += needed;
         ri.Z_VirtualCommitInternal(out->skinnedVert.variant, needed);
-#endif
     }
 done:
     out->surf.surfType = (surfaceType_t)3;
@@ -1397,7 +1380,7 @@ void R_SkinXModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex)
     sceneEnt->surfCount = surfaceCount;
     if (r_xdebug->current.integer)
     {
-        ri.DObjSetModel(rg.modelDObj, sceneEnt->u.model);
+        ri.DObjSetModel(rg.modelDObj, model);
         R_DebugModelSurfaces(sceneEnt, ent, rg.modelDObj);
     }
     if (!needSkinningSurf)
