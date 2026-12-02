@@ -336,8 +336,8 @@ void R_DrawConsoleText(const short *string, int maxChars, Font_s *font, float x,
     int stringRemaining;
     float curColor[4];
 
-    memcpy(curColor, color, sizeof(curColor));
     xOfs = 0.0f;
+    memcpy(curColor, color, sizeof(curColor));
     stringRemaining = maxChars;
     while (string)
     {
