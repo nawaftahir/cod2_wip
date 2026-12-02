@@ -7,12 +7,12 @@ struct entity_t { unsigned char pad00[8]; brushdef_t brushes; unsigned char pad4
 struct entityInst_t;
 struct brush_t { brush_t *prev; brush_t *next; entityInst_t *owner; brush_t *onext; brush_t *oprev; brushdef_t *def; };
 struct entityInst_t { entityInst_t *prev; entityInst_t *next; entity_t *def; brush_t brushes; };
-struct QEGlobals_t { int d_showgrid; int d_gridsize; int d_num_entities; entity_t *d_project_entity; float d_new_brush_bottom_z; float d_new_brush_top_z; HINSTANCE d_hInstance; HGLRC d_hglrcBase; HDC d_hdcBase; HWND d_hwndMain; };
+struct qeglobals_t { unsigned char pad00[0x20]; entity_t *d_project_entity; unsigned char pad24[0x3c - 0x24]; HINSTANCE d_hInstance; HWND d_hwndMain; };
 class CXYWnd { public: unsigned char pad00[0x70]; float m_vOrigin[3]; protected: friend BOOL CALLBACK FUN_00476110(HWND, UINT, WPARAM, LPARAM); void PositionView(); };
 struct CamWndView { unsigned char pad00[0x60]; float origin[3]; };
 struct MainFrameView { unsigned char pad00[0x788]; CXYWnd *m_pXYWnd; CamWndView *m_pCamWnd; };
 class CPrefsDlg { public: unsigned char pad00[0x2ec]; CString field_2ec; CString field_2f0; void SavePrefs(); };
-extern QEGlobals_t g_qeglobals; extern HWND dword_010bcd70; extern CString dword_012345c0;
+extern qeglobals_t g_qeglobals; extern HWND dword_010bcd70; extern CString dword_012345c0;
 extern entityInst_t entityInsts; extern entityInst_t *world_entity; extern brush_t selected_brushes;
 extern MainFrameView *dword_01233488; extern int g_nUpdateBits; extern CPrefsDlg *dword_01233b64;
 char *ValueForKey(epair_t *&e, const char *key); void FUN_00465bf0(entity_t *e, const char *key, const char *value);

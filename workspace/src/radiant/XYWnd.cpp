@@ -28,9 +28,10 @@ struct brush_t
     unsigned char hiddenBrush;
 };
 
-// Q3Radiant qeglobals_t view: the fields this file reads (base 0x10bcd28).
-struct XYQEGlobals
+// Q3Radiant qeglobals_t view: the fields this file reads.
+struct qeglobals_t
 {
+    unsigned char pad00[0x14];
     int d_showgrid;
     int d_gridsize;
     unsigned char pad0a[8];
@@ -41,7 +42,7 @@ struct XYQEGlobals
     unsigned char pad1[0x10];
     HWND d_hwndXY;
 };
-extern XYQEGlobals g_qeglobals;
+extern qeglobals_t g_qeglobals;
 extern int g_nUpdateBits;
 
 extern bool g_bSwitch;

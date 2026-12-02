@@ -8,7 +8,7 @@
 #include "../universal/splines/q_shared.h"
 #include "../universal/splines/splines.h"
 
-struct QEGlobals_t
+struct qeglobals_t
 {
 	unsigned char pad_00[0x8070];
 	int d_num_move_points;
@@ -16,7 +16,7 @@ struct QEGlobals_t
 	idPointListInterface *selectObject;
 };
 
-extern QEGlobals_t g_qeglobals;
+extern qeglobals_t g_qeglobals;
 extern idCameraDef *g_splineList;
 extern int g_nUpdateBits;
 extern int DAT_011298b0;

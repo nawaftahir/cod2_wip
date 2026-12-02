@@ -12,7 +12,7 @@ struct pedge_t
     face_t *f2;
 };
 
-struct VertexSelectionState
+struct qeglobals_t
 {
     unsigned char pad_00[0x68];
     vec3_t points[2048];
@@ -25,7 +25,7 @@ struct VertexSelectionState
 
 // Narrow external view of the contiguous vertex-selection storage proven by retail.
 // The shared owner/full QEGlobals layout is intentionally not reconstructed here.
-extern VertexSelectionState g_qeglobals;
+extern qeglobals_t g_qeglobals;
 
 int FindPoint(vec3_t point)
 {

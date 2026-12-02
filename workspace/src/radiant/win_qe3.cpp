@@ -13,7 +13,7 @@ struct entity_t
 struct MRUMENU;
 
 // retail: project entity at +0x20, d_hwndMain +0x40, d_hwndCamera +0x44, d_hwndEdit +0x48, MRU menu +0x6c8e8
-struct QEGlobals_t
+struct qeglobals_t
 {
     unsigned char pad00[0x20];
     entity_t *d_project_entity;
@@ -25,7 +25,7 @@ struct QEGlobals_t
     unsigned char pad4c[0x6c8e8 - 0x4c];
     MRUMENU *d_lpMruMenu;
 };
-extern QEGlobals_t g_qeglobals;
+extern qeglobals_t g_qeglobals;
 
 extern int modified;
 extern char currentmap[];
