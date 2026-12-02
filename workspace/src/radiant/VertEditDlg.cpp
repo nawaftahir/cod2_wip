@@ -437,7 +437,7 @@ void CVertEditDlg::FUN_00446f50(NMHDR *pNMHDR, LRESULT *pResult)
 }
 
 // fills rect with a left to right gradient
-inline int LerpChannel(int from, int to, float frac) { return (int)((1.0f - frac) * from + to * frac); }
+inline float LerpChannel(float from, float to, float frac) { return (1.0f - frac) * from + to * frac; }
 static void FUN_004470b0(COLORREF from, COLORREF to, CDC *dc, CRect rect)
 {
     int width = rect.right - rect.left;
@@ -446,9 +446,10 @@ static void FUN_004470b0(COLORREF from, COLORREF to, CDC *dc, CRect rect)
         CRect r;
         r.SetRect(rect.left + i, rect.top, rect.left + i + 1, rect.bottom);
         float frac = (float)i / (float)width;
-        dc->FillSolidRect(&r, RGB(LerpChannel(GetRValue(from), GetRValue(to), frac),
-                                  LerpChannel(GetGValue(from), GetGValue(to), frac),
-                                  LerpChannel(GetBValue(from), GetBValue(to), frac)));
+        int blue = (int)LerpChannel(GetBValue(from), GetBValue(to), frac);
+        int green = (int)LerpChannel(GetGValue(from), GetGValue(to), frac);
+        int red = (int)LerpChannel(GetRValue(from), GetRValue(to), frac);
+        dc->FillSolidRect(&r, RGB(red, green, blue));
     }
 }
 
