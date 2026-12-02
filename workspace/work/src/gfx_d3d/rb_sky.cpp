@@ -266,9 +266,16 @@ static void RB_TessSunBillboard(float width, float height, GfxColor color)
     RB_SetViewMatrix(&identity);
     GfxVertex *vertices = RB_SetTessQuad(color);
     float offset[3];
+    float size[2];
+    size[0] = h;
+    size[1] = w;
     offset[1] = clip[3] * -0.001f;
-    offset[0] = clip[3] * h;
-    offset[2] = clip[3] * w;
+    // scaled through a pointer: retail keeps size as an 8-byte stack aggregate (frame 0x64)
+    float *scaled = size;
+    scaled[0] *= clip[3];
+    scaled[1] *= clip[3];
+    offset[0] = size[0];
+    offset[2] = size[1];
     VectorCopy4(clip, vertices[0].xyzw);
     VectorCopy4(clip, vertices[1].xyzw);
     VectorCopy4(clip, vertices[2].xyzw);
