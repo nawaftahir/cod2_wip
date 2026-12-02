@@ -366,7 +366,7 @@ struct brushdef_t;
 extern void FUN_00459430(brushdef_t *b, face_t *f, radmat_t *mat);
 struct qtexture_s;
 extern qtexture_s *__fastcall FUN_00440840(char *name);
-extern void FUN_0047a5b0(const char *fmt, ...);
+void Sys_Printf(const char *fmt, ...);
 bool FUN_00460470(winding_t *w, const plane_t *plane, brushdef_t *skip, brush_t *node, int faceIndex);
 
 bool FUN_00460440(brushdef_t *skip, brushdef_t *b)
@@ -436,17 +436,55 @@ bool FUN_00460470(winding_t *w, const plane_t *plane, brushdef_t *skip, brush_t 
     }
 }
 
-
-
-bool FUN_00460690(face_t *face, brushdef_t *b)
+bool FUN_00460650(face_t *face, brushdef_t *b)
+{
+    if (!face->w)
+        return true;
+    return !FUN_00460470(Winding_Clone(face->w), &face->plane, b, selected_brushes.next, 0);
+}
+#pragma auto_inline(off) // retail calls it at 0x4607f0
+bool FUN_00460690(brushdef_t *b, face_t *face)
 {
     if (face->w)
     {
-        if (!FUN_00460470(Winding_Clone(face->w), &face->plane, b, selected_brushes.next, 0))
-            return false;
+        bool visible = !FUN_00460470(Winding_Clone(face->w), &face->plane, b, selected_brushes.next, 0);
+        if (!visible) return false;
     }
     FUN_00459430(b, face, (radmat_t *)FUN_00440840("caulk"));
     return true;
 }
+#pragma auto_inline(on)
 
 
+
+void FUN_00460700()
+{
+    int count = 0;
+    for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
+    {
+        brushdef_t *def = b->def;
+        if (Brush_IsFixedOrPatch(def))
+            continue;
+        if (!Brush_FaceFlags_Check80(def))
+            continue;
+        for (int faceIndex = 0; faceIndex < def->faceCount; faceIndex++)
+        {
+            face_t *face = &def->faces[faceIndex];
+            assert(face->texdef[g_qeglobals.activeMaterial].radMat);
+            radmat_t *radMat = face->texdef[g_qeglobals.activeMaterial].radMat;
+            if (radMat->compileFlags & 0x80)
+                continue;
+            if (!_stricmp(radMat->name, "caulk"))
+                continue;
+            if (FUN_00460690(def, face))
+                count++;
+        }
+    }
+    if (!count)
+        Sys_Printf("no faces caulked\n");
+    else if (count == 1)
+        Sys_Printf("1 face caulked\n");
+    else
+        Sys_Printf("%i faces caulked\n", count);
+    g_nUpdateBits |= 1;
+}
