@@ -238,12 +238,13 @@ void FUN_00491de0(const float *angles, const float *origin)
 
 void FUN_004920d0(vp_node_t *node, short index)
 {
-	node->index = index;
 	node->targetname = 0;
 	node->target = 0;
 	node->spawnflags = 0;
+	node->index = index;
+	node->speed = -1.0f;
+	node->lookahead = -1.0f;
 	node->rotated = 0;
-	node->speed = node->lookahead = -1.0f;
 	node->origin[0] = 0.0f;
 	node->origin[1] = 0.0f;
 	node->origin[2] = 0.0f;
@@ -1127,45 +1128,8 @@ void FUN_00493720(vp_pos_t *pos)
 	pos->lookPos[1] = 0.0f;
 	pos->lookPos[2] = 0.0f;
 
-	pos->switchNode[0].targetname = 0;
-	pos->switchNode[0].target = 0;
-	pos->switchNode[0].spawnflags = 0;
-	pos->switchNode[0].index = -1;
-	pos->switchNode[0].rotated = 0;
-	pos->switchNode[0].speed = -1.0f;
-	pos->switchNode[0].lookahead = -1.0f;
-	pos->switchNode[0].origin[0] = 0.0f;
-	pos->switchNode[0].origin[1] = 0.0f;
-	pos->switchNode[0].origin[2] = 0.0f;
-	pos->switchNode[0].dir[0] = 0.0f;
-	pos->switchNode[0].dir[1] = 0.0f;
-	pos->switchNode[0].dir[2] = 0.0f;
-	pos->switchNode[0].angles[0] = DAT_00592740[0];
-	pos->switchNode[0].angles[1] = DAT_00592740[1];
-	pos->switchNode[0].angles[2] = DAT_00592740[2];
-	pos->switchNode[0].length = 0.0f;
-	pos->switchNode[0].next = -1;
-	pos->switchNode[0].prev = -1;
-
-	pos->switchNode[1].targetname = 0;
-	pos->switchNode[1].target = 0;
-	pos->switchNode[1].spawnflags = 0;
-	pos->switchNode[1].index = -1;
-	pos->switchNode[1].rotated = 0;
-	pos->switchNode[1].speed = -1.0f;
-	pos->switchNode[1].lookahead = -1.0f;
-	pos->switchNode[1].origin[0] = 0.0f;
-	pos->switchNode[1].origin[1] = 0.0f;
-	pos->switchNode[1].origin[2] = 0.0f;
-	pos->switchNode[1].dir[0] = 0.0f;
-	pos->switchNode[1].dir[1] = 0.0f;
-	pos->switchNode[1].dir[2] = 0.0f;
-	pos->switchNode[1].angles[0] = DAT_00592740[0];
-	pos->switchNode[1].angles[1] = DAT_00592740[1];
-	pos->switchNode[1].angles[2] = DAT_00592740[2];
-	pos->switchNode[1].length = 0.0f;
-	pos->switchNode[1].next = -1;
-	pos->switchNode[1].prev = -1;
+	FUN_004920d0(&pos->switchNode[0], -1);
+	FUN_004920d0(&pos->switchNode[1], -1);
 }
 
 // Retail one-byte RET body verified with MSVC 7.1. Original entry-point ownership/signature remains provisional.
@@ -1191,45 +1155,8 @@ vp_pos_t *FUN_00493850(vp_pos_t *pos, short nodeIdx)
 	pos->lookPos[1] = node->origin[1];
 	pos->lookPos[2] = node->origin[2];
 
-	pos->switchNode[0].targetname = 0;
-	pos->switchNode[0].target = 0;
-	pos->switchNode[0].spawnflags = 0;
-	pos->switchNode[0].rotated = 0;
-	pos->switchNode[0].index = -1;
-	pos->switchNode[0].speed = -1.0f;
-	pos->switchNode[0].lookahead = -1.0f;
-	pos->switchNode[0].origin[0] = 0.0f;
-	pos->switchNode[0].origin[1] = 0.0f;
-	pos->switchNode[0].origin[2] = 0.0f;
-	pos->switchNode[0].dir[0] = 0.0f;
-	pos->switchNode[0].dir[1] = 0.0f;
-	pos->switchNode[0].dir[2] = 0.0f;
-	pos->switchNode[0].angles[0] = DAT_00592740[0];
-	pos->switchNode[0].angles[1] = DAT_00592740[1];
-	pos->switchNode[0].angles[2] = DAT_00592740[2];
-	pos->switchNode[0].length = 0.0f;
-	pos->switchNode[0].next = -1;
-	pos->switchNode[0].prev = -1;
-
-	pos->switchNode[1].speed = -1.0f;
-	pos->switchNode[1].lookahead = -1.0f;
-	pos->switchNode[1].targetname = 0;
-	pos->switchNode[1].target = 0;
-	pos->switchNode[1].spawnflags = 0;
-	pos->switchNode[1].index = -1;
-	pos->switchNode[1].rotated = 0;
-	pos->switchNode[1].origin[0] = 0.0f;
-	pos->switchNode[1].origin[1] = 0.0f;
-	pos->switchNode[1].origin[2] = 0.0f;
-	pos->switchNode[1].dir[0] = 0.0f;
-	pos->switchNode[1].dir[1] = 0.0f;
-	pos->switchNode[1].dir[2] = 0.0f;
-	pos->switchNode[1].angles[0] = DAT_00592740[0];
-	pos->switchNode[1].angles[1] = DAT_00592740[1];
-	pos->switchNode[1].angles[2] = DAT_00592740[2];
-	pos->switchNode[1].length = 0.0f;
-	pos->switchNode[1].next = -1;
-	pos->switchNode[1].prev = -1;
+	FUN_004920d0(&pos->switchNode[0], -1);
+	FUN_004920d0(&pos->switchNode[1], -1);
 	return pos;
 }
 
