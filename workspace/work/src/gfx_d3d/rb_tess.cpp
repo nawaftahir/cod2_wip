@@ -609,14 +609,14 @@ static void RB_TessCylinderDx7(const GfxEntity *ent)
         tess.indices[tess.indexCount + 2] = (unsigned short)(tess.vertexCount + first);
         tess.indexCount += 3;
     }
-    VectorCopy(vertices[0].xyz, vertices[vertCount].xyz);
-    vertices[vertCount].texCoord[0] = 1.0f;
-    vertices[vertCount].texCoord[1] = 1.0f;
-    vertices[vertCount].color.packed = color;
-    VectorCopy(vertices[1].xyz, vertices[vertCount + 1].xyz);
-    vertices[vertCount + 1].texCoord[0] = 1.0f;
-    vertices[vertCount + 1].texCoord[1] = 0.0f;
-    vertices[vertCount + 1].color.packed = color;
+    VectorCopy(vertices[0].xyz, vertices[first].xyz);
+    vertices[first].texCoord[0] = 1.0f;
+    vertices[first].texCoord[1] = 1.0f;
+    vertices[first].color.packed = color;
+    VectorCopy(vertices[1].xyz, vertices[first + 1].xyz);
+    vertices[first + 1].texCoord[0] = 1.0f;
+    vertices[first + 1].texCoord[1] = 0.0f;
+    vertices[first + 1].color.packed = color;
     tess.vertexCount += vertCount + 2;
 }
 
