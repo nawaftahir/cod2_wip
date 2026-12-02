@@ -1275,8 +1275,11 @@ static void R_AddCullGroup(int groupIndex, DpvsPlane *planes, int planeCount)
 #define R_PUBLISH_STATIC_MODEL(smodelIndex, instance) \
     do { \
         if (r_showSModelNames->current.enabled) \
+        { \
+            XModel *model = (instance)->model; \
             R_AddDebugString(&frontEndDataOut->debugGlobals, (instance)->origin, colorWhite, \
-                0.3f, ri.XModelGetName((instance)->model)); \
+                0.3f, ri.XModelGetName(model)); \
+        } \
         int entIndex = R_AddStaticModelToScene(smodelIndex); \
         if (entIndex >= 0) \
         { \
