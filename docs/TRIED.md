@@ -6720,3 +6720,4 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 - 2026-12-02 (s2) R_LoadLightmaps group pointer forms (wide/high via group->, group at fn scope, group after wide/high, no group local): fn-scope/after identical; via group/no group size change (792013). Reverted.
 - 2026-12-02 (s2) R_CellSurfaces Mac shape (triSurfIndex at fn scope): decl order/rename only identical; no surfNodes (`&rgp.world->surfaces[group->startSurfIndex + triSurfIndex]`) 1847943. Reverted.
 - 2026-12-02 (s2) SSE helpers by value (`__m128 in`): R_SkinPositionSse only 1848252 (-42, BlendedSse lines unchanged 236); R_SkinVectorSse or both: size change (903 K). Reverted.
+- 2026-12-02 (s2) RB_TessSunBillboard sun pointer assigned before matrix: identical; w/h copies after the pointers 1848276. Reverted.
