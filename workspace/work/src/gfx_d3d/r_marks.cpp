@@ -171,10 +171,8 @@ static __declspec(noinline) void R_CellSurfaces(GfxCell *cell, const float *mins
             continue;
         }
         surfNodes = &rgp.world->surfaces[group->startSurfIndex];
-        for (surfNodeIndex = 0; surfNodeIndex < group->surfaceCount; ++surfNodeIndex)
+        for (surfNodeIndex = 0; surfNodeIndex < group->surfaceCount && *surfCount < surfListSize; ++surfNodeIndex)
         {
-            if (*surfCount >= surfListSize)
-                break;
             surf = &surfNodes[surfNodeIndex];
             if (surf->material->info.gameFlags & 4)
                 continue;

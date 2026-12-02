@@ -310,21 +310,20 @@ void R_AddStaticModelToAabbTree_r(GfxWorld *world, GfxAabbTree *tree, int smodel
 
 static __declspec(noinline) void R_AddStaticModelToCell(GfxWorld *world, int cellIndex, GfxStaticModelInstance *smodelInst)
 {
+    GfxCell *cell;
     GfxAabbTree *tree;
     int smodelIndex;
 
-    tree = world->cells[cellIndex].aabbTree;
+    cell = &world->cells[cellIndex];
     smodelIndex = smodelInst - world->smodelInsts;
+    tree = cell->aabbTree;
     if (!tree->staticModelCount || tree->staticModels[tree->staticModelCount - 1] != smodelIndex)
-        R_AddStaticModelToAabbTree_r(world, tree, smodelIndex);
+        R_AddStaticModelToAabbTree_r(world, cell->aabbTree, smodelIndex);
 }
 
 static void R_FilterStaticModelIntoCells_r(GfxWorld *world, mnode_t *node, GfxStaticModelInstance *smodelInst, const vec_t *mins, const vec_t *maxs)
 {
     int side;
-    vec3_t localMins;
-    vec3_t localMaxs;
-    cplane_t *plane;
 
     for (;;)
     {
@@ -340,14 +339,13 @@ static void R_FilterStaticModelIntoCells_r(GfxWorld *world, mnode_t *node, GfxSt
         {
             if (node->u.node.plane->type < 3)
             {
-                localMins[2] = mins[2];
-                localMins[0] = mins[0];
-                localMins[1] = mins[1];
+                vec3_t localMins;
+                vec3_t localMaxs;
+                VectorCopy(mins, localMins);
                 localMins[node->u.node.plane->type] = node->u.node.plane->dist;
                 VectorCopy(maxs, localMaxs);
-                plane = node->u.node.plane;
-                localMaxs[plane->type] = plane->dist;
-                if (localMins[plane->type] < maxs[plane->type])
+                localMaxs[node->u.node.plane->type] = node->u.node.plane->dist;
+                if (localMins[node->u.node.plane->type] < maxs[node->u.node.plane->type])
                     R_FilterStaticModelIntoCells_r(world, node->u.node.children[0], smodelInst, localMins, maxs);
                 R_FilterStaticModelIntoCells_r(world, node->u.node.children[1], smodelInst, mins, localMaxs);
                 return;
