@@ -904,6 +904,7 @@ addr	size	source	symbol	name	tag
 0x0041d590	9	src/radiant/MainFrm.cpp	_FUN_0041d590	FUN_0041d590	UNNAMED
 0x0041d5a0	53	src/radiant/MainFrm.cpp	_FUN_0041d5a0	FUN_0041d5a0	UNNAMED
 0x0041d5e0	843	src/radiant/MainFrm.cpp	?FUN_0041d5e0@@YAXPAUbrush_t@@PBD@Z	FUN_0041d5e0	UNNAMED
+0x0041d930	2083	src/radiant/MainFrm.cpp	?FUN_0041d930@@YAXPAUentityInst_t@@PBD@Z	FUN_0041d930	UNNAMED
 0x0041e160	63	src/radiant/MainFrm.cpp	?FUN_0041e160@@YAXPBD@Z	FUN_0041e160	UNNAMED
 0x0041e1a0	13	src/radiant/MainFrm.cpp	?CompareNoCase@?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@QBEHPBD@Z	?CompareNoCase@?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@QBEHPBD@Z	SUPPORTED
 0x0041e1b0	38	src/radiant/MainFrm.cpp	?Find@?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@QBEHPBDH@Z	CStringT::Find	SUPPORTED

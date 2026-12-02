@@ -123,12 +123,12 @@ void CleanUpEntities(void);
 // partial views for the shutdown path; instance and entity lists link through prev/next
 struct entity_t;
 struct entityInst_t;
-struct brushdef_t { brushdef_t *oprev; brushdef_t *onext; entity_t *owner; unsigned char pad0c[0x10]; int refCount; unsigned char pad20[0x22]; short version; };
+struct brushdef_t { brushdef_t *oprev; brushdef_t *onext; entity_t *owner; unsigned char pad0c[0x10]; int refCount; unsigned char pad20[0x20]; bool modelFailed; unsigned char pad41; short version; };
 struct brush_t { brush_t *prev; brush_t *next; entityInst_t *owner; brush_t *ownerNext; brush_t *ownerPrev; brushdef_t *def; unsigned char pad18[14]; bool field_26; };
-struct entityInst_t { entityInst_t *prev; entityInst_t *next; entity_t *def; brush_t brushes; };
+struct entityInst_t { entityInst_t *prev; entityInst_t *next; entity_t *def; brush_t brushes; void *modelInst; entityInst_t *prefab; short version; };
 struct epair_t;
 struct eclass_t { unsigned char pad00[4]; char *name; int fixedsize; unsigned char pad0c[0x154]; unsigned flags; };
-struct entity_t { entity_t *prev; entity_t *next; unsigned char pad08[0x48]; eclass_t *eclass; unsigned char pad54[0x10]; epair_t *epairs; };
+struct entity_t { entity_t *prev; entity_t *next; unsigned char pad08[0x48]; eclass_t *eclass; eclass_t *modelClass; float origin[3]; epair_t *epairs; short version; unsigned char pad6a[0xe]; int refCount; };
 void FUN_0041d930(entityInst_t *list, const char *msg);
 void FUN_004678c0(entityInst_t *e);
 void FUN_004661f0(entity_t *e);
@@ -4957,6 +4957,65 @@ void FUN_0041d5e0(brush_t *brushList, const char *msg)
     assertMsg(brush->def->owner == brush->owner->def, "%s", msg);
 #line 6410
     assertMsg(brush->def->refCount >= 1, "%s", msg);
+  }
+}
+
+// 0x0041d930 (2083 B)
+#define ECLASS_PREFAB 0x10
+
+
+void FUN_0041d930(entityInst_t *entList, const char *msg)
+{
+  assert(entList);
+  for (entityInst_t *ent = entList->next; ent != entList; ent = ent->next)
+  {
+    assertMsg(ent, "%s", msg);
+    assertMsg(ent->prev, "%s", msg);
+    assertMsg(ent->next, "%s", msg);
+    assertMsg(ent->prev->next == ent, "%s", msg);
+    assertMsg(ent->next->prev == ent, "%s", msg);
+
+    assertMsg(ent->def, "%s", msg);
+    assertMsg(ent->def->refCount >= 1, "%s", msg);
+    assertMsg(ent->def->eclass, "%s", msg);
+    if (ent->def->eclass->fixedsize)
+    {
+
+      assertMsg(ent->brushes.ownerNext, "%s", msg);
+      assertMsg(ent->brushes.ownerPrev, "%s", msg);
+      assertMsg(ent->brushes.ownerNext != &ent->brushes, "%s", msg);
+      assertMsg(ent->brushes.ownerPrev != &ent->brushes, "%s", msg);
+      assertMsg(ent->brushes.ownerNext == ent->brushes.ownerPrev, "%s", msg);
+
+      assertMsg(ent->brushes.ownerNext->def, "%s", msg);
+      if (ent->brushes.ownerNext->def->modelFailed)
+      {
+        assertMsg(ent->modelInst == NULL, "%s", msg);
+        assertMsg(ent->prefab == NULL, "%s", msg);
+        assertMsg(ent->def->modelClass == NULL, "%s", msg);
+      }
+      else if (ent->def->eclass->flags & ECLASS_PREFAB)
+      {
+        assertMsg(ent->prefab || ent->version != ent->def->version, "%s", msg);
+        if (ent->prefab)
+        {
+          const char *prefabMsg = va("%s - prefab (%.0f %.0f %.0f)", msg, ent->def->origin[0], ent->def->origin[1], ent->def->origin[2]);
+          FUN_0041d930(ent->prefab, prefabMsg);
+          FUN_0041d5e0(&ent->prefab->brushes, prefabMsg);
+        }
+      }
+    }
+    else
+    {
+      assertMsg(ent->brushes.ownerNext, "%s", msg);
+      assertMsg(ent->brushes.ownerPrev, "%s", msg);
+      if (strcmp(ent->def->eclass->name, "worldspawn"))
+      {
+
+        assertMsg(ent->brushes.ownerNext != &ent->brushes, "%s", msg);
+        assertMsg(ent->brushes.ownerPrev != &ent->brushes, "%s", msg);
+      }
+    }
   }
 }
 // 0x0041e160 (63 B)
