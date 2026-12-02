@@ -310,13 +310,15 @@ void R_AddStaticModelToAabbTree_r(GfxWorld *world, GfxAabbTree *tree, int smodel
 
 static __declspec(noinline) void R_AddStaticModelToCell(GfxWorld *world, int cellIndex, GfxStaticModelInstance *smodelInst)
 {
+    GfxCell *cell;
     GfxAabbTree *tree;
     int smodelIndex;
 
-    tree = world->cells[cellIndex].aabbTree;
+    cell = &world->cells[cellIndex];
     smodelIndex = smodelInst - world->smodelInsts;
+    tree = cell->aabbTree;
     if (!tree->staticModelCount || tree->staticModels[tree->staticModelCount - 1] != smodelIndex)
-        R_AddStaticModelToAabbTree_r(world, tree, smodelIndex);
+        R_AddStaticModelToAabbTree_r(world, cell->aabbTree, smodelIndex);
 }
 
 static void R_FilterStaticModelIntoCells_r(GfxWorld *world, mnode_t *node, GfxStaticModelInstance *smodelInst, const vec_t *mins, const vec_t *maxs)
