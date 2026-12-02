@@ -1174,7 +1174,16 @@ uncached:
     }
     out->skinnedCachedOffset = -1;
     {
+#if GFX_VERSION >= 13
+        int stride;
+        if (r_rendererInUse->current.integer == 2)
+            stride = 36;
+        else
+            stride = 64;
+        int needed = stride * xsurf->vertCount;
+#else
         int needed = (r_rendererInUse->current.integer == 2 ? 36 : 64) * xsurf->vertCount;
+#endif
         if (R_TEMP_SKIN->tempSkinPos + needed > 0xa00000)
         {
             if (dynamicSkinWarnFrame != frontEndDataOut->frameCount)
@@ -1184,15 +1193,9 @@ uncached:
             }
             return 0;
         }
-#if GFX_VERSION >= 13
-        R_TEMP_SKIN->tempSkinPos += needed;
-        out->skinnedVert.variant = R_TEMP_SKIN->tempSkinBuf + R_TEMP_SKIN->tempSkinPos - needed;
-        ri.Z_VirtualCommitInternal(out->skinnedVert.variant, needed);
-#else
         out->skinnedVert.variant = R_TEMP_SKIN->tempSkinBuf + R_TEMP_SKIN->tempSkinPos;
         R_TEMP_SKIN->tempSkinPos += needed;
         ri.Z_VirtualCommitInternal(out->skinnedVert.variant, needed);
-#endif
     }
 done:
     out->surf.surfType = (surfaceType_t)3;
@@ -1397,7 +1400,7 @@ void R_SkinXModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex)
     sceneEnt->surfCount = surfaceCount;
     if (r_xdebug->current.integer)
     {
-        ri.DObjSetModel(rg.modelDObj, sceneEnt->u.model);
+        ri.DObjSetModel(rg.modelDObj, model);
         R_DebugModelSurfaces(sceneEnt, ent, rg.modelDObj);
     }
     if (!needSkinningSurf)
