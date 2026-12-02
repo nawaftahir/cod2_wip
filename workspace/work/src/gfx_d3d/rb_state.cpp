@@ -955,6 +955,9 @@ void RB_UpdateViewportConstants()
 	float normalizedViewport[2];
 	GfxViewport viewport;
 
+	// stand-in: dead inits only set c2's first reference to viewportOffset.
+	viewportOffset[1] = 0.0f;
+	viewportOffset[0] = 0.0f;
 	backEnd.projection2D = 0;
 	backEnd.viewportIsDirty = 1;
 	renderTargetSize[0] = (float)dxState.renderTargetWidth;
