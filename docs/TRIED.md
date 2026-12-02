@@ -6353,6 +6353,14 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 | R26 | RB_RenderDrawSurfList worldSpace || chain -> if/else | 234->858 size change | reverted |
 | R26 | stride if/else: RB_TessXModelRigid, RB_DrawOptimizedTessSurface, RB_DrawTessSurface (both), R_CreateSmodelCacheVertexBuffer | all already exact, total inert | reverted |
 2026-12-02 gfx-b round 20 ternary -> if/else local sweep (base 0a413527 1842371): XSurfaceOptimizeRigid size stride if/else: EXACT +153 (1842524), KEPT 5729e9b3. R_AllocSkinnedCachedVerts stride if/else: inert (already exact). R_SkinXModel cmd = surfaceCount > 10 ? 7 : 6 as if/else: size drift 49%. R_SkinSceneDObj same: inert (374). AddXModelSurfaces drawEnt = surfType == 5 ? 2047 : entIndex as if/else: inert (175). R_RenderScene cullView / R_DecomposeSort ent if/else: inert (already exact). Open candidate: PreSkinStatic stride if/else (+54 total, own fn 141 -> 143), held per own-fn rule.
+| R27 | RB_TessXModelSkinnedCached stride: if/else on `int stride` local (rb_tess:885) was built in R26: inert 75 | - | reverted |
+| R27 | RB_RenderDrawSurfList `if (sort != previousSort) {...}` + `if (!ignored)` tess | size change 1232 | reverted |
+| R27 | RB_RenderDrawSurfList same-sort `{ if (ignored) continue; } else {...}` | size change 1232 | reverted |
+| R27 | RB_RenderDrawSurfList same-sort `if (ignored) continue; tess; continue;` | inert 234 | reverted |
+| R27 | RB_RenderDrawSurfList `ignored = hidden || !hasTech; if (ignored) continue;` | 234 -> 831 | reverted |
+| R27 | R_SkinCachedVertices normal via vec3_t component copies y,x,z / y,z,x | 134 -> 168 both | reverted |
+| R27 | R_SkinCachedVertices offset copied y,x,z into vec3_t before MatrixTransformVector43 | size change | reverted |
+| R27 | RB_AddQuadStamp (in RB_BuildSprite) VectorCopy(up, binormal) -> 3 component copies | inert 11 | reverted |
 - 2026-12-02 (gfx-a) round 35 split lever on +4/+8 frames: RB_UpdateViewportConstants half[0] stored before normalized[1] (overlap the arrays): size -16. `-(normalizedViewport[1] * 0.5f)` in the constant call (keep normalized live through CSE): 317. Reverted.
 - Frame-size sweep (ours | retail): RB_StretchPicRotateCmd 0x20|0x24, RB_TessSunBillboard 0x5c|0x64, RB_UpdateViewportConstants 0x2c|0x34, R_PointLightRanksBefore 0x1c|0x20, R_SkinXSurfaceBlendedSse 0x48|0x88 (ours smaller); R_BuildLightmapMergability 0xf44|0xf40, R_DrawConsoleText 0x430|0x42c, R_ProjectPortal 0x424|0x420 (ours bigger by 4: one extra entry to merge away).
 - 2026-12-02 (gfx-a) ternary -> if/else local lever (lane B), all inert: R_AddShadowReceivers materialIndex and entIndex; R_LoadNodesAndLeafs child index into a nodeIndex local; R_BuildLightmapMergability maxCount.
@@ -6384,3 +6392,17 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 - KEPT 2026-12-02 gfx-e R_GetConsoleIcon: read text[index] twice (`int value = text[index] & 255; switch ((unsigned short)text[index] >> 8)`) instead of one unsigned short entry local: 234 -> 54, 1.3 1842531 -> 1842724. Retail's xor ecx / mov cx / movzx shape. Case 19 moved before case 17: 244 (worse). int entry / int value copy: identical.
 - KEPT 2026-12-02 gfx-e R_GetConsoleIcon EXACT: on top of the double read, `++index` before the CL_GetHudMsgIconMaterialName call (42 alone) and case 19 written before case 17 (12 alone): exact, 1.3 1842724 -> 1842781. Case order in source decides block order here once the switch shape matches.
 - 2026-12-02 gfx-e round 36 R_SetPicmip (153, retail stores the new picmip from eax, ours stores edi): clamp written on imageGlobals.picmip like the bump/spec clamps: 154; chained `imageGlobals.picmip = picmip = minPicmip`: identical; compare local, store global only: 154. Reverted.
+| R28 | MatrixTransformVector43 out[0] term order x,z,y and z,x,y (com_math, shared) | inert: R_SkinCachedVertices 134, total 1842531; the x87 load order does not follow source order (scheduler tie) | reverted |
+| R28 | RB_RenderDrawSurfList `!mergeable` first in the change test | 234 -> 875 | reverted |
+| R28 | RB_RenderDrawSurfList `bool mergeable;` set in both arms (== previousEntity arm first) | 234 -> 892 | reverted |
+| R28 | RB_RenderDrawSurfList `int mergeable` | 234 -> 885 | reverted |
+| R28 | RB_RenderDrawSurfList change test as `(...) ? true : !mergeable` | size change | reverted |
+| R28 | RB_RenderDrawSurfList materialTime set before mergeable | size change | reverted |
+| R28 | RB_RenderDrawSurfList `if (!worldSpace || !previousWorldSpace) mergeable = false;` | 234 -> 857 | reverted |
+| R29 | RB_RenderDrawSurfList `!(materialTime == previousTime)` | inert 234 | reverted |
+| R29 | RB_RenderDrawSurfList change test inverted to `if (all equal && mergeable) {} else` | inert | reverted |
+| R29 | RB_RenderDrawSurfList material/lightmap/tech `goto changeSurface`, time/mergeable in own if | inert | reverted |
+| R29 | RB_RenderDrawSurfList `GfxEntity *entities` local (Mac shape) for worldSpace/materialTime | inert | reverted |
+| R29 | same plus currentEntity = &entities[entityIndex] | 234 -> 892 | reverted |
+| R29 | RB_RenderDrawSurfList sort decode via R_DecomposeSort (Mac helper, r_scene.cpp) | inert, bytes identical (cross-TU inline) | reverted |
+| R29 | RB_RenderDrawSurfList Mac nested mergeable if/else-if | 234 -> 819 | reverted |
