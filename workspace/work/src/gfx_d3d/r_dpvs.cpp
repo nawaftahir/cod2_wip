@@ -208,8 +208,8 @@ void R_SetupOccludersForCell(const GfxCell *cell, const DpvsPlane *planes, int p
 void R_DrawModel(int entIndex);
 int R_CellForPoint(const vec_t *origin);
 void R_CullSceneLights(const DpvsPlane *planes, int planeCount);
-__declspec(noinline) bool R_IsBoundsOutsideView(DpvsPlane *planes, int planeCount,
-    const float *bounds, int stackLevel);
+__declspec(noinline) bool R_IsBoundsOutsideView(const float *bounds, DpvsPlane *planes,
+    int planeCount, int stackLevel);
 __declspec(noinline) bool R_IsAabbOutsideView(const float *bounds, DpvsPlane *planes,
     int planeCount, int stackLevel);
 __declspec(noinline) bool R_AabbNeedsChildClipping(const float *bounds, DpvsPlane *planes,
@@ -320,8 +320,8 @@ __declspec(noinline) int R_AppendNearFarPlanes(DpvsPlane *planes, int planeCount
 }
 
 // PINNED 10006300/214: stack stamps skip planes proved inside by an ancestor.
-__declspec(noinline) bool R_IsBoundsOutsideView(DpvsPlane *planes, int planeCount,
-    const float *bounds, int stackLevel)
+__declspec(noinline) bool R_IsBoundsOutsideView(const float *bounds, DpvsPlane *planes,
+    int planeCount, int stackLevel)
 {
     for (int i = 0; i < planeCount; ++i)
     {
@@ -948,7 +948,7 @@ static void R_AddWorldSurfaceWithCull(int surfIndex, DpvsPlane *planes,
         return;
     const srfTriangles_t *tris = rgp.world->surfaces[surfIndex].tris;
     if (r_portalFineCull->current.enabled &&
-        R_IsBoundsOutsideView(planes, planeCount, (const float *)tris->bounds, stackLevel))
+        R_IsBoundsOutsideView((const float *)tris->bounds, planes, planeCount, stackLevel))
         return;
     R_AddWorldSurfaceDirect(surfIndex);
 }
@@ -1313,7 +1313,7 @@ static void R_AddStaticModelWithCull(int smodelIndex, DpvsPlane *planes,
         dync->viewCount = viewCount;
         return;
     }
-    if (R_IsBoundsOutsideView(planes, planeCount, instance->mins, stackLevel))
+    if (R_IsBoundsOutsideView(instance->mins, planes, planeCount, stackLevel))
         return;
     dync->viewCount = scene.viewCount;
     R_PUBLISH_STATIC_MODEL(smodelIndex, instance);

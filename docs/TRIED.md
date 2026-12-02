@@ -6459,3 +6459,4 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 | R35 | R_AddAabbTreeSurfaces_r Mac locals: fn-scope childIndex/surfNodeIndex/surfIndex/smodelChildIndex shared by both branches' loops | 16 -> 6, 1843070 -> 1843080 | KEPT |
 | R35 | R_AddStaticModelDirect/WithCull Mac locals: smodelDync pointer local in Direct + fn-scope entIndex/sceneEnt in both (macro uses caller's) | identical 58/143 | reverted |
 | R35 | R_IsAabbOutsideView/R_AabbNeedsChildClipping params (bounds, planes, planeCount, stackLevel): caller loads arg regs right to left, retail loads bounds last | AabbTree 6 -> 0 exact, 1843080 -> 1843086 | KEPT |
+| R35 | R_IsBoundsOutsideView params (bounds, planes, planeCount, stackLevel), same rule | R_AddWorldSurfaceWithCull 27 -> 0 exact, R_AddStaticModelWithCull 143 -> 59, 1843086 -> 1843204 | KEPT |
