@@ -545,3 +545,69 @@ VertEditRgb FUN_00447410(VertEditHsl hsl)
     out.b = (int)(b * 255.0);
     return out;
 }
+
+// takes the colour of the first picked control point
+void CVertEditDlg::FUN_00447690()
+{
+    for (VertEditBrush *b = selected_brushes.next; b != &selected_brushes; b = b->next)
+    {
+        if (!b->patch)
+            continue;
+#line 575
+        assert(b->patch->def == b->def->patch);
+        patchMesh_t *p = b->patch->def;
+        for (int col = 0; col < p->width; col++)
+        {
+            for (int row = 0; row < p->height; row++)
+            {
+                PatchControl *c = &p->ctrl[col][row];
+                if (c->flags_34 & 2)
+                    continue;
+                if (FindMovePoint(c) < 0)
+                    continue;
+                m_rgb.r = p->ctrl[col][row].color_28[2];
+                m_rgb.g = p->ctrl[col][row].color_28[1];
+                m_rgb.b = p->ctrl[col][row].color_28[0];
+                m_hsl = FUN_00447230(m_rgb);
+                break;
+            }
+        }
+    }
+    // step each slider and back so it redraws
+    int hueMax = m_wndHue.GetRangeMax();
+    if (m_wndHue.GetPos() < hueMax)
+    {
+        m_wndHue.SetPos(m_wndHue.GetPos() + 1);
+        m_wndHue.SetPos(m_wndHue.GetPos() - 1);
+    }
+    else
+    {
+        m_wndHue.SetPos(m_wndHue.GetPos() - 1);
+        m_wndHue.SetPos(m_wndHue.GetPos() + 1);
+    }
+    int satMax = m_wndSaturation.GetRangeMax();
+    if (m_wndSaturation.GetPos() < satMax)
+    {
+        m_wndSaturation.SetPos(m_wndSaturation.GetPos() + 1);
+        m_wndSaturation.SetPos(m_wndSaturation.GetPos() - 1);
+    }
+    else
+    {
+        m_wndSaturation.SetPos(m_wndSaturation.GetPos() - 1);
+        m_wndSaturation.SetPos(m_wndSaturation.GetPos() + 1);
+    }
+    int lumMax = m_wndLuminance.GetRangeMax();
+    if (m_wndLuminance.GetPos() < lumMax)
+    {
+        m_wndLuminance.SetPos(m_wndLuminance.GetPos() + 1);
+        m_wndLuminance.SetPos(m_wndLuminance.GetPos() - 1);
+    }
+    else
+    {
+        m_wndLuminance.SetPos(m_wndLuminance.GetPos() - 1);
+        m_wndLuminance.SetPos(m_wndLuminance.GetPos() + 1);
+    }
+    UpdateData(FALSE);
+    Invalidate(FALSE);
+    g_nUpdateBits = -1;
+}
