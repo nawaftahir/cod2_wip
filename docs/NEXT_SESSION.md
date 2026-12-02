@@ -1,3 +1,12 @@
+# Update 2026-12-02 (night)
+gfx/13 head 5a62d1c9c+: incremental 1.3 1847715 (99.579%), 1.0 1843602 (99.579%). Levers 17-24 added to
+~/gfx_tools/g13/lab/LEVERS_1202.md (1.0 shares 1.3 text, `||` layout, param-order contract, volatile reload
+stand-in, index loop with stepped pointer, named call arg, copy order, release metadata). Lanes D2 (gfx-l5:
+shadowcookie/font/cubemap), F (gfx-a: wavelet/FFT/picmip/downsample) and G (gfx-c: cells/dpvs/staticmodel)
+may still be running; merge their branches. Run a clean build before any accept into gfx/main.
+Stand-ins to flag to the owner: dead `double unused` in R_SetShadowViewParms (alignment level), volatile N read
+in R_WaterHkt (1.0 reload), volatile bone in R_SkinXSurfaceRigid (lane B2).
+
 # Update 2026-12-02 (end of day)
 Merged at handoff (463d1b410): lanes 5, B, 6. Incremental 1.3 reads: lane B +103 (RB_TessXModelSkinnedCached exact,
 RB_GetObjectiveColorDx7 floorf), lane 6 +49 (Dx7Sse normalIn load, R_StaticModelBounds per-row alias), lane 5 +17.
