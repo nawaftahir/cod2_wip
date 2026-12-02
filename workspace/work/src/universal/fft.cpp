@@ -25,9 +25,6 @@ void FFT_Init(int *fftBitswap, complex_s *fftTrigTable)
 	}
 }
 
-#if GFX_VERSION < 13
-#pragma optimize("y", off)
-#endif
 void FFT(complex_s *data, unsigned long log2_count, unsigned long stride, int *bitSwap, complex_s *trigTable)
 {
 	int i;
@@ -52,7 +49,6 @@ void FFT(complex_s *data, unsigned long log2_count, unsigned long stride, int *b
 		}
 	}
 
-#if GFX_VERSION >= 13
 	// first two passes fused into radix-4 butterflies (x87 asm on PC, see TRIED 12-02 l6)
 	__asm
 	{
@@ -124,41 +120,6 @@ radix4:
 		lea esi, [esi+eax*4]
 		jnz radix4
 	}
-#else
-	// first two passes fused into radix-4 butterflies
-	{
-		complex_s *pa = *(complex_s *volatile *)&data;
-		complex_s *pb = data + stride;
-		unsigned int blockCount = (unsigned int)count >> 2;
-		do
-		{
-			complex_s *pc = pa + 2 * stride;
-			complex_s *pd = pb + 2 * stride;
-			float savedRealA = pa->real;
-			float savedImagA = pa->imag;
-			float savedRealC = pc->real;
-			float savedImagC = pc->imag;
-			float t1r = pa->real + pb->real;
-			float t2r = pc->real + pd->real;
-			pa->real = t1r + t2r;
-			pc->real = t1r - t2r;
-			float t1i = pa->imag + pb->imag;
-			float t2i = pc->imag + pd->imag;
-			pa->imag = t1i + t2i;
-			pc->imag = t1i - t2i;
-			float dr = pb->real - savedRealA;
-			float di = pd->imag - savedImagC;
-			pb->real = dr - di;
-			float cr = pd->real - savedRealC;
-			pd->real = dr + di;
-			float ai = pb->imag - savedImagA;
-			pb->imag = cr + ai;
-			pd->imag = ai - cr;
-			pa += 4 * stride;
-			pb += 4 * stride;
-		} while (--blockCount);
-	}
-#endif
 
 	bitshave = 5;
 	for (mmax = 4; mmax < count; mmax = iStep)
@@ -182,6 +143,3 @@ radix4:
 		bitshave--;
 	}
 }
-#if GFX_VERSION < 13
-#pragma optimize("", on)
-#endif
