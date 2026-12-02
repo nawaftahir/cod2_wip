@@ -6423,3 +6423,4 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 | R31 | RB_TessSunBillboardDx7 VectorCopy loop -> four VectorCopy statements | 49 -> 45 | KEPT 544309678 |
 | R31 | RB_TessSunBillboardDx7 `scale * clip[i]` explicit | inert | reverted |
 | R31 | RB_ExecuteRenderCommands touchImages via if/else 1/0 | size change | reverted |
+- 2026-12-02 gfx-e round 39 FFT walker form (528, R_WaterFFT 2): block compare vs retail (registers masked): retail is 6 insns longer; the gap is in the radix-4 block, where retail indexes pc/pd off pa/pb ([pa+stride*2]) and loads ImagA, RealC, ImagC, RealA with extra fld/fxch pairs (two partial sums kept on the x87 stack), ours shl-builds pc and folds the sums. Walker + saved loads in retail order: 528 (494 diff); + pc/pd as &pa[2*stride]: 528; both: 528. Reverted. Next: the radix block's t1/t2 sums shape on the walker form.
