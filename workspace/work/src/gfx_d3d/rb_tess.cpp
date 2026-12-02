@@ -592,9 +592,9 @@ static void RB_TessCylinderDx7(const GfxEntity *ent)
         vertices[first].texCoord[0] = coordinate;
         VectorMA(ent->endpos, y * ent->radius[0], right, vertices[first + 1].xyz);
         VectorMA(vertices[first + 1].xyz, x * ent->radius[0], up, vertices[first + 1].xyz);
+        vertices[first + 1].texCoord[1] = 0.0f;
         vertices[first + 1].color.packed = color;
         vertices[first + 1].texCoord[0] = coordinate;
-        vertices[first + 1].texCoord[1] = 0.0f;
         coordinate += 1.0f / segments;
         float nextX = x * cosine - y * sine;
         float nextY = y * cosine + x * sine;
