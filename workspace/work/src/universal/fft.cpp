@@ -25,7 +25,9 @@ void FFT_Init(int *fftBitswap, complex_s *fftTrigTable)
 	}
 }
 
+#if GFX_VERSION < 13
 #pragma optimize("y", off)
+#endif
 void FFT(complex_s *data, unsigned long log2_count, unsigned long stride, int *bitSwap, complex_s *trigTable)
 {
 	int i;
@@ -50,6 +52,79 @@ void FFT(complex_s *data, unsigned long log2_count, unsigned long stride, int *b
 		}
 	}
 
+#if GFX_VERSION >= 13
+	// first two passes fused into radix-4 butterflies (x87 asm on PC, see TRIED 12-02 l6)
+	__asm
+	{
+		mov eax, stride
+		mov edi, data
+		mov ecx, count
+		lea eax, [eax*8]
+		shr ecx, 2
+		lea esi, [edi+eax]
+radix4:
+		fld dword ptr [edi+4]
+		fld dword ptr [edi+eax*2]
+		fld dword ptr [edi+eax*2+4]
+		fld dword ptr [edi]
+		fld dword ptr [edi]
+		fld dword ptr [edi+eax*2]
+		fxch st(1)
+		fadd dword ptr [esi]
+		fxch st(1)
+		fadd dword ptr [esi+eax*2]
+		fld st(1)
+		fld st(1)
+		faddp st(1), st
+		fxch st(2)
+		fsubrp st(1), st
+		fxch st(1)
+		fstp dword ptr [edi]
+		fstp dword ptr [edi+eax*2]
+		fld dword ptr [edi+4]
+		fld dword ptr [edi+eax*2+4]
+		fxch st(1)
+		fadd dword ptr [esi+4]
+		fxch st(1)
+		fadd dword ptr [esi+eax*2+4]
+		fld st(1)
+		fld st(1)
+		faddp st(1), st
+		fxch st(2)
+		fsubrp st(1), st
+		fxch st(1)
+		fstp dword ptr [edi+4]
+		fstp dword ptr [edi+eax*2+4]
+		fsubr dword ptr [esi]
+		fxch st(1)
+		fsubr dword ptr [esi+eax*2+4]
+		fld st(1)
+		fld st(1)
+		fsubp st(1), st
+		fxch st(2)
+		faddp st(1), st
+		fxch st(1)
+		fstp dword ptr [esi]
+		fxch st(1)
+		fsubr dword ptr [esi+eax*2]
+		fxch st(1)
+		fstp dword ptr [esi+eax*2]
+		fxch st(1)
+		fsubr dword ptr [esi+4]
+		fld st(1)
+		fld st(1)
+		faddp st(1), st
+		fxch st(2)
+		fsubp st(1), st
+		fxch st(1)
+		fstp dword ptr [esi+4]
+		fstp dword ptr [esi+eax*2+4]
+		dec ecx
+		lea edi, [edi+eax*4]
+		lea esi, [esi+eax*4]
+		jnz radix4
+	}
+#else
 	// first two passes fused into radix-4 butterflies
 	{
 		complex_s *pa = *(complex_s *volatile *)&data;
@@ -83,6 +158,7 @@ void FFT(complex_s *data, unsigned long log2_count, unsigned long stride, int *b
 			pb += 4 * stride;
 		} while (--blockCount);
 	}
+#endif
 
 	bitshave = 5;
 	for (mmax = 4; mmax < count; mmax = iStep)
@@ -106,4 +182,6 @@ void FFT(complex_s *data, unsigned long log2_count, unsigned long stride, int *b
 		bitshave--;
 	}
 }
+#if GFX_VERSION < 13
 #pragma optimize("", on)
+#endif
