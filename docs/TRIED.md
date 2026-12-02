@@ -6395,3 +6395,12 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 | R29 | same plus currentEntity = &entities[entityIndex] | 234 -> 892 | reverted |
 | R29 | RB_RenderDrawSurfList sort decode via R_DecomposeSort (Mac helper, r_scene.cpp) | inert, bytes identical (cross-TU inline) | reverted |
 | R29 | RB_RenderDrawSurfList Mac nested mergeable if/else-if | 234 -> 819 | reverted |
+| R30 | RB_RenderDrawSurfList `GfxEntity *entities` at function top, all uses | 234 -> 1185 | reverted |
+| R30 | RB_ExecuteRenderCommands deviceLost set as if / else-if | inert 328 | reverted |
+| R30 | RB_ExecuteRenderCommands deviceLost set via switch | 328 -> 331 | reverted |
+| R30 | RB_TessCylinderDx7 center[1..2] operand order endpos+origin | inert 163 | reverted |
+| R30 | RB_TessCylinderDx7 center via VectorAdd + VectorScale | size change | reverted |
+| R30 | RB_TessCylinderDx7 loop: first vertex tex1, color, tex0 right after its xyz (split chained stores) | 163 -> 74, +89 | KEPT 46593fcee |
+| R30 | RB_TessCylinderDx7 second vertex tex1, color, tex0 | 74 -> 65, +9 | KEPT |
+| R30 | RB_TessCylinderDx7 cap vertices per vertex: xyz, tex0, tex1, color (RB_TessCylinder shape) | 65 -> 30, +35 | KEPT |
+| R30 | RB_TessCylinderDx7 nextY before nextX (RB_TessCylinder form) | inert | reverted |
