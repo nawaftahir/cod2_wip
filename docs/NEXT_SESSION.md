@@ -1,3 +1,15 @@
+# Update 2026-12-02 (late)
+gfx/13 530e32e94 clean: 1.3 1848294 (99.612%), 1.0 1844179 (99.610%). Paid today: FFT radix-4 pass was x87 asm in
+the original (Mac line gap, stack reloads, no loop pad), rebuilt as inline asm + twiddle struct copy + comma loop
+form: exact on both (+384 each); R_FilterEntityIntoCells_r twin shape +19; Material_LoadPassSamplerDx7 exact via a
+labelled redundant `ok &&` test (+30/+29); RB_SunSpriteScreenFraction pointer assignment order +2.
+Dead today (TRIED): slot-packer predictor on the big slot fns (frames <= 0x80 are not density sorted), asm scan of
+all other residues (only FFT), Mac scope moves of scalars, twin shapes, Mac line order.
+Stand-ins to flag (4): R_SetShadowViewParms dead double, R_WaterHkt volatile N, R_SkinXSurfaceRigid volatile bone,
+Material_LoadPassSamplerDx7 repeated ok test. FFT now holds inline asm (owner rule: asm where the original had it).
+Leads: cubemap faceVecs + retail row block together (~/gfx_tools/g13/slotpred/slotpred.py), FFT-style asm signs on
+any new residue (~/gfx_tools/g13/asmsign).
+
 # Update 2026-12-02 (night)
 gfx/13 head 5a62d1c9c+: incremental 1.3 1847715 (99.579%), 1.0 1843602 (99.579%). Levers 17-24 added to
 ~/gfx_tools/g13/lab/LEVERS_1202.md (1.0 shares 1.3 text, `||` layout, param-order contract, volatile reload
