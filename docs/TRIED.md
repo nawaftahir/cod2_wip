@@ -6415,3 +6415,8 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 | R30 | RB_TessCylinderDx7 second vertex tex1, color, tex0 | 74 -> 65, +9 | KEPT |
 | R30 | RB_TessCylinderDx7 cap vertices per vertex: xyz, tex0, tex1, color (RB_TessCylinder shape) | 65 -> 30, +35 | KEPT |
 | R30 | RB_TessCylinderDx7 nextY before nextX (RB_TessCylinder form) | inert | reverted |
+| R31 | twin pairs in my files: no Dx7/DX9 pair with one side exact besides the cylinder (TessSunBillboard 113/49, SkinCachedVertices 134/32, GetObjectiveColorDx7 has no twin) | - | - |
+| R31 | R_SkinCachedVertices texCoord before normal (Dx7 order) | 134 -> 200 | reverted |
+| R31 | RB_TessSunBillboardDx7 VectorCopy loop -> four VectorCopy statements | 49 -> 45 | KEPT 544309678 |
+| R31 | RB_TessSunBillboardDx7 `scale * clip[i]` explicit | inert | reverted |
+| R31 | RB_ExecuteRenderCommands touchImages via if/else 1/0 | size change | reverted |
