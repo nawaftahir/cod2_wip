@@ -842,8 +842,8 @@ static void R_SkinXSurfaceBlended(const XSurface *surface, const DObjSkelMat *bo
 static void R_SkinXSurfaceBlendedDx7Sse(const XSurface *surface, const DObjSkelMat *bones, GfxVertexDx7 *out)
 {
     GfxVertexDx7 *dst = out;
-    int remaining = surface->vertCount;
     const XVertexInfo *in = &surface->verts->v;
+    int remaining = surface->vertCount;
     while (remaining > 0)
     {
         const DObjSkelMat *bone = (const DObjSkelMat *)((const byte *)bones + in->boneOffset);
