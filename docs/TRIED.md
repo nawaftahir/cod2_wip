@@ -6407,6 +6407,8 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 | R29 | RB_RenderDrawSurfList sort decode via R_DecomposeSort (Mac helper, r_scene.cpp) | inert, bytes identical (cross-TU inline) | reverted |
 | R29 | RB_RenderDrawSurfList Mac nested mergeable if/else-if | 234 -> 819 | reverted |
 - 2026-12-02 gfx-e round 37 double-read lever sweep: no other byte/high-byte split in lane D or rb_* differing fns (R_GetConsoleString already exact; rb_logfile only). R_DownsampleMipMapBilinear (257; retail computes dstWidth*texelPitch into ebp right after the shifts, src in ebx): dstPos index as rowIndex * (texelPitch * (srcWidth >> 1)) or rowIndex * (srcWidth >> 1) * texelPitch: identical; rowIndex * texelPitch * dstWidth: 368 (+16). Reverted.
+- 2026-12-02 gfx-e round 38 twin order: Image_LoadWavelet with Image_CountMipmapsForFile like its exact twins Bitmap/Dxtc: 560 (+16); faceCount right after Image_Setup like the twins: 576; both: 560. R_DownsampleMipMapBilinear has no matched sibling with the same body. Reverted.
+- 2026-12-02 gfx-e round 38 FFT side diff (384): retail keeps data in ebx, stride in edx and the swap walker in esi; ours has stride ebx, data esi, walker edx. Explicit walker `a = data; ...; i++, a += stride` (volatile kept): FFT 528 (-16) but R_WaterFFT 2 diff (62.5%); same plus no volatile: FFT 560, 51.5%. b computed before a: identical. Reverted.
 | R30 | RB_RenderDrawSurfList `GfxEntity *entities` at function top, all uses | 234 -> 1185 | reverted |
 | R30 | RB_ExecuteRenderCommands deviceLost set as if / else-if | inert 328 | reverted |
 | R30 | RB_ExecuteRenderCommands deviceLost set via switch | 328 -> 331 | reverted |
