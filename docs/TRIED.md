@@ -6460,3 +6460,9 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 | R35 | R_AddStaticModelDirect/WithCull Mac locals: smodelDync pointer local in Direct + fn-scope entIndex/sceneEnt in both (macro uses caller's) | identical 58/143 | reverted |
 | R35 | R_IsAabbOutsideView/R_AabbNeedsChildClipping params (bounds, planes, planeCount, stackLevel): caller loads arg regs right to left, retail loads bounds last | AabbTree 6 -> 0 exact, 1843080 -> 1843086 | KEPT |
 | R35 | R_IsBoundsOutsideView params (bounds, planes, planeCount, stackLevel), same rule | R_AddWorldSurfaceWithCull 27 -> 0 exact, R_AddStaticModelWithCull 143 -> 59, 1843086 -> 1843204 | KEPT |
+| R35 | R_PointLightRanksBefore B-side delta as three float scalars dx/dy/dz + vec3_t deltaA (SLOTS: frame 0x20 = retail, deltaA entry on top) | 165 -> 168 (slots permuted) | reverted |
+| R35 | ... + `bool` return + `return distA * radiusB >= distB * radiusA`: radiusB 0xc / radiusA 0x10 = retail, tail exact (mov eax,1), caller unchanged; + A dot spelled x-first gives retail z-first x87 order | 167, 22 difflines (left: B scalars dz,dy,dx at 0,4,8 vs retail x,y,z; dists in wrong entries) | reverted (fn > 162) |
+| R35 | ... `float dz, dy, dx;` declared reversed | identical | reverted |
+| R35 | ... no named dists (DotProduct inline in the return) | size change 208 (46%) | reverted |
+| R35 | R_ProjectPortal min/max ifs read through `const float *point = screenSpaceWinding[index]` declared after the stores (stores stay direct): x*invW no longer forwarded via an fst temp, frame 0x420 = retail | 352 -> 7, 1843204 -> 1843556 | KEPT |
+| R35 | R_ProjectPortal first compare as `(*(screenSpaceWinding + index))[0]`: identical; compares as `ssw[i][0] < mins[0]`: worse (124 lines) | - | reverted |

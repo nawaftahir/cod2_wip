@@ -597,10 +597,11 @@ static void R_ProjectPortal(int vertexCount, const vec3_t *winding, float *mins,
         y += portalViewProjectionMatrix->m[1][1] * xyz[1];
         y += portalViewProjectionMatrix->m[3][1];
         screenSpaceWinding[index][1] = y * invW;
-        if (mins[0] > screenSpaceWinding[index][0]) mins[0] = screenSpaceWinding[index][0];
-        if (maxs[0] < screenSpaceWinding[index][0]) maxs[0] = screenSpaceWinding[index][0];
-        if (mins[1] > screenSpaceWinding[index][1]) mins[1] = screenSpaceWinding[index][1];
-        if (maxs[1] < screenSpaceWinding[index][1]) maxs[1] = screenSpaceWinding[index][1];
+        const float *point = screenSpaceWinding[index];
+        if (mins[0] > point[0]) mins[0] = point[0];
+        if (maxs[0] < point[0]) maxs[0] = point[0];
+        if (mins[1] > point[1]) mins[1] = point[1];
+        if (maxs[1] < point[1]) maxs[1] = point[1];
     }
     if ((maxs[1] - mins[1]) * (maxs[0] - mins[0]) * 0.25f < r_portalMinClipArea->current.value)
     {
