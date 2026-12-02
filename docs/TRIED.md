@@ -6421,3 +6421,12 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 | R31 | RB_TessSunBillboardDx7 VectorCopy loop -> four VectorCopy statements | 49 -> 45 | KEPT 544309678 |
 | R31 | RB_TessSunBillboardDx7 `scale * clip[i]` explicit | inert | reverted |
 | R31 | RB_ExecuteRenderCommands touchImages via if/else 1/0 | size change | reverted |
+| R32 | RB_TessSunBillboard 4-vertex copy loop -> four VectorCopy4 | 113 -> 94, +13 | KEPT |
+| R32 | RB_TessSunBillboard clip loop (3) unrolled | inert | reverted |
+| R32 | RB_TessSunBillboard `float offset[4]` | inert | reverted |
+| R32 | RB_TessSunBillboard offsets before RB_SetTessQuad | 94 -> 156 | reverted |
+| R32 | RB_TessSunBillboard width/height used directly (no w,h copies) | 94 -> 112 | reverted |
+| R32 | RB_TessSunBillboard `float scale = clip[3]` for offsets | inert | reverted |
+| R32 | RB_TraceSunVisibility end loop -> VectorMA | inert 3 | reverted |
+| R32 | RB_UpdateViewportConstants normalized/half grouped per axis | size change | reverted |
+| R32 | fixed-count loop scan: every other <=4 loop in rb_* is in an exact function (DrawTextInSpace, Benchmark3D, DrawSunSprite*, AddQuadStamp*, ScaleCodeMatrix, DrawGridSampleBox, GenerateGaussianFilter2D) | - | - |
