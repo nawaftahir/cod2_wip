@@ -839,7 +839,8 @@ static void R_SkinXSurfaceBlended(const XSurface *surface, const DObjSkelMat *bo
         }
         else
             ++in;
-        memcpy(&dst[vertIndex], &vertex, sizeof(vertex));
+        memcpy(dst, &vertex, sizeof(vertex));
+        ++dst;
     }
 }
 
@@ -919,7 +920,8 @@ static void R_SkinXSurfaceBlendedDx7(const XSurface *surface, const DObjSkelMat 
         }
         else
             ++in;
-        memcpy(&dst[vertIndex], &vertex, sizeof(vertex));
+        memcpy(dst, &vertex, sizeof(vertex));
+        ++dst;
     }
 }
 
