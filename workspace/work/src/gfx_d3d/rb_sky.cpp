@@ -268,13 +268,10 @@ static void RB_TessSunBillboard(float width, float height, GfxColor color)
     offset[1] = clip[3] * -0.001f;
     offset[0] = clip[3] * h;
     offset[2] = clip[3] * w;
-    for (int index = 0; index < 4; ++index)
-    {
-        vertices[index].xyzw[0] = clip[0];
-        vertices[index].xyzw[1] = clip[1];
-        vertices[index].xyzw[2] = clip[2];
-        vertices[index].xyzw[3] = clip[3];
-    }
+    VectorCopy4(clip, vertices[0].xyzw);
+    VectorCopy4(clip, vertices[1].xyzw);
+    VectorCopy4(clip, vertices[2].xyzw);
+    VectorCopy4(clip, vertices[3].xyzw);
     vertices[0].xyzw[0] += offset[2]; vertices[0].xyzw[1] += offset[0]; vertices[0].xyzw[2] += offset[1];
     vertices[1].xyzw[0] += offset[2]; vertices[1].xyzw[1] -= offset[0]; vertices[1].xyzw[2] += offset[1];
     vertices[2].xyzw[0] -= offset[2]; vertices[2].xyzw[1] -= offset[0]; vertices[2].xyzw[2] += offset[1];
