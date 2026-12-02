@@ -560,9 +560,10 @@ static void R_DebugModelSurfaces(const GfxSceneEntity *sceneEnt, const GfxEntity
 static void R_TransformRigidVertex(const float *position, const float *normal, const float *binormal, const float *tangent, GfxVertex *out, const DObjSkelMat *bone)
 {
     float d;
-    d = normal[1] * bone->axis[1][0];
-    d += normal[2] * bone->axis[2][0];
-    d += bone->axis[0][0] * normal[0];
+    const float (*axis)[4] = bone->axis;
+    d = normal[1] * axis[1][0];
+    d += normal[2] * axis[2][0];
+    d += axis[0][0] * normal[0];
     out->normal[0] = d;
     d = normal[2] * bone->axis[2][1];
     d += bone->axis[0][1] * normal[0];
@@ -584,17 +585,17 @@ static void R_TransformRigidVertex(const float *position, const float *normal, c
     d += bone->axis[2][2] * binormal[2];
     d += bone->axis[1][2] * binormal[1];
     out->binormal[2] = d;
-    d = bone->axis[0][0] * tangent[0];
-    d += bone->axis[2][0] * tangent[2];
-    d += tangent[1] * bone->axis[1][0];
+    d = axis[0][0] * tangent[0];
+    d += axis[2][0] * tangent[2];
+    d += tangent[1] * axis[1][0];
     out->tangent[0] = d;
     d = bone->axis[2][1] * tangent[2];
     d += tangent[1] * bone->axis[1][1];
     d += bone->axis[0][1] * tangent[0];
     out->tangent[1] = d;
-    d = bone->axis[2][2] * tangent[2];
-    d += bone->axis[1][2] * tangent[1];
-    d += tangent[0] * bone->axis[0][2];
+    d = axis[2][2] * tangent[2];
+    d += axis[1][2] * tangent[1];
+    d += tangent[0] * axis[0][2];
     out->tangent[2] = d;
     d = position[2] * bone->axis[2][0];
     d += bone->axis[1][0] * position[1];
