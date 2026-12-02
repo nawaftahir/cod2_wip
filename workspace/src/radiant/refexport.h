@@ -2,6 +2,13 @@
 #ifndef REFEXPORT_H
 #define REFEXPORT_H
 
+// Packed RGBA colour as written by R_ConvertColorToBytes
+union GfxColor
+{
+    unsigned int packed;
+    unsigned char array[4];
+};
+
 struct refexport_t
 {
     union

@@ -1,5 +1,6 @@
 #include <windows.h>
 #include "../universal/assertive.h"
+#include "refexport.h"
 
 // Provisional type and global names pending retail symbol confirmation
 struct GfxPointVertex { float xyz[3]; unsigned char color[4]; };
@@ -8,7 +9,6 @@ struct orientation_t { float origin[3]; float axis[3][3]; };
 extern orientation_t g_editorOrientation;
 extern void OrientationPosToWorld(const orientation_t *orient, const float *pos, float *out);
 extern void (*R_AddCmd_Line3D)(int count, int width, const void *verts), (*R_AddCmd_Points3D)(int count, int width, const void *verts);
-
 
 
 
@@ -187,12 +187,6 @@ void FUN_0040c210()
 extern void (*FUN_0059c464)(void *material, int a, unsigned short indexCount, const unsigned short *indices, unsigned short vertCount,
                             float (*xyzw)[4], float (*normal)[3], const unsigned int *colors, float (*st)[2]);
 extern void *dword_011298c8;
-
-union GfxColor
-{
-    unsigned int packed;
-    unsigned char array[4];
-};
 
 // 0x0040c4a0 (226 B): draw a quad of the given corners in translucent blue
 void FUN_0040c4a0(float (*xyzw)[4])

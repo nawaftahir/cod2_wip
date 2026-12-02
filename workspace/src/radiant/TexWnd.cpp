@@ -590,7 +590,8 @@ struct InuseBrush
     unsigned char pad[8];
     InuseBrushDef *def;
 };
-extern struct { int activeMaterial; } g_qeglobals;
+struct qeglobals_t { unsigned char pad0[0x18]; int d_gridsize; unsigned char pad1[0x6c060]; int activeMaterial; };
+extern qeglobals_t g_qeglobals;
 
 // 0x004414a0 (351 B)
 void FUN_004414a0(InuseBrush *head)
