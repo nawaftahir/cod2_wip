@@ -251,9 +251,8 @@ static const short *R_GetConsoleIcon(const short *string, int *limit, float *wid
     const short *text = string;
     for (int index = 0; index < *limit; ++index)
     {
-        unsigned short entry = (unsigned short)text[index];
-        int value = entry & 255;
-        switch (entry >> 8)
+        int value = text[index] & 255;
+        switch ((unsigned short)text[index] >> 8)
         {
         case 13:
             if (color)
@@ -270,22 +269,22 @@ static const short *R_GetConsoleIcon(const short *string, int *limit, float *wid
         case 16:
             *width = (float)value * *width * 0.03125f;
             break;
-        case 17:
-            *height = (float)value * *height * 0.03125f;
-            break;
-        case 18:
-        {
-            const char *name = ri.CL_GetHudMsgIconMaterialName(value);
-            ++index;
-            *material = !name[0] ? rgp.defaultMaterial : Material_Register(name, 7);
-            *limit -= index;
-            return text + index;
-        }
         case 19:
             *width = (float)value * *width * 0.03125f;
             if (horzFlip)
                 *horzFlip = 1;
             break;
+        case 17:
+            *height = (float)value * *height * 0.03125f;
+            break;
+        case 18:
+        {
+            ++index;
+            const char *name = ri.CL_GetHudMsgIconMaterialName(value);
+            *material = !name[0] ? rgp.defaultMaterial : Material_Register(name, 7);
+            *limit -= index;
+            return text + index;
+        }
         }
     }
     return 0;

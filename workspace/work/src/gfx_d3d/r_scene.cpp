@@ -795,12 +795,7 @@ void R_AddXModelSurfaces(int entIndex)
         const Material *material = sceneEnt->materials[index];
         if (!material)
             continue;
-        int drawEnt;
-        if (surface->surfType == 5)
-            drawEnt = 2047;
-        else
-            drawEnt = entIndex;
-        R_AddDrawSurf(&surface->surfType, drawEnt, material, 31);
+        R_AddDrawSurf(&surface->surfType, surface->surfType == 5 ? 2047 : entIndex, material, 31);
         if (r_showTriCounts->current.enabled)
             triCount += surface->xsurf->triCount;
         else if (r_showVertCounts->current.enabled)
