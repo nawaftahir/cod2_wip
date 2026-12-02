@@ -268,9 +268,9 @@ static void R_CreateShadowCookie(const GfxViewParms *viewParms, int sourceCount,
             cookie->shadowLookupMatrix.m[j][i] *= 0.5f;
         cookie->shadowLookupMatrix.m[3][i] = (cookie->shadowLookupMatrix.m[3][i] + 1.0f) * 0.5f;
     }
+    cookie->firstCasterDrawSurf = scene.drawSurfCount;
     VectorCopy(sceneEnt->curMins, cookie->boxMin);
     VectorCopy(sceneEnt->curMaxs, cookie->boxMax);
-    cookie->firstCasterDrawSurf = scene.drawSurfCount;
     if (shadows->cookieCount <= sc_debugCasterCount->current.integer)
     {
         rg.debugViewParms = viewParms;
