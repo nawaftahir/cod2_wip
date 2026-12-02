@@ -231,8 +231,8 @@ static void R_SkinCachedVertices(const vec3_t *axis, const vec3_t *normalAxis,
         vertex->texCoord[1] = in->texCoordY;
         vertex->baseLightingCoords[0] = baseLighting[0];
         vertex->baseLightingCoords[1] = baseLighting[1];
-        { float yb = in->binormal[1]; float zb = in->binormal[2]; float xb = in->binormal[0]; AxisTransformVector(normalAxis, xb, yb, zb, vertex->binormal); }
-        { float yt = in->tangent[1]; float zt = in->tangent[2]; float xt = in->tangent[0]; AxisTransformVector(normalAxis, xt, yt, zt, vertex->tangent); }
+        { float yb = in->binormal[1]; float xb = in->binormal[0]; float zb = in->binormal[2]; AxisTransformVector(normalAxis, xb, yb, zb, vertex->binormal); }
+        { float yt = in->tangent[1]; float xt = in->tangent[0]; float zt = in->tangent[2]; AxisTransformVector(normalAxis, xt, yt, zt, vertex->tangent); }
     }
     R_UploadCachedVertices(baseVert, vertCount * sizeof(*out), out, sizeof(*out));
 }
