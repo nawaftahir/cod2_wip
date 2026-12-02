@@ -289,7 +289,7 @@ static void R_SkinCachedVerticesDx7(const vec3_t *axis, int smodelIndex, const v
 /* Name unconfirmed. PINNED 1002b630/82: renderer dispatch, kept out of line
    (no callers) and inlined into R_SkinStaticModelCachedCmd. */
 void R_SkinCachedVerticesForRenderer(const vec3_t *axis, const vec3_t *normalAxis,
-    int smodelIndex, int baseVert, int vertCount, const XVertexInfo *src,
+    int baseVert, int vertCount, const XVertexInfo *src, int smodelIndex,
     const Material *material, SkinBuffers *skinBuffers)
 {
     if (r_rendererInUse->current.integer == 2)
@@ -313,8 +313,8 @@ void R_SkinStaticModelCachedCmd(SkinStaticModelCachedCmd *skinCmd, SkinBuffers *
     Vec3NormalizeTo(axis[0], normalAxis[0]);
     Vec3NormalizeTo(axis[1], normalAxis[1]);
     Vec3NormalizeTo(axis[2], normalAxis[2]);
-    R_SkinCachedVerticesForRenderer(axis, normalAxis, skinCmd->smodelIndex,
-        cached->baseVertIndex, surface->vertCount, (const XVertexInfo *)surface->verts,
+    R_SkinCachedVerticesForRenderer(axis, normalAxis, cached->baseVertIndex,
+        surface->vertCount, (const XVertexInfo *)surface->verts, skinCmd->smodelIndex,
         skinCmd->material, skinBuffers);
 }
 
