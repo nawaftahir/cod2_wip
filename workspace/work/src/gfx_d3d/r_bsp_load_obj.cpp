@@ -279,7 +279,8 @@ void R_LoadLightmaps(GfxBspLoad *load)
     byte *images[4];
     int high0 = groupInfo[0].highCount;
     int wide0 = groupInfo[0].wideCount;
-    images[0] = (byte *)ri.Hunk_AllocateTempMemoryInternal(wide0 * high0 * 0x400000);
+    int totalImageSize = wide0 * high0 * 0x400000;
+    images[0] = (byte *)ri.Hunk_AllocateTempMemoryInternal(totalImageSize);
     int pageSize = high0 << 20;
     images[1] = images[0] + pageSize * wide0;
     images[2] = images[1] + pageSize * wide0;
@@ -287,8 +288,8 @@ void R_LoadLightmaps(GfxBspLoad *load)
     const lump_t *lump = &load->header->lumps[1];
     const byte *lmapData = load->fileBase + lump->fileofs;
     int lmapDataSize = lump->filelen;
-    if (!lmapDataSize)
-        memset(images[0], 0xff, wide0 * high0 * 0x400000);
+    if (!lump->filelen)
+        memset(images[0], 0xff, totalImageSize);
     s_world.lightmaps = (GfxLightmapArray *)ri.Hunk_AllocInternal(32 * sizeof(GfxLightmapArray));
     short groupIndex = 0;
     for (int placed = 0; placed < lmapCount; ++groupIndex)
@@ -310,31 +311,15 @@ void R_LoadLightmaps(GfxBspLoad *load)
                 const byte *src = lmapData + oldIndex * 0x400000;
                 for (int k = 0; k < 4; ++k)
                 {
-                    int rows = heights[k];
-                    int width = widths[k];
-                    byte *dst = images[k] + (rows * wide * row + col) * width * bytesPerPixel[k];
-                    if (rows > 0)
-                    {
-                        int rowBytes = width * bytesPerPixel[k];
-                        int stride = wide * rowBytes;
-                        const byte *from = src;
-                        int left = rows;
-                        do
-                        {
-                            Com_Memcpy(dst, from, rowBytes);
-                            from += rowBytes;
-                            dst += stride;
-                        } while (--left);
-                    }
-                    src += rows * width * bytesPerPixel[k];
+                    R_CopyLightmap(src, widths[k], heights[k], bytesPerPixel[k], images[k], col, row, wide);
+                    src += widths[k] * heights[k] * bytesPerPixel[k];
                 }
             }
-            r_lightmapMerge_t *merge = &load->lmapMergeInfo[oldIndex];
-            merge->index = groupIndex;
-            merge->shift[0] = col * scaleX;
-            merge->scale[0] = scaleX;
-            merge->scale[1] = scaleY;
-            merge->shift[1] = row * scaleY;
+            load->lmapMergeInfo[oldIndex].index = groupIndex;
+            load->lmapMergeInfo[oldIndex].shift[0] = col * scaleX;
+            load->lmapMergeInfo[oldIndex].scale[0] = scaleX;
+            load->lmapMergeInfo[oldIndex].scale[1] = scaleY;
+            load->lmapMergeInfo[oldIndex].shift[1] = row * scaleY;
         }
         if (r_rendererInUse->current.integer == 2)
         {
@@ -1013,14 +998,7 @@ static int R_FinishLoadingAabbTrees_r(GfxAabbTree *tree, int totalTreesUsed)
     for (int childIndex = 0; childIndex < tree->childCount; ++childIndex)
     {
         totalTreesUsed = R_FinishLoadingAabbTrees_r(&tree->children[childIndex], totalTreesUsed);
-        const GfxAabbTree *child = &tree->children[childIndex];
-        for (int axis = 0; axis < 3; ++axis)
-        {
-            if (tree->mins[axis] > child->mins[axis])
-                tree->mins[axis] = child->mins[axis];
-            if (tree->maxs[axis] < child->maxs[axis])
-                tree->maxs[axis] = child->maxs[axis];
-        }
+        ExpandBounds(tree->children[childIndex].mins, tree->children[childIndex].maxs, tree->mins, tree->maxs);
     }
     return totalTreesUsed;
 }
@@ -1162,56 +1140,54 @@ __declspec(noinline) void R_LoadCullGroupIndices(GfxBspLoad *load)
 // PINNED 10004430: lumps 18-20, planes come from the collision map.
 void R_LoadOccluders(GfxBspLoad *load)
 {
-    const DiskGfxOccluder *in;
-    int remaining;
-    const int count = R_GetLumpElemCount(load, 18, sizeof(DiskGfxOccluder));
-    in = (const DiskGfxOccluder *)(load->fileBase + load->header->lumps[18].fileofs);
-    GfxOccluder *occluders = (GfxOccluder *)ri.Hunk_AllocInternal(count * sizeof(GfxOccluder));
+    int occluderIndex;
+    int planeIndex;
+    int edgeIndex;
+    int occluderCount;
+    const DiskGfxOccluder *diskOccluders;
+    GfxOccluder *occluders;
+    const int *planeIndices;
+    const float *plane;
+    DpvsPlane *sideplanes;
+    const DiskGfxOccluderEdge *diskEdges;
+    GfxOccluderEdge *edges;
+
+    occluderCount = R_GetLumpElemCount(load, 18, sizeof(DiskGfxOccluder));
+    diskOccluders = (const DiskGfxOccluder *)(load->fileBase + load->header->lumps[18].fileofs);
+    occluders = (GfxOccluder *)ri.Hunk_AllocInternal(occluderCount * sizeof(GfxOccluder));
     int planeCount = R_GetLumpElemCount(load, 19, 4);
-    const int *planeIndices = (const int *)(load->fileBase + load->header->lumps[19].fileofs);
-    DpvsPlane *planes = (DpvsPlane *)ri.Hunk_AllocInternal(planeCount * sizeof(DpvsPlane));
+    planeIndices = (const int *)(load->fileBase + load->header->lumps[19].fileofs);
+    sideplanes = (DpvsPlane *)ri.Hunk_AllocInternal(planeCount * sizeof(DpvsPlane));
     int edgeCount = R_GetLumpElemCount(load, 20, sizeof(DiskGfxOccluderEdge));
-    const DiskGfxOccluderEdge *inEdges = (const DiskGfxOccluderEdge *)(load->fileBase + load->header->lumps[20].fileofs);
-    GfxOccluderEdge *edges = (GfxOccluderEdge *)ri.Hunk_AllocInternal(edgeCount * sizeof(GfxOccluderEdge));
+    diskEdges = (const DiskGfxOccluderEdge *)(load->fileBase + load->header->lumps[20].fileofs);
+    edges = (GfxOccluderEdge *)ri.Hunk_AllocInternal(edgeCount * sizeof(GfxOccluderEdge));
     rgl.occluders = occluders;
-    GfxOccluder *out = occluders;
-    remaining = count;
-    if (remaining > 0)
-    do
+    for (occluderIndex = 0; occluderIndex < occluderCount; ++occluderIndex)
     {
-        out->vertices = &rgl.portalVerts[in->firstPortalVertex];
-        out->planeCount = in->planeCount;
-        out->planes = &planes[in->firstPlane];
-        if (out->planeCount > 0)
+        occluders[occluderIndex].planeCount = diskOccluders[occluderIndex].planeCount;
+        int firstPlane = diskOccluders[occluderIndex].firstPlane;
+        occluders[occluderIndex].planes = &sideplanes[firstPlane];
+        for (planeIndex = 0; planeIndex < occluders[occluderIndex].planeCount; ++planeIndex)
         {
-          const int *occluderPlanes = &planeIndices[in->firstPlane];
-          for (int planeIndex = 0; planeIndex < out->planeCount; ++planeIndex, ++occluderPlanes)
-          {
-            const float *plane = (const float *)ri.CM_GetPlaneNum(*occluderPlanes);
-            out->planes[planeIndex].coeffs[0] = plane[0];
-            out->planes[planeIndex].coeffs[1] = plane[1];
-            out->planes[planeIndex].coeffs[2] = plane[2];
-            out->planes[planeIndex].coeffs[3] = -plane[3];
-            DpvsPlane *outPlane = &out->planes[planeIndex];
-            R_SetDpvsPlaneSides(outPlane);
-          }
+            plane = (const float *)ri.CM_GetPlaneNum(planeIndices[firstPlane + planeIndex]);
+            VectorCopy(plane, occluders[occluderIndex].planes[planeIndex].coeffs);
+            occluders[occluderIndex].planes[planeIndex].coeffs[3] = -plane[3];
+            R_SetDpvsPlaneSides(&occluders[occluderIndex].planes[planeIndex]);
         }
-        out->vertexCount = in->portalVertexCount;
-        out->edgeCount = in->edgeCount;
-        out->edges = &edges[in->firstEdge];
-        for (int edgeIndex = 0; edgeIndex < out->edgeCount; ++edgeIndex)
+        occluders[occluderIndex].vertices = &rgl.portalVerts[diskOccluders[occluderIndex].firstPortalVertex];
+        occluders[occluderIndex].vertexCount = diskOccluders[occluderIndex].portalVertexCount;
+        occluders[occluderIndex].edgeCount = diskOccluders[occluderIndex].edgeCount;
+        occluders[occluderIndex].edges = &edges[diskOccluders[occluderIndex].firstEdge];
+        for (edgeIndex = 0; edgeIndex < occluders[occluderIndex].edgeCount; ++edgeIndex)
         {
-            const DiskGfxOccluderEdge *inEdge = &inEdges[edgeIndex];
-            out->edges[edgeIndex].plane[0] = &out->planes[inEdge->planeIndex[0]];
-            out->edges[edgeIndex].plane[1] = &out->planes[inEdge->planeIndex[1]];
-            out->edges[edgeIndex].vertex[0] = &out->vertices[inEdge->vertexIndex[0]];
-            out->edges[edgeIndex].vertex[1] = &out->vertices[inEdge->vertexIndex[1]];
+            occluders[occluderIndex].edges[edgeIndex].plane[0] = &occluders[occluderIndex].planes[diskEdges[edgeIndex].planeIndex[0]];
+            occluders[occluderIndex].edges[edgeIndex].plane[1] = &occluders[occluderIndex].planes[diskEdges[edgeIndex].planeIndex[1]];
+            occluders[occluderIndex].edges[edgeIndex].vertex[0] = &occluders[occluderIndex].vertices[diskEdges[edgeIndex].vertexIndex[0]];
+            occluders[occluderIndex].edges[edgeIndex].vertex[1] = &occluders[occluderIndex].vertices[diskEdges[edgeIndex].vertexIndex[1]];
         }
-        out->viewPlaneCount = 0;
-        out->viewPlanes = 0;
-        ++in;
-        ++out;
-    } while (--remaining);
+        occluders[occluderIndex].viewPlaneCount = 0;
+        occluders[occluderIndex].viewPlanes = 0;
+    }
 }
 
 // PINNED 10004670: lump 21 holds short occluder indices.
