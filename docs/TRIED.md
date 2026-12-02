@@ -6437,3 +6437,10 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 | R33 | RB_TessSunBillboard without offset[] (clip[3]*w/h inline in the vertex adds, Mac shape) | 94 -> 309 | reverted |
 | R33 | R_CreateShadowCookie mins/maxs pointer locals for size/SetShadowViewParms/box copies | inert 488 | reverted |
 | R33 | R_CreateShadowCookie: retail frame 8 uses only one slot (0x18 = ent); the 4 B gap shifts every param offset (the whole 488 B). Same class as the open 8-byte frame note in KNOWLEDGE (callee alignment propagation) | - | not built |
+| R34 | RB_TessSunBillboard `D3DMATRIX projection = identity` temp for the stack store | inert 94 (copy-propagated). macshape `local L91 D3DMATRIX` is a type entry, not a local | reverted |
+| R34 | R_CreateShadowCookie: retail and ours have the same 8 calls, so no extra inlined callee explains the frame | - | - |
+| R34 | R_CreateShadowCookie cookie->fade stored before shadowViewParms | 488 -> 484, +4 | KEPT |
+| R34 | R_CreateShadowCookie box VectorCopies before the lookup matrix | fn -2 but total -1 (twice) | reverted |
+| R34 | R_CreateShadowCookie m[i][1] = -m[i][1] | size change | reverted |
+| R34 | R_CreateShadowCookie fade before `data` local | inert | reverted |
+| R34 | R_CreateShadowCookie `ent` declared before `sceneEnt` | 484 -> 473, +11 | KEPT 1060ecf6a |
