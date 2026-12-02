@@ -10,7 +10,7 @@ struct ClipPoint
 typedef char ClipPointSizeCheck[sizeof(ClipPoint) == 32 ? 1 : -1];
 static __declspec(noinline) void R_LerpMarkPoints(const ClipPoint *from, const ClipPoint *to, float fraction, ClipPoint *out);
 static int R_ChopPolyBehindPlane(int inPointCount, ClipPoint *inPoints, ClipPoint *outPoints, const float *normal, float dist);
-static int R_AddMarkFragment(GfxMarkFragment *fragment, ClipPoint (*clipPoints)[9], int maxPoints, const float *dists, const vec3_t *normals, GfxWorldVertex *verts);
+static int R_AddMarkFragment(ClipPoint (*clipPoints)[9], const vec3_t *normals, const float *dists, int maxPoints, GfxWorldVertex *verts, GfxMarkFragment *fragment);
 static void R_GetMarkFragmentBounds(const vec3_t *points, const float *axis, float radius, float *mins, float *maxs);
 void R_AABBTreeSurfaces_r(GfxAabbTree *tree, const float *mins, const float *maxs, GfxSurface **surfList, int surfListSize, int *surfCount);
 static void R_AddSurfaceToList(GfxSurface *surf, GfxSurface **surfList, int *surfCount);
@@ -221,7 +221,7 @@ int R_BoxSurfaces(const float *mins, const float *maxs, GfxSurface **surfList, i
     return surfCount;
 }
 
-static int R_AddMarkFragment(GfxMarkFragment *fragment, ClipPoint (*clipPoints)[9], int maxPoints, const float *dists, const vec3_t *normals, GfxWorldVertex *verts)
+static int R_AddMarkFragment(ClipPoint (*clipPoints)[9], const vec3_t *normals, const float *dists, int maxPoints, GfxWorldVertex *verts, GfxMarkFragment *fragment)
 {
     int pingPong = 0;
     int pointCount = 3;
@@ -274,25 +274,26 @@ static void R_GetMarkFragmentBounds(const vec3_t *points, const float *axis, flo
 int R_MarkFragments(vec3_t *points, const float *origin, vec3_t *axis, float radius,
     int maxPoints, GfxWorldVertex *verts, int maxFragments, GfxMarkFragment *fragments, MaterialHandle markMaterial)
 {
+    int surfCount;
+    int surfIndex;
+    int triIndex;
     GfxSurface *surfaces[4096];
     vec3_t mins;
     vec3_t maxs;
+    int returnedFragments;
+    int returnedPoints;
     vec3_t normals[6];
     float dists[6];
+    int pointIndex;
     ClipPoint clipPoints[2][9];
-    vec3_t edge01;
-    vec3_t edge21;
     vec3_t scaledNormal;
     float scaledDot;
-    float texCoordScale;
-    int surfCount;
-    int pointIndex;
-    int surfIndex;
-    int triIndex;
-    int returnedPoints;
-    int returnedFragments;
-    srfTriangles_t *tris;
     GfxWorldVertex *triVerts;
+    srfTriangles_t *tris;
+    vec3_t edge01;
+    vec3_t edge21;
+    float texCoordScale;
+    vec3_t delta;
     GfxWorldVertex *outVerts;
     GfxMarkFragment *fragment;
 
@@ -302,9 +303,8 @@ int R_MarkFragments(vec3_t *points, const float *origin, vec3_t *axis, float rad
     R_BoxSurfaces_r(rgp.world->nodes, mins, maxs, surfaces, 4096, &surfCount);
     for (pointIndex = 0; pointIndex < 4; ++pointIndex)
     {
-        vec3_t edge;
-        VectorSubtract(points[(pointIndex + 1) % 4], points[pointIndex], edge);
-        Vec3Cross(edge, axis[0], normals[pointIndex]);
+        VectorSubtract(points[(pointIndex + 1) % 4], points[pointIndex], edge01);
+        Vec3Cross(edge01, axis[0], normals[pointIndex]);
         Vec3Normalize(normals[pointIndex]);
         dists[pointIndex] = DotProduct(normals[pointIndex], points[pointIndex]);
     }
@@ -315,8 +315,8 @@ int R_MarkFragments(vec3_t *points, const float *origin, vec3_t *axis, float rad
     normals[5][2] = -axis[0][2];
     dists[5] = DotProduct(normals[5], points[0]) - radius;
     texCoordScale = 0.5f / radius;
-    returnedPoints = 0;
     returnedFragments = 0;
+    returnedPoints = 0;
     for (surfIndex = 0; surfIndex < surfCount; ++surfIndex)
     {
         if (surfaces[surfIndex]->material->stateBits[1] & 0x30)
@@ -328,30 +328,28 @@ int R_MarkFragments(vec3_t *points, const float *origin, vec3_t *axis, float rad
             VectorSubtract(triVerts[((unsigned short *)tris->indices)[triIndex]].xyz, triVerts[((unsigned short *)tris->indices)[triIndex + 1]].xyz, edge01);
             VectorSubtract(triVerts[((unsigned short *)tris->indices)[triIndex + 2]].xyz, triVerts[((unsigned short *)tris->indices)[triIndex + 1]].xyz, edge21);
             Vec3Cross(edge01, edge21, scaledNormal);
-            scaledDot = scaledNormal[2] * axis[0][2] + scaledNormal[1] * axis[0][1] + scaledNormal[0] * axis[0][0];
-            if (scaledDot < 0.0f || scaledDot * scaledDot < 0.25f * (scaledNormal[2] * scaledNormal[2] + scaledNormal[1] * scaledNormal[1] + scaledNormal[0] * scaledNormal[0]))
+            scaledDot = DotProduct(scaledNormal, axis[0]);
+            if (scaledDot < 0.0f)
+                continue;
+            if (scaledDot * scaledDot < 0.25f * (scaledNormal[0] * scaledNormal[0] + scaledNormal[1] * scaledNormal[1] + scaledNormal[2] * scaledNormal[2]))
                 continue;
             for (pointIndex = 0; pointIndex < 3; ++pointIndex)
             {
-                GfxWorldVertex *vert = &triVerts[((unsigned short *)tris->indices)[triIndex + pointIndex]];
-                VectorCopy(vert->xyz, clipPoints[0][pointIndex].xyz);
-                clipPoints[0][pointIndex].lmapCoord[0] = vert->lmapCoord[0];
-                clipPoints[0][pointIndex].lmapCoord[1] = vert->lmapCoord[1];
-                VectorCopy(vert->normal, clipPoints[0][pointIndex].normal);
+                VectorCopy(triVerts[((unsigned short *)tris->indices)[triIndex + pointIndex]].xyz, clipPoints[0][pointIndex].xyz);
+                Vector2Copy(triVerts[((unsigned short *)tris->indices)[triIndex + pointIndex]].lmapCoord, clipPoints[0][pointIndex].lmapCoord);
+                VectorCopy(triVerts[((unsigned short *)tris->indices)[triIndex + pointIndex]].normal, clipPoints[0][pointIndex].normal);
             }
             fragment = &fragments[returnedFragments];
             outVerts = &verts[returnedPoints];
-            if (R_AddMarkFragment(fragment, clipPoints, maxPoints - returnedPoints, dists, normals, outVerts) < 0)
+            if (R_AddMarkFragment(clipPoints, normals, dists, maxPoints - returnedPoints, outVerts, fragment) < 0)
                 continue;
             for (pointIndex = 0; pointIndex < fragment->pointCount; ++pointIndex)
             {
-                GfxWorldVertex *vert = &outVerts[pointIndex];
-                vec3_t delta;
-                VectorSubtract(vert->xyz, origin, delta);
-                vert->texCoord[0] = DotProduct(delta, axis[1]) * texCoordScale + 0.5f;
-                vert->texCoord[1] = DotProduct(delta, axis[2]) * texCoordScale + 0.5f;
-                Vec3Cross(vert->normal, axis[1], vert->binormal);
-                Vec3Cross(vert->binormal, vert->normal, vert->tangent);
+                VectorSubtract(outVerts[pointIndex].xyz, origin, delta);
+                outVerts[pointIndex].texCoord[0] = DotProduct(delta, axis[1]) * texCoordScale + 0.5f;
+                outVerts[pointIndex].texCoord[1] = DotProduct(delta, axis[2]) * texCoordScale + 0.5f;
+                Vec3Cross(outVerts[pointIndex].normal, axis[1], outVerts[pointIndex].binormal);
+                Vec3Cross(outVerts[pointIndex].binormal, outVerts[pointIndex].normal, outVerts[pointIndex].tangent);
             }
             fragment->markMaterial = markMaterial;
             fragment->lmapIndex = surfaces[surfIndex]->lightmapIndex;
