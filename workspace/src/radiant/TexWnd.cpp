@@ -88,7 +88,7 @@ struct qtexture_s {
 };
 
 // Renderer export table (Q3Radiant "re"), base 0x59c300; only the slots used here are typed.
-struct TexWndRefExport {
+struct refexport_t {
     void *pad0[4];
     void *(*field_10)(const char *name, int type, int flags);   // 0x59c310
     void *pad1;
@@ -118,7 +118,7 @@ struct TexWndRefExport {
     void *pad6[(0x1b0 - 0x16c) / 4];
     void (*field_1b0)();                                        // 0x59c4b0
 };
-extern TexWndRefExport re;
+extern refexport_t re;
 
 struct MaterialNameRemap {
     const char *shaderName;     // +0x00

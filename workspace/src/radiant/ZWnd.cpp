@@ -23,7 +23,7 @@ struct ZWndSavedInfo_t
 	float colors[12][4];
 };
 
-struct ZWndGlobals_t
+struct qeglobals_t
 {
 	int d_showgrid;
 	int d_gridsize;
@@ -68,7 +68,7 @@ public:
 void __stdcall FUN_004137d0(CMainFrame *self, UINT nChar);
 
 extern z_t z;
-extern ZWndGlobals_t g_qeglobals;
+extern qeglobals_t g_qeglobals;
 
 extern CMainFrame *g_pParentWnd;
 

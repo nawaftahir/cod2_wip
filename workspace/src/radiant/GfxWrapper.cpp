@@ -444,7 +444,7 @@ extern "C" void FUN_00410e00()
 }
 
 // the window handles of the editor globals, from offset 0x58 of g_qeglobals
-struct GfxWindows
+struct qeglobals_t
 {
 	HWND d_hwndCamera;
 	unsigned char pad04[8];
@@ -452,7 +452,7 @@ struct GfxWindows
 	HWND d_hwndXY;
 	HWND d_hwndZ;
 };
-extern GfxWindows g_qeglobals;
+extern qeglobals_t g_qeglobals;
 extern void *DAT_011298c4;
 extern void *DAT_011298c8;
 extern void *DAT_011298cc;

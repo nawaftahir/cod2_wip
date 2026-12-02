@@ -1386,6 +1386,7 @@ addr	size	source	symbol	name	tag
 0x004429f0	292	src/radiant/TexWnd.cpp	?FUN_004429f0@@YGJPAUHWND__@@IIJ@Z	FUN_004429f0	UNNAMED
 0x00442b20	189	src/radiant/TexWnd.cpp	?PreCreateWindow@CTexWnd@@MAEHAAUtagCREATESTRUCTA@@@Z	CTexWnd::PreCreateWindow	SUPPORTED
 0x00442be0	212	src/radiant/TexWnd.cpp	?OnCreate@CTexWnd@@IAEHPAUtagCREATESTRUCTA@@@Z	CTexWnd::OnCreate	SUPPORTED
+0x00442cc0	131	src/radiant/TexWnd.cpp	?OnSize@CTexWnd@@IAEXIHH@Z	CTexWnd::OnSize	SUPPORTED
 0x00442d50	9	src/radiant/TexWnd.cpp	?OnParentNotify@CTexWnd@@IAEXIJ@Z	CTexWnd::OnParentNotify	SUPPORTED
 0x00442d60	242	src/radiant/TexWnd.cpp	?UpdateFilter@CTexWnd@@QAEXPBD@Z	CTexWnd::UpdateFilter	SUPPORTED
 0x00442e60	111	src/radiant/TexWnd.cpp	?UpdatePrefs@CTexWnd@@QAEXXZ	CTexWnd::UpdatePrefs	SUPPORTED
@@ -1676,6 +1677,7 @@ addr	size	source	symbol	name	tag
 0x00454d90	346	src/radiant/brush.cpp	?Brush_ForEachVertex@@YAHPAUbrushdef_t@@P6AH0PBHQBMHPAX3@Z33@Z	Brush_ForEachVertex	SUPPORTED
 0x00454ef0	55	src/radiant/brush.cpp	?Brush_MakeFacePlanes@@YAXPAUbrushdef_t@@@Z	Brush_MakeFacePlanes	SUPPORTED
 0x00454f30	61	src/radiant/brush.cpp	?FUN_00454f30@@YAHPAY02$$CBMHQBM@Z	FUN_00454f30	UNNAMED
+0x00454f70	225	src/radiant/brush.cpp	?FUN_00454f70@@YAHPAY02MPBUbrushVertex_t@@HHH@Z	FUN_00454f70	UNNAMED
 0x00455060	175	src/radiant/brush.cpp	?Winding_BestAxes@@YAXQBMPAH1@Z	Winding_BestAxes	SUPPORTED
 0x00455110	41	src/radiant/brush.cpp	?Winding_TriangleArea2D@@YAMQBM00HH@Z	Winding_TriangleArea2D	SUPPORTED
 0x00455140	541	src/radiant/brush.cpp	?Winding_InsertEdgePoint@@YAXPAUwinding_t@@QBMHHHH@Z	Winding_InsertEdgePoint	PINNED
@@ -2931,7 +2933,9 @@ addr	size	source	symbol	name	tag
 0x004aa8c0	215	src/xanim/xmodel.cpp	?XModelMakeDefault@@YAXPAUXModel@@@Z	XModelMakeDefault	SUPPORTED
 0x004aa9a0	25	src/xanim/xmodel.cpp	?XModelCreateDefault@@YAPAUXModel@@P6APAXH@Z@Z	XModelCreateDefault	SUPPORTED
 0x004aa9c0	30	src/xanim/xmodel.cpp	?XModelPartsFindData@@YAPAUXModelParts_s@@PBD@Z	XModelPartsFindData	SUPPORTED
+0x004aa9e0	16	src/xanim/xmodel.cpp	?XModelPartsSetData@@YAPBDPBDPAUXModelParts_s@@P6APAXH@Z@Z	XModelPartsSetData	SUPPORTED
 0x004aa9f0	30	src/xanim/xmodel.cpp	?XModelSurfsFindData@@YAPAUXModelSurfs_s@@PBD@Z	XModelSurfsFindData	SUPPORTED
+0x004aaa10	16	src/xanim/xmodel.cpp	?XModelSurfsSetData@@YAPBDPBDPAUXModelSurfs_s@@P6APAXH@Z@Z	XModelSurfsSetData	SUPPORTED
 0x004aaa20	30	src/xanim/xmodel.cpp	?XModelFindExisting@@YAPAUXModel@@PBD@Z	XModelFindExisting	SUPPORTED
 0x004aaa40	47	src/xanim/xmodel.cpp	?XModelDefaultModel@@YAPAUXModel@@PBDP6APAXH@Z@Z	XModelDefaultModel	SUPPORTED
 0x004aaa70	133	src/xanim/xmodel.cpp	?XModelReplace@@YAXPAUXModel@@0@Z	XModelReplace	SUPPORTED
