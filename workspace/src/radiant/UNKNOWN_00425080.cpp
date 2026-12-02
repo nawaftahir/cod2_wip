@@ -74,3 +74,26 @@ bool name(int *file) \
 P4_COMMAND(FUN_00425260, "edit")
 P4_COMMAND(FUN_004253d0, "add")
 P4_COMMAND(FUN_00425500, "submit")
+
+bool FUN_00425630(int *file)
+{
+  StdClientUser ui;
+  ClientApi client;
+  Error e;
+  client.Init(&e);
+  if (FUN_004251c0(&e))
+    return false;
+  char *argv[4];
+  argv[0] = (char *)file;
+  client.SetArgv(1, argv);
+  client.Run("sync", &ui);
+  if (DAT_012334b4)
+  {
+    DAT_012334b4 = 0;
+    return false;
+  }
+  client.Final(&e);
+  if (FUN_004251c0(&e))
+    return false;
+  return true;
+}

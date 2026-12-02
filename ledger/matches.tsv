@@ -1099,6 +1099,7 @@ addr	size	source	symbol	name	tag
 0x004253b0	30	src/radiant/UNKNOWN_00425080.cpp	??_GStdClientUser@@UAEPAXI@Z	StdClientUser::scalar deleting destructor	SUPPORTED
 0x004253d0	303	src/radiant/UNKNOWN_00425080.cpp	?FUN_004253d0@@YA_NPAH@Z	FUN_004253d0	UNNAMED
 0x00425500	303	src/radiant/UNKNOWN_00425080.cpp	?FUN_00425500@@YA_NPAH@Z	FUN_00425500	UNNAMED
+0x00425630	303	src/radiant/UNKNOWN_00425080.cpp	?FUN_00425630@@YA_NPAH@Z	FUN_00425630	UNNAMED
 0x00425770	152	src/radiant/Pmesh.cpp	?MakeNewPatch@@YAPAUpatchMesh_t@@XZ	MakeNewPatch	SUPPORTED
 0x00425810	10	src/radiant/Pmesh.cpp	?Patch_MemorySize@@YAHPAUpatchMesh_t@@@Z	Patch_MemorySize	SUPPORTED
 0x00425820	29	src/radiant/Pmesh.cpp	?FUN_00425820@@YAXPAUpatchMesh_t@@H_NM@Z	FUN_00425820	UNNAMED
