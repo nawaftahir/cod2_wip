@@ -326,15 +326,24 @@ void R_DumpSceneEntities()
         switch (ent->reType)
         {
         case 0:
-            Com_Printf("%s\n", ri.XModelGetName(ri.DObjGetModel(sceneEnt->u.obj, 0)));
+        {
+            const DObj_s *obj = sceneEnt->u.obj;
+            Com_Printf("%s\n", ri.XModelGetName(ri.DObjGetModel(obj, 0)));
             break;
+        }
         case 1:
         case 2:
-            Com_Printf("%s\n", ri.XModelGetName(sceneEnt->u.model));
+        {
+            const XModel *model = sceneEnt->u.model;
+            Com_Printf("%s\n", ri.XModelGetName(model));
             break;
+        }
         case 3:
-            Com_Printf("*%i\n", sceneEnt->u.bmodel - rgp.world->models);
+        {
+            const GfxBrushModel *bmodel = sceneEnt->u.bmodel;
+            Com_Printf("*%i\n", bmodel - rgp.world->models);
             break;
+        }
         default:
             Com_Printf("%s\n", ent->customMaterial ? ent->customMaterial->info.name : "(null)");
             break;
