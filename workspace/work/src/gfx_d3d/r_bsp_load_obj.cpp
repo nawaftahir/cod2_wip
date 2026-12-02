@@ -277,53 +277,65 @@ void R_LoadLightmaps(GfxBspLoad *load)
         s_world.lightmapCount = 0;
         return;
     }
-    int widths[4] = { 512, 512, 512, 1024 };
-    int heights[4] = { 512, 512, 512, 1024 };
-    int bytesPerPixel[4] = { 4, 4, 4, 1 };
+    int widths[4];
+    int heights[4];
+    int bytesPerPixel[4];
     byte *images[4];
     int high0 = groupInfo[0].highCount;
     int wide0 = groupInfo[0].wideCount;
-    int totalImageSize = wide0 * high0 * 0x400000;
+    int totalImageSize = high0 * wide0 * 0x400000;
+    for (int i = 0; i < 3; ++i)
+    {
+        widths[i] = 512;
+        heights[i] = 512;
+        bytesPerPixel[i] = 4;
+    }
+    bytesPerPixel[3] = 1;
+    widths[3] = 1024;
+    heights[3] = 1024;
     images[0] = (byte *)ri.Hunk_AllocateTempMemoryInternal(totalImageSize);
-    int pageSize = high0 << 20;
-    images[1] = images[0] + pageSize * wide0;
-    images[2] = images[1] + pageSize * wide0;
-    images[3] = images[2] + pageSize * wide0;
-    const lump_t *lump = &load->header->lumps[1];
-    const byte *lmapData = load->fileBase + lump->fileofs;
-    int lmapDataSize = lump->filelen;
-    if (!lump->filelen)
+    images[1] = images[0] + (high0 << 20) * wide0;
+    // stand-in: keep images[2] multiply separate without adding stack slots
+    images[2] = images[1] + ((*(const volatile int *)&groupInfo[0].highCount) << 20) * wide0;
+    images[3] = images[2] + (high0 << 20) * wide0;
+    const byte *lmapData = load->fileBase + load->header->lumps[1].fileofs;
+    int lmapDataSize = load->header->lumps[1].filelen;
+    if (!lmapDataSize)
         memset(images[0], 0xff, totalImageSize);
     s_world.lightmaps = (GfxLightmapArray *)ri.Hunk_AllocInternal(32 * sizeof(GfxLightmapArray));
     short groupIndex = 0;
     for (int placed = 0; placed < lmapCount; ++groupIndex)
     {
         const r_lightmapGroup_t *group = &groupInfo[groupIndex];
-        int wide = groupInfo[groupIndex].wideCount;
-        int high = groupInfo[groupIndex].highCount;
+        int wide = group->wideCount;
+        int high = group->highCount;
         int tileCount = wide * high;
-        for (int tile = 0; tile < tileCount; ++tile)
+        if (tileCount > 0)
         {
-            float scaleX = 1.0f / wide;
-            float scaleY = 1.0f / high;
-            int wideCopy = group->wideCount;
-            int oldIndex = reorder[placed + tile];
-            int row = tile / wideCopy;
-            int col = tile % wideCopy;
-            if (lmapDataSize)
+            // stand-in: keep wideCopy loaded from group->wideCount into [esp+0x64] for idiv
+            int wideCopy = *(const volatile int *)&group->wideCount;
+            for (int tile = 0; tile < tileCount; ++tile)
             {
-                const byte *src = lmapData + oldIndex * 0x400000;
-                for (int k = 0; k < 4; ++k)
+                float scaleX = 1.0f / wide;
+                float scaleY = 1.0f / high;
+                int oldIndex = reorder[placed + tile];
+                int row = tile / wideCopy;
+                int col = tile % wideCopy;
+                if (lmapDataSize)
                 {
-                    R_CopyLightmap(src, widths[k], heights[k], bytesPerPixel[k], images[k], col, row, wide);
-                    src += widths[k] * heights[k] * bytesPerPixel[k];
+                    const byte *src = lmapData + oldIndex * 0x400000;
+                    for (int k = 0; k < 4; ++k)
+                    {
+                        R_CopyLightmap(src, widths[k], heights[k], bytesPerPixel[k], images[k], col, row, wide);
+                        src += widths[k] * heights[k] * bytesPerPixel[k];
+                    }
                 }
+                load->lmapMergeInfo[oldIndex].index = groupIndex;
+                load->lmapMergeInfo[oldIndex].shift[0] = col * scaleX;
+                load->lmapMergeInfo[oldIndex].scale[0] = scaleX;
+                load->lmapMergeInfo[oldIndex].scale[1] = scaleY;
+                load->lmapMergeInfo[oldIndex].shift[1] = row * scaleY;
             }
-            load->lmapMergeInfo[oldIndex].index = groupIndex;
-            load->lmapMergeInfo[oldIndex].shift[0] = col * scaleX;
-            load->lmapMergeInfo[oldIndex].scale[0] = scaleX;
-            load->lmapMergeInfo[oldIndex].scale[1] = scaleY;
-            load->lmapMergeInfo[oldIndex].shift[1] = row * scaleY;
         }
         if (r_rendererInUse->current.integer == 2)
         {
