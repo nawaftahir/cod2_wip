@@ -115,6 +115,7 @@ public:
     unsigned char pad_00[0xf4];
     int m_nViewType;
     void Copy();
+    void Paste();
 protected:
     friend void FUN_0046f0b0(brush_t *brush, bool bComplete, bool bStatus, bool bPositionView);
     void PositionView();
@@ -824,8 +825,6 @@ void ClearBounds(float mins[3], float maxs[3]);
 void ExpandBounds(const float addedmins[3], const float addedmaxs[3], float mins[3], float maxs[3]);
 
 extern bool DAT_0058fbed;
-void __stdcall FUN_00452e30(CXYWnd *xy);
-void __stdcall FUN_00452f50(CXYWnd *xy);
 
 void FUN_0045e0b0(brushdef_t *b);
 void FUN_0045a220(brushdef_t *b, bool snap);
@@ -985,7 +984,7 @@ void FUN_0046fe50()
     assert(dword_01233488->ActiveXY());
     DAT_0058fbed = false;
     dword_01233488->ActiveXY()->Copy();
-    FUN_00452f50(dword_01233488->ActiveXY());
+    dword_01233488->ActiveXY()->Paste();
     dword_01233488->FUN_0041a010(2, g_qeglobals.d_gridsize);
     dword_01233488->FUN_0041a010(3, g_qeglobals.d_gridsize);
     DAT_0058fbed = true;

@@ -272,7 +272,6 @@ void FUN_0042ec60();
 void FUN_0042edc0();
 void FUN_00435840();
 extern RECT DAT_01234668;
-void __stdcall FUN_00452f50(CXYWnd *xy);
 void FUN_0046ab20(const char *filename);
 void FUN_0046ad90(const char *filename);
 extern "C" void __fastcall FUN_00419860(CMainFrame *self);
@@ -3373,7 +3372,7 @@ void CMainFrame::FUN_00419000()
 void CMainFrame::FUN_00419020()
 {
   if (this->field_07e0)
-    FUN_00452f50((CXYWnd *)this->field_07e0);
+    ((CXYWnd *)this->field_07e0)->Paste();
   for (selbrush_t *b = selected_selbrushes.next; b != &selected_selbrushes; b = b->next)
     FUN_0045e0b0(b->def);
   for (selbrush_t *b = DAT_010a44dc.next; b != &DAT_010a44dc; b = b->next)

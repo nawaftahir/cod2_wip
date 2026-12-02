@@ -9,11 +9,11 @@ struct plane_t { float normal[3]; int type; double dist; };
 struct radmat_t { int pad0; const char *name; unsigned char pad[0x14]; int compileFlags; int surfaceFlags; };
 struct texdef_t { radmat_t *radMat; unsigned char pad[24]; };
 struct face_t { float planepts[3][3]; texdef_t texdef[3]; unsigned char pad[8]; plane_t plane; unsigned char pad0[8]; winding_t *w; unsigned char pad1[4]; };
-struct brush_t { unsigned char pad0[8]; entity_s_def *owner; unsigned char pad1[0x2c]; int faceCount; face_t *faces; unsigned char pad2[4]; void *patch; };
-struct selbrush_t { selbrush_t *prev; selbrush_t *next; entity_s *owner; unsigned char pad0[8]; brush_t *def; int faceCount; unsigned char pad1[4]; void *patch; unsigned char pad2[2]; unsigned char hiddenBrush; };
+struct brushdef_t { unsigned char pad0[8]; entity_s_def *owner; unsigned char pad1[0x2c]; int faceCount; face_t *faces; unsigned char pad2[4]; void *patch; };
+struct brush_t { brush_t *prev; brush_t *next; entity_s *owner; unsigned char pad0[8]; brushdef_t *def; int faceCount; unsigned char pad1[4]; void *patch; unsigned char pad2[2]; unsigned char hiddenBrush; };
 struct qeglobals_t { unsigned char pad0[0x18]; int d_gridsize; unsigned char pad1[0x6c060]; int activeMaterial; };
 extern qeglobals_t g_qeglobals;
-extern selbrush_t selected_brushes;
+extern brush_t selected_brushes;
 extern int g_nUpdateBits;
 struct brushdef_t; struct entity_t;
 void FUN_00455cf0(brushdef_t *b, const face_t *f, brushdef_t **front, brushdef_t **back);
@@ -24,12 +24,12 @@ void FUN_00459210(brush_t *b, brush_t *list);
 void Brush_Free(brush_t *b);
 void FUN_0045f8b0()
 {
-    selbrush_t *b, *next;
+    brush_t *b, *next;
     for (b = selected_brushes.next; b != &selected_brushes; b = next)
     {
         next = b->next;
         entity_s *owner = b->owner;
-        brush_t *def = b->def;
+        brushdef_t *def = b->def;
         assert(b->owner->def == b->def->owner);
         if (def->owner->eclass->fixedsize || b->patch || b->hiddenBrush)
             continue;
@@ -49,7 +49,7 @@ void FUN_0045f8b0()
                 split.planepts[j][2] -= move[2];
             }
             brushdef_t *front, *back;
-            FUN_00455cf0((brushdef_t *)def, &split, &front, &back);
+            FUN_00455cf0(def, &split, &front, &back);
             if (back)
             {
                 FUN_00467240(back);
@@ -57,10 +57,10 @@ void FUN_0045f8b0()
             }
             if (front)
             {
-                FUN_00459210(FUN_00458440(front, (entity_t *)owner), (brush_t *)&selected_brushes);
+                FUN_00459210(FUN_00458440(front, (entity_t *)owner), &selected_brushes);
             }
         }
-        Brush_Free((brush_t *)b);
+        Brush_Free(b);
     }
     g_nUpdateBits = -1;
 }
@@ -295,7 +295,7 @@ void FUN_0045f8b0()
 // padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
 // padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
 // padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-void Brush_GetFaceFlags(brush_t *def, int *outAnySurface, int *outAllSurface, int *outAnyCompile, int *outAllCompile)
+void Brush_GetFaceFlags(brushdef_t *def, int *outAnySurface, int *outAllSurface, int *outAnyCompile, int *outAllCompile)
 {
     assert(def);
     assert(!def->patch);
@@ -328,7 +328,7 @@ void Brush_GetFaceFlags(brush_t *def, int *outAnySurface, int *outAllSurface, in
 // padding for spacing
 // padding for spacing
 // padding for spacing
-bool Brush_IsFixedOrPatch(brush_t *def)
+bool Brush_IsFixedOrPatch(brushdef_t *def)
 {
     assert(def);
     assert(def->owner);
@@ -338,7 +338,7 @@ bool Brush_IsFixedOrPatch(brush_t *def)
     return def->patch ? true : false;
 }
 
-char Brush_FaceFlags_Check80(brush_t *def)
+char Brush_FaceFlags_Check80(brushdef_t *def)
 {
     int allCompile;
     Brush_GetFaceFlags(def, NULL, NULL, NULL, &allCompile);
@@ -346,7 +346,7 @@ char Brush_FaceFlags_Check80(brush_t *def)
     return !c;
 }
 
-bool Brush_IsFiltered(brush_t *def)
+bool Brush_IsFiltered(brushdef_t *def)
 {
     int anySurface, allSurface, allCompile;
     Brush_GetFaceFlags(def, &anySurface, &allSurface, NULL, &allCompile);
@@ -367,9 +367,9 @@ extern void FUN_00459430(brushdef_t *b, face_t *f, radmat_t *mat);
 struct qtexture_s;
 extern qtexture_s *__fastcall FUN_00440840(char *name);
 extern void FUN_0047a5b0(const char *fmt, ...);
-bool FUN_00460470(winding_t *w, const plane_t *plane, brush_t *skip, selbrush_t *node, int faceIndex);
+bool FUN_00460470(winding_t *w, const plane_t *plane, brushdef_t *skip, brush_t *node, int faceIndex);
 
-bool FUN_00460440(brush_t *skip, brush_t *b)
+bool FUN_00460440(brushdef_t *skip, brushdef_t *b)
 {
     if (b == skip)
         return true;
@@ -378,7 +378,7 @@ bool FUN_00460440(brush_t *skip, brush_t *b)
     return !Brush_IsFiltered(b);
 }
 
-bool FUN_00460470(winding_t *w, const plane_t *plane, brush_t *skip, selbrush_t *node, int faceIndex)
+bool FUN_00460470(winding_t *w, const plane_t *plane, brushdef_t *skip, brush_t *node, int faceIndex)
 {
     if (!w)
         return false;
@@ -391,7 +391,7 @@ bool FUN_00460470(winding_t *w, const plane_t *plane, brush_t *skip, selbrush_t 
                 free(w);
                 return true;
             }
-            brush_t *b = node->def;
+            brushdef_t *b = node->def;
             if (b == skip || Brush_IsFixedOrPatch(b))
                 continue;
             int anySurface, allSurface, allCompile;
@@ -438,14 +438,14 @@ bool FUN_00460470(winding_t *w, const plane_t *plane, brush_t *skip, selbrush_t 
 
 
 
-bool FUN_00460690(face_t *face, brush_t *b)
+bool FUN_00460690(face_t *face, brushdef_t *b)
 {
     if (face->w)
     {
         if (!FUN_00460470(Winding_Clone(face->w), &face->plane, b, selected_brushes.next, 0))
             return false;
     }
-    FUN_00459430((brushdef_t *)b, face, (radmat_t *)FUN_00440840("caulk"));
+    FUN_00459430(b, face, (radmat_t *)FUN_00440840("caulk"));
     return true;
 }
 

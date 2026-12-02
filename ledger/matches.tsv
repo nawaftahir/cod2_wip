@@ -1607,6 +1607,7 @@ addr	size	source	symbol	name	tag
 0x00452e00	25	src/radiant/XYWnd.cpp	?SetScaleMode@CXYWnd@@QAEX_N@Z	CXYWnd::SetScaleMode	SUPPORTED
 0x00452e20	1	src/radiant/XYWnd.cpp	_FUN_00452e20	FUN_00452e20	UNNAMED
 0x00452e30	287	src/radiant/XYWnd.cpp	?Copy@CXYWnd@@QAEXXZ	FUN_00452e30	SUPPORTED
+0x00452f50	397	src/radiant/XYWnd.cpp	?Paste@CXYWnd@@QAEXXZ	Paste	SUPPORTED
 0x004530e0	6	src/radiant/XYWnd.cpp	?RotateOrigin@CXYWnd@@QAEAAY02MXZ	CXYWnd::RotateOrigin	SUPPORTED
 0x004530f0	6	src/radiant/XYWnd.cpp	?Rotation@CXYWnd@@QAEAAY02MXZ	CXYWnd::Rotation	SUPPORTED
 0x00453100	265	src/radiant/XYWnd.cpp	?OnTimer@CXYWnd@@IAEXI@Z	CXYWnd::OnTimer	SUPPORTED
@@ -1752,10 +1753,10 @@ addr	size	source	symbol	name	tag
 0x0045f830	46	src/radiant/brush.cpp	?FUN_0045f830@@YAXQBM0QAMM@Z	FUN_0045f830	HYPOTHESIS
 0x0045f860	72	src/radiant/brush.cpp	?FUN_0045f860@@YAHQBM0M@Z	FUN_0045f860	UNNAMED
 0x0045f8b0	653	src/radiant/csg.cpp	?FUN_0045f8b0@@YAXXZ	FUN_0045f8b0	UNNAMED
-0x00460160	373	src/radiant/csg.cpp	?Brush_GetFaceFlags@@YAXPAUbrush_t@@PAH111@Z	Brush_GetFaceFlags	SUPPORTED
-0x004602e0	225	src/radiant/csg.cpp	?Brush_IsFixedOrPatch@@YA_NPAUbrush_t@@@Z	Brush_IsFixedOrPatch	SUPPORTED
-0x004603d0	37	src/radiant/csg.cpp	?Brush_FaceFlags_Check80@@YADPAUbrush_t@@@Z	Brush_FaceFlags_Check80	SUPPORTED
-0x00460400	53	src/radiant/csg.cpp	?Brush_IsFiltered@@YA_NPAUbrush_t@@@Z	Brush_IsFiltered	SUPPORTED
+0x00460160	373	src/radiant/csg.cpp	?Brush_GetFaceFlags@@YAXPAUbrushdef_t@@PAH111@Z	Brush_GetFaceFlags	SUPPORTED
+0x004602e0	225	src/radiant/csg.cpp	?Brush_IsFixedOrPatch@@YA_NPAUbrushdef_t@@@Z	Brush_IsFixedOrPatch	SUPPORTED
+0x004603d0	37	src/radiant/csg.cpp	?Brush_FaceFlags_Check80@@YADPAUbrushdef_t@@@Z	Brush_FaceFlags_Check80	SUPPORTED
+0x00460400	53	src/radiant/csg.cpp	?Brush_IsFiltered@@YA_NPAUbrushdef_t@@@Z	Brush_IsFiltered	SUPPORTED
 0x004608a0	309	src/radiant/drag.cpp	?AxializeVector@@YAXPAM@Z	AxializeVector	SUPPORTED
 0x00462b10	175	src/radiant/drag.cpp	?Resize@?$idList@H@@QAEXH@Z	idList<int>::Resize	SUPPORTED
 0x00462bc0	46	src/radiant/drag.cpp	?Find@?$idList@H@@QAEPAHABHPAH@Z	idList<int>::Find	SUPPORTED
