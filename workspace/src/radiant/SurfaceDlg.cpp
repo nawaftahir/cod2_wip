@@ -649,8 +649,8 @@ void FUN_0043e1f0()
 }
 
 extern CSurfaceDlg DAT_01234a38;
-struct surfPrefs_t
-{
+class CPrefsDlg
+{ public:
     unsigned char pad[0x1e4];
     int field_1e4;
     unsigned char pad_1e8[8];
@@ -658,7 +658,7 @@ struct surfPrefs_t
     unsigned char pad_1f4[0x258 - 0x1f4];
     int field_258;
 };
-extern surfPrefs_t *dword_01233b64;
+extern CPrefsDlg *dword_01233b64;
 BOOL LoadRegistryInfo(const char *pszName, void *pvBuf, long *plSize);
 
 class CMainFrame;

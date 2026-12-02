@@ -296,14 +296,14 @@ bool CheckForTinyBrush(brushDef_t *b, int n, float fSize)
 
 // 0x00467f00 (225 B)
 struct brushdef_t;
-struct MapPrefsView
-{
+class CPrefsDlg
+{ public:
 	unsigned char pad00[0x204];
 	float tinySize; // 0x204
 	int checkTiny; // 0x208
 	int checkTiny2; // 0x20c
 };
-extern MapPrefsView *dword_01233b64;
+extern CPrefsDlg *dword_01233b64;
 extern int DAT_011298b0;
 extern HCURSOR DAT_01129e28;
 void FUN_0045a220(brushdef_t *b, bool snap);

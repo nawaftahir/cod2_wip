@@ -151,8 +151,8 @@ bool FUN_0046cbd0(const char *pBuff, long &lSize)
 	return false;
 }
 
-struct QEPrefsView
-{
+class CPrefsDlg
+{ public:
 	unsigned char pad0[0x1dc];
 	CString m_strLastProject;
 	unsigned char pad1[0x0c];
@@ -164,7 +164,7 @@ struct QEPrefsView
 	unsigned char pad4[0x8c];
 	int m_nAutoSave;
 };
-extern QEPrefsView *dword_01233b64;
+extern CPrefsDlg *dword_01233b64;
 extern char dword_010a4508[];
 extern HWND dword_010bcd54;
 extern int DAT_010a4908;

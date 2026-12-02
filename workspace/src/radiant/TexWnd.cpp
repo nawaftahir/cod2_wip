@@ -718,7 +718,7 @@ extern int dword_01128da0;
 extern RadiantFilterEntry DAT_00590a68[256];
 extern RadiantFilterEntry DAT_00591268[256];
 extern RadiantFilterEntry surfaceTypes[23];
-extern struct TexWndPrefsScale { unsigned char pad[0x2d0]; int field_2d0; } *dword_01233b64_scale;
+class CPrefsDlg { public: unsigned char pad0[0x1fc]; int textureWindow; unsigned char pad1[0x60]; int textureScrollbar; unsigned char pad2[0x6c]; int field_2d0; }; extern CPrefsDlg *dword_01233b64;
 
 // 0x00441750 (145 B), iter in esi and one stack argument
 void FUN_00441750(TexIter *iter, int arg)
@@ -728,7 +728,7 @@ void FUN_00441750(TexIter *iter, int arg)
     iter->field_10 = 8;
     iter->field_14 = 8;
     iter->sortedIndex = -1;
-    iter->field_28 = (float)dword_01233b64_scale->field_2d0 / 100.0f;
+    iter->field_28 = (float)dword_01233b64->field_2d0 / 100.0f;
     iter->field_0c = 0;
     iter->field_20 = 0;
     iter->field_24 = ((int (*)(int))re.field_114)(arg);
@@ -1169,14 +1169,14 @@ struct CTexWndMainProjection {
     int m_nCurrentStyle;
 };
 // Layout projection of the preferences object at 0x1233b64 (retail loads at 0x442c70, 0x442c90).
-struct CTexWndPrefsProjection {
-    unsigned char pad0[0x1fc];
-    int textureWindow;          // +0x1fc
-    unsigned char pad1[0x60];
-    int textureScrollbar;       // +0x260
-};
+
+
+
+
+
+
 extern CMainFrame *g_pParentWnd;
-extern CTexWndPrefsProjection *dword_01233b64;
+
 extern HWND dword_010bcd60;
 extern int dword_01128d98;
 
