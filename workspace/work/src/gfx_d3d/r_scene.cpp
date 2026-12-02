@@ -811,17 +811,15 @@ void R_AddXModelSurfaces(int entIndex)
             vertCount += surface->xsurf->vertCount;
         surface = (GfxModelSurface *)((byte *)surface + s_XModelSurfaceSize[surface->surfType]);
     }
-    int count;
     if (r_showTriCounts->current.enabled)
-        count = triCount;
+        R_AddScaledDebugString(&frontEndDataOut->debugGlobals, rg.debugViewParms,
+            ent->origin, colorCyan, va("%i", triCount));
     else if (r_showVertCounts->current.enabled)
-        count = vertCount;
+        R_AddScaledDebugString(&frontEndDataOut->debugGlobals, rg.debugViewParms,
+            ent->origin, colorCyan, va("%i", vertCount));
     else if (r_showSurfCounts->current.enabled)
-        count = sceneEnt->surfCount;
-    else
-        return;
-    R_AddScaledDebugString(&frontEndDataOut->debugGlobals, rg.debugViewParms,
-        ent->origin, colorCyan, va("%i", count));
+        R_AddScaledDebugString(&frontEndDataOut->debugGlobals, rg.debugViewParms,
+            ent->origin, colorCyan, va("%i", sceneEnt->surfCount));
 }
 
 // Name unconfirmed; PINNED 100247b0/30, the world surface step of R_GenerateSceneCommands.
