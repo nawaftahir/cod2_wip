@@ -6434,3 +6434,24 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 - r40 FFT walker + named sums, pc store before pa: FFT 512 B, diff 488, score drop. Reverted. FFT time-box closed.
 - r40 R_LoadLightmaps (966, same size): drift starts at widths/heights/bytesPerPixel init. Interleaved w/h stores 969; wide0 before high0 968; both 971; array decl order (bpp first, either w/h order) 966 no change. All reverted. Retail keeps bpp=4 in ecx and puts bpp lowest on the stack; decl order does not move it.
 - r41 R_LoadLightmaps slots: gfxow only relinks existing objs, build first. Base weights bpp 6, widths/heights 7 (bpp gets the higher slot, retail has it lowest). No tried form moved the weights: aggregate init, src via locals, inner loop without rowBytes, format inline, stride via bpp. Diffs: agg 964, srcloc (src += rows*width*bpp) 959, both 957 KEPT; fmtsetup/inner 966 no change.
+| R32 | RB_TessSunBillboard 4-vertex copy loop -> four VectorCopy4 | 113 -> 94, +13 | KEPT |
+| R32 | RB_TessSunBillboard clip loop (3) unrolled | inert | reverted |
+| R32 | RB_TessSunBillboard `float offset[4]` | inert | reverted |
+| R32 | RB_TessSunBillboard offsets before RB_SetTessQuad | 94 -> 156 | reverted |
+| R32 | RB_TessSunBillboard width/height used directly (no w,h copies) | 94 -> 112 | reverted |
+| R32 | RB_TessSunBillboard `float scale = clip[3]` for offsets | inert | reverted |
+| R32 | RB_TraceSunVisibility end loop -> VectorMA | inert 3 | reverted |
+| R32 | RB_UpdateViewportConstants normalized/half grouped per axis | size change | reverted |
+| R32 | fixed-count loop scan: every other <=4 loop in rb_* is in an exact function (DrawTextInSpace, Benchmark3D, DrawSunSprite*, AddQuadStamp*, ScaleCodeMatrix, DrawGridSampleBox, GenerateGaussianFilter2D) | - | - |
+2026-12-02 gfx-b round 29 (base 1842531). Rigid reload shapes on top of bone-last param order: while + bone re-read per pass: Rigid 128 (48.6%); indexed for-loop with hoisted bone: Rigid 128, Skinned 192; indexed for + bone re-read: Rigid back to 144 but Skinned shrinks 208 -> 192 (48.6%); for bound surface->vertCount: Rigid 160. Blended stays 237 in all. Twin lever (copy matched Dx7 twin): BlendedDx7Sse `--weights; ... while (weights)`: own 342 -> 329, +342 total (R_GetConsoleIcon also went exact), KEPT 4261de83; BlendedDx7Sse color/texcoord stored before the weights like the twin: +343 but own 347, reverted; both together: size drift. Blended same countdown: 288 -> 177, +112, KEPT df912d41. BlendedSse same countdown: 488 -> 492, reverted. Blended `if (weights) {...} else ++in;` twin branch order: size -16 drift.
+| R33 | Mac STABS (macshape) RB_TessSunBillboard locals: sunPosition, identity, a D3DMATRIX temp, vert, two unnamed L0 locals; inlined Dx7 adds transform, scale. No offset array | - | - |
+| R33 | RB_TessSunBillboard without offset[] (clip[3]*w/h inline in the vertex adds, Mac shape) | 94 -> 309 | reverted |
+| R33 | R_CreateShadowCookie mins/maxs pointer locals for size/SetShadowViewParms/box copies | inert 488 | reverted |
+| R33 | R_CreateShadowCookie: retail frame 8 uses only one slot (0x18 = ent); the 4 B gap shifts every param offset (the whole 488 B). Same class as the open 8-byte frame note in KNOWLEDGE (callee alignment propagation) | - | not built |
+| R34 | RB_TessSunBillboard `D3DMATRIX projection = identity` temp for the stack store | inert 94 (copy-propagated). macshape `local L91 D3DMATRIX` is a type entry, not a local | reverted |
+| R34 | R_CreateShadowCookie: retail and ours have the same 8 calls, so no extra inlined callee explains the frame | - | - |
+| R34 | R_CreateShadowCookie cookie->fade stored before shadowViewParms | 488 -> 484, +4 | KEPT |
+| R34 | R_CreateShadowCookie box VectorCopies before the lookup matrix | fn -2 but total -1 (twice) | reverted |
+| R34 | R_CreateShadowCookie m[i][1] = -m[i][1] | size change | reverted |
+| R34 | R_CreateShadowCookie fade before `data` local | inert | reverted |
+| R34 | R_CreateShadowCookie `ent` declared before `sceneEnt` | 484 -> 473, +11 | KEPT 1060ecf6a |
