@@ -625,18 +625,10 @@ static void R_ProjectPortal(int vertexCount, const vec3_t *winding, float *mins,
 #define R_UnprojectPoint(projected, unprojected) \
     do { \
         const D3DMATRIX *matrix = portalInverseViewProjectionMatrix; \
-        (unprojected)[0] = matrix->m[1][0] * (projected)[1]; \
-        (unprojected)[0] += matrix->m[0][0] * (projected)[0]; \
-        (unprojected)[0] += matrix->m[3][0]; \
-        (unprojected)[1] = matrix->m[1][1] * (projected)[1]; \
-        (unprojected)[1] += matrix->m[0][1] * (projected)[0]; \
-        (unprojected)[1] += matrix->m[3][1]; \
-        (unprojected)[2] = matrix->m[1][2] * (projected)[1]; \
-        (unprojected)[2] += matrix->m[0][2] * (projected)[0]; \
-        (unprojected)[2] += matrix->m[3][2]; \
-        (unprojected)[3] = matrix->m[1][3] * (projected)[1]; \
-        (unprojected)[3] += matrix->m[0][3] * (projected)[0]; \
-        (unprojected)[3] += matrix->m[3][3]; \
+        (unprojected)[0] = matrix->m[0][0] * (projected)[0] + matrix->m[1][0] * (projected)[1] + matrix->m[3][0]; \
+        (unprojected)[1] = matrix->m[0][1] * (projected)[0] + matrix->m[1][1] * (projected)[1] + matrix->m[3][1]; \
+        (unprojected)[2] = matrix->m[0][2] * (projected)[0] + matrix->m[1][2] * (projected)[1] + matrix->m[3][2]; \
+        (unprojected)[3] = matrix->m[0][3] * (projected)[0] + matrix->m[1][3] * (projected)[1] + matrix->m[3][3]; \
     } while (0)
 
 #define R_AddPortalDebugLine(from, to, cyan) \
