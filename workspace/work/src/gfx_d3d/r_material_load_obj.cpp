@@ -1720,11 +1720,13 @@ int Material_LoadPassOptionsDx7(const char **text, MaterialPassDx7 *pass)
 Bool Material_LoadPassSamplerDx7(const char **text, int samplerIndex,
     MaterialShaderArgument *argument)
 {
-    if (!Material_ParseNamedIndex(text, "texture", samplerIndex)
-        || !Com_MatchToken(text, "=", 1)
-        || !Material_ParseSamplerSource(text, argument))
+    Bool ok = Material_ParseNamedIndex(text, "texture", samplerIndex)
+        && Com_MatchToken(text, "=", 1)
+        && Material_ParseSamplerSource(text, argument);
+    if (!ok)
         return 0;
-    if (!Com_MatchToken(text, ";", 1))
+    // stand-in: the repeated ok test keeps the ';' match out of line in the caller
+    if (ok && !Com_MatchToken(text, ";", 1))
         return 0;
     return 1;
 }
