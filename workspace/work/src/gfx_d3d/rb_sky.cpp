@@ -301,8 +301,8 @@ float RB_SunSpriteScreenFraction(int width, int height)
 	int right;
 	int bottom;
 
-	viewParms = backEnd.viewParms;
 	sunPos = ((const GfxSunWorldView *)rgp.world)->sun.sunFxPosition;
+	viewParms = backEnd.viewParms;
 	clip[3] = viewParms->viewProjectionMatrix._34 * sunPos[2] + viewParms->viewProjectionMatrix._24 * sunPos[1] + viewParms->viewProjectionMatrix._14 * sunPos[0];
 	// PINNED 1003b35a: greater and unordered values enter projection.
 	if (clip[3] <= 0.0f)
