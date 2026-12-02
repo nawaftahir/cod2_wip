@@ -6406,3 +6406,4 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 | R29 | same plus currentEntity = &entities[entityIndex] | 234 -> 892 | reverted |
 | R29 | RB_RenderDrawSurfList sort decode via R_DecomposeSort (Mac helper, r_scene.cpp) | inert, bytes identical (cross-TU inline) | reverted |
 | R29 | RB_RenderDrawSurfList Mac nested mergeable if/else-if | 234 -> 819 | reverted |
+- 2026-12-02 gfx-e round 37 double-read lever sweep: no other byte/high-byte split in lane D or rb_* differing fns (R_GetConsoleString already exact; rb_logfile only). R_DownsampleMipMapBilinear (257; retail computes dstWidth*texelPitch into ebp right after the shifts, src in ebx): dstPos index as rowIndex * (texelPitch * (srcWidth >> 1)) or rowIndex * (srcWidth >> 1) * texelPitch: identical; rowIndex * texelPitch * dstWidth: 368 (+16). Reverted.
