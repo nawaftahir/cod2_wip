@@ -1,3 +1,15 @@
+# Update 2026-12-02 (evening, 19:00)
+gfx/13 464545733 clean: 1.3 1848517 (99.624%), 1.0 1844402 (99.622%). Paid this evening:
+Image_GenerateCubemapFunction Mac shape + dead `scale` init (+157 each), R_AddMarkFragment real param order
++ R_MarkFragments Mac shape (+39), RB_UpdateViewportConstants dead viewportOffset inits (+15), R_DrawConsoleText
+component copies (+12). Dead (TRIED): Mac rewrites of R_LoadLightmaps/R_LoadPortals/R_LoadSurfaces/
+Image_LoadWavelet/XSurfaceGetVerts, copy-form scan (no sites left), param-order scan (only R_LoadLightGridColors).
+Stand-ins to flag (6): the 4 below + cubemap `scale = 0.0f`, viewport `viewportOffset` dead inits.
+Leads: FresnelTerm whole Mac rewrite; R_LoadLightGridColors alloc-first (fn exact, -78 in R_LoadWorldInternal);
+R_BuildLightmapMergability row pointer (~/gfx_tools/g13/lab/tmp/l6bm/v4.py, v5.py); untouched mid fns
+(RB_GaussianFilterImage, RB_ApplyGlowFilter, Material_ParseRuleSetCondition, R_DownsamplePixelData,
+RB_StretchPicRotateCmd, R_RecoverLostDevice, R_InitFrameBackendData). Gemini prompt: ../GEMINI_GFX_PROMPT.md.
+
 # Update 2026-12-02 (late)
 gfx/13 530e32e94 clean: 1.3 1848294 (99.612%), 1.0 1844179 (99.610%). Paid today: FFT radix-4 pass was x87 asm in
 the original (Mac line gap, stack reloads, no loop pad), rebuilt as inline asm + twiddle struct copy + comma loop
