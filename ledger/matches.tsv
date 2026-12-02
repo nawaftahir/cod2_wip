@@ -966,10 +966,13 @@ addr	size	source	symbol	name	tag
 0x0041f290	28	src/radiant/MainFrm.cpp	?PostMessageA@CWnd@@QAEHIIJ@Z	CWnd::PostMessageA	SUPPORTED
 0x0041f3c0	29	src/radiant/MainFrm.cpp	?SetActiveXY@CMainFrame@@QAEXPAVCXYWnd@@@Z	CMainFrame::SetActiveXY	SUPPORTED
 0x0041f3e0	37	src/radiant/MainFrm.cpp	?SetFont@CWnd@@QAEXPAVCFont@@H@Z	CWnd::SetFont	SUPPORTED
+0x0041f430	30	src/radiant/MainFrm.cpp	??_GCGdiObject@@UAEPAXI@Z	??_GCGdiObject@@UAEPAXI@Z	SUPPORTED
 0x0041f450	11	src/radiant/MainFrm.cpp	??1CGdiObject@@UAE@XZ	??1CGdiObject@@UAE@XZ	SUPPORTED
 0x0041f460	30	src/radiant/MainFrm.cpp	??_GCFont@@UAEPAXI@Z	??_GCFont@@UAEPAXI@Z	SUPPORTED
 0x0041f480	11	src/radiant/MainFrm.cpp	??1CFont@@UAE@XZ	??1CFont@@UAE@XZ	SUPPORTED
 0x0041f490	14	src/radiant/MainFrm.cpp	?LoadToolBar@CToolBar@@QAEHI@Z	CToolBar::LoadToolBar	SUPPORTED
+0x0041f4c0	65	src/radiant/MainFrm.cpp	?ReleaseBuffer@?$CSimpleStringT@D$0A@@ATL@@QAEXH@Z	?ReleaseBuffer@?$CSimpleStringT@D$0A@@ATL@@QAEXH@Z	SUPPORTED
+0x0041f510	78	src/radiant/MainFrm.cpp	?GetBufferSetLength@?$CSimpleStringT@D$0A@@ATL@@QAEPADH@Z	?GetBufferSetLength@?$CSimpleStringT@D$0A@@ATL@@QAEPADH@Z	SUPPORTED
 0x0041f580	28	src/radiant/MainFrm.cpp	?PostMessageA@CWnd@@QAEHIIJ@Z	CWnd::PostMessageA	SUPPORTED
 0x0041f5a0	3	src/radiant/MainFrm.cpp	?GetToolBarCtrl@CToolBar@@QBEAAVCToolBarCtrl@@XZ	CToolBar::GetToolBarCtrl	SUPPORTED
 0x0041f5b0	25	src/radiant/MainFrm.cpp	?CheckButton@CToolBarCtrl@@QAEHHH@Z	CToolBarCtrl::CheckButton	SUPPORTED
@@ -1880,6 +1883,7 @@ addr	size	source	symbol	name	tag
 0x0046bbc0	18	src/radiant/map.cpp	?FUN_0046bbc0@@YAXPAUUNKNOWN_0046bba0@@PAM@Z	FUN_0046bbc0	SUPPORTED
 0x0046bbe0	10	src/radiant/map.cpp	??0MemoryFileWrapper@@QAE@PAVCFile@@@Z	MemoryFileWrapper::MemoryFileWrapper	SUPPORTED
 0x0046bbf0	84	src/radiant/map.cpp	?FUN_00467df0@MemoryFileWrapper@@UAAXPBDZZ	MemoryFileWrapper::FUN_00467df0	SUPPORTED
+0x0046bc50	72	src/radiant/map.cpp	?SetAt@CMapStringToString@@QAEXPBD0@Z	CMapStringToString::SetAt	SUPPORTED
 0x0046bca0	4	src/radiant/map.cpp	?FUN_0046bca0@@YAHPAUUNKNOWN_0046bca0@@@Z	FUN_0046bca0	SUPPORTED
 0x0046bcb0	4	src/radiant/map.cpp	?FUN_0046bcb0@@YAHPAUUNKNOWN_0046bca0@@@Z	FUN_0046bcb0	SUPPORTED
 0x0046bcc0	7	src/radiant/map.cpp	?FUN_0046bcc0@@YAHPAUUNKNOWN_0046bcc0@@@Z	FUN_0046bcc0	SUPPORTED
@@ -2710,7 +2714,9 @@ addr	size	source	symbol	name	tag
 0x00499a70	113	src/universal/splines/math_vector.cpp	?getVelocity@idCameraPosition@@QAEMJ@Z	idCameraPosition::getVelocity	SUPPORTED
 0x00499af0	99	src/universal/splines/math_vector.cpp	?addVelocity@idCameraPosition@@QAEXJJM@Z	idCameraPosition::addVelocity	SUPPORTED
 0x00499b60	8	src/universal/splines/math_vector.cpp	?setName@idCameraPosition@@QAEXPBD@Z	idCameraPosition::setName	SUPPORTED
+0x00499b70	15	src/universal/splines/math_vector.cpp	??0idCameraFOV@@QAE@XZ	??0idCameraFOV@@QAE@XZ	SUPPORTED
 0x00499b80	1	src/universal/splines/math_vector.cpp	_FUN_00499b80	FUN_00499b80	UNNAMED
+0x00499c30	37	src/universal/splines/math_vector.cpp	?reset@idCameraFOV@@QAEXMMHM@Z	idCameraFOV::reset	SUPPORTED
 0x00499c60	109	src/universal/splines/math_vector.cpp	??0idCameraEvent@@QAE@XZ	?0idCameraEvent	SUPPORTED
 0x00499cd0	105	src/universal/splines/math_vector.cpp	??0idCameraEvent@@QAE@W4eventType@0@PBDJ@Z	?0idCameraEvent	SUPPORTED
 0x00499d50	4	src/universal/splines/math_vector.cpp	?getTime@idCameraEvent@@QAEJXZ	idCameraEvent::getTime	SUPPORTED
@@ -2722,6 +2728,7 @@ addr	size	source	symbol	name	tag
 0x00499fb0	241	src/universal/splines/math_vector.cpp	?setActiveTargetByName@idCameraDef@@QAEXPBD@Z	idCameraDef::setActiveTargetByName	SUPPORTED
 0x0049a0b0	39	src/universal/splines/splines.cpp	?loadCamera@@YA?AW4qboolean@@HPBD@Z	loadCamera	SUPPORTED
 0x0049a0e0	185	src/universal/splines/splines.cpp	?getCameraInfo@@YA?AW4qboolean@@HHPAM00@Z	getCameraInfo	SUPPORTED
+0x0049a1a0	28	src/universal/splines/splines.cpp	?startCamera@@YAXHH@Z	startCamera	SUPPORTED
 0x0049a1c0	1	src/universal/splines/splines.cpp	_FUN_0049a1c0	FUN_0049a1c0	SUPPORTED
 0x0049a1d0	1	src/universal/splines/splines.cpp	_FUN_0049a1d0	FUN_0049a1d0	SUPPORTED
 0x0049a1e0	1	src/universal/splines/splines.cpp	_FUN_0049a1e0	FUN_0049a1e0	SUPPORTED
