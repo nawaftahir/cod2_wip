@@ -425,11 +425,11 @@ static GfxEntity *R_AddModelRefEntity(const GfxEntity *refEnt, GfxModel sceneMod
     int entIndex = R_AllocSceneEntity();
     if (entIndex < 0)
         return 0;
+    GfxSceneEntity *sceneEnt = &scene.sceneEnts[entIndex];
     GfxEntity *ent = &scene.def.entities[entIndex];
     *ent = *refEnt;
     if (refEnt->scale == 0.0f)
         ent->scale = 1.0f;
-    GfxSceneEntity *sceneEnt = &scene.sceneEnts[entIndex];
     memset(sceneEnt, 0, sizeof(*sceneEnt));
     sceneEnt->u = sceneModel;
     sceneEnt->cent = cent;
