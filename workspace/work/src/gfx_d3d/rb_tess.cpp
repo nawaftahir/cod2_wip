@@ -610,11 +610,13 @@ static void RB_TessCylinderDx7(const GfxEntity *ent)
         tess.indexCount += 3;
     }
     VectorCopy(vertices[0].xyz, vertices[vertCount].xyz);
-    VectorCopy(vertices[1].xyz, vertices[vertCount + 1].xyz);
-    vertices[vertCount].color.packed = vertices[vertCount + 1].color.packed = color;
-    vertices[vertCount].texCoord[0] = vertices[vertCount + 1].texCoord[0] = 1.0f;
+    vertices[vertCount].texCoord[0] = 1.0f;
     vertices[vertCount].texCoord[1] = 1.0f;
+    vertices[vertCount].color.packed = color;
+    VectorCopy(vertices[1].xyz, vertices[vertCount + 1].xyz);
+    vertices[vertCount + 1].texCoord[0] = 1.0f;
     vertices[vertCount + 1].texCoord[1] = 0.0f;
+    vertices[vertCount + 1].color.packed = color;
     tess.vertexCount += vertCount + 2;
 }
 
