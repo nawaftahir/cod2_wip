@@ -132,7 +132,7 @@ public:
             FUN_00417cf0();
         }
     }
-    CXYWnd *ActiveXY() { return m_pActiveXY; }
+    CXYWnd *ActiveXY();
     void FUN_0041a010(int nDirection, int nAmount);
 
     unsigned char pad_00[0x788];

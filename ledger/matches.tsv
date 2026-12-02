@@ -660,7 +660,7 @@ addr	size	source	symbol	name	tag
 0x00417e10	37	src/radiant/MainFrm.cpp	@FUN_00417e10@4	FUN_00417e10	UNNAMED
 0x00417e40	89	src/radiant/MainFrm.cpp	?FUN_00417e40@CMainFrame@@QAEXXZ	FUN_00417e40	UNNAMED
 0x00417ea0	67	src/radiant/MainFrm.cpp	?FUN_00417ea0@CMainFrame@@QAEXXZ	CMainFrame::FUN_00417ea0	UNNAMED
-0x00417ef0	7	src/radiant/MainFrm.cpp	@FUN_00417ef0@4	FUN_00417ef0	UNNAMED
+0x00417ef0	7	src/radiant/MainFrm.cpp	?ActiveXY@CMainFrame@@QAEPAVCXYWnd@@XZ	CMainFrame::ActiveXY	SUPPORTED
 0x00417f00	1	src/radiant/MainFrm.cpp	_FUN_00417f00	FUN_00417f00	UNNAMED
 0x00417f10	1	src/radiant/MainFrm.cpp	_FUN_00417f10	FUN_00417f10	UNNAMED
 0x00417f20	21	src/radiant/MainFrm.cpp	_FUN_00417f20	FUN_00417f20	UNNAMED

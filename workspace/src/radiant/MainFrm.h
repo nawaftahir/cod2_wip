@@ -29,6 +29,7 @@ public:
   CMainFrame();
   afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
   void SetActiveXY(CXYWnd *p);
+  CXYWnd *ActiveXY();
   void FUN_004115b0();
   void FUN_0041b590(int id);
   void FUN_0041b820();

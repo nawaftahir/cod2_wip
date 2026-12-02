@@ -162,7 +162,7 @@ public:
 protected:
 	idList<int> selectedPoints;
 };
-struct qeglobals_t { unsigned char pad_00[0x18]; int d_gridsize; unsigned char pad_1c[0x24 - 0x1c]; vec3_t field_24; vec3_t field_30; unsigned char pad_3c[0x5c - 0x3c]; HWND d_hwndStatus; unsigned char pad_60[0x8070 - 0x60]; int d_num_move_points; float *d_move_points[4096]; unsigned char pad_c074[0x6cb9c - 0xc074]; int d_select_mode; idPointListInterface *selectObject; };
+struct qeglobals_t { unsigned char pad_00[0x18]; int d_gridsize; unsigned char pad_1c[0x24 - 0x1c]; vec3_t field_24; vec3_t field_30; unsigned char pad_3c[0x5c - 0x3c]; HWND d_hwndStatus; unsigned char pad_60[0x8070 - 0x60]; int d_num_move_points; float *d_move_points[4096]; unsigned char pad_c074[0x6cb90 - 0xc074]; vec3_t d_select_translate; int d_select_mode; idPointListInterface *selectObject; unsigned char pad_6cba4[0x6cbc8 - 0x6cba4]; int field_6cbc8; int field_6cbcc; int field_6cbd0; int field_6cbd4; };
 class CXYWnd { public: unsigned char pad_00[0x60]; float field_60; unsigned char pad_64[0xf4 - 0x64]; int m_nViewType; void FUN_0044c5c0(int x, int y, float origin[3], float dir[3]); BOOL AreaSelectOK(); };
 class CMainFrame
 {
@@ -176,7 +176,7 @@ public:
             FUN_00417cf0();
         }
     }
-    CXYWnd *ActiveXY() { return m_pActiveXY; }
+    CXYWnd *ActiveXY();
 
     unsigned char pad_00[0x7a4];
     CString m_strStatus[6];
@@ -220,8 +220,6 @@ extern bool DAT_012334ba;
 extern bool DAT_0112993c;
 extern bool DAT_0112993d;
 extern void (*g_pfnDragRect)(int, int, int, int, float *);
-extern int DAT_011298dc, DAT_011298e0, DAT_011298e4, DAT_011298e8;
-extern vec3_t DAT_011298a4;
 extern int DAT_005909f8;
 extern int DAT_01128d90;
 extern int DAT_01128da8;
@@ -359,10 +357,10 @@ void Drag_Setup(int x, int y, int buttons, const float *xaxis, const float *yaxi
             if (g_qeglobals.d_num_move_points || g_qeglobals.d_select_mode == 5)
             {
                 drag_ok = true;
-                DAT_011298dc = x;
-                DAT_011298e4 = y;
-                DAT_011298e0 = x;
-                DAT_011298e8 = y;
+                g_qeglobals.field_6cbc8 = x;
+                g_qeglobals.field_6cbd0 = y;
+                g_qeglobals.field_6cbcc = x;
+                g_qeglobals.field_6cbd4 = y;
             }
         }
         g_nUpdateBits = -1;
@@ -381,10 +379,10 @@ void Drag_Setup(int x, int y, int buttons, const float *xaxis, const float *yaxi
     if (DAT_005909f8 != 1 && (char)g_pParentWnd->ActiveXY()->AreaSelectOK() && buttons == 5 && AltDown() || buttons == 6 && AltDown())
     {
             g_qeglobals.d_select_mode = (buttons & MK_RBUTTON) ? 0xf : 0xe;
-            DAT_011298dc = x;
-            DAT_011298e4 = y;
-            DAT_011298e0 = x;
-            DAT_011298e8 = y;
+            g_qeglobals.field_6cbc8 = x;
+            g_qeglobals.field_6cbd0 = y;
+            g_qeglobals.field_6cbcc = x;
+            g_qeglobals.field_6cbd4 = y;
             drag_ok = true;
             g_nUpdateBits = -1;
             return;
@@ -935,8 +933,8 @@ void Drag_MouseMoved(int x, int y, int buttons, float *origin, float *dir)
 
     if (g_qeglobals.d_select_mode == 5 || IsPatchSelectMode2(g_qeglobals.d_select_mode))
     {
-        DAT_011298e0 = x;
-        DAT_011298e8 = y;
+        g_qeglobals.field_6cbcc = x;
+        g_qeglobals.field_6cbd4 = y;
     }
     else
     {
@@ -957,7 +955,7 @@ void Drag_MouseUp(int buttons)
 
     if (g_qeglobals.d_select_mode == 5 && g_pfnDragRect)
     {
-        g_pfnDragRect(DAT_011298dc, DAT_011298e4, DAT_011298e0, DAT_011298e8, (float *)planes);
+        g_pfnDragRect(g_qeglobals.field_6cbc8, g_qeglobals.field_6cbd0, g_qeglobals.field_6cbcc, g_qeglobals.field_6cbd4, (float *)planes);
         bool bAdd = ((unsigned)buttons >> 3) & 1;
         FUN_00434630((float *)planes, bAdd);
         FUN_00434810(planes, bAdd);
@@ -976,7 +974,7 @@ void Drag_MouseUp(int buttons)
         {
             vec3_t origin, dir;
             VectorClear(dir);
-            g_pParentWnd->ActiveXY()->FUN_0044c5c0(DAT_011298dc, DAT_011298e4, origin, dir);
+            g_pParentWnd->ActiveXY()->FUN_0044c5c0(g_qeglobals.field_6cbc8, g_qeglobals.field_6cbd0, origin, dir);
             int flags;
             if (buttons == 4 && AltDown() && g_qeglobals.d_select_mode != 4
                 && g_qeglobals.d_select_mode != 6 && g_qeglobals.d_select_mode != 7)
@@ -991,8 +989,8 @@ void Drag_MouseUp(int buttons)
         else if (g_qeglobals.d_select_mode == 0xe || g_qeglobals.d_select_mode == 0xf)
         {
             vec3_t p1, p2, dir, mins, maxs;
-            g_pParentWnd->ActiveXY()->FUN_0044c5c0(DAT_011298dc, DAT_011298e4, p1, dir);
-            g_pParentWnd->ActiveXY()->FUN_0044c5c0(DAT_011298e0, DAT_011298e8, p2, dir);
+            g_pParentWnd->ActiveXY()->FUN_0044c5c0(g_qeglobals.field_6cbc8, g_qeglobals.field_6cbd0, p1, dir);
+            g_pParentWnd->ActiveXY()->FUN_0044c5c0(g_qeglobals.field_6cbcc, g_qeglobals.field_6cbd4, p2, dir);
             mins[0] = p1[0] < p2[0] ? p1[0] : p2[0];
             maxs[0] = p1[0] > p2[0] ? p1[0] : p2[0];
             mins[1] = p1[1] < p2[1] ? p1[1] : p2[1];
@@ -1013,10 +1011,10 @@ void Drag_MouseUp(int buttons)
         }
     }
 
-    if (DAT_011298a4[0] != 0 || DAT_011298a4[1] != 0 || DAT_011298a4[2] != 0)
+    if (g_qeglobals.d_select_translate[0] != 0 || g_qeglobals.d_select_translate[1] != 0 || g_qeglobals.d_select_translate[2] != 0)
     {
-        FUN_0046fd50(DAT_011298a4, true);
-        VectorClear(DAT_011298a4);
+        FUN_0046fd50(g_qeglobals.d_select_translate, true);
+        VectorClear(g_qeglobals.d_select_translate);
         g_nUpdateBits |= 1;
     }
 

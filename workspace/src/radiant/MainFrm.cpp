@@ -2787,7 +2787,7 @@ void CMainFrame::FUN_00417ea0()
 }
 
 // 0x00417ef0
-extern "C" CWnd *__fastcall FUN_00417ef0(CMainFrame *self) { return self->field_07e0; }
+CXYWnd *CMainFrame::ActiveXY() { return (CXYWnd *)field_07e0; }
 
 extern "C" void FUN_00417f00() {}
 extern "C" void FUN_00417f10() {}
