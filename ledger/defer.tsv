@@ -190,9 +190,9 @@
 0x0042ae30	claude-e	2026-11-19	bulk draft: 49%, sizes 146/149, first difference at +0x14
 0x00434690	claude-e	2026-11-19	bulk draft: 45%, sizes 391/381, first difference at +0x5
 0x00435760	claude-e	2026-11-19	bulk draft: 50%, sizes 214/220, first difference at +0x3
-0x00435900	claude-e	2026-11-19	bulk draft: 18%, sizes 355/373, first difference at +0x5 | l19: draft had a wrong skip-after-second (removed: 369/373 B, 16%); if-order flip + indexed access no change. Retail p in edi, row on stack, reloads [ebp+8] per iter; blocked on 435d20 caller convention
+0x00435900	claude-e	2026-11-19	bulk draft: 18%, sizes 355/373, first difference at +0x5 | l19: draft had a wrong skip-after-second (removed: 369/373 B, 16%); if-order flip + indexed access no change. Retail p in edi, row on stack, reloads [ebp+8] per iter; blocked on 435d20 caller convention | l31b: if(!bFirst) first-branch order per retail jumps: 19%. Retail keeps height in a stack slot, iSecond in esi, hoists iSecond-iFirst before the 2nd loop; ours keeps height in edi.
 0x00435a80	claude-e	2026-11-19	bulk draft: 14%, sizes 356/379, first difference at +0x5
-0x00435d20	claude-e	2026-11-19	bulk draft: 80%, sizes 280/278, first difference at +0x5
+0x00435d20	l31b	2026-12-02	FUN_00435d20 redistribute: 89%, 279/278. Whole body matches; only diff is the callee convention: retail passes p in edi to FUN_00435900 (row on stack), ours pushes both. Needs 0x435900 body to match first (LTCG picks edi only when callee leaves it free).
 0x00435e40	claude-d15	2026-11-25	FUN_00435e40: 36%, sizes 491/445, first diff +0x4; sole caller 0x4369b0 (unwritten): retail frame/convention cannot be judged until the caller exists. No change this round.
 0x00436000	claude-e	2026-11-19	bulk draft: 48%, sizes 316/363, first difference at +0x4
 0x004364b0	claude-e	2026-11-19	bulk draft: 18%, sizes 892/475, first difference at +0x4
@@ -223,7 +223,7 @@
 0x00438510	claude-e	2026-11-19	bulk draft: 59%, sizes 968/921, first difference at +0x5
 0x004388b0	claude-e	2026-11-19	bulk draft: 46%, sizes 1024/994, first difference at +0x5
 0x00438ca0	claude-e	2026-11-19	bulk draft: 64%, sizes 391/307, first difference at +0x15
-0x00453e90	bulk-d	2026-11-19	FUN_00453e90 (face render verts, asserts 87-101): bulk draft: 85%, sizes 950/948, first diff +0x2b
+0x00453e90	l31b	2026-12-02	FUN_00453e90 (face render verts): 97%, 948/948, first diff +0x31d. Paid: color store after st[1], call passes face->vertCount (count reload). Left: st[1] terms, retail x*t10 first ((x+y)+z), ours (y+z)+x. Tried: operands swapped, DotProduct helper (96%), reversed terms (65%), color first in loop (89%).
 0x00454b70	bulk-d	2026-11-19	FUN_00454b70 (planepts ST for both layers): bulk draft: 90%, sizes 261/261, first diff +0x7
 0x00454c80	bulk-d	2026-11-19	FUN_00454c80 (texdef from locked planepts ST; 0x494360/0x494400/0x43fbc0 with register args): bulk draft: 22%, sizes 215/226, first diff +0x3
 0x00455800	bulk-d	2026-11-19	FUN_00455800 (Q3 Brush_MakeFaceWinding): bulk draft: 87%, sizes 331/325, first diff +0x5 || l31b: 99%, 325/325, only diff +0x6a: x term of the dot loads clip then face (retail face then clip). Fixed: facePlane_t Q3 order {normal,dist,type} (32 B, as CamWnd/Pmesh), fabs < 0.01, w=NULL before printf. Tried: swapped DotProduct args, clip at fn scope, normal aliases (worse). || l34c-m42: shared-base local lever tried: local clip normal (99%, same diff), local face normal fn-scope/loop, both arg orders (98%).

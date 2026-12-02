@@ -302,12 +302,12 @@ void FUN_00453e90(faceRender_t *face, const face_t *def, const orientation_t *or
         normals[i][1] = normal[1];
         normals[i][2] = normal[2];
         st[i][0] = texVecs[0][0] * w->points[i][0] + texVecs[0][1] * w->points[i][1] + texVecs[0][2] * w->points[i][2] + texVecs[0][3];
-        *(unsigned int *)colors[i] = def->color;
         st[i][1] = texVecs[1][0] * w->points[i][0] + texVecs[1][1] * w->points[i][1] + texVecs[1][2] * w->points[i][2] + texVecs[1][3];
+        *(unsigned int *)colors[i] = def->color;
     }
     face->matHandle = radMat->handle;
     face->vertCount = w->pointCount;
-    face->vertHandle = (*R_AllocStaticSurface)(face->matHandle, w->pointCount, xyz, tangent, binormal, normals, st, (const unsigned int *)colors);
+    face->vertHandle = (*R_AllocStaticSurface)(face->matHandle, face->vertCount, xyz, tangent, binormal, normals, st, (const unsigned int *)colors);
 }
 
 

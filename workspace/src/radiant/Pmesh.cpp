@@ -5153,17 +5153,17 @@ void FUN_00435900(patchMesh_t *p, int row)
     {
         if (IndexOfMovePoint(&p->ctrl[row][j]) == -1)
             continue;
-        if (bFirst)
-        {
-            VectorCopy(p->ctrl[row][j].xyz, second);
-            bSecond = true;
-            iSecond = j;
-        }
-        else
+        if (!bFirst)
         {
             VectorCopy(p->ctrl[row][j].xyz, first);
             bFirst = true;
             iFirst = j;
+        }
+        else
+        {
+            VectorCopy(p->ctrl[row][j].xyz, second);
+            bSecond = true;
+            iSecond = j;
         }
     }
     if (!bFirst || !bSecond)
