@@ -6727,3 +6727,4 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 - 2026-12-02 (s2) SSE helpers by value (`__m128 in`): R_SkinPositionSse only 1848252 (-42, BlendedSse lines unchanged 236); R_SkinVectorSse or both: size change (903 K). Reverted.
 - 2026-12-02 (s2) RB_TessSunBillboard sun pointer assigned before matrix: identical; w/h copies after the pointers 1848276. Reverted.
 - 2026-12-02 (s2) R_PointLightRanksBefore (22 lines; retail B sum = A's (z,y)+x order, dx slot 0): Vec3DistanceSq for B 1848282; sum dz+dy+dx or dx+dy+dz flat 1848280; dy before dx 1848292; dx/dy/dz pre-declared identical; diff[] array + VectorSubtract 1848282. Reverted.
+- 2026-12-02 (s2) R_LoadNodesAndLeafs child pointers (retail scales child*3 inside each branch): ternary of pointers size change; if/else pointer stores 1848181; if (child < 0) child = ...; 1848262. Reverted.
