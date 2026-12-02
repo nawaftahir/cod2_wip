@@ -858,9 +858,10 @@ Bool R_CreateDevice(const GfxWindowParms *parms)
 	R_SetD3DPresentParameters(&present, parms);
 #if GFX_VERSION >= 13
 	r_smp_backend_allowed = ri.Dvar_FindVar("r_smp_backend_allowed");
-	// 1.3 builds the flags arithmetically (setne + lea at 10012930)
-	int multithreaded = r_smp_backend_allowed->current.enabled != 0;
-	HRESULT result = R_CreateDeviceInternal(hwnd, D3DCREATE_HARDWARE_VERTEXPROCESSING + multithreaded * D3DCREATE_MULTITHREADED, &present);
+	DWORD behavior = r_smp_backend_allowed->current.enabled
+		? D3DCREATE_HARDWARE_VERTEXPROCESSING | D3DCREATE_MULTITHREADED
+		: D3DCREATE_HARDWARE_VERTEXPROCESSING;
+	HRESULT result = R_CreateDeviceInternal(hwnd, behavior, &present);
 	dx.haveThreadOwnership = 1;
 #else
 	HRESULT result = R_CreateDeviceInternal(hwnd, D3DCREATE_HARDWARE_VERTEXPROCESSING, &present);
