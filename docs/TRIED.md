@@ -6551,3 +6551,10 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 | R37 | RB_SetShadowCookieCmd (2 lines, fade store after the zero store): RB_SetCodeConstant as a __forceinline/inline function instead of the macro makes it exact in the lab, but the real build changes sizes elsewhere (1845820 -> 943592 / 968586); doubled parens on the args/size reads: inert | - | reverted |
 | R37 | RB_TessSunBillboardDx7 clip loop written as four statements (c2's own unroll orders the m[2]/m[1] loads differently) | 45 -> 8, 1.3 1846334 -> 1846356 | KEPT |
 | R37 | RB_TessSunBillboardDx7 clip sum term orders (18 perms/groupings in the loop), running chain, sun locals, down loop, row pointer, temps | none below base 42 in the loop form | reverted |
+| R37 | R_WaterNormalMap `++previousRow` before `previousX = index++` (retail bumps the H pointer IV first) | lab 14 -> 12, 1.3 +8 | KEPT |
+| R37 | R_WaterNormalMap `index = 0` before the previousX/previousRow setup | lab 12 -> 4, 1.3 1846356 -> 1846379 | KEPT |
+| R37 | R_WaterNormalMap: pixels += 4 last, index++ split, dy before dx, sqrt sum chain/parens/orders, value0/value1 operand order or parens, previousRow before previousX, all 24 float decl orders | inert or worse; left: one fld/fmul swap on dy * scale | reverted |
+| R37 | RB_DrawTextQuad y1 as a chain or `((width[1] + org[1]))` | fn 37 -> 18, total -2 (twice, also with the Dx7 unroll); z1 one expression 26, -16 | reverted |
+| R37 | RB_TessSunBillboard 3-component loop hand-unrolled, 12 term orders/groupings | none below 62 | reverted |
+| R37 | RB_GaussianFilterImage radius call after the image/size reads, or after the filter stores (real build) | size change | reverted |
+| R37 | R_AddBevelPlanes inner loop: normal pointer walk, plane pointer local, down loop; coeff copy as 6 scalar orders or memcpy | inert or worse (4) | reverted |
