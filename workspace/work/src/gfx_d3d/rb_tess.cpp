@@ -886,14 +886,14 @@ static void RB_TessXModelSkinnedCached(const GfxModelSkinnedSurface *surface)
         RB_EndSurface();
     if (r_logFile->current.integer)
         RB_LogPrint(va("--- RB_TessXModelSkinnedCached( %s ) ---\n", tess.material->info.name));
-    int stride = r_rendererInUse->current.integer == 2 ? 36 : 64;
     const XSurface *xsurf = RB_GetModelSurfaceXSurface(&surface->surf.xsurf);
+    int stride = r_rendererInUse->current.integer == 2 ? 36 : 64;
     GfxDrawPrimArgs args;
     args.u.buf.baseIndex = 0;
     args.firstVertexFromBase = 0;
     args.u.buf.baseVertex = surface->skinnedCachedOffset / stride;
-    args.primCount = xsurf->triCount;
     args.vertexCount = xsurf->vertCount;
+    args.primCount = xsurf->triCount;
     if (dxState.indexBuffer != XSurfaceGetIndexBuffer(xsurf))
         RB_ChangeIndices(XSurfaceGetIndexBuffer(xsurf));
     IDirect3DVertexBuffer9 *buffer = backEndData->skinnedCacheVb->buffer;
