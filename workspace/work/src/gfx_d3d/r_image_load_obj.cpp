@@ -527,62 +527,53 @@ void Image_GenerateSolidColor(GfxImage *image, byte red, byte green, byte blue, 
 
 
 // PINNED 10010160/786: the axis descriptors are local to the original function.
-struct CubemapVec3 { float v[3]; };
-
 void Image_GenerateCubemapFunction(GfxImage *image, byte *pixels, int resolution,
     int userData, CubemapPixelCallback callback)
 {
+    // stand-in: an early scale reference makes it the memory operand of the up multiplies
+    float scale = 0.0f;
     int faceAxis[6][3] = {
         { 0, 5, 3 }, { 1, 4, 3 }, { 2, 0, 4 },
         { 3, 0, 5 }, { 4, 0, 3 }, { 5, 1, 3 }
     };
-    float origin[3];
-    float inverseResolution = 1.0f / resolution;
+    vec3_t facePos;
+    vec3_t faceVecs[3];
+    float pixelWidth = 1.0f / resolution;
     int pixelIndex = 0;
-    float right[3], up[3];
-    float rowBase[3], direction[3];
     for (int face = 0; face < 6; ++face)
     {
         int axis = faceAxis[face][0];
         int component = axis >> 1;
-        origin[0] = 0.0f;
-        origin[1] = 0.0f;
-        origin[2] = 0.0f;
-        origin[component] = axis & 1 ? -1.0f : 1.0f;
+        faceVecs[0][0] = 0.0f;
+        faceVecs[0][1] = 0.0f;
+        faceVecs[0][2] = 0.0f;
+        faceVecs[0][component] = axis & 1 ? -1.0f : 1.0f;
         axis = faceAxis[face][1];
         component = axis >> 1;
-        right[0] = 0.0f;
-        right[1] = 0.0f;
-        right[2] = 0.0f;
-        origin[component] = axis & 1 ? 1.0f : -1.0f;
-        right[component] = origin[component] * -2.0f;
+        faceVecs[1][0] = 0.0f;
+        faceVecs[1][1] = 0.0f;
+        faceVecs[1][2] = 0.0f;
+        faceVecs[0][component] = axis & 1 ? 1.0f : -1.0f;
+        faceVecs[1][component] = faceVecs[0][component] * -2.0f;
         axis = faceAxis[face][2];
         component = axis >> 1;
-        up[0] = 0.0f;
-        up[1] = 0.0f;
-        up[2] = 0.0f;
-        origin[component] = axis & 1 ? 1.0f : -1.0f;
-        up[component] = origin[component] * -2.0f;
-        int row = 0;
-        VectorScale(right, inverseResolution, right);
-        VectorScale(up, inverseResolution, up);
-        if (resolution > 0)
+        faceVecs[2][0] = 0.0f;
+        faceVecs[2][1] = 0.0f;
+        faceVecs[2][2] = 0.0f;
+        faceVecs[0][component] = axis & 1 ? 1.0f : -1.0f;
+        faceVecs[2][component] = faceVecs[0][component] * -2.0f;
+        VectorScale(faceVecs[1], pixelWidth, faceVecs[1]);
+        VectorScale(faceVecs[2], pixelWidth, faceVecs[2]);
+        for (int t = 0; t < resolution; ++t)
         {
-            VectorMA(origin, 0.5f, right, rowBase);
-            for (; row < resolution; ++row)
+            VectorMA(faceVecs[0], 0.5f, faceVecs[1], facePos);
+            scale = t + 0.5f;
+            VectorMA(facePos, scale, faceVecs[2], facePos);
+            for (int s = 0; s < resolution; ++s)
             {
-                *(CubemapVec3 *)direction = *(CubemapVec3 *)rowBase;
-                float rowOffset;
-                *(volatile float *)&rowOffset = row + 0.5f;
-                direction[0] += up[0] * rowOffset;
-                direction[1] += up[1] * rowOffset;
-                direction[2] += up[2] * rowOffset;
-                for (int column = 0; column < resolution; ++column)
-                {
-                    callback(direction, userData, pixels + pixelIndex * 4);
-                    ++pixelIndex;
-                    VectorAdd(direction, right, direction);
-                }
+                callback(facePos, userData, pixels + pixelIndex * 4);
+                ++pixelIndex;
+                VectorAdd(facePos, faceVecs[1], facePos);
             }
         }
     }
