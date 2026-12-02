@@ -125,7 +125,6 @@ int RB_GenerateGaussianFilterChain(float radiusX, float radiusY, int srcWidth,
     int dstRes[2] = {dstWidth, dstHeight};
     int passCount = 0;
     float filterRadius;
-    GfxImageFilterPass *curPass = filterPass;
     if (srcWidth != dstWidth || srcHeight != dstHeight)
     {
         filterRadius = I_fmin(radiusX, radiusY);
@@ -134,11 +133,10 @@ int RB_GenerateGaussianFilterChain(float radiusX, float radiusY, int srcWidth,
         float radiusSq = filterRadius * filterRadius;
         radiusX = sqrtf(radiusX * radiusX - radiusSq) * dstWidth / srcWidth;
         radiusY = sqrtf(radiusY * radiusY - radiusSq) * dstHeight / srcHeight;
-        RB_GenerateGaussianFilter2D(filterRadius, srcWidth, srcHeight, dstWidth, dstHeight, curPass);
+        RB_GenerateGaussianFilter2D(filterRadius, srcWidth, srcHeight, dstWidth, dstHeight, filterPass);
         passCount = 1;
     }
-    curPass = &filterPass[passCount];
-    do
+    while (passCount < 16)
     {
         int passAxis;
         if (!(radiusX >= 0.3295051157474518f) && !(radiusY >= 0.3295051157474518f))
@@ -182,10 +180,9 @@ int RB_GenerateGaussianFilterChain(float radiusX, float radiusY, int srcWidth,
             }
             passAxis = 1;
         }
-        RB_GenerateGaussianFilter1D(filterRadius, dstRes, passAxis, curPass);
+        RB_GenerateGaussianFilter1D(filterRadius, dstRes, passAxis, &filterPass[passCount]);
         ++passCount;
-        ++curPass;
-    } while (passCount < 16);
+    }
     return passCount;
 }
 
