@@ -329,12 +329,11 @@ void R_LoadLightmaps(GfxBspLoad *load)
                     src += rows * width * bytesPerPixel[k];
                 }
             }
-            r_lightmapMerge_t *merge = &load->lmapMergeInfo[oldIndex];
-            merge->index = groupIndex;
-            merge->shift[0] = col * scaleX;
-            merge->scale[0] = scaleX;
-            merge->scale[1] = scaleY;
-            merge->shift[1] = row * scaleY;
+            load->lmapMergeInfo[oldIndex].index = groupIndex;
+            load->lmapMergeInfo[oldIndex].shift[0] = col * scaleX;
+            load->lmapMergeInfo[oldIndex].scale[0] = scaleX;
+            load->lmapMergeInfo[oldIndex].scale[1] = scaleY;
+            load->lmapMergeInfo[oldIndex].shift[1] = row * scaleY;
         }
         if (r_rendererInUse->current.integer == 2)
         {
