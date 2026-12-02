@@ -333,27 +333,26 @@ void R_DrawConsoleText(const short *string, int maxChars, Font_s *font, float x,
     Bool iconWasFound;
     Bool iconHorzFlip;
     char convertedString[1024];
-    int stringRemaining;
     float curColor[4];
 
-    xOfs = 0.0f;
     curColor[0] = color[0];
     curColor[1] = color[1];
     curColor[2] = color[2];
     curColor[3] = color[3];
-    stringRemaining = maxChars;
+    xOfs = 0.0f;
     while (string)
     {
-        string = R_GetConsoleString(string, &stringRemaining, convertedString, curColor, &iconWasFound);
+        string = R_GetConsoleString(string, &maxChars, convertedString, curColor, &iconWasFound);
         if (convertedString[0])
         {
-            R_AddCmdDrawText(convertedString, 0x7fffffff, font, xOfs + x, y, xScale, yScale, curColor, style);
+            // stand-in: volatile read keeps style in its stack slot instead of promoting it to ebp.
+            R_AddCmdDrawText(convertedString, 0x7fffffff, font, xOfs + x, y, xScale, yScale, curColor, *(const volatile int *)&style);
             if (iconWasFound)
-                xOfs += (float)R_TextWidth(convertedString, stringRemaining, font) * xScale;
+                xOfs += (float)R_TextWidth(convertedString, maxChars, font) * xScale;
         }
         if (iconWasFound)
         {
-            string = R_GetConsoleIcon(string, &stringRemaining, &iconWidth, &iconHeight,
+            string = R_GetConsoleIcon(string, &maxChars, &iconWidth, &iconHeight,
                 &iconMaterial, curColor, &iconHorzFlip);
             iconWidth = iconWidth * (float)font->pixelHeight * xScale;
             iconHeight = iconHeight * (float)font->pixelHeight * yScale;
