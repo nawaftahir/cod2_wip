@@ -59,9 +59,10 @@ void R_LeaveCriticalSection(int index);
     do \
     { \
         R_CACHE_LOCK(); \
+        unsigned int lockSize = (size); \
         void *vb = (void *)dx.smodelCacheVb; \
         HRESULT hr = ((CachedBufferLockFn)(*(void ***)vb)[11])( \
-            vb, (baseVert) * (stride), (size), &data, 0x1000); \
+            vb, (baseVert) * (stride), lockSize, &data, 0x1000); \
         if (hr < 0) \
         { \
             ri.Printf(0, "********** DirectX failed a call to lock a vertex buffer or an index buffer **********\n"); \
