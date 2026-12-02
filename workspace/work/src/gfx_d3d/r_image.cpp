@@ -981,21 +981,33 @@ __declspec(noinline) void R_DownsampleMipMapBilinear(const byte *src, int srcBuf
 {
     const byte *srcPos;
     byte *dstPos;
-    int dstWidth, dstHeight, srcRowPitch;
+    int dstWidth, dstHeight, srcRowPitch, dstRowPitch;
     int rowIndex, colIndex, channelIndex;
     if (srcWidth == 1 && srcHeight == 1)
         return;
     srcPos = src;
     dstPos = dst;
     dstWidth = srcWidth >> 1;
-    dstHeight = srcHeight >> 1;
     srcRowPitch = texelPitch * srcWidth;
-    if (srcWidth >> 1 && dstHeight)
+    dstHeight = srcHeight >> 1;
+    dstRowPitch = texelPitch * dstWidth;
+    if (dstWidth == 0 || dstHeight == 0)
+    {
+        dstWidth += dstHeight;
+        for (colIndex = 0; colIndex < dstWidth; ++colIndex)
+        {
+            for (channelIndex = 0; channelIndex < texelPitch; ++channelIndex)
+                dstPos[channelIndex] = (byte)((srcPos[texelPitch + channelIndex] + srcPos[channelIndex]) >> 1);
+            dstPos += texelPitch;
+            srcPos += 2 * texelPitch;
+        }
+    }
+    else
     {
         for (rowIndex = 0; rowIndex < dstHeight; ++rowIndex)
         {
             srcPos = &src[2 * rowIndex * srcRowPitch];
-            dstPos = &dst[rowIndex * texelPitch * (srcWidth >> 1)];
+            dstPos = &dst[rowIndex * dstRowPitch];
             for (colIndex = 0; colIndex < dstWidth; ++colIndex)
             {
                 for (channelIndex = 0; channelIndex < texelPitch; ++channelIndex)
@@ -1006,17 +1018,6 @@ __declspec(noinline) void R_DownsampleMipMapBilinear(const byte *src, int srcBuf
                 dstPos += texelPitch;
                 srcPos += 2 * texelPitch;
             }
-        }
-    }
-    else
-    {
-        dstWidth += dstHeight;
-        for (colIndex = 0; colIndex < dstWidth; ++colIndex)
-        {
-            for (channelIndex = 0; channelIndex < texelPitch; ++channelIndex)
-                dstPos[channelIndex] = (byte)((srcPos[texelPitch + channelIndex] + srcPos[channelIndex]) >> 1);
-            dstPos += texelPitch;
-            srcPos += 2 * texelPitch;
         }
     }
 }
