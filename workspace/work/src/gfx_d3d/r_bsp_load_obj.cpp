@@ -310,23 +310,8 @@ void R_LoadLightmaps(GfxBspLoad *load)
                 const byte *src = lmapData + oldIndex * 0x400000;
                 for (int k = 0; k < 4; ++k)
                 {
-                    int rows = heights[k];
-                    int width = widths[k];
-                    byte *dst = images[k] + (rows * wide * row + col) * width * bytesPerPixel[k];
-                    if (rows > 0)
-                    {
-                        int rowBytes = width * bytesPerPixel[k];
-                        int stride = wide * rowBytes;
-                        const byte *from = src;
-                        int left = rows;
-                        do
-                        {
-                            Com_Memcpy(dst, from, rowBytes);
-                            from += rowBytes;
-                            dst += stride;
-                        } while (--left);
-                    }
-                    src += rows * width * bytesPerPixel[k];
+                    R_CopyLightmap(src, widths[k], heights[k], bytesPerPixel[k], images[k], col, row, wide);
+                    src += widths[k] * heights[k] * bytesPerPixel[k];
                 }
             }
             load->lmapMergeInfo[oldIndex].index = groupIndex;
