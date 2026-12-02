@@ -1082,11 +1082,14 @@ void R_LoadPortals(GfxBspLoad *load)
     GfxPortal *portals = (GfxPortal *)ri.Hunk_AllocInternal(count * sizeof(GfxPortal));
     for (int index = 0; index < count; ++index)
     {
-        const float *plane = (const float *)ri.CM_GetPlaneNum(in[index].planeIndex);
-        DpvsPlane *outPlane = &portals[index].plane;
+        int planeIndex = in[index].planeIndex;
+        const float *plane = (const float *)ri.CM_GetPlaneNum(planeIndex);
         GfxPortal *out = &portals[index];
-        VectorCopy(plane, outPlane->coeffs);
-        outPlane->coeffs[3] = -plane[3];
+        // stand-in: volatile coeffs[0] store keeps R_SetDpvsPlaneSides reloading coeffs[0] from memory
+        *(volatile float *)&out->plane.coeffs[0] = plane[0];
+        out->plane.coeffs[1] = plane[1];
+        out->plane.coeffs[2] = plane[2];
+        out->plane.coeffs[3] = -plane[3];
         R_SetDpvsPlaneSides(&out->plane);
         out->cell = &s_world.cells[in[index].cellIndex];
         out->vertices = &rgl.portalVerts[in[index].firstPortalVertex];
