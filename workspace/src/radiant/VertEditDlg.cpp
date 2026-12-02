@@ -332,6 +332,126 @@ void CVertEditDlg::OnDrawItem(int nIDCtl, LPDRAWITEMSTRUCT lpDrawItemStruct)
     CDialog::OnDrawItem(nIDCtl, lpDrawItemStruct);
 }
 
+static void FUN_004470b0(COLORREF from, COLORREF to, CDC *dc, CRect rect);
+
+// hue slider channel: six gradient segments
+void CVertEditDlg::FUN_00446c20(NMHDR *pNMHDR, LRESULT *pResult)
+{
+    NMCUSTOMDRAW *cd = (NMCUSTOMDRAW *)pNMHDR;
+    switch (cd->dwDrawStage)
+    {
+    case CDDS_PREPAINT:
+        *pResult = CDRF_NOTIFYITEMDRAW;
+        return;
+    case CDDS_ITEMPREPAINT:
+        break;
+    default:
+        *pResult = CDRF_DODEFAULT;
+        return;
+    }
+    if (cd->dwItemSpec != TBCD_CHANNEL)
+    {
+        *pResult = CDRF_DODEFAULT;
+        return;
+    }
+    CRect rc;
+    m_wndHue.GetChannelRect(&rc);
+    int step = (int)(rc.Width() / 6.0f + 0.5);
+    FUN_004470b0(RGB(255, 0, 0), RGB(255, 255, 0), CDC::FromHandle(cd->hdc), CRect(rc.left, rc.top, step, rc.bottom));
+    FUN_004470b0(RGB(255, 255, 0), RGB(0, 255, 0), CDC::FromHandle(cd->hdc), CRect(step, rc.top, step * 2, rc.bottom));
+    FUN_004470b0(RGB(0, 255, 0), RGB(0, 255, 255), CDC::FromHandle(cd->hdc), CRect(step * 2, rc.top, step * 3, rc.bottom));
+    FUN_004470b0(RGB(0, 255, 255), RGB(0, 0, 255), CDC::FromHandle(cd->hdc), CRect(step * 3, rc.top, step * 4, rc.bottom));
+    FUN_004470b0(RGB(0, 0, 255), RGB(255, 0, 255), CDC::FromHandle(cd->hdc), CRect(step * 4, rc.top, step * 5, rc.bottom));
+    FUN_004470b0(RGB(255, 0, 255), RGB(255, 0, 0), CDC::FromHandle(cd->hdc), CRect(step * 5, rc.top, rc.right, rc.bottom));
+    *pResult = CDRF_SKIPDEFAULT;
+}
+
+// saturation slider channel: grey to full saturation at the current hue
+void CVertEditDlg::FUN_00446e00(NMHDR *pNMHDR, LRESULT *pResult)
+{
+    NMCUSTOMDRAW *cd = (NMCUSTOMDRAW *)pNMHDR;
+    switch (cd->dwDrawStage)
+    {
+    case CDDS_PREPAINT:
+        *pResult = CDRF_NOTIFYITEMDRAW;
+        return;
+    case CDDS_ITEMPREPAINT:
+        break;
+    default:
+        *pResult = CDRF_DODEFAULT;
+        return;
+    }
+    if (cd->dwItemSpec != TBCD_CHANNEL)
+    {
+        *pResult = CDRF_DODEFAULT;
+        return;
+    }
+    VertEditHsl hsl = m_hsl;
+    VertEditRgb lo;
+    VertEditRgb hi;
+    hsl.s = 0;
+    hsl.l = 128;
+    lo = FUN_00447410(hsl);
+    hsl.s = 240;
+    hi = FUN_00447410(hsl);
+    CRect rc;
+    m_wndSaturation.GetChannelRect(&rc);
+    FUN_004470b0(RGB(lo.r, lo.g, lo.b), RGB(hi.r, hi.g, hi.b), CDC::FromHandle(cd->hdc), rc);
+    *pResult = CDRF_SKIPDEFAULT;
+}
+
+// luminance slider channel: black to the current colour to white
+void CVertEditDlg::FUN_00446f50(NMHDR *pNMHDR, LRESULT *pResult)
+{
+    NMCUSTOMDRAW *cd = (NMCUSTOMDRAW *)pNMHDR;
+    switch (cd->dwDrawStage)
+    {
+    case CDDS_PREPAINT:
+        *pResult = CDRF_NOTIFYITEMDRAW;
+        return;
+    case CDDS_ITEMPREPAINT:
+        break;
+    default:
+        *pResult = CDRF_DODEFAULT;
+        return;
+    }
+    if (cd->dwItemSpec != TBCD_CHANNEL)
+    {
+        *pResult = CDRF_DODEFAULT;
+        return;
+    }
+    VertEditHsl hsl = m_hsl;
+    CRect rc;
+    m_wndLuminance.GetChannelRect(&rc);
+    int half = (int)(rc.Width() / 2.0f + 0.5);
+    hsl.l = 120;
+    VertEditRgb mid = FUN_00447410(hsl);
+    COLORREF color = RGB(mid.r, mid.g, mid.b);
+    CRect lower = rc;
+    lower.right = half;
+    FUN_004470b0(RGB(0, 0, 0), color, CDC::FromHandle(cd->hdc), lower);
+    CRect upper = rc;
+    upper.left = half;
+    FUN_004470b0(color, RGB(255, 255, 255), CDC::FromHandle(cd->hdc), upper);
+    *pResult = CDRF_SKIPDEFAULT;
+}
+
+// fills rect with a left to right gradient
+inline int LerpChannel(int from, int to, float frac) { return (int)((1.0f - frac) * from + to * frac); }
+static void FUN_004470b0(COLORREF from, COLORREF to, CDC *dc, CRect rect)
+{
+    int width = rect.right - rect.left;
+    for (int i = 0; i < width; i++)
+    {
+        CRect r;
+        r.SetRect(rect.left + i, rect.top, rect.left + i + 1, rect.bottom);
+        float frac = (float)i / (float)width;
+        dc->FillSolidRect(&r, RGB(LerpChannel(GetRValue(from), GetRValue(to), frac),
+                                  LerpChannel(GetGValue(from), GetGValue(to), frac),
+                                  LerpChannel(GetBValue(from), GetBValue(to), frac)));
+    }
+}
+
 
 void FUN_00447210()
 {
