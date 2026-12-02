@@ -6558,3 +6558,13 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 | R37 | RB_TessSunBillboard 3-component loop hand-unrolled, 12 term orders/groupings | none below 62 | reverted |
 | R37 | RB_GaussianFilterImage radius call after the image/size reads, or after the filter stores (real build) | size change | reverted |
 | R37 | R_AddBevelPlanes inner loop: normal pointer walk, plane pointer local, down loop; coeff copy as 6 scalar orders or memcpy | inert or worse (4) | reverted |
+| R37 | RB_TessSunBillboard clip as running chains (3-row 66, all rows 108), doubled parens (60, paren artifact, real 62) | worse | reverted |
+| R37 | RB_DrawLines3D xyz rows as chains / plain chains (real build) | size change | reverted |
+| R37 | R_TransformRigidVertex / Dx7 d sums as one expression | inert | reverted |
+| R37 | R_WatersEquivalent: Vec2Multiply as a chain (lab 16 -> 12, + mag1 first lab 8): real build inert (16) / 20; Dot2Product body orders, chain, parens, call order: inert in lab; R_IsShadowReceiverOutside sum as chain or dist local (worse, 24-32), doubled parens (inert) | - | reverted |
+| R37 | R_DownsamplePixelData accumulate orders 2,0,1 (while body / after loop), doubled parens on a product (real builds) | inert or worse | reverted |
+| R37 | RB_TessCylinder center: VectorAdd+VectorScale (size change), lodParms subtraction folded in, stores 2,1,0 (real builds) | worse (44 -> 54) | reverted |
+| R37 | RB_RenderDrawSurfList mergeable = true moved to an else branch, or equal-entity branch first (real builds) | total -686 (size/tie change) | reverted |
+| R37 | R_FrustumClipPlanes j loop hand-unrolled (4 orders, 176-180), split into two loops (66/72), statements swapped (44); DotProduct4 body as chain/pairs/right fold/parens (36-46), DotProduct + a[3]*b[3] (inert) | worse | reverted |
+| R37 | RB_TessCylinder / Dx7 center as 0.5f * (origin + endpos) or doubled parens on origin[1..2] (real build) | inert | reverted |
+| R37 | RB_TessSunBillboardDx7 vertex copies as explicit stores: vertex 1 in 0,2,1 order lab 10 -> 8, other orders/vertices inert | not kept (contrived order for 2 lines) | reverted |
