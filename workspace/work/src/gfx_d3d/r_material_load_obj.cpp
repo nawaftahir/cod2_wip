@@ -2499,8 +2499,8 @@ void Material_PreloadShaderText()
     char **shaders = ri.FS_ListFiles("materials/shaders/", "hlsl", 0, &shaderCount, 20);
     char **libraries = ri.FS_ListFiles("materials/shaders/lib/", "hlsl", 0, &libraryCount, 20);
     mtlLoadGlob.cachedCount = shaderCount + libraryCount;
-    mtlLoadGlob.cached = (GfxCachedShaderText *)ri.Hunk_AllocInternal(
-        mtlLoadGlob.cachedCount * sizeof(GfxCachedShaderText));
+    int size = mtlLoadGlob.cachedCount * sizeof(GfxCachedShaderText);
+    mtlLoadGlob.cached = (GfxCachedShaderText *)ri.Hunk_AllocInternal(size);
     Material_CacheShaderTextList(shaders, shaderCount, "", mtlLoadGlob.cached);
     Material_CacheShaderTextList(libraries, libraryCount, "lib/", mtlLoadGlob.cached + shaderCount);
     std::sort(mtlLoadGlob.cached, mtlLoadGlob.cached + mtlLoadGlob.cachedCount,
