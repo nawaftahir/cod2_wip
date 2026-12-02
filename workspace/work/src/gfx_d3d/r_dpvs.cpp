@@ -1084,18 +1084,28 @@ static void R_LinkEntityToCell(GfxCell *cell, int entIndex, const vec_t *mins, c
 // PINNED 10008600/335; Mac name agrees with the BSP/cell behavior.
 int R_FilterEntityIntoCells_r(mnode_t *node, int entIndex, const vec_t *mins, const vec_t *maxs)
 {
-    while (node->cellIndex == -2)
+    int side;
+
+    for (;;)
     {
-        int side = BoxOnPlaneSide((float *)mins, (float *)maxs, node->u.node.plane);
+        if (node->cellIndex != -2)
+        {
+            if (node->cellIndex >= 0)
+            {
+                GfxCell *cell = &rgp.world->cells[node->cellIndex];
+                R_LinkEntityToCell(cell, entIndex, mins, maxs);
+            }
+            return node->cellIndex;
+        }
+        side = BoxOnPlaneSide((float *)mins, (float *)maxs, node->u.node.plane);
         if (side == 3)
         {
             int front, back;
             if (node->u.node.plane->type < 3)
             {
-                vec3_t localMins, localMaxs;
-                localMins[1] = mins[1];
-                localMins[0] = mins[0];
-                localMins[2] = mins[2];
+                vec3_t localMins;
+                vec3_t localMaxs;
+                VectorCopy(mins, localMins);
                 localMins[node->u.node.plane->type] = node->u.node.plane->dist;
                 VectorCopy(maxs, localMaxs);
                 localMaxs[node->u.node.plane->type] = node->u.node.plane->dist;
@@ -1113,9 +1123,6 @@ int R_FilterEntityIntoCells_r(mnode_t *node, int entIndex, const vec_t *mins, co
         }
         node = node->u.node.children[side - 1];
     }
-    if (node->cellIndex >= 0)
-        R_LinkEntityToCell(&rgp.world->cells[node->cellIndex], entIndex, mins, maxs);
-    return node->cellIndex;
 }
 
 // Name unconfirmed; PINNED out-of-line copy at 10008750, no direct callers in retail.
