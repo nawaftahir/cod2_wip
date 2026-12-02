@@ -436,11 +436,12 @@ bool FUN_00460470(winding_t *w, const plane_t *plane, brushdef_t *skip, brush_t 
     }
 }
 
-bool FUN_00460650(face_t *face, brushdef_t *b)
+bool FUN_00460650(brushdef_t *b, face_t *face)
 {
     if (!face->w)
         return true;
-    return !FUN_00460470(Winding_Clone(face->w), &face->plane, b, selected_brushes.next, 0);
+    winding_t *w = Winding_Clone(face->w);
+    return !FUN_00460470(w, &face->plane, b, selected_brushes.next, 0);
 }
 #pragma auto_inline(off) // retail calls it at 0x4607f0
 bool FUN_00460690(brushdef_t *b, face_t *face)
@@ -454,7 +455,6 @@ bool FUN_00460690(brushdef_t *b, face_t *face)
     return true;
 }
 #pragma auto_inline(on)
-
 
 
 void FUN_00460700()
