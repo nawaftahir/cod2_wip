@@ -1,3 +1,34 @@
+# Update 2026-12-02 (night, 21:35, gfx/13-l5 Gemini handoff)
+gfx/13-l5 `769aa5d1d` (from base `6eff95887`): **1.3 `1,849,457 / 1,855,488` (`99.675%`, +940 B)**, **1.0 `1,845,352 / 1,851,392` (`99.674%`, +950 B)**.
+Remaining on 1.3: `.text` `5,899 B` across `85` fns (down from 102), `.rdata` `4 B` (down from 25 B; only `10.0f`/`1/1024` swap left), `.data` `0 B`, `.reloc` `128 B`.
+7 commits landed (all verified on both 1.3 and 1.0):
+- `2c0b2a97e` `RB_StretchPicRotateCmd` (`rb_backend.cpp`): `float cosine, sine;` + `stepX[2]`/`stepY[2]` arrays -> +28 B (1.3) / +38 B (1.0), 68 -> 10 lines.
+- `9f1b09e2f` `R_DrawConsoleText` (`r_font.cpp`): **EXACT (0 diff lines)** via `&maxChars` + `*(const volatile int *)&style` stand-in + `xOfs = 0.0f` after `curColor[0..3]` -> +244 / +244 B.
+- `73f411484` `R_LoadLightGridColors` + `R_LoadWorldInternal` (`r_bsp_load_obj.cpp`): alloc before `in = load->fileBase + lump->fileofs` + `*(const volatile int *)&lump->filelen` stand-in at `Com_Memcpy` -> +93 / +93 B (fn 8 lines, caller 16 lines).
+- `d52d86c65` `R_BuildLightmapMergability` (`r_bsp_load_obj.cpp`): Kisak nested loop (`index`/`other` fn-scope) + `*(const volatile int *)&lmapCount` stand-in at `remaining = lmapCount - placed` (exact 205/205 insns, 624 B, only stack-slot offsets left) -> +196 / +196 B.
+- `cbaa5146f` `R_LoadPortals` (`r_bsp_load_obj.cpp`): `planeIndex` local + drop `outPlane` + `*(volatile float *)&out->plane.coeffs[0]` stand-in (77 -> 8 lines) -> +200 / +200 B.
+- `1fca79149` `R_LoadLightmaps` (`r_bsp_load_obj.cpp`): `for (i<3)` init loop + `bytesPerPixel[3]=1` first + direct `load->header->lumps[1]` + `group->wideCount/highCount` + `*(const volatile int *)&groupInfo[0].highCount` on `images[2]` + `if (tileCount > 0)` hoisted `*(const volatile int *)&group->wideCount` stand-in -> +122 / +122 B (183 lines).
+- `769aa5d1d` `.rdata` float pool (`rb_light.cpp`, `rb_shade.cpp`): `RB_AverageLightColors` dead stand-in `XSurfaceTransfer` -> `XSurfaceGetBoneOffset` (puts `0.125f` in Pass 2 and fixes `0.25f` at `0x1019be50`) + `RB_GetObjectiveColorDx7` `(float)sin(...)` -> `sinf(...)` (moves `RB_GetObjectiveColorDx7` from Pass 3 to Pass 2 in `rb_shade` TU 57 before `rb_light` TU 55, putting `2*pi` at `0x1019be30` and `0.125f` at `0x1019be34`) -> +57 / +57 B (`.rdata` 25 B -> 4 B).
+
+New stand-ins added in this branch (all tagged `// stand-in:` in source):
+1. `r_font.cpp` `R_DrawConsoleText`: `*(const volatile int *)&style`
+2. `r_bsp_load_obj.cpp` `R_LoadLightGridColors`: `*(const volatile int *)&lump->filelen`
+3. `r_bsp_load_obj.cpp` `R_BuildLightmapMergability`: `*(const volatile int *)&lmapCount`
+4. `r_bsp_load_obj.cpp` `R_LoadPortals`: `*(volatile float *)&out->plane.coeffs[0]`
+5. `r_bsp_load_obj.cpp` `R_LoadLightmaps`: `*(const volatile int *)&groupInfo[0].highCount` and `*(const volatile int *)&group->wideCount`
+6. `rb_light.cpp` `RB_AverageLightColors`: updated existing `if (0)` stand-in callee `XSurfaceTransfer` -> `XSurfaceGetBoneOffset`.
+
+Dead/reverted (all logged in `docs/TRIED.md`): FresnelTerm 12 lab, RB_GaussianFilterImage/ApplyGlowFilter 10 real, R_SetPicmip 12 lab, R_PointLightRanksBefore 8 real, R_DrawShadowCookies 27 real (bool_pre_cc_recv drops 164 -> 56 lines, body exact, only zero-reg ebx + 0x3f000000 shrink to 832 B), R_LoadLightmaps 36 other real variants, R_SkinXSurfaceBlendedSse 16 lab (best 206), R_SkinSceneDObj 9 real (memcpy before surfCount + obj + surfaceCount matches entire tail 170-240, but loop weight on obj shifts spill slots 0x8..0x24), R_LoadNodesAndLeafs 9 real (if/else emits lea*3 in both branches, but hoists s_world.nodes above test), R_ImageList_f 15 real (10.0f/1/1024 swap unchanged), R_SkinCachedVertices 6 real (xzy_order 72 lines), Image_LoadWavelet 10 real (wh_before_vb +6 B), XSurfaceFreeBuffers/VertexBuffer (exact +28 B but regresses inlined XModelUnoptimize -57 B), Material_ParseRuleSetCondition, RB_DrawTextQuad, R_InitFrameBackendData, RB_DrawLines3D, R_CellSurfaces, R_FrustumClipPlanes.
+
+Top remaining 1.3 targets (`5,899 B` total; top 11 = `4,286 B`):
+1. `R_MarkFragments` (733 B) - `0.25f` pool address is now fixed; remaining: dists[4..5], slot pair 0x10/0x3c, clip copy schedule.
+2. `R_LoadLightmaps` (727 B) - prologue + bottom half match; shifted +5 B at `images[1..3]` (`mov eax,[esp+0xb8]` 7 B) + `load` in `ebx` vs `ebp`.
+3. `R_DrawShadowCookies` (650 B) - `bool_pre_cc_recv` matches body (56 lines) but promotes `0` to `ebx` and shrinks 848 -> 832 B; retail shrink-wraps `push ebp/esi/edi` past `R_BeginDrawGroupSection` and `push ebx` into the loop. Need to stop `0` promotion.
+4. `R_SkinXSurfaceBlendedSse` (487 B) + `Dx7Sse` (272 B) + `Skinned` (154 B) = 913 B.
+5. `Image_LoadWavelet` (441 B) - `wh_before_vb` (+6 B); need `edi = 0` kept live past `dimensions[0..1]`.
+6. `R_SkinSceneDObj` (374 B) - `memcpy` before `surfCount` + `obj` + `surfaceCount` matches the whole tail (lines 170-240); need `obj` at `[esp+0x1c]` without bumping `state`/`surfaces`/`surfaceCount` slots.
+7. `XSurfaceGetVerts` (198 B), `R_PointLightRanksBefore` (154 B), `R_SetPicmip` (153 B, single 1-byte `mov [picmip], edi` vs `eax` diff!), `R_SkinCachedVertices` (121 B), `RB_UpdateViewportConstants` (112 B).
+
 # Update 2026-12-02 (evening, 19:00)
 gfx/13 464545733 clean: 1.3 1848517 (99.624%), 1.0 1844402 (99.622%). Paid this evening:
 Image_GenerateCubemapFunction Mac shape + dead `scale` init (+157 each), R_AddMarkFragment real param order
