@@ -6585,3 +6585,5 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 | R38 | RB_TessXModelSkinnedCached xsurf fetched before the stride ternary (retail coalesces the renderer read into stride's edi) | 75 -> 8 lines, 1.3 1846399 -> 1846474 | KEPT |
 | R38 | RB_TessXModelSkinnedCached args.vertexCount stored before args.primCount | 8 lines -> exact, 1846478 | KEPT |
 | R38 | RB_TessXModelSkinnedCached skinnedCacheVb local, baseVertex stored first | inert | reverted |
+| R38 | RB_GetObjectiveColorDx7 `time - floorf(time)` | 31 B (6 lines) -> 2 lines, 1.3 1846478 -> 1846502 | KEPT |
+| R38 | RB_GetObjectiveColorDx7 floor(float) overload: lab exact but the real build moves the floor(float) copy (size change, 1682247); whole fraction in doubled parens 4 lines (+9 real, paren artifact); floor in a float/double local, fraction after the min/max block, chain, double subtract, blend parens/chain; color stores with parens, single casts, int temp | worse or inert | reverted |
