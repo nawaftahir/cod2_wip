@@ -6726,3 +6726,9 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 - 2026-12-02 (s2) R_CellSurfaces Mac shape (triSurfIndex at fn scope): decl order/rename only identical; no surfNodes (`&rgp.world->surfaces[group->startSurfIndex + triSurfIndex]`) 1847943. Reverted.
 - 2026-12-02 (s2) SSE helpers by value (`__m128 in`): R_SkinPositionSse only 1848252 (-42, BlendedSse lines unchanged 236); R_SkinVectorSse or both: size change (903 K). Reverted.
 - 2026-12-02 (s2) RB_TessSunBillboard sun pointer assigned before matrix: identical; w/h copies after the pointers 1848276. Reverted.
+- 2026-12-02 gfx-a lane la3 (base c3655f7c3, 1.3 1848294 / 1.0 1844179) Image_GenerateCubemapFunction row block on top of `faceVecs[3][3]` (origin/right/up), real 1.3 builds, all reverted:
+  - component copies (or VectorCopy) + `*(volatile float *)&rowOffset` store + `+=`: 768 B (844689, 46 lines). Slot map is now retail's exactly (direction weight drops to 12), rowOffset is stored and reloaded like retail. Left: rowBase[0..1] come in as fadd memory operands (retail holds them in x87 and pops them with fstp st(0)) and [2] is not int-copied, 32 B short.
+  - same with rowBase as three scalar locals: 768 B, 34 lines (scalars pack at retail's 0x54/0x58/0x5c), same row block.
+  - plain rowOffset with component copies, VectorMA(rowBase, ro, up, direction), VectorCopy + VectorMA(direction, ...), explicit sums with only [2] copied, rowBase built per element, scalar rowBase: all 840449 / 840456 (rowOffset in x87, everything forwarded).
+  - block scalars x/y + [2] copy + volatile store (with or without separate copy stores): = the component-copy form (x/y copy-propagated).
+  - struct copy + plain rowOffset: 800 B, 1847917 (rowOffset held in x87, popped with fstp st(0)); struct copy + `volatile float rowOffset`: 1848183; struct copy after or before x/y copies: 1848183.
