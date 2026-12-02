@@ -351,9 +351,10 @@ void R_LoadLightGridColors(GfxBspLoad *load)
 {
     const lump_t *lump = &load->header->lumps[3];
     s_world.lightGrid.colorCount = R_GetLumpElemCount(load, 3, sizeof(GfxLightGridColors));
-    const byte *in = load->fileBase + lump->fileofs;
     s_world.lightGrid.colors = (GfxLightGridColors *)ri.Hunk_AllocInternal(lump->filelen);
-    Com_Memcpy(s_world.lightGrid.colors, in, lump->filelen);
+    const byte *in = load->fileBase + lump->fileofs;
+    // stand-in: keep lump->filelen reloaded after Hunk_AllocInternal to match retail inlined R_LoadWorldInternal regs
+    Com_Memcpy(s_world.lightGrid.colors, in, *(const volatile int *)&lump->filelen);
 }
 
 // PINNED 10002620: lump 2, 8-byte points copied field by field.
