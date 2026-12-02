@@ -1032,17 +1032,15 @@ static void RB_StretchPicRotateCmd(GfxRenderCommandExecState *state)
     tess.indices[index + 5] = (unsigned short)(vertex + 1);
     float halfWidth = cmd->w * 0.5f, halfHeight = cmd->h * 0.5f;
     float centerX = cmd->x + halfWidth, centerY = cmd->y + halfHeight;
-    float sine, cosine;
+    float cosine, sine;
     FastSinCos(cmd->rotation * 0.017453292f, &sine, &cosine);
     vertex = (unsigned short)vertex;
-    float widthCos = cosine * halfWidth, widthSin = sine * halfWidth;
-    float heightSin = -(sine * halfHeight), heightCos = cosine * halfHeight;
-    RB_SetVertex2D(vertex, (centerX - widthCos) - heightSin, (centerY - widthSin) - heightCos, cmd->s0, cmd->t0, cmd->color);
-    RB_SetVertex2D(vertex + 1, centerX + widthCos - heightSin,
-        centerY + widthSin - heightCos, cmd->s1, cmd->t0, cmd->color);
-    RB_SetVertex2D(vertex + 2, centerX + widthCos + heightSin,
-        centerY + widthSin + heightCos, cmd->s1, cmd->t1, cmd->color);
-    RB_SetVertex2D(vertex + 3, (centerX - widthCos) + heightSin, (centerY - widthSin) + heightCos, cmd->s0, cmd->t1, cmd->color);
+    float stepX[2] = { cosine * halfWidth, sine * halfWidth };
+    float stepY[2] = { -(sine * halfHeight), cosine * halfHeight };
+    RB_SetVertex2D(vertex, (centerX - stepX[0]) - stepY[0], (centerY - stepX[1]) - stepY[1], cmd->s0, cmd->t0, cmd->color);
+    RB_SetVertex2D(vertex + 1, centerX + stepX[0] - stepY[0], centerY + stepX[1] - stepY[1], cmd->s1, cmd->t0, cmd->color);
+    RB_SetVertex2D(vertex + 2, centerX + stepX[0] + stepY[0], centerY + stepX[1] + stepY[1], cmd->s1, cmd->t1, cmd->color);
+    RB_SetVertex2D(vertex + 3, (centerX - stepX[0]) + stepY[0], (centerY - stepX[1]) + stepY[1], cmd->s0, cmd->t1, cmd->color);
     const GfxCmdHeader *header = (const GfxCmdHeader *)state->cmd;
     state->cmd = (const byte *)header + header->byteCount;
 }
