@@ -121,8 +121,7 @@ radix4:
 		jnz radix4
 	}
 
-	bitshave = 5;
-	for (mmax = 4; mmax < count; mmax = iStep)
+	for (mmax = 4, bitshave = 5; mmax < count; mmax = iStep, bitshave--)
 	{
 		iStep = mmax * 2;
 		for (m = 0; m < mmax; m++)
@@ -141,6 +140,5 @@ radix4:
 				data[k].imag += tempi;
 			}
 		}
-		bitshave--;
 	}
 }
