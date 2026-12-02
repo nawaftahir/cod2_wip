@@ -28,14 +28,11 @@ __declspec(noinline) void R_WaterHkt(water_t *water, complex_t *H, float time)
 {
     int n, m, index = 0;
     int phase;
-    for (n = -water->N / 2; n < water->N / 2; ++n)
+    // stand-in: the volatile read keeps N in memory as retail 1.0 does (1.3 has a frame pointer)
+    for (n = -((volatile water_t *)water)->N / 2; n < water->N / 2; ++n)
     {
-#if GFX_VERSION >= 13
-        // 1.3 centres both axes (PINNED 1002c8d0)
+        // both axes are centred (PINNED 1.3 1002c8d0, 1.0 1002c470)
         for (m = -water->M / 2; m < water->M / 2; ++m)
-#else
-        for (m = 0; m < water->M; ++m)
-#endif
         {
             if (water->wTerm[index] == 0.0f)
             {
