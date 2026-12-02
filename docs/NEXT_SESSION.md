@@ -1,7 +1,7 @@
 # Update 2026-12-02 (end of day)
 Merged at handoff (463d1b410): lanes 5, B, 6. Incremental 1.3 reads: lane B +103 (RB_TessXModelSkinnedCached exact,
 RB_GetObjectiveColorDx7 floorf), lane 6 +49 (Dx7Sse normalIn load, R_StaticModelBounds per-row alias), lane 5 +17.
-Clean build of 463d1b410 was running at handoff: CLEAN_LINE
+Clean build of 463d1b410: 1.3 99.519%, 1.0 99.406%.
 Start of day 99.331%. xhigh effort paid (night at low effort gave ~0).
 
 Read first: ~/gfx_tools/g13/lab/LEVERS_1202.md (13 source levers that paid today, each PINNED in KNOWLEDGE).
@@ -18,18 +18,17 @@ Ruled out today (TRIED/KNOWLEDGE): symbol-hash bucket shift 1..63 (byte-identica
 the tie source); cross-function colour-node state (reset per fn); 0.125 pool (parked by owner); R_LoadLightmaps image
 offset forms; R_MarkFragments stacked forms; R_BuildLightmapMergability maxTextureSize forms; R_SkinXSurfaceBlendedSse
 statement orders (SSE spill residue).
-Per-file flag sweep was still running at handoff in gfx-s1 (8 top-residue TUs x /Oa /Ow /Os /Oy- /Ob1 /Op /G7 /Oi-):
-totals in gfx-s1/workspace/build/flagsw/sweep.txt, per-fn ranks in *.rank, baseline base.rank. A variant above the
-baseline total = a real per-file flag lead (the existing #pragma optimize("p") pairs may really be per-file /Op).
+Evening: per-file flag sweep re-run clean (first run was contaminated, script fixed): no flag raises any of the 8 TUs.
+Leads 1 and 3 below closed or parked (TRIED 2026-12-02 evening).
 
 Open leads, in order:
-1. universal/com_math.h vs the byte-proven client header (cod2engine/archive/mp-1.3/src/universal/com_math.h). Client:
+1. CLOSED (TRIED 12-02 evening): universal/com_math.h vs the byte-proven client header (cod2engine/archive/mp-1.3/src/universal/com_math.h). Client:
    `FloatAsInt(const float &f)` (gfx takes a pointer; callers in com_math.cpp, r_model, rb_fog, rb_state, r_bsp_load_obj,
    r_dpvs), VectorScale4 as a macro (com_math.cpp, r_dpvs), I_clamp via I_sel (r_outdoor). Untested. Docs can be wrong:
    test each with a real build, keep only if 1.3 rises and 1.0 does not drop.
 2. R_CreateShadowCookie: retail frame is `sub esp,8` (8 bytes of locals), ours `push ecx` (4). One more stack local or
    temp in the original; the rest of the diff is the register shift that follows.
-3. R_NearestPointOnWinding / R_FurthestPointOnWinding: one x87 operand swap in the last dot of each loop
+3. PARKED (TRIED 12-02 evening, 60+ lab forms inert): R_NearestPointOnWinding / R_FurthestPointOnWinding: one x87 operand swap in the last dot of each loop
    (retail `fld [plane+4]; fmul [pt]`). Client KNOWLEDGE section 26: a double conversion on one operand flips roles.
 4. R_TransformRigidVertexDx7: `const float (*axis)[4]` alias of bone->axis in normal rows 0 and 2 only = 28 -> 12 lines,
    1.3 +16; 1.0 never checked, so it was reverted. Re-apply, check 1.0. Lever 12 is per row: sweep the 2^rows splits.
