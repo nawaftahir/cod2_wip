@@ -273,21 +273,9 @@ void R_LoadLightmaps(GfxBspLoad *load)
         s_world.lightmapCount = 0;
         return;
     }
-    int widths[4];
-    int heights[4];
-    int bytesPerPixel[4];
-    widths[0] = 512;
-    widths[1] = 512;
-    widths[2] = 512;
-    heights[0] = 512;
-    heights[1] = 512;
-    heights[2] = 512;
-    bytesPerPixel[0] = 4;
-    bytesPerPixel[1] = 4;
-    bytesPerPixel[2] = 4;
-    bytesPerPixel[3] = 1;
-    widths[3] = 1024;
-    heights[3] = 1024;
+    int widths[4] = { 512, 512, 512, 1024 };
+    int heights[4] = { 512, 512, 512, 1024 };
+    int bytesPerPixel[4] = { 4, 4, 4, 1 };
     byte *images[4];
     int high0 = groupInfo[0].highCount;
     int wide0 = groupInfo[0].wideCount;
@@ -338,7 +326,7 @@ void R_LoadLightmaps(GfxBspLoad *load)
                             dst += stride;
                         } while (--left);
                     }
-                    src += width * heights[k] * bytesPerPixel[k];
+                    src += rows * width * bytesPerPixel[k];
                 }
             }
             r_lightmapMerge_t *merge = &load->lmapMergeInfo[oldIndex];
