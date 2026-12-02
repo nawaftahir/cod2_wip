@@ -506,7 +506,8 @@ static void R_XModelDebugBoxes(const GfxSceneEntity *sceneEnt, const GfxEntity *
             corner[1] = bounds[edge[0][1]][1];
             corner[2] = bounds[edge[0][2]][2];
             TransformVectorByAnimMat(corner, &boneMatrix[bone], point);
-            MatrixTransformVector(point, ent->axis, end);
+            const vec3_t *entAxis = ent->axis;
+            MatrixTransformVector(point, entAxis, end);
             VectorAdd(end, ent->origin, end);
             ++edge;
             R_AddDebugLine(&frontEndDataOut->debugGlobals, start, end, color);
@@ -540,7 +541,8 @@ static void R_XModelDebugAxes(const GfxSceneEntity *sceneEnt, const GfxEntity *e
             MatrixTransformVector(point, ent->axis, start);
             VectorAdd(start, ent->origin, start);
             TransformVectorByAnimMat(translation[axis], &boneMatrix[bone], point);
-            MatrixTransformVector(point, ent->axis, end);
+            const vec3_t *entAxis = ent->axis;
+            MatrixTransformVector(point, entAxis, end);
             VectorAdd(end, ent->origin, end);
             R_AddDebugLine(&frontEndDataOut->debugGlobals, start, end, color);
         }
