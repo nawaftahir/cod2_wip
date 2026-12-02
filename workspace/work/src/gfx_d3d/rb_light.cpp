@@ -460,11 +460,11 @@ static void RB_InterleaveLightColors(const float *colors, vec3_t *error)
     }
 }
 
-void XSurfaceTransfer(const XVertexBuffer *surfVerts, GfxVertex *verts, int vertCount);
+int XSurfaceGetBoneOffset(const XSurface *surf);
 static void RB_AverageLightColors(const float *colors, float *average)
 {
-    // stand-in: dead call only sets this function's LTCG compile slot.
-    if (0) XSurfaceTransfer(0, 0, 0);
+    // stand-in: dead call to a Pass-1 leaf in r_xsurface puts this fn in Pass 2 (0.125f at 0x1019be34).
+    if (0) XSurfaceGetBoneOffset(0);
     average[0] = 0.0f;
     average[1] = 0.0f;
     average[2] = 0.0f;
