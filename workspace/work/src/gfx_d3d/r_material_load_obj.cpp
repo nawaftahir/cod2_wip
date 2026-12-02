@@ -1720,11 +1720,9 @@ int Material_LoadPassOptionsDx7(const char **text, MaterialPassDx7 *pass)
 Bool Material_LoadPassSamplerDx7(const char **text, int samplerIndex,
     MaterialShaderArgument *argument)
 {
-    if (!Material_ParseNamedIndex(text, "texture", samplerIndex))
-        return 0;
-    if (!Com_MatchToken(text, "=", 1))
-        return 0;
-    if (!Material_ParseSamplerSource(text, argument))
+    if (!Material_ParseNamedIndex(text, "texture", samplerIndex)
+        || !Com_MatchToken(text, "=", 1)
+        || !Material_ParseSamplerSource(text, argument))
         return 0;
     if (!Com_MatchToken(text, ";", 1))
         return 0;
