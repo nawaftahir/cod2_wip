@@ -6648,3 +6648,4 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 - 2026-12-02 l6 Material_ParseShaderArguments: `name` inlined into the Material_DefaultShaderArgument call, one fn-scope index for all three loops (Mac constantIndex), both: identical (22).
 - 2026-12-02 l6 Material_SetPassShaderArguments: Mac decl order (constants, table, result, success at fn scope), fn-scope success only: identical (14); one Release exit via if/else: -12.
 - 2026-12-02 l6 Material_PreloadShaderText lab: cached pointer local 48, split/reversed count decls, `&cached[shaderCount]`, list pointers declared first: all 24 (base).
+- 2026-12-02 l6 Material_SetPassShaderArguments alloc size in a local (the PreloadShaderText lever): -9 (fn 18). Reverted.
