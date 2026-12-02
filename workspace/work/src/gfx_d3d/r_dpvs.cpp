@@ -957,30 +957,35 @@ static void R_AddWorldSurfaceWithCull(int surfIndex, DpvsPlane *planes,
 static void R_AddAabbTreeSurfaces_r(GfxAabbTree *tree, DpvsPlane *planes,
     int planeCount, int stackLevel)
 {
+    int childIndex;
+    int surfNodeIndex;
+    int surfIndex;
+    int smodelChildIndex;
+
     if (R_IsAabbOutsideView(planes, planeCount, tree->mins, stackLevel))
         return;
     if (!R_AabbNeedsChildClipping(planes, planeCount, tree->mins, stackLevel))
     {
         if (dpvsGlob.debug.drawSModels)
-            for (int i = 0; i < tree->staticModelCount; ++i)
-                R_AddStaticModelDirect(tree->staticModels[i]);
-        int startSurfIndex = tree->startSurfIndex;
-        for (int i = 0; i < tree->surfaceCount; ++i)
-            if (rg.surfaces[startSurfIndex + i].viewCount != scene.viewCount)
-                R_AddWorldSurfaceDirect(startSurfIndex + i);
+            for (smodelChildIndex = 0; smodelChildIndex < tree->staticModelCount; ++smodelChildIndex)
+                R_AddStaticModelDirect(tree->staticModels[smodelChildIndex]);
+        surfIndex = tree->startSurfIndex;
+        for (surfNodeIndex = 0; surfNodeIndex < tree->surfaceCount; ++surfNodeIndex)
+            if (rg.surfaces[surfIndex + surfNodeIndex].viewCount != scene.viewCount)
+                R_AddWorldSurfaceDirect(surfIndex + surfNodeIndex);
     }
     else if (tree->childCount)
     {
-        for (int i = 0; i < tree->childCount; ++i)
-            R_AddAabbTreeSurfaces_r(&tree->children[i], planes, planeCount, stackLevel + 1);
+        for (childIndex = 0; childIndex < tree->childCount; ++childIndex)
+            R_AddAabbTreeSurfaces_r(&tree->children[childIndex], planes, planeCount, stackLevel + 1);
     }
     else
     {
         if (dpvsGlob.debug.drawSModels)
-            for (int i = 0; i < tree->staticModelCount; ++i)
-                R_AddStaticModelWithCull(tree->staticModels[i], planes, planeCount, stackLevel + 1);
-        int surfIndex = tree->startSurfIndex;
-        for (int i = 0; i < tree->surfaceCount; ++i, ++surfIndex)
+            for (smodelChildIndex = 0; smodelChildIndex < tree->staticModelCount; ++smodelChildIndex)
+                R_AddStaticModelWithCull(tree->staticModels[smodelChildIndex], planes, planeCount, stackLevel + 1);
+        surfIndex = tree->startSurfIndex;
+        for (surfNodeIndex = 0; surfNodeIndex < tree->surfaceCount; ++surfNodeIndex, ++surfIndex)
             R_AddWorldSurfaceWithCull(surfIndex, planes, planeCount, stackLevel + 1);
     }
 }
