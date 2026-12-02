@@ -85,14 +85,12 @@ static Bool R_PointLightRanksBefore(const GfxLight *b, const GfxLight *a)
 {
     float radiusB = b->position[3] * b->position[3];
     float radiusA = a->position[3] * a->position[3];
-    vec3_t delta[2];
-    float *deltaB = delta[0];
-    float *deltaA = delta[1];
-    VectorSubtract(rg.viewOrg, b->position, deltaB);
-    float distB = deltaB[2] * deltaB[2] + deltaB[1] * deltaB[1] + deltaB[0] * deltaB[0];
-    VectorSubtract(rg.viewOrg, a->position, deltaA);
-    float distA = deltaA[2] * deltaA[2] + deltaA[1] * deltaA[1] + deltaA[0] * deltaA[0];
-    return distB * radiusA <= distA * radiusB;
+    float dx = rg.viewOrg[0] - b->position[0];
+    float dy = rg.viewOrg[1] - b->position[1];
+    float dz = rg.viewOrg[2] - b->position[2];
+    float distB = dz * dz + (dy * dy + dx * dx);
+    float distA = Vec3DistanceSq(a->position, rg.viewOrg);
+    return distA * radiusB >= distB * radiusA ? 1 : 0;
 }
 
 // PINNED 10014f30/131: partition the chosen prefix without sorting all lights.
