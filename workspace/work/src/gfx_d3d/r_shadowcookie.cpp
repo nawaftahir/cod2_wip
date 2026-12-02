@@ -113,6 +113,8 @@ static void R_GetShadowLightAxis(vec3_t *axis)
 // PINNED 10027290/673: orthographic shadow projection includes the128px border.
 static void R_SetShadowViewParms(GfxViewParms *view, const float *mins, const float *maxs)
 {
+    // stand-in: a named double only sets the c2 alignment level that pads R_CreateShadowCookie's frame
+    double unused = 0.0;
     vec3_t axis[3];
     R_GetShadowLightAxis(axis);
     VectorNegate(axis[1], axis[1]);
@@ -246,8 +248,8 @@ GfxViewParms *R_AllocViewParms();
 static void R_CreateShadowCookie(const GfxViewParms *viewParms, int sourceCount,
     int entIndex, float fade, ShadowCookieList *shadows)
 {
-    GfxEntity *ent = &scene.def.entities[entIndex];
     GfxSceneEntity *sceneEnt = &scene.sceneEnts[entIndex];
+    GfxEntity *ent = &scene.def.entities[entIndex];
     ri.CG_UsedDObjCalcPose(sceneEnt->cent);
     R_UpdateXModelBounds(sceneEnt, ent);
     vec3_t size;
@@ -255,10 +257,9 @@ static void R_CreateShadowCookie(const GfxViewParms *viewParms, int sourceCount,
     if (size[0] * size[0] + size[1] * size[1] + size[2] * size[2] == 0.0f)
         return;
     ShadowCookie *cookie = &shadows->cookies[shadows->cookieCount++];
-    GfxBackEndData *data = frontEndDataOut;
-    cookie->fade = fade;
-    cookie->shadowViewParms = &data->viewParms[data->viewParmCount++];
+    cookie->shadowViewParms = R_AllocViewParms();
     R_SetShadowViewParms(cookie->shadowViewParms, sceneEnt->curMins, sceneEnt->curMaxs);
+    cookie->fade = fade;
     cookie->shadowLookupMatrix = cookie->shadowViewParms->viewProjectionMatrix;
     for (int i = 0; i < 4; ++i)
         cookie->shadowLookupMatrix.m[i][1] *= -1.0f;
@@ -268,9 +269,9 @@ static void R_CreateShadowCookie(const GfxViewParms *viewParms, int sourceCount,
             cookie->shadowLookupMatrix.m[j][i] *= 0.5f;
         cookie->shadowLookupMatrix.m[3][i] = (cookie->shadowLookupMatrix.m[3][i] + 1.0f) * 0.5f;
     }
-    cookie->firstCasterDrawSurf = scene.drawSurfCount;
     VectorCopy(sceneEnt->curMins, cookie->boxMin);
     VectorCopy(sceneEnt->curMaxs, cookie->boxMax);
+    cookie->firstCasterDrawSurf = scene.drawSurfCount;
     if (shadows->cookieCount <= sc_debugCasterCount->current.integer)
     {
         rg.debugViewParms = viewParms;
