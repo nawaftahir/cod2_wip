@@ -1,11 +1,11 @@
 #include <windows.h>
-#include "../universal/splines/q_shared.h"
-#include "../universal/splines/splines.h"
 #include "../universal/assertive.h"
 #include "refexport.h"
+
 // Provisional type and global names pending retail symbol confirmation
 struct GfxPointVertex { float xyz[3]; unsigned char color[4]; };
 struct orientation_t { float origin[3]; float axis[3][3]; };
+
 extern orientation_t g_editorOrientation;
 extern void OrientationPosToWorld(const orientation_t *orient, const float *pos, float *out);
 extern void (*R_AddCmd_Line3D)(int count, int width, const void *verts), (*R_AddCmd_Points3D)(int count, int width, const void *verts);
@@ -128,7 +128,8 @@ void FUN_0040c100()
 
 extern const float DAT_0053dc74[4];
 extern const float DAT_0053dc94[4];
-extern idCameraDef *DAT_00597154;
+extern void *DAT_00597154;
+void FUN_0040c620(void *wnd, bool enable);
 void ConnectEntitiesByTargetname();
 void ConnectEntitiesByScriptLinkName();
 void FUN_00493390();
@@ -176,7 +177,7 @@ void FUN_0040c210()
         }
         FUN_0040be30(vertCount, 4, verts);
     }
-    DAT_00597154->draw(g_qeglobals.d_select_mode == 9 || g_qeglobals.d_select_mode == 8);
+    FUN_0040c620(DAT_00597154, g_qeglobals.d_select_mode == 9 || g_qeglobals.d_select_mode == 8);
     ConnectEntitiesByTargetname();
     ConnectEntitiesByScriptLinkName();
     FUN_00493390();
