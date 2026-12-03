@@ -4,6 +4,7 @@
 #include <string.h>
 #include "../universal/assertive.h"
 #include "TexWnd.h"
+#include "MainFrm.h"
 
 HWND hwndEnt[EntLast];
 
@@ -42,6 +43,8 @@ struct eclass_t
     unsigned char pad08[0x48];
     char *comments;
     char flagnames[8][0x20];
+    unsigned char pad154[0xc];
+    int flags_160;
 };
 
 struct entityBrush_t
@@ -121,6 +124,21 @@ eclass_t *FUN_00464770(const char *name, int a);
 entity_t *FUN_00466d80(eclass_t *ec);
 void FUN_0046fbe0(bool a);
 void FUN_0046f0b0(brush_t *brush, bool bComplete, bool bStatus, bool bPositionView);
+struct SCommandInfo
+{
+    char *m_strCommand;
+    unsigned int m_nKey;
+    unsigned int m_nModifiers;
+    unsigned int m_nCommand;
+};
+extern SCommandInfo g_Commands[];
+extern int g_nCommandCount;
+const int RAD_SHIFT = 0x01;
+const int RAD_ALT = 0x02;
+const int RAD_CONTROL = 0x04;
+void FUN_00413210(HWND hwnd, const char *pszName);
+void FUN_00474710(float value, int axis);
+void FUN_00467640(entity_t *ent, float *vec);
 
 int rgIds[EntLast] = {
     0x47f, 0x481, 0x414, 0x416, 0x418, 0x41a, 0x41c, 0x41f, 0x421, 0x423, 0x425,
@@ -736,7 +754,7 @@ void FUN_00478220(int iWidth, int iHeight)
 }
 
 // 0x004786c0: file dialog below the project path <key>, result goes to the key/value fields
-void FUN_004786c0(const char *subdir, const char *key, const char *filter, bool bStrip)
+void FUN_004786c0(const char *key, const char *subdir, const char *filter, bool bStrip)
 {
     CString strBasePath = ValueForKey(DAT_010bcd34->epairs, key);
     if (strBasePath.GetLength() > 0 && strBasePath.GetAt(strBasePath.GetLength() - 1) != '\\')
@@ -771,4 +789,242 @@ void FUN_004786c0(const char *subdir, const char *key, const char *filter, bool 
         edit_entity->onext->modelFailed = 0;
         (*(CWnd **)(dword_01233488 + 0x788))->SetFocus();
     }
+}
+
+// Q3Radiant Win_ent.cpp EntityWndProc
+LRESULT CALLBACK FUN_00478b40(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+{
+    LPNMHDR lpnmh = NULL;
+    RECT rc;
+    float angles[3];
+
+    GetClientRect(hwndDlg, &rc);
+
+    switch (uMsg)
+    {
+    case WM_KEYDOWN:
+    {
+        for (int i = 0; i < g_nCommandCount; i++)
+        {
+            if (g_Commands[i].m_nKey == wParam)
+            {
+                unsigned int nModifiers = 0;
+                if (GetKeyState(VK_MENU) & 0x8000)
+                    nModifiers = RAD_ALT;
+                if (GetKeyState(VK_CONTROL) & 0x8000)
+                    nModifiers |= RAD_CONTROL;
+                if (GetKeyState(VK_SHIFT) & 0x8000)
+                    nModifiers |= RAD_SHIFT;
+                if ((g_Commands[i].m_nModifiers & 7) == nModifiers)
+                {
+                    PostMessage(((CWnd *)dword_01233488)->m_hWnd, WM_COMMAND, g_Commands[i].m_nCommand, 0);
+                    break;
+                }
+            }
+        }
+        DefWindowProc(hwndDlg, WM_KEYDOWN, wParam, lParam);
+        break;
+    }
+
+    case WM_MOUSEWHEEL:
+        return ((CMainFrame *)dword_01233488)->OnMouseWheel(LOWORD(wParam), HIWORD(wParam), CPoint(LOWORD(lParam), HIWORD(lParam)));
+
+    case WM_NOTIFY:
+        lpnmh = reinterpret_cast<LPNMHDR>(lParam);
+        if (lpnmh->hwndFrom == g_wndTabs.m_hWnd)
+        {
+            if (lpnmh->code == TCN_SELCHANGE)
+            {
+                int n = g_wndTabs.GetCurSel();
+                if (*(int *)(dword_01233488 + 0x7a0) > 0 && *(int *)(dword_01233488 + 0x7a0) < 3)
+                {
+                    if (n == 0)
+                        FUN_00477580(0x80);
+                    else if (n == 1)
+                        FUN_00477580(0x2000);
+                    else if (n == 2)
+                        FUN_00477580(0x10);
+                    else
+                        FUN_00477580(0x40);
+                }
+                else
+                {
+                    if (n == 0)
+                        FUN_00477580(0x80);
+                    else if (n == 1)
+                        FUN_00477580(0x2000);
+                    else
+                        FUN_00477580(0x800);
+                }
+            }
+        }
+        break;
+
+    case WM_SIZE:
+        DefWindowProc(hwndDlg, uMsg, wParam, lParam);
+        break;
+
+    case WM_DESTROY:
+        FUN_00413210(dword_010bcd60, "EntityWindowPlace");
+        DefWindowProc(hwndDlg, uMsg, wParam, lParam);
+        break;
+
+    case WM_GETMINMAXINFO:
+    {
+        LPMINMAXINFO lpmmi = (LPMINMAXINFO)lParam;
+        lpmmi->ptMinTrackSize.x = 320;
+        lpmmi->ptMinTrackSize.y = 500;
+        return 0;
+    }
+
+    case WM_WINDOWPOSCHANGING:
+    {
+        LPWINDOWPOS lpwp = (LPWINDOWPOS)lParam;
+        DefWindowProc(hwndDlg, uMsg, wParam, lParam);
+        lpwp->flags |= SWP_NOCOPYBITS;
+        FUN_00478220(lpwp->cx - 8, lpwp->cy - 32);
+        return 0;
+    }
+
+    case WM_COMMAND:
+        switch (LOWORD(wParam))
+        {
+        case WM_MOUSEWHEEL:
+            return ((CMainFrame *)dword_01233488)->OnMouseWheel(LOWORD(wParam), HIWORD(wParam), CPoint(LOWORD(lParam), HIWORD(lParam)));
+
+        case 0x50e:
+            if (edit_entity->eclass->flags_160 & 0x10)
+                FUN_004786c0("mapspath", "prefabs\\", "Map files (*.map)|*.map||", false);
+            else
+                FUN_004786c0("basepath", "main\\xmodel\\", "Model files (*)|*||", true);
+            break;
+
+        case 0x49e:
+            FUN_00477f80();
+            SetFocus(dword_010bcd58);
+            break;
+
+        case 0x492:
+            FUN_00474710(0.0f, 1);
+            SetFocus(dword_010bcd58);
+            FUN_004777c0();
+            break;
+        case 0x490:
+            FUN_00474710(45.0f, 1);
+            SetFocus(dword_010bcd58);
+            FUN_004777c0();
+            break;
+        case 0x48e:
+            FUN_00474710(90.0f, 1);
+            SetFocus(dword_010bcd58);
+            FUN_004777c0();
+            break;
+        case 0x486:
+            FUN_00474710(135.0f, 1);
+            SetFocus(dword_010bcd58);
+            FUN_004777c0();
+            break;
+        case 0x488:
+            FUN_00474710(180.0f, 1);
+            SetFocus(dword_010bcd58);
+            FUN_004777c0();
+            break;
+        case 0x48a:
+            FUN_00474710(225.0f, 1);
+            SetFocus(dword_010bcd58);
+            FUN_004777c0();
+            break;
+        case 0x48c:
+            FUN_00474710(270.0f, 1);
+            SetFocus(dword_010bcd58);
+            FUN_004777c0();
+            break;
+        case 0x494:
+            FUN_00474710(315.0f, 1);
+            SetFocus(dword_010bcd58);
+            FUN_004777c0();
+            break;
+        case 0x496:
+        {
+            FUN_00467640(edit_entity, angles);
+            if (angles[0] == -90.0f)
+                FUN_00474710(0.0f, 0);
+            else
+                FUN_00474710(-90.0f, 0);
+            SetFocus(dword_010bcd58);
+            FUN_004777c0();
+            break;
+        }
+
+        case 0x498:
+        {
+            FUN_00467640(edit_entity, angles);
+            if (angles[0] == 90.0f)
+                FUN_00474710(0.0f, 0);
+            else
+                FUN_00474710(90.0f, 0);
+            SetFocus(dword_010bcd58);
+            FUN_004777c0();
+            break;
+        }
+        case 0x3e8:
+            PostMessage(dword_010bcd54, WM_COMMAND, 0x8008, 0);
+            break;
+
+        case 0x414:
+        case 0x416:
+        case 0x418:
+        case 0x41a:
+        case 0x41c:
+        case 0x41f:
+        case 0x421:
+        case 0x423:
+        case 0x425:
+        case 0x428:
+        case 0x42a:
+        case 0x42c:
+            FUN_004779c0();
+            SetFocus(dword_010bcd58);
+            break;
+
+        case 0x484:
+            switch (HIWORD(wParam))
+            {
+            case LBN_SELCHANGE:
+                FUN_00478140();
+                return TRUE;
+            }
+            break;
+
+        case 0x47f:
+            switch (HIWORD(wParam))
+            {
+            case LBN_SELCHANGE:
+            {
+                int iIndex;
+                eclass_t *pec;
+
+                iIndex = SendMessage(hwndEnt[EntList], LB_GETCURSEL, 0, 0);
+                pec = (eclass_t *)SendMessage(hwndEnt[EntList], LB_GETITEMDATA, iIndex, 0);
+
+                FUN_00477ba0(iIndex, pec);
+
+                return TRUE;
+            }
+
+            case LBN_DBLCLK:
+                FUN_00477d00();
+                SetFocus(dword_010bcd58);
+                break;
+            }
+            break;
+
+        default:
+            return DefWindowProc(hwndDlg, uMsg, wParam, lParam);
+        }
+
+        return 0;
+    }
+
+    return DefWindowProc(hwndDlg, uMsg, wParam, lParam);
 }

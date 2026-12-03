@@ -2044,6 +2044,7 @@ addr	size	source	symbol	name	tag
 0x004781f0	38	src/radiant/win_ent.cpp	?FUN_004781f0@@YAXPAUHWND__@@HHHH0H@Z	FUN_004781f0	UNNAMED
 0x00478220	1178	src/radiant/win_ent.cpp	?FUN_00478220@@YAXHH@Z	FUN_00478220	UNNAMED
 0x004786c0	1139	src/radiant/win_ent.cpp	?FUN_004786c0@@YAXPBD00_N@Z	FUN_004786c0	UNNAMED
+0x00478b40	2367	src/radiant/win_ent.cpp	?FUN_00478b40@@YGJPAUHWND__@@IIJ@Z	FUN_00478b40	UNNAMED
 0x00479560	390	src/radiant/win_main.cpp	?FindReplace@@YAXAAV?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@PBD1@Z	FindReplace	SUPPORTED
 0x004796f0	94	src/radiant/win_main.cpp	?CreateObject@CMyColorDialog@@SGPAVCObject@@XZ	CMyColorDialog::CreateObject	SUPPORTED
 0x00479750	6	src/radiant/win_main.cpp	?GetRuntimeClass@CMyColorDialog@@UBEPAUCRuntimeClass@@XZ	CMyColorDialog::GetRuntimeClass	SUPPORTED

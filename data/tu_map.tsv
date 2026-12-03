@@ -2518,7 +2518,7 @@ addr	size	tu	evidence
 0x004781f0	38	radiant/win_ent.cpp	SUPPORTED
 0x00478220	1178	radiant/win_ent.cpp	SUPPORTED
 0x004786c0	1139	radiant/win_ent.cpp	SUPPORTED
-0x00478b40	2152	radiant/win_ent.cpp	SUPPORTED
+0x00478b40	2367	radiant/win_ent.cpp	SUPPORTED
 0x00479530	16	radiant/win_ent.cpp	SUPPORTED
 0x00479540	30	radiant/win_ent.cpp	SUPPORTED
 0x00479560	390	radiant/win_main.cpp	SUPPORTED
