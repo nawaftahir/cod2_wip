@@ -103,8 +103,8 @@ void FUN_00421150(mesh_t *m);
 int FUN_00421500(mesh_t *m, vec3_t normal);
 void PutMeshOnCurve(mesh_t m);
 mesh_t *FUN_00421980(mesh_t m, float style, float maxError, int *x, int *y);
-mesh_t *RemoveLinearMeshColumnsRows(mesh_t *in, int *originalWidths, int *originalHeights);
-mesh_t *SubdivideMeshQuads(mesh_t *in, float minLength, int maxsize, int widthtable[], int heighttable[], int originalWidths[], int originalHeights[]);
+mesh_t *FUN_00422370(mesh_t *m, int *x, int *y);
+mesh_t *FUN_00422900(mesh_t *m, float scale, int maxSize, int *x2, int *y2, int *x1, int *y1);
 void Face_FreeArray(face_t *faces, int faceCount);
 struct eclass_t;
 struct brush_t;
@@ -815,11 +815,11 @@ mesh_t *FUN_004267d0(patchMesh_t *p, int layer, int *x, int *y)
     }
     else
     {
-        // retail calls SubdivideMesh here; linking it makes ~90 fns stack-align (open, see msvc71-c2.md)
+        // retail calls SubdivideMesh/RemoveLinearMeshColumnsRows/SubdivideMeshQuads; linking any of them stack-aligns 15-90 fns (open)
         mesh_t *sub = FUN_00421980(inMesh, (float)p->style_14, 999.0f, x, y);
         PutMeshOnCurve(*sub);
         FUN_00421150(sub);
-        result = RemoveLinearMeshColumnsRows(sub, x, y);
+        result = FUN_00422370(sub, x, y);
         free(sub);
     }
     delete[] inMesh.verts;
@@ -998,7 +998,7 @@ void FUN_00426f20(patchMesh_t *p, int layer, float scale)
     float normal[4];
 
     mesh_t *m = FUN_004267d0(p, layer, x1, y1);
-    mesh_t *m2 = SubdivideMeshQuads(m, scale, 512, x2, y2, x1, y1);
+    mesh_t *m2 = FUN_00422900(m, scale, 512, x2, y2, x1, y1);
     free(m);
     if (FUN_00421500(m2, normal))
     {
