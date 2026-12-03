@@ -328,7 +328,7 @@ extern entity_t *DAT_012334ec;
 void FUN_00438120();
 void FUN_00437400();
 extern int DAT_010bcd2c;
-void FUN_0045afc0(brushdef_t *b);
+void Brush_SnapToGrid(brushdef_t *b);
 void FUN_004354b0();
 extern int DAT_01128dc8, DAT_01128dcc, DAT_01128dd0;
 extern float DAT_01128dd4[16][16][2];
@@ -5204,7 +5204,7 @@ void FUN_004354b0()
                 FUN_004269d0(p, true);
             }
             else
-                FUN_0045afc0(b->def);
+                Brush_SnapToGrid(b->def);
         }
         return;
     }

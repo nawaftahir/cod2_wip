@@ -2405,6 +2405,60 @@ void FUN_0045af00(brush_t *b)
     b->version = b->def->version - 1;
 }
 
+void Brush_SnapToGrid(brushdef_t *b)
+{
+    int i, j;
+    Brush_RemoveEmptyFaces(b);
+    if (b->faceCount < 4)
+    {
+        Warning("Brush_SnapToGrid: Removing brush with no faces\n");
+        FUN_00458af0(b);
+        return;
+    }
+    if (b->owner && b->owner->eclass->fixedsize)
+    {
+        vec3_t snapped, move;
+        for (i = 0; i < 3; i++)
+            snapped[i] = floor(b->owner->origin[i] / g_qeglobals.d_gridsize + 0.5) * g_qeglobals.d_gridsize;
+        VectorSubtract(snapped, b->owner->origin, move);
+        FUN_0045e1a0(b, move, true);
+        return;
+    }
+    brushdef_t *saved = FUN_00458dc0(b);
+    for (i = 0; i < b->faceCount; i++)
+    {
+        face_t *f = &b->faces[i];
+        for (j = 0; j < 3; j++)
+        {
+            f->planepts[j][0] = floor(f->w->points[j][0] / g_qeglobals.d_gridsize + 0.5f) * g_qeglobals.d_gridsize;
+            f->planepts[j][1] = floor(f->w->points[j][1] / g_qeglobals.d_gridsize + 0.5f) * g_qeglobals.d_gridsize;
+            f->planepts[j][2] = floor(f->w->points[j][2] / g_qeglobals.d_gridsize + 0.5f) * g_qeglobals.d_gridsize;
+        }
+    }
+    FUN_0045a220(b, true);
+    if (g_qeglobals.d_select_mode == 1 || g_qeglobals.d_select_mode == 2)
+        SetupVertexSelection();
+    Sys_MarkMapModified();
+    b->version++;
+    for (i = 0; i < 3; i++)
+    {
+        if (b->maxs[i] - b->mins[i] < 1.0f)
+        {
+            Sys_Printf("WARNING: Snapped brush is smaller than 1 unit, restoring original brush\n");
+            face_t *faces = b->faces;
+            b->faces = saved->faces;
+            saved->faces = faces;
+            FUN_0045a220(b, true);
+            if (g_qeglobals.d_select_mode == 1 || g_qeglobals.d_select_mode == 2)
+                SetupVertexSelection();
+            Sys_MarkMapModified();
+            b->version++;
+            FUN_00458af0(saved);
+            return;
+        }
+    }
+    FUN_00458af0(saved);
+}
 
 // 0x0045b260 (164 B): rotate every face plane point of a def about origin by Euler angles
 void FUN_0045b260(brushdef_t *b, const float *rot, const float *origin)
