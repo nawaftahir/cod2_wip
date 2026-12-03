@@ -6877,3 +6877,4 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
   - R_LoadNodesAndLeafs leaf loop: out[index]/inLeaf[index] 1852994, increments in the for header / separate leaf pointer: inert, inLeaf[index] only 1852995.
   - KEPT FresnelTerm: `float reflectance = (rs*rs + rp*rp) * 0.5` clamped and returned directly (Mac L269-275 single variable): exact. 1.3 1853072 -> 1853130, 1.0 1848981 -> 1849039. float rs/rp: inert; float reflectance with the old `result = (float)(reflectance * 0.5)` 1853117; `(float)(...)` cast on the assignment 1853072.
 - 2026-12-03 gfx-l5 R_LoadSurfaces: vertex loop as out/in pointers (either bump order) breaks size (737282); `lmapMergeInfo + idx` inert; indexBase via lumps[9] 1852572.
+- 2026-12-03 gfx-l5 RB_DrawLines3D: per-row operand/term flips of the transform products (rows 0-4,6, each alone and all): all byte-identical (53 lines); x87 operand order here is not set by source order.
