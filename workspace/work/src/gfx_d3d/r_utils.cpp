@@ -177,8 +177,8 @@ bool R_ValidXModelName(const char *name)
 float FresnelTerm(float n0, float n1, float cosIncidentAngle)
 {
     double incidentAngle, sinRefracted, refractedAngle, sumAngle, diffAngle;
-    double rs, rp, reflectance;
-    float result;
+    double rs, rp;
+    float reflectance;
     // stand-in: dead call only sets this function's LTCG compile slot.
     if (0) R_IsBoundsOutsideView(0, 0, 0, 0);
     cosIncidentAngle = (float)fabs(cosIncidentAngle);
@@ -193,13 +193,12 @@ float FresnelTerm(float n0, float n1, float cosIncidentAngle)
     diffAngle = incidentAngle - refractedAngle;
     rs = sin(diffAngle) / sin(sumAngle);
     rp = tan(diffAngle) / tan(sumAngle);
-    reflectance = rs * rs + rp * rp;
-    result = (float)(reflectance * 0.5);
-    if (result < 0.0f)
-        result = 0.0f;
-    if (result > 1.0f)
-        result = 1.0f;
-    return result;
+    reflectance = (rs * rs + rp * rp) * 0.5;
+    if (reflectance < 0.0f)
+        reflectance = 0.0f;
+    if (reflectance > 1.0f)
+        reflectance = 1.0f;
+    return reflectance;
 }
 
 /* Mac STABS names (r_dpvs.c LargeLocal externs). PINNED 1002c440/15, 1002c450/11,

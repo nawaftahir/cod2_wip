@@ -6875,3 +6875,4 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
   - Skinned single top-level out (if/else, before or after the surface load) on the exact SSE callees: still shrinks to 0xba (908709..908730).
   - XSurfaceGetVerts (Mac commonBoneMatrix L109 at the top): mat computed before the -1 test 1852580; vert read before boneOffset 1853036; vert read inside each branch 1852595.
   - R_LoadNodesAndLeafs leaf loop: out[index]/inLeaf[index] 1852994, increments in the for header / separate leaf pointer: inert, inLeaf[index] only 1852995.
+  - KEPT FresnelTerm: `float reflectance = (rs*rs + rp*rp) * 0.5` clamped and returned directly (Mac L269-275 single variable): exact. 1.3 1853072 -> 1853130, 1.0 1848981 -> 1849039. float rs/rp: inert; float reflectance with the old `result = (float)(reflectance * 0.5)` 1853117; `(float)(...)` cast on the assignment 1853072.
