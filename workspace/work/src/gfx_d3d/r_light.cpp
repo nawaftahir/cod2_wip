@@ -83,14 +83,17 @@ void R_AddPointLightSurfaces(const vec_t *origin, float radius,
 // PINNED 10014e50/212: ordered ties compare true, unordered values false.
 static Bool R_PointLightRanksBefore(const GfxLight *b, const GfxLight *a)
 {
-    float radiusB = b->position[3] * b->position[3];
-    float radiusA = a->position[3] * a->position[3];
-    float dx = rg.viewOrg[0] - b->position[0];
-    float dy = rg.viewOrg[1] - b->position[1];
-    float dz = rg.viewOrg[2] - b->position[2];
-    float distB = dz * dz + (dy * dy + dx * dx);
-    float distA = Vec3DistanceSq(a->position, rg.viewOrg);
-    return distA * radiusB >= distB * radiusA ? 1 : 0;
+    float radiusSq[2];
+    float distSq[2];
+    float diff[3];
+    radiusSq[0] = b->position[3] * b->position[3];
+    radiusSq[1] = a->position[3] * a->position[3];
+    diff[0] = rg.viewOrg[0] - b->position[0];
+    diff[1] = rg.viewOrg[1] - b->position[1];
+    diff[2] = rg.viewOrg[2] - b->position[2];
+    distSq[0] = diff[0] * diff[0] + diff[1] * diff[1] + diff[2] * diff[2];
+    distSq[1] = Vec3DistanceSq(a->position, rg.viewOrg);
+    return distSq[1] * radiusSq[0] >= distSq[0] * radiusSq[1] ? 1 : 0;
 }
 
 // PINNED 10014f30/131: partition the chosen prefix without sorting all lights.
