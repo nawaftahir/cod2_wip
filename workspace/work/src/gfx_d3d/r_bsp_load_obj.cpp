@@ -257,10 +257,11 @@ static void R_CombineLightmapsForDx7(byte **images, int height, int width, const
     }
 }
 
+void Image_Generate2D(GfxImage *image, byte *pixels, int width, int height, D3DFORMAT format);
 void Image_Upload2D(GfxImage *image, D3DFORMAT format, D3DCUBEMAP_FACES cubemapFace, unsigned int mipLevel, const unsigned char *src);
 void Image_Upload3D(GfxImage *image, D3DFORMAT format, unsigned int mipLevel, const unsigned char *src);
 // Expands Image_UploadData at the sites where retail inlines it.
-#define R_UPLOAD_LIGHTMAP(image, format, src) { if ((image)->mapType == 4) Image_Upload3D(image, format, 0, src); else Image_Upload2D(image, format, D3DCUBEMAP_FACE_POSITIVE_X, 0, src); }
+#define R_UPLOAD_LIGHTMAP(image, format, src) Image_UploadData(image, format, D3DCUBEMAP_FACE_POSITIVE_X, 0, src)
 // PINNED 10001fb0: merge the lump 1 pages into tiled lightmap images.
 void R_LoadLightmaps(GfxBspLoad *load)
 {
@@ -294,10 +295,9 @@ void R_LoadLightmaps(GfxBspLoad *load)
     widths[3] = 1024;
     heights[3] = 1024;
     images[0] = (byte *)ri.Hunk_AllocateTempMemoryInternal(totalImageSize);
-    images[1] = images[0] + (high0 << 20) * wide0;
-    // stand-in: keep images[2] multiply separate without adding stack slots
-    images[2] = images[1] + ((*(const volatile int *)&groupInfo[0].highCount) << 20) * wide0;
-    images[3] = images[2] + (high0 << 20) * wide0;
+    images[1] = images[0] + (high0 * wide0 << 20);
+    images[2] = images[1] + ((high0 << 20) * wide0);
+    images[3] = images[2] + (totalImageSize >> 2);
     const byte *lmapData = load->fileBase + load->header->lumps[1].fileofs;
     int lmapDataSize = load->header->lumps[1].filelen;
     if (!lmapDataSize)
@@ -306,54 +306,44 @@ void R_LoadLightmaps(GfxBspLoad *load)
     short groupIndex = 0;
     for (int placed = 0; placed < lmapCount; ++groupIndex)
     {
-        const r_lightmapGroup_t *group = &groupInfo[groupIndex];
-        int wide = group->wideCount;
-        int high = group->highCount;
+        int wide = groupInfo[groupIndex].wideCount;
+        int high = groupInfo[groupIndex].highCount;
         int tileCount = wide * high;
-        if (tileCount > 0)
+        for (int tile = 0; tile < tileCount; ++tile)
         {
-            // stand-in: keep wideCopy loaded from group->wideCount into [esp+0x64] for idiv
-            int wideCopy = *(const volatile int *)&group->wideCount;
-            for (int tile = 0; tile < tileCount; ++tile)
+            float scaleX = 1.0f / wide;
+            float scaleY = 1.0f / high;
+            int oldIndex = reorder[placed + tile];
+            int row = tile / groupInfo[groupIndex].wideCount;
+            int col = tile % groupInfo[groupIndex].wideCount;
+            if (lmapDataSize)
             {
-                float scaleX = 1.0f / wide;
-                float scaleY = 1.0f / high;
-                int oldIndex = reorder[placed + tile];
-                int row = tile / wideCopy;
-                int col = tile % wideCopy;
-                if (lmapDataSize)
+                const byte *src = lmapData + oldIndex * 0x400000;
+                for (int k = 0; k < 4; ++k)
                 {
-                    const byte *src = lmapData + oldIndex * 0x400000;
-                    for (int k = 0; k < 4; ++k)
-                    {
-                        R_CopyLightmap(src, widths[k], heights[k], bytesPerPixel[k], images[k], col, row, wide);
-                        src += widths[k] * heights[k] * bytesPerPixel[k];
-                    }
+                    R_CopyLightmap(src, widths[k], heights[k], bytesPerPixel[k], images[k], col, row, wide);
+                    src += widths[k] * heights[k] * bytesPerPixel[k];
                 }
-                load->lmapMergeInfo[oldIndex].index = groupIndex;
-                load->lmapMergeInfo[oldIndex].shift[0] = col * scaleX;
-                load->lmapMergeInfo[oldIndex].scale[0] = scaleX;
-                load->lmapMergeInfo[oldIndex].scale[1] = scaleY;
-                load->lmapMergeInfo[oldIndex].shift[1] = row * scaleY;
             }
+            load->lmapMergeInfo[oldIndex].index = groupIndex;
+            load->lmapMergeInfo[oldIndex].shift[0] = col * scaleX;
+            load->lmapMergeInfo[oldIndex].scale[0] = scaleX;
+            load->lmapMergeInfo[oldIndex].scale[1] = scaleY;
+            load->lmapMergeInfo[oldIndex].shift[1] = row * scaleY;
         }
         if (r_rendererInUse->current.integer == 2)
         {
             s_world.lightmaps[groupIndex][0] = Image_Alloc(va("*lightmap%i", groupIndex), 2, 1, 4);
             R_CombineLightmapsForDx7(images, high * 512, wide * 512, sunColor);
-            GfxImage *image = s_world.lightmaps[groupIndex][0];
-            Image_Setup(image, wide * 512, high * 512, 1, 3, 0, D3DFMT_A8R8G8B8);
-            R_UPLOAD_LIGHTMAP(image, D3DFMT_A8R8G8B8, images[0]);
+            Image_Generate2D(s_world.lightmaps[groupIndex][0], images[0], wide * 512, high * 512, D3DFMT_A8R8G8B8);
         }
         else
         {
             for (int k = 0; k < 4; ++k)
             {
                 s_world.lightmaps[groupIndex][k] = Image_Alloc(va("*lightmap%i_%i", groupIndex, k), 2, 1, 4);
-                GfxImage *image = s_world.lightmaps[groupIndex][k];
-                D3DFORMAT format = bytesPerPixel[k] == 4 ? D3DFMT_A8R8G8B8 : D3DFMT_L8;
-                Image_Setup(image, widths[k] * wide, heights[k] * high, 1, 3, 0, format);
-                R_UPLOAD_LIGHTMAP(image, format, images[k]);
+                Image_Generate2D(s_world.lightmaps[groupIndex][k], images[k], widths[k] * wide, heights[k] * high,
+                    bytesPerPixel[k] == 4 ? D3DFMT_A8R8G8B8 : D3DFMT_L8);
             }
         }
         placed += tileCount;
