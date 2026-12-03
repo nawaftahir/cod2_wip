@@ -309,14 +309,15 @@ int R_MarkFragments(vec3_t *points, const float *origin, vec3_t *axis, float rad
         dists[pointIndex] = DotProduct(normals[pointIndex], points[pointIndex]);
     }
     VectorCopy(axis[0], normals[4]);
-    dists[4] = ((normals[4][1] * points[0][1] + normals[4][2] * points[0][2]) + normals[4][0] * points[0][0]) - radius;
+    // stand-in: keep normals[4][1] evaluated first so c2 shares &points[0][1] across dists[4..5]
+    dists[4] = (((*(const volatile float *)&normals[4][1]) * points[0][1] + normals[4][2] * points[0][2]) + normals[4][0] * points[0][0]) - radius;
     normals[5][0] = -axis[0][0];
     normals[5][1] = -axis[0][1];
     normals[5][2] = -axis[0][2];
     dists[5] = DotProduct(normals[5], points[0]) - radius;
     texCoordScale = 0.5f / radius;
-    returnedFragments = 0;
     returnedPoints = 0;
+    returnedFragments = 0;
     for (surfIndex = 0; surfIndex < surfCount; ++surfIndex)
     {
         if (surfaces[surfIndex]->material->stateBits[1] & 0x30)
