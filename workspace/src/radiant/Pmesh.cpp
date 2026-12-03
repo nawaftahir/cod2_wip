@@ -2996,6 +2996,139 @@ void FUN_0042d5d0(void *mat, patch_t *pm, int face, int arg)
     (*FUN_0059c488)(mat, arg, pm->vertCount, pm->vertHandle, pm->indexCount, pm->indices[face]);
 }
 
+/* Retail 0x0040bde0 lives in draw.cpp (its 13 blank lines before FUN_0040be30);
+   kept here only until draw.cpp is in this lane's scope. */
+int FUN_0040bde0(const float *pos, const void *color, int width, int vertCount, int maxVertCount, GfxPointVertex *verts)
+{
+    OrientationPosToWorld(&g_editorOrientation, pos, verts[vertCount].xyz);
+    *(unsigned int *)verts[vertCount].color = *(const unsigned int *)color;
+    vertCount++;
+    if (vertCount == maxVertCount)
+    {
+        (*FUN_0059c45c)(vertCount, width, verts);
+        vertCount = 0;
+    }
+    return vertCount;
+}
+int FUN_0040be30(int vertCount, int width, GfxPointVertex *verts);
+extern const float DAT_0053dc64[4];
+extern const float DAT_0053dc74[4];
+extern const float DAT_0053dc94[4];
+extern const float DAT_0053dce4[4];
+
+// Retail 0x0042d720: draw the control points of a selected patch (DrawPatchMesh bPoints in Q3).
+void FUN_0042d720(patch_t *pm)
+{
+    if (!pm->field_06)
+        return;
+    if (g_qeglobals.d_select_mode != 4 && g_qeglobals.d_select_mode != 5 && !DAT_012334ba && !DAT_012334b9)
+        return;
+    int selCount = 0;
+    unsigned int colorFlagged;
+    unsigned int colorEven;
+    unsigned int colorSelected;
+    unsigned int colorOdd;
+    (*FUN_0059c468)(DAT_0053dc64, &colorFlagged);
+    (*FUN_0059c468)(DAT_0053dc74, &colorEven);
+    (*FUN_0059c468)(DAT_0053dc94, &colorSelected);
+    (*FUN_0059c468)(DAT_0053dce4, &colorOdd);
+    GfxPointVertex verts[1362];
+    float *selected[256];
+    int count = 0;
+    patchMesh_t *p = pm->def;
+    int i, j;
+    if (!DAT_012334ba && !DAT_012334b9)
+    {
+        for (i = 0; i < p->width; i++)
+        {
+            for (j = 0; j < p->height; j++)
+            {
+                if (FUN_00429f00(p->ctrl[i][j].xyz) >= 0)
+                {
+                    selected[selCount++] = p->ctrl[i][j].xyz;
+                    continue;
+                }
+                const unsigned int *color;
+                if (p->ctrl[i][j].flags_34 & 2)
+                    color = &colorFlagged;
+                else if ((j | i) & 1)
+                    color = &colorOdd;
+                else
+                    color = &colorEven;
+                count = FUN_0040bde0(p->ctrl[i][j].xyz, color, 6, count, 1362, verts);
+            }
+        }
+    }
+    else if (DAT_00590a04)
+    {
+        for (i = 0; i < p->width; i++)
+            count = FUN_0040bde0(p->ctrl[i][DAT_012334c0].xyz, &colorOdd, 6, count, 1362, verts);
+        if (DAT_012334b9)
+        {
+            for (i = 0; i < p->width; i++)
+            {
+                count = FUN_0040bde0(p->ctrl[i][DAT_012334c0].xyz, &colorSelected, 6, count, 1362, verts);
+                count = FUN_0040bde0(p->ctrl[i][DAT_012334c0 + 1].xyz, &colorSelected, 6, count, 1362, verts);
+            }
+        }
+        else if (DAT_005909fc == 2 || DAT_005909fc == 3 || DAT_005909fc == 1)
+        {
+            if (DAT_005909fc == 1)
+                count = FUN_0040bde0((const float *)DAT_0109c528, &colorSelected, 6, count, 1362, verts);
+            else
+            {
+                for (i = 0; i < p->width; i++)
+                {
+                    if (DAT_00590a05)
+                    {
+                        for (j = 0; j < DAT_012334c0; j++)
+                            count = FUN_0040bde0(p->ctrl[i][j].xyz, &colorSelected, 6, count, 1362, verts);
+                    }
+                    else
+                    {
+                        for (j = p->height - 1; j > DAT_012334c0; j--)
+                            count = FUN_0040bde0(p->ctrl[i][j].xyz, &colorSelected, 6, count, 1362, verts);
+                    }
+                }
+            }
+        }
+    }
+    else
+    {
+        for (i = 0; i < p->height; i++)
+            count = FUN_0040bde0(p->ctrl[DAT_012334c0][i].xyz, &colorOdd, 6, count, 1362, verts);
+        if (DAT_012334b9)
+        {
+            for (i = 0; i < p->height; i++)
+            {
+                count = FUN_0040bde0(p->ctrl[DAT_012334c0][i].xyz, &colorSelected, 6, count, 1362, verts);
+                count = FUN_0040bde0(p->ctrl[DAT_012334c0 + 1][i].xyz, &colorSelected, 6, count, 1362, verts);
+            }
+        }
+        else if (DAT_005909fc == 2 || DAT_005909fc == 3 || DAT_005909fc == 1)
+        {
+            for (i = 0; i < p->height; i++)
+            {
+                if (DAT_005909fc == 1)
+                    count = FUN_0040bde0(p->ctrl[DAT_012334bc][i].xyz, &colorSelected, 6, count, 1362, verts);
+                else if (DAT_00590a05)
+                {
+                    for (j = 0; j < DAT_012334c0; j++)
+                        count = FUN_0040bde0(p->ctrl[j][i].xyz, &colorSelected, 6, count, 1362, verts);
+                }
+                else
+                {
+                    for (j = p->width - 1; j > DAT_012334c0; j--)
+                        count = FUN_0040bde0(p->ctrl[j][i].xyz, &colorSelected, 6, count, 1362, verts);
+                }
+            }
+        }
+    }
+    while (selCount)
+        count = FUN_0040bde0(selected[--selCount], &colorSelected, 6, count, 1362, verts);
+    FUN_0040be30(count, 6, verts);
+}
+
 // Retail 0x0042e550: draw a patch instance in the given mode, with an optional wireframe overlay.
 void FUN_0042e550(int mode, patch_t *pm, void *mat, int bFlag)
 {
@@ -4882,6 +5015,11 @@ patchMesh_t *FUN_00434880(const patchMesh_t *src)
 // Retail 0x004348e0: thicken the selected patch with an offset copy and optional seam strips.
 void FUN_004348e0(int thickness, bool bSeam)
 {
+    int i, j, h, w;
+    brush_t *b;
+    patchMesh_t *pSeam;
+    vec3_t vMin, vMax;
+
     thickness = -thickness;
     patchMesh_t *p = SinglePatchSelected();
     if (!p)
@@ -4899,14 +5037,11 @@ void FUN_004348e0(int thickness, bool bSeam)
     Undo_AddBrushList((selbrush_t *)&DAT_010a44b4);
     Patch_MeshNormals(p);
     patchMesh_t *dup = FUN_00434880(p);
-    for (int x = 0; x < p->width; x++)
+    for (i = 0; i < p->width; i++)
     {
-        for (int y = 0; y < p->height; y++)
+        for (j = 0; j < p->height; j++)
         {
-            float t = (float)thickness;
-            dup->ctrl[x][y].xyz[0] = t * p->ctrl[x][y].normal[0] + p->ctrl[x][y].xyz[0];
-            dup->ctrl[x][y].xyz[1] = t * p->ctrl[x][y].normal[1] + p->ctrl[x][y].xyz[1];
-            dup->ctrl[x][y].xyz[2] = t * p->ctrl[x][y].normal[2] + p->ctrl[x][y].xyz[2];
+            VectorMA(p->ctrl[i][j].xyz, (float)thickness, p->ctrl[i][j].normal, dup->ctrl[i][j].xyz);
         }
     }
     FUN_004269d0(dup, true);
@@ -4915,114 +5050,88 @@ void FUN_004348e0(int thickness, bool bSeam)
     FUN_00459210(nb, &DAT_010a44b4);
     if (bSeam)
     {
-        vec3_t mins, maxs;
         if (!(p->type_10 & 1))
         {
-            int lastCol = p->width - 1;
-        {
-            brush_t *bA = Patch_GenericMesh(3, p->height, 2, false, true);
-    #line 6006
-            assert( bA->patch->def == bA->def->patch );
-            patchMesh_t *sd = bA->patch->def;
-            sd->type_10 |= 0x2000;
-            for (int r = 0; r < p->height; r++)
+            b = Patch_GenericMesh(3, p->height, 2, false, true);
+#line 6006
+            assert( b->patch->def == b->def->patch );
+            pSeam = b->patch->def;
+            pSeam->type_10 |= 0x2000;
+            for (i = 0; i < p->height; i++)
             {
-                sd->ctrl[0][r].xyz[0] = p->ctrl[0][r].xyz[0];
-                sd->ctrl[0][r].xyz[1] = p->ctrl[0][r].xyz[1];
-                sd->ctrl[0][r].xyz[2] = p->ctrl[0][r].xyz[2];
-                sd->ctrl[2][r].xyz[0] = dup->ctrl[0][r].xyz[0];
-                sd->ctrl[2][r].xyz[1] = dup->ctrl[0][r].xyz[1];
-                sd->ctrl[2][r].xyz[2] = dup->ctrl[0][r].xyz[2];
-                sd->ctrl[1][r].xyz[0] = (sd->ctrl[0][r].xyz[0] + sd->ctrl[2][r].xyz[0]) * 0.5f;
-                sd->ctrl[1][r].xyz[1] = (sd->ctrl[0][r].xyz[1] + sd->ctrl[2][r].xyz[1]) * 0.5f;
-                sd->ctrl[1][r].xyz[2] = (sd->ctrl[0][r].xyz[2] + sd->ctrl[2][r].xyz[2]) * 0.5f;
+                VectorCopy(p->ctrl[0][i].xyz, pSeam->ctrl[0][i].xyz);
+                VectorCopy(dup->ctrl[0][i].xyz, pSeam->ctrl[2][i].xyz);
+                VectorAdd(pSeam->ctrl[0][i].xyz, pSeam->ctrl[2][i].xyz, pSeam->ctrl[1][i].xyz);
+                VectorScale(pSeam->ctrl[1][i].xyz, 0.5f, pSeam->ctrl[1][i].xyz);
             }
-            Patch_CalcBounds(sd, mins, maxs, true);
-            Brush_RebuildBrush((brushdef_t *)sd->cache_3828, mins, maxs);
-            Patch_Naturalize(sd);
-            FUN_00432a60(sd);
-            if (sd->cache_3824)
-                free(sd->cache_3824);
-            sd->cache_3824 = FUN_004267d0(sd, DAT_01128d94, NULL, NULL);
-            sd->version++;
-            FUN_0046f0b0(bA, 1, 1, 0);
-        }
-        {
-            brush_t *bB = Patch_GenericMesh(3, p->height, 2, false, true);
-    #line 6025
-            assert( bB->patch->def == bB->def->patch );
-            patchMesh_t *sd = bB->patch->def;
-            sd->type_10 |= 0x2000;
-            for (int r = 0; r < p->height; r++)
+            Patch_CalcBounds(pSeam, vMin, vMax, true);
+            Brush_RebuildBrush((brushdef_t *)pSeam->cache_3828, vMin, vMax);
+            Patch_Naturalize(pSeam);
+            FUN_00432a60(pSeam);
+            if (pSeam->cache_3824)
+                free(pSeam->cache_3824);
+            pSeam->cache_3824 = FUN_004267d0(pSeam, DAT_01128d94, NULL, NULL);
+            pSeam->version++;
+            FUN_0046f0b0(b, 1, 1, 0);
+
+            w = p->width - 1;
+            b = Patch_GenericMesh(3, p->height, 2, false, true);
+#line 6025
+            assert( b->patch->def == b->def->patch );
+            pSeam = b->patch->def;
+            pSeam->type_10 |= 0x2000;
+            for (i = 0; i < p->height; i++)
             {
-                sd->ctrl[0][r].xyz[0] = p->ctrl[lastCol][r].xyz[0];
-                sd->ctrl[0][r].xyz[1] = p->ctrl[lastCol][r].xyz[1];
-                sd->ctrl[0][r].xyz[2] = p->ctrl[lastCol][r].xyz[2];
-                sd->ctrl[2][r].xyz[0] = dup->ctrl[lastCol][r].xyz[0];
-                sd->ctrl[2][r].xyz[1] = dup->ctrl[lastCol][r].xyz[1];
-                sd->ctrl[2][r].xyz[2] = dup->ctrl[lastCol][r].xyz[2];
-                sd->ctrl[1][r].xyz[0] = (sd->ctrl[0][r].xyz[0] + sd->ctrl[2][r].xyz[0]) * 0.5f;
-                sd->ctrl[1][r].xyz[1] = (sd->ctrl[0][r].xyz[1] + sd->ctrl[2][r].xyz[1]) * 0.5f;
-                sd->ctrl[1][r].xyz[2] = (sd->ctrl[0][r].xyz[2] + sd->ctrl[2][r].xyz[2]) * 0.5f;
+                VectorCopy(p->ctrl[w][i].xyz, pSeam->ctrl[0][i].xyz);
+                VectorCopy(dup->ctrl[w][i].xyz, pSeam->ctrl[2][i].xyz);
+                VectorAdd(pSeam->ctrl[0][i].xyz, pSeam->ctrl[2][i].xyz, pSeam->ctrl[1][i].xyz);
+                VectorScale(pSeam->ctrl[1][i].xyz, 0.5f, pSeam->ctrl[1][i].xyz);
             }
-            Patch_CalcBounds(sd, mins, maxs, true);
-            Brush_RebuildBrush((brushdef_t *)sd->cache_3828, mins, maxs);
-            Patch_Naturalize(sd);
-            FUN_0046f0b0(bB, 1, 1, 0);
+            Patch_CalcBounds(pSeam, vMin, vMax, true);
+            Brush_RebuildBrush((brushdef_t *)pSeam->cache_3828, vMin, vMax);
+            Patch_Naturalize(pSeam);
+            FUN_0046f0b0(b, 1, 1, 0);
         }
-        }
-        int lastRow = p->height - 1;
+
+        b = Patch_GenericMesh(p->width, 3, 2, false, true);
+#line 6043
+        assert( b->patch->def == b->def->patch );
+        pSeam = b->patch->def;
+        pSeam->type_10 |= 0x2000;
+        for (i = 0; i < p->width; i++)
         {
-            brush_t *bC = Patch_GenericMesh(p->width, 3, 2, false, true);
-    #line 6043
-            assert( bC->patch->def == bC->def->patch );
-            patchMesh_t *sd = bC->patch->def;
-            sd->type_10 |= 0x2000;
-            for (int c = 0; c < p->width; c++)
-            {
-                sd->ctrl[c][0].xyz[0] = p->ctrl[c][0].xyz[0];
-                sd->ctrl[c][0].xyz[1] = p->ctrl[c][0].xyz[1];
-                sd->ctrl[c][0].xyz[2] = p->ctrl[c][0].xyz[2];
-                sd->ctrl[c][2].xyz[0] = dup->ctrl[c][0].xyz[0];
-                sd->ctrl[c][2].xyz[1] = dup->ctrl[c][0].xyz[1];
-                sd->ctrl[c][2].xyz[2] = dup->ctrl[c][0].xyz[2];
-                sd->ctrl[c][1].xyz[0] = (sd->ctrl[c][0].xyz[0] + sd->ctrl[c][2].xyz[0]) * 0.5f;
-                sd->ctrl[c][1].xyz[1] = (sd->ctrl[c][0].xyz[1] + sd->ctrl[c][2].xyz[1]) * 0.5f;
-                sd->ctrl[c][1].xyz[2] = (sd->ctrl[c][0].xyz[2] + sd->ctrl[c][2].xyz[2]) * 0.5f;
-            }
-            Patch_CalcBounds(sd, mins, maxs, true);
-            Brush_RebuildBrush((brushdef_t *)sd->cache_3828, mins, maxs);
-            Patch_Naturalize(sd);
-            FUN_00432a60(sd);
-            if (sd->cache_3824)
-                free(sd->cache_3824);
-            sd->cache_3824 = FUN_004267d0(sd, DAT_01128d94, NULL, NULL);
-            sd->version++;
-            FUN_0046f0b0(bC, 1, 1, 0);
+            VectorCopy(p->ctrl[i][0].xyz, pSeam->ctrl[i][0].xyz);
+            VectorCopy(dup->ctrl[i][0].xyz, pSeam->ctrl[i][2].xyz);
+            VectorAdd(pSeam->ctrl[i][0].xyz, pSeam->ctrl[i][2].xyz, pSeam->ctrl[i][1].xyz);
+            VectorScale(pSeam->ctrl[i][1].xyz, 0.5f, pSeam->ctrl[i][1].xyz);
         }
+        Patch_CalcBounds(pSeam, vMin, vMax, true);
+        Brush_RebuildBrush((brushdef_t *)pSeam->cache_3828, vMin, vMax);
+        Patch_Naturalize(pSeam);
+        FUN_00432a60(pSeam);
+        if (pSeam->cache_3824)
+            free(pSeam->cache_3824);
+        pSeam->cache_3824 = FUN_004267d0(pSeam, DAT_01128d94, NULL, NULL);
+        pSeam->version++;
+        FUN_0046f0b0(b, 1, 1, 0);
+
+        h = p->height - 1;
+        b = Patch_GenericMesh(p->width, 3, 2, false, true);
+#line 6062
+        assert( b->patch->def == b->def->patch );
+        pSeam = b->patch->def;
+        pSeam->type_10 |= 0x2000;
+        for (i = 0; i < p->width; i++)
         {
-            brush_t *bD = Patch_GenericMesh(p->width, 3, 2, false, true);
-    #line 6062
-            assert( bD->patch->def == bD->def->patch );
-            patchMesh_t *sd = bD->patch->def;
-            sd->type_10 |= 0x2000;
-            for (int c = 0; c < p->width; c++)
-            {
-                sd->ctrl[c][0].xyz[0] = p->ctrl[c][lastRow].xyz[0];
-                sd->ctrl[c][0].xyz[1] = p->ctrl[c][lastRow].xyz[1];
-                sd->ctrl[c][0].xyz[2] = p->ctrl[c][lastRow].xyz[2];
-                sd->ctrl[c][2].xyz[0] = dup->ctrl[c][lastRow].xyz[0];
-                sd->ctrl[c][2].xyz[1] = dup->ctrl[c][lastRow].xyz[1];
-                sd->ctrl[c][2].xyz[2] = dup->ctrl[c][lastRow].xyz[2];
-                sd->ctrl[c][1].xyz[0] = (sd->ctrl[c][0].xyz[0] + sd->ctrl[c][2].xyz[0]) * 0.5f;
-                sd->ctrl[c][1].xyz[1] = (sd->ctrl[c][0].xyz[1] + sd->ctrl[c][2].xyz[1]) * 0.5f;
-                sd->ctrl[c][1].xyz[2] = (sd->ctrl[c][0].xyz[2] + sd->ctrl[c][2].xyz[2]) * 0.5f;
-            }
-            Patch_CalcBounds(sd, mins, maxs, true);
-            Brush_RebuildBrush((brushdef_t *)sd->cache_3828, mins, maxs);
-            Patch_Naturalize(sd);
-            FUN_0046f0b0(bD, 1, 1, 0);
+            VectorCopy(p->ctrl[i][h].xyz, pSeam->ctrl[i][0].xyz);
+            VectorCopy(dup->ctrl[i][h].xyz, pSeam->ctrl[i][2].xyz);
+            VectorAdd(pSeam->ctrl[i][0].xyz, pSeam->ctrl[i][2].xyz, pSeam->ctrl[i][1].xyz);
+            VectorScale(pSeam->ctrl[i][1].xyz, 0.5f, pSeam->ctrl[i][1].xyz);
         }
+        Patch_CalcBounds(pSeam, vMin, vMax, true);
+        Brush_RebuildBrush((brushdef_t *)pSeam->cache_3828, vMin, vMax);
+        Patch_Naturalize(pSeam);
+        FUN_0046f0b0(b, 1, 1, 0);
     }
     FUN_00432a60(dup);
     if (dup->cache_3824)
