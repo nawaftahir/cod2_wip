@@ -6862,3 +6862,5 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
   - RB_DrawLines3D transform rows in natural order via v[k]->xyz: 1852402 (fn 73); with `float *o0 = xyz[0]` output locals 1852392. Current scrambled order stays.
   - RB_SetShadowCookieCmd: file-local __forceinline / inline setter for constant 45 only, or 44+45: fn grows (whole file 981027). Reverted.
   - R_ImageList_f pool: `/ 1024.0f` for KB, `/ 1048576.0f` for MB, both: inert (front end folds to the same multiply, pool unchanged).
+  - Material_ParseShaderArguments techFlags test: switch on codeSampler (CoD4 shape) 1852003; `arg = &arguments[usedCount++]` 1851747; ++usedCount before the test 1851748.
+  - Parked SSE Skinned: no surface local (modelSurface->surf.xsurf at every call) 908559; no boneOffset local (surface->boneOffset at each use) 908571.
