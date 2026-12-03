@@ -866,7 +866,15 @@ static void R_SkinXSurfaceBlendedDx7Sse(const XSurface *surface, const DObjSkelM
             {
                 const XBlendInfo *blend = (const XBlendInfo *)in;
                 bone = (const DObjSkelMat *)((const byte *)bones + blend->boneOffset);
-                __m128 transformed = R_SkinPositionSse(_mm_load_ps(blend->offset), bone);
+                __m128 matrixValues[4];
+                matrixValues[0] = _mm_load_ps(bone->axis[0]);
+                matrixValues[1] = _mm_load_ps(bone->axis[1]);
+                matrixValues[2] = _mm_load_ps(bone->axis[2]);
+                matrixValues[3] = _mm_load_ps(bone->origin);
+                __m128 blendOffset = _mm_load_ps(blend->offset);
+                __m128 transformed = _mm_add_ps(_mm_add_ps(_mm_mul_ps(matrixValues[0], Vec4SplatX(blendOffset)),
+                    _mm_mul_ps(matrixValues[1], Vec4SplatY(blendOffset))),
+                    _mm_add_ps(_mm_mul_ps(matrixValues[2], Vec4SplatZ(blendOffset)), matrixValues[3]));
                 __m128 weight = _mm_set1_ps((float)blend->boneWeight * (1.0f / 65536.0f));
                 --weights;
                 position = _mm_add_ps(position, _mm_mul_ps(weight, transformed));
