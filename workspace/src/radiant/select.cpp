@@ -102,7 +102,7 @@ struct brush_t
     unsigned char hiddenBrush;
 };
 struct prefab_t { unsigned char pad_00[0xc]; brush_t head; };
-struct trace_t { brush_t *brush; faceInst_t *face; float dist; bool selected; int field_10[3]; };
+struct trace_t { brush_t *brush; faceInst_t *face; float dist; bool selected; float normal[3]; };
 
 extern brush_t selected_brushes;
 extern brush_t active_brushes;
@@ -336,7 +336,7 @@ faceInst_t *FUN_0046e930(const float *dir, const float *origin, int flags, brush
                 return NULL;
             *dist = tr.dist;
             if (normal)
-                OrientationDirToWorld(&orient, (float *)tr.field_10, normal);
+                OrientationDirToWorld(&orient, tr.normal, normal);
         }
         else if (brush->owner->modelInst && (((int *)dword_01233b64)[179] & 0x10000))
         {
@@ -375,12 +375,12 @@ void FUN_0046ea90(const float *origin, const float *dir, int flags, trace_t *t, 
         faceInst_t *hit = FUN_0046e930(dir, origin, flags, brush, &dist, normal);
         if (hit && dist > 0.0f && dist < t->dist)
         {
-            t->field_10[0] = ((int *)normal)[0];
-            t->field_10[1] = ((int *)normal)[1];
-            t->field_10[2] = ((int *)normal)[2];
-            t->face = hit;
+            t->normal[0] = normal[0];
+            t->normal[1] = normal[1];
+            t->normal[2] = normal[2];
             t->dist = dist;
             t->brush = brush;
+            t->face = hit;
             t->selected = selected;
         }
     }
@@ -430,10 +430,10 @@ trace_t FUN_0046eca0(const float *origin, const float *dir, int flags)
         }
         if (pToSelect)
         {
-            t.field_10[0] = 0;
-            t.field_10[1] = 0;
-            t.field_10[2] = 0x3f800000;
-            faceInst_t *face = (faceInst_t *)FUN_00458fa0(origin, dir, pToSelect, &dist, (float *)t.field_10);
+            t.normal[0] = 0;
+            t.normal[1] = 0;
+            t.normal[2] = 1.0f;
+            faceInst_t *face = (faceInst_t *)FUN_00458fa0(origin, dir, pToSelect, &dist, t.normal);
             t.dist = dist;
             t.brush = pToSelect;
             t.face = face;
