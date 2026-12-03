@@ -6874,3 +6874,4 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
   - KEPT R_SkinXSurfaceBlendedSse: `__m128 offsetIn = _mm_load_ps(in->offset)` before the matrixValues fill (Mac inOffsetBoneWeight is the first vertex local): BlendedSse exact. Before normalIn / right before the position transform: inert.
   - Skinned single top-level out (if/else, before or after the surface load) on the exact SSE callees: still shrinks to 0xba (908709..908730).
   - XSurfaceGetVerts (Mac commonBoneMatrix L109 at the top): mat computed before the -1 test 1852580; vert read before boneOffset 1853036; vert read inside each branch 1852595.
+  - R_LoadNodesAndLeafs leaf loop: out[index]/inLeaf[index] 1852994, increments in the for header / separate leaf pointer: inert, inLeaf[index] only 1852995.
