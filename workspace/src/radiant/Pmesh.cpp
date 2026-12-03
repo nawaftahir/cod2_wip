@@ -102,7 +102,7 @@ void BuildTextureVecs(const vec3_t normal, const vec2_t scale, const vec2_t shif
 void FUN_00421150(mesh_t *m);
 int FUN_00421500(mesh_t *m, vec3_t normal);
 void PutMeshOnCurve(mesh_t m);
-mesh_t *SubdivideMesh(mesh_t in, float maxError, float minLength, int *widthTable, int *heightTable);
+mesh_t *FUN_00421980(mesh_t m, float style, float maxError, int *x, int *y);
 mesh_t *RemoveLinearMeshColumnsRows(mesh_t *in, int *originalWidths, int *originalHeights);
 mesh_t *SubdivideMeshQuads(mesh_t *in, float minLength, int maxsize, int widthtable[], int heighttable[], int originalWidths[], int originalHeights[]);
 void Face_FreeArray(face_t *faces, int faceCount);
@@ -815,7 +815,8 @@ mesh_t *FUN_004267d0(patchMesh_t *p, int layer, int *x, int *y)
     }
     else
     {
-        mesh_t *sub = SubdivideMesh(inMesh, (float)p->style_14, 999.0f, x, y);
+        // retail calls SubdivideMesh here; linking it makes ~90 fns stack-align (open, see msvc71-c2.md)
+        mesh_t *sub = FUN_00421980(inMesh, (float)p->style_14, 999.0f, x, y);
         PutMeshOnCurve(*sub);
         FUN_00421150(sub);
         result = RemoveLinearMeshColumnsRows(sub, x, y);
