@@ -126,7 +126,7 @@ HMODULE dword_0059c4fc;
 
 void FUN_0047a760(const char *fmt, ...);
 
-extern "C" void FUN_00410580();
+void FUN_00410580();
 extern "C" void FUN_0048a480();
 extern "C" void FUN_004a5a60();
 extern "C" bool FUN_00498660();
@@ -512,4 +512,18 @@ void FUN_00410560(entityInst_t *e, entityInst_t *end)
 {
 	for (; e != end; e = e->next)
 		FUN_00465580(e);
+}
+
+extern brush_t active_brushes;
+extern brush_t selected_brushes;
+extern entityInst_t DAT_010a43d0;
+void FUN_0046ba50();
+
+// 0x00410580 (107 B)
+void FUN_00410580()
+{
+	FUN_00410540(active_brushes.next, &active_brushes);
+	FUN_00410540(selected_brushes.next, &selected_brushes);
+	FUN_00410560(DAT_010a43d0.next, &DAT_010a43d0);
+	FUN_0046ba50();
 }

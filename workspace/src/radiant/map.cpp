@@ -1719,7 +1719,6 @@ bool FUN_0046ba10(void)
 void FUN_0045af00(brush_t *b);
 void FUN_00465580(entityInst_t *inst);
 
-#if 0
 // 0x0046ba50 (282 B)
 void FUN_0046ba50()
 {
@@ -1738,7 +1737,6 @@ void FUN_0046ba50()
 	FUN_0041d5e0(&selected_brushes, va("%s - active_brushes", "after lost visuals"));
 	FUN_0041d930(&entityInsts, "after lost visuals");
 }
-#endif
 
 // 0x0046bba0 (18 B)
 void FUN_0046bba0(UNKNOWN_0046bba0 *obj, const float *v)
