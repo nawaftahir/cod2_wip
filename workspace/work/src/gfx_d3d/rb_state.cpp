@@ -947,23 +947,23 @@ bool RB_GetViewport(GfxViewport *outViewport)
 // Viewport calculation.
 void RB_UpdateViewportConstants()
 {
-	float renderTargetSize[2];
 	float invRenderTargetSize[2];
+	float renderTargetHeight;
+	float renderTargetWidth;
+	// stand-in: keep viewportCenter/viewportOffset/halfViewportSize unshared at retail's 0x34 frame slots
+	union { float v[2]; struct { volatile float x; float y; } s; } viewportCenter;
+	struct { float x; volatile float y; } viewportOffset;
 	float halfViewportSize[2];
-	float viewportCenter[2];
-	float viewportOffset[2];
-	float normalizedViewport[2];
 	GfxViewport viewport;
 
-	// stand-in: dead inits only set c2's first reference to viewportOffset.
-	viewportOffset[1] = 0.0f;
-	viewportOffset[0] = 0.0f;
 	backEnd.projection2D = 0;
 	backEnd.viewportIsDirty = 1;
-	renderTargetSize[0] = (float)dxState.renderTargetWidth;
-	invRenderTargetSize[0] = 1.0f / renderTargetSize[0];
-	renderTargetSize[1] = (float)dxState.renderTargetHeight;
-	invRenderTargetSize[1] = 1.0f / renderTargetSize[1];
+	renderTargetWidth = (float)dxState.renderTargetWidth;
+	float invW = 1.0f / renderTargetWidth;
+	renderTargetHeight = (float)dxState.renderTargetHeight;
+	float invH = 1.0f / renderTargetHeight;
+	invRenderTargetSize[0] = invW;
+	invRenderTargetSize[1] = invH;
 	if (dxState.viewportBehavior == GFX_USE_VIEWPORT_FULL)
 	{
 		viewport.x = 0;
@@ -973,19 +973,21 @@ void RB_UpdateViewportConstants()
 	}
 	else
 		viewport = backEnd.sceneViewport;
-	normalizedViewport[0] = viewport.width * invRenderTargetSize[0];
-	normalizedViewport[1] = viewport.height * invRenderTargetSize[1];
-	halfViewportSize[0] = normalizedViewport[0] * 0.5f;
-	halfViewportSize[1] = normalizedViewport[1] * 0.5f;
-	viewportOffset[0] = viewport.x * invRenderTargetSize[0];
-	viewportOffset[1] = viewport.y * invRenderTargetSize[1];
-	viewportCenter[0] = halfViewportSize[0] + viewportOffset[0];
-	viewportCenter[1] = halfViewportSize[1] + viewportOffset[1];
+	viewportOffset.x = viewport.width * invW;
+	viewportOffset.y = viewport.height * invH;
+	halfViewportSize[0] = viewportOffset.x * 0.5f;
+	viewportCenter.s.x = halfViewportSize[0];
+	halfViewportSize[1] = viewportOffset.y * 0.5f;
+	viewportOffset.x = viewport.x * invW;
+	float off1 = viewport.y * invH;
+	viewportOffset.y = off1;
+	viewportCenter.s.x = viewportCenter.s.x + viewportOffset.x;
+	viewportCenter.s.y = halfViewportSize[1] + off1;
 	// The retail copy at 1003c0b0 is VectorMA2; this is its only user here.
-	VectorMA2(viewportCenter, 0.5f, invRenderTargetSize, viewportCenter);
-	RB_SetCodeConstant(43, renderTargetSize[0], renderTargetSize[1], invRenderTargetSize[0], invRenderTargetSize[1]);
+	VectorMA2(viewportCenter.v, 0.5f, invRenderTargetSize, viewportCenter.v);
+	RB_SetCodeConstant(43, renderTargetWidth, renderTargetHeight, invW, invH);
 	RB_SetCodeConstant(46, halfViewportSize[0], -halfViewportSize[1], 0.0f, 1.0f);
-	RB_SetCodeConstant(47, viewportCenter[0], viewportCenter[1], 0.0f, 0.0f);
+	RB_SetCodeConstant(47, viewportCenter.v[0], viewportCenter.v[1], 0.0f, 0.0f);
 }
 
 void RB_SetDepthRange(float nearValue, float farValue)
