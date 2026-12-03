@@ -721,12 +721,12 @@ public:
 	}
 
 	float getFOV(long t) {
-		if (time) {
-			assert(startTime);
-			float percent = t / startTime;
-			float temp = startFOV - endFOV;
+		if (field_14) {
+			float percent = (t - startTime) / field_14;
+			if (percent < 0.0) percent = 0; else if (percent > 1.0) percent = 1.0f;
+			float temp = endFOV - startFOV;
 			temp *= percent;
-			fov = startFOV + temp;
+			fov = startFOV + temp; if (percent == 1.0) field_14 = 0;
 		}
 		return fov;
 	}
@@ -1079,7 +1079,6 @@ public:
 		direction[2] = dir[2];
 		return b;
 	}
-/*
 	void draw(bool editMode) {
                 // gcc doesn't allow casting away from bools
                 // why?  I've no idea...
@@ -1091,7 +1090,7 @@ public:
 			}
 		}
 	}
-*/
+
 /*
 	int numSegments() {
 		if (cameraEdit) {
