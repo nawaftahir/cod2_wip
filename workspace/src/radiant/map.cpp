@@ -755,7 +755,7 @@ struct regionBrush_t
 };
 qtexture_s *__fastcall FUN_00440840(char *name);
 brushdef_t *Brush_CreateFromTexdef(eclass_t *ec, const texdef_t *td);
-void FUN_00457dd0(const float *mins, const float *maxs, brushdef_t *def, int flag);
+void Brush_InitSolid(brushdef_t *b, const float mins[3], const float maxs[3], eclass_t *eclass);
 brush_t *FUN_00458440(brushdef_t *def, entity_t *owner);
 void FUN_004671b0(entity_t *owner, brushdef_t *def);
 void Sys_MarkMapModified();
@@ -775,24 +775,24 @@ void AddRegionBrushes()
 	r.mins[1] = dword_00591cdc[1] - 16.0f;
 	r.maxs[1] = dword_00591ce8[1] + 16.0f;
 	brushdef_t *def = Brush_CreateFromTexdef(NULL, &r.td);
-	FUN_00457dd0(r.mins, r.maxs, def, 0);
+	Brush_InitSolid(def, r.mins, r.maxs, 0);
 	DAT_0109febc[0] = FUN_00458440(def, (entity_t *)DAT_012334ec);
 	r.mins[0] = dword_00591ce8[0] - 1.0f;
 	r.maxs[0] = dword_00591ce8[0] + 16.0f;
 	def = Brush_CreateFromTexdef(NULL, &r.td);
-	FUN_00457dd0(r.mins, r.maxs, def, 0);
+	Brush_InitSolid(def, r.mins, r.maxs, 0);
 	DAT_0109febc[1] = FUN_00458440(def, (entity_t *)DAT_012334ec);
 	r.mins[0] = dword_00591cdc[0] - 16.0f;
 	r.maxs[0] = dword_00591ce8[0] + 16.0f;
 	r.mins[1] = dword_00591cdc[1] - 16.0f;
 	r.maxs[1] = dword_00591cdc[1] + 1.0f;
 	def = Brush_CreateFromTexdef(NULL, &r.td);
-	FUN_00457dd0(r.mins, r.maxs, def, 0);
+	Brush_InitSolid(def, r.mins, r.maxs, 0);
 	DAT_0109febc[2] = FUN_00458440(def, (entity_t *)DAT_012334ec);
 	r.mins[1] = dword_00591ce8[1] - 1.0f;
 	r.maxs[1] = dword_00591ce8[1] + 16.0f;
 	def = Brush_CreateFromTexdef(NULL, &r.td);
-	FUN_00457dd0(r.mins, r.maxs, def, 0);
+	Brush_InitSolid(def, r.mins, r.maxs, 0);
 	DAT_0109febc[3] = FUN_00458440(def, (entity_t *)DAT_012334ec);
 	for (int i = 0; i < 4; i++)
 	{
