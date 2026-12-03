@@ -1467,10 +1467,10 @@ skinned:
         return;
     }
     sceneEnt->surfs = (surfaceType_t *)(frontEndDataOut->surfsBuffer + offset);
-    sceneEnt->surfCount = surfaceCount;
     memcpy(sceneEnt->surfs, surfBuffer, size);
+    sceneEnt->surfCount = surfaceCount;
     if (r_xdebug->current.integer)
-        R_DebugModelSurfaces(sceneEnt, ent, sceneEnt->u.obj);
+        R_DebugModelSurfaces(sceneEnt, ent, obj);
     if (boneCount == 1)
     {
         SkinRigidXModelCmd command;
@@ -1482,8 +1482,10 @@ skinned:
     }
     else
     {
-        for (int index = 0; index < sceneEnt->surfCount; ++index)
-            skinCmd.matOffset[index] = (byte)ri.DObjGetMatOffset(sceneEnt->u.obj, surfaces[index].modelIndex);
+        // stand-in: keep obj loaded once before loop without inflating obj stack-slot weight
+        const DObj *loopObj = *(const DObj *const volatile *)&obj;
+        for (int index = 0; index < surfaceCount; ++index)
+            skinCmd.matOffset[index] = (byte)ri.DObjGetMatOffset(loopObj, surfaces[index].modelIndex);
         skinCmd.surfs = sceneEnt->surfs;
         skinCmd.e = ent;
         skinCmd.mat = boneMatrix;
