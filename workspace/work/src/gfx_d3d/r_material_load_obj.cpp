@@ -502,7 +502,9 @@ Bool Material_UsingTechnique(unsigned int techType)
 
 static Bool Material_MatchToken(const char **text, const char *match)
 {
-    return Com_MatchToken(text, match, 1) != 0;
+    if (Com_MatchToken(text, match, 1))
+        return 1;
+    return 0;
 }
 
 // PINNED10018370: exact bracketed index, not a range or an optional suffix.
@@ -574,8 +576,7 @@ static MtlParseSuccess Material_ParseRuleSetCondition(const char **text, const c
     MtlParseSuccess result;
     if (!strcmp(token, "default"))
     {
-        int matched = Material_MatchToken(text, ":") != 0;
-        return static_cast<MtlParseSuccess>((matched - 1) & MTL_PARSE_ERROR);
+        return Material_MatchToken(text, ":") ? MTL_PARSE_SUCCESS : MTL_PARSE_ERROR;
     }
     result = Material_ParseRuleSetConditionTest(text, token, rule);
     if (result == MTL_PARSE_SUCCESS)
