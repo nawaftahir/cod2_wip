@@ -343,13 +343,13 @@ int R_MarkFragments(vec3_t *points, const float *origin, vec3_t *axis, float rad
             outVerts = &verts[returnedPoints];
             if (R_AddMarkFragment(clipPoints, normals, dists, maxPoints - returnedPoints, outVerts, fragment) < 0)
                 continue;
-            for (pointIndex = 0; pointIndex < fragment->pointCount; ++pointIndex)
+            for (pointIndex = 0; pointIndex < fragment->pointCount; ++pointIndex, ++outVerts)
             {
-                VectorSubtract(outVerts[pointIndex].xyz, origin, delta);
-                outVerts[pointIndex].texCoord[0] = DotProduct(delta, axis[1]) * texCoordScale + 0.5f;
-                outVerts[pointIndex].texCoord[1] = DotProduct(delta, axis[2]) * texCoordScale + 0.5f;
-                Vec3Cross(outVerts[pointIndex].normal, axis[1], outVerts[pointIndex].binormal);
-                Vec3Cross(outVerts[pointIndex].binormal, outVerts[pointIndex].normal, outVerts[pointIndex].tangent);
+                VectorSubtract(outVerts->xyz, origin, delta);
+                outVerts->texCoord[0] = DotProduct(delta, axis[1]) * texCoordScale + 0.5f;
+                outVerts->texCoord[1] = DotProduct(delta, axis[2]) * texCoordScale + 0.5f;
+                Vec3Cross(outVerts->normal, axis[1], outVerts->binormal);
+                Vec3Cross(outVerts->binormal, outVerts->normal, outVerts->tangent);
             }
             fragment->markMaterial = markMaterial;
             fragment->lmapIndex = surfaces[surfIndex]->lightmapIndex;
