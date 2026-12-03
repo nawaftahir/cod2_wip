@@ -1034,29 +1034,31 @@ static void R_SkinXSurfaceSkinned(GfxModelSkinnedSurface *modelSurface, const DO
     int boneOffset = surface->boneOffset;
     if (r_rendererInUse->current.integer == 2)
     {
-        GfxVertexDx7 *out = (GfxVertexDx7 *)(modelSurface->skinnedCachedOffset >= 0 ? (void *)(lockAddr + modelSurface->skinnedCachedOffset) : modelSurface->skinnedVert.variant);
+        GfxVertexDx7 *out = (GfxVertexDx7 *)(modelSurface->skinnedCachedOffset >= 0
+            ? lockAddr + modelSurface->skinnedCachedOffset : modelSurface->skinnedVert.variant);
         if (boneOffset == -1)
         {
             if (sys_SSE->current.enabled && r_sse_skinning->current.enabled)
-                R_SkinXSurfaceBlendedDx7Sse(surface, bones, (GfxVertexDx7 *)out);
+                R_SkinXSurfaceBlendedDx7Sse(surface, bones, out);
             else
-                R_SkinXSurfaceBlendedDx7(surface, bones, (GfxVertexDx7 *)out);
+                R_SkinXSurfaceBlendedDx7(surface, bones, out);
         }
         else
-            R_SkinXSurfaceRigidDx7(surface, bones, boneOffset, (GfxVertexDx7 *)out);
+            R_SkinXSurfaceRigidDx7(surface, bones, boneOffset, out);
     }
     else
     {
-        GfxVertex *out = (GfxVertex *)(modelSurface->skinnedCachedOffset >= 0 ? (void *)(lockAddr + modelSurface->skinnedCachedOffset) : modelSurface->skinnedVert.variant);
+        GfxVertex *out = (GfxVertex *)(modelSurface->skinnedCachedOffset >= 0
+            ? lockAddr + modelSurface->skinnedCachedOffset : modelSurface->skinnedVert.variant);
         if (boneOffset == -1)
         {
             if (sys_SSE->current.enabled && r_sse_skinning->current.enabled)
-                R_SkinXSurfaceBlendedSse(surface, bones, (GfxVertex *)out);
+                R_SkinXSurfaceBlendedSse(surface, bones, out);
             else
-                R_SkinXSurfaceBlended(surface, bones, (GfxVertex *)out);
+                R_SkinXSurfaceBlended(surface, bones, out);
         }
         else
-            R_SkinXSurfaceRigid(bones, boneOffset, surface, (GfxVertex *)out);
+            R_SkinXSurfaceRigid(bones, boneOffset, surface, out);
     }
 }
 
@@ -1484,6 +1486,8 @@ skinned:
     sceneEnt->surfs = (surfaceType_t *)(frontEndDataOut->surfsBuffer + offset);
     memcpy(sceneEnt->surfs, surfBuffer, size);
     sceneEnt->surfCount = surfaceCount;
+    // stand-in: obj reloaded once for the tail, as retail keeps it in a register
+    const DObj *loopObj = *(const DObj *const volatile *)&obj;
     if (r_xdebug->current.integer)
         R_DebugModelSurfaces(sceneEnt, ent, obj);
     if (boneCount == 1)
@@ -1497,8 +1501,6 @@ skinned:
     }
     else
     {
-        // stand-in: keep obj loaded once before loop without inflating obj stack-slot weight
-        const DObj *loopObj = *(const DObj *const volatile *)&obj;
         for (int index = 0; index < surfaceCount; ++index)
             skinCmd.matOffset[index] = (byte)ri.DObjGetMatOffset(loopObj, surfaces[index].modelIndex);
         skinCmd.surfs = sceneEnt->surfs;
