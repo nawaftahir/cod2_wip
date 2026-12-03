@@ -1477,6 +1477,8 @@ skinned:
     sceneEnt->surfs = (surfaceType_t *)(frontEndDataOut->surfsBuffer + offset);
     memcpy(sceneEnt->surfs, surfBuffer, size);
     sceneEnt->surfCount = surfaceCount;
+    // stand-in: obj reloaded once for the tail, as retail keeps it in a register
+    const DObj *loopObj = *(const DObj *const volatile *)&obj;
     if (r_xdebug->current.integer)
         R_DebugModelSurfaces(sceneEnt, ent, obj);
     if (boneCount == 1)
@@ -1490,8 +1492,6 @@ skinned:
     }
     else
     {
-        // stand-in: keep obj loaded once before loop without inflating obj stack-slot weight
-        const DObj *loopObj = *(const DObj *const volatile *)&obj;
         for (int index = 0; index < surfaceCount; ++index)
             skinCmd.matOffset[index] = (byte)ri.DObjGetMatOffset(loopObj, surfaces[index].modelIndex);
         skinCmd.surfs = sceneEnt->surfs;
