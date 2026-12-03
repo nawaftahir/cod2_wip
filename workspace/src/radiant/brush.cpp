@@ -1817,7 +1817,7 @@ brushdef_t *FUN_00458eb0(brushdef_t *b)
 
 
 // 0x00458fa0 (610 B): Q3 Brush_Ray, ray start in eax, dir in ebx
-faceRender_t *FUN_00458fa0(brush_t *b, const float *origin, const float *dir, float *dist, float *outNormal)
+faceRender_t *FUN_00458fa0(const float *origin, const float *dir, brush_t *b, float *dist, float *outNormal)
 {
     vec3_t p1, p2;
     VectorCopy(origin, p1);

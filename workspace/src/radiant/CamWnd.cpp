@@ -171,7 +171,7 @@ extern HWND dword_010bcd58;
 
 class CCamWnd;
 void __stdcall FUN_00405380(CCamWnd *camera);
-faceRender_t *FUN_00458fa0(brush_t *b, const float *origin, const float *dir, float *dist, float *outNormal);
+faceRender_t *FUN_00458fa0(const float *origin, const float *dir, brush_t *b, float *dist, float *outNormal);
 
 struct plane_t
 {
@@ -435,7 +435,7 @@ void __stdcall FUN_00403610(CCamWnd *cam, int up)
         bestd = 262144.0f;
     for (b = active_brushes.next; b != &active_brushes; b = b->next)
     {
-        if (!FUN_00458fa0(b, start, dir, &d, 0))
+        if (!FUN_00458fa0(start, dir, b, &d, 0))
             continue;
         if (up)
         {

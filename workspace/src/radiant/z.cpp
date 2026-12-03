@@ -74,7 +74,7 @@ void FUN_004623e0(int buttons, int x, int y, float *origin, float *dir);
 int R_Add3DLine(GfxPointVertex *verts, const float *p1, const float *p2, const void *color, int width, int vertCount, int maxVertCount);
 int FUN_0040bf80(float x0, float y0, float x1, float y1, const void *color, int width, int vertCount, int maxVertCount, GfxPointVertex *verts);
 struct faceRender_t;
-faceRender_t *FUN_00458fa0(brush_t *b, const float *origin, const float *dir, float *dist, float *outNormal);
+faceRender_t *FUN_00458fa0(const float *origin, const float *dir, brush_t *b, float *dist, float *outNormal);
 bool FUN_0045d090(const brushdef_t *b, float *color, const float *defaultColor);
 void OrientationPosToWorldPos(float *orient, float *pos, float *out);
 
@@ -327,10 +327,10 @@ void Z_Draw(void)
 		if (def->mins[0] < z.origin[0] && def->maxs[0] > z.origin[0]
 			&& def->mins[1] < z.origin[1] && def->maxs[1] > z.origin[1])
 		{
-			if (FUN_00458fa0(b, hi, dirDown, &tTop, NULL))
+			if (FUN_00458fa0(hi, dirDown, b, &tTop, NULL))
 			{
 				tTop = 131072.0f - tTop;
-				if (FUN_00458fa0(b, lo, dirUp, &tBottom, NULL))
+				if (FUN_00458fa0(lo, dirUp, b, &tBottom, NULL))
 				{
 					tBottom = tBottom - 131072.0f;
 					assert(b->owner);
@@ -370,10 +370,10 @@ void Z_Draw(void)
 			if (def->mins[0] < z.origin[0] && def->maxs[0] > z.origin[0]
 				&& def->mins[1] < z.origin[1] && def->maxs[1] > z.origin[1])
 			{
-				if (FUN_00458fa0(b, hi, dirDown, &tTop, NULL))
+				if (FUN_00458fa0(hi, dirDown, b, &tTop, NULL))
 				{
 					tTop = 131072.0f - tTop;
-					if (FUN_00458fa0(b, lo, dirUp, &tBottom, NULL))
+					if (FUN_00458fa0(lo, dirUp, b, &tBottom, NULL))
 					{
 						tBottom = tBottom - 131072.0f;
 						assert(b->owner);

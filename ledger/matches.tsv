@@ -1705,7 +1705,7 @@ addr	size	source	symbol	name	tag
 0x00458d40	113	src/radiant/brush.cpp	?BrushDef_MemorySize@@YAHPBUbrushdef_t@@@Z	BrushDef_MemorySize	SUPPORTED
 0x00458dc0	225	src/radiant/brush.cpp	?FUN_00458dc0@@YAPAUbrushdef_t@@PBU1@@Z	FUN_00458dc0	UNNAMED
 0x00458eb0	239	src/radiant/brush.cpp	?FUN_00458eb0@@YAPAUbrushdef_t@@PAU1@@Z	FUN_00458eb0	UNNAMED
-0x00458fa0	610	src/radiant/brush.cpp	?FUN_00458fa0@@YAPAUfaceRender_t@@PAUbrush_t@@PBM1PAM2@Z	FUN_00458fa0	UNNAMED
+0x00458fa0	610	src/radiant/brush.cpp	?FUN_00458fa0@@YAPAUfaceRender_t@@PBM0PAUbrush_t@@PAM2@Z	FUN_00458fa0	UNNAMED
 0x00459210	171	src/radiant/brush.cpp	?FUN_00459210@@YAXPAUbrush_t@@0@Z	FUN_00459210	SUPPORTED
 0x004592c0	36	src/radiant/brush.cpp	?FUN_004592c0@@YA_NPAUbrush_t@@@Z	FUN_004592c0	SUPPORTED
 0x004592f0	194	src/radiant/brush.cpp	?FUN_004592f0@@YAXPAUbrush_t@@@Z	FUN_004592f0	SUPPORTED
@@ -1937,6 +1937,7 @@ addr	size	source	symbol	name	tag
 0x0046e460	50	src/radiant/qe3.cpp	?FUN_0046e460@@YAHPBD@Z	FUN_0046e460	UNNAMED
 0x0046e4a0	55	src/radiant/select.cpp	?FUN_0046e4a0@@YAXXZ	FUN_0046e4a0	SUPPORTED
 0x0046e4e0	51	src/radiant/select.cpp	?FUN_0046e4e0@@YAXH@Z	FUN_0046e4e0	SUPPORTED
+0x0046e930	346	src/radiant/select.cpp	?FUN_0046e930@@YAPAUfaceInst_t@@PBM0HPAUbrush_t@@PAM2@Z	FUN_0046e930	UNNAMED
 0x0046f0b0	522	src/radiant/select.cpp	?FUN_0046f0b0@@YAXPAUbrush_t@@_N11@Z	Select_Brush	SUPPORTED
 0x0046f2c0	367	src/radiant/select.cpp	?FUN_0046f2c0@@YAXPAUbrush_t@@@Z	FUN_0046f2c0	SUPPORTED
 0x0046f430	188	src/radiant/select.cpp	?FUN_0046f430@@YAXPAUbrush_t@@@Z	FUN_0046f430	SUPPORTED

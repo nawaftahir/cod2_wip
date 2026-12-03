@@ -228,7 +228,7 @@ bool FUN_00465d80(entity_t *ent, const char *key);
 char *ValueForKey(epair_t *&e, const char *key);
 bool FUN_00436bc0(const float *tri0, const float *org, int mode, const float *tri1, const float *pt, const float *nrm, float *outT, float *outU, float *outV);
 bool FUN_00436dc0(const float *origin, const float *dir, patch_t *patch, float *dist, int *row, int *col, unsigned char *hitInfo, float *normal);
-faceRender_t *FUN_00458fa0(brush_t *b, const float *origin, const float *dir, float *dist, float *outNormal);
+faceRender_t *FUN_00458fa0(const float *origin, const float *dir, brush_t *b, float *dist, float *outNormal);
 bool FUN_0045b420(brush_t *b);
 int PlaneFromPoints(float plane[4], const float a[3], const float b[3], const float c[3]);
 void FUN_0046fbe0(bool bDeselectFaces);
@@ -317,7 +317,7 @@ faceInst_t *FUN_0046e930(const float *dir, const float *origin, int flags, brush
     float ldir[3], lorg[3];
     trace_t tr;
 
-    faceInst_t *hit = (faceInst_t *)FUN_00458fa0(brush, origin, dir, dist, normal);
+    faceInst_t *hit = (faceInst_t *)FUN_00458fa0(origin, dir, brush, dist, normal);
     if (hit)
     {
         if (brush->patch)
@@ -433,7 +433,7 @@ trace_t FUN_0046eca0(const float *origin, const float *dir, int flags)
             t.field_10[0] = 0;
             t.field_10[1] = 0;
             t.field_10[2] = 0x3f800000;
-            faceInst_t *face = (faceInst_t *)FUN_00458fa0(pToSelect, origin, dir, &dist, (float *)t.field_10);
+            faceInst_t *face = (faceInst_t *)FUN_00458fa0(origin, dir, pToSelect, &dist, (float *)t.field_10);
             t.dist = dist;
             t.brush = pToSelect;
             t.face = face;
