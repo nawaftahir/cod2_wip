@@ -3478,11 +3478,7 @@ extern int dword_011298dc, dword_011298e0, dword_011298e4, dword_011298e8;
 extern void *dword_011298ec;
 extern float color_011297a8[4];
 extern float color_011297b8[4];
-extern void (*FUN_0059c394)(const float *);
-extern void (*FUN_0059c3c4)(int, const float *, float, int);
-extern void (*FUN_0059c454)(const float *, const float (*)[3], float);
-extern void (*FUN_0059c478)(void);
-extern void (*FUN_0059c47c)(void);
+extern int dword_01129890;
 extern float g_vSelectionColor[4];
 void FUN_0040bff0(void);
 void FUN_0040c210(void);
@@ -3490,161 +3486,235 @@ void FUN_0040c4a0(float (*xyzw)[4]);
 void FUN_00436690(void);
 void FUN_0045d7f0(brush_t *b, int view, int a, int b2, int c, int d, const unsigned *color, int width, int flag);
 void FUN_0045f7e0(void);
-void FUN_00450d90(int nDim1, int nDim2, CXYWnd *wnd, const float *p1, const float *p2);
 void ExpandBounds(const float addedmins[3], const float addedmaxs[3], float mins[3], float maxs[3]);
 
 // 0x004520d0: paints the whole 2D view
-#line 3855
 void CXYWnd::XY_Draw()
 {
+    float axes[3][3];
+    float mins[3], maxs[3];
+    float col[4];
+    unsigned color;
+    float vMinBounds[3], vMaxBounds[3];
+    bool bFixedSize;
+
     if (!active_brushes.next)
         return;
-    int nDim1 = (m_nViewType == YZ) ? 1 : 0;
-    int nDim2 = (m_nViewType == XY) ? 1 : 2;
-    int nDim3 = 3 - nDim1 - nDim2;
-    float axes[3][3] = {};
+
+    int nDim1 = (m_nViewType == YZ);
+    int nDim2 = (m_nViewType != XY) + 1;
+    int nDim3 = 3 - nDim2 - nDim1;
+    axes[0][nDim1] = 0;
+    axes[0][nDim2] = 0;
     axes[0][nDim3] = 1.0f;
     axes[1][nDim1] = -1.0f;
+    axes[1][nDim2] = 0;
+    axes[1][nDim3] = 0;
+    axes[2][nDim1] = 0;
     axes[2][nDim2] = 1.0f;
-    (*FUN_0059c454)(m_vOrigin, axes, m_fScale);
+    axes[2][nDim3] = 0;
+    re.SetupZ(m_vOrigin, axes[0], m_fScale);
     XY_DrawGrid();
 
+    float scale = 0.5f / m_fScale;
+    float w = (float)m_nWidth * scale;
+    float h = (float)m_nHeight * scale;
+    mins[0] = m_vOrigin[nDim1] - w;
+    maxs[0] = w + m_vOrigin[nDim1];
+    mins[1] = m_vOrigin[nDim2] - h;
+    maxs[1] = h + m_vOrigin[nDim2];
     FUN_00451e00();
 
-    int *frame = (int *)dword_01233b64;
-    int lineWidthA = frame[160] ? 3 : 30;
-    int lineWidthB = frame[161] ? 3 : 30;
-    (*FUN_0059c478)();
-    for (brush_t *b = active_brushes.next; b != &active_brushes; b = b->next)
+    int material1;
+    int mode1;
+    int material2;
+    int mode2;
+    if (dword_01233b64->m_b2dTextured)
     {
-        const float *mn = (const float *)((char *)b->def + 0x20);
-        if (mn[nDim1] > field_b8[0] || mn[nDim2] > field_b8[1])
-            continue;
-        if (FUN_0044f5d0(b))
-            continue;
-        unsigned color[4];
-        FUN_00451c00(b, color);
-        FUN_0045d7f0(b, m_nViewType, lineWidthA, 30, lineWidthB, 30, color, 1, 0);
-        DrawLight_Classname(b, m_nViewType, m_fScale, g_colors[2]);
-    }
-    FUN_0040bff0();
-    (*FUN_0059c47c)();
-    if (!(*(unsigned char *)0x1129890 & 0x40))
-        XY_DrawBlockGrid();
-
-    float col[4];
-    if (!g_bRotateMode)
-    {
-        if (!byte_0109fe64)
-        {
-            col[0] = color_011297a8[0];
-            col[1] = color_011297a8[1];
-            col[2] = color_011297a8[3];
-            col[3] = color_011297a8[2];
-        }
-        else
-        {
-            col[0] = 0.1f;
-            col[1] = 0.8f;
-            col[2] = 1.0f;
-            col[3] = 0.1f;
-        }
+        material1 = 0;
+        mode1 = 3;
     }
     else
+    {
+        material1 = (int)dword_011298c8;
+        mode1 = 30;
+    }
+    if (dword_01233b64->m_b2dMeshTextured)
+    {
+        material2 = 0;
+        mode2 = 3;
+    }
+    else
+    {
+        material2 = (int)dword_011298c8;
+        mode2 = 30;
+    }
+
+    brush_t *brush;
+    re.BeginBrushes();
+    for (brush = active_brushes.next; brush != &active_brushes; brush = brush->next)
+    {
+        if (brush->def->mins[nDim1] > maxs[0] || brush->def->mins[nDim2] > maxs[1]
+            || brush->def->maxs[nDim1] < mins[0] || brush->def->maxs[nDim2] < mins[1])
+            continue;
+        if (FUN_0044f5d0(brush))
+            continue;
+        FUN_00451c00(brush, &color);
+        FUN_0045d7f0(brush, m_nViewType, material1, mode1, material2, mode2, &color, 1, 0);
+        DrawLight_Classname(brush, m_nViewType, m_fScale, col);
+    }
+    FUN_0040bff0();
+    re.EndBrushes();
+
+    if (!(dword_01129890 & 0x40))
+        XY_DrawBlockGrid();
+
+    if (g_bRotateMode)
     {
         col[0] = 0.8f;
         col[1] = 0.1f;
         col[2] = 0.9f;
         col[3] = 1.0f;
     }
-    unsigned color;
-    (*FUN_0059c468)(col, &color);
-    float selMins[3] = { 131072.0f, 131072.0f, 131072.0f };
-    float selMaxs[3] = { -131072.0f, -131072.0f, -131072.0f };
-    bool anyOrigin = false;
-    (*FUN_0059c3c4)(2, (const float *)0x53dc54, 1.0f, 0);
-    (*FUN_0059c478)();
-    for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
+    else if (g_bScaleMode)
     {
-        int width = frame[153] != 0 ? 2 : 1;
-        FUN_0045d7f0(b, m_nViewType, lineWidthA, 30, lineWidthB, 30, &color, width, 0);
-        DrawLight_Classname(b, m_nViewType, m_fScale, col);
-        assert(b->owner->def == b->def->owner);
-        entity_t *ent = b->owner->def;
-        unsigned flags = ent->eclass->flags;
-        if (flags & 1)
-            DrawLight_Radius(b, 1, &color);
-        else if (flags & 0x20)
-            DrawLight_ConeHeight(b, 1, &color);
-        else if (flags & 0xc0)
-            DrawLight_ConeHeight(b, width, &color);
+        col[0] = 0.1f;
+        col[1] = 0.8f;
+        col[2] = 0.1f;
+        col[3] = 1.0f;
+    }
+    else
+    {
+        col[0] = color_011297a8[0];
+        col[1] = color_011297a8[1];
+        col[2] = color_011297a8[2];
+        col[3] = color_011297a8[3];
+    }
+    re.ColorToBytes(col, &color);
+
+    vMinBounds[0] = vMinBounds[1] = vMinBounds[2] = 131072.0f;
+    vMaxBounds[0] = vMaxBounds[1] = vMaxBounds[2] = -131072.0f;
+    bFixedSize = false;
+    re.ClearScreen(2, colorBlack, 1.0f, 0);
+    re.BeginBrushes();
+    for (brush = selected_brushes.next; brush != &selected_brushes; brush = brush->next)
+    {
+        FUN_0045d7f0(brush, m_nViewType, material1, mode1, material2, mode2, &color, (dword_01233b64->m_bThickLines != 0) + 1, 1);
+        DrawLight_Classname(brush, m_nViewType, m_fScale, col);
+#line 3855
+        assert(brush->owner->def == brush->def->owner);
+        xyEclass_t *eclass = brush->owner->def->eclass;
+        if (eclass->flags & 1)
+            DrawLight_Radius(brush, 1, &color);
+        else if (eclass->flags & 0x20)
+            DrawLight_ConeHeight(brush, 1, &color);
+        else if (eclass->flags & 0xc0)
+            DrawLight_ConeHeight(brush, (dword_01233b64->m_bThickLines != 0) + 1, &color);
         else
-            DrawLight_Color(b, width);
-        if (!anyOrigin)
+            DrawLight_Color(brush, (dword_01233b64->m_bThickLines != 0) + 1);
+        if (!bFixedSize)
         {
-            if (b->owner->def)
-                anyOrigin = true;
-            if (frame[143])
-                ExpandBounds((const float *)((char *)b->def + 0x20), (const float *)((char *)b->def + 0x2c), selMins, selMaxs);
+            if (eclass->field_08)
+                bFixedSize = true;
+            if (dword_01233b64->m_bSizePaint)
+                ExpandBounds(brush->def->mins, brush->def->maxs, vMinBounds, vMaxBounds);
         }
     }
-    for (brush_t *b = active_brushes.next; b != &active_brushes; b = b->next)
+
+    for (brush = active_brushes.next; brush != &active_brushes; brush = brush->next)
     {
-        const float *mn = (const float *)((char *)b->def + 0x20);
-        if (mn[nDim1] > field_b8[0] || mn[nDim2] > field_b8[1])
+        if (brush->def->mins[nDim1] > maxs[0] || brush->def->mins[nDim2] > maxs[1]
+            || brush->def->maxs[nDim1] < mins[0] || brush->def->maxs[nDim2] < mins[1])
             continue;
-        entity_t *ent = b->owner->def;
-        if ((((char *)ent->eclass)[352] & 0xc0) == 0)
+        if (brush->hiddenBrush || FUN_0044f630(brush->def))
+            continue;
+        entity_t *e = brush->owner->def;
+        if (e->eclass->flags & 0xc0)
         {
-            const char *name = ValueForKey(*(epair_t **)((char *)ent + 100), "targetname");
-            if (!memcmp(name, "badplace", 9))
-                DrawLight_Color(b, frame[153] != 0 ? 2 : 1);
-            if (!memcmp(name, "heading", 8))
-                DrawLight_Color(b, frame[153] != 0 ? 2 : 1);
+            FUN_00451c00(brush, &color);
+            DrawLight_ConeHeight(brush, 1, &color);
         }
         else
         {
-            unsigned c4[4];
-            FUN_00451c00(b, c4);
-            DrawLight_ConeHeight(b, 1, c4);
+            const char *name = ValueForKey((epair_t *&)e->epairs, "targetname");
+            if (!memcmp(name, "badplace", 9))
+                DrawLight_Color(brush, (dword_01233b64->m_bThickLines != 0) + 1);
+            if (!memcmp(name, "heading", 8))
+                DrawLight_Color(brush, (dword_01233b64->m_bThickLines != 0) + 1);
         }
     }
-    (*FUN_0059c394)(color_011297b8);
-    (*FUN_0059c47c)();
-    (*FUN_0059c394)(NULL);
-    if (frame[155])
+
+    col[0] = color_011297b8[0];
+    col[1] = color_011297b8[1];
+    col[2] = color_011297b8[2];
+    col[3] = 1.0f;
+    re.field_94(col);
+    re.EndBrushes();
+    re.field_94(NULL);
+
+    if (dword_01233b64->m_bTolerantWeld)
         FUN_00436690();
-    if (!anyOrigin && !g_bRotateMode && !byte_0109fe64 && selected_brushes.next != &selected_brushes && frame[143])
-        FUN_00450d90(nDim1, nDim2, this, selMins, selMaxs);
+
+    if (!bFixedSize && !RotateMode() && !ScaleMode() && selected_brushes.next != &selected_brushes
+        && dword_01233b64->m_bSizePaint)
+        DrawConnectionArrow(nDim1, nDim2, this, vMinBounds, vMaxBounds);
     FUN_0040c210();
 
-    if (dword_011298ec == (void *)0x44c620 && (dword_011298b0 == 5 || dword_011298b0 == 14 || dword_011298b0 == 15 || dword_011298b0 == 16 || dword_011298b0 == 17))
+    if (dword_011298ec == (void *)FUN_0044c620 && (dword_011298b0 == 5 || dword_011298b0 == 14 || dword_011298b0 == 15
+        || dword_011298b0 == 16 || dword_011298b0 == 17))
     {
-        float p0[3], p1[3];
-        int x0 = dword_011298dc < dword_011298e0 ? dword_011298dc : dword_011298e0;
-        int x1 = dword_011298dc < dword_011298e0 ? dword_011298e0 : dword_011298dc;
-        int y0 = dword_011298e4 < dword_011298e8 ? dword_011298e4 : dword_011298e8;
-        int y1 = dword_011298e4 < dword_011298e8 ? dword_011298e8 : dword_011298e4;
-        XY_ToPoint(x0, y0, p0);
-        p0[nDim3] = 2048.0f;
+        int x1, x2, y1, y2;
+        if (dword_011298dc < dword_011298e0)
+        {
+            x1 = dword_011298dc;
+            x2 = dword_011298e0;
+        }
+        else
+        {
+            x1 = dword_011298e0;
+            x2 = dword_011298dc;
+        }
+        if (dword_011298e4 < dword_011298e8)
+        {
+            y1 = dword_011298e4;
+            y2 = dword_011298e8;
+        }
+        else
+        {
+            y1 = dword_011298e8;
+            y2 = dword_011298e4;
+        }
+        float p1[3], p2[3];
         XY_ToPoint(x1, y1, p1);
-        p1[nDim3] = 2048.0f;
+        if (m_nViewType == XY)
+            p1[2] = 131072.0f;
+        else if (m_nViewType == YZ)
+            p1[0] = 131072.0f;
+        else
+            p1[1] = 131072.0f;
+        XY_ToPoint(x2, y2, p2);
+        if (m_nViewType == XY)
+            p2[2] = 131072.0f;
+        else if (m_nViewType == YZ)
+            p2[0] = 131072.0f;
+        else
+            p2[1] = 131072.0f;
         float quad[4][4];
-        quad[0][nDim1] = p0[nDim1];
-        quad[0][nDim2] = p0[nDim2];
-        quad[0][nDim3] = 2048.0f;
+        quad[0][nDim1] = p1[nDim1];
+        quad[0][nDim2] = p1[nDim2];
+        quad[0][nDim3] = 131072.0f;
         quad[0][3] = 1.0f;
-        quad[1][nDim1] = p0[nDim1];
-        quad[1][nDim2] = p1[nDim2];
-        quad[1][nDim3] = 2048.0f;
+        quad[1][nDim1] = p1[nDim1];
+        quad[1][nDim2] = p2[nDim2];
+        quad[1][nDim3] = 131072.0f;
         quad[1][3] = 1.0f;
-        quad[2][nDim1] = p1[nDim1];
-        quad[2][nDim2] = p1[nDim2];
-        quad[2][nDim3] = 2048.0f;
+        quad[2][nDim1] = p2[nDim1];
+        quad[2][nDim2] = p2[nDim2];
+        quad[2][nDim3] = 131072.0f;
         quad[2][3] = 1.0f;
-        quad[3][nDim1] = p1[nDim1];
-        quad[3][nDim2] = p0[nDim2];
-        quad[3][nDim3] = 2048.0f;
+        quad[3][nDim1] = p2[nDim1];
+        quad[3][nDim2] = p1[nDim2];
+        quad[3][nDim3] = 131072.0f;
         quad[3][3] = 1.0f;
         FUN_0040c4a0(quad);
     }
