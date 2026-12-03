@@ -822,7 +822,7 @@ extern bool DAT_0058fbed;
 
 void FUN_0045e0b0(brushdef_t *b);
 void FUN_0045a220(brushdef_t *b, bool snap);
-void FUN_00475350();
+void SetupVertexSelection();
 void Sys_MarkMapModified();
 void FUN_00443f50(brushdef_t *brush);
 void FUN_004433b0();
@@ -858,7 +858,7 @@ void FUN_0046ff10(const texdef_t *td, bool flags)
         brushdef_t *d = selFace.brush->def;
         FUN_0045a220(d, false);
         if (DAT_011298b0 == 1 || DAT_011298b0 == 2)
-            FUN_00475350();
+            SetupVertexSelection();
         Sys_MarkMapModified();
         d->version++;
         FUN_0045e0b0(selFace.brush->def);
@@ -903,7 +903,7 @@ void FUN_004702d0(const texdef_t *td)
         brushdef_t *d = selFace.brush->def;
         FUN_0045a220(d, true);
         if (DAT_011298b0 == 1 || DAT_011298b0 == 2)
-            FUN_00475350();
+            SetupVertexSelection();
         Sys_MarkMapModified();
         d->version++;
         FUN_0045e0b0(selFace.brush->def);
@@ -948,7 +948,7 @@ void FUN_00470690(int size)
         brushdef_t *d = selFace.brush->def;
         FUN_0045a220(d, true);
         if (DAT_011298b0 == 1 || DAT_011298b0 == 2)
-            FUN_00475350();
+            SetupVertexSelection();
         Sys_MarkMapModified();
         d->version++;
         FUN_0045e0b0(selFace.brush->def);
@@ -1024,7 +1024,7 @@ void FUN_00470c00(float mid[3]);
 void FUN_0045f340(brush_t *b, float *matrix, int a, int c, float d, bool flip, float *origin);
 void FUN_00470c50(float *mid);
 struct patchMesh_t; void FUN_0042f840(patchMesh_t *p, const float *center, const float *scale, bool bRebuild);
-void FUN_00475350();
+void SetupVertexSelection();
 void FUN_0045a220(brushdef_t *b, bool snap);
 bool FUN_0044f5d0(brush_t *b);
 void AxisClear(float axis[3][3]);
@@ -1143,7 +1143,7 @@ void FUN_00470d80(float x, float y, float z)
             }
             FUN_0045a220(b->def, false);
             if (g_qeglobals.d_select_mode == 1 || g_qeglobals.d_select_mode == 2)
-                FUN_00475350();
+                SetupVertexSelection();
             Sys_MarkMapModified();
             b->def->version++;
         }
@@ -1447,7 +1447,7 @@ void FUN_00471530()
     g_nUpdateBits = -1;
 }
 
-void FUN_00467240(brushdef_t *b); void FUN_004671b0(entity_t *owner, brushdef_t *b); void FUN_0045a220(brushdef_t *b, bool bSnap); void FUN_00475350(); void Brush_RemoveFromEntity(brush_t *b, entity_t *owner);
+void FUN_00467240(brushdef_t *b); void FUN_004671b0(entity_t *owner, brushdef_t *b); void FUN_0045a220(brushdef_t *b, bool bSnap); void SetupVertexSelection(); void Brush_RemoveFromEntity(brush_t *b, entity_t *owner);
 #define sel_assert2(expr, txt) do { static bool s_assertDisable; if (!(expr) && !s_assertDisable) { switch (FUN_0047d980(txt, __FILE__, __LINE__, 1, 1)) { case 0: DebugBreak(); break; case 2: s_assertDisable = true; break; } } } while (0)
 void FUN_00471670()
 {
@@ -1465,7 +1465,7 @@ void FUN_00471670()
             FUN_00467240(b->def);
             FUN_004671b0(DAT_012334ec->def, b->def);
             brushdef_t *bd = b->def; FUN_0045a220(bd, true);
-            if (g_qeglobals.d_select_mode == 1 || g_qeglobals.d_select_mode == 2) FUN_00475350();
+            if (g_qeglobals.d_select_mode == 1 || g_qeglobals.d_select_mode == 2) SetupVertexSelection();
             Sys_MarkMapModified(); bd->version++;
             Brush_RemoveFromEntity(b, (entity_t *)DAT_012334ec);
         }
@@ -2015,7 +2015,7 @@ void FUN_00472860(float x, float y)
         brushdef_t *d = b->def;
         FUN_0045a220(d, true);
         if (DAT_011298b0 == 1 || DAT_011298b0 == 2)
-            FUN_00475350();
+            SetupVertexSelection();
         Sys_MarkMapModified();
         d->version++;
         if (b->patch)
@@ -2039,7 +2039,7 @@ void FUN_00472860(float x, float y)
             brushdef_t *d = selFace.brush->def;
             FUN_0045a220(d, true);
             if (DAT_011298b0 == 1 || DAT_011298b0 == 2)
-                FUN_00475350();
+                SetupVertexSelection();
             Sys_MarkMapModified();
             d->version++;
             FUN_0045a830(selFace.brush);
@@ -2073,7 +2073,7 @@ void FUN_00472bd0(int axis)
         brushdef_t *d = b->def;
         FUN_0045a220(d, true);
         if (DAT_011298b0 == 1 || DAT_011298b0 == 2)
-            FUN_00475350();
+            SetupVertexSelection();
         Sys_MarkMapModified();
         d->version++;
         if (b->patch)
@@ -2097,7 +2097,7 @@ void FUN_00472bd0(int axis)
         brushdef_t *d = selFace.brush->def;
         FUN_0045a220(d, true);
         if (DAT_011298b0 == 1 || DAT_011298b0 == 2)
-            FUN_00475350();
+            SetupVertexSelection();
         Sys_MarkMapModified();
         d->version++;
         FUN_00443f50(selFace.brush->def);
@@ -2129,7 +2129,7 @@ void FUN_00472ff0(int x, int y)
         brushdef_t *d = b->def;
         FUN_0045a220(d, true);
         if (DAT_011298b0 == 1 || DAT_011298b0 == 2)
-            FUN_00475350();
+            SetupVertexSelection();
         Sys_MarkMapModified();
         d->version++;
         if (b->patch)
@@ -2154,7 +2154,7 @@ void FUN_00472ff0(int x, int y)
         brushdef_t *d = selFace.brush->def;
         FUN_0045a220(d, true);
         if (DAT_011298b0 == 1 || DAT_011298b0 == 2)
-            FUN_00475350();
+            SetupVertexSelection();
         Sys_MarkMapModified();
         d->version++;
         FUN_00443f50(selFace.brush->def);
@@ -2187,7 +2187,7 @@ void FUN_004733f0(int angle)
         brushdef_t *d = b->def;
         FUN_0045a220(d, true);
         if (DAT_011298b0 == 1 || DAT_011298b0 == 2)
-            FUN_00475350();
+            SetupVertexSelection();
         Sys_MarkMapModified();
         d->version++;
         if (b->patch)
@@ -2210,7 +2210,7 @@ void FUN_004733f0(int angle)
         brushdef_t *d = selFace.brush->def;
         FUN_0045a220(d, true);
         if (DAT_011298b0 == 1 || DAT_011298b0 == 2)
-            FUN_00475350();
+            SetupVertexSelection();
         Sys_MarkMapModified();
         d->version++;
         FUN_00443f50(selFace.brush->def);
@@ -2252,7 +2252,7 @@ bool FindReplaceTexture_Brush(brush_t *b, bool usePrefab, const char *find, cons
     }
     FUN_0045a220(b->def, true);
     if (DAT_011298b0 == 1 || DAT_011298b0 == 2)
-        FUN_00475350();
+        SetupVertexSelection();
     Sys_MarkMapModified();
     dword_0123348c |= 1;
     b->def->version++;
@@ -2426,7 +2426,7 @@ void FUN_00474230(float width, float height, bool flag)
         brushdef_t *def = b->def;
         FUN_0045a220(def, true);
         if (DAT_011298b0 == 1 || DAT_011298b0 == 2)
-            FUN_00475350();
+            SetupVertexSelection();
         Sys_MarkMapModified();
         def->version++;
     }
@@ -2444,7 +2444,7 @@ void FUN_00474230(float width, float height, bool flag)
             brushdef_t *d = selFace.brush->def;
             FUN_0045a220(d, true);
             if (DAT_011298b0 == 1 || DAT_011298b0 == 2)
-                FUN_00475350();
+                SetupVertexSelection();
             Sys_MarkMapModified();
             d->version++;
             FUN_00443f50(selFace.brush->def);

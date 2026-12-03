@@ -82,7 +82,7 @@ extern int dword_011298b0;
 char *FUN_0046cb10(const char *str);
 void Sys_Printf(const char *fmt, ...);
 void FUN_0045a220(brushdef_t *b, bool snap);
-void FUN_00475350();
+void SetupVertexSelection();
 int FUN_00468260(const char *path, entity_t *list);
 char *ValueForKey(entity_t *ent, const char *key);
 extern entity_t *dword_010bcd34;
@@ -180,7 +180,7 @@ bool FUN_00463240(entitymodel_t **pm, const char *path)
 			b->refCount++;
 			FUN_0045a220(b, 1);
 			if (dword_011298b0 == 1 || dword_011298b0 == 2)
-				FUN_00475350();
+				SetupVertexSelection();
 			b->version++;
 		}
 	}

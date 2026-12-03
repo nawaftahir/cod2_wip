@@ -263,7 +263,7 @@ extern void FUN_004597f0(brushdef_t *b, const texdef_t *td, bool a, bool c, bool
 extern void FUN_004593c0(brushdef_t *b, face_t *face, const texdef_t *tex);
 extern void FUN_00459430(brushdef_t *b, face_t *face, radmat_t *mat);
 extern void FUN_0045a220(brushdef_t *b, bool snap);
-extern void FUN_00475350();
+extern void SetupVertexSelection();
 extern void Sys_MarkMapModified();
 extern float FUN_004396d0(const vec3_t v);
 
@@ -614,7 +614,7 @@ void Drag_Begin(int x, int y, int buttons, const float *xaxis, const float *yaxi
                     FUN_004593c0(t.brush->def, (face_t *)((char *)t.brush->def->faces + (t.face - t.brush->faces) * 168), (const texdef_t *)&DAT_01128da8);
                     FUN_0045a220(t.brush->def, true);
                     if (g_qeglobals.d_select_mode == 1 || g_qeglobals.d_select_mode == 2)
-                        FUN_00475350();
+                        SetupVertexSelection();
                     Sys_MarkMapModified();
                     t.brush->def->version++;
                 }

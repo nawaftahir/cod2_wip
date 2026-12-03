@@ -138,7 +138,7 @@ extern eclass_t *FUN_00464770(const char *name, int a);
 extern void Brush_InitSolid(brushdef_t *b, const vec3_t mins, const vec3_t maxs, eclass_t *eclass);
 extern void FUN_0045a220(brushdef_t *b, bool snap);
 extern void FUN_00457bd0(brushdef_t *b);
-extern void FUN_00475350();
+extern void SetupVertexSelection();
 extern void Sys_MarkMapModified(void);
 extern void FUN_0045b310(brushdef_t *b, const vec3_t mins, const vec3_t maxs);
 extern void AddPointToBounds(const vec3_t v, vec3_t mins, vec3_t maxs);
@@ -427,7 +427,7 @@ void FUN_004656b0(entity_t *e, const char *key, const char *value)
 			Brush_InitSolid(b, mins, maxs, ec);
 			FUN_0045a220(b, true);
 			if (DAT_011298b0 == 1 || DAT_011298b0 == 2)
-				FUN_00475350();
+				SetupVertexSelection();
 			Sys_MarkMapModified();
 			b->version++;
 		}
@@ -1139,7 +1139,7 @@ entity_t *FUN_00466d80(eclass_t *ec)
 			FUN_004671b0(e, def);
 			FUN_0045a220(def, true);
 			if (DAT_011298b0 == 1 || DAT_011298b0 == 2)
-				FUN_00475350();
+				SetupVertexSelection();
 			Sys_MarkMapModified();
 			def->version++;
 			FUN_0046fb30();
@@ -1154,7 +1154,7 @@ entity_t *FUN_00466d80(eclass_t *ec)
 			brushdef_t *bd = b->def;
 			FUN_0045a220(bd, true);
 			if (DAT_011298b0 == 1 || DAT_011298b0 == 2)
-				FUN_00475350();
+				SetupVertexSelection();
 			Sys_MarkMapModified();
 			bd->version++;
 			Brush_RemoveFromEntity(b, (entity_t *)inst);
@@ -1178,7 +1178,7 @@ entity_t *FUN_00466d80(eclass_t *ec)
 			brushdef_t *bd = b->def;
 			FUN_0045a220(bd, true);
 			if (DAT_011298b0 == 1 || DAT_011298b0 == 2)
-				FUN_00475350();
+				SetupVertexSelection();
 			Sys_MarkMapModified();
 			bd->version++;
 			Brush_RemoveFromEntity(b, (entity_t *)inst);

@@ -307,7 +307,7 @@ extern CPrefsDlg *dword_01233b64;
 extern int DAT_011298b0;
 extern HCURSOR DAT_01129e28;
 void FUN_0045a220(brushdef_t *b, bool snap);
-void FUN_00475350();
+void SetupVertexSelection();
 extern "C" void FUN_00467f00()
 {
 	if (!active_brushes.next)
@@ -324,7 +324,7 @@ extern "C" void FUN_00467f00()
 			brushDef_t *def = b->def;
 			FUN_0045a220((brushdef_t *)def, false);
 			if (DAT_011298b0 == 1 || DAT_011298b0 == 2)
-				FUN_00475350();
+				SetupVertexSelection();
 			def->version++;
 			if (b->def->faces == 0)
 			{
@@ -801,7 +801,7 @@ void AddRegionBrushes()
 		FUN_004671b0(world_entity->def, (brushdef_t *)region_sides[i]->def);
 		FUN_0045a220((brushdef_t *)region_sides[i]->def, true);
 		if (DAT_011298b0 == 1 || DAT_011298b0 == 2)
-			FUN_00475350();
+			SetupVertexSelection();
 		Sys_MarkMapModified();
 		((short *)region_sides[i]->def)[0x21]++;
 #line 574
@@ -1176,7 +1176,7 @@ void FUN_004699b0(const char **data, int version)
 				DAT_0058fbed = false;
 				FUN_0045a220((brushdef_t *)b, true);
 				if (DAT_011298b0 == 1 || DAT_011298b0 == 2)
-					FUN_00475350();
+					SetupVertexSelection();
 				((brushDef_t *)b)->version++;
 				FUN_00459210(FUN_00458440((brushdef_t *)b, (entity_t *)DAT_012334ec), &selected_brushes);
 				DAT_0058fbed = true;
@@ -1306,7 +1306,7 @@ void FUN_004699b0(const char **data, int version)
 	{
 		FUN_0045a220((brushdef_t *)b->def, true);
 		if (DAT_011298b0 == 1 || DAT_011298b0 == 2)
-			FUN_00475350();
+			SetupVertexSelection();
 		Sys_MarkMapModified();
 		b->def->version++;
 		entity_t *ent = b->owner->def;

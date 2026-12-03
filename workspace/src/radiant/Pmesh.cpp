@@ -115,7 +115,7 @@ void FUN_0045a220(brushdef_t *b, bool snap);
 void FUN_004671b0(entity_t *owner, brushdef_t *b);
 brush_t *FUN_00458440(brushdef_t *def, entity_t *owner);
 void FUN_00459210(brush_t *b, brush_t *list);
-void FUN_00475350();
+void SetupVertexSelection();
 void Sys_MarkMapModified();
 void FUN_0047a760(const char *fmt, ...);
 void FUN_00426e80(patchMesh_t *p, int layer, float scale);
@@ -764,7 +764,7 @@ void Brush_RebuildBrush(brushdef_t *b, vec3_t vMins, vec3_t vMaxs)
 
     FUN_0045a220(b, true);
     if (g_qeglobals.d_select_mode == 1 || g_qeglobals.d_select_mode == 2)
-        FUN_00475350();
+        SetupVertexSelection();
     Sys_MarkMapModified();
     b->version++;
 }
@@ -888,7 +888,7 @@ brushdef_t *AddBrushForPatch(patchMesh_t *pm, entity_t *owner)
         FUN_004671b0(owner, b);
         FUN_0045a220(b, true);
         if (g_qeglobals.d_select_mode == 1 || g_qeglobals.d_select_mode == 2)
-            FUN_00475350();
+            SetupVertexSelection();
         Sys_MarkMapModified();
         b->version++;
     }

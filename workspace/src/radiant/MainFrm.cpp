@@ -265,7 +265,7 @@ extern HWND DAT_0109fdb4;
 extern bool DAT_0109fe64;
 extern int DAT_010c4d84;
 extern int DAT_010c2d7c;
-void FUN_00475350();
+void SetupVertexSelection();
 bool OnlyPatchesSelected();
 bool AnyPatchesSelected();
 void FUN_0042ec60();
@@ -1993,7 +1993,7 @@ void FUN_00470d30(int axis);
 bool FUN_00465d80(entity_t *ent, const char *key);
 void FUN_00465bf0(entity_t *e, const char *key, const char *value);
 void FUN_0045a220(brushdef_t *b, bool snap);
-void FUN_00475350();
+void SetupVertexSelection();
 void Sys_MarkMapModified();
 extern int DAT_011298b0;
 
@@ -2023,7 +2023,7 @@ void FUN_00415ef0(const char *name, int axis)
     brushdef_t *bd = b->def;
     FUN_0045a220(bd, true);
     if (DAT_011298b0 == 1 || DAT_011298b0 == 2)
-      FUN_00475350();
+      SetupVertexSelection();
     Sys_MarkMapModified();
     bd->version++;
   }
@@ -2237,7 +2237,7 @@ extern "C" void FUN_00416720()
     dword_0123348c = -1;
     return;
   }
-  FUN_00475350();
+  SetupVertexSelection();
   if (DAT_010c2d7c)
   {
     int previous = DAT_011298b0;
@@ -2273,7 +2273,7 @@ extern "C" void FUN_00416790()
     }
     if (!AnyPatchesSelected())
     {
-      FUN_00475350();
+      SetupVertexSelection();
       if (DAT_010c2d7c)
       {
         previous = DAT_011298b0;

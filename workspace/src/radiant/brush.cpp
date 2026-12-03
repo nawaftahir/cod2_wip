@@ -96,7 +96,7 @@ extern void FUN_00467240(brushdef_t *b);
 int VecNCompareCustomEpsilon(const float *v0, const float *v1, float epsilon, int coordCount);
 extern void FUN_0045a220(brushdef_t *b, bool snap);
 extern winding_t *FUN_00455660(int faceIndex, const brushVertex_t *verts, int count, const brushdef_t *b);
-extern void FUN_00475350();
+extern void SetupVertexSelection();
 class CPrefsDlg { public: unsigned char pad_00[0x1b8]; int field_1b8; int field_1bc; unsigned char pad_1c0[0x18]; int field_1d8; unsigned char pad_1dc[0x6c]; BOOL m_bNoClamp; unsigned char pad_24c[0x60]; float field_2ac; unsigned char pad_2b0[0x1c]; int field_2cc; unsigned char pad_2d0[0x1c]; char *field_2ec; }; extern CPrefsDlg *dword_01233b64;
 extern winding_t * Winding_Alloc(int points);
 extern void Sys_MarkMapModified();
@@ -762,7 +762,7 @@ void FUN_004559f0(brushdef_t *b, bool snap, bool markMap)
 {
     FUN_0045a220(b, snap);
     if (g_qeglobals.d_select_mode == 1 || g_qeglobals.d_select_mode == 2)
-        FUN_00475350();
+        SetupVertexSelection();
     if (markMap)
         Sys_MarkMapModified();
     b->version++;
@@ -1699,7 +1699,7 @@ void Brush_MakeSided(int sides)
         Face_SetDefaultTexdefs(&def->faces[i], 0, 16.0f);
     FUN_0045a220(def, true);
     if (g_qeglobals.d_select_mode == 1 || g_qeglobals.d_select_mode == 2)
-        FUN_00475350();
+        SetupVertexSelection();
     Sys_MarkMapModified();
     def->version++;
     g_nUpdateBits = -1;
@@ -1792,7 +1792,7 @@ brushdef_t *FUN_00458eb0(brushdef_t *b)
         def->owner = b->owner;
         FUN_0045a220(def, true);
         if (g_qeglobals.d_select_mode == 1 || g_qeglobals.d_select_mode == 2)
-            FUN_00475350();
+            SetupVertexSelection();
         Sys_MarkMapModified();
         def->version++;
         return def;
@@ -2427,7 +2427,7 @@ void FUN_0045b310(brushdef_t *b, const vec3_t mins, const vec3_t maxs)
     Brush_InitSolid(b, mins, maxs, b->owner->eclass);
     FUN_0045a220(b, true);
     if (g_qeglobals.d_select_mode == 1 || g_qeglobals.d_select_mode == 2)
-        FUN_00475350();
+        SetupVertexSelection();
     b->version++;
 }
 
@@ -3418,7 +3418,7 @@ void FUN_0045e1a0(brushdef_t *b, const vec3_t move, bool bSnap)
     }
     FUN_0045a220(b, bSnap);
     if (DAT_011298b0 == 1 || DAT_011298b0 == 2)
-        FUN_00475350();
+        SetupVertexSelection();
     Sys_MarkMapModified();
     b->version++;
     if (b->patch)
@@ -3499,7 +3499,7 @@ void Brush_MakeSidedCone(int sides)
         Face_SetDefaultTexdefs(&def->faces[i], 0, 16.0f);
     FUN_0045a220(def, true);
     if (g_qeglobals.d_select_mode == 1 || g_qeglobals.d_select_mode == 2)
-        FUN_00475350();
+        SetupVertexSelection();
     Sys_MarkMapModified();
     def->version++;
     g_nUpdateBits = -1;
@@ -3580,7 +3580,7 @@ void Brush_MakeSidedSphere(int sides)
         Face_SetDefaultTexdefs(&def->faces[i], 0, 16.0f);
     FUN_0045a220(def, true);
     if (g_qeglobals.d_select_mode == 1 || g_qeglobals.d_select_mode == 2)
-        FUN_00475350();
+        SetupVertexSelection();
     Sys_MarkMapModified();
     def->version++;
     g_nUpdateBits = -1;

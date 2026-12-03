@@ -89,7 +89,25 @@ struct vsBrush
     int faceCount;
 };
 extern vsBrush selected_brushes;
-void FUN_004752c0(face_t *f);
+struct winding_t { int pointCount; vec3_t points[4]; };
+struct brushdef_t;
+winding_t *FUN_00455800(const brushdef_t *b, const face_t *face);
+
+void MakeFace(brushdef_t *b, face_t *f)
+{
+    winding_t *w;
+    int i;
+    int pnum[128];
+
+    w = FUN_00455800(b, f);
+    if (!w)
+        return;
+    for (i = 0; i < w->pointCount; i++)
+        pnum[i] = FindPoint(w->points[i]);
+    for (i = 0; i < w->pointCount; i++)
+        FindEdge(pnum[i], pnum[(i + 1) % w->pointCount], f);
+    delete w;
+}
 
 void SetupVertexSelection()
 {
@@ -98,15 +116,12 @@ void SetupVertexSelection()
     for (vsBrush *b = selected_brushes.next; b != &selected_brushes; b = b->next)
     {
         for (int i = 0; i < b->faceCount; i++)
-            FUN_004752c0(b->def->faces + i);
+            MakeFace((brushdef_t *)b->def, b->def->faces + i);
     }
 }
 
 // grid size of the editor globals
 extern int g_gridSize;
-struct winding_t { int pointCount; vec3_t points[4]; };
-struct brushdef_t;
-winding_t *FUN_00455800(const brushdef_t *b, const face_t *face);
 void Sys_Printf(const char *fmt, ...);
 
 static void AddPlanept(float *f)

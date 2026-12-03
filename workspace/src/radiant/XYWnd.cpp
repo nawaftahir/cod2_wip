@@ -253,7 +253,7 @@ void FUN_004433b0();
 void Undo_End();
 void FUN_0046fbe0(bool b);
 void FUN_0046f0b0(brush_t *brush, bool bComplete, bool bStatus, bool bPositionView);
-void FUN_00475350();
+void SetupVertexSelection();
 brushdef_t *Brush_CreateFromTexdef(eclass_t *eclass, const texdef_t *td);
 void Brush_InitSolid(brushdef_t *b, const vec3_t mins, const vec3_t maxs, eclass_t *eclass);
 void FUN_0045a220(brushdef_t *b, bool snap);
@@ -1182,7 +1182,7 @@ void CreateEntityFromName(const char *name)
                 }
                 FUN_0045a220(nb, 1);
                 if (dword_011298b0 == 1 || dword_011298b0 == 2)
-                    FUN_00475350();
+                    SetupVertexSelection();
                 Sys_MarkMapModified();
                 ((short *)nb)[0x42 / 2]++;
                 entity_t *own = (entity_t *)b->owner;
@@ -1269,7 +1269,7 @@ brush_t *CreateEntityBrush(int height, int x, CXYWnd *pWnd)
         return NULL;
     FUN_0045a220(n, true);
     if (dword_011298b0 == 1 || dword_011298b0 == 2)
-        FUN_00475350();
+        SetupVertexSelection();
     Sys_MarkMapModified();
     (*(unsigned short *)((char *)n + 0x42))++;
     FUN_004671b0((entity_t *)dword_012334ec->field_08, n);
@@ -1560,7 +1560,7 @@ void Drag_MouseMoved(int x, int y, int buttons, float *origin, float *dir);
 extern bool g_bCrossHairs;
 extern bool byte_0112993c;
 extern bool byte_0112993d;
-void FUN_00475350();
+void SetupVertexSelection();
 void Sys_MarkMapModified();
 void FUN_0045b310(brushdef_t *def, const vec3_t mins, const vec3_t maxs);
 extern unsigned char texdef_01128da8[];
@@ -1892,7 +1892,7 @@ void CXYWnd::NewBrushDrag(int x, int y)
             return;
         FUN_0045a220(n, true);
         if (dword_011298b0 == 1 || dword_011298b0 == 2)
-            FUN_00475350();
+            SetupVertexSelection();
         Sys_MarkMapModified();
         (*(unsigned short *)((char *)n + 0x42))++;
         FUN_004671b0((entity_t *)dword_012334ec->field_08, n);
