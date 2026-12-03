@@ -225,7 +225,8 @@ static void R_SkinCachedVertices(const vec3_t *axis, const vec3_t *normalAxis,
     {
         const XVertexInfo *in = &src[vertexIndex];
         GfxSModelCachedVertex *vertex = &out[vertexIndex];
-        MatrixTransformVector43(in->offset, (const float (*)[3])axis, vertex->xyz);
+        float *xyz = vertex->xyz;
+        MatrixTransformVector43(in->offset, (const float (*)[3])axis, xyz);
         { float yn = in->normal[1]; float zn = in->normal[2]; float xn = in->normal[0]; AxisTransformVector(normalAxis, xn, yn, zn, vertex->normal); }
         vertex->color = *(const GfxColor *)in->color;
         vertex->texCoord[0] = in->texCoordX;
@@ -278,7 +279,8 @@ static void R_SkinCachedVerticesDx7(const vec3_t *axis, int smodelIndex, const v
         vec3_t normal;
         const XVertexInfo *in = &src[vertexIndex];
         GfxSModelCachedVertexDx7 *vertex = &out[vertexIndex];
-        MatrixTransformVector43(in->offset, (const float (*)[3])axis, vertex->xyz);
+        float *xyz = vertex->xyz;
+        MatrixTransformVector43(in->offset, (const float (*)[3])axis, xyz);
         vertex->texCoord[0] = in->texCoordX;
         vertex->texCoord[1] = in->texCoordY;
         { float yn = in->normal[1]; float zn = in->normal[2]; float xn = in->normal[0]; AxisTransformVector(normalAxis, xn, yn, zn, normal); }
