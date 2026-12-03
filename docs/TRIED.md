@@ -6879,3 +6879,4 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 - 2026-12-03 gfx-l5 R_LoadSurfaces: vertex loop as out/in pointers (either bump order) breaks size (737282); `lmapMergeInfo + idx` inert; indexBase via lumps[9] 1852572.
 - 2026-12-03 gfx-l5 RB_DrawLines3D: per-row operand/term flips of the transform products (rows 0-4,6, each alone and all): all byte-identical (53 lines); x87 operand order here is not set by source order.
 - 2026-12-03 gfx-l5 R_LoadNodesAndLeafs Mac child loop (L1772 j<2, L1776/1778 full address per arm; BspNodeA children[2]): if/else per arm 1853017 (nodes load hoisted above the test, retail loads it after the join), ternary of addresses 802767, ternary index in the loop identical to base, index fixed up by if then one address 1853098.
+- 2026-12-03 gfx-l5 R_SkinXSurfaceSkinned per-branch if/else for out (instead of the ternary): identical (61); with an `offset` local at the top 1852850; Dx7 branch only identical.
