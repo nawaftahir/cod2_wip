@@ -797,9 +797,9 @@ void R_SetPicmip()
             if (picmip < minPicmip)
             {
                 picmip = minPicmip;
-                imageGlobals.picmip = picmip;
                 changed = true;
             }
+            imageGlobals.picmip = picmip;
             if (imageGlobals.picmipBump < minPicmip)
             {
                 imageGlobals.picmipBump = minPicmip;
