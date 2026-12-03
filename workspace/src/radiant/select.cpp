@@ -324,32 +324,26 @@ faceInst_t *FUN_0046e930(const float *dir, const float *origin, int flags, brush
         {
             if (!(flags & 0x100) && !FUN_00436dc0(origin, dir, brush->patch, dist, 0, 0, 0, normal))
                 return NULL;
-            return hit;
         }
-        entityInst_t *inst = brush->owner;
-        if (!inst->prefab)
+        else if (brush->owner->prefab)
         {
-            if (inst->modelInst && (((int *)dword_01233b64)[179] & 0x10000))
-            {
-                if ((flags & 4) && !_strnicmp(inst->def->eclass->name, "actor", 5))
-                    return hit;
-                return FUN_0046e520(origin, dir, brush, dist, normal) ? hit : NULL;
-            }
-            return hit;
-        }
-        FUN_004650b0(inst->def, &orient);
-        OrientationDirToLocal(&orient, dir, ldir);
-        OrientationPosToLocal(&orient, origin, lorg);
-        tr.dist = 262144.0f;
-        FUN_0046ea90(lorg, ldir, flags, &tr, &inst->prefab->head);
-        if (tr.dist != 262144.0f)
-        {
+            FUN_004650b0(brush->owner->def, &orient);
+            OrientationDirToLocal(&orient, dir, ldir);
+            OrientationPosToLocal(&orient, origin, lorg);
+            tr.dist = 262144.0f;
+            FUN_0046ea90(lorg, ldir, flags, &tr, &brush->owner->prefab->head);
+            if (tr.dist == 262144.0f)
+                return NULL;
             *dist = tr.dist;
             if (normal)
                 OrientationDirToWorld(&orient, (float *)tr.field_10, normal);
-            return hit;
         }
-        return NULL;
+        else if (brush->owner->modelInst && (((int *)dword_01233b64)[179] & 0x10000))
+        {
+            if ((flags & 4) && !_strnicmp(brush->owner->def->eclass->name, "actor", 5))
+                return hit;
+            return FUN_0046e520(origin, dir, brush, dist, normal) ? hit : NULL;
+        }
     }
     return hit;
 }

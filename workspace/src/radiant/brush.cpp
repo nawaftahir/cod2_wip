@@ -1489,21 +1489,26 @@ void Brush_InitSolid(brushdef_t *b, const vec3_t mins, const vec3_t maxs, eclass
         pts[3][0][1] = mins[1];
         for (int i = 0; i < 4; ++i)
             pts[i][0][2] = mid[2];
-        for (int i = 0; i < 4; ++i)
+        pts[0][1][0] = mid[0];
+        pts[0][1][1] = mid[1];
+        pts[0][1][2] = mins[2];
+        pts[1][1][0] = mid[0];
+        pts[1][1][1] = mid[1];
+        pts[1][1][2] = maxs[2];
+        face_t *f = b->faces;
+        for (int i = 0; i < 4; ++i, ++f)
         {
-            face_t *f = &b->faces[i];
 #line 1509
             assert(f);
-            f->planepts[0][0] = mid[0]; f->planepts[0][1] = mid[1]; f->planepts[0][2] = maxs[2];
+            VectorCopy(pts[1][1], f->planepts[0]);
             VectorCopy(pts[i][0], f->planepts[1]);
             VectorCopy(pts[(i + 1) & 3][0], f->planepts[2]);
         }
-        for (int i = 0; i < 4; ++i)
+        for (int i = 0; i < 4; ++i, ++f)
         {
-            face_t *f = &b->faces[i + 4];
 #line 1517
             assert(f);
-            f->planepts[0][0] = mid[0]; f->planepts[0][1] = mid[1]; f->planepts[0][2] = mins[2];
+            VectorCopy(pts[0][1], f->planepts[0]);
             VectorCopy(pts[(i + 1) & 3][0], f->planepts[1]);
             VectorCopy(pts[i][0], f->planepts[2]);
         }
