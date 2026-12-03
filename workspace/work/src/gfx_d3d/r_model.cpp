@@ -706,7 +706,7 @@ void R_UnlockSkinnedCache()
     {
         RB_LogPrint("vb->Unlock()\n");
         ((BufferUnlockFn)VTABLE(vb)[0x30 / 4])(vb);
-    } while (*(volatile int *)&alwaysfails != 0);
+    } while (alwaysfails != 0);
 }
 
 int R_AllocSkinnedCachedVerts(int vertCount)

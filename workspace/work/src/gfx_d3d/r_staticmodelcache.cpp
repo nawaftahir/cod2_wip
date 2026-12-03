@@ -69,13 +69,13 @@ void R_LeaveCriticalSection(int index);
             ri.Printf(0, "********** error information:  %s\n", DXGetErrorDescription9A(hr)); \
             ri.Sys_DirectXFatalError(); \
         } \
-        Com_Memcpy(data, (vertices), (size)); \
+        Com_Memcpy(data, (vertices), lockSize); \
         do \
         { \
             RB_LogPrint("dx.smodelCacheVb->Unlock()\n"); \
             vb = (void *)dx.smodelCacheVb; \
             ((CachedBufferUnlockFn)(*(void ***)vb)[12])(vb); \
-        } while (*(volatile int *)&alwaysfails != 0); \
+        } while (alwaysfails != 0); \
         R_CACHE_UNLOCK(); \
     } while (0)
 static void R_SkinCachedVertices(const vec3_t *axis, const vec3_t *normalAxis,

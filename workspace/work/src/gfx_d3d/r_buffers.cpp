@@ -34,7 +34,7 @@ void R_FinishStaticVertexBuffer(void *vb)
     {
         RB_LogPrint("vb->Unlock()\n");
         ((BufferUnlockFn)VTABLE(vb)[0x30 / 4])((void *)vb);
-    } while (*(volatile int *)&alwaysfails != 0);
+    } while (alwaysfails != 0);
 }
 
 typedef ULONG(__stdcall *ReleaseFn)(void *obj);
@@ -45,7 +45,7 @@ void R_FreeStaticVertexBuffer(IDirect3DVertexBuffer9 *vb)
     {
         ((ReleaseFn)VTABLE(vb)[0x08 / 4])((void *)vb);
         vb = NULL;
-    } while (*(volatile int *)&alwaysfails != 0);
+    } while (alwaysfails != 0);
 }
 
 // PINNED 10005090/72: either COM failure returns null; a failed lock releases.
