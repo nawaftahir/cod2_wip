@@ -767,6 +767,7 @@ static void R_SkinXSurfaceBlendedSse(const XSurface *surface, const DObjSkelMat 
     for (int vertIndex = 0; vertIndex < vertCount; ++vertIndex)
     {
         const DObjSkelMat *bone = (const DObjSkelMat *)((const byte *)bones + in->boneOffset);
+        __m128 offsetIn = _mm_load_ps(in->offset);
         __m128 matrixValues[4];
         matrixValues[0] = _mm_load_ps(bone->axis[0]);
         matrixValues[1] = _mm_load_ps(bone->axis[1]);
@@ -775,7 +776,7 @@ static void R_SkinXSurfaceBlendedSse(const XSurface *surface, const DObjSkelMat 
         __m128 normalIn = _mm_load_ps(in->normal);
         __m128 binormalIn = _mm_load_ps(in->binormal);
         __m128 tangentIn = _mm_load_ps(in->tangent);
-        __m128 position = R_SkinPositionSse(_mm_load_ps(in->offset), matrixValues);
+        __m128 position = R_SkinPositionSse(offsetIn, matrixValues);
         __m128 normal = R_SkinVectorSse(normalIn, matrixValues);
         _mm_prefetch((const char *)in + 128, _MM_HINT_NTA);
         __m128 binormal = R_SkinVectorSse(binormalIn, matrixValues);
