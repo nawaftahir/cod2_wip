@@ -83,122 +83,122 @@ void FUN_0045f8b0()
 // padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
 // padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
 // padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
-// padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
+#include <string.h>
+struct facePlane_t;
+bool FUN_00447a50(const facePlane_t *a, const facePlane_t *b, bool flip);
+bool FUN_004481e0(const winding_t *w1, const winding_t *w2, const float normal1[3], const float normal2[3], float dist1, float dist2);
+face_t *Face_Alloc(brushdef_t *b, const face_t *f);
+void FUN_004671b0(entity_t *e, brushdef_t *b);
+void FUN_0045a220(brushdef_t *b, bool snap);
+extern int DAT_01128d90;
+#define PLANE(f) ((const facePlane_t *)&(f)->plane)
+
+
+
+
+
+// Q3 Brush_MergeList: one brush from the outer faces of every brush in the list
+brush_t *FUN_0045fb40(brush_t *brushlist, bool onlyshape)
+{
+    brush_t *brush1, *brush2, *brush3;
+    face_t *face1, *face2, *face3;
+    int i, j, k, n;
+
+    if (!brushlist)
+        return NULL;
+    for (brush1 = brushlist; brush1; brush1 = brush1->next)
+    {
+        for (i = 0, face1 = brush1->def->faces; i < brush1->def->faceCount; i++, face1++)
+        {
+            for (brush2 = brushlist; brush2; brush2 = brush2->next)
+            {
+                if (brush2 == brush1)
+                    continue;
+                for (j = 0; j < brush2->def->faceCount; j++)
+                {
+                    if (FUN_00447a50(PLANE(face1), PLANE(&brush2->def->faces[j]), true))
+                        break;
+                }
+                if (j < brush2->def->faceCount)
+                    break;
+            }
+            if (brush2)
+                continue;
+            for (brush2 = brush1->next; brush2; brush2 = brush2->next)
+            {
+                for (j = 0, face2 = brush2->def->faces; j < brush2->def->faceCount; j++, face2++)
+                {
+                    for (brush3 = brushlist; brush3; brush3 = brush3->next)
+                    {
+                        if (brush3 == brush2)
+                            continue;
+                        for (k = 0; k < brush3->def->faceCount; k++)
+                        {
+                            if (FUN_00447a50(PLANE(face2), PLANE(&brush3->def->faces[k]), true))
+                                break;
+                        }
+                        if (k < brush3->def->faceCount)
+                            break;
+                    }
+                    if (brush3)
+                        continue;
+                    if (FUN_00447a50(PLANE(face1), PLANE(face2), false))
+                    {
+                        if (!onlyshape && face1->texdef[DAT_01128d90].radMat != face2->texdef[DAT_01128d90].radMat)
+                            return NULL;
+                    }
+                    else if (FUN_004481e0(face1->w, face2->w, face1->plane.normal, face2->plane.normal, (float)face1->plane.dist, (float)face2->plane.dist))
+                        return NULL;
+                }
+            }
+        }
+    }
+    brushdef_t *newBrushDef = (brushdef_t *)operator new(sizeof(brushdef_t));
+    memset(newBrushDef, 0, sizeof(brushdef_t));
+    for (brush1 = brushlist; brush1; brush1 = brush1->next)
+    {
+        for (i = 0; i < brush1->faceCount; i++)
+        {
+            face1 = &brush1->def->faces[i];
+            for (brush2 = brushlist; brush2; brush2 = brush2->next)
+            {
+                if (brush2 == brush1)
+                    continue;
+                for (j = 0; j < brush2->def->faceCount; j++)
+                {
+                    if (FUN_00447a50(PLANE(face1), PLANE(&brush2->def->faces[j]), true))
+                        break;
+                }
+                if (j < brush2->def->faceCount)
+                    break;
+            }
+            if (brush2)
+                continue;
+            for (n = 0; n < newBrushDef->faceCount; n++)
+            {
+                face3 = &newBrushDef->faces[n];
+                if (FUN_00447a50(PLANE(face1), PLANE(face3), false) || FUN_00447a50(PLANE(face1), PLANE(face3), true))
+                    break;
+            }
+            if (n >= newBrushDef->faceCount)
+                Face_Alloc(newBrushDef, face1);
+        }
+    }
+    FUN_004671b0((entity_t *)brushlist->owner->def, newBrushDef);
+    assert(newBrushDef->owner == brushlist->owner->def);
+    brush_t *newbrush = FUN_00458440(newBrushDef, (entity_t *)brushlist->owner);
+    FUN_0045a220(newBrushDef, false);
+    return newbrush;
+}
+
 // padding for deferred CSG_MakeHollow, Brush_MergeList, CSG_Merge
 void Sys_Printf(const char *fmt, ...);
 void FUN_004592f0(brush_t *b);
-brush_t *FUN_0045fb40(brush_t *brushlist, int onlyshape);
+brush_t *FUN_0045fb40(brush_t *brushlist, bool onlyshape);
+
+
+
+
 
 // Q3 CSG_Merge
 void FUN_0045ff30()

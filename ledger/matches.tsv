@@ -1755,6 +1755,7 @@ addr	size	source	symbol	name	tag
 0x0045f830	46	src/radiant/brush.cpp	?FUN_0045f830@@YAXQBM0QAMM@Z	FUN_0045f830	HYPOTHESIS
 0x0045f860	72	src/radiant/brush.cpp	?FUN_0045f860@@YAHQBM0M@Z	FUN_0045f860	UNNAMED
 0x0045f8b0	653	src/radiant/csg.cpp	?FUN_0045f8b0@@YAXXZ	FUN_0045f8b0	UNNAMED
+0x0045fb40	1002	src/radiant/csg.cpp	?FUN_0045fb40@@YAPAUbrush_t@@PAU1@_N@Z	FUN_0045fb40	UNNAMED
 0x0045ff30	560	src/radiant/csg.cpp	?FUN_0045ff30@@YAXXZ	FUN_0045ff30	UNNAMED
 0x00460160	373	src/radiant/csg.cpp	?Brush_GetFaceFlags@@YAXPAUbrushdef_t@@PAH111@Z	Brush_GetFaceFlags	SUPPORTED
 0x004602e0	225	src/radiant/csg.cpp	?Brush_IsFixedOrPatch@@YA_NPAUbrushdef_t@@@Z	Brush_IsFixedOrPatch	SUPPORTED
