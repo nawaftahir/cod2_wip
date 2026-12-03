@@ -6860,3 +6860,5 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
   - R_SkinCachedVertices on the xyz base: `const float *normal = in->normal` with natural args 1852376, with the brace locals 1852391; tangent pointer local 1852422; both 1852378.
   - Parked SSE (alias-fixed copy r_model_parked2.cpp) Skinned body is 0xba (retail 0xc3, needs >= 0xc1 to keep the 0xd0 slot): `void *volatile out` 0x100 slot; short boneOffset, rigid-first dispatch, renderer local at top, both: still under 0xc1 (908581..908645).
   - RB_DrawLines3D transform rows in natural order via v[k]->xyz: 1852402 (fn 73); with `float *o0 = xyz[0]` output locals 1852392. Current scrambled order stays.
+  - RB_SetShadowCookieCmd: file-local __forceinline / inline setter for constant 45 only, or 44+45: fn grows (whole file 981027). Reverted.
+  - R_ImageList_f pool: `/ 1024.0f` for KB, `/ 1048576.0f` for MB, both: inert (front end folds to the same multiply, pool unchanged).
