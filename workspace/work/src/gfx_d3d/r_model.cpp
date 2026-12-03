@@ -797,8 +797,9 @@ static void R_SkinXSurfaceBlendedSse(const XSurface *surface, const DObjSkelMat 
                 __m128 transformed = R_SkinPositionSse(_mm_load_ps(blend->offset), matrixValues);
                 __m128 weight = _mm_set1_ps((float)blend->boneWeight * (1.0f / 65536.0f));
                 position = _mm_add_ps(position, _mm_mul_ps(weight, transformed));
+                --weights;
                 in = (const XVertexInfo *)(blend + 1);
-            } while (--weights);
+            } while (weights);
         }
         else
             ++in;
@@ -885,8 +886,8 @@ static void R_SkinXSurfaceBlendedDx7Sse(const XSurface *surface, const DObjSkelM
                 matrixValues[3] = _mm_load_ps(bone->origin);
                 __m128 transformed = R_SkinPositionSse(_mm_load_ps(blend->offset), matrixValues);
                 __m128 weight = _mm_set1_ps((float)blend->boneWeight * (1.0f / 65536.0f));
-                --weights;
                 position = _mm_add_ps(position, _mm_mul_ps(weight, transformed));
+                --weights;
                 in = (const XVertexInfo *)(blend + 1);
             } while (weights);
         }
