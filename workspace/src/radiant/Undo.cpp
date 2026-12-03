@@ -577,11 +577,11 @@ void Undo_Undo(void)
 		Sys_Printf("Undo_Undo: WARNING: last undo not yet finished!\n");
 	FUN_0041e160(g_lastundo->operation);
 	undo_t *undo = g_lastundo;
-	if (undo->prev)
-		undo->prev->next = NULL;
+	if (g_lastundo->prev)
+		g_lastundo->prev->next = NULL;
 	else
 		g_undolist = NULL;
-	g_lastundo = undo->prev;
+	g_lastundo = g_lastundo->prev;
 	undo_t *redo = new undo_t;
 	if (!redo)
 		return;
