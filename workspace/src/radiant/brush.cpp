@@ -30,7 +30,7 @@ extern winding_t * Winding_Reverse(winding_t *w);
 extern winding_t *FUN_00448280(winding_t *in, const facePlane_t *split, int keepon);
 extern int IntersectPlanes(const float **plane, vec3_t xyz); extern int PlaneFromPoints(vec4_t plane, const vec3_t a, const vec3_t b, const vec3_t c);
 extern void OrientationPosToWorld(const orientation_t *orient, const float *pos, float *out); extern void OrientationDirToWorld(const orientation_t *orient, const float *dir, float *out);
-extern void FUN_004884a0(const float **planes, float xyz[3], float snap, float epsilon);
+extern void SnapPointToIntersectingPlanes(const float **planes, float xyz[3], float snap, float epsilon);
 extern bool FUN_00494360(float out[4][4], const vec3_t p0, const vec3_t p1, const vec3_t p2, const facePlane_t *plane); extern void FUN_00494400(vec4_t out, const float sys[4][4], float a, float b, float c);
 extern void Sys_Printf(const char *fmt, ...); extern void Error(const char *error, ...);
 extern int FUN_0045f860(const vec3_t a, const vec3_t b, float eps);
@@ -152,7 +152,6 @@ void FUN_00467640(entity_t *ent, float *vec);
 bool FUN_0044f5d0(brush_t *b);
 extern int dword_01129984, dword_01129980;
 void VectorRotateAroundOrigin(const vec3_t point, const vec3_t angles, const vec3_t origin, vec3_t out);
-void FUN_00407c60(vec3_t out, const vec3_t a, const vec3_t b);
 static const float brush_colorGray[4] = { 0.5f, 0.5f, 0.5f, 1.0f };
 extern entity_t *dword_012334ec;
 bool FUN_00465e10(entity_t *e, const char *key, const char *value);
@@ -484,7 +483,7 @@ int Brush_ForEachVertex(brushdef_t *b, BrushVertexCallback cb, void *a5, void *a
                 FacePlane_ToVec4(&b->faces[faceIndex[2]].plane, planeVecs[2]);
                 if (IntersectPlanes(planes, xyz))
                 {
-                    FUN_004884a0(planes, xyz, 0.25f, 0.01f);
+                    SnapPointToIntersectingPlanes(planes, xyz, 0.25f, 0.01f);
                     acc = cb(b, faceIndex, xyz, acc, a5, a6);
                 }
             }
@@ -2802,7 +2801,7 @@ void FUN_0045c420(brush_t *b, int a2, int a3)
     FUN_00467640(e, angles);
     orientation_t orient;
     AnglesToAxis(angles, orient.axis);
-    FUN_00407c60(orient.origin, ec->mins, ec->maxs);
+    Vec3Avg(ec->mins, ec->maxs, orient.origin);
     orient.origin[0] = orient.origin[0] + e->origin[0];
     orient.origin[1] = orient.origin[1] + e->origin[1];
     orient.origin[2] = orient.origin[2] + e->origin[2];

@@ -7,10 +7,10 @@ extern float dword_1128DC4;
 extern int g_nUpdateBits;
 extern int DAT_01128d94;
 
-void Patch_NaturalizeSelected(bool bDetails, bool bCycleCap, float fScaleS, float fScaleT);
-void Brush_FitTexture(float fS, float fT, int nZero);
+void FUN_00434190(bool bCap, bool bCycle, float fScaleS, float fScaleT);
+void FUN_00474230(float x, float y, bool flag);
 patchMesh_t* SinglePatchSelected();
-void Patch_ResetTexturing(float fx, float fy, int nOrientation);
+void FUN_00432f60(float scaleS, float scaleT, int mode);
 
 struct texdef_t { void *mat; float scale[2]; float shift[2]; float rotate; float skew; };
 void FUN_00433910(texdef_t *td);
@@ -78,19 +78,19 @@ END_MESSAGE_MAP()
 
 void CPatchDialog::OnBtnPatchdetails()
 {
-	Patch_NaturalizeSelected(1, 0, dword_1128DC4, dword_1128DC4);
+	FUN_00434190(1, 0, dword_1128DC4, dword_1128DC4);
 	g_nUpdateBits = -1;
 }
 
 void CPatchDialog::OnBtnPatchfit()
 {
-	Brush_FitTexture(1.0f, 1.0f, 0);
+	FUN_00474230(1.0f, 1.0f, false);
 	g_nUpdateBits = -1;
 }
 
 void CPatchDialog::OnBtnPatchnatural()
 {
-	Patch_NaturalizeSelected(0, 0, dword_1128DC4, dword_1128DC4);
+	FUN_00434190(0, 0, dword_1128DC4, dword_1128DC4);
 	g_nUpdateBits = -1;
 }
 
@@ -98,7 +98,7 @@ void CPatchDialog::OnBtnPatchreset()
 {
 	CTextureLayout dlg;
 	if (dlg.DoModal() == IDOK)
-		Patch_ResetTexturing(dlg.m_fX, dlg.m_fY, dlg.m_nOrientation);
+		FUN_00432f60(dlg.m_fX, dlg.m_fY, dlg.m_nOrientation);
 	g_nUpdateBits = -1;
 }
 

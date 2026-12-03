@@ -130,8 +130,8 @@ extern const float DAT_0053dc74[4];
 extern const float DAT_0053dc94[4];
 extern void *DAT_00597154;
 void FUN_0040c620(void *wnd, bool enable);
-void FUN_004501f0();
-void FUN_004509a0();
+void ConnectEntitiesByTargetname();
+void ConnectEntitiesByScriptLinkName();
 void FUN_00493390();
 void Pointfile_Draw();
 
@@ -178,8 +178,8 @@ void FUN_0040c210()
         FUN_0040be30(vertCount, 4, verts);
     }
     FUN_0040c620(DAT_00597154, g_qeglobals.d_select_mode == 9 || g_qeglobals.d_select_mode == 8);
-    FUN_004501f0();
-    FUN_004509a0();
+    ConnectEntitiesByTargetname();
+    ConnectEntitiesByScriptLinkName();
     FUN_00493390();
     Pointfile_Draw();
 }

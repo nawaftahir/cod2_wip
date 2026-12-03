@@ -92,7 +92,7 @@ struct vp_entity_t
 
 char *ValueForKey(epair_t *&epairs, const char *key);
 extern bool FUN_00465d80(entity_t *def, const char *key);
-void GetVectorForKey(entity_t *def, const char *key, vec3_t out);
+void GetVectorForKey(entity_t *def, const char *key, float *out);
 extern bool FUN_0044f5d0(brush_t *brush);
 extern void Sys_Printf(const char *fmt, ...);
 

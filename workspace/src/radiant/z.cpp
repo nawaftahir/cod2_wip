@@ -63,20 +63,23 @@ extern float g_colorGridText[4];
 extern float g_colorCamera[4];
 extern float g_colorSelected[4];
 extern float g_colorBrushes[4];
-extern float g_zTextOrient[16];
+struct orientation_t { float origin[3]; float axis[3][3]; };
+struct qeglobals_t;
+extern qeglobals_t g_qeglobals;
+#define QE_ORIENT (*(orientation_t *)((char *)&g_qeglobals + 0x6cc3c))
 extern int g_zAxisInit;
 
 void Sys_GetCursorPos(int *x, int *y);
 void Drag_Begin(int x, int y, int buttons, const float *xaxis, const float *yaxis, const float *origin, const float *dir,
                 void (*pfnDragRect)(int, int, int, int, float *));
 void Drag_MouseUp(int buttons);
-void FUN_004623e0(int buttons, int x, int y, float *origin, float *dir);
+void Drag_MouseMoved(int x, int y, int buttons, float *origin, float *dir);
 int R_Add3DLine(GfxPointVertex *verts, const float *p1, const float *p2, const void *color, int width, int vertCount, int maxVertCount);
 int FUN_0040bf80(float x0, float y0, float x1, float y1, const void *color, int width, int vertCount, int maxVertCount, GfxPointVertex *verts);
 struct faceRender_t;
 faceRender_t *FUN_00458fa0(const float *origin, const float *dir, brush_t *b, float *dist, float *outNormal);
 bool FUN_0045d090(const brushdef_t *b, float *color, const float *defaultColor);
-void OrientationPosToWorldPos(float *orient, float *pos, float *out);
+void OrientationPosToWorld(const orientation_t *orient, const float *pos, float *out);
 
 // 0x0047aea0 (41 B)
 void Z_Init(void)
@@ -155,7 +158,7 @@ void Z_MouseMoved(int x, int y, int buttons)
 		}
 		float origin[3], dir[3];
 		FUN_0047aed0(y, origin, dir);
-		FUN_004623e0(1, x, y, origin, dir);
+		Drag_MouseMoved(x, y, 1, origin, dir);
 		g_nUpdateBits |= 0x10a;
 		return;
 	}
@@ -200,8 +203,8 @@ void Z_DrawGrid(void)
 	re.ColorToBytes(g_colorGridMajor, &color);
 	float p0[3] = {0, zb, 0};
 	float p1[3] = {0, zt, 0};
-	OrientationPosToWorldPos(g_zTextOrient, p0, verts[0].xyz);
-	OrientationPosToWorldPos(g_zTextOrient, p1, verts[1].xyz);
+	OrientationPosToWorld(&QE_ORIENT, p0, verts[0].xyz);
+	OrientationPosToWorld(&QE_ORIENT, p1, verts[1].xyz);
 	verts[0].color = color;
 	verts[1].color = color;
 	int count = 2;

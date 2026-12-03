@@ -498,7 +498,8 @@ void FUN_00467e60(void);
 void FUN_00467f00(void);
 void FUN_00441600(void);
 bool FUN_0045b420(brush_t *b);
-void FUN_0045e0b0(brushDef_t *b);
+struct brushdef_t;
+void FUN_0045e0b0(brushdef_t *b);
 void FUN_0041e160(const char *msg);
 void Map_New(void);
 void ConvertDOSToUnixName(char *dst, const char *src);
@@ -598,9 +599,9 @@ void Map_LoadFile(const char *filename)
 	}
 	brush_t *b;
 	for (b = selected_brushes.next; b != &selected_brushes; b = b->next)
-		FUN_0045e0b0(b->def);
+		FUN_0045e0b0((brushdef_t *)b->def);
 	for (b = active_brushes.next; b != &active_brushes; b = b->next)
-		FUN_0045e0b0(b->def);
+		FUN_0045e0b0((brushdef_t *)b->def);
 	FUN_0041e160("loaded map");
 	g_nUpdateBits = -1;
 }
@@ -1053,7 +1054,7 @@ void FUN_004661f0(entity_t *e);
 void FUN_00469690(CString &name);
 void UniqueTargetName(CString &name);
 bool FUN_0045b420(brush_t *b);
-int FUN_0046d710(int *out, const char *linkTo);
+void FUN_0046d710(int *out, const char *linkTo);
 entity_t *FUN_004673f0(const char *key, const char *value);
 extern bool DAT_0058fbed;
 extern int dword_011298d4;

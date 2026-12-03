@@ -211,13 +211,13 @@ protected:
     void DrawZIcon();
     void XY_Draw();
     void FUN_00451e00();
-    void FUN_00451eb0();
-    bool FUN_00451fe0(brush_t *b);
     void Clip();
     void SplitClip();
     void PositionView();
     bool SetRotateMode(bool bMode);
 public:
+    void FUN_00451eb0();
+    bool FUN_00451fe0(brush_t *b);
     void DrawLightRadiusIcon(const float *center, int width, float radius, int segments, unsigned *color);
     void DrawLight_Radius(brush_t *b, int width, unsigned *color);
     void DrawLight_Color(brush_t *b, int width);

@@ -232,6 +232,7 @@ def build(includes=(), quiet=False):
                                              "/MAP:build/CoD2Radiant.map"] + objs + res + P4LIBS + LIBS) + "\n")
     out = run("wine /opt/msvc710/Vc7/bin/link.exe @build/link.rsp").stdout.splitlines()
     unresolved = sum(1 for l in out if "LNK2001" in l or "LNK2019" in l)
+    (BASE / "build" / "unresolved.txt").write_text("\n".join(l for l in out if "LNK2001" in l or "LNK2019" in l) + "\n")
     errors = [l for l in out if "error" in l and not any(c in l for c in ("LNK2001", "LNK2019", "LNK1120"))]
     if not quiet:
         print("objects %d, unresolved symbols %d" % (len(objs), unresolved))

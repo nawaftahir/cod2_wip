@@ -674,12 +674,12 @@ int FUN_00449760();
 
 #define CAM_ALT() (((unsigned)GetAsyncKeyState(VK_MENU) >> 15) & 1)
 
-void FUN_00462760(int buttons);
+void Drag_MouseUp(int buttons);
 
 void CCamWnd::Cam_MouseUp(int x, int y, int buttons)
 {
     m_nCambuttonstate = 0;
-    FUN_00462760(buttons);
+    Drag_MouseUp(buttons);
     field_120 = 0;
     field_124 = 0;
     field_128 = true;
