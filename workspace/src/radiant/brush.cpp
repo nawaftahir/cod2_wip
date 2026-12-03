@@ -2665,7 +2665,6 @@ void FUN_0045b840(brush_t *b, const vec3_t origin, const vec3_t mins, const vec3
 }
 
 extern bool FUN_0045b420(brush_t *b);
-extern void FUN_0045b660(entity_t *e, void *a2, int a3, int a4, int a5, int a6, bool a7);
 struct entityInst_t;
 extern void FUN_00467a70(entityInst_t *e);
 extern void (*FUN_0059c49c)(void *model, int a2, int a3, int a4);
@@ -2676,7 +2675,7 @@ extern float groupColors[16][4];
 #define ARRAY_COUNT(a) (sizeof(a) / sizeof((a)[0]))
 
 
-bool FUN_0045bfc0(brush_t *b, int a2, int a3, int a4, int a5, int width, int a7, bool a8)
+bool FUN_0045bfc0(brush_t *b, int a2, int a3, int a4, int width, int a6, bool a7)
 {
     if (b->def->modelFailed)
         return false;
@@ -2696,9 +2695,9 @@ bool FUN_0045bfc0(brush_t *b, int a2, int a3, int a4, int a5, int width, int a7,
     }
     FUN_00467a70((entityInst_t *)b->owner);
     if (b->owner->model)
-        (*FUN_0059c49c)(b->owner->model, a4, a5, a5 == 0x1e ? a7 : 0);
+        (*FUN_0059c49c)(b->owner->model, a4, width, width == 0x1e ? a6 : 0);
     if (b->owner->field_38)
-        FUN_0045b660((entity_t *)b->owner->def, b->owner->field_38 + 0xc, a2, a3, a5, a7, a8);
+        FUN_0045b660((entityInst_t *)b->owner->def, (brush_t *)(b->owner->field_38 + 0xc), a2, a3, width, (const unsigned int *)a6, a7);
 #line 2996
     brush_assert1(b->owner->def == b->def->owner);
     entity_t *e = (entity_t *)b->owner->def;
@@ -3268,7 +3267,7 @@ void FUN_0045d7f0(brush_t *b, int viewType, int a3, int a4, int a5, int a6, cons
             FUN_0045c420(b, viewType, (int)color);
         if (!b->def->modelFailed)
         {
-            if (FUN_0045bfc0(b, viewType, (dword_01233b64->field_2cc & 1) ? 0x1e : a4, a5, a6, a8, (int)color, a9))
+            if (FUN_0045bfc0(b, viewType, (dword_01233b64->field_2cc & 1) ? 0x1e : a4, a5, a8, (int)color, a9))
                 return;
         }
         vec3_t angles, axis[3];
