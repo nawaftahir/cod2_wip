@@ -176,25 +176,19 @@ void Image_LoadWavelet(GfxImage *image, const GfxImageFileHeader *fileHeader,
     byte *hunkBufs[6];
     byte *hunkAddrs[6];
     byte *oldAddrs[6];
-    Image_Setup(image, fileHeader->dimensions[0], fileHeader->dimensions[1],
-        fileHeader->dimensions[2], fileHeader->flags, 0, format);
+    Image_SetupFromFile(image, fileHeader, format);
     decode.value = 0;
     decode.bit = 0;
     decode.width = fileHeader->dimensions[0];
     decode.height = fileHeader->dimensions[1];
-    int levels = 1;
-    if (!(fileHeader->flags & 2))
-        for (int dimension = 1; dimension < decode.width || dimension < decode.height
-            || dimension < fileHeader->dimensions[2]; dimension <<= 1)
-            ++levels;
-    decode.mipLevel = levels - 1;
+    decode.mipLevel = Image_CountMipmapsForFile(fileHeader) - 1;
     decode.channels = bytesPerPixel;
     decode.bpp = bytesPerPixel;
     decode.dataInitialized = 0;
     if (bytesPerPixel == 3)
         decode.bpp = 4;
     int faceCount = image->mapType == 5 ? 6 : 1;
-    int totalSize = decode.width * decode.height * decode.bpp;
+    int totalSize = fileHeader->dimensions[0] * fileHeader->dimensions[1] * decode.bpp;
     for (int face = 0; face < faceCount; ++face)
     {
         hunkBufs[face] = (byte *)ri.Hunk_AllocateTempMemoryInternal(totalSize);
