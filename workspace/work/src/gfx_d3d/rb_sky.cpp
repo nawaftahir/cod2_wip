@@ -254,11 +254,12 @@ static void RB_TessSunBillboard(float width, float height, GfxColor color)
     float w = width, h = height;
     const D3DMATRIX *matrix = &backEnd.viewProjectionMatrix;
     const float *sun = ((const GfxSunWorldView *)rgp.world)->sun.sunFxPosition;
-    float clip[4];
+    // stand-in: keep 8-byte frame gap between offset[3] and clip[4] for retail 0x64 frame
+    struct { float pad[2]; float v[4]; } clipS;
     for (int component = 0; component < 3; ++component)
-        clip[component] = (matrix->m[0][component] * sun[0]
+        clipS.v[component] = (matrix->m[0][component] * sun[0]
             + matrix->m[2][component] * sun[2]) + matrix->m[1][component] * sun[1];
-    clip[3] = (matrix->m[2][3] * sun[2] + matrix->m[1][3] * sun[1]) + matrix->m[0][3] * sun[0];
+    clipS.v[3] = (matrix->m[2][3] * sun[2] + matrix->m[1][3] * sun[1]) + matrix->m[0][3] * sun[0];
     D3DMATRIX identity;
     memcpy(&identity, identityMatrix44, sizeof(identity));
     backEnd.codeMatrixStack[backEnd.codeMatrixStackLevel].projection.matrix[0] = identity;
@@ -266,20 +267,13 @@ static void RB_TessSunBillboard(float width, float height, GfxColor color)
     RB_SetViewMatrix(&identity);
     GfxVertex *vertices = RB_SetTessQuad(color);
     float offset[3];
-    float size[2];
-    size[0] = h;
-    size[1] = w;
-    offset[1] = clip[3] * -0.001f;
-    // scaled through a pointer: retail keeps size as an 8-byte stack aggregate (frame 0x64)
-    float *scaled = size;
-    scaled[0] *= clip[3];
-    scaled[1] *= clip[3];
-    offset[0] = size[0];
-    offset[2] = size[1];
-    VectorCopy4(clip, vertices[0].xyzw);
-    VectorCopy4(clip, vertices[1].xyzw);
-    VectorCopy4(clip, vertices[2].xyzw);
-    VectorCopy4(clip, vertices[3].xyzw);
+    offset[1] = clipS.v[3] * -0.001f;
+    VectorCopy4(clipS.v, vertices[0].xyzw);
+    offset[0] = h * clipS.v[3];
+    VectorCopy4(clipS.v, vertices[1].xyzw);
+    offset[2] = w * clipS.v[3];
+    VectorCopy4(clipS.v, vertices[2].xyzw);
+    VectorCopy4(clipS.v, vertices[3].xyzw);
     vertices[0].xyzw[0] += offset[2]; vertices[0].xyzw[1] += offset[0]; vertices[0].xyzw[2] += offset[1];
     vertices[1].xyzw[0] += offset[2]; vertices[1].xyzw[1] -= offset[0]; vertices[1].xyzw[2] += offset[1];
     vertices[2].xyzw[0] -= offset[2]; vertices[2].xyzw[1] -= offset[0]; vertices[2].xyzw[2] += offset[1];
