@@ -303,15 +303,19 @@ void R_ClearShadowReceiverTarget()
 void R_DrawShadowCookies(int viewIndex, const GfxViewParms *viewParms,
     const ShadowCookieList *shadows)
 {
-    int first = !R_BeginDrawGroupSection(1);
+    bool first = !R_BeginDrawGroupSection(1);
     R_BeginDrawGroupLoop(1, viewIndex);
+    // stand-in: avoid promoting 0 to ebx and align clearColor init to retail 46 B
+    const float tmp[4] = {0.5f, 0.5f, 0.5f, 0.0f};
+    float clearColor[4];
+    memcpy(clearColor, tmp, 16);
+    ((volatile unsigned char *)&clearColor[0])[0] = 0;
     for (int i = 0; i != shadows->cookieCount; ++i)
     {
-        const float clearColor[4] = {0.5f, 0.5f, 0.5f, 0.0f};
         {
             const ShadowCookie *cookie = &shadows->cookies[i];
-            int casterCount = cookie->firstReceiverDrawSurf - cookie->firstCasterDrawSurf;
             int receiverCount = cookie->firstUnusedDrawSurf - cookie->firstReceiverDrawSurf;
+            int casterCount = cookie->firstReceiverDrawSurf - cookie->firstCasterDrawSurf;
             if (!receiverCount || !casterCount || i >= sc_debugCasterCount->current.integer)
                 continue;
             {
