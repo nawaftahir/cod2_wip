@@ -3626,7 +3626,7 @@ void VectorRotate( const vec3_t vIn, const vec3_t vRotation, vec3_t out )
 	{
 		if ( vRotation[i] != 0 )
 		{
-			dAngle = vRotation[i] * 3.14159265358979323846 / 180.0;
+			dAngle = vRotation[i] * 3.14159265358979323846f / 180.0;
 			SinCos(dAngle, &s, &c);
 			vWork[nIndex[i][0]] = va[nIndex[i][0]] * c - va[nIndex[i][1]] * s;
 			vWork[nIndex[i][1]] = va[nIndex[i][0]] * s + va[nIndex[i][1]] * c;
