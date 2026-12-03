@@ -712,10 +712,13 @@ void R_GetDebugGroundLightColor(float *ground, bool hasGroundLight, Bool foundGr
 {
     if (hasGroundLight)
     {
+        ground[3] = 0.0f;
+        ground[2] = 0.0f;
+        ground[1] = 1.0f;
         if (foundGround)
-            Vector4Set(ground, 0.0f, 1.0f, 0.0f, 0.0f);
+            ground[0] = 0.0f;
         else
-            Vector4Set(ground, 1.0f, 1.0f, 0.0f, 0.0f);
+            ground[0] = 1.0f;
     }
     else
     {
