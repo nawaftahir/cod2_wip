@@ -306,8 +306,8 @@ void R_LoadLightmaps(GfxBspLoad *load)
     short groupIndex = 0;
     for (int placed = 0; placed < lmapCount; ++groupIndex)
     {
-        int wide = groupInfo[groupIndex].wideCount;
         int high = groupInfo[groupIndex].highCount;
+        int wide = groupInfo[groupIndex].wideCount;
         int tileCount = wide * high;
         for (int tile = 0; tile < tileCount; ++tile)
         {
