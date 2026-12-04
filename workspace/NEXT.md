@@ -266,3 +266,7 @@ PINNED (matched rows, plain C source, no annotation): LTCG does give edx args to
   must stay inlinable (retail inlines it in 0x492af0's loop): the auto_inline(off) around it was removed.
 - Unnamed compare paid: `if (!(dot < 0.9999f || force))` matched where a `float dot` local did not.
 - Store-order edits on the inlined node init (0x4920d0 copies in 0x493720/0x493850) only lose: leave.
+- Free matches: ~/radtools/freematch.py (run in the image) pairs every unledgered retail fn with an unledgered
+  linked symbol of the same size and runs the referee. 12-04: 24 rows (NewBrushDrag 607 B, FS_AddIwdFilesFor
+  GameDirectory 963 B, FS_AddGameDirectoryInternal 773 B, Winding_RemovePoint, dialog ??_E/??_G, ATL). Skip
+  3-5 B generic getters and second retail copies of one COMDAT (one symbol, one address). Rerun after big edits.
