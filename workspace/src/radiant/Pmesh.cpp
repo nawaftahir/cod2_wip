@@ -5344,9 +5344,14 @@ void FUN_00435c00()
         trace_t tr = FUN_0046ef10(org, dir, 0x200);
         if (tr.brush)
         {
-            pt[0] = dir[0] * tr.dist + org[0];
-            pt[1] = dir[1] * tr.dist + org[1];
-            pt[2] = dir[2] * tr.dist + org[2];
+            float end[3];
+            end[0] = dir[0] * tr.dist + org[0];
+            end[1] = dir[1] * tr.dist + org[1];
+            end[2] = dir[2] * tr.dist + org[2];
+            pt = (float *)g_qeglobals.d_move_points[i];
+            pt[0] = end[0];
+            pt[1] = end[1];
+            pt[2] = end[2];
         }
     }
     FUN_004269d0(p, true);
