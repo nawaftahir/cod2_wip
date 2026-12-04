@@ -1165,7 +1165,9 @@ addr	size	source	symbol	name	tag
 0x0042ca80	452	src/radiant/Pmesh.cpp	?FUN_0042ca80@@YAXPAUpatch_t@@@Z	FUN_0042ca80	SUPPORTED
 0x0042cc50	438	src/radiant/Pmesh.cpp	?FUN_0042cc50@@YAXPAUpatch_t@@@Z	FUN_0042cc50	UNNAMED
 0x0042d560	106	src/radiant/Pmesh.cpp	?FUN_0042d560@@YAXPAUpatch_t@@@Z	FUN_0042d560	UNNAMED
+0x0042d5d0	336	src/radiant/Pmesh.cpp	?FUN_0042d5d0@@YAXPAUpatch_t@@PAXHH@Z	FUN_0042d5d0	UNNAMED
 0x0042e290	695	src/radiant/Pmesh.cpp	?FUN_0042e290@@YAXPBM@Z	FUN_0042e290	UNNAMED
+0x0042e6c0	226	src/radiant/Pmesh.cpp	?FUN_0042e6c0@@YAXPAUpatch_t@@@Z	FUN_0042e6c0	UNNAMED
 0x0042ea50	154	src/radiant/Pmesh.cpp	?FUN_0042ea50@@YAXPAUpatchMesh_t@@QBM@Z	FUN_0042ea50	UNNAMED
 0x0042f1b0	259	src/radiant/Pmesh.cpp	?FUN_0042f1b0@@YAHPAUbrush_t@@@Z	FUN_0042f1b0	UNNAMED
 0x0042f5d0	112	src/radiant/Pmesh.cpp	?FUN_0042f5d0@@YAXXZ	FUN_0042f5d0	UNNAMED

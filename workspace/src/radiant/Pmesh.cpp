@@ -202,7 +202,7 @@ extern "C" void FUN_0041b190(CMainFrame *self);
 extern CMainFrame *dword_01233488;
 void FUN_0042beb0();
 void FUN_0042d560(patch_t *pm);
-void FUN_0042d5d0(void *mat, patch_t *pm, int face, int arg);
+void FUN_0042d5d0(patch_t *pm, void *mat, int face, int arg);
 void FUN_00430220(patchMesh_t *p, int index);
 void FUN_00430610(patchMesh_t *p, int index);
 void FUN_004309e0(patchMesh_t *p, int index);
@@ -235,7 +235,7 @@ struct GfxPointVertex;
 int R_Add3DLine(GfxPointVertex *verts, const float *p1, const float *p2, const void *color, int width, int vertCount, int maxVertCount);
 extern float DAT_01129878[4];
 void FUN_0042d720(patch_t *pm);
-void FUN_0042e7b0(const unsigned int *color, int width, patch_t *pm);
+void FUN_0042e7b0(patch_t *pm, const unsigned int *color, int width);
 
 struct selbrush_t;
 void Undo_AddBrushList(selbrush_t *list);
@@ -2982,19 +2982,22 @@ void FUN_0042d560(patch_t *pm)
 }
 
 // Retail 0x0042d5d0: hand one face's index buffer of a patch instance to the renderer.
-void FUN_0042d5d0(void *mat, patch_t *pm, int face, int arg)
+void FUN_0042d5d0(patch_t *pm, void *mat, int face, int arg)
 {
 #line 3247
     assert( pm );
 #line 3248
     assert( pm->version == pm->def->version );
-    if (!mat)
-        mat = *(void **)(&pm->def->image_18)[DAT_01128d90];
+    void *material;
+    if (mat)
+        material = mat;
+    else
+        material = *(void **)(&pm->def->image_18)[DAT_01128d90];
 #line 3255
     assert( face == PM_FRONT_FACE || face == PM_BACK_FACE );
 #line 3256
     assert( face >= 0 && face < ARRAY_COUNT( pm->indices ) );
-    (*FUN_0059c488)(mat, arg, pm->vertCount, pm->vertHandle, pm->indexCount, pm->indices[face]);
+    (*FUN_0059c488)(material, arg, pm->vertCount, pm->vertHandle, pm->indexCount, pm->indices[face]);
 }
 
 /* Retail 0x0040bde0 lives in draw.cpp (its 13 blank lines before FUN_0040be30);
@@ -3131,35 +3134,24 @@ void FUN_0042d720(patch_t *pm)
 }
 
 // Retail 0x0042e550: draw a patch instance in the given mode, with an optional wireframe overlay.
-void FUN_0042e550(int mode, patch_t *pm, void *mat, int bFlag)
+void FUN_0042e550(patch_t *pm, void *mat, int mode, int bFlag)
 {
     FUN_0042d560(pm);
-    bool bDrawn;
-    if (PREFS_INT(0x2e0) == 0 || (PREFS_INT(0x2e0) == 2 && mode != 30))
-    {
-        FUN_0042d5d0(mat, pm, PM_FRONT_FACE, mode);
-        bDrawn = true;
-    }
-    else
-        bDrawn = false;
+    bool bDrawn = PREFS_INT(0x2e0) == 0 || (PREFS_INT(0x2e0) == 2 && mode != 30);
+    if (bDrawn)
+        FUN_0042d5d0(pm, mat, PM_FRONT_FACE, mode);
     if (bFlag)
     {
         if (!bDrawn)
-            FUN_0042d5d0(DAT_011298c8, pm, PM_FRONT_FACE, mode);
+            FUN_0042d5d0(pm, DAT_011298c8, PM_FRONT_FACE, mode);
     }
     else
     {
-#line 3247
-        assert( pm );
-#line 3248
-        assert( pm->version == pm->def->version );
-        if (!mat)
-            mat = *(void **)(&pm->def->image_18)[DAT_01128d90];
-        (*FUN_0059c488)(mat, 30, pm->vertCount, pm->vertHandle, pm->indexCount, pm->indices[PM_BACK_FACE]);
+        FUN_0042d5d0(pm, mat, PM_BACK_FACE, 30);
         if (PREFS_INT(0x2e0))
         {
             (*FUN_0059c468)((const float *)&DAT_01129878, (unsigned int *)&bFlag);
-            FUN_0042e7b0((unsigned int *)&bFlag, 2, pm);
+            FUN_0042e7b0(pm, (unsigned int *)&bFlag, 2);
         }
     }
     FUN_0042d720(pm);
@@ -3169,12 +3161,12 @@ void FUN_0042e550(int mode, patch_t *pm, void *mat, int bFlag)
 void FUN_0042e6c0(patch_t *pm)
 {
     FUN_0042d560(pm);
-    FUN_0042d5d0(DAT_011298c8, pm, PM_FRONT_FACE, 29);
-    FUN_0042d5d0(DAT_011298c8, pm, PM_BACK_FACE, 29);
+    FUN_0042d5d0(pm, DAT_011298c8, PM_FRONT_FACE, 29);
+    FUN_0042d5d0(pm, DAT_011298c8, PM_BACK_FACE, 29);
 }
 
 // Retail 0x0042e7b0: draw the quad grid of a patch instance as 3D lines.
-void FUN_0042e7b0(const unsigned int *color, int width, patch_t *pm)
+void FUN_0042e7b0(patch_t *pm, const unsigned int *color, int width)
 {
     GfxPointVertex verts[1362];
 #line 3524

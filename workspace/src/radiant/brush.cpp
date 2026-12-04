@@ -2825,8 +2825,8 @@ bool FUN_0045bfc0(brush_t *b, int a2, int a3, int a4, int width, int a6, bool a7
 // ---- 0x45d7f0
 
 extern void FUN_0042e6c0(patch_t *p);
-extern void FUN_0042e7b0(const unsigned int *color, int width, patch_t *pm);
-extern void FUN_0042e550(int mode, patch_t *pm, void *mat, int bFlag);
+extern void FUN_0042e7b0(patch_t *pm, const unsigned int *color, int width);
+extern void FUN_0042e550(patch_t *pm, void *mat, int mode, int bFlag);
 extern void FUN_0045a830(brush_t *b);
 extern void FUN_0045c420(brush_t *b, int a2, int a3);
 extern void FUN_0045d450(brush_t *b, const vec3_t offset, int a3, int a4, int a5, int a6, int a7);
@@ -3299,13 +3299,13 @@ void FUN_0045d7f0(brush_t *b, int viewType, int a3, int a4, int a5, int a6, cons
         if (a6 == 0x1e)
         {
             if (viewType == 2 || viewType == 1 || viewType == 0)
-                FUN_0042e7b0(color, a8, b->patch);
+                FUN_0042e7b0(b->patch, color, a8);
             else
                 FUN_0042e6c0(b->patch);
         }
         else
         {
-            FUN_0042e550(a6, b->patch, (void *)a5, a9);
+            FUN_0042e550(b->patch, (void *)a5, a6, a9);
         }
         return;
     }
