@@ -6972,3 +6972,4 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 - 2026-12-04 (gfx-l5, Claude) RB_GaussianFilterImage radius decls: radiusY first / separate decls inert (14), float[2] array 1003145 (size).
 - 2026-12-04 (gfx-l5, Claude) R_TransformRigidVertex greedy round 2 on the inert r10 toggle (10 builds): 1853532..1853554, r2 BUILDFAIL. No keep.
 - 2026-12-04 (gfx-l5, Claude) R_LoadPortals hull cross per-operand paths (out->hullAxis vs portals[index].hullAxis, plane[k] vs out->plane.coeffs[k], 12 builds): hull toggles inert, plane toggles 1853506..1853552. No keep.
+- 2026-12-04 (gfx-l5, Claude) R_SkinCachedVertices greedy round 2 on the inert o7 toggle (13 builds): best inert 1853554, rest 1853521..1853530. No keep.
