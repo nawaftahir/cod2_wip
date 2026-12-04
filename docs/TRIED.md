@@ -6920,3 +6920,4 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 - 2026-12-04 (gfx-l5, Claude) R_SkinSceneDObj: DObjGetRotTransArray stored straight into skinCmd.mat (no boneMatrix local, rigid arm copies *skinCmd.mat): 911700/122, size change. Reverted.
 - 2026-12-04 (gfx-l5, Claude) R_SkinXSurfaceSkinned B2 with out as int / unsigned int (casts at the calls): identical to B2 (908790/50); the integer cast does not give each call its own temp. Reverted.
 - 2026-12-04 (gfx-l5, Claude) R_SkinXSurfaceSkinned labelled volatile-read stand-ins: on S2 (boneOffset, cachedOffset, variant, surface: 908798/47 = S2; lockAddr 908794/55), on B2 (cachedOffset, surface, renderer dvar: 908790/50 = B2). Volatile loads do not move the colouring. Reverted.
+- 2026-12-04 (gfx-l5, Claude) R_SkinXSurfaceSkinned B2 out forms: ternary at the top 908790/50, `GfxVertex *out` 908790/50 (= B2), negative test first (`< 0` variant arm) 908791/54. Reverted.
