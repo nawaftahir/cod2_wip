@@ -556,7 +556,8 @@ void R_LoadSurfaces(GfxBspLoad *load)
     else
     {
         R_SetSkyImage(skyMaterial);
-        s_world.skyStartSurfs = (int *)ri.Hunk_AllocInternal(s_world.skySurfCount * sizeof(int));
+        int skySize = s_world.skySurfCount * sizeof(int);
+        s_world.skyStartSurfs = (int *)ri.Hunk_AllocInternal(skySize);
         s_world.skySurfCount = 0;
         for (int index = 0; index < surfCount; ++index)
         {
