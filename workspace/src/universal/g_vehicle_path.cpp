@@ -781,9 +781,7 @@ int FUN_00492d00(vp_pos_t *pos, const float *dir, short stopNode)
 	int hitStop = 0;
 	short hops = 0;
 	short next;
-	float t = 0.0f;
-	float back[3];
-	float fwd[3];
+	float delta[3];
 	float dBack;
 	float dFwd;
 
@@ -799,34 +797,36 @@ int FUN_00492d00(vp_pos_t *pos, const float *dir, short stopNode)
 			if ( next < 0 || node->length == 0.0f )
 				break;
 
-			back[0] = pos->origin[0] - node->origin[0];
-			back[1] = pos->origin[1] - node->origin[1];
-			back[2] = pos->origin[2] - node->origin[2];
-			dBack = back[0] * dir[0] + back[2] * dir[2] + back[1] * dir[1];
+			const float *nextOrg = DAT_01154680[next].origin;
+			delta[0] = pos->origin[0] - node->origin[0];
+			delta[1] = pos->origin[1] - node->origin[1];
+			delta[2] = pos->origin[2] - node->origin[2];
+			dBack = delta[0] * dir[0] + delta[2] * dir[2] + delta[1] * dir[1];
 
-			fwd[0] = DAT_01154680[next].origin[0] - pos->origin[0];
-			fwd[1] = DAT_01154680[next].origin[1] - pos->origin[1];
-			fwd[2] = DAT_01154680[next].origin[2] - pos->origin[2];
-			dFwd = fwd[0] * dir[0] + fwd[2] * dir[2] + fwd[1] * dir[1];
+			delta[0] = nextOrg[0] - pos->origin[0];
+			delta[1] = nextOrg[1] - pos->origin[1];
+			delta[2] = nextOrg[2] - pos->origin[2];
+			dFwd = delta[0] * dir[0] + delta[2] * dir[2] + delta[1] * dir[1];
 
 			if ( dBack == 0.0f && dFwd == 0.0f )
 				break;
-			if ( dBack >= 0.0f && dFwd >= 0.0f )
+			if ( dBack < 0.0f || dFwd < 0.0f )
 			{
-				t = dBack / ( dFwd + dBack );
-				break;
-			}
-			cur = next;
-			if ( hops >= DAT_01154630 )
+				cur = next;
+				if ( hops < DAT_01154630 )
+					continue;
 				goto seat;
+			}
+			frac = dBack / ( dFwd + dBack );
+			goto seat;
 		}
-		frac = t;
+		frac = 0.0f;
 	}
 
 seat:
 	pos->nodeIdx = cur;
-	pos->endOfPath = ( node->next < 0 );
 	pos->frac = frac;
+	pos->endOfPath = ( node->next < 0 );
 	pos->speed = FUN_004929b0(pos);
 	pos->lookahead = FUN_00492a00(pos);
 	pos->slide = FUN_00492a50(pos);
