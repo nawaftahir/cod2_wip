@@ -116,7 +116,7 @@ void Com_UngetToken();
 void Warning(const char *error, ...);
 void MatrixTransformVectorCols(const vec3_t in, const vec3_t mat[3], vec3_t out);
 void FUN_0045e1a0(brushdef_t *b, const vec3_t move, bool bSnap);
-void FUN_0045d7f0(brush_t *b, int viewType, int a3, int a4, int a5, int a6, const unsigned int *color, int a8, int a9);
+void FUN_0045d7f0(brush_t *b, int viewType, int a3, int a4, int a5, int a6, const unsigned int *color, int a8, bool a9);
 void VectorRotate(const vec3_t vIn, const vec3_t vRotation, vec3_t out);
 int dword_011298d4;
 extern int DAT_011298b4;
@@ -3290,7 +3290,7 @@ void FUN_0045d450(brush_t *b, const vec3_t offset, int a3, int a4, int a5, int a
         R_AddCmd_Line3D(vertCount / 2, a7, verts);
 }
 
-void FUN_0045d7f0(brush_t *b, int viewType, int a3, int a4, int a5, int a6, const unsigned int *color, int a8, int a9)
+void FUN_0045d7f0(brush_t *b, int viewType, int a3, int a4, int a5, int a6, const unsigned int *color, int a8, bool a9)
 {
     if (b->field_26)
         return;

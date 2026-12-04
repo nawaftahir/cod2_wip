@@ -65,7 +65,7 @@ struct CamWndKeyValue { int id; int pad; float value; unsigned char pad0c[0x14];
 char *ValueForKey(epair_t *&e, const char *key);
 bool FUN_00465d80(entity_t *e, const char *key);
 bool FUN_0044f5d0(brush_t *b);
-void FUN_0045d7f0(brush_t *b, int a, int c, int d, int e, int f, const unsigned int *color, int g, int h);
+void FUN_0045d7f0(brush_t *b, int a, int c, int d, int e, int f, const unsigned int *color, int g, bool h);
 int FUN_0045d9a0(face_t *face, int a, const unsigned int *color, int width, int count, int max, GfxPointVertex *verts);
 void FUN_0045def0(int *vertCount, face_t *face, const unsigned int *color, int *indexCount, int maxIndices, unsigned short *indices,
                   int maxVerts, float (*xyzw)[4], float (*normal)[3], unsigned int *colors, float (*st)[2]);

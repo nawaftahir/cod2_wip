@@ -3484,7 +3484,7 @@ void FUN_0040bff0(void);
 void FUN_0040c210(void);
 void FUN_0040c4a0(float (*xyzw)[4]);
 void FUN_00436690(void);
-void FUN_0045d7f0(brush_t *b, int view, int a, int b2, int c, int d, const unsigned *color, int width, int flag);
+void FUN_0045d7f0(brush_t *b, int view, int a, int b2, int c, int d, const unsigned *color, int width, bool flag);
 void FUN_0045f7e0(void);
 void ExpandBounds(const float addedmins[3], const float addedmaxs[3], float mins[3], float maxs[3]);
 

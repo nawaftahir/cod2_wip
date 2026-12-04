@@ -3150,8 +3150,9 @@ void FUN_0042e550(patch_t *pm, void *mat, int mode, int bFlag)
         FUN_0042d5d0(pm, mat, PM_BACK_FACE, 30);
         if (PREFS_INT(0x2e0))
         {
-            (*FUN_0059c468)((const float *)&DAT_01129878, (unsigned int *)&bFlag);
-            FUN_0042e7b0(pm, (unsigned int *)&bFlag, 2);
+            unsigned int color;
+            (*FUN_0059c468)((const float *)&DAT_01129878, &color);
+            FUN_0042e7b0(pm, &color, 2);
         }
     }
     FUN_0042d720(pm);
