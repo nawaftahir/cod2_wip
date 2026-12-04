@@ -6978,3 +6978,4 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 - 2026-12-04 (gfx-l5, Claude) R_FinishLoadingModels as while(cond){enum; break;} / for(;cond;){enum; return;} (aiming at R_RecoverLostDevice padded join): inert.
 - 2026-12-04 (gfx-l5, Claude) global-state test: 1..3 dead 'if (0)' stores or unused locals in RB_SetShadowCookieCmd: whole dll byte-identical (R_SkinSceneDObj 76 lines). Cross-fn re-rolls come from real code changes, not front-end object counts.
 - 2026-12-04 (gfx-l5, Claude) R_ImageList_f 10.0f written first (const local before sizeKB, float local, 10.0f > (sizeKB = ...)): pool unchanged (1853554 / 1853368).
+- 2026-12-04 (gfx-l5, Claude) RB_StretchPicRotateCmd vertex cast between stepX and stepY: inert (10); before/after retested, same as 6953.
