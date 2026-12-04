@@ -6963,3 +6963,4 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 - 2026-12-04 (gfx-l5, Claude) R_MarkFragments binormal cross: normal pointer local 1853540, axis[1] pointer local 1853548, normal local for both crosses 1853236.
 - 2026-12-04 (gfx-l5, Claude) Image_GenerateCubemapFunction inner VectorAdd(faceVecs[1], facePos) and step pointer local: inert (14).
 - 2026-12-04 (gfx-l5, Claude) R_WatersEquivalent winddir pointer locals in Dot2Product or Vec2Multiply (4): inert or 1853550.
+- 2026-12-04 (gfx-l5, Claude) R_SkinCachedVertices per-statement path toggles (in-> vs src[i]., vertex-> vs out[i]., 15 builds): best inert (1853554), rest 1853521..1853530.
