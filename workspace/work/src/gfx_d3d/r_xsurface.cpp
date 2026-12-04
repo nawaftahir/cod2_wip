@@ -118,10 +118,16 @@ void XSurfaceGetVerts(const XSurface *surf, DObjSkelMat *boneMatrix, float *pVer
         {
             if (pNormal)
             {
-                XSurfaceRotateNormal(v->normal, (const DObjSkelMat *)((const char *)boneMatrix + v->boneOffset), pNormal);
+                const DObjSkelMat *mat = (const DObjSkelMat *)((const char *)boneMatrix + v->boneOffset);
+                pNormal[0] = v->normal[1] * mat->axis[1][0] + v->normal[2] * mat->axis[2][0] + v->normal[0] * mat->axis[0][0];
+                pNormal[1] = v->normal[0] * mat->axis[0][1] + v->normal[1] * mat->axis[1][1] + v->normal[2] * mat->axis[2][1];
+                pNormal[2] = v->normal[0] * mat->axis[0][2] + v->normal[1] * mat->axis[1][2] + v->normal[2] * mat->axis[2][2];
                 pNormal += 3;
             }
-            XSurfaceTransformPos(v->offset, (const DObjSkelMat *)((const char *)boneMatrix + v->boneOffset), pVert);
+            {
+                const DObjSkelMat *mat = (const DObjSkelMat *)((const char *)boneMatrix + v->boneOffset);
+                XSurfaceTransformPos(v->offset, mat, pVert);
+            }
             numWeights = v->numWeights;
             if (numWeights)
             {
