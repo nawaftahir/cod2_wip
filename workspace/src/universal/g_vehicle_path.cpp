@@ -702,37 +702,35 @@ void FUN_00492af0(const vp_pos_t *pos, float *angles)
 
 	nextNode = &DAT_01154680[next];
 
-	if ( node->rotated )
+	if ( !node->rotated && !nextNode->rotated )
+		return;
+
+	if ( node->rotated && nextNode->rotated )
 	{
-		if ( nextNode->rotated )
-		{
-			from[0] = node->angles[0];
-			from[1] = node->angles[1];
-			from[2] = node->angles[2];
-			to[0] = nextNode->angles[0];
-			to[1] = nextNode->angles[1];
-			to[2] = nextNode->angles[2];
-		}
-		else
-		{
-			from[0] = node->angles[0];
-			from[1] = node->angles[1];
-			from[2] = node->angles[2];
-			to[0] = angles[0];
-			to[1] = angles[1];
-			to[2] = angles[2];
-		}
+		from[0] = node->angles[0];
+		from[1] = node->angles[1];
+		from[2] = node->angles[2];
+		to[0] = nextNode->angles[0];
+		to[1] = nextNode->angles[1];
+		to[2] = nextNode->angles[2];
 	}
-	else
+	else if ( !node->rotated && nextNode->rotated )
 	{
-		if ( !nextNode->rotated )
-			return;
 		from[0] = angles[0];
 		from[1] = angles[1];
 		from[2] = angles[2];
 		to[0] = nextNode->angles[0];
 		to[1] = nextNode->angles[1];
 		to[2] = nextNode->angles[2];
+	}
+	else
+	{
+		from[0] = node->angles[0];
+		from[1] = node->angles[1];
+		from[2] = node->angles[2];
+		to[0] = angles[0];
+		to[1] = angles[1];
+		to[2] = angles[2];
 	}
 
 	for ( i = 0; i < 3; i++ )
