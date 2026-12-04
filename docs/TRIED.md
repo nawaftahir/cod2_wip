@@ -6976,3 +6976,4 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 - 2026-12-04 (gfx-l5, Claude) RB_TessSunBillboard clip w row position: after identity decl inert, before the loop 1853530, after memcpy 1853516, after the projection store 1853508.
 - 2026-12-04 (gfx-l5, Claude) RB_DrawTextQuad org/width alias pointers for the y sums (5): inert or worse (oy local 991527 size).
 - 2026-12-04 (gfx-l5, Claude) R_FinishLoadingModels as while(cond){enum; break;} / for(;cond;){enum; return;} (aiming at R_RecoverLostDevice padded join): inert.
+- 2026-12-04 (gfx-l5, Claude) global-state test: 1..3 dead 'if (0)' stores or unused locals in RB_SetShadowCookieCmd: whole dll byte-identical (R_SkinSceneDObj 76 lines). Cross-fn re-rolls come from real code changes, not front-end object counts.
