@@ -6988,3 +6988,4 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 - 2026-12-04 (gfx-l5, Claude) KEPT R_LoadLightGridColors split: out-of-line copy with plain lump->filelen (exact), R_LoadWorldInternal spells the inlined twin out with the volatile filelen stand-in (WorldInternal 16 lines as before); existing R_ParseSunLight dead call keeps the convention. 1.3 1853566 -> 1853576, 1.0 1849475 -> 1849485.
 - 2026-12-04 (gfx-l5, Claude) R_IsOccluderOutsideView loop twin spelled out (R_OccluderBehindPlane copy kept): break + index test forms 779405 (size), bool flag with swapped dot inert (4).
 - 2026-12-04 (gfx-l5, Claude) RB_GaussianFilterImage with RB_VirtualToSceneRadius spelled out (locals, operand order): inert (14); pointer locals / recomputed radiusX size change.
+- 2026-12-04 (gfx-l5, Claude) R_CreateOccluderEdgePlane with R_DpvsPlaneSetDistAndSides spelled out (DotProduct + all 6 term orders): all 1853542 (fn 16 vs 11). Reverted.
