@@ -89,8 +89,8 @@ void XSurfaceGetVerts(const XSurface *surf, DObjSkelMat *boneMatrix, float *pVer
     int numWeights;
     float scale;
 
-    boneOffset = surf->boneOffset;
     v = (const XVertexInfo *)surf->verts;
+    boneOffset = surf->boneOffset;
     if (boneOffset != -1)
     {
         mat = (const DObjSkelMat *)((const char *)boneMatrix + boneOffset);
