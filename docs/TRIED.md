@@ -6947,3 +6947,4 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 - 2026-12-04 (gfx-l5, Claude) RB_SetCodeConstant macro temp declaration orders (xyzw 1853311, zwxy 1853507, wxyz 1853311, yxwz 1853316; RB_UpdateViewportConstants 10 lines in each): all below base. Reverted.
 - 2026-12-04 (gfx-l5, Claude) RB_UpdateViewportConstants constants 46/47 as explicit index-order stores (either or both): inert 1853531.
 - 2026-12-04 (gfx-l5, Claude) R_LoadSurfaces indexBase via load->header->lumps[9].fileofs again: 1852973/124 (already TRIED 6748). Reverted.
+- 2026-12-04 (gfx-l5, Claude) R_Furthest/NearestPointOnWinding loop distance: explicit sums (any operand order / per-row alias) change size (808958..808973); DotProduct(plane, point) alias, DotProduct(points[index], plane), plane[3] first: inert 1853531/8.
