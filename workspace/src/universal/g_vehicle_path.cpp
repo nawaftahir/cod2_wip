@@ -523,23 +523,31 @@ void FUN_004925d0(float *out, int index)
 	short prev;
 	short next;
 	short hops;
-	float distFwd = 0.0f;
-	float distBack = 0.0f;
-	float backAng[3] = { DAT_00592740[0], DAT_00592740[1], DAT_00592740[2] };
-	float fwdAng[3] = { DAT_00592740[0], DAT_00592740[1], DAT_00592740[2] };
+	float distFwd;
+	float distBack;
+	float backAng[3];
+	float fwdAng[3];
 	float total;
-	bool backUnset;
-	bool fwdUnset;
+	float frac;
 
-	if ( DAT_00592740[0] != fwdNode->angles[0]
-		|| DAT_00592740[1] != fwdNode->angles[1]
-		|| DAT_00592740[2] != fwdNode->angles[2] )
+	if ( fwdNode->angles[0] != DAT_00592740[0]
+		|| fwdNode->angles[1] != DAT_00592740[1]
+		|| fwdNode->angles[2] != DAT_00592740[2] )
 	{
 		out[0] = fwdNode->angles[0];
 		out[1] = fwdNode->angles[1];
 		out[2] = fwdNode->angles[2];
 		return;
 	}
+
+	distFwd = 0.0f;
+	distBack = 0.0f;
+	backAng[0] = DAT_00592740[0];
+	backAng[1] = DAT_00592740[1];
+	backAng[2] = DAT_00592740[2];
+	fwdAng[0] = DAT_00592740[0];
+	fwdAng[1] = DAT_00592740[1];
+	fwdAng[2] = DAT_00592740[2];
 
 	prev = fwdNode->prev;
 	if ( prev >= 0 )
@@ -600,24 +608,22 @@ void FUN_004925d0(float *out, int index)
 		}
 	}
 
-	backUnset = ( DAT_00592740[0] == backAng[0] && DAT_00592740[1] == backAng[1] && DAT_00592740[2] == backAng[2] );
-	fwdUnset = ( DAT_00592740[0] == fwdAng[0] && DAT_00592740[1] == fwdAng[1] && DAT_00592740[2] == fwdAng[2] );
-
-	if ( backUnset && fwdUnset )
+	if ( DAT_00592740[0] == backAng[0] && DAT_00592740[1] == backAng[1] && DAT_00592740[2] == backAng[2]
+		&& DAT_00592740[0] == fwdAng[0] && DAT_00592740[1] == fwdAng[1] && DAT_00592740[2] == fwdAng[2] )
 	{
 		out[0] = 0.0f;
 		out[1] = 0.0f;
 		out[2] = 0.0f;
 		return;
 	}
-	if ( backUnset )
+	if ( DAT_00592740[0] == backAng[0] && DAT_00592740[1] == backAng[1] && DAT_00592740[2] == backAng[2] )
 	{
 		out[0] = fwdAng[0];
 		out[1] = fwdAng[1];
 		out[2] = fwdAng[2];
 		return;
 	}
-	if ( fwdUnset )
+	if ( DAT_00592740[0] == fwdAng[0] && DAT_00592740[1] == fwdAng[1] && DAT_00592740[2] == fwdAng[2] )
 	{
 		out[0] = backAng[0];
 		out[1] = backAng[1];
@@ -626,19 +632,23 @@ void FUN_004925d0(float *out, int index)
 	}
 
 	total = distFwd + distBack;
-	if ( total > 0.0f )
-	{
-		float frac = distBack / total;
-
-		out[0] = AngleNormalize180(fwdAng[0] - backAng[0]) * frac + backAng[0];
-		out[1] = AngleNormalize180(fwdAng[1] - backAng[1]) * frac + backAng[1];
-		out[2] = AngleNormalize180(fwdAng[2] - backAng[2]) * frac + backAng[2];
-	}
-	else
+	if ( total <= 0.0f )
 	{
 		out[0] = 0.0f;
 		out[1] = 0.0f;
 		out[2] = 0.0f;
+		return;
+	}
+	frac = distBack / total;
+	// retail inlines LerpAngle here
+	for ( int i = 0; i < 3; i++ )
+	{
+		float to = fwdAng[i];
+		if ( to - backAng[i] > 180.0f )
+			to = to - 360.0f;
+		if ( to - backAng[i] < -180.0f )
+			to = to + 360.0f;
+		out[i] = ( to - backAng[i] ) * frac + backAng[i];
 	}
 }
 
