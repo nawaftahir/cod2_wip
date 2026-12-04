@@ -220,7 +220,8 @@ void FUN_00491de0(const float *angles, const float *origin)
 
 	Byte4PackPixelColor(DAT_011297a8, &color);
 
-	vertCount = R_Add3DLine(verts, world[0], world[1], &color, 1, 0, 12);
+	vertCount = 0;
+	vertCount = R_Add3DLine(verts, world[0], world[1], &color, 1, vertCount, 12);
 	vertCount = R_Add3DLine(verts, world[1], world[2], &color, 1, vertCount, 12);
 	vertCount = R_Add3DLine(verts, world[2], world[0], &color, 1, vertCount, 12);
 	vertCount = R_Add3DLine(verts, world[3], world[4], &color, 1, vertCount, 12);
