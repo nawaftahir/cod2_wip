@@ -1554,8 +1554,8 @@ struct XYPlane
     double dist;
     int type;
 };
-void FUN_0044c620(int a0, int a1, int a2, int a3, XYPlane *planes);
-void FUN_00460fe0(void (*cb)(int, int, int, int, XYPlane *), int x, int y, float *right, float *up, float *origin, float *dir);
+void FUN_0044c620(int a0, int a1, int a2, int a3, float *out);
+void Drag_Begin(int x, int y, int buttons, const float *xaxis, const float *yaxis, const float *origin, const float *dir, void (*pfnDragRect)(int, int, int, int, float *));
 void Drag_MouseMoved(int x, int y, int buttons, float *origin, float *dir);
 extern bool g_bCrossHairs;
 extern bool byte_0112993c;
@@ -1585,8 +1585,9 @@ static void PlaneFromEdge(XYPlane *pl, const float *dir, const float *a, const f
     pl->type = -1;
 }
 
-void FUN_0044c620(int a0, int a1, int a2, int a3, XYPlane *planes)
+void FUN_0044c620(int a0, int a1, int a2, int a3, float *out)
 {
+    XYPlane *planes = (XYPlane *)out;
     float origin[4][3];
     float dir[3];
     int lo0 = (a0 < a2) ? a0 : a2;
@@ -1746,7 +1747,7 @@ void CXYWnd::XY_MouseDown(int x, int y, int buttons)
         int nView = (m_nViewType == 2) ? 2 : (m_nViewType == 0) ? 0x400 : 0x200;
         byte_012334b8 = (nView == dword_005909f8);
         dword_005909f8 = nView;
-        FUN_00460fe0(FUN_0044c620, x, y, right, up, origin, dir);
+        Drag_Begin(x, y, buttons, right, up, origin, dir, FUN_0044c620);
         return;
     }
 
