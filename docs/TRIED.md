@@ -6952,3 +6952,4 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 - 2026-12-04 (gfx-l5, Claude) RB_TessPoly Dx7 loop (SIB [esi+eax] vs retail [eax+esi]): in/out/in+out vertex pointer locals all change size (1029705..1038760). Reverted.
 - 2026-12-04 (gfx-l5, Claude) RB_StretchPicRotateCmd vertex cast after stepY: inert (10 lines); before FastSinCos 1853408.
 - 2026-12-04 (gfx-l5, Claude) RB_TessCylinder/Dx7 center rows (retail rows 1-2 load origin first, ours endpos): endpos + origin spelling rows 1-2 or row 0: inert (46); VectorAdd + VectorScale size change.
+- 2026-12-04 (gfx-l5, Claude) KEPT RB_TessCylinder/Dx7 center via `const float *endpos = ent->endpos;` alias (all rows): 1.3 1853531 -> 1853539, 1.0 1849440 -> 1849448, Cylinder 46 -> 38. Rows 1-2 only same; row 1 or 2 alone inert; origin alias rows 1-2 1853527; origin alias row 0 inert.

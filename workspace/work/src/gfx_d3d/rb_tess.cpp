@@ -475,9 +475,10 @@ void RB_TessOrientedQuad(const GfxEntity *ent)
 static void RB_TessCylinder(const GfxEntity *ent)
 {
     float center[3];
-    center[0] = (ent->origin[0] + ent->endpos[0]) * 0.5f;
-    center[1] = (ent->origin[1] + ent->endpos[1]) * 0.5f;
-    center[2] = (ent->origin[2] + ent->endpos[2]) * 0.5f;
+    const float *endpos = ent->endpos;
+    center[0] = (ent->origin[0] + endpos[0]) * 0.5f;
+    center[1] = (ent->origin[1] + endpos[1]) * 0.5f;
+    center[2] = (ent->origin[2] + endpos[2]) * 0.5f;
     VectorSubtract(center, backEnd.lodParms.origin, center);
     float distance = Vec3Normalize(center);
     float desired = (1.0f - (distance * backEnd.lodParms.scale + backEnd.lodParms.bias)
@@ -553,9 +554,10 @@ static void RB_TessCylinder(const GfxEntity *ent)
 static void RB_TessCylinderDx7(const GfxEntity *ent)
 {
     float center[3];
-    center[0] = (ent->origin[0] + ent->endpos[0]) * 0.5f;
-    center[1] = (ent->origin[1] + ent->endpos[1]) * 0.5f;
-    center[2] = (ent->origin[2] + ent->endpos[2]) * 0.5f;
+    const float *endpos = ent->endpos;
+    center[0] = (ent->origin[0] + endpos[0]) * 0.5f;
+    center[1] = (ent->origin[1] + endpos[1]) * 0.5f;
+    center[2] = (ent->origin[2] + endpos[2]) * 0.5f;
     VectorSubtract(center, backEnd.lodParms.origin, center);
     float distance = Vec3Normalize(center);
     float desired = (1.0f - (distance * backEnd.lodParms.scale + backEnd.lodParms.bias)
