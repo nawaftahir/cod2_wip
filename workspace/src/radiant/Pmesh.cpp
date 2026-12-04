@@ -3567,7 +3567,11 @@ void FUN_0042f840(patchMesh_t *p, const float *center, const float *scale, bool 
             if (g_qeglobals.d_select_mode == 4 && (g_qeglobals.d_num_move_points <= 0 || FUN_00429df0(0, (int)&p->ctrl[w][h]) == -1))
                 continue;
             for (int k = 0; k < 3; k++)
-                p->ctrl[w][h].xyz[k] = (p->ctrl[w][h].xyz[k] - center[k]) * scale[k] + center[k];
+            {
+                p->ctrl[w][h].xyz[k] -= center[k];
+                p->ctrl[w][h].xyz[k] *= scale[k];
+                p->ctrl[w][h].xyz[k] += center[k];
+            }
         }
     }
     if (bRebuild)
