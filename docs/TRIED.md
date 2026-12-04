@@ -6951,3 +6951,4 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 - 2026-12-04 (gfx-l5, Claude) 1 B SIB fns: R_CopyCubemapShot params swapped (targa, source) 16 lines (worse), Material_CacheShaderText nameLength declared at the top inert, RB_ParticleCloudOriginsMatch fn-scope delta inert (one build, 1853376). Reverted.
 - 2026-12-04 (gfx-l5, Claude) RB_TessPoly Dx7 loop (SIB [esi+eax] vs retail [eax+esi]): in/out/in+out vertex pointer locals all change size (1029705..1038760). Reverted.
 - 2026-12-04 (gfx-l5, Claude) RB_StretchPicRotateCmd vertex cast after stepY: inert (10 lines); before FastSinCos 1853408.
+- 2026-12-04 (gfx-l5, Claude) RB_TessCylinder/Dx7 center rows (retail rows 1-2 load origin first, ours endpos): endpos + origin spelling rows 1-2 or row 0: inert (46); VectorAdd + VectorScale size change.
