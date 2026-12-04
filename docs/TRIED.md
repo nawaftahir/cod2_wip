@@ -6958,3 +6958,4 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 - 2026-12-04 (gfx-l5, Claude) R_TransformRigidVertex per-row axis path toggles (12 rows, real builds from 1853554/36): r10/r11 inert, rest 1853528..1853550. No keep.
 - 2026-12-04 (gfx-l5, Claude) R_TransformRigidVertexDx7 per-row axis path toggles (6, from 1853554): 1853538..1853550. No keep.
 - 2026-12-04 (gfx-l5, Claude) R_StaticModelBounds per-term axis/a path toggles (9, from 1853554): 1853530..1853550. No keep.
+- 2026-12-04 (gfx-l5, Claude) R_OccluderBehindPlane (inlined in R_IsOccluderOutsideView): DotProduct(vertex, coeffs) and vertex pointer local inert; coeffs local 1853548.
