@@ -79,8 +79,10 @@ int XSurfaceGetBoneOffset(const XSurface *surf)
 
 void XSurfaceGetVerts(const XSurface *surf, DObjSkelMat *boneMatrix, float *pVert, float *pTexCoord, float *pNormal)
 {
-    const XVertexInfo *vert;
-    const XBlendInfo *blend;
+    union {
+        const XVertexInfo *v;
+        const XBlendInfo *w;
+    };
     const DObjSkelMat *mat;
     int boneOffset;
     int vertCount;
@@ -88,13 +90,13 @@ void XSurfaceGetVerts(const XSurface *surf, DObjSkelMat *boneMatrix, float *pVer
     float scale;
 
     boneOffset = surf->boneOffset;
-    vert = (const XVertexInfo *)surf->verts;
+    v = (const XVertexInfo *)surf->verts;
     if (boneOffset != -1)
     {
         mat = (const DObjSkelMat *)((const char *)boneMatrix + boneOffset);
         for (vertCount = surf->vertCount; vertCount; vertCount--)
         {
-            const float *normal = vert->normal;
+            const float *normal = v->normal;
             if (pNormal)
             {
                 XSurfaceRotateNormal(normal, mat, pNormal);
@@ -102,12 +104,12 @@ void XSurfaceGetVerts(const XSurface *surf, DObjSkelMat *boneMatrix, float *pVer
             }
             if (pTexCoord)
             {
-                pTexCoord[0] = vert->texCoordX;
-                pTexCoord[1] = vert->texCoordY;
+                pTexCoord[0] = v->texCoordX;
+                pTexCoord[1] = v->texCoordY;
                 pTexCoord += 2;
             }
-            XSurfaceTransformPos(vert->offset, mat, pVert);
-            vert++;
+            XSurfaceTransformPos(v->offset, mat, pVert);
+            v++;
             pVert += 3;
         }
     }
@@ -115,36 +117,35 @@ void XSurfaceGetVerts(const XSurface *surf, DObjSkelMat *boneMatrix, float *pVer
     {
         for (vertCount = surf->vertCount; vertCount; --vertCount)
         {
-            const float *normal = vert->normal;
+            const float *normal = v->normal;
             if (pNormal)
             {
-                XSurfaceRotateNormal(normal, (const DObjSkelMat *)((const char *)boneMatrix + vert->boneOffset), pNormal);
+                XSurfaceRotateNormal(normal, (const DObjSkelMat *)((const char *)boneMatrix + v->boneOffset), pNormal);
                 pNormal += 3;
             }
-            XSurfaceTransformPos(vert->offset, (const DObjSkelMat *)((const char *)boneMatrix + vert->boneOffset), pVert);
-            numWeights = vert->numWeights;
+            XSurfaceTransformPos(v->offset, (const DObjSkelMat *)((const char *)boneMatrix + v->boneOffset), pVert);
+            numWeights = v->numWeights;
             if (numWeights)
             {
-                scale = vert->boneWeight * (1.0f / 256.0f);
+                scale = v->boneWeight * (1.0f / 256.0f);
                 pVert[0] = scale * pVert[0];
                 pVert[1] = scale * pVert[1];
                 pVert[2] = scale * pVert[2];
-                blend = (const XBlendInfo *)(vert + 1);
+                v++;
                 do
                 {
                     --numWeights;
-                    const DObjSkelMat *mat = (const DObjSkelMat *)((const char *)boneMatrix + blend->boneOffset);
-                    float s = blend->boneWeight * (1.0f / 65536.0f);
-                    pVert[0] += (blend->offset[1] * mat->axis[1][0] + blend->offset[2] * mat->axis[2][0] + blend->offset[0] * mat->axis[0][0] + mat->origin[0]) * s;
-                    pVert[1] += (blend->offset[0] * mat->axis[0][1] + blend->offset[1] * mat->axis[1][1] + blend->offset[2] * mat->axis[2][1] + mat->origin[1]) * s;
-                    pVert[2] += (blend->offset[0] * mat->axis[0][2] + blend->offset[1] * mat->axis[1][2] + blend->offset[2] * mat->axis[2][2] + mat->origin[2]) * s;
-                    blend++;
+                    const DObjSkelMat *mat = (const DObjSkelMat *)((const char *)boneMatrix + w->boneOffset);
+                    float s = w->boneWeight * (1.0f / 65536.0f);
+                    pVert[0] += (w->offset[1] * mat->axis[1][0] + w->offset[2] * mat->axis[2][0] + w->offset[0] * mat->axis[0][0] + mat->origin[0]) * s;
+                    pVert[1] += (w->offset[0] * mat->axis[0][1] + w->offset[1] * mat->axis[1][1] + w->offset[2] * mat->axis[2][1] + mat->origin[1]) * s;
+                    pVert[2] += (w->offset[0] * mat->axis[0][2] + w->offset[1] * mat->axis[1][2] + w->offset[2] * mat->axis[2][2] + mat->origin[2]) * s;
+                    w++;
                 } while (numWeights);
-                vert = (const XVertexInfo *)blend;
             }
             else
             {
-                vert++;
+                v++;
             }
             pVert += 3;
         }
