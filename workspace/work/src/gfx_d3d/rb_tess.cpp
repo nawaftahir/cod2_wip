@@ -310,8 +310,7 @@ static void RB_BuildSprite(const GfxEntity *ent, const float *radius)
     }
     else
     {
-        float radians = ent->rotation * 0.017453292f;
-        FastSinCos(radians, &sine, &cosine);
+        FastSinCos((ent->rotation * 0.017453292f), &sine, &cosine);
         float scale = cosine * radius[0];
         VectorScale(backEnd.viewParms->axis[1], scale, left);
         VectorMA(left, -(sine * radius[0]), backEnd.viewParms->axis[2], left);
