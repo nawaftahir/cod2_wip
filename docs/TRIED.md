@@ -6969,3 +6969,4 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 - 2026-12-04 (gfx-l5, Claude) RB_ShowLightVisCachePoints inner origin store order, all 6 permutations: xyz base 1853554; xzy 1853523, yxz 1853499, yzx/zxy/zyx 1853498. Outer init order / both / no outer init: see next line.
   - outer init z,y,x 1853504; both z,y,x 1853448; no outer init 981275 (size). No keep.
 - 2026-12-04 (gfx-l5, Claude) R_InitFrameBackendData debug store order permutations (5): fn stays 6-8 lines; vls 1853556 (+2, re-roll elsewhere, not kept per tie gate), rest 1853554..1853555.
+- 2026-12-04 (gfx-l5, Claude) RB_GaussianFilterImage radius decls: radiusY first / separate decls inert (14), float[2] array 1003145 (size).
