@@ -6957,3 +6957,4 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 - 2026-12-04 (gfx-l5, Claude) KEPT RB_DrawLines3D vertex path per row: row xyz[0][0] via v[0]-> (inert total, fn 33 -> 29) then row xyz[0][2] via verts[2 * lineIndex] (1853554, fn 29); 1.0 1849459 -> 1849463. Further single toggles (transform path rows 1-3,5,6; vertex path rows 1,3-7): 1853519..1853549. Local optimum.
 - 2026-12-04 (gfx-l5, Claude) R_TransformRigidVertex per-row axis path toggles (12 rows, real builds from 1853554/36): r10/r11 inert, rest 1853528..1853550. No keep.
 - 2026-12-04 (gfx-l5, Claude) R_TransformRigidVertexDx7 per-row axis path toggles (6, from 1853554): 1853538..1853550. No keep.
+- 2026-12-04 (gfx-l5, Claude) R_StaticModelBounds per-term axis/a path toggles (9, from 1853554): 1853530..1853550. No keep.
