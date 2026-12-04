@@ -90,7 +90,7 @@ static void R_TransformRigidVertexDx7(const float *position, const float *normal
 void R_SkinXSurfaceRigid(const XSurface *surface, const DObjSkelMat *bones, GfxVertex *out, int boneOffset);
 void R_SkinXSurfaceRigidDx7(const XSurface *surface, const DObjSkelMat *bones,
     int boneOffset, GfxVertexDx7 *out);
-static __forceinline void R_BlendSkinPosition(const float *in,
+void R_BlendSkinPosition(const float *in,
     const DObjSkelMat *bone, float weight, float *out);
 static void R_SkinXSurfaceBlended(const XSurface *surface, const DObjSkelMat *bones, GfxVertex *out);
 static void R_SkinXSurfaceBlendedDx7(const XSurface *surface, const DObjSkelMat *bones, GfxVertexDx7 *out);
@@ -185,7 +185,7 @@ static void R_TransformRigidVertexDx7(const float *position, const float *normal
 void R_SkinXSurfaceRigid(const XSurface *surface, const DObjSkelMat *bones, GfxVertex *out, int boneOffset);
 void R_SkinXSurfaceRigidDx7(const XSurface *surface, const DObjSkelMat *bones,
     int boneOffset, GfxVertexDx7 *out);
-static __forceinline void R_BlendSkinPosition(const float *in,
+void R_BlendSkinPosition(const float *in,
     const DObjSkelMat *bone, float weight, float *out);
 static void R_SkinXSurfaceBlended(const XSurface *surface, const DObjSkelMat *bones, GfxVertex *out);
 static void R_SkinXSurfaceBlendedDx7(const XSurface *surface, const DObjSkelMat *bones, GfxVertexDx7 *out);
@@ -239,7 +239,7 @@ int R_AllocSkinnedCachedVerts(int vertCount);
 static __forceinline __m128 R_SkinPositionSse(const __m128 &in, const __m128 *matrixValues);
 static __forceinline __m128 R_SkinVectorSse(const __m128 &in, const __m128 *matrixValues);
 static void R_SkinXSurfaceBlendedSse(const DObjSkelMat *bones, GfxVertex *out, const XSurface *surface);
-static __forceinline void R_BlendSkinPosition(const float *in,
+void R_BlendSkinPosition(const float *in,
     const DObjSkelMat *bone, float weight, float *out);
 static void R_SkinXSurfaceBlended(const XSurface *surface, const DObjSkelMat *bones, GfxVertex *out);
 static void R_SkinXSurfaceBlendedDx7(const XSurface *surface, const DObjSkelMat *bones, GfxVertexDx7 *out);
@@ -296,7 +296,7 @@ int R_AllocSkinnedCachedVerts(int vertCount);
 static __forceinline __m128 R_SkinPositionSse(const __m128 &in, const __m128 *matrixValues);
 static __forceinline __m128 R_SkinVectorSse(const __m128 &in, const __m128 *matrixValues);
 static void R_SkinXSurfaceBlendedSse(const DObjSkelMat *bones, GfxVertex *out, const XSurface *surface);
-static __forceinline void R_BlendSkinPosition(const float *in,
+void R_BlendSkinPosition(const float *in,
     const DObjSkelMat *bone, float weight, float *out);
 static void R_SkinXSurfaceBlended(const XSurface *surface, const DObjSkelMat *bones, GfxVertex *out);
 static void R_SkinXSurfaceBlendedDx7(const XSurface *surface, const DObjSkelMat *bones, GfxVertexDx7 *out);
@@ -649,17 +649,18 @@ static void R_TransformRigidVertexDx7(const float *position, const float *normal
 }
 
 // PINNED 1001e920/344 and 1001ec20/330: only position is blended.
-static __forceinline void R_BlendSkinPosition(const float *in,
+// Uncalled in retail (1001e650, y term first); the blend loops spell the sum out, z first.
+void R_BlendSkinPosition(const float *in,
     const DObjSkelMat *bone, float weight, float *out)
 {
-    float x = bone->axis[2][0] * in[2];
-    x += bone->axis[1][0] * in[1];
+    float x = bone->axis[1][0] * in[1];
+    x += bone->axis[2][0] * in[2];
     out[0] += (x + in[0] * bone->axis[0][0] + bone->origin[0]) * weight;
-    float y = bone->axis[2][1] * in[2];
-    y += bone->axis[1][1] * in[1];
+    float y = bone->axis[1][1] * in[1];
+    y += bone->axis[2][1] * in[2];
     out[1] += (y + bone->axis[0][1] * in[0] + bone->origin[1]) * weight;
-    float z = bone->axis[2][2] * in[2];
-    z += bone->axis[1][2] * in[1];
+    float z = bone->axis[1][2] * in[1];
+    z += bone->axis[2][2] * in[2];
     out[2] += (z + bone->axis[0][2] * in[0] + bone->origin[2]) * weight;
 }
 
@@ -841,7 +842,21 @@ static void R_SkinXSurfaceBlended(const XSurface *surface, const DObjSkelMat *bo
                 bone = (const DObjSkelMat *)((const byte *)bones + blend->boneOffset);
                 weight = (float)blend->boneWeight * (1.0f / 65536.0f);
                 --weights;
-                R_BlendSkinPosition(blend->offset, bone, weight, vertex.xyzw);
+                // stand-in: dead call keeps R_BlendSkinPosition's register convention
+                if (0) R_BlendSkinPosition(0, 0, 0.0f, 0);
+                {
+                    const float *pos = blend->offset;
+                    float *out = vertex.xyzw;
+                    float x = bone->axis[2][0] * pos[2];
+                    x += bone->axis[1][0] * pos[1];
+                    out[0] += (x + pos[0] * bone->axis[0][0] + bone->origin[0]) * weight;
+                    float y = bone->axis[2][1] * pos[2];
+                    y += bone->axis[1][1] * pos[1];
+                    out[1] += (y + bone->axis[0][1] * pos[0] + bone->origin[1]) * weight;
+                    float z = bone->axis[2][2] * pos[2];
+                    z += bone->axis[1][2] * pos[1];
+                    out[2] += (z + bone->axis[0][2] * pos[0] + bone->origin[2]) * weight;
+                }
                 in = (const XVertexInfo *)(blend + 1);
             } while (weights);
         }
@@ -933,7 +948,19 @@ static void R_SkinXSurfaceBlendedDx7(const XSurface *surface, const DObjSkelMat 
                 bone = (const DObjSkelMat *)((const byte *)bones + blend->boneOffset);
                 weight = (float)blend->boneWeight * (1.0f / 65536.0f);
                 --weights;
-                R_BlendSkinPosition(blend->offset, bone, weight, vertex.xyz);
+                {
+                    const float *pos = blend->offset;
+                    float *out = vertex.xyz;
+                    float x = bone->axis[2][0] * pos[2];
+                    x += bone->axis[1][0] * pos[1];
+                    out[0] += (x + pos[0] * bone->axis[0][0] + bone->origin[0]) * weight;
+                    float y = bone->axis[2][1] * pos[2];
+                    y += bone->axis[1][1] * pos[1];
+                    out[1] += (y + bone->axis[0][1] * pos[0] + bone->origin[1]) * weight;
+                    float z = bone->axis[2][2] * pos[2];
+                    z += bone->axis[1][2] * pos[1];
+                    out[2] += (z + bone->axis[0][2] * pos[0] + bone->origin[2]) * weight;
+                }
                 in = (const XVertexInfo *)(blend + 1);
             } while (weights);
         }
