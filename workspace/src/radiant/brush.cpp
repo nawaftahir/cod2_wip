@@ -2616,7 +2616,8 @@ void FUN_0045b840(brush_t *b, const vec3_t origin, const vec3_t mins, const vec3
     pts[1][0] = maxs[0];
     pts[1][1] = origin[1];
     pts[1][2] = origin[2];
-    vertCount = R_Add3DLine(verts, pts[0], pts[1], &packed, width, 0, 256);
+    vertCount = 0;
+    vertCount = R_Add3DLine(verts, pts[0], pts[1], &packed, width, vertCount, 256);
     pts[0][0] = origin[0];
     pts[0][1] = mins[1];
     pts[0][2] = origin[2];
