@@ -5345,9 +5345,7 @@ void FUN_00435c00()
         if (tr.brush)
         {
             float end[3];
-            end[0] = dir[0] * tr.dist + org[0];
-            end[1] = dir[1] * tr.dist + org[1];
-            end[2] = dir[2] * tr.dist + org[2];
+            VectorMA(org, tr.dist, dir, end);
             pt = (float *)g_qeglobals.d_move_points[i];
             pt[0] = end[0];
             pt[1] = end[1];
