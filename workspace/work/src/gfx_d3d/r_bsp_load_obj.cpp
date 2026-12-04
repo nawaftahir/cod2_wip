@@ -244,9 +244,9 @@ static void R_CombineLightmapsForDx7(int height, int width, const float *sunColo
         for (int x = 0; x < width; ++x)
         {
             float sunVis = images[3][sunPixel];
-            int r = I_fround((images[0][pixel] + sunVis * sunColor[0]) * 0.5f);
-            int g = I_fround((images[1][pixel] + sunVis * sunColor[1]) * 0.5f);
-            int b = I_fround((images[2][pixel] + sunVis * sunColor[2]) * 0.5f);
+            int r = I_fround(((images[0][pixel] + sunVis * sunColor[0]) * 0.5f));
+            int g = I_fround(((images[1][pixel] + sunVis * sunColor[1]) * 0.5f));
+            int b = I_fround(((images[2][pixel] + sunVis * sunColor[2]) * 0.5f));
             images[0][pixel + 2] = (byte)I_min(255, r);
             images[0][pixel + 1] = (byte)I_min(255, g);
             images[0][pixel] = (byte)I_min(255, b);

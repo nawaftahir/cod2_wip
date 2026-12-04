@@ -1033,7 +1033,7 @@ static void RB_StretchPicRotateCmd(GfxRenderCommandExecState *state)
     float halfWidth = cmd->w * 0.5f, halfHeight = cmd->h * 0.5f;
     float centerX = cmd->x + halfWidth, centerY = cmd->y + halfHeight;
     float cosine, sine;
-    FastSinCos(cmd->rotation * 0.017453292f, &sine, &cosine);
+    FastSinCos((cmd->rotation * 0.017453292f), &sine, &cosine);
     vertex = (unsigned short)vertex;
     float stepX[2] = { cosine * halfWidth, sine * halfWidth };
     float stepY[2] = { -(sine * halfHeight), cosine * halfHeight };
