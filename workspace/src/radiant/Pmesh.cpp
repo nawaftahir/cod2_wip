@@ -964,9 +964,10 @@ void FUN_00426e20(patchMesh_t *p, int layer, float scale, const vec3_t normal)
 {
     material_t *mat = (material_t *)(&p->image_18)[layer];
     texdef_t td;
+    float scaleY = (float)mat->height * scale;
     td.mat = mat;
-    td.scale[1] = (float)mat->height * scale;
     td.scale[0] = (float)mat->width * scale;
+    td.scale[1] = scaleY;
     td.shift[0] = 0.0f;
     td.shift[1] = 0.0f;
     td.rotate = 0.0f;
