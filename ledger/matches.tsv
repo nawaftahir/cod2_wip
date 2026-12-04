@@ -2554,6 +2554,7 @@ addr	size	source	symbol	name	tag
 0x00492270	84	src/universal/g_vehicle_path.cpp	?FUN_00492270@@YAHFF@Z	FUN_00492270	UNNAMED
 0x004929b0	75	src/universal/g_vehicle_path.cpp	?FUN_004929b0@@YAMPBUvp_pos_t@@@Z	FUN_004929b0	UNNAMED
 0x00492a00	75	src/universal/g_vehicle_path.cpp	?FUN_00492a00@@YAMPBUvp_pos_t@@@Z	FUN_00492a00	UNNAMED
+0x00492c50	172	src/universal/g_vehicle_path.cpp	?FUN_00492c50@@YAXPBUvp_pos_t@@PAM@Z	FUN_00492c50	UNNAMED
 0x00492f20	48	src/universal/g_vehicle_path.cpp	?FUN_00492f20@@YAXPAUvp_pos_t@@@Z	FUN_00492f20	UNNAMED
 0x00492f50	44	src/universal/g_vehicle_path.cpp	?FUN_00492f50@@YAXPAUvp_pos_t@@@Z	FUN_00492f50	UNNAMED
 0x004930b0	10	src/universal/g_vehicle_path.cpp	?FUN_004930b0@@YAXXZ	FUN_004930b0	UNNAMED

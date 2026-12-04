@@ -64,7 +64,6 @@
 0x004925d0	claude-e	2026-11-17	FUN_004925d0: best 42%; 929/983; first diff +0xa; 54 B short, node walk shape; draft in workspace/drafts/g_vehicle_path_full.cpp.
 0x00492a50	claude-e	2026-11-17	FUN_00492a50: best 66%; 138/152; first diff +0x45; retail tests rotated flags as a jump chain (je/jne into shared tails) that the if/else forms did not reproduce (4 shapes tried: 56-66%); draft in workspace/drafts/g_vehicle_path_full.cpp.
 0x00492af0	claude-e	2026-11-17	FUN_00492af0: best 41%; 380/342; first diff +0x5; 38 B too large, inline AngleNormalize180/LerpAngle split differs; draft in workspace/drafts/g_vehicle_path_full.cpp.
-0x00492c50	claude-e	2026-11-17	FUN_00492c50: best 29%; 212/172; first diff +0x17; 40 B too large; draft in workspace/drafts/g_vehicle_path_full.cpp.
 0x00492d00	claude-e	2026-11-17	FUN_00492d00: best 36%; 553/534; first diff +0x5; stop-node walk shape; draft in workspace/drafts/g_vehicle_path_full.cpp.
 0x00492f80	claude-e	2026-11-17	FUN_00492f80: best 33%; 302/292; first diff +0x15; draft in workspace/drafts/g_vehicle_path_full.cpp.
 0x004930d0	claude-e	2026-11-17	FUN_004930d0: best 39%; 695/701; first diff +0x4; node-list build loop; draft in workspace/drafts/g_vehicle_path_full.cpp.

@@ -744,47 +744,35 @@ void FUN_00492af0(const vp_pos_t *pos, float *angles)
 
 void FUN_00492c50(const vp_pos_t *pos, float *out)
 {
-	vp_node_t *node = &DAT_01154680[pos->nodeIdx];
-	float remaining = pos->lookahead * pos->speed;
-	float along = 0.0f;
 	short hops = 0;
-	short next;
+	vp_node_t *node = &DAT_01154680[pos->nodeIdx];
+	float dist = pos->lookahead * pos->speed;
+	dist = node->length * pos->frac + dist;
 
-	remaining = remaining + node->length * pos->frac;
-
-	if ( DAT_01154630 <= 0 )
-	{
-		along = remaining;
-	}
-	else
+	if ( DAT_01154630 > 0 )
 	{
 		for ( ;; )
 		{
-			next = node->next;
+			short next = node->next;
 			hops++;
 			if ( next < 0 || node->length == 0.0f )
 			{
-				along = 0.0f;
+				dist = 0.0f;
 				break;
 			}
-			if ( node->length > remaining )
-			{
-				along = remaining;
+			if ( dist < node->length )
 				break;
-			}
-			remaining = remaining - node->length;
+			dist = dist - node->length;
 			node = &DAT_01154680[next];
-			if ( hops >= DAT_01154630 )
-			{
-				along = remaining;
-				break;
-			}
+			if ( hops < DAT_01154630 )
+				continue;
+			break;
 		}
 	}
 
-	out[0] = along * node->dir[0] + node->origin[0];
-	out[1] = along * node->dir[1] + node->origin[1];
-	out[2] = along * node->dir[2] + node->origin[2];
+	out[0] = dist * node->dir[0] + node->origin[0];
+	out[1] = dist * node->dir[1] + node->origin[1];
+	out[2] = dist * node->dir[2] + node->origin[2];
 }
 
 int FUN_00492d00(vp_pos_t *pos, const float *dir, short stopNode)
