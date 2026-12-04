@@ -321,7 +321,22 @@ void R_LoadLightmaps(GfxBspLoad *load)
                 const byte *src = lmapData + oldIndex * 0x400000;
                 for (int k = 0; k < 4; ++k)
                 {
-                    R_CopyLightmap(src, widths[k], heights[k], bytesPerPixel[k], images[k], col, row, wide);
+                    // stand-in: dead call keeps R_CopyLightmap's register convention
+                    if (0) R_CopyLightmap(0, 0, 0, 0, 0, 0, 0, 0);
+                    {
+                        const byte *srcImage = src;
+                        int srcWidth = widths[k];
+                        int srcHeight = heights[k];
+                        int bpp = bytesPerPixel[k];
+                        byte *dstImage = images[k];
+                        dstImage = &dstImage[bpp * (srcWidth * wide * srcHeight * row + srcWidth * col)];
+                        for (int y = 0; y < srcHeight; ++y)
+                        {
+                            Com_Memcpy(dstImage, srcImage, bpp * srcWidth);
+                            srcImage += bpp * srcWidth;
+                            dstImage += bpp * srcWidth * wide;
+                        }
+                    }
                     src += widths[k] * heights[k] * bytesPerPixel[k];
                 }
             }

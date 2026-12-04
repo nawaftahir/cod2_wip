@@ -6989,3 +6989,4 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 - 2026-12-04 (gfx-l5, Claude) R_IsOccluderOutsideView loop twin spelled out (R_OccluderBehindPlane copy kept): break + index test forms 779405 (size), bool flag with swapped dot inert (4).
 - 2026-12-04 (gfx-l5, Claude) RB_GaussianFilterImage with RB_VirtualToSceneRadius spelled out (locals, operand order): inert (14); pointer locals / recomputed radiusX size change.
 - 2026-12-04 (gfx-l5, Claude) R_CreateOccluderEdgePlane with R_DpvsPlaneSetDistAndSides spelled out (DotProduct + all 6 term orders): all 1853542 (fn 16 vs 11). Reverted.
+- 2026-12-04 (gfx-l5, Claude) R_LoadLightmaps with the R_CopyLightmap twin spelled out (indexed widths[k]/heights[k], 4 offset orders incl. retail (h*row*wide+col)*w, with/without dead call): all 1853108 (fn 56 -> 112..116). Reverted.
