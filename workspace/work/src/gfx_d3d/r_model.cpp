@@ -96,7 +96,7 @@ static void R_SkinXSurfaceBlended(const XSurface *surface, const DObjSkelMat *bo
 static void R_SkinXSurfaceBlendedDx7(const XSurface *surface, const DObjSkelMat *bones, GfxVertexDx7 *out);
 static __forceinline __m128 R_SkinVectorSse(const __m128 &in, const __m128 *matrixValues);
 static __forceinline __m128 R_SkinPositionSse(const __m128 &in, const __m128 *matrixValues);
-static void R_SkinXSurfaceBlendedSse(const XSurface *surface, const DObjSkelMat *bones, GfxVertex *out);
+static void R_SkinXSurfaceBlendedSse(const DObjSkelMat *bones, GfxVertex *out, const XSurface *surface);
 static void R_SkinXSurfaceBlendedDx7Sse(const XSurface *surface, const DObjSkelMat *bones, GfxVertexDx7 *out);
 
 extern const dvar_t *sys_SSE;
@@ -190,7 +190,7 @@ static __forceinline void R_BlendSkinPosition(const float *in,
 static void R_SkinXSurfaceBlended(const XSurface *surface, const DObjSkelMat *bones, GfxVertex *out);
 static void R_SkinXSurfaceBlendedDx7(const XSurface *surface, const DObjSkelMat *bones, GfxVertexDx7 *out);
 static __forceinline __m128 R_SkinPositionSse(const __m128 &in, const __m128 *matrixValues);
-static void R_SkinXSurfaceBlendedSse(const XSurface *surface, const DObjSkelMat *bones, GfxVertex *out);
+static void R_SkinXSurfaceBlendedSse(const DObjSkelMat *bones, GfxVertex *out, const XSurface *surface);
 static void R_SkinXSurfaceBlendedDx7Sse(const XSurface *surface, const DObjSkelMat *bones, GfxVertexDx7 *out);
 static __forceinline __m128 R_SkinVectorSse(const __m128 &in, const __m128 *matrixValues);
 void R_SkinRigidSurface(const XSurface *xsurf, const DObjSkelMat *bone, const float *origin,
@@ -238,7 +238,7 @@ void R_UnlockSkinnedCache();
 int R_AllocSkinnedCachedVerts(int vertCount);
 static __forceinline __m128 R_SkinPositionSse(const __m128 &in, const __m128 *matrixValues);
 static __forceinline __m128 R_SkinVectorSse(const __m128 &in, const __m128 *matrixValues);
-static void R_SkinXSurfaceBlendedSse(const XSurface *surface, const DObjSkelMat *bones, GfxVertex *out);
+static void R_SkinXSurfaceBlendedSse(const DObjSkelMat *bones, GfxVertex *out, const XSurface *surface);
 static __forceinline void R_BlendSkinPosition(const float *in,
     const DObjSkelMat *bone, float weight, float *out);
 static void R_SkinXSurfaceBlended(const XSurface *surface, const DObjSkelMat *bones, GfxVertex *out);
@@ -295,7 +295,7 @@ void R_UnlockSkinnedCache();
 int R_AllocSkinnedCachedVerts(int vertCount);
 static __forceinline __m128 R_SkinPositionSse(const __m128 &in, const __m128 *matrixValues);
 static __forceinline __m128 R_SkinVectorSse(const __m128 &in, const __m128 *matrixValues);
-static void R_SkinXSurfaceBlendedSse(const XSurface *surface, const DObjSkelMat *bones, GfxVertex *out);
+static void R_SkinXSurfaceBlendedSse(const DObjSkelMat *bones, GfxVertex *out, const XSurface *surface);
 static __forceinline void R_BlendSkinPosition(const float *in,
     const DObjSkelMat *bone, float weight, float *out);
 static void R_SkinXSurfaceBlended(const XSurface *surface, const DObjSkelMat *bones, GfxVertex *out);
@@ -759,7 +759,7 @@ static __forceinline __m128 R_SkinVectorSse(const __m128 &in, const __m128 *matr
 }
 
 // PINNED 1001e6e0/567: aligned loads, position weights and four streaming stores.
-static void R_SkinXSurfaceBlendedSse(const XSurface *surface, const DObjSkelMat *bones, GfxVertex *out)
+static void R_SkinXSurfaceBlendedSse(const DObjSkelMat *bones, GfxVertex *out, const XSurface *surface)
 {
     const XVertexInfo *in = &surface->verts->v;
     int vertCount = surface->vertCount;
@@ -1031,36 +1031,37 @@ void R_SkinRigidSurface(const XSurface *xsurf, const DObjSkelMat *bone, const fl
 // PINNED 1001f030/195: cached byte offsets and per-surface rigid/blended routing.
 static void R_SkinXSurfaceSkinned(GfxModelSkinnedSurface *modelSurface, const DObjSkelMat *bones)
 {
+    void *out;
     const XSurface *surface = modelSurface->surf.xsurf;
-    byte *lockAddr = dx.skinnedCacheLockAddr;
-    int boneOffset = surface->boneOffset;
+    if (modelSurface->skinnedCachedOffset >= 0)
+        out = dx.skinnedCacheLockAddr + modelSurface->skinnedCachedOffset;
+    else
+        out = modelSurface->skinnedVert.variant;
     if (r_rendererInUse->current.integer == 2)
     {
-        GfxVertexDx7 *out = (GfxVertexDx7 *)(modelSurface->skinnedCachedOffset >= 0
-            ? lockAddr + modelSurface->skinnedCachedOffset : modelSurface->skinnedVert.variant);
+        int boneOffset = surface->boneOffset;
         if (boneOffset == -1)
         {
             if (sys_SSE->current.enabled && r_sse_skinning->current.enabled)
-                R_SkinXSurfaceBlendedDx7Sse(surface, bones, out);
+                R_SkinXSurfaceBlendedDx7Sse(surface, bones, (GfxVertexDx7 *)out);
             else
-                R_SkinXSurfaceBlendedDx7(surface, bones, out);
+                R_SkinXSurfaceBlendedDx7(surface, bones, (GfxVertexDx7 *)out);
         }
         else
-            R_SkinXSurfaceRigidDx7(surface, bones, boneOffset, out);
+            R_SkinXSurfaceRigidDx7(surface, bones, boneOffset, (GfxVertexDx7 *)out);
     }
     else
     {
-        GfxVertex *out = (GfxVertex *)(modelSurface->skinnedCachedOffset >= 0
-            ? lockAddr + modelSurface->skinnedCachedOffset : modelSurface->skinnedVert.variant);
+        int boneOffset = surface->boneOffset;
         if (boneOffset == -1)
         {
             if (sys_SSE->current.enabled && r_sse_skinning->current.enabled)
-                R_SkinXSurfaceBlendedSse(surface, bones, out);
+                R_SkinXSurfaceBlendedSse(bones, (GfxVertex *)out, surface);
             else
-                R_SkinXSurfaceBlended(surface, bones, out);
+                R_SkinXSurfaceBlended(surface, bones, (GfxVertex *)out);
         }
         else
-            R_SkinXSurfaceRigid(bones, boneOffset, surface, out);
+            R_SkinXSurfaceRigid(bones, boneOffset, surface, (GfxVertex *)out);
     }
 }
 
