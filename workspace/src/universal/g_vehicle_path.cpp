@@ -283,25 +283,17 @@ void FUN_00492130(const vp_node_t *src, vp_node_t *dst)
 
 short FUN_004921b0(const char *targetname, const float *origin)
 {
-	short i;
-
 	if ( !targetname )
 		return -1;
 
-	i = 0;
-	if ( DAT_01154630 <= 0 )
-		return -1;
-
-	while ( strcmp(DAT_01154680[i].targetname, targetname)
-		|| ( origin && ( origin[0] != DAT_01154680[i].origin[0]
-			|| origin[1] != DAT_01154680[i].origin[1]
-			|| origin[2] != DAT_01154680[i].origin[2] ) ) )
+	for ( short i = 0; i < DAT_01154630; i++ )
 	{
-		if ( ++i >= DAT_01154630 )
-			return -1;
+		vp_node_t *node = &DAT_01154680[i];
+		if ( !strcmp(node->targetname, targetname)
+			&& ( !origin || ( node->origin[0] == origin[0] && node->origin[1] == origin[1] && node->origin[2] == origin[2] ) ) )
+			return i;
 	}
-
-	return i;
+	return -1;
 }
 
 int FUN_00492270(short from, short to)
