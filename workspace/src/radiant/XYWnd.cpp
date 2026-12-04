@@ -1617,6 +1617,11 @@ void FUN_0044c620(int a0, int a1, int a2, int a3, float *out)
 }
 
 // 0x0044c8a0: Q3Radiant CXYWnd::XY_MouseDown plus the CoD2 alt-click move/clone paths.
+static bool AltDown()
+{
+    return (unsigned)GetAsyncKeyState(VK_MENU) >> 15 & 1;
+}
+
 void CXYWnd::XY_MouseDown(int x, int y, int buttons)
 {
     float point[3];
@@ -1665,7 +1670,7 @@ void CXYWnd::XY_MouseDown(int x, int y, int buttons)
     m_bPress_selection = (selected_brushes.next != &selected_brushes);
     GetCursorPos(&m_ptCursor);
 
-    if (buttons == (MK_CONTROL | nMouseButton) && (GetAsyncKeyState(VK_MENU) & 0x8000))
+    if (buttons == (MK_CONTROL | nMouseButton) && AltDown())
     {
         if (selected_brushes.next == &selected_brushes)
             return;
@@ -1684,7 +1689,7 @@ void CXYWnd::XY_MouseDown(int x, int y, int buttons)
         return;
     }
 
-    if ((GetAsyncKeyState(VK_MENU) & 0x8000) && (buttons == (MK_LBUTTON | MK_CONTROL) || buttons == (MK_SHIFT | nMouseButton))
+    if (AltDown() && (buttons == (MK_LBUTTON | MK_CONTROL) || buttons == (MK_SHIFT | nMouseButton))
         && dword_011298b0 != 4)
     {
         if (selected_brushes.next == &selected_brushes)
@@ -1735,7 +1740,7 @@ void CXYWnd::XY_MouseDown(int x, int y, int buttons)
 
     if (buttons == MK_LBUTTON || buttons == (MK_LBUTTON | MK_SHIFT) || buttons == (MK_LBUTTON | MK_CONTROL)
         || buttons == (MK_LBUTTON | MK_CONTROL | MK_SHIFT)
-        || ((buttons == MK_RBUTTON || buttons == (MK_RBUTTON | MK_SHIFT)) && (GetAsyncKeyState(VK_MENU) & 0x8000)))
+        || ((buttons == MK_RBUTTON || buttons == (MK_RBUTTON | MK_SHIFT)) && AltDown()))
     {
         if (dword_011298b0 == 8)
         {
@@ -1907,11 +1912,6 @@ void CXYWnd::NewBrushDrag(int x, int y)
     g_strStatus.Format("Size X:: %.1f  Y:: %.1f  Z:: %.1f", vSize[0], vSize[1], vSize[2]);
     g_pParentWnd->SetStatusText(2, g_strStatus);
     g_nUpdateBits |= 3;
-}
-
-static bool AltDown()
-{
-    return (unsigned)GetAsyncKeyState(VK_MENU) >> 15 & 1;
 }
 
 // 0x0044d320: Q3Radiant CXYWnd::XY_MouseMoved.
