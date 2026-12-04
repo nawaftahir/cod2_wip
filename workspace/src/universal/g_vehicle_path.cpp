@@ -913,16 +913,14 @@ void FUN_004930c0()
 
 void FUN_004930d0()
 {
-	short i;
-	short j;
 	vp_node_t *node;
 
-	for ( i = 0; i < DAT_01154630; i++ )
+	for ( short i = 0; i < DAT_01154630; i++ )
 	{
 		node = &DAT_01154680[i];
 		if ( node->target )
 			node->next = FUN_004921b0(node->target, 0);
-		for ( j = 0; j < DAT_01154630; j++ )
+		for ( short j = 0; j < DAT_01154630; j++ )
 		{
 			if ( i != j && !strcmp(node->targetname, DAT_01154680[j].target) )
 			{
@@ -936,7 +934,7 @@ void FUN_004930d0()
 			node->prev = -1;
 	}
 
-	for ( i = 0; i < DAT_01154630; i++ )
+	for ( short i = 0; i < DAT_01154630; i++ )
 	{
 		node = &DAT_01154680[i];
 		if ( node->next >= 0 )
@@ -951,7 +949,7 @@ void FUN_004930d0()
 		}
 	}
 
-	for ( i = 0; i < DAT_01154630; i++ )
+	for ( short i = 0; i < DAT_01154630; i++ )
 	{
 		node = &DAT_01154680[i];
 		node->speed = FUN_004922d0(i);
