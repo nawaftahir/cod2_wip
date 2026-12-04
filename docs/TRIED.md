@@ -6946,3 +6946,4 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 - 2026-12-04 (gfx-l5, Claude) RB_SetCodeConstant macro storing [3] first (all 16 users): 1852947. Reverted.
 - 2026-12-04 (gfx-l5, Claude) RB_SetCodeConstant macro temp declaration orders (xyzw 1853311, zwxy 1853507, wxyz 1853311, yxwz 1853316; RB_UpdateViewportConstants 10 lines in each): all below base. Reverted.
 - 2026-12-04 (gfx-l5, Claude) RB_UpdateViewportConstants constants 46/47 as explicit index-order stores (either or both): inert 1853531.
+- 2026-12-04 (gfx-l5, Claude) R_LoadSurfaces indexBase via load->header->lumps[9].fileofs again: 1852973/124 (already TRIED 6748). Reverted.
