@@ -235,7 +235,7 @@ static int R_BuildLightmapMergability(const GfxBspLoad *load, r_lightmapGroup_t 
 }
 
 // PINNED 10001e30: fold sun visibility into one half-res lightmap for DX7.
-static void R_CombineLightmapsForDx7(byte **images, int height, int width, const float *sunColor)
+static void R_CombineLightmapsForDx7(int height, int width, const float *sunColor, byte **images)
 {
     int pixel = 0;
     for (int y = 0; y < height; ++y)
@@ -334,7 +334,7 @@ void R_LoadLightmaps(GfxBspLoad *load)
         if (r_rendererInUse->current.integer == 2)
         {
             s_world.lightmaps[groupIndex][0] = Image_Alloc(va("*lightmap%i", groupIndex), 2, 1, 4);
-            R_CombineLightmapsForDx7(images, high * 512, wide * 512, sunColor);
+            R_CombineLightmapsForDx7(high * 512, wide * 512, sunColor, images);
             Image_Generate2D(s_world.lightmaps[groupIndex][0], images[0], wide * 512, high * 512, D3DFMT_A8R8G8B8);
         }
         else
