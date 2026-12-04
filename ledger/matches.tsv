@@ -2551,6 +2551,7 @@ addr	size	source	symbol	name	tag
 0x00491760	302	src/universal/dvar.cpp	?Com_SaveDvarsToBuffer@@YAHPAPBDHPADH@Z	Com_SaveDvarsToBuffer	PINNED
 0x00491890	997	src/universal/dvar.cpp	?Com_LoadDvarsFromBuffer@@YAHPAPBDHPBD1@Z	Com_LoadDvarsFromBuffer	PINNED
 0x00491c80	341	src/universal/g_vehicle_path.cpp	?FUN_00491c80@@YAXPBM0H@Z	FUN_00491c80	UNNAMED
+0x00491de0	750	src/universal/g_vehicle_path.cpp	?FUN_00491de0@@YAXPBM0@Z	FUN_00491de0	UNNAMED
 0x00492130	119	src/universal/g_vehicle_path.cpp	?FUN_00492130@@YAXPBUvp_node_t@@PAU1@@Z	FUN_00492130	UNNAMED
 0x00492270	84	src/universal/g_vehicle_path.cpp	?FUN_00492270@@YAHFF@Z	FUN_00492270	UNNAMED
 0x004929b0	75	src/universal/g_vehicle_path.cpp	?FUN_004929b0@@YAMPBUvp_pos_t@@@Z	FUN_004929b0	UNNAMED

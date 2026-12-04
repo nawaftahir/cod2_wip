@@ -172,7 +172,7 @@ void FUN_00491c80(const float *from, const float *to, int forceFlush)
 	DAT_0124b648[2] = dir[2];
 }
 
-void FUN_00491de0(const float *angles, const float *origin)
+void FUN_00491de0(const float *origin, const float *angles)
 {
 	int arrowSize = DAT_01233b64->arrowSize;
 	float size;
@@ -892,7 +892,7 @@ void FUN_00492f80(const vp_pos_t *start)
 		}
 		else
 		{
-			FUN_00491de0(cur.angles, cur.origin);
+			FUN_00491de0(cur.origin, cur.angles);
 			elapsed = 0;
 		}
 
