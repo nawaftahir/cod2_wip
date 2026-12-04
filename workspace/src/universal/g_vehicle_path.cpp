@@ -1053,9 +1053,7 @@ void FUN_00493390()
 			if ( value && *value )
 				node->lookahead = (float)atof(value);
 
-			node->origin[0] = ent->def->origin[0];
-			node->origin[1] = ent->def->origin[1];
-			node->origin[2] = ent->def->origin[2];
+			VectorCopy(ent->def->origin, node->origin);
 			if ( FUN_00465d80(ent->def, "angles") )
 				GetVectorForKey(ent->def, "angles", node->angles);
 			DAT_01154630++;
