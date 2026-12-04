@@ -6943,3 +6943,4 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 - 2026-12-04 (gfx-l5, Claude) R_ImageList_f 1/1024 as / 1024.0f or * (1.0f / 1024.0f): inert again (1853521; already TRIED 6864).
 - 2026-12-04 (gfx-l5, Claude) KEPT RB_SetShadowCookieCmd constant 45 written as explicit stores, fade ([3]) first: 1.3 1853521 -> 1853531, 1.0 1849430 -> 1849440 (71 non-exact fns, was 76; fn itself now copies fade as an int, 4 lines). fade local after constant 44: inert; fade local before constant 44: 1853393.
 - 2026-12-04 (gfx-l5, Claude) RB_SetShadowCookieCmd on the explicit stores: float fade local (before [3] store or after constant 44) still an int copy, 1853531/4 inert.
+- 2026-12-04 (gfx-l5, Claude) RB_SetCodeConstant macro storing [3] first (all 16 users): 1852947. Reverted.
