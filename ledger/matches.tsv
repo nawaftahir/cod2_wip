@@ -62,16 +62,19 @@ addr	size	source	symbol	name	tag
 0x004028a0	16	src/radiant/AdvCurveDlg.cpp	??0CEdit@@QAE@XZ	??0CEdit@@QAE@XZ	SUPPORTED
 0x004028d0	16	src/radiant/AdvCurveDlg.cpp	??0CSliderCtrl@@QAE@XZ	??0CSliderCtrl@@QAE@XZ	SUPPORTED
 0x00402940	123	src/radiant/cameratargetdlg.cpp	??0CCameraTargetDlg@@QAE@PAVCWnd@@@Z	CCameraTargetDlg::CCameraTargetDlg	SUPPORTED
+0x004029c0	33	src/radiant/cameratargetdlg.cpp	??_GCCameraTargetDlg@@UAEPAXI@Z	??_GCCameraTargetDlg@@UAEPAXI@Z	SUPPORTED
 0x004029f0	36	src/radiant/cameratargetdlg.cpp	??1CCameraTargetDlg@@UAE@XZ	CCameraTargetDlg::~CCameraTargetDlg	SUPPORTED
 0x00402a20	46	src/radiant/cameratargetdlg.cpp	?DoDataExchange@CCameraTargetDlg@@MAEXPAVCDataExchange@@@Z	CCameraTargetDlg::DoDataExchange	SUPPORTED
 0x00402a50	6	src/radiant/cameratargetdlg.cpp	?GetMessageMap@CCameraTargetDlg@@MBEPBUAFX_MSGMAP@@XZ	CCameraTargetDlg::GetMessageMap	SUPPORTED
 0x00402a60	1	src/radiant/cameratargetdlg.cpp	?OnPopupNewcameraFixed@CCameraTargetDlg@@IAEXXZ	CCameraTargetDlg::OnPopupNewcameraFixed	SUPPORTED
 0x00402b30	164	src/radiant/cameratargetdlg.cpp	?SetString@?$CSimpleStringT@D$0A@@ATL@@QAEXPBDH@Z	ATL::CSimpleStringT::SetString(n)	SUPPORTED
 0x00402be0	97	src/radiant/cameratargetdlg.cpp	?Empty@?$CSimpleStringT@D$0A@@ATL@@QAEXXZ	ATL::CSimpleStringT::Empty	SUPPORTED
+0x00402c50	11	src/radiant/cameratargetdlg.cpp	?IsLocked@CStringData@ATL@@QBE_NXZ	?IsLocked@CStringData@ATL@@QBE_NXZ	SUPPORTED
 0x00402c60	40	src/radiant/cameratargetdlg.cpp	?ReleaseBufferSetLength@?$CSimpleStringT@D$0A@@ATL@@QAEXH@Z	ATL::CSimpleStringT::ReleaseBufferSetLength	SUPPORTED
 0x00402c90	22	src/radiant/cameratargetdlg.cpp	?AtlThrow@ATL@@YGXJ@Z	ATL::AtlThrow	SUPPORTED
 0x00402cb0	6	src/radiant/cameratargetdlg.cpp	?GetLength@?$CSimpleStringT@D$0A@@ATL@@QBEHXZ	ATL::CSimpleStringT::GetLength	SUPPORTED
 0x00402cc0	3	src/radiant/cameratargetdlg.cpp	?GetString@?$CSimpleStringT@D$0A@@ATL@@QBEPBDXZ	ATL::CSimpleStringT::GetString	SUPPORTED
+0x00402d80	12	src/radiant/cameratargetdlg.cpp	?IsShared@CStringData@ATL@@QBE_NXZ	?IsShared@CStringData@ATL@@QBE_NXZ	SUPPORTED
 0x00402e20	10	src/radiant/cameratargetdlg.cpp	?ThrowMemoryException@?$CSimpleStringT@D$0A@@ATL@@KAXXZ	ATL::CSimpleStringT::ThrowMemoryException	SUPPORTED
 0x00402e60	9	src/radiant/cameratargetdlg.cpp	?CopyCharsOverlapped@?$CSimpleStringT@D$0A@@ATL@@SAXPADPBDH@Z	ATL::CSimpleStringT::CopyCharsOverlapped	SUPPORTED
 0x00402e90	40	src/radiant/cameratargetdlg.cpp	?SetLength@?$CSimpleStringT@D$0A@@ATL@@AAEXH@Z	ATL::CSimpleStringT::SetLength	SUPPORTED
@@ -1032,6 +1035,7 @@ addr	size	source	symbol	name	tag
 0x00422ed0	27	src/radiant/mesh.cpp	??ACPtrArray@@QAEAAPAXH@Z	CPtrArray::operator[]	SUPPORTED
 0x00422f00	6	src/radiant/ModelDlg.cpp	?GetRuntimeClass@CModelDlg@@UBEPAUCRuntimeClass@@XZ	CModelDlg::GetRuntimeClass	SUPPORTED
 0x00422f10	22	src/radiant/ModelDlg.cpp	??0CModelDlg@@QAE@PAVCWnd@@@Z	CModelDlg::CModelDlg	SUPPORTED
+0x00422f30	33	src/radiant/ModelDlg.cpp	??_ECModelDlg@@UAEPAXI@Z	??_ECModelDlg@@UAEPAXI@Z	SUPPORTED
 0x00422f60	11	src/radiant/ModelDlg.cpp	??1CModelDlg@@UAE@XZ	CModelDlg::~CModelDlg	SUPPORTED
 0x00422f70	3	src/radiant/ModelDlg.cpp	?DoDataExchange@CModelDlg@@MAEXPAVCDataExchange@@@Z	CModelDlg::DoDataExchange	SUPPORTED
 0x00422f80	6	src/radiant/ModelDlg.cpp	?GetMessageMap@CModelDlg@@MBEPBUAFX_MSGMAP@@XZ	CModelDlg::GetMessageMap	SUPPORTED
@@ -1049,11 +1053,13 @@ addr	size	source	symbol	name	tag
 0x00424010	10	src/radiant/ModelDlg.cpp	?StringLowercase@?$ChTraitsCRT@D@ATL@@SAPADPAD@Z	ATL::ChTraitsCRT::StringLowercase	SUPPORTED
 0x00424020	101	src/radiant/ModelDlg.cpp	??0?$CSimpleStringT@D$0A@@ATL@@QAE@PBDHPAUIAtlStringMgr@1@@Z	ATL::CSimpleStringT::CSimpleStringT(const char *, int, IAtlStringMgr *)	SUPPORTED
 0x00424090	183	src/radiant/NameDlg.cpp	??0CNameDlg@@QAE@PBDPAVCWnd@@@Z	CNameDlg::CNameDlg	SUPPORTED
+0x00424150	33	src/radiant/NameDlg.cpp	??_ECNameDlg@@UAEPAXI@Z	??_ECNameDlg@@UAEPAXI@Z	SUPPORTED
 0x00424180	25	src/radiant/NameDlg.cpp	?DoDataExchange@CNameDlg@@MAEXPAVCDataExchange@@@Z	CNameDlg::DoDataExchange	SUPPORTED
 0x004241a0	6	src/radiant/NameDlg.cpp	?GetMessageMap@CNameDlg@@MBEPBUAFX_MSGMAP@@XZ	CNameDlg::GetMessageMap	SUPPORTED
 0x004241b0	5	src/radiant/NameDlg.cpp	?OnOK@CNameDlg@@MAEXXZ	CNameDlg::OnOK	SUPPORTED
 0x004241c0	26	src/radiant/NameDlg.cpp	?OnInitDialog@CNameDlg@@MAEHXZ	CNameDlg::OnInitDialog	SUPPORTED
 0x004241e0	116	src/radiant/NewProjDlg.cpp	??0CNewProjDlg@@QAE@PAVCWnd@@@Z	CNewProjDlg::CNewProjDlg	SUPPORTED
+0x00424260	33	src/radiant/NewProjDlg.cpp	??_ECNewProjDlg@@UAEPAXI@Z	??_ECNewProjDlg@@UAEPAXI@Z	SUPPORTED
 0x00424290	25	src/radiant/NewProjDlg.cpp	?DoDataExchange@CNewProjDlg@@MAEXPAVCDataExchange@@@Z	CNewProjDlg::DoDataExchange	SUPPORTED
 0x004242b0	6	src/radiant/NewProjDlg.cpp	?GetMessageMap@CNewProjDlg@@MBEPBUAFX_MSGMAP@@XZ	CNewProjDlg::GetMessageMap	SUPPORTED
 0x004242c0	117	src/radiant/PatchDensityDlg.cpp	??0CPatchDensityDlg@@QAE@PAVCWnd@@@Z	CPatchDensityDlg::CPatchDensityDlg	SUPPORTED
@@ -1064,6 +1070,7 @@ addr	size	source	symbol	name	tag
 0x00424460	68	src/radiant/PatchDensityDlg.cpp	?OnInitDialog@CPatchDensityDlg@@MAEHXZ	CPatchDensityDlg::OnInitDialog	SUPPORTED
 0x004244b0	211	src/radiant/PatchDialog.cpp	??1CPatchDialog@@UAE@XZ	CPatchDialog::~CPatchDialog	SUPPORTED
 0x00424590	371	src/radiant/PatchDialog.cpp	??0CPatchDialog@@QAE@PAVCWnd@@@Z	CPatchDialog::CPatchDialog	SUPPORTED
+0x00424710	34	src/radiant/PatchDialog.cpp	??_ECPatchDialog@@UAEPAXI@Z	??_ECPatchDialog@@UAEPAXI@Z	SUPPORTED
 0x00424740	355	src/radiant/PatchDialog.cpp	?DoDataExchange@CPatchDialog@@MAEXPAVCDataExchange@@@Z	CPatchDialog::DoDataExchange	SUPPORTED
 0x004248b0	6	src/radiant/PatchDialog.cpp	?GetMessageMap@CPatchDialog@@MBEPBUAFX_MSGMAP@@XZ	CPatchDialog::GetMessageMap	SUPPORTED
 0x004248c0	30	src/radiant/PatchDialog.cpp	?OnBtnPatchdetails@CPatchDialog@@IAEXXZ	CPatchDialog::OnBtnPatchdetails	SUPPORTED
@@ -1247,12 +1254,14 @@ addr	size	source	symbol	name	tag
 0x0043b410	218	src/radiant/PrefsDlg.cpp	?OnBtnBrowseuserini@CPrefsDlg@@IAEXXZ	CPrefsDlg::OnBtnBrowseuserini	SUPPORTED
 0x0043b4f0	5	src/radiant/PrefsDlg.cpp	?FUN_0043b4f0@@YIXPAVCPrefsDlg@@@Z	FUN_0043b4f0	UNNAMED
 0x0043b500	85	src/radiant/RADEditWnd.cpp	??0CRADEditWnd@@QAE@XZ	CRADEditWnd::CRADEditWnd	SUPPORTED
+0x0043b560	33	src/radiant/RADEditWnd.cpp	??_ECRADEditWnd@@UAEPAXI@Z	??_ECRADEditWnd@@UAEPAXI@Z	SUPPORTED
 0x0043b590	87	src/radiant/RADEditWnd.cpp	??1CRADEditWnd@@UAE@XZ	CRADEditWnd::~CRADEditWnd	SUPPORTED
 0x0043b5f0	6	src/radiant/RADEditWnd.cpp	?GetMessageMap@CRADEditWnd@@MBEPBUAFX_MSGMAP@@XZ	CRADEditWnd::GetMessageMap	SUPPORTED
 0x0043b600	75	src/radiant/RADEditWnd.cpp	?OnCreate@CRADEditWnd@@IAEHPAUtagCREATESTRUCTA@@@Z	CRADEditWnd::OnCreate	SUPPORTED
 0x0043b650	67	src/radiant/RADEditWnd.cpp	?OnSize@CRADEditWnd@@IAEXIHH@Z	CRADEditWnd::OnSize	SUPPORTED
 0x0043b6a0	6	src/radiant/Radiant.cpp	?GetMessageMap@CRadiantApp@@MBEPBUAFX_MSGMAP@@XZ	CRadiantApp::GetMessageMap	SUPPORTED
 0x0043b6b0	18	src/radiant/Radiant.cpp	??0CRadiantApp@@QAE@XZ	CRadiantApp::CRadiantApp	SUPPORTED
+0x0043b6d0	33	src/radiant/Radiant.cpp	??_ECRadiantApp@@UAEPAXI@Z	??_ECRadiantApp@@UAEPAXI@Z	SUPPORTED
 0x0043b700	5	src/radiant/Radiant.cpp	??1CRadiantApp@@UAE@XZ	CRadiantApp::~CRadiantApp	SUPPORTED
 0x0043b710	1676	src/radiant/Radiant.cpp	?InitInstance@CRadiantApp@@UAEHXZ	CRadiantApp::InitInstance	SUPPORTED
 0x0043bda0	70	src/radiant/Radiant.cpp	?ExitInstance@CRadiantApp@@UAEHXZ	CRadiantApp::ExitInstance	SUPPORTED
@@ -1275,6 +1284,7 @@ addr	size	source	symbol	name	tag
 0x0043c650	165	src/radiant/RotateDlg.cpp	?OnDeltaposSpin3@CRotateDlg@@IAEXPAUtagNMHDR@@PAJ@Z	CRotateDlg::OnDeltaposSpin3	SUPPORTED
 0x0043c700	1	src/radiant/RotateDlg.cpp	?ApplyNoPaint@CRotateDlg@@IAEXXZ	CRotateDlg::ApplyNoPaint	SUPPORTED
 0x0043c710	36	src/radiant/ScaleDialog.cpp	??0CScaleDialog@@QAE@PAVCWnd@@@Z	CScaleDialog::CScaleDialog	SUPPORTED
+0x0043c740	33	src/radiant/ScaleDialog.cpp	??_ECScaleDialog@@UAEPAXI@Z	??_ECScaleDialog@@UAEPAXI@Z	SUPPORTED
 0x0043c770	61	src/radiant/ScaleDialog.cpp	?DoDataExchange@CScaleDialog@@MAEXPAVCDataExchange@@@Z	CScaleDialog::DoDataExchange	SUPPORTED
 0x0043c7b0	6	src/radiant/ScaleDialog.cpp	?GetMessageMap@CScaleDialog@@MBEPBUAFX_MSGMAP@@XZ	CScaleDialog::GetMessageMap	SUPPORTED
 0x0043c7c0	182	src/radiant/SurfaceDlg.cpp	??1CSurfaceDlg@@UAE@XZ	CSurfaceDlg::~CSurfaceDlg	SUPPORTED
@@ -1324,6 +1334,7 @@ addr	size	source	symbol	name	tag
 0x0043ed80	68	src/radiant/TerrainDensityDlg.cpp	?OnInitDialog@CTerrainDensityDlg@@MAEHXZ	CTerrainDensityDlg::OnInitDialog	SUPPORTED
 0x0043edd0	148	src/radiant/TerrainDensityDlg.cpp	?OnOK@CTerrainDensityDlg@@MAEXXZ	CTerrainDensityDlg::OnOK	SUPPORTED
 0x0043ee70	31	src/radiant/TexEdit.cpp	??0CTexEdit@@QAE@XZ	CTexEdit::CTexEdit	SUPPORTED
+0x0043ee90	33	src/radiant/TexEdit.cpp	??_GCTexEdit@@UAEPAXI@Z	??_GCTexEdit@@UAEPAXI@Z	SUPPORTED
 0x0043eec0	87	src/radiant/TexEdit.cpp	??1CTexEdit@@UAE@XZ	CTexEdit::~CTexEdit	SUPPORTED
 0x0043ef20	6	src/radiant/TexEdit.cpp	?GetMessageMap@CTexEdit@@MBEPBUAFX_MSGMAP@@XZ	CTexEdit::GetMessageMap	SUPPORTED
 0x0043ef30	40	src/radiant/TexEdit.cpp	?CtlColor@CTexEdit@@IAEPAUHBRUSH__@@PAVCDC@@I@Z	CTexEdit::CtlColor	SUPPORTED
@@ -1345,6 +1356,7 @@ addr	size	source	symbol	name	tag
 0x0043f5d0	282	src/radiant/TextureBar.cpp	?SetSurfaceAttributes@CTextureBar@@QAEXXZ	CTextureBar::SetSurfaceAttributes	PINNED
 0x0043f6f0	17	src/radiant/TextureBar.cpp	?Create@CDialogBar@@UAEHPAVCWnd@@III@Z	CDialogBar::Create	SUPPORTED
 0x0043f710	135	src/radiant/TextureLayout.cpp	??0CTextureLayout@@QAE@PAVCWnd@@@Z	CTextureLayout::CTextureLayout	SUPPORTED
+0x0043f7a0	34	src/radiant/TextureLayout.cpp	??_ECTextureLayout@@UAEPAXI@Z	??_ECTextureLayout@@UAEPAXI@Z	SUPPORTED
 0x0043f7d0	94	src/radiant/TextureLayout.cpp	?DoDataExchange@CTextureLayout@@MAEXPAVCDataExchange@@@Z	CTextureLayout::DoDataExchange	SUPPORTED
 0x0043f830	6	src/radiant/TextureLayout.cpp	?GetMessageMap@CTextureLayout@@MBEPBUAFX_MSGMAP@@XZ	CTextureLayout::GetMessageMap	SUPPORTED
 0x0043f840	5	src/radiant/TextureLayout.cpp	?OnOK@CTextureLayout@@MAEXXZ	CTextureLayout::OnOK	SUPPORTED
@@ -1392,6 +1404,7 @@ addr	size	source	symbol	name	tag
 0x00442860	88	src/radiant/TexWnd.cpp	?CreateObject@CTexWnd@@SGPAVCObject@@XZ	CTexWnd::CreateObject	SUPPORTED
 0x004428c0	6	src/radiant/TexWnd.cpp	?GetRuntimeClass@CTexWnd@@UBEPAUCRuntimeClass@@XZ	CTexWnd::GetRuntimeClass	SUPPORTED
 0x004428d0	128	src/radiant/TexWnd.cpp	??0CTexWnd@@QAE@XZ	CTexWnd::CTexWnd	SUPPORTED
+0x00442950	33	src/radiant/TexWnd.cpp	??_GCTexWnd@@UAEPAXI@Z	??_GCTexWnd@@UAEPAXI@Z	SUPPORTED
 0x00442980	96	src/radiant/TexWnd.cpp	??1CTexWnd@@UAE@XZ	CTexWnd::~CTexWnd	SUPPORTED
 0x004429e0	6	src/radiant/TexWnd.cpp	?GetMessageMap@CTexWnd@@MBEPBUAFX_MSGMAP@@XZ	CTexWnd::GetMessageMap	SUPPORTED
 0x004429f0	292	src/radiant/TexWnd.cpp	?FUN_004429f0@@YGJPAUHWND__@@IIJ@Z	FUN_004429f0	UNNAMED
@@ -1411,6 +1424,7 @@ addr	size	source	symbol	name	tag
 0x00443170	7	src/radiant/TexWnd.cpp	?FUN_00443170@@YAHPAUCTexWndMainProjection@@@Z	FUN_00443170	UNNAMED
 0x00443180	23	src/radiant/TexWnd.cpp	?ShowScrollBar@CWnd@@QAEXIH@Z	CWnd::ShowScrollBar	PINNED
 0x004431a0	4	src/radiant/TexWnd.cpp	?FUN_004431a0@@YAXHPAUTexWndField50@@@Z	FUN_004431a0	UNNAMED
+0x004431d0	18	src/radiant/TexWnd.cpp	??0StrRef@@QAE@PBDH@Z	??0StrRef@@QAE@PBDH@Z	SUPPORTED
 0x004431f0	166	src/radiant/Undo.cpp	?FUN_004431f0@@YAXPAUbrushdef_t@@0@Z	FUN_004431f0	PINNED
 0x004432a0	242	src/radiant/Undo.cpp	?FUN_004432a0@@YAXPAUbrushdef_t@@@Z	FUN_004432a0	PINNED
 0x004433a0	6	src/radiant/Undo.cpp	?Undo_RedoAvailable@@YAPAUundo_s@@XZ	Undo_RedoAvailable	SUPPORTED
@@ -1438,6 +1452,7 @@ addr	size	source	symbol	name	tag
 0x00445030	25	src/radiant/Undo.cpp	?Undo_UndoAvailable@@YAHXZ	Undo_UndoAvailable	SUPPORTED
 0x00445050	6	src/radiant/VehicleDlg.cpp	?GetRuntimeClass@CVehicleDlg@@UBEPAUCRuntimeClass@@XZ	CVehicleDlg::GetRuntimeClass	SUPPORTED
 0x00445060	209	src/radiant/VehicleDlg.cpp	??0CVehicleDlg@@QAE@PAVCWnd@@@Z	CVehicleDlg::CVehicleDlg	SUPPORTED
+0x00445140	33	src/radiant/VehicleDlg.cpp	??_GCVehicleDlg@@UAEPAXI@Z	??_GCVehicleDlg@@UAEPAXI@Z	SUPPORTED
 0x00445170	156	src/radiant/VehicleDlg.cpp	??1CVehicleDlg@@UAE@XZ	CVehicleDlg::~CVehicleDlg	SUPPORTED
 0x00445210	121	src/radiant/VehicleDlg.cpp	?DoDataExchange@CVehicleDlg@@MAEXPAVCDataExchange@@@Z	CVehicleDlg::DoDataExchange	SUPPORTED
 0x00445290	6	src/radiant/VehicleDlg.cpp	?GetMessageMap@CVehicleDlg@@MBEPBUAFX_MSGMAP@@XZ	CVehicleDlg::GetMessageMap	SUPPORTED
@@ -1509,6 +1524,7 @@ addr	size	source	symbol	name	tag
 0x004460c0	25	src/radiant/VehicleDlg.cpp	?lerp@@YAMMMM@Z	lerp	SUPPORTED
 0x004460e0	6	src/radiant/VertEditDlg.cpp	?GetRuntimeClass@CVertEditDlg@@UBEPAUCRuntimeClass@@XZ	CVertEditDlg::GetRuntimeClass	SUPPORTED
 0x004460f0	311	src/radiant/VertEditDlg.cpp	??0CVertEditDlg@@QAE@PAVCWnd@@@Z	CVertEditDlg::CVertEditDlg	SUPPORTED
+0x00446230	33	src/radiant/VertEditDlg.cpp	??_ECVertEditDlg@@UAEPAXI@Z	??_ECVertEditDlg@@UAEPAXI@Z	SUPPORTED
 0x00446260	174	src/radiant/VertEditDlg.cpp	??1CVertEditDlg@@UAE@XZ	CVertEditDlg::~CVertEditDlg	SUPPORTED
 0x00446310	225	src/radiant/VertEditDlg.cpp	?DoDataExchange@CVertEditDlg@@MAEXPAVCDataExchange@@@Z	CVertEditDlg::DoDataExchange	SUPPORTED
 0x00446400	6	src/radiant/VertEditDlg.cpp	?GetMessageMap@CVertEditDlg@@MBEPBUAFX_MSGMAP@@XZ	CVertEditDlg::GetMessageMap	SUPPORTED
@@ -1530,6 +1546,7 @@ addr	size	source	symbol	name	tag
 0x00447f50	8	src/radiant/Winding.cpp	?Winding_Free@@YAXPAUwinding_t@@@Z	Winding_Free	SUPPORTED
 0x00447f60	77	src/radiant/Winding.cpp	?Winding_Clone@@YAPAUwinding_t@@PBU1@@Z	Winding_Clone	SUPPORTED
 0x00447fb0	104	src/radiant/Winding.cpp	?Winding_Reverse@@YAPAUwinding_t@@PAU1@@Z	Winding_Reverse	SUPPORTED
+0x00448020	64	src/radiant/Winding.cpp	?Winding_RemovePoint@@YAXPAUwinding_t@@H@Z	Winding_RemovePoint	SUPPORTED
 0x00448190	79	src/radiant/Winding.cpp	?FUN_00448190@@YA_NPBUwinding_t@@@Z	FUN_00448190	UNNAMED
 0x004481e0	148	src/radiant/Winding.cpp	?FUN_004481e0@@YA_NPBUwinding_t@@0QBM1MM@Z	FUN_004481e0	UNNAMED
 0x00448280	714	src/radiant/Winding.cpp	?FUN_00448280@@YAPAUwinding_t@@PAU1@PBUfacePlane_t@@H@Z	FUN_00448280	SUPPORTED
@@ -1585,6 +1602,7 @@ addr	size	source	symbol	name	tag
 0x0044c5c0	90	src/radiant/XYWnd.cpp	?FUN_0044c5c0@CXYWnd@@QAEXHHQAM0@Z	CXYWnd::FUN_0044c5c0	UNNAMED
 0x0044cf30	58	src/radiant/XYWnd.cpp	?XY_MouseUp@CXYWnd@@QAEXHHH@Z	CXYWnd::XY_MouseUp	SUPPORTED
 0x0044cf70	330	src/radiant/XYWnd.cpp	?DragDelta@CXYWnd@@QAEHHHQAM@Z	CXYWnd::DragDelta	SUPPORTED
+0x0044d0c0	607	src/radiant/XYWnd.cpp	?NewBrushDrag@CXYWnd@@IAEXHH@Z	CXYWnd::NewBrushDrag	SUPPORTED
 0x0044f1a0	906	src/radiant/XYWnd.cpp	?DrawZIcon@CXYWnd@@IAEXXZ	CXYWnd::DrawZIcon	SUPPORTED
 0x0044f530	42	src/radiant/XYWnd.cpp	?FUN_0044f530@brushdef_t@@QAE_NH@Z	brushdef_t::FUN_0044f530	UNNAMED
 0x0044f560	42	src/radiant/XYWnd.cpp	?FUN_0044f560@brushdef_t@@QAE_NH@Z	brushdef_t::FUN_0044f560	UNNAMED
@@ -1630,6 +1648,8 @@ addr	size	source	symbol	name	tag
 0x00453360	30	src/radiant/XYWnd.cpp	??8ATL@@YA_NABV?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@0@0@Z	ATL::operator==(CString,CString)	SUPPORTED
 0x00453380	12	src/radiant/XYWnd.cpp	?SeekToBegin@CFile@@QAEXXZ	CFile::SeekToBegin	SUPPORTED
 0x00453390	11	src/radiant/XYWnd.cpp	?OpenClipboard@CWnd@@QAEHXZ	CWnd::OpenClipboard	SUPPORTED
+0x004533a0	13	src/radiant/XYWnd.cpp	??1CWaitCursor@@QAE@XZ	??1CWaitCursor@@QAE@XZ	SUPPORTED
+0x004533b0	20	src/radiant/XYWnd.cpp	??0CWaitCursor@@QAE@XZ	??0CWaitCursor@@QAE@XZ	SUPPORTED
 0x004533d0	13	src/radiant/XYWnd.cpp	_FUN_004533d0	FUN_004533d0	UNNAMED
 0x004533e0	14	src/radiant/XYWnd.cpp	_FUN_004533e0	FUN_004533e0	UNNAMED
 0x004533f0	31	src/radiant/XYWnd.cpp	?NoiseFloor@@YAHM@Z	NoiseFloor	SUPPORTED
@@ -1649,6 +1669,7 @@ addr	size	source	symbol	name	tag
 0x00453660	80	src/radiant/ZWnd.cpp	?CreateObject@CZWnd@@SGPAVCObject@@XZ	CZWnd::CreateObject	SUPPORTED
 0x004536b0	6	src/radiant/ZWnd.cpp	?GetRuntimeClass@CZWnd@@UBEPAUCRuntimeClass@@XZ	CZWnd::GetRuntimeClass	SUPPORTED
 0x004536c0	16	src/radiant/ZWnd.cpp	??0CZWnd@@QAE@XZ	CZWnd::CZWnd	SUPPORTED
+0x004536d0	33	src/radiant/ZWnd.cpp	??_ECZWnd@@UAEPAXI@Z	??_ECZWnd@@UAEPAXI@Z	SUPPORTED
 0x00453700	11	src/radiant/ZWnd.cpp	??1CZWnd@@UAE@XZ	CZWnd::~CZWnd	SUPPORTED
 0x00453710	6	src/radiant/ZWnd.cpp	?GetMessageMap@CZWnd@@MBEPBUAFX_MSGMAP@@XZ	CZWnd::GetMessageMap	SUPPORTED
 0x00453720	49	src/radiant/ZWnd.cpp	?OnCreate@CZWnd@@IAEHPAUtagCREATESTRUCTA@@@Z	CZWnd::OnCreate	SUPPORTED
@@ -2058,6 +2079,7 @@ addr	size	source	symbol	name	tag
 0x00479760	180	src/radiant/win_main.cpp	?InitCustColors@CMyColorDialog@@KAXXZ	CMyColorDialog::InitCustColors	SUPPORTED
 0x00479820	242	src/radiant/win_main.cpp	?SaveCustColors@CMyColorDialog@@KAXXZ	CMyColorDialog::SaveCustColors	SUPPORTED
 0x00479920	97	src/radiant/win_main.cpp	??0CMyColorDialog@@QAE@KKPAVCWnd@@@Z	CMyColorDialog::CMyColorDialog	SUPPORTED
+0x00479990	33	src/radiant/win_main.cpp	??_ECMyColorDialog@@UAEPAXI@Z	??_ECMyColorDialog@@UAEPAXI@Z	SUPPORTED
 0x004799d0	17	src/radiant/win_main.cpp	?DoModal@CMyColorDialog@@UAEHXZ	CMyColorDialog::DoModal	SUPPORTED
 0x004799f0	3	src/radiant/win_main.cpp	?DoDataExchange@CMyColorDialog@@UAEXPAVCDataExchange@@@Z	CMyColorDialog::DoDataExchange	SUPPORTED
 0x00479a00	6	src/radiant/win_main.cpp	?GetMessageMap@CMyColorDialog@@MBEPBUAFX_MSGMAP@@XZ	CMyColorDialog::GetMessageMap	SUPPORTED
@@ -2188,6 +2210,8 @@ addr	size	source	symbol	name	tag
 0x00481040	147	src/universal/com_files.cpp	?IwdFileLanguage@@YAPBDPBD@Z	IwdFileLanguage	SUPPORTED
 0x004810e0	244	src/universal/com_files.cpp	?iwdsort@@YAHPBX0@Z	iwdsort	SUPPORTED
 0x004811e0	47	src/universal/com_files.cpp	?FS_AddSearchPath@@YAXPAUsearchpath_t@@@Z	FS_AddSearchPath	SUPPORTED
+0x00481210	963	src/universal/com_files.cpp	?FS_AddIwdFilesForGameDirectory@@YAXPBD0@Z	FS_AddIwdFilesForGameDirectory	SUPPORTED
+0x004815e0	773	src/universal/com_files.cpp	?FS_AddGameDirectoryInternal@@YAXPBD0HH@Z	FS_AddGameDirectoryInternal	SUPPORTED
 0x004818f0	28	src/universal/com_files.cpp	?FS_AddGameDirectory@@YAXPBD0@Z	FUN_004818f0	SUPPORTED
 0x00481910	126	src/universal/com_files.cpp	?FS_ShutdownSearchPaths@@YAXPAUsearchpath_t@@@Z	FS_ShutdownSearchPaths	SUPPORTED
 0x00481990	68	src/universal/com_files.cpp	?FS_Shutdown@@YAXH@Z	FS_Shutdown	SUPPORTED
