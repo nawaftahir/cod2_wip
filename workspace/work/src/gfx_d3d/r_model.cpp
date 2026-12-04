@@ -1037,9 +1037,9 @@ static void R_SkinXSurfaceSkinned(GfxModelSkinnedSurface *modelSurface, const DO
         out = dx.skinnedCacheLockAddr + modelSurface->skinnedCachedOffset;
     else
         out = modelSurface->skinnedVert.variant;
+    int boneOffset = surface->boneOffset;
     if (r_rendererInUse->current.integer == 2)
     {
-        int boneOffset = surface->boneOffset;
         if (boneOffset == -1)
         {
             if (sys_SSE->current.enabled && r_sse_skinning->current.enabled)
@@ -1052,7 +1052,6 @@ static void R_SkinXSurfaceSkinned(GfxModelSkinnedSurface *modelSurface, const DO
     }
     else
     {
-        int boneOffset = surface->boneOffset;
         if (boneOffset == -1)
         {
             if (sys_SSE->current.enabled && r_sse_skinning->current.enabled)
