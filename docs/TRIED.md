@@ -6940,3 +6940,4 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 - 2026-12-04 (gfx-l5, Claude) shared-callee orders (batch7c): Vec4Lerp 4 orders inert, reversed 1853513; MatrixSet44 1814166..1853517; DObjGetMatOffset / Com_GetBsp swaps BUILDFAIL (decl elsewhere); MatrixTransformVector43 P021 1853521, P120/P102 1853495. Reverted.
 - 2026-12-04 (gfx-l5, Claude) AxisTransformVector parameter orders for R_SkinCachedVertices (5: axis,x,z,y,out 1853507; axis,out,x,y,z 1853521 inert; x,y,z,axis,out / x,y,z,out,axis 1853515; out,axis,x,y,z inert): no gain. Reverted.
 - 2026-12-04 (gfx-l5, Claude) R_BlendSkinPosition parameter orders (8 of 23): (in,bone,out,weight), (in,weight,bone,out), (in,out,bone,weight) inert 12; others 1853513..1853518. Reverted.
+- 2026-12-04 (gfx-l5, Claude) R_ImageList_f 1/1024 as / 1024.0f or * (1.0f / 1024.0f): inert again (1853521; already TRIED 6864).
