@@ -270,7 +270,8 @@ void ZDrawCameraIcon(void)
 	p0[2] = 0;
 	p1[2] = 0;
 	p0[0] = nx; p0[1] = y; p1[0] = 0; p1[1] = y + 8.0f;
-	int n = R_Add3DLine(verts, p0, p1, &color, 1, 0, 16);
+	int n = 0;
+	n = R_Add3DLine(verts, p0, p1, &color, 1, n, 16);
 	p0[0] = xc; p0[1] = y; p1[0] = 0; p1[1] = y + 8.0f;
 	n = R_Add3DLine(verts, p0, p1, &color, 1, n, 16);
 	p0[0] = xc; p0[1] = y; p1[0] = 0; p1[1] = y - 8.0f;
