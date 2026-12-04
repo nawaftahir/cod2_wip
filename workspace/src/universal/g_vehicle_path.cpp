@@ -1047,7 +1047,7 @@ void FUN_00493390()
 			const char *value = ValueForKey(ent->def->epairs, "speed");
 
 			if ( value && *value )
-				node->speed = (float)(atof(value) * 17.6f);
+				node->speed = atof(value) * 17.6f;
 
 			value = ValueForKey(ent->def->epairs, "lookahead");
 			if ( value && *value )

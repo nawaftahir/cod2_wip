@@ -2563,6 +2563,7 @@ addr	size	source	symbol	name	tag
 0x00492f50	44	src/universal/g_vehicle_path.cpp	?FUN_00492f50@@YAXPAUvp_pos_t@@@Z	FUN_00492f50	UNNAMED
 0x004930b0	10	src/universal/g_vehicle_path.cpp	?FUN_004930b0@@YAXXZ	FUN_004930b0	UNNAMED
 0x004930c0	10	src/universal/g_vehicle_path.cpp	?FUN_004930c0@@YAXXZ	FUN_004930c0	UNNAMED
+0x00493390	901	src/universal/g_vehicle_path.cpp	?FUN_00493390@@YAXXZ	FUN_00493390	UNNAMED
 0x00493840	1	src/universal/g_vehicle_path.cpp	_FUN_00493840	FUN_00493840	UNNAMED
 0x00494480	70	src/universal/UNKNOWN_00494480.cpp	?GetNoiseValue@@YAMHHHH@Z	GetNoiseValue	SUPPORTED
 0x004944d0	89	src/universal/UNKNOWN_00494480.cpp	_FUN_004944d0	R_NoiseInit	SUPPORTED
