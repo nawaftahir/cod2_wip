@@ -331,6 +331,7 @@ addr	size	source	symbol	name	tag
 0x0040bcf0	123	src/radiant/DlgEvent.cpp	??0CDlgEvent@@QAE@PAVCWnd@@@Z	CDlgEvent::CDlgEvent	SUPPORTED
 0x0040bda0	46	src/radiant/DlgEvent.cpp	?DoDataExchange@CDlgEvent@@MAEXPAVCDataExchange@@@Z	CDlgEvent::DoDataExchange	SUPPORTED
 0x0040bdd0	6	src/radiant/DlgEvent.cpp	?GetMessageMap@CDlgEvent@@MBEPBUAFX_MSGMAP@@XZ	CDlgEvent::GetMessageMap	SUPPORTED
+0x0040bde0	70	src/radiant/draw.cpp	?FUN_0040bde0@@YAHPBMPBXHHHPAUGfxPointVertex@@@Z	FUN_0040bde0	UNNAMED
 0x0040be30	19	src/radiant/draw.cpp	?FUN_0040be30@@YAHHHPAUGfxPointVertex@@@Z	FUN_0040be30	UNNAMED
 0x0040be50	295	src/radiant/draw.cpp	?R_Add3DLine@@YAHPAUGfxPointVertex@@PBM1PBXHHH@Z	R_Add3DLine	PINNED
 0x0040bf80	77	src/radiant/draw.cpp	?FUN_0040bf80@@YAHMMMMPBXHHHPAUGfxPointVertex@@@Z	FUN_0040bf80	UNNAMED
@@ -2342,6 +2343,7 @@ addr	size	source	symbol	name	tag
 0x00488ac0	169	src/universal/com_math.cpp	?PlaneFromPoints@@YAHQAMQBM11@Z	PlaneFromPoints	SUPPORTED
 0x00488b70	185	src/universal/com_math.cpp	?ProjectPointOnPlane@@YAXQBM0QAM@Z	ProjectPointOnPlane	SUPPORTED
 0x00488c30	61	src/universal/com_math.cpp	?SetPlaneSignbits@@YAXPAUcplane_s@@@Z	SetPlaneSignbits	SUPPORTED
+0x00488c70	652	src/universal/com_math.cpp	?BoxOnPlaneSide@@YAHQAM0PAUcplane_s@@@Z	BoxOnPlaneSide	SUPPORTED
 0x00488f00	342	src/universal/com_math.cpp	?PointInCylinderArc@@YAHQBMM0MMMM@Z	PointInCylinderArc	PINNED
 0x00489060	313	src/universal/com_math.cpp	?BoxDistSqrdExceeds@@YAHQBM00M@Z	BoxDistSqrdExceeds	SUPPORTED
 0x004891a0	34	src/universal/com_math.cpp	?Q_round@@YAMM@Z	Q_round	SUPPORTED
