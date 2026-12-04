@@ -6983,3 +6983,4 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
   - double stand-in after the bounds decl / after axis / between the two bounds decls: inert (12).
 - 2026-12-04 (gfx-l5, Claude) R_SetShadowViewParms SLOTS dump (prefix must be the mangled '?R_SetShadowViewParms'): projectedMaxs id 0xd / projectedMins 0xe, both weight 5, size 12; maxs gets the lower slot, retail mins. maxValue local (all uses / sums only) and a center local change code (1853103..1853133).
 - 2026-12-04 (gfx-l5, Claude) R_BuildLightmapMergability weight shifts: highCount*wideCount in the tileCount test inert (CSE); group stores high first 1853548; plain lmapCount (with or without) 791403; halving test flipped 1853545.
+- 2026-12-04 (gfx-l5, Claude) R_XModelDebugAxes axis aliases (alias for start instead of end, both, boneMatrix pointer local): all 1853552 (6).
