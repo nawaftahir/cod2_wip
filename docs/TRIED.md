@@ -7005,3 +7005,5 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 - 2026-12-04 (gfx-l5, Claude) XSurfaceGetVerts on 2fabfe195, retry of pre-union fails: loop decrement forms inert; `while (--numWeights)` 963650 (size); texcoord block first 1853502/107; transform before texcoord 1853199/76; scale `*=` / operand swap inert. Reverted.
 - 2026-12-04 (gfx-l5, Claude) XSurfaceGetVerts skinned block mats replaced by the fn-scope mat: rotate 1853542/85, transform 1853722/36, blend 1853592/71, rotate+transform 1853604/59, all 1853546/79. Block-local symbols matter. Reverted.
 - 2026-12-04 (gfx-l5, Claude) XSurfaceGetVerts one loop-body mat for rotate+transform 1853390/50; loop-body rmat copied into the rotate block mat inert (36 = no twin gain). Reverted.
+- 2026-12-04 (gfx-l5, Claude) R_AddBevelPlanes dot written out (6 term orders x operand flips, 18 builds): all size change 1853249/158. Reverted.
+- 2026-12-04 (gfx-l5, Claude) R_AddBevelPlanes dot via pointer locals (normal; normal + swapped args; coeffs+normal both orders): inert / 1853730. Reverted.
