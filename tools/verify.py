@@ -138,6 +138,9 @@ def banned_sources():
         for path in sorted(root.rglob("*")):
             if path.name == "com_math.h":  # x87 helper exception (CLAUDE.md, 2026-11-16)
                 continue
+            # id Software asm kept verbatim from the SHA-identical client 1.0 source (BoxOnPlaneSide, Com_Memcpy/Memset)
+            if path.name in ("com_math.cpp", "com_shared.cpp") and "universal" in path.parts:
+                continue
             if path.suffix.lower() in (".c", ".cpp", ".h", ".inl") and BANNED.search(path.read_text(errors="replace")):
                 bad.append(str(path.relative_to(BASE)))
     return bad

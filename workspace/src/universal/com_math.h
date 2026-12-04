@@ -386,7 +386,7 @@ TU_STATIC void FastSinCos(const float value, float *pSin, float *pCos)
 SinCos
 ==============
 */
-TU_STATIC void SinCos(double value, double *pSin, double *pCos)
+TU_STATIC void SinCos(double *pSin, double *pCos, double value)
 {
 	__asm
 	{

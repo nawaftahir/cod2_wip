@@ -2200,6 +2200,7 @@ addr	size	source	symbol	name	tag
 0x004824f0	44	src/universal/com_files.cpp	?Dvar_fmax@@YAMMM@Z	I_fmax	SUPPORTED
 0x00482520	66	src/universal/com_files.cpp	?Com_Fclamp@@YAMMMM@Z	I_fclamp	SUPPORTED
 0x00482570	3	src/universal/com_files.cpp	?FloatAsInt@@YAHABM@Z	FloatAsInt	SUPPORTED
+0x00482580	24	src/universal/com_files.cpp	?SinCos@@YAXPAN0N@Z	SinCos	SUPPORTED
 0x004825a0	61	src/universal/com_files.cpp	?Vec2Length@@YAMQBM@Z	Vec2Length	SUPPORTED
 0x004825e0	25	src/universal/com_files.cpp	?Vec3Mul@@YAXQBM0QAM@Z	Vec3Mul	SUPPORTED
 0x00482600	105	src/universal/com_files.cpp	?FUN_00482600@@YAHQBM@Z	FUN_00482600	UNNAMED
