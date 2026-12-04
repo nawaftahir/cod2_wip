@@ -2043,16 +2043,13 @@ void CXYWnd::XY_MouseMoved(int x, int y, int buttons)
         byte_0112993d = false;
         return;
     }
-    if (buttons != 5 && buttons != 13)
+    if (buttons == 5 || buttons == 9 && AltDown() || buttons == 13)
     {
-        if (buttons != 9 || !AltDown())
-        {
-            byte_0112993c = false;
-            byte_0112993d = false;
-            return;
-        }
+        XY_MouseDown(x, y, buttons);
+        return;
     }
-    XY_MouseDown(x, y, buttons);
+    byte_0112993c = false;
+    byte_0112993d = false;
 }
 
 
