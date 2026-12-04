@@ -6960,3 +6960,4 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 - 2026-12-04 (gfx-l5, Claude) R_StaticModelBounds per-term axis/a path toggles (9, from 1853554): 1853530..1853550. No keep.
 - 2026-12-04 (gfx-l5, Claude) R_OccluderBehindPlane (inlined in R_IsOccluderOutsideView): DotProduct(vertex, coeffs) and vertex pointer local inert; coeffs local 1853548.
 - 2026-12-04 (gfx-l5, Claude) R_AddBevelPlanes dot (inlined into R_PortalClipPlanes too): DotProduct(winding, coeffs) / coeffs pointer local 1853550 (10), *(windingNormals + i) inert.
+- 2026-12-04 (gfx-l5, Claude) R_MarkFragments binormal cross: normal pointer local 1853540, axis[1] pointer local 1853548, normal local for both crosses 1853236.
