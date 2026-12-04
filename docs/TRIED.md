@@ -6975,3 +6975,4 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 - 2026-12-04 (gfx-l5, Claude) R_SkinCachedVertices greedy round 2 on the inert o7 toggle (13 builds): best inert 1853554, rest 1853521..1853530. No keep.
 - 2026-12-04 (gfx-l5, Claude) RB_TessSunBillboard clip w row position: after identity decl inert, before the loop 1853530, after memcpy 1853516, after the projection store 1853508.
 - 2026-12-04 (gfx-l5, Claude) RB_DrawTextQuad org/width alias pointers for the y sums (5): inert or worse (oy local 991527 size).
+- 2026-12-04 (gfx-l5, Claude) R_FinishLoadingModels as while(cond){enum; break;} / for(;cond;){enum; return;} (aiming at R_RecoverLostDevice padded join): inert.
