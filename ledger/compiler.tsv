@@ -84,3 +84,20 @@ addr	size	source	symbol	name	tag
 0x0041f340	98	src/radiant/MainFrm.cpp	?CloneData@?$CSimpleStringT@D$0A@@ATL@@CAPAUCStringData@2@PAU32@@Z	CSimpleStringT::CloneData	AUTO
 0x0041f3b0	13	src/radiant/MainFrm.cpp	?AddRef@CStringData@ATL@@QAEXXZ	CStringData::AddRef	AUTO
 0x0041f410	16	src/radiant/MainFrm.cpp	??0CFont@@QAE@XZ	CFont::CFont	AUTO
+0x004029c0	33	src/radiant/cameratargetdlg.cpp	??_GCCameraTargetDlg@@UAEPAXI@Z	compiler-emitted header code	AUTO
+0x00402c50	11	src/radiant/cameratargetdlg.cpp	?IsLocked@CStringData@ATL@@QBE_NXZ	compiler-emitted header code	AUTO
+0x00402d80	12	src/radiant/cameratargetdlg.cpp	?IsShared@CStringData@ATL@@QBE_NXZ	compiler-emitted header code	AUTO
+0x00422f30	33	src/radiant/ModelDlg.cpp	??_ECModelDlg@@UAEPAXI@Z	compiler-emitted header code	AUTO
+0x00424150	33	src/radiant/NameDlg.cpp	??_ECNameDlg@@UAEPAXI@Z	compiler-emitted header code	AUTO
+0x00424260	33	src/radiant/NewProjDlg.cpp	??_ECNewProjDlg@@UAEPAXI@Z	compiler-emitted header code	AUTO
+0x0043b560	33	src/radiant/RADEditWnd.cpp	??_ECRADEditWnd@@UAEPAXI@Z	compiler-emitted header code	AUTO
+0x0043b6d0	33	src/radiant/Radiant.cpp	??_ECRadiantApp@@UAEPAXI@Z	compiler-emitted header code	AUTO
+0x0043c740	33	src/radiant/ScaleDialog.cpp	??_ECScaleDialog@@UAEPAXI@Z	compiler-emitted header code	AUTO
+0x0043ee90	33	src/radiant/TexEdit.cpp	??_GCTexEdit@@UAEPAXI@Z	compiler-emitted header code	AUTO
+0x00442950	33	src/radiant/TexWnd.cpp	??_GCTexWnd@@UAEPAXI@Z	compiler-emitted header code	AUTO
+0x00445140	33	src/radiant/VehicleDlg.cpp	??_GCVehicleDlg@@UAEPAXI@Z	compiler-emitted header code	AUTO
+0x00446230	33	src/radiant/VertEditDlg.cpp	??_ECVertEditDlg@@UAEPAXI@Z	compiler-emitted header code	AUTO
+0x004533a0	13	src/radiant/XYWnd.cpp	??1CWaitCursor@@QAE@XZ	compiler-emitted header code	AUTO
+0x004533b0	20	src/radiant/XYWnd.cpp	??0CWaitCursor@@QAE@XZ	compiler-emitted header code	AUTO
+0x004536d0	33	src/radiant/ZWnd.cpp	??_ECZWnd@@UAEPAXI@Z	compiler-emitted header code	AUTO
+0x00479990	33	src/radiant/win_main.cpp	??_ECMyColorDialog@@UAEPAXI@Z	compiler-emitted header code	AUTO
