@@ -1,3 +1,6 @@
+# Update 2026-12-04 (evening, gfx/13-l5 Claude)
+HEAD 7b8c23770 clean: 1.3 1853576 (99.897%), 1.0 1849485 (99.897%). Paid: R_BlendSkinPosition helper/twin split (+12 both), R_LoadLightGridColors split (+10 both). New lever in KNOWLEDGE (copy vs twin split + labelled dead call). Dead today (TRIED 12-04): occluder/edge-plane/gaussian/copy-lightmap/sampler twins, 1/1024 pool via divide, SkinSceneDObj boneMatrix fetch shapes. Prompt for next session: docs/NEXT_PROMPT.md.
+
 # Update 2026-12-02 (night, 21:35, gfx/13-l5 Gemini handoff)
 gfx/13-l5 `769aa5d1d` (from base `6eff95887`): **1.3 `1,849,457 / 1,855,488` (`99.675%`, +940 B)**, **1.0 `1,845,352 / 1,851,392` (`99.674%`, +950 B)**.
 Remaining on 1.3: `.text` `5,899 B` across `85` fns (down from 102), `.rdata` `4 B` (down from 25 B; only `10.0f`/`1/1024` swap left), `.data` `0 B`, `.reloc` `128 B`.
