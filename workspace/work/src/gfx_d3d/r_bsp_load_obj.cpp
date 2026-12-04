@@ -1234,7 +1234,8 @@ void R_LoadNodesAndLeafs(GfxBspLoad *load)
     int leafCount = R_GetLumpElemCount(load, 26, sizeof(DiskLeaf));
     const DiskLeaf *inLeaf = (const DiskLeaf *)(load->fileBase + load->header->lumps[26].fileofs);
     s_world.nodeCount = leafCount + nodeCount;
-    BspNodeA *out = (BspNodeA *)ri.Hunk_AllocInternal(s_world.nodeCount * sizeof(BspNodeA));
+    int size = s_world.nodeCount * sizeof(BspNodeA);
+    BspNodeA *out = (BspNodeA *)ri.Hunk_AllocInternal(size);
     s_world.nodes = (mnode_t *)out;
     for (int index = 0; index < nodeCount; ++index)
     {
