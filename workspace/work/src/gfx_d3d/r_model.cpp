@@ -97,7 +97,7 @@ static void R_SkinXSurfaceBlendedDx7(const XSurface *surface, const DObjSkelMat 
 static __forceinline __m128 R_SkinVectorSse(const __m128 &in, const __m128 *matrixValues);
 static __forceinline __m128 R_SkinPositionSse(const __m128 &in, const __m128 *matrixValues);
 static void R_SkinXSurfaceBlendedSse(const DObjSkelMat *bones, GfxVertex *out, const XSurface *surface);
-static void R_SkinXSurfaceBlendedDx7Sse(const XSurface *surface, const DObjSkelMat *bones, GfxVertexDx7 *out);
+static void R_SkinXSurfaceBlendedDx7Sse(const XSurface *surface, GfxVertexDx7 *out, const DObjSkelMat *bones);
 
 extern const dvar_t *sys_SSE;
 extern const dvar_t *r_sse_skinning;
@@ -191,7 +191,7 @@ static void R_SkinXSurfaceBlended(const XSurface *surface, const DObjSkelMat *bo
 static void R_SkinXSurfaceBlendedDx7(const XSurface *surface, const DObjSkelMat *bones, GfxVertexDx7 *out);
 static __forceinline __m128 R_SkinPositionSse(const __m128 &in, const __m128 *matrixValues);
 static void R_SkinXSurfaceBlendedSse(const DObjSkelMat *bones, GfxVertex *out, const XSurface *surface);
-static void R_SkinXSurfaceBlendedDx7Sse(const XSurface *surface, const DObjSkelMat *bones, GfxVertexDx7 *out);
+static void R_SkinXSurfaceBlendedDx7Sse(const XSurface *surface, GfxVertexDx7 *out, const DObjSkelMat *bones);
 static __forceinline __m128 R_SkinVectorSse(const __m128 &in, const __m128 *matrixValues);
 void R_SkinRigidSurface(const XSurface *xsurf, const DObjSkelMat *bone, const float *origin,
     const vec3_t *axis, float scale, vec3_t *boneAxis);
@@ -243,7 +243,7 @@ static __forceinline void R_BlendSkinPosition(const float *in,
     const DObjSkelMat *bone, float weight, float *out);
 static void R_SkinXSurfaceBlended(const XSurface *surface, const DObjSkelMat *bones, GfxVertex *out);
 static void R_SkinXSurfaceBlendedDx7(const XSurface *surface, const DObjSkelMat *bones, GfxVertexDx7 *out);
-static void R_SkinXSurfaceBlendedDx7Sse(const XSurface *surface, const DObjSkelMat *bones, GfxVertexDx7 *out);
+static void R_SkinXSurfaceBlendedDx7Sse(const XSurface *surface, GfxVertexDx7 *out, const DObjSkelMat *bones);
 void R_SkinRigidSurface(const XSurface *xsurf, const DObjSkelMat *bone, const float *origin,
     const vec3_t *axis, float scale, vec3_t *boneAxis);
 static void R_SkinXSurfaceSkinned(GfxModelSkinnedSurface *modelSurface, const DObjSkelMat *bones);
@@ -300,7 +300,7 @@ static __forceinline void R_BlendSkinPosition(const float *in,
     const DObjSkelMat *bone, float weight, float *out);
 static void R_SkinXSurfaceBlended(const XSurface *surface, const DObjSkelMat *bones, GfxVertex *out);
 static void R_SkinXSurfaceBlendedDx7(const XSurface *surface, const DObjSkelMat *bones, GfxVertexDx7 *out);
-static void R_SkinXSurfaceBlendedDx7Sse(const XSurface *surface, const DObjSkelMat *bones, GfxVertexDx7 *out);
+static void R_SkinXSurfaceBlendedDx7Sse(const XSurface *surface, GfxVertexDx7 *out, const DObjSkelMat *bones);
 void R_GetRigidTransform(const DObjSkelMat *bone, const float *origin,
     const vec3_t *axis, float scale, vec3_t *boneAxis);
 static void *Hunk_AllocXModelPrecache(int size);
@@ -853,7 +853,7 @@ static void R_SkinXSurfaceBlended(const XSurface *surface, const DObjSkelMat *bo
 }
 
 // PINNED 1001ea80/408: the DX7 output is a 36-byte copy, not a streaming store.
-static void R_SkinXSurfaceBlendedDx7Sse(const XSurface *surface, const DObjSkelMat *bones, GfxVertexDx7 *out)
+static void R_SkinXSurfaceBlendedDx7Sse(const XSurface *surface, GfxVertexDx7 *out, const DObjSkelMat *bones)
 {
     GfxVertexDx7 *dst = out;
     const XVertexInfo *in = &surface->verts->v;
@@ -1043,7 +1043,7 @@ static void R_SkinXSurfaceSkinned(GfxModelSkinnedSurface *modelSurface, const DO
         if (boneOffset == -1)
         {
             if (sys_SSE->current.enabled && r_sse_skinning->current.enabled)
-                R_SkinXSurfaceBlendedDx7Sse(surface, bones, (GfxVertexDx7 *)out);
+                R_SkinXSurfaceBlendedDx7Sse(surface, (GfxVertexDx7 *)out, bones);
             else
                 R_SkinXSurfaceBlendedDx7(surface, bones, (GfxVertexDx7 *)out);
         }
