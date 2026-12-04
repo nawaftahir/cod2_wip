@@ -345,14 +345,19 @@ float FUN_004922d0(short index)
 	short prev;
 	short next;
 	short hops;
-	float distFwd = 0.0f;
-	float distBack = 0.0f;
-	float fwdSpeed = -1.0f;
-	float backSpeed = -1.0f;
+	float distFwd;
+	float distBack;
+	float fwdSpeed;
+	float backSpeed;
 	float total;
 
 	if ( fwdNode->speed >= 0.0f )
 		return fwdNode->speed;
+
+	backSpeed = -1.0f;
+	fwdSpeed = -1.0f;
+	distFwd = 0.0f;
+	distBack = 0.0f;
 
 	prev = fwdNode->prev;
 	if ( prev >= 0 )
@@ -364,7 +369,7 @@ float FUN_004922d0(short index)
 			for ( ;; )
 			{
 				hops++;
-				distBack = backNode->length + distBack;
+				distBack = distBack + backNode->length;
 				if ( backNode->speed >= 0.0f )
 				{
 					backSpeed = backNode->speed;
@@ -396,7 +401,7 @@ float FUN_004922d0(short index)
 			next = fwdNode->next;
 			if ( next >= 0 && next != index )
 			{
-				distFwd = fwdNode->length + distFwd;
+				distFwd = distFwd + fwdNode->length;
 				fwdNode = &DAT_01154680[next];
 				if ( hops < DAT_01154630 )
 					continue;
@@ -415,9 +420,11 @@ float FUN_004922d0(short index)
 		return backSpeed;
 
 	total = distFwd + distBack;
-	if ( total > 0.0f )
-		return ( fwdSpeed - backSpeed ) * ( distBack / total ) + backSpeed;
-	return 0.0f;
+	if ( total <= 0.0f )
+		return 0.0f;
+	float frac = distBack / total;
+	float result = ( fwdSpeed - backSpeed ) * frac + backSpeed;
+	return result;
 }
 
 float FUN_00492450(short index)
@@ -427,14 +434,19 @@ float FUN_00492450(short index)
 	short prev;
 	short next;
 	short hops;
-	float distFwd = 0.0f;
-	float distBack = 0.0f;
-	float fwdLook = -1.0f;
-	float backLook = -1.0f;
+	float distFwd;
+	float distBack;
+	float fwdLook;
+	float backLook;
 	float total;
 
 	if ( fwdNode->lookahead >= 0.0f )
 		return fwdNode->lookahead;
+
+	backLook = -1.0f;
+	fwdLook = -1.0f;
+	distFwd = 0.0f;
+	distBack = 0.0f;
 
 	prev = fwdNode->prev;
 	if ( prev >= 0 )
@@ -446,7 +458,7 @@ float FUN_00492450(short index)
 			for ( ;; )
 			{
 				hops++;
-				distBack = backNode->length + distBack;
+				distBack = distBack + backNode->length;
 				if ( backNode->lookahead > 0.0f )
 				{
 					backLook = backNode->lookahead;
@@ -478,7 +490,7 @@ float FUN_00492450(short index)
 			next = fwdNode->next;
 			if ( next >= 0 && next != index )
 			{
-				distFwd = fwdNode->length + distFwd;
+				distFwd = distFwd + fwdNode->length;
 				fwdNode = &DAT_01154680[next];
 				if ( hops < DAT_01154630 )
 					continue;
@@ -497,9 +509,11 @@ float FUN_00492450(short index)
 		return backLook;
 
 	total = distFwd + distBack;
-	if ( total > 0.0f )
-		return ( fwdLook - backLook ) * ( distBack / total ) + backLook;
-	return 0.0f;
+	if ( total <= 0.0f )
+		return 0.0f;
+	float frac = distBack / total;
+	float result = ( fwdLook - backLook ) * frac + backLook;
+	return result;
 }
 
 void FUN_004925d0(float *out, int index)
@@ -537,7 +551,7 @@ void FUN_004925d0(float *out, int index)
 			for ( ;; )
 			{
 				hops++;
-				distBack = backNode->length + distBack;
+				distBack = distBack + backNode->length;
 				if ( DAT_00592740[0] != backNode->angles[0]
 					|| DAT_00592740[1] != backNode->angles[1]
 					|| DAT_00592740[2] != backNode->angles[2] )
@@ -577,7 +591,7 @@ void FUN_004925d0(float *out, int index)
 			next = fwdNode->next;
 			if ( next >= 0 && next != (short)index )
 			{
-				distFwd = fwdNode->length + distFwd;
+				distFwd = distFwd + fwdNode->length;
 				fwdNode = &DAT_01154680[next];
 				if ( hops < DAT_01154630 )
 					continue;
