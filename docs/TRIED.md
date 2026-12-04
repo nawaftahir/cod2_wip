@@ -6950,3 +6950,4 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 - 2026-12-04 (gfx-l5, Claude) R_Furthest/NearestPointOnWinding loop distance: explicit sums (any operand order / per-row alias) change size (808958..808973); DotProduct(plane, point) alias, DotProduct(points[index], plane), plane[3] first: inert 1853531/8.
 - 2026-12-04 (gfx-l5, Claude) 1 B SIB fns: R_CopyCubemapShot params swapped (targa, source) 16 lines (worse), Material_CacheShaderText nameLength declared at the top inert, RB_ParticleCloudOriginsMatch fn-scope delta inert (one build, 1853376). Reverted.
 - 2026-12-04 (gfx-l5, Claude) RB_TessPoly Dx7 loop (SIB [esi+eax] vs retail [eax+esi]): in/out/in+out vertex pointer locals all change size (1029705..1038760). Reverted.
+- 2026-12-04 (gfx-l5, Claude) RB_StretchPicRotateCmd vertex cast after stepY: inert (10 lines); before FastSinCos 1853408.
