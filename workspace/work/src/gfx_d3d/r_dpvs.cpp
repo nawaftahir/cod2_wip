@@ -465,7 +465,7 @@ double R_FurthestPointOnWinding(const vec3_t *points, int pointCount, const floa
     float first;
     float last;
 
-    first = DotProduct(plane, points[0]) + plane[3];
+    first = (DotProduct(plane, points[0]) + plane[3]);
     last = DotProduct(plane, points[pointCount - 1]) + plane[3];
 
     if (first > last)
@@ -500,7 +500,7 @@ double R_NearestPointOnWinding(const vec3_t *points, int pointCount, const float
     float first;
     float last;
 
-    first = DotProduct(plane, points[0]) + plane[3];
+    first = (DotProduct(plane, points[0]) + plane[3]);
     last = DotProduct(plane, points[pointCount - 1]) + plane[3];
 
     if (first < last)
