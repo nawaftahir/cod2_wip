@@ -2102,9 +2102,9 @@ void RB_DrawLines3D(int count, int width, const GfxPointVertex *verts, bool dept
         float offset[2][2];
         v[0] = &verts[2 * lineIndex];
         const float *m = transform;
-        xyz[0][0] = ((transform[0] * verts[2 * lineIndex].xyz[0] + verts[2 * lineIndex].xyz[1] * transform[4]) + transform[8] * verts[2 * lineIndex].xyz[2]) + transform[12];
+        xyz[0][0] = ((transform[0] * v[0]->xyz[0] + v[0]->xyz[1] * transform[4]) + transform[8] * v[0]->xyz[2]) + transform[12];
         xyz[0][1] = ((m[5] * v[0]->xyz[1] + m[9] * v[0]->xyz[2]) + m[1] * v[0]->xyz[0]) + m[13];
-        xyz[0][2] = ((v[0]->xyz[2] * m[10] + m[2] * v[0]->xyz[0]) + v[0]->xyz[1] * m[6]) + m[14];
+        xyz[0][2] = ((verts[2 * lineIndex].xyz[2] * m[10] + m[2] * verts[2 * lineIndex].xyz[0]) + verts[2 * lineIndex].xyz[1] * m[6]) + m[14];
         xyz[0][3] = ((m[7] * v[0]->xyz[1] + m[11] * v[0]->xyz[2]) + m[3] * v[0]->xyz[0]) + m[15];
         v[1] = &verts[2 * lineIndex + 1];
         xyz[1][0] = ((m[8] * v[1]->xyz[2] + v[1]->xyz[1] * m[4]) + m[0] * v[1]->xyz[0]) + m[12];
