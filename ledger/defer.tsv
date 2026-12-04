@@ -192,7 +192,7 @@
 0x00434400	claude-d15	2026-11-25	see row 0x00434360: this row is the second half of the same retail function (proposed tu_map merge)
 0x004348e0	l31a	2026-12-03	Q3 Patch_Thicken shape (VectorMA, VectorCopy/Add/Scale seam loops, one shared b/pSeam, w/h set after the preceding block): 98%, sizes 2379/2379, first diff +0x79. Only a 4-slot frame permutation is left (retail dup -0x10, i -8, j -4, float temp -0xc; ours dup -0xc, i -4, j -0x10, temp -8) plus SIB order [edx+ecx] in the dup VectorCopy. Tried: int j, i declaration order (no change)
 0x004354b0	claude-e	2026-11-19	bulk draft: 43%, sizes 707/687, first difference at +0x4
-0x00435c00	claude-e	2026-11-19	bulk draft: 36%, sizes 270/277, first difference at +0x5
+0x00435c00	claude-e	2026-11-19	bulk draft: 36%, sizes 270/277, first difference at +0x5 || 12-04: 97% same size: end vector via VectorMA then copy to d_move_points[i] (re-indexed) paid 48->97. Left: x87 roles, retail fld dir[k]; fmul tr.dist, ours the reverse. Tried function-scope trace_t (no change).
 0x00436690	claude-e	2026-11-19	bulk draft: 34%, sizes 822/788, first difference at +0x4
 0x00436bc0	claude-e	2026-11-19	bulk draft: 19%, sizes 491/499, first difference at +0x5
 0x00437400	claude-e	2026-11-19	bulk draft: 20%, sizes 898/806, first difference at +0x5
