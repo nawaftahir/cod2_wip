@@ -868,25 +868,26 @@ void FUN_00492f80(const vp_pos_t *start)
 {
 	vp_pos_t prev;
 	vp_pos_t cur;
-	int arrowTime = DAT_01233b64->arrowTime;
-	int steps = 0;
+	int steps;
 	int elapsed = 0;
-	int maxTime = arrowTime;
-	int done = 0;
-	int stopNode = -1;
+	int maxTime = DAT_01233b64->arrowTime;
+	int done;
+	int stopNode;
 	int hitStop;
 
-	if ( arrowTime < 0 )
+	if ( maxTime < 0 )
 		maxTime = 0;
 
-	memcpy(&prev, start, sizeof(prev));
-	memcpy(&cur, start, sizeof(cur));
+	done = 0;
+	steps = 0;
+	stopNode = -1;
+	prev = *start;
+	cur = *start;
 	DAT_0059273c = 1;
 
 	for ( ;; )
 	{
-		steps++;
-		if ( steps > 50000 )
+		if ( ++steps > 50000 )
 		{
 			Com_Printf("WARNING: Invalid vehicle path.  Possible infinite loop\n");
 			return;
@@ -895,21 +896,21 @@ void FUN_00492f80(const vp_pos_t *start)
 		if ( prev.nodeIdx != start->nodeIdx )
 			stopNode = start->nodeIdx;
 
-		memcpy(&prev, &cur, sizeof(prev));
+		prev = cur;
 		hitStop = FUN_004939a0(&cur, stopNode);
 		if ( cur.endOfPath || hitStop )
 			done = 1;
 
 		FUN_00491c80(prev.origin, cur.origin, done);
 
-		if ( elapsed <= maxTime )
-		{
-			elapsed += 50;
-		}
-		else
+		if ( elapsed > maxTime )
 		{
 			FUN_00491de0(cur.origin, cur.angles);
 			elapsed = 0;
+		}
+		else
+		{
+			elapsed += 50;
 		}
 
 		if ( done )
