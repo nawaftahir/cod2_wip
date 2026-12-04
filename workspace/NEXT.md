@@ -253,3 +253,16 @@ PINNED (matched rows, plain C source, no annotation): LTCG does give edx args to
   immediate `push 0` for addTarget(NULL, FIXED) (0x49eae0), we emit `xor eax,eax; push eax; push eax`.
 - Tried (1 build, inconclusive: compile hit a C1083 temp-file collision with a parallel build): getActiveTarget
   `addTarget(0, (positionType)0)` to turn xor/push/push into push 0 x2. Not retried; no source change kept.
+
+## 2026-12-04 l34f: levers that paid (radiant/m52)
+- First R_Add3DLine call with a literal 0 vertCount gets inlined by LTCG (retail keeps it a call): pass it through
+  the count variable (`n = 0; n = R_Add3DLine(..., n, max);`). Paid 0x491de0 (99% then MATCH), 0x47b6c0, 0x45b840.
+- Alt key test is the shared `AltDown()` helper (`(unsigned)GetAsyncKeyState(VK_MENU) >> 15 & 1`, forceinline
+  as in drag.cpp); retail shape `shr eax,0xf; test al,1`. XY_MouseDown 46% -> 77%.
+- /Op: a value that retail stores to a temp and copies through an int register is a named float local
+  (0x426e20 `scaleY`, 0x4922d0 `frac`/`result`). Per-op statements (`x -= c; x *= s; x += c;`) for 0x42f840.
+- g_vehicle_path.cpp: KisakCOD game/g_vehicle_path.cpp (CoD4) is the shape oracle except rows marked aislop.
+  MATCH 0x491c80, 0x491de0 (origin, angles order), 0x4921b0, 0x492af0, 0x492c50, 0x493390. AngleNormalize180
+  must stay inlinable (retail inlines it in 0x492af0's loop): the auto_inline(off) around it was removed.
+- Unnamed compare paid: `if (!(dot < 0.9999f || force))` matched where a `float dot` local did not.
+- Store-order edits on the inlined node init (0x4920d0 copies in 0x493720/0x493850) only lose: leave.
