@@ -913,97 +913,65 @@ void FUN_004930c0()
 
 void FUN_004930d0()
 {
-	short count = DAT_01154630;
-	short i = 0;
-	short last = 0;
+	short i;
 	short j;
-	short k;
 	vp_node_t *node;
-	vp_node_t *n;
 
-	if ( DAT_01154630 > 0 )
+	for ( i = 0; i < DAT_01154630; i++ )
 	{
-		node = &DAT_01154680[0];
-		do
+		node = &DAT_01154680[i];
+		if ( node->target )
+			node->next = FUN_004921b0(node->target, 0);
+		for ( j = 0; j < DAT_01154630; j++ )
 		{
-			if ( node->target )
-				node->next = FUN_004921b0(node->target, 0);
-
-			j = 0;
-			for ( ;; )
+			if ( i != j && !strcmp(node->targetname, DAT_01154680[j].target) )
 			{
-				last = i;
-				if ( i != j && !strcmp(node->targetname, DAT_01154680[j].target) )
-				{
-					node->prev = j;
-					break;
-				}
-				if ( ++j >= DAT_01154630 )
-					break;
+				node->prev = j;
+				break;
 			}
-			if ( node->next == i )
-				node->next = -1;
-			if ( node->prev == i )
-				node->prev = -1;
-			count = DAT_01154630;
-			node++;
-			i++;
 		}
-		while ( (short)(last + 1) < DAT_01154630 );
+		if ( node->next == i )
+			node->next = -1;
+		if ( node->prev == i )
+			node->prev = -1;
+	}
 
-		if ( DAT_01154630 > 0 )
+	for ( i = 0; i < DAT_01154630; i++ )
+	{
+		node = &DAT_01154680[i];
+		if ( node->next >= 0 )
 		{
-			n = &DAT_01154680[0];
-			i = DAT_01154630;
-			do
-			{
-				short next = n->next;
-
-				if ( next >= 0 )
-				{
-					n->dir[0] = DAT_01154680[next].origin[0] - n->origin[0];
-					n->dir[1] = DAT_01154680[next].origin[1] - n->origin[1];
-					n->dir[2] = DAT_01154680[next].origin[2] - n->origin[2];
-					n->length = Vec3Normalize(n->dir);
-					if ( !n->rotated )
-						vectoangles(n->dir, n->angles);
-				}
-				n++;
-				i--;
-			}
-			while ( i );
-			count = DAT_01154630;
+			const float *origin = DAT_01154680[node->next].origin;
+			node->dir[0] = origin[0] - node->origin[0];
+			node->dir[1] = origin[1] - node->origin[1];
+			node->dir[2] = origin[2] - node->origin[2];
+			node->length = Vec3Normalize(node->dir);
+			if ( !node->rotated )
+				vectoangles(node->dir, node->angles);
 		}
 	}
 
-	k = 0;
-	if ( count > 0 )
+	for ( i = 0; i < DAT_01154630; i++ )
 	{
-		n = &DAT_01154680[0];
-		do
+		node = &DAT_01154680[i];
+		node->speed = FUN_004922d0(i);
+		node->lookahead = FUN_00492450(i);
+		if ( node->rotated )
+			FUN_004925d0(node->angles, i);
+
+		node->angles[0] = AngleNormalize180(node->angles[0]);
+		node->angles[1] = AngleNormalize180(node->angles[1]);
+		node->angles[2] = AngleNormalize180(node->angles[2]);
+
+		if ( node->speed <= 0.0f || node->lookahead <= 0.0f )
+			node->next = -1;
+		if ( node->next < 0 )
 		{
-			n->speed = FUN_004922d0(k);
-			n->lookahead = FUN_00492450(k);
-			if ( n->rotated )
-				FUN_004925d0(n->angles, k);
-
-			n->angles[0] = AngleNormalize180(n->angles[0]);
-			n->angles[1] = AngleNormalize180(n->angles[1]);
-			n->angles[2] = AngleNormalize180(n->angles[2]);
-
-			if ( n->speed <= 0.0f || n->lookahead <= 0.0f )
-				n->next = -1;
-			if ( n->next < 0 )
-			{
-				if ( n->speed <= 0.0f )
-					n->speed = 1.0f;
-				if ( n->lookahead <= 0.0f )
-					n->lookahead = 1.0f;
-			}
-			k++;
-			n++;
+			if ( node->speed <= 0.0f )
+				node->speed = 1.0f;
+			if ( node->lookahead <= 0.0f )
+				node->lookahead = 1.0f;
 		}
-		while ( k < DAT_01154630 );
 	}
 }
 
