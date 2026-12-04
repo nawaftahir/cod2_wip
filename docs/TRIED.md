@@ -6945,3 +6945,4 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 - 2026-12-04 (gfx-l5, Claude) RB_SetShadowCookieCmd on the explicit stores: float fade local (before [3] store or after constant 44) still an int copy, 1853531/4 inert.
 - 2026-12-04 (gfx-l5, Claude) RB_SetCodeConstant macro storing [3] first (all 16 users): 1852947. Reverted.
 - 2026-12-04 (gfx-l5, Claude) RB_SetCodeConstant macro temp declaration orders (xyzw 1853311, zwxy 1853507, wxyz 1853311, yxwz 1853316; RB_UpdateViewportConstants 10 lines in each): all below base. Reverted.
+- 2026-12-04 (gfx-l5, Claude) RB_UpdateViewportConstants constants 46/47 as explicit index-order stores (either or both): inert 1853531.
