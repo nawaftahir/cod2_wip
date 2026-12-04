@@ -1158,15 +1158,13 @@ int FUN_004939a0(vp_pos_t *pos, int stopNode)
 	FUN_00492f20(pos);
 	FUN_00492c50(pos, pos->lookPos);
 
-	vec[0] = pos->lookPos[0] - pos->origin[0];
-	vec[1] = pos->lookPos[1] - pos->origin[1];
-	vec[2] = pos->lookPos[2] - pos->origin[2];
+	float *lookPos = pos->lookPos;
+	vec[0] = lookPos[0] - pos->origin[0];
+	vec[1] = lookPos[1] - pos->origin[1];
+	vec[2] = lookPos[2] - pos->origin[2];
 
-	if ( Vec3Normalize(vec) <= 0.0f )
-	{
-		pos->endOfPath = 1;
-	}
-	else
+	float len = Vec3Normalize(vec);
+	if ( len > 0.0f )
 	{
 		vectoangles(vec, pos->angles);
 		pos->angles[0] = AngleNormalize180(pos->angles[0]);
@@ -1180,6 +1178,10 @@ int FUN_004939a0(vp_pos_t *pos, int stopNode)
 
 		result = FUN_00492d00(pos, vec, (short)stopNode);
 		FUN_00492af0(pos, pos->angles);
+	}
+	else
+	{
+		pos->endOfPath = 1;
 	}
 
 	FUN_00492f50(pos);
