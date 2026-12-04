@@ -142,9 +142,7 @@ void FUN_00491c80(const float *from, const float *to, int forceFlush)
 	}
 	else
 	{
-		float dot = DAT_0124b648[2] * dir[2] + DAT_0124b648[1] * dir[1] + DAT_0124b648[0] * dir[0];
-
-		if ( dot >= 0.9999f && !forceFlush )
+		if ( !( DAT_0124b648[2] * dir[2] + DAT_0124b648[1] * dir[1] + DAT_0124b648[0] * dir[0] < 0.9999f || forceFlush ) )
 		{
 			DAT_0124b63c[0] = to[0];
 			DAT_0124b63c[1] = to[1];
