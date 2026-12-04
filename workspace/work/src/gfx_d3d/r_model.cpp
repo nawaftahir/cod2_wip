@@ -565,9 +565,9 @@ static void R_TransformRigidVertex(const float *position, const float *normal, c
     d += normal[2] * axis[2][0];
     d += axis[0][0] * normal[0];
     out->normal[0] = d;
-    d = normal[2] * axis[2][1];
-    d += axis[0][1] * normal[0];
-    d += normal[1] * axis[1][1];
+    d = normal[2] * bone->axis[2][1];
+    d += bone->axis[0][1] * normal[0];
+    d += normal[1] * bone->axis[1][1];
     out->normal[1] = d;
     d = bone->axis[2][2] * normal[2];
     d += normal[0] * bone->axis[0][2];
