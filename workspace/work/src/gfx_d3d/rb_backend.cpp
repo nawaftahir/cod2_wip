@@ -2109,7 +2109,8 @@ void RB_DrawLines3D(int count, int width, const GfxPointVertex *verts, bool dept
         xyz[0][3] = ((m[7] * v[0]->xyz[1] + m[11] * v[0]->xyz[2]) + m[3] * v[0]->xyz[0]) + m[15];
         v[1] = &verts[2 * lineIndex + 1];
         xyz[1][0] = ((m[8] * v[1]->xyz[2] + v[1]->xyz[1] * m[4]) + m[0] * v[1]->xyz[0]) + m[12];
-        xyz[1][1] = ((m[9] * v[1]->xyz[2] + m[5] * v[1]->xyz[1]) + v[1]->xyz[0] * m[1]) + m[13];
+        // four paren layers: retail schedule
+        xyz[1][1] = ((((((m[9] * v[1]->xyz[2])))) + m[5] * v[1]->xyz[1]) + v[1]->xyz[0] * m[1]) + m[13];
         xyz[1][2] = ((m[2] * v[1]->xyz[0] + v[1]->xyz[2] * m[10]) + v[1]->xyz[1] * m[6]) + m[14];
         xyz[1][3] = ((transform[11] * v[1]->xyz[2] + transform[7] * v[1]->xyz[1]) + v[1]->xyz[0] * transform[3]) + transform[15];
         delta[0] = xyz[1][1] * xyz[0][3] - xyz[0][1] * xyz[1][3];
