@@ -1499,7 +1499,10 @@ void R_SkinSceneDObj(GfxSceneEntity *sceneEnt, GfxEntity *ent)
     {
         int bytes = R_PreSkinXSurface(sceneEnt, obj, &surfaces[index], index, lods, cursor);
         if (!bytes)
-            goto skinned;
+        {
+            R_SetSceneEntSkinned(sceneEnt);
+            return;
+        }
         cursor += bytes;
     }
     int size = cursor - surfBuffer;
@@ -1512,7 +1515,6 @@ void R_SkinSceneDObj(GfxSceneEntity *sceneEnt, GfxEntity *ent)
             skinWarnFrame = frontEndDataOut->frameCount;
             ri.Printf(2, "MAX_SCENE_SURFS_SIZE exceeded - not drawing surface\n");
         }
-skinned:
         R_SetSceneEntSkinned(sceneEnt);
         return;
     }
@@ -1522,7 +1524,7 @@ skinned:
     // stand-in: obj reloaded once for the tail, as retail keeps it in a register
     const DObj *loopObj = *(const DObj *const volatile *)&obj;
     if (r_xdebug->current.integer)
-        R_DebugModelSurfaces(sceneEnt, ent, obj);
+        R_DebugModelSurfaces(sceneEnt, ent, loopObj);
     if (boneCount == 1)
     {
         SkinRigidXModelCmd command;
@@ -1535,7 +1537,10 @@ skinned:
     else
     {
         for (int index = 0; index < surfaceCount; ++index)
-            skinCmd.matOffset[index] = (byte)ri.DObjGetMatOffset(loopObj, surfaces[index].modelIndex);
+        {
+            int modelIndex = surfaces[index].modelIndex;
+            skinCmd.matOffset[index] = (byte)ri.DObjGetMatOffset(loopObj, modelIndex);
+        }
         skinCmd.surfs = sceneEnt->surfs;
         skinCmd.e = ent;
         skinCmd.mat = boneMatrix;
