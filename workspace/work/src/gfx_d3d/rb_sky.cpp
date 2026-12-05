@@ -284,7 +284,7 @@ static void RB_TessSunBillboard(float width, float height, GfxColor color)
 // Name unconfirmed; PINNED 1003b310/407: fraction of a width x height sun sprite that lands on screen
 float RB_SunSpriteScreenFraction(int width, int height)
 {
-	const GfxViewParms *viewParms;
+	const D3DMATRIX *mtx;
 	const float *sunPos;
 	float clip[4];
 	float invW;
@@ -295,17 +295,17 @@ float RB_SunSpriteScreenFraction(int width, int height)
 	int right;
 	int bottom;
 
+	mtx = &backEnd.viewParms->viewProjectionMatrix;
 	sunPos = ((const GfxSunWorldView *)rgp.world)->sun.sunFxPosition;
-	viewParms = backEnd.viewParms;
-	clip[3] = viewParms->viewProjectionMatrix._34 * sunPos[2] + viewParms->viewProjectionMatrix._24 * sunPos[1] + viewParms->viewProjectionMatrix._14 * sunPos[0];
+	clip[3] = mtx->_34 * sunPos[2] + mtx->_24 * sunPos[1] + mtx->_14 * sunPos[0];
 	// PINNED 1003b35a: greater and unordered values enter projection.
 	if (clip[3] <= 0.0f)
 		return 0.0f;
 	{
 		screenW = vidConfig.width;
 		screenH = vidConfig.height;
-		clip[0] = viewParms->viewProjectionMatrix._31 * sunPos[2] + viewParms->viewProjectionMatrix._21 * sunPos[1] + sunPos[0] * viewParms->viewProjectionMatrix._11;
-		clip[1] = viewParms->viewProjectionMatrix._32 * sunPos[2] + viewParms->viewProjectionMatrix._22 * sunPos[1] + viewParms->viewProjectionMatrix._12 * sunPos[0];
+		clip[0] = mtx->_31 * sunPos[2] + mtx->_21 * sunPos[1] + sunPos[0] * mtx->_11;
+		clip[1] = mtx->_32 * sunPos[2] + mtx->_22 * sunPos[1] + mtx->_12 * sunPos[0];
 		invW = 1.0f / clip[3];
 		left = I_fround(((invW * clip[0] + 1.0f) * screenW - width) * 0.5f);
 		top = I_fround(((invW * clip[1] + 1.0f) * screenH - height) * 0.5f);
