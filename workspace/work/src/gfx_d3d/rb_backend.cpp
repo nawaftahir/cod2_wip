@@ -1036,7 +1036,7 @@ static void RB_StretchPicRotateCmd(GfxRenderCommandExecState *state)
     FastSinCos((cmd->rotation * 0.017453292f), &sine, &cosine);
     vertex = (unsigned short)vertex;
     float stepX[2] = { cosine * halfWidth, sine * halfWidth };
-    float stepY[2] = { -(sine * halfHeight), cosine * halfHeight };
+    float stepY[2] = { sine * -halfHeight, cosine * halfHeight };
     RB_SetVertex2D(vertex, (centerX - stepX[0]) - stepY[0], (centerY - stepX[1]) - stepY[1], cmd->s0, cmd->t0, cmd->color);
     RB_SetVertex2D(vertex + 1, centerX + stepX[0] - stepY[0], centerY + stepX[1] - stepY[1], cmd->s1, cmd->t0, cmd->color);
     RB_SetVertex2D(vertex + 2, centerX + stepX[0] + stepY[0], centerY + stepX[1] + stepY[1], cmd->s1, cmd->t1, cmd->color);
