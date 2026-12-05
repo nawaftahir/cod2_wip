@@ -530,16 +530,16 @@ static __forceinline void R_InitCubemapShotHeader(byte *targa, int resolution)
 // PINNED 100267e0: preserve BGRA channel order after the18-byte TGA header.
 static __declspec(noinline) void R_CopyCubemapShot(const byte *source, byte *targa)
 {
+    byte *pixels = targa + 18;  // skip the 18-byte targa header
     for (int row = 0; row < dx.cubemapShotRes; ++row)
     {
         for (int column = 0; column < dx.cubemapShotRes; ++column)
         {
-            // targa has an 18-byte header before the pixels.
             int offset = (row * dx.cubemapShotRes + column) * 4;
-            targa[offset + 18 + 2] = source[offset + 2];
-            targa[offset + 18 + 1] = source[offset + 1];
-            targa[18 + offset] = source[offset];
-            targa[offset + 18 + 3] = source[offset + 3];
+            pixels[offset + 2] = source[offset + 2];
+            pixels[offset + 1] = source[offset + 1];
+            pixels[offset] = source[offset];
+            pixels[offset + 3] = source[offset + 3];
         }
     }
 }
