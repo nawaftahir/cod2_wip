@@ -136,7 +136,8 @@ static void R_SetShadowViewParms(GfxViewParms *view, const float *mins, const fl
             point[2] = mins[2];
         for (int i = 0; i != 3; ++i)
         {
-            float coordinate = point[0] * axis[i][0] + point[1] * axis[i][1] + point[2] * axis[i][2];
+            // triple parens: retail schedule
+            float coordinate = (((point[0] * axis[i][0] + point[1] * axis[i][1] + point[2] * axis[i][2])));
             if (!corner || coordinate > projectedMaxs[i])
                 projectedMaxs[i] = coordinate;
             if (!corner || coordinate < projectedMins[i])
