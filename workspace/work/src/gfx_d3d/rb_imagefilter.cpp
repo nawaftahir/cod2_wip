@@ -12,7 +12,7 @@ typedef char filter_material_offset[(offsetof(r_global_permanent_t, symmetricFil
 // PINNED 10034c60 (KisakCOD name): radius in 480-line virtual units to scene pixels.
 void RB_VirtualToSceneRadius(float radius, float *radiusX, float *radiusY)
 {
-    *radiusY = (float)backEnd.viewParms->viewport.Height * radius * 0.0020833334f;
+    *radiusY = (((float)backEnd.viewParms->viewport.Height * radius)) * 0.0020833334f;  // doubled parens: retail schedules the scale late
     *radiusX = *radiusY * vidConfig.aspectRatioPixel;
 }
 
@@ -254,8 +254,8 @@ void RB_GaussianFilterImage(float radius, GfxRenderTargetId target)
     GfxImage *sourceImage = dx.renderTargets[R_RENDERTARGET_RESOLVED_SCENE].image;
     int width = dx.renderTargets[target].width, height = dx.renderTargets[target].height;
     GfxImageFilter filter;
-    filter.pingPongTargets[1] = R_RENDERTARGET_PINGPONG_1;
     filter.pingPongTargets[0] = R_RENDERTARGET_PINGPONG_0;
+    filter.pingPongTargets[1] = R_RENDERTARGET_PINGPONG_1;
     filter.sourceImage = sourceImage;  // stored before the chain call (1.3 10035a20)
     filter.finalTarget = target;
     filter.passCount = RB_GenerateGaussianFilterChain(radiusX, radiusY,
