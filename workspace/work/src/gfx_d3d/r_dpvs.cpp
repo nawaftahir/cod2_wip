@@ -738,7 +738,7 @@ int R_PortalClipPlanes(DpvsPlane *planes, int vertexCount, const vec3_t *winding
 static bool R_OccluderBehindPlane(const GfxOccluder *occluder, const DpvsPlane *plane)
 {
     for (int vertexIndex = 0; vertexIndex < occluder->vertexCount; ++vertexIndex)
-        if (DotProduct(plane->coeffs, occluder->vertices[vertexIndex]) + plane->coeffs[3] > 0.0f)
+        if ((DotProduct(plane->coeffs, occluder->vertices[vertexIndex]) + plane->coeffs[3]) > 0.0f)
             return false;
     return true;
 }
