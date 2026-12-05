@@ -1274,7 +1274,7 @@ static void RB_RenderDrawSurfList(GfxDrawSurf *drawSurfs, int count, int techniq
             if (entityIndex >= 2048)
                 entityIndex = 2046;
             const Material *material = rgp.sortedMaterials[(extended ? sort >> 9 : sort >> 21) & 0x3ff];
-            int lightmap = (extended ? sort >> 4 : sort >> 16) & 31;
+            int lightmap = extended ? (sort >> 4) & 31 : (sort >> 16) & 31;
             int actualTechnique = RB_DrawSurfTechnique(technique, entityIndex, lightmap);
             const GfxDrawMaterialView *view = (const GfxDrawMaterialView *)material;
             ignored = RB_IsDecalHidden(view) || !RB_HasTechnique(view, actualTechnique);
