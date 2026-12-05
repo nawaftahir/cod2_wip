@@ -227,7 +227,8 @@ static void R_SkinCachedVertices(const vec3_t *axis, const vec3_t *normalAxis,
         GfxSModelCachedVertex *vertex = &out[vertexIndex];
         float *xyz = vertex->xyz;
         const float *offset = in->offset;
-        xyz[0] = offset[0] * axis[0][0] + offset[1] * axis[1][0] + offset[2] * axis[2][0] + axis[3][0];
+        const float (*a)[3] = (const float (*)[3])axis;
+        xyz[0] = offset[0] * a[0][0] + offset[1] * a[1][0] + offset[2] * a[2][0] + axis[3][0];
         xyz[1] = offset[0] * axis[0][1] + offset[1] * axis[1][1] + offset[2] * axis[2][1] + axis[3][1];
         xyz[2] = offset[0] * axis[0][2] + offset[1] * axis[1][2] + offset[2] * axis[2][2] + axis[3][2];
         { float yn = in->normal[1]; float zn = in->normal[2]; float xn = in->normal[0]; AxisTransformVector(normalAxis, xn, yn, zn, vertex->normal); }
