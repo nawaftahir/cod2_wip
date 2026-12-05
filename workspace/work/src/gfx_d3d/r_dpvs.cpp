@@ -251,7 +251,8 @@ static void R_CreateOccluderEdgePlane(const float *v0, const float *v1, DpvsPlan
     {
         VectorSubtract(v0, dpvsViewOrg, delta0);
         VectorSubtract(v1, dpvsViewOrg, delta1);
-        Vec3Cross(delta1, delta0, plane->coeffs);
+        float *coeffs = plane->coeffs;
+        Vec3Cross(delta1, delta0, coeffs);
     }
     else
     {
