@@ -1317,8 +1317,9 @@ GfxWorld *R_LoadWorldInternal(const char *name)
         const lump_t *lump = &load.header->lumps[3];
         s_world.lightGrid.colorCount = R_GetLumpElemCount(&load, 3, sizeof(GfxLightGridColors));
         s_world.lightGrid.colors = (GfxLightGridColors *)ri.Hunk_AllocInternal(lump->filelen);
+        int len = *(const volatile int *)&lump->filelen;
         const byte *in = load.fileBase + lump->fileofs;
-        Com_Memcpy(s_world.lightGrid.colors, in, *(const volatile int *)&lump->filelen);
+        Com_Memcpy(s_world.lightGrid.colors, in, len);
     }
     R_LoadStep("lightgrid hash");
     R_LoadLightGridPoints(&load);
