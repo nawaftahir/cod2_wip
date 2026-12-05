@@ -161,8 +161,8 @@ static int R_BuildLightmapMergability(const GfxBspLoad *load, r_lightmapGroup_t 
     int groupCount = 0;
     int maxCount = r_optimizeLightmaps->current.enabled ? vidConfig.maxTextureSize / 1024 : 1;
     int wideCount = maxCount;
-    int highCount = maxCount;
     int placed = 0;
+    int highCount = maxCount;
     while (placed < lmapCount)
     {
         // stand-in: keep lmapCount spilled so ebx holds first*0x7c and ebp hoists &coupling[first][0]
