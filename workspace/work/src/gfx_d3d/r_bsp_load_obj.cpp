@@ -1103,9 +1103,11 @@ void R_LoadPortals(GfxBspLoad *load)
         out->hullPointCount = 0;
         out->hullPoints = 0;
         PerpendicularVector(plane, out->hullAxis[0]);
-        out->hullAxis[1][0] = out->hullAxis[0][2] * plane[1] - plane[2] * out->hullAxis[0][1];
-        out->hullAxis[1][1] = out->hullAxis[0][0] * plane[2] - plane[0] * out->hullAxis[0][2];
-        out->hullAxis[1][2] = plane[0] * out->hullAxis[0][1] - out->hullAxis[0][0] * plane[1];
+        float *axis0 = out->hullAxis[0];
+        float *axis1 = out->hullAxis[1];
+        axis1[0] = axis0[2] * plane[1] - plane[2] * axis0[1];
+        axis1[1] = axis0[0] * plane[2] - plane[0] * axis0[2];
+        axis1[2] = plane[0] * axis0[1] - axis0[0] * plane[1];
     }
     for (int index = 0; index < s_world.cellCount; ++index)
     {
