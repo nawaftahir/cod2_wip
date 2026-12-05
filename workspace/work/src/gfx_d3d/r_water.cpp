@@ -70,11 +70,12 @@ __declspec(noinline) void R_WaterFFT(water_t *water, complex_t *H)
 __declspec(noinline) void R_WaterNormalMap(complex_t *H, byte *pixels, water_t *water)
 {
     int count = water->M * water->N;
+    float dx = 0.0f, dy = 0.0f, scale = 0.0f; // stand-in: dead inits give these ids below dz
     float dz = (float)count;
     float dzSq = (float)count * (float)count;
     int i, x, y;
     int previousX, previousRow, index;
-    float dx, dy, scale, height;
+    float height;
     for (i = 0; i < count; ++i)
         H[i].real = (float)sqrt(H[i].real * H[i].real + H[i].imag * H[i].imag);
     index = 0;
