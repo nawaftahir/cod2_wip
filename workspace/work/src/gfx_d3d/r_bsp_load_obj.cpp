@@ -296,9 +296,9 @@ void R_LoadLightmaps(GfxBspLoad *load)
     heights[3] = 1024;
     images[0] = (byte *)ri.Hunk_AllocateTempMemoryInternal(totalImageSize);
     images[1] = images[0] + (high0 * wide0 << 20);
+    const byte *lmapData = load->fileBase + load->header->lumps[1].fileofs;
     images[2] = images[1] + ((high0 << 20) * wide0);
     images[3] = images[2] + (totalImageSize >> 2);
-    const byte *lmapData = load->fileBase + load->header->lumps[1].fileofs;
     int lmapDataSize = load->header->lumps[1].filelen;
     if (!lmapDataSize)
         memset(images[0], 0xff, totalImageSize);
