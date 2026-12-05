@@ -480,17 +480,14 @@ static void RB_TessCylinder(const GfxEntity *ent)
     center[2] = (ent->origin[2] + endpos[2]) * 0.5f;
     VectorSubtract(center, backEnd.lodParms.origin, center);
     float distance = Vec3Normalize(center);
-    float desired = (1.0f - (distance * backEnd.lodParms.scale + backEnd.lodParms.bias)
-        * 0.0009765625f) * 32.0f;
-    int segments = I_fround(desired);
+    int segments = I_fround((1.0f - (distance * backEnd.lodParms.scale + backEnd.lodParms.bias)
+        * 0.0009765625f) * 32.0f);
     if (segments < 8)
         segments = 8;
     else if (segments > 32)
         segments = 32;
     int vertCount = segments * 2;
-    if (tess.vertexCount + vertCount + 2 > 5450
-        || tess.indexCount + segments * 6 > 0x100000)
-        RB_TessOverflow();
+    RB_CheckOverflow(vertCount + 2, segments * 6);
     float direction[3], right[3], up[3];
     VectorSubtract(ent->origin, ent->endpos, direction);
     Vec3Normalize(direction);
@@ -502,9 +499,10 @@ static void RB_TessCylinder(const GfxEntity *ent)
     rgba.array[0] = ent->materialRGBA[2];
     rgba.array[3] = ent->materialRGBA[3];
     unsigned int color = rgba.packed;
+    float angle = 1.0f / segments * 6.2831855f;
     float coordinate = 0.0f;
     float sine, cosine;
-    FastSinCos(1.0f / segments * 6.2831855f, &sine, &cosine);
+    FastSinCos(angle, &sine, &cosine);
     float x = 1.0f, y = 0.0f;
     int vert;
     for (vert = 0; vert < vertCount; vert += 2)
@@ -559,9 +557,8 @@ static void RB_TessCylinderDx7(const GfxEntity *ent)
     center[2] = (ent->origin[2] + endpos[2]) * 0.5f;
     VectorSubtract(center, backEnd.lodParms.origin, center);
     float distance = Vec3Normalize(center);
-    float desired = (1.0f - (distance * backEnd.lodParms.scale + backEnd.lodParms.bias)
-        * 0.0009765625f) * 32.0f;
-    int segments = I_fround(desired);
+    int segments = I_fround((1.0f - (distance * backEnd.lodParms.scale + backEnd.lodParms.bias)
+        * 0.0009765625f) * 32.0f);
     if (segments < 8)
         segments = 8;
     else if (segments > 32)
@@ -579,9 +576,10 @@ static void RB_TessCylinderDx7(const GfxEntity *ent)
     rgba.array[0] = ent->materialRGBA[2];
     rgba.array[3] = ent->materialRGBA[3];
     unsigned int color = rgba.packed;
+    float angle = 1.0f / segments * 6.2831855f;
     float coordinate = 0.0f;
     float sine, cosine;
-    FastSinCos(1.0f / segments * 6.2831855f, &sine, &cosine);
+    FastSinCos(angle, &sine, &cosine);
     float x = 1.0f, y = 0.0f;
     int first;
     for (first = 0; first < vertCount; first += 2)

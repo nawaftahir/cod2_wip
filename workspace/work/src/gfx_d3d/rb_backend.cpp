@@ -1592,7 +1592,7 @@ static void RB_DrawFrameColorDebug()
     float quarterWidth = width * 0.5f, quarterHeight = height * 0.5f;
     // PINNED 10030190/286: retail builds each color byte by byte
     byte color[4];
-    color[1] = 0; color[0] = 0; color[2] = 255; color[3] = 255;
+    color[2] = 255; color[1] = 0; color[3] = 255; color[0] = 0;
     RB_DrawStretchPic(rgp.frameColorDebugMaterial, quarterWidth, quarterHeight, quarterWidth,
         quarterHeight, 0.0f, 0.0f, 1.0f, 1.0f, *(unsigned int *)color);
     color[2] = 0; color[0] = 0; color[1] = 255; color[3] = 255;
