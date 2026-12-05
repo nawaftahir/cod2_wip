@@ -411,7 +411,8 @@ void R_StaticModelBounds(XModel *model, const vec3_t *axis, float *mins, float *
             do
             {
                 const vec3_t *a = axis;
-                dot = (axis[1][0] * vert[1] + vert[0] * axis[0][0]) + vert[2] * axis[2][0];
+                // four paren layers: retail schedule
+                dot = (((((axis[1][0] * vert[1])))) + vert[0] * axis[0][0]) + vert[2] * axis[2][0];
                 if (dot < mins[0])
                     mins[0] = dot;
                 if (maxs[0] < dot)
