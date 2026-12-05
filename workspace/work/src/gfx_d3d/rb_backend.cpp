@@ -2086,12 +2086,13 @@ void RB_DrawLines3D(int count, int width, const GfxPointVertex *verts, bool dept
         material->stateBits[1] &= ~0xeu;
         *bits |= 2;
     }
+    const float *transform = 0;
     D3DMATRIX identity;
     MatrixIdentity44(identity.m);
     backEnd.codeMatrixStack[backEnd.codeMatrixStackLevel].projection.matrix[0] = identity;
     RB_ProjectionMatrixChanged();
     RB_SetViewMatrix(&identity);
-    const float *transform = &backEnd.viewParms->viewProjectionMatrix.m[0][0];
+    transform = &backEnd.viewParms->viewProjectionMatrix.m[0][0];
     float invWidth = (float)width / (float)dxState.renderTargetWidth;
     float invHeight = (float)width / (float)dxState.renderTargetHeight;
     for (int lineIndex = 0; lineIndex < count; ++lineIndex)
