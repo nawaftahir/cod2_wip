@@ -252,12 +252,8 @@ void Image_TrackFullscreenTexture(GfxImage *image, int picmip, D3DFORMAT format)
     for (int platform = 0; platform < 2; ++platform)
     {
         screenWidth = vidConfig.width;
-        switch (platform)
-        {
-        case 1:
+        if (platform == 1)
             screenWidth = 640;
-            break;
-        }
         screenHeight = vidConfig.height;
         switch (platform)
         {
