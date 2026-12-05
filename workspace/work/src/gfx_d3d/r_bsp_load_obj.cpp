@@ -265,6 +265,7 @@ void Image_Upload3D(GfxImage *image, D3DFORMAT format, unsigned int mipLevel, co
 // PINNED 10001fb0: merge the lump 1 pages into tiled lightmap images.
 void R_LoadLightmaps(GfxBspLoad *load)
 {
+    int row = 0;  // stand-in: first reference
     vec3_t sunColor;
     VectorCopy(s_world.sunLight.color, sunColor);
     load->lmapMergeInfo[31].index = 31;
@@ -314,7 +315,7 @@ void R_LoadLightmaps(GfxBspLoad *load)
             float scaleX = 1.0f / wide;
             float scaleY = 1.0f / high;
             int oldIndex = reorder[placed + tile];
-            int row = tile / groupInfo[groupIndex].wideCount;
+            row = tile / groupInfo[groupIndex].wideCount;
             int col = tile % groupInfo[groupIndex].wideCount;
             if (lmapDataSize)
             {
