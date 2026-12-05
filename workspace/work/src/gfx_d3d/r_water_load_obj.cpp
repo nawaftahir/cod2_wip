@@ -18,25 +18,25 @@ typedef char waterSetupOwnershipCheck[(sizeof(water_t) == 68 &&
 qboolean R_WatersEquivalent(const water_t *w0, const water_t *w1)
 {
 	float dot;
-	float mag0Sq;
-	float mag1Sq;
 	float denom;
 	float dirAngleCos;
+	float delta;
 
 	if (w0->M != w1->M || w0->N != w1->N)
 		return 0;
 	if (w0->Lx != w1->Lx || w0->Lz != w1->Lz)
 		return 0;
-	if (I_fabs(w0->amplitude - w1->amplitude) > 0.001f)
+	delta = w0->amplitude - w1->amplitude;
+	if (I_fabs(delta) > 0.001f)
 		return 0;
-	if (I_fabs(w0->gravity - w1->gravity) > 0.1)
+	delta = w0->gravity - w1->gravity;
+	if (I_fabs(delta) > 0.1)
 		return 0;
-	if (I_fabs(w0->windvel - w1->windvel) > 0.1)
+	delta = w0->windvel - w1->windvel;
+	if (I_fabs(delta) > 0.1)
 		return 0;
 	dot = Dot2Product(w0->winddir, w1->winddir);
-	mag0Sq = Vec2Multiply(w0->winddir);
-	mag1Sq = Vec2Multiply(w1->winddir);
-	denom = I_sqrt(mag0Sq * mag1Sq);
+	denom = I_sqrt(Vec2Multiply(w0->winddir) * Vec2Multiply(w1->winddir));
 	denom = denom + 1.0e-10;
 	dirAngleCos = I_fabs(dot / denom - 1.0f);
 	if (dirAngleCos > 0.001f)
