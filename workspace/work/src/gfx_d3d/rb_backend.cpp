@@ -527,7 +527,7 @@ void RB_DrawTextInSpace(const char *text, Font_s *font, const float *org, const 
 static void RB_DrawTextInSpaceCmd(GfxRenderCommandExecState *execState);
 static void RB_DrawSpriteCmd(GfxRenderCommandExecState *state);
 static void RB_SetMaterialTime(float time);
-static int RB_DrawSurfTechnique(int technique, int entityIndex, int lightmap);
+static int RB_DrawSurfTechnique(int technique, int lightmap, int entityIndex);
 static void RB_RenderDrawSurfList(GfxDrawSurf *drawSurfs, int count, int technique, int order);
 static void RB_DrawSurfsCmd(GfxRenderCommandExecState *state);
 static void RB_DrawSunCmd(GfxRenderCommandExecState *state);
@@ -1176,7 +1176,7 @@ static void RB_SetMaterialTime(float time)
 }
 
 // PINNED 1002f330: choose the light source and filter model depth passes.
-static int RB_DrawSurfTechnique(int technique, int entityIndex, int lightmap)
+static int RB_DrawSurfTechnique(int technique, int lightmap, int entityIndex)
 {
     if (technique == 6 && lightmap == 31)
     {
@@ -1275,7 +1275,7 @@ static void RB_RenderDrawSurfList(GfxDrawSurf *drawSurfs, int count, int techniq
                 entityIndex = 2046;
             const Material *material = rgp.sortedMaterials[(extended ? sort >> 9 : sort >> 21) & 0x3ff];
             int lightmap = extended ? (sort >> 4) & 31 : (sort >> 16) & 31;
-            int actualTechnique = RB_DrawSurfTechnique(technique, entityIndex, lightmap);
+            int actualTechnique = RB_DrawSurfTechnique(technique, lightmap, entityIndex);
             const GfxDrawMaterialView *view = (const GfxDrawMaterialView *)material;
             ignored = RB_IsDecalHidden(view) || !RB_HasTechnique(view, actualTechnique);
             if (ignored)
