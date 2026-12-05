@@ -30,3 +30,9 @@ Verify try13.sh AND try10.sh before a commit. Log every try in TRIED.md with num
 - c2 hooks under `flock /tmp/gfx_c2tool.lock`: ow/gfxow.sh, ow/gfxowh.sh, ow/gfx-m3/{gfxpm,gfxcost}.sh,
   ow/gfx-m3/cmp/{dump,gfxph,mkc2ph,gfxcmp}.sh (prefix <= ~14-20 chars or SKIP=n; a too-long prefix silently reuses
   an old c2 dll), ow/gfx-a/gfxschb.sh (scheduler), ow/gfx-m3/trv4/w3.py (burst-walk model).
+
+## 12-05 late result (both decisions read, 0 B; do not resume them as framed)
+- R_SkinSceneDObj: no c2 path after the H walk adds a stack access (KNOWLEDGE gfx-m1 12-05). Next: static read of the code
+  emitter after 0x107855af for one IL access becoming two; separately the skinned-arm register picks (GAIN=2).
+- R_LoadLightmaps: value numbering is global; `#pragma optimize("g", off)` gives retail's shape but loses global RA.
+  Next: find a per-function size/symbol limit in optimizer callees 0x10763111, 0x1075e196, 0x1075c671, 0x1075e4f3, 0x10764bae.
