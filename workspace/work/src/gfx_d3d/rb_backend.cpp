@@ -2148,7 +2148,7 @@ void RB_DrawLines3D(int count, int width, const GfxPointVertex *verts, bool dept
     {
         GfxLineMaterialStateView *material = (GfxLineMaterialStateView *)rgp.lineMaterial;
         unsigned int *bits = &material->stateBits[1];
-        material->stateBits[1] &= ~0xeu;
+        ((GfxLineMaterialStateView *)rgp.lineMaterial)->stateBits[1] &= ~0xeu;
         *bits |= 4;
     }
 }
