@@ -1007,7 +1007,7 @@ void RB_GetObjectiveColorDx7(byte *color)
     maximum[1] = r_objectiveColorDx7Max->current.color[1] * (1.0f / 255.0f);
     maximum[2] = r_objectiveColorDx7Max->current.color[2] * (1.0f / 255.0f);
     maximum[3] = r_objectiveColorDx7Max->current.color[3] * (1.0f / 255.0f);
-    float blend = 0.5f - sinf(fraction * 6.2831855f) * 0.5f;
+    float blend = 0.5f - ((sinf(fraction * 6.2831855f) * 0.5f));  // doubled parens: retail schedule
     float value[4];
     Vec4Lerp(minimum, maximum, blend, value);
     color[0] = (byte)(int)(value[2] * 255.0f);

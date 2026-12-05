@@ -2530,7 +2530,7 @@ static void RB_DrawTextQuad(const Material *material, const float *org,
     float y2 = org[1];
     y2 += width[1];
     y2 += height[1];
-    RB_SetVertex3D(vertex + 2, org[0] + width[0] + height[0], y2, z2,
+    RB_SetVertex3D(vertex + 2, org[0] + (width[0] + height[0]), y2, z2,
         glyph->s1, glyph->t1, &vertColor);
     float z3 = org[2];
     z3 += height[2];
