@@ -2509,7 +2509,7 @@ static void RB_DrawTextQuad(const Material *material, const float *org,
     RB_SetTessTechnique(material, 3, 31);
     if (tess.vertexCount + 4 > 5450 || tess.indexCount + 6 > 0x100000)
         RB_TessOverflow();
-    int vertex = tess.vertexCount;
+    unsigned short vertex = tess.vertexCount;
     int index = (unsigned short)tess.indexCount;
     tess.vertexCount += 4;
     tess.indexCount += 6;
@@ -2520,10 +2520,8 @@ static void RB_DrawTextQuad(const Material *material, const float *org,
     tess.indices[index + 4] = (unsigned short)vertex;
     tess.indices[index + 5] = (unsigned short)(vertex + 1);
     GfxColor vertColor = color;
-    vertex = (unsigned short)vertex;
     RB_SetVertex3D(vertex, org[0], org[1], org[2], glyph->s0, glyph->t0, &vertColor);
-    float z1 = org[2];
-    z1 += width[2];
+    float z1 = org[2] + width[2];
     float y1 = width[1] + org[1];
     RB_SetVertex3D(vertex + 1, org[0] + width[0], y1, z1,
         glyph->s1, glyph->t0, &vertColor);
