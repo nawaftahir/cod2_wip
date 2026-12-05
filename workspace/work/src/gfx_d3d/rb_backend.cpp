@@ -1341,7 +1341,7 @@ static void RB_RenderDrawSurfList(GfxDrawSurf *drawSurfs, int count, int techniq
                         entity->origin, entity->axis, entity->scale);
                     RB_ChangedWorldMatrix(entity->scale);
                     nextDepth = backEnd.currentEntity->renderFxFlags & 0x18;
-                    if (nextDepth != depthRange)
+                    if (depthRange != nextDepth)
                     {
                         if (tess.indexCount || tess.optimizedIndexCount)
                             RB_TessOverflow();
