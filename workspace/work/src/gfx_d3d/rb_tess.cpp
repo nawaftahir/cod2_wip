@@ -508,6 +508,7 @@ static void RB_TessCylinder(const GfxEntity *ent)
     rgba.array[0] = ent->materialRGBA[2];
     rgba.array[3] = ent->materialRGBA[3];
     unsigned int color = rgba.packed;
+    float coordStep = 1.0f / segments;
     float angle = 1.0f / segments * 6.2831855f;
     float coordinate = 0.0f;
     float sine, cosine;
@@ -530,7 +531,7 @@ static void RB_TessCylinder(const GfxEntity *ent)
         vertices[vert + 1].color.packed = color;
         vertices[vert + 1].texCoord[0] = coordinate;
 
-        coordinate += 1.0f / segments;
+        coordinate += coordStep;
         float nextY = x * sine + y * cosine;
         float nextX = x * cosine - y * sine;
         x = nextX;
@@ -585,6 +586,7 @@ static void RB_TessCylinderDx7(const GfxEntity *ent)
     rgba.array[0] = ent->materialRGBA[2];
     rgba.array[3] = ent->materialRGBA[3];
     unsigned int color = rgba.packed;
+    float coordStep = 1.0f / segments;
     float angle = 1.0f / segments * 6.2831855f;
     float coordinate = 0.0f;
     float sine, cosine;
@@ -603,7 +605,7 @@ static void RB_TessCylinderDx7(const GfxEntity *ent)
         vertices[first + 1].texCoord[1] = 0.0f;
         vertices[first + 1].color.packed = color;
         vertices[first + 1].texCoord[0] = coordinate;
-        coordinate += 1.0f / segments;
+        coordinate += coordStep;
         float nextX = x * cosine - y * sine;
         float nextY = y * cosine + x * sine;
         x = nextX;
