@@ -547,7 +547,8 @@ void R_LoadSurfaces(GfxBspLoad *load)
         int lmapIndex = *(const volatile short *)&in[index].lightmapIndex;
         const r_lightmapMerge_t *merge = &load->lmapMergeInfo[lmapIndex];
         R_SetSurfaceBoundsAndLmapCoords(tris, verts, diskVerts, merge);
-        Material *material = Material_Register(load->materials[(short)in[index].materialIndex].material, 9);
+        const char *name = load->materials[(short)in[index].materialIndex].material;
+        Material *material = Material_Register(name, 9);
         surfaces[index].material = material;
         surfaces[index].sortGroup = R_GetSurfaceSortGroup(surfaces[index].material, surfaces, index, tris);
         surfaces[index].tris = tris;
