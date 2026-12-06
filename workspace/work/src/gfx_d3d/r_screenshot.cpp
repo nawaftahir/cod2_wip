@@ -112,9 +112,9 @@ void R_DownsamplePixelData(int oldSize, int newSize, int stride, int bytesPerPix
 
     for (column = 0; column < newSize; ++column)
     {
-        color[2] = residual * src[2];
         color[0] = residual * src[0];
         color[1] = residual * src[1];
+        color[2] = residual * src[2];
         src += nextSample;
         while (residual + newSize - oldSize <= 0)
         {
@@ -125,10 +125,9 @@ void R_DownsamplePixelData(int oldSize, int newSize, int stride, int bytesPerPix
             src += nextSample;
         }
         residual += newSize - oldSize;
-        int frac = newSize - residual;
-        color[0] += src[0] * frac;
-        color[1] += src[1] * frac;
-        color[2] += src[2] * frac;
+        color[0] += src[0] * (newSize - residual);
+        color[1] += src[1] * (newSize - residual);
+        color[2] += src[2] * (newSize - residual);
         dst[0] = (byte)I_fround(colorScale * color[0]);
         dst[1] = (byte)I_fround(colorScale * color[1]);
         dst[2] = (byte)I_fround(colorScale * color[2]);
