@@ -674,12 +674,15 @@ static int R_AddBevelPlanes(DpvsPlane *planes, int vertexCount, const vec3_t *wi
         {
             int vertexIndex;
             for (vertexIndex = 0; vertexIndex < vertexCount; ++vertexIndex)
-                if (DotProduct(planes[planeCount].coeffs, windingNormals[vertexIndex]) > r_portalBevels->current.value)
+            {
+                const float *a = planes[planeCount].coeffs; const float *b = windingNormals[vertexIndex];
+                if (((((a[0] * b[0]) + a[1] * b[1] + a[2] * b[2]))) > r_portalBevels->current.value)
                 {
                     if (r_showPortals->current.integer & 2)
                         R_AddPortalDebugLine(bevelVerts[index], bevelVerts[index + 1], 0.5f);
                     goto nextBevel;
                 }
+            }
         }
         if (r_showPortals->current.integer)
             R_AddPortalDebugLine(bevelVerts[index], bevelVerts[index + 1], 0.75f);
