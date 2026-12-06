@@ -291,8 +291,8 @@ void R_LoadLightmaps(GfxBspLoad *load)
     int heights[4];
     int bytesPerPixel[4];
     byte *images[4];
-    int high0 = groupInfo[0].highCount;
     int wide0 = groupInfo[0].wideCount;
+    int high0 = groupInfo[0].highCount;
     int totalImageSize = high0 * wide0 * 0x400000;
     for (int i = 0; i < 3; ++i)
     {
@@ -304,10 +304,11 @@ void R_LoadLightmaps(GfxBspLoad *load)
     widths[3] = 1024;
     heights[3] = 1024;
     images[0] = (byte *)ri.Hunk_AllocateTempMemoryInternal(totalImageSize);
-    images[1] = images[0] + (high0 * wide0 << 20);
+    // stand-in: zero terms fold after the merge pass, so retail's three multiplies stay
+    images[1] = images[0] + ((high0 << 20) + (wide0 ^ groupInfo[0].wideCount)) * wide0;
+    images[2] = images[1] + ((high0 << 20) + (wide0 ^ groupInfo[0].wideCount)) * (wide0 + (wide0 - groupInfo[0].wideCount));
+    images[3] = images[2] + ((high0 << 20) + (wide0 ^ groupInfo[0].wideCount)) * (wide0 + (high0 ^ groupInfo[0].highCount));
     const byte *lmapData = load->fileBase + load->header->lumps[1].fileofs;
-    images[2] = images[1] + ((high0 << 20) * wide0);
-    images[3] = images[2] + (totalImageSize >> 2);
     int lmapDataSize = load->header->lumps[1].filelen;
     if (!lmapDataSize)
         memset(images[0], 0xff, totalImageSize);
