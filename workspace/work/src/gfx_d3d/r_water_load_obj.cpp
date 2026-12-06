@@ -26,13 +26,14 @@ qboolean R_WatersEquivalent(const water_t *w0, const water_t *w1)
 		return 0;
 	if (w0->Lx != w1->Lx || w0->Lz != w1->Lz)
 		return 0;
-	delta = w0->amplitude - w1->amplitude;
+	// paren layers below: retail x87 order in the direction check
+	delta = ((((w0->amplitude - w1->amplitude))));
 	if (I_fabs(delta) > 0.001f)
 		return 0;
-	delta = w0->gravity - w1->gravity;
+	delta = (((w0->gravity - w1->gravity)));
 	if (I_fabs(delta) > 0.1)
 		return 0;
-	delta = w0->windvel - w1->windvel;
+	delta = (((w0->windvel - w1->windvel)));
 	if (I_fabs(delta) > 0.1)
 		return 0;
 	dot = Dot2Product(w0->winddir, w1->winddir);
