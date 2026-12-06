@@ -228,17 +228,26 @@ static void R_SkinCachedVertices(const vec3_t *axis, const vec3_t *normalAxis,
         float *xyz = vertex->xyz;
         const float *offset = in->offset;
         const float (*a)[3] = (const float (*)[3])axis;
-        xyz[0] = offset[0] * a[0][0] + offset[1] * a[1][0] + offset[2] * a[2][0] + axis[3][0];
-        xyz[1] = offset[0] * axis[0][1] + offset[1] * axis[1][1] + offset[2] * axis[2][1] + axis[3][1];
-        xyz[2] = offset[0] * axis[0][2] + offset[1] * axis[1][2] + offset[2] * axis[2][2] + axis[3][2];
-        { float xn = 0.0f; float zn = in->normal[2]; float yn = in->normal[1]; xn = in->normal[0]; AxisTransformVector(normalAxis, xn, yn, zn, vertex->normal); }
+        xyz[0] = ((((offset[2] * a[2][0]) + offset[0] * a[0][0]) + offset[1] * a[1][0])) + axis[3][0];
+        xyz[1] = ((offset[2] * axis[2][1]) + offset[0] * axis[0][1]) + offset[1] * axis[1][1] + axis[3][1];
+        xyz[2] = ((offset[2] * axis[2][2]) + offset[0] * axis[0][2]) + offset[1] * axis[1][2] + axis[3][2];
+        {
+            float xn = 0.0f;
+            float zn = in->normal[2];
+            float yn = in->normal[1];
+            xn = in->normal[0];
+            float *n = vertex->normal;
+            n[0] = (yn * normalAxis[1][0] + zn * normalAxis[2][0]) + xn * normalAxis[0][0];
+            n[1] = (((yn * normalAxis[1][1])) + zn * normalAxis[2][1]) + xn * normalAxis[0][1];
+            n[2] = (((yn) * normalAxis[1][2]) + (zn * normalAxis[2][2])) + xn * normalAxis[0][2];
+        }
         vertex->color = *(const GfxColor *)in->color;
         vertex->texCoord[0] = in->texCoordX;
         vertex->texCoord[1] = in->texCoordY;
         vertex->baseLightingCoords[0] = baseLighting[0];
         vertex->baseLightingCoords[1] = baseLighting[1];
         AxisTransformVector(normalAxis, in->binormal[0], in->binormal[1], in->binormal[2], vertex->binormal);
-        { float yt = in->tangent[1]; float xt = in->tangent[0]; float zt = in->tangent[2]; AxisTransformVector(normalAxis, xt, yt, zt, vertex->tangent); }
+        AxisTransformVector(normalAxis, in->tangent[0], in->tangent[1], in->tangent[2], vertex->tangent);
     }
     R_UploadCachedVertices(baseVert, vertCount * sizeof(*out), out, sizeof(*out));
 }
