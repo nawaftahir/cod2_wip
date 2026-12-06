@@ -1437,11 +1437,8 @@ static void RB_SetShadowCookieCmd(GfxRenderCommandExecState *state)
     // two width reads keep retail's two size copies
     float w = size;
     float h = (float)dx.renderTargets[R_RENDERTARGET_SHADOWCOOKIE].width;
-    RB_SetCodeConstant(44, w, h, 1.0f / w, 1.0f / h);
-    backEnd.codeConsts[45][3] = cmd->fade;
-    backEnd.codeConsts[45][0] = 0.0f;
-    backEnd.codeConsts[45][1] = 0.0f;
-    backEnd.codeConsts[45][2] = 0.0f;
+    RB_SetCodeConstantFromArgs(44 + 128, w, h, 1.0f / w, 1.0f / h);
+    RB_SetCodeConstantFromArgs(45 + 128, 0.0f, 0.0f, 0.0f, cmd->fade);
     const GfxCmdHeader *header = (const GfxCmdHeader *)state->cmd;
     state->cmd = (const byte *)header + header->byteCount;
 }

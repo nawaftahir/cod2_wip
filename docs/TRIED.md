@@ -7179,3 +7179,5 @@ Builds (RB_TessXModelSkinnedCached, base 75): log test moved above the RB_EndSur
 - 2026-12-06 (gfx-l5, Antigravity) KEPT R_DownsamplePixelData: removed named `int frac` local (inline `newSize - residual` in color[0..2]) + natural `color[0], color[1], color[2]` init order -> **EXACT (0 diff lines)**, 1.3 1854615 -> 1854655 (+40 B, 45 fns left), 1.0 1850525 -> 1850565 (+40 B).
 
 - 2026-12-06 (gfx-l5, Antigravity) KEPT RB_DrawRawSurface: `__declspec(align(4)) byte green = data[1];` (labelled stand-in for 4-byte aligned [esp+0x10] spill slot) -> **EXACT (0 diff lines)**, 1.3 1854655 -> 1854657 (+2 B, 44 fns left), 1.0 1850565 -> 1850567 (+2 B).
+
+- 2026-12-06 (gfx-l5, Antigravity) KEPT RB_SetShadowCookieCmd (`rb_backend.cpp`): call existing `RB_SetCodeConstantFromArgs(44+128, ...)` and `RB_SetCodeConstantFromArgs(45+128, ...)` instead of macro + manual stores -> 0 diff lines (4 -> 0), 1.3 1854657 -> 1854661 (+4), 1.0 1850567 -> 1850571 (+4). Earlier tried: `(float)(double)cmd->fade` / volatile load (inert 1854657/4); 45-only `RB_SetCodeConstantFromArgs` (1854647/2, fstp after mov 0); new `RB_SetCodeConstant45`/`Fade` emitted out-of-line copy (982766).
