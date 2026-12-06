@@ -218,9 +218,10 @@ static void R_SkinCachedVertices(const vec3_t *axis, const vec3_t *normalAxis,
 {
     void *data;
     const float *coords = rgp.world->smodelInsts[smodelIndex].baseLightingCoords;
+    int count = vertCount;
     unsigned short baseLighting[2];
     baseLighting[0] = (unsigned short)I_fround(coords[0] * 32768.0f);
-    baseLighting[1] = (unsigned short)I_fround(coords[1] * 32768.0f);
+    baseLighting[1] = (unsigned short)I_fround((coords[1] * 32768.0f));
     for (int vertexIndex = 0; vertexIndex < vertCount; ++vertexIndex)
     {
         const XVertexInfo *in = &src[vertexIndex];
@@ -228,9 +229,9 @@ static void R_SkinCachedVertices(const vec3_t *axis, const vec3_t *normalAxis,
         float *xyz = vertex->xyz;
         const float *offset = in->offset;
         const float (*a)[3] = (const float (*)[3])axis;
-        xyz[0] = ((((offset[2] * a[2][0]) + offset[0] * a[0][0]) + offset[1] * a[1][0])) + axis[3][0];
+        xyz[0] = ((offset[2] * a[2][0]) + offset[0] * a[0][0]) + offset[1] * a[1][0] + axis[3][0];
         xyz[1] = ((offset[2] * axis[2][1]) + offset[0] * axis[0][1]) + offset[1] * axis[1][1] + axis[3][1];
-        xyz[2] = ((offset[2] * axis[2][2]) + offset[0] * axis[0][2]) + offset[1] * axis[1][2] + axis[3][2];
+        xyz[2] = (((offset[2] * axis[2][2]) + offset[0] * axis[0][2]) + offset[1] * axis[1][2] + axis[3][2]);
         {
             float xn = 0.0f;
             float zn = in->normal[2];
@@ -249,7 +250,8 @@ static void R_SkinCachedVertices(const vec3_t *axis, const vec3_t *normalAxis,
         AxisTransformVector(normalAxis, in->binormal[0], in->binormal[1], in->binormal[2], vertex->binormal);
         AxisTransformVector(normalAxis, in->tangent[0], in->tangent[1], in->tangent[2], vertex->tangent);
     }
-    R_UploadCachedVertices(baseVert, vertCount * sizeof(*out), out, sizeof(*out));
+    // stand-in: the zero term folds late; it and the paren layers above set the retail x87 order
+    R_UploadCachedVertices(baseVert + ((count - vertCount) << 1), vertCount * sizeof(*out), out, sizeof(*out));
 }
 
 // PINNED 1002b0c0--1002b3bb: ambient plus positive directional light.
