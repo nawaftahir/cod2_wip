@@ -544,7 +544,9 @@ void R_FrustumClipPlanes(const D3DMATRIX *viewProjection, const vec4_t *sides,
     const float *matrix = (const float *)viewProjection;
     // Reproduces retail's unread stores; PINNED 10006be0.
     DpvsPlane axisPlanes[8];
-    for (int i = 0; i < sideCount; ++i)
+    // stand-in: the zero term in the loop bound folds late and sets the retail x87 order
+    int count = sideCount;
+    for (int i = 0; i < sideCount + (((count ^ sideCount) << 1) & 2); ++i)
     {
         float axisSign = (i & 1) ? 1.0f : -1.0f;
         int axis = ((unsigned int)i >> 1) & 1;
@@ -554,7 +556,7 @@ void R_FrustumClipPlanes(const D3DMATRIX *viewProjection, const vec4_t *sides,
             planes[i].coeffs[j] = DotProduct4(sides[i], &matrix[j * 4]);
         }
         float *coeffs = planes[i].coeffs;
-        VectorScale4(planes[i].coeffs, 1.0f / VectorLength(planes[i].coeffs), planes[i].coeffs);
+        VectorScale4(planes[i].coeffs, (1.0f / VectorLength(planes[i].coeffs)), planes[i].coeffs);
         planes[i].side[0] = FloatAsInt(&coeffs[0]) > 0 ? 12 : 0;
         planes[i].side[1] = FloatAsInt(&coeffs[1]) > 0 ? 16 : 4;
         planes[i].side[2] = FloatAsInt(&coeffs[2]) > 0 ? 20 : 8;
