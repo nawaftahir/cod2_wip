@@ -731,8 +731,9 @@ int R_PortalClipPlanes(DpvsPlane *planes, int vertexCount, const vec3_t *winding
     {
         planes[planeCount] = *portalNearPlane;
         float nearest = R_NearestPointOnWinding(winding, vertexCount, planes[planeCount].coeffs);
+        // three paren layers: retail operand order in the loop above
         if (nearest > 0.0f)
-            planes[planeCount].coeffs[3] = planes[planeCount].coeffs[3] - nearest;
+            planes[planeCount].coeffs[3] = (((planes[planeCount].coeffs[3] - nearest)));
         ++planeCount;
     }
     if (portalFarPlane)
