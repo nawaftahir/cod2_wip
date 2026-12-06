@@ -2472,11 +2472,13 @@ void Material_CacheShaderText(const char *name, const char *prefix, GfxCachedSha
     Com_sprintf(path, sizeof(path), "materials/shaders/%s%s", prefix, name);
     fileHandle_t file;
     int length = ri.FS_FOpenFileRead(path, &file, 1);
+    // stand-in: numbered before buffer and used twice, for the retail lea operand order
+    int nameLength = 0;
     char *buffer = (char *)ri.Hunk_AllocAlignInternal(strlen(prefix) + strlen(name) + length + 2, 1);
     cached->name = buffer;
-    int nameLength = sprintf(buffer, "%s%s", prefix, name);
+    nameLength = sprintf(buffer, "%s%s", prefix, name);
+    cached->text = buffer + (nameLength + 1);
     char *text = buffer + (nameLength + 1);
-    cached->text = text;
     ri.FS_Read(text, length, file);
     ri.FS_FCloseFile(file);
     text[length] = 0;
