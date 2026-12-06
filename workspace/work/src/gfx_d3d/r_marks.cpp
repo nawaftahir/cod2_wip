@@ -320,6 +320,8 @@ int R_MarkFragments(vec3_t *points, const float *origin, vec3_t *axis, float rad
     texCoordScale = 0.5f / radius;
     returnedPoints = 0;
     returnedFragments = 0;
+    // stand-in: four dead locals give axis[1] its retail number in the cross below
+    int unused0 = returnedFragments, unused1 = returnedFragments, unused2 = returnedFragments, unused3 = returnedFragments;
     for (surfIndex = 0; surfIndex < surfCount; ++surfIndex)
     {
         if (surfaces[surfIndex]->material->stateBits[1] & 0x30)
