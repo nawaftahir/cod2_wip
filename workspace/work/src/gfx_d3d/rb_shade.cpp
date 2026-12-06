@@ -284,7 +284,7 @@ const char *RB_TechniqueName(int techType);
 int RB_SetIndexData(const unsigned short *indices, int indexCount);
 void RB_SetVertexData(unsigned int streamIndex, const void *data, int vertexCount, int stride);
 void RB_ApplyImageOverride(const dvar_t *overrideDvar, GfxImage **image, byte *samplerState);
-static void RB_GetCodeImage(int code, byte *samplerState, GfxImage **image);
+static void RB_GetCodeImage(int code, GfxImage **image, byte *samplerState);
 void RB_ApplyMaterialImageOverride(const MaterialTextureDef *texture,
     GfxImage **image, byte *samplerState);
 void RB_GetMaterialImage(const char *name, GfxImage **image,
@@ -320,7 +320,7 @@ const char *RB_TechniqueName(int techType);
 int RB_SetIndexData(const unsigned short *indices, int indexCount);
 void RB_SetVertexData(unsigned int streamIndex, const void *data, int vertexCount, int stride);
 void RB_ApplyImageOverride(const dvar_t *overrideDvar, GfxImage **image, byte *samplerState);
-static void RB_GetCodeImage(int code, byte *samplerState, GfxImage **image);
+static void RB_GetCodeImage(int code, GfxImage **image, byte *samplerState);
 void RB_ApplyMaterialImageOverride(const MaterialTextureDef *texture,
     GfxImage **image, byte *samplerState);
 void RB_GetMaterialImage(const char *name, GfxImage **image,
@@ -590,7 +590,7 @@ void RB_ApplyMaterialImageOverride(const MaterialTextureDef *texture,
 }
 
 // PINNED PC 1.0 code samplers; Mac switch labels and comments are not proof.
-static void RB_GetCodeImage(int code, byte *samplerState, GfxImage **image)
+static void RB_GetCodeImage(int code, GfxImage **image, byte *samplerState)
 {
     switch (code)
     {
@@ -617,13 +617,13 @@ static void RB_GetCodeImage(int code, byte *samplerState, GfxImage **image)
         *image = rgp.world->outdoorImage; *samplerState = 0x32; return;
     case 12: *image = dx.renderTargets[4].image; *samplerState = 0x32; return;
     case 19:
-        if (sc_enable->current.enabled)
-        {
-            const GfxEntity *entity = backEnd.currentEntity;
-            if (entity->reType > 2 || (entity->renderFx & 0x100))
-            { *image = dx.renderTargets[3].image; *samplerState = 0x32; return; }
-        }
-        *image = rgp.whiteImage; *samplerState = 0x32; return;
+        if (sc_enable->current.enabled
+            && (backEnd.currentEntity->reType > 2 || (backEnd.currentEntity->renderFx & 0x100)))
+            *image = dx.renderTargets[3].image;
+        else
+            *image = rgp.whiteImage;
+        *samplerState = 0x32;
+        return;
     case 13: *image = backEnd.currentFeedbackImage; *samplerState = 0x32; return;
     case 14: *image = dx.renderTargets[backEnd.resolvedPostSunTarget].image; *samplerState = 0x32; return;
     case 15: *image = dx.renderTargets[backEnd.resolvedSceneTarget].image; *samplerState = 0x32; return;
@@ -897,7 +897,7 @@ void RB_SetPixelShaderArguments(int argCount, const MaterialShaderArgument *args
             RB_ChangePixelShaderConstants(args->dest, data, rowCount);
             break;
         case 3:
-            RB_GetCodeImage(args->u.codeSampler, &samplerState, &image);
+            RB_GetCodeImage(args->u.codeSampler, &image, &samplerState);
             RB_SetSampler(args->dest, samplerState, image);
             break;
         case 4:
@@ -987,7 +987,7 @@ void RB_SetSamplerFromArgument(const MaterialShaderArgument *argument, int sampl
     GfxImage *image;
     byte samplerState;
     if (argument->type == 3)
-        RB_GetCodeImage(argument->u.codeSampler, &samplerState, &image);
+        RB_GetCodeImage(argument->u.codeSampler, &image, &samplerState);
     else
         RB_GetMaterialImage(argument->u.name, &image, &samplerState);
     RB_SetSampler(samplerIndex, samplerState, image);
