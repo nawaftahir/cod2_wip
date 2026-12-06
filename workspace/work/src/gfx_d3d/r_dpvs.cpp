@@ -249,14 +249,15 @@ static void R_CreateOccluderEdgePlane(const float *v0, const float *v1, DpvsPlan
     vec3_t delta0, delta1;
     if (dpvsViewOrg[3] != 0.0f)
     {
-        VectorSubtract(v0, dpvsViewOrg, delta0);
-        VectorSubtract(v1, dpvsViewOrg, delta1);
+        // stand-in: the dead store numbers delta1[0] before delta0[2]
+        delta0[0] = ((v0[0] - dpvsViewOrg[0])); delta0[1] = v0[1] - dpvsViewOrg[1]; delta1[0] = 0.0f; delta0[2] = v0[2] - dpvsViewOrg[2];
+        delta1[0] = v1[0] - dpvsViewOrg[0]; delta1[1] = v1[1] - dpvsViewOrg[1]; delta1[2] = v1[2] - dpvsViewOrg[2];
         float *coeffs = plane->coeffs;
         Vec3Cross(delta1, delta0, coeffs);
     }
     else
     {
-        VectorSubtract(v1, v0, delta0);
+        delta0[0] = (v1[0] - v0[0]); delta0[1] = v1[1] - v0[1]; delta0[2] = (v1[2] - v0[2]);
         Vec3Cross(dpvsViewOrg, delta0, plane->coeffs);
     }
     Vec3Normalize(plane->coeffs);
