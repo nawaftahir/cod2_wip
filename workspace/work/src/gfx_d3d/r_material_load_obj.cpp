@@ -1607,15 +1607,18 @@ Bool Material_SetPassShaderArguments(const char **text, const MaterialShader *sh
         return 0;
     }
     const D3DXSHADER_CONSTANTTABLE *table = (const D3DXSHADER_CONSTANTTABLE *)constants->GetBufferPointer();
-    *argumentCount = (byte)table->Constants;
-    if (!*argumentCount)
+    // stand-in: volatile read keeps count a named value, for the retail registers
+    unsigned short *count = *(unsigned short *volatile *)&argumentCount;
+    *count = (byte)table->Constants;
+    if (!*count)
     {
         *arguments = 0;
         Bool success = Com_MatchToken(text, "{", 1) && Com_MatchToken(text, "}", 1);
         constants->Release();
         return success;
     }
-    *arguments = (MaterialShaderArgument *)ri.Hunk_AllocInternal(*argumentCount * sizeof(MaterialShaderArgument));
+    unsigned int size = *count * sizeof(MaterialShaderArgument);
+    *arguments = (MaterialShaderArgument *)ri.Hunk_AllocInternal(size);
     Bool success = Material_ParseShaderArguments(text, shader->name, table, techFlags, *arguments);
     constants->Release();
     return success;
