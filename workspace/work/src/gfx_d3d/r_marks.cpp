@@ -161,16 +161,18 @@ static __declspec(noinline) void R_CellSurfaces(GfxCell *cell, const float *mins
     if (cell->writable.markCount == rg.markCount)
         return;
     cell->writable.markCount = rg.markCount;
-    for (cullGroupIndex = 0; cullGroupIndex < cell->cullGroupCount; ++cullGroupIndex)
+    // stand-in: force cullGroupIndex latch reload + keep rgp.world unhoisted inside outer loop
+    for (cullGroupIndex = 0; cullGroupIndex < cell->cullGroupCount; cullGroupIndex = *(const volatile int *)&cullGroupIndex + 1)
     {
-        group = &rgp.world->cullGroups[cell->cullGroups[cullGroupIndex]];
+        GfxWorld *world = *(GfxWorld * const volatile *)&rgp.world;
+        group = &world->cullGroups[cell->cullGroups[cullGroupIndex]];
         if (group->maxs[0] < mins[0] || group->mins[0] > maxs[0]
             || group->maxs[1] < mins[1] || group->mins[1] > maxs[1]
             || group->maxs[2] < mins[2] || group->mins[2] > maxs[2])
         {
             continue;
         }
-        surfNodes = &rgp.world->surfaces[group->startSurfIndex];
+        surfNodes = &world->surfaces[group->startSurfIndex];
         for (surfNodeIndex = 0; surfNodeIndex < group->surfaceCount && *surfCount < surfListSize; ++surfNodeIndex)
         {
             surf = &surfNodes[surfNodeIndex];
