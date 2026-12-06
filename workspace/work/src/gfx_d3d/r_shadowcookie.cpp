@@ -3,8 +3,6 @@
 #include "gfx.h"
 #include "r_scene_commands.h"
 
-#pragma optimize("p", on)
-
 typedef char shadow_entity_size[(sizeof(GfxEntity) == 0x74) ? 1 : -1];
 typedef char shadow_scene_entity_size[(sizeof(GfxSceneEntity) == 0x34) ? 1 : -1];
 typedef char shadow_scene_entities[(offsetof(GfxScene, sceneEnts) == 0x5c4) ? 1 : -1];
@@ -98,6 +96,8 @@ void R_EmitShadowCookieSurfs(GfxDrawSurf *drawSurfs, int drawSurfCount, Material
 }
 
 // PINNED 100271b0/220: choose a stable perpendicular to the incoming sun ray.
+#pragma optimize("p", on)
+
 static void R_GetShadowLightAxis(vec3_t *axis)
 {
     VectorNegate(rgp.world->sunLight.position, axis[0]);
@@ -287,8 +287,6 @@ static void R_CreateShadowCookie(const GfxViewParms *viewParms, int sourceCount,
     }
     R_AddShadowReceivers(cookie, sourceCount, entIndex);
 }
-#pragma optimize("p", on)
-
 // Name unconfirmed; PINNED out-of-line copy 100278d0/19 (color in eax).
 void R_ClearShadowCookieTarget(const float *color)
 {
@@ -308,11 +306,7 @@ void R_DrawShadowCookies(int viewIndex, const GfxViewParms *viewParms,
 {
     bool first = !R_BeginDrawGroupSection(1);
     R_BeginDrawGroupLoop(1, viewIndex);
-    // stand-in: avoid promoting 0 to ebx and align clearColor init to retail 46 B
-    const float tmp[4] = {0.5f, 0.5f, 0.5f, 0.0f};
-    float clearColor[4];
-    memcpy(clearColor, tmp, 16);
-    ((volatile unsigned char *)&clearColor[0])[0] = 0;
+    float clearColor[4] = {0.5f, 0.5f, 0.5f, 0.0f};
     for (int i = 0; i != shadows->cookieCount; ++i)
     {
         {
@@ -365,6 +359,8 @@ void R_DrawShadowCookieOverlay()
     R_AddCmdDrawStretchPic(4.0f, 4.0f, size, size,
         0.0f, 0.0f, 1.0f, 1.0f, colorWhite, rgp.shadowCookieOverlayMaterial);
 }
+
+#pragma optimize("p", on)
 
 void R_PopulateCandidates(const float *viewOrigin, ShadowCandidate *candidates)
 {
