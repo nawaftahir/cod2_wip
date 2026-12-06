@@ -1243,12 +1243,19 @@ void R_LoadNodesAndLeafs(GfxBspLoad *load)
     s_world.nodes = (mnode_t *)out;
     for (int index = 0; index < nodeCount; ++index)
     {
-        out->plane = ri.CM_GetPlaneNum(inNode[0]);
+        int planeNum = inNode[0];
+        out->plane = ri.CM_GetPlaneNum(planeNum);
         out->childCount = -1;
         int child = inNode[1];
-        out->front = &((BspNodeA *)s_world.nodes)[child >= 0 ? child : nodeCount - 1 - child];
+        if (child >= 0)
+            out->front = &((BspNodeA *)s_world.nodes)[child];
+        else
+            out->front = &((BspNodeA *)s_world.nodes)[nodeCount - 1 - child];
         child = inNode[2];
-        out->back = &((BspNodeA *)s_world.nodes)[child >= 0 ? child : nodeCount - 1 - child];
+        if (child >= 0)
+            out->back = &((BspNodeA *)s_world.nodes)[child];
+        else
+            out->back = &((BspNodeA *)s_world.nodes)[nodeCount - 1 - child];
         inNode += 9;
         ++out;
     }
