@@ -153,16 +153,25 @@ void RB_TessPoly(const surfaceType_t *surfType)
         RB_TessOverflow();
     if (r_rendererInUse->current.integer == 2)
     {
-        for (int index = 0; index < poly->vertCount; ++index)
+        // stand-in: user-local byteOffset gets smaller sym_id than poly->verts reload so SIB puts base=poly->verts, index=esi
+        int index = 0;
+        if (poly->vertCount > 0)
         {
-            VectorCopy(poly->verts[index].xyz,
-                ((GfxWorldVertexDx7 *)tess.vertexData)[tess.vertexCount + index].xyz);
-            ((GfxWorldVertexDx7 *)tess.vertexData)[tess.vertexCount + index].color
-                = poly->verts[index].color;
-            Vector2Copy(poly->verts[index].texCoord,
-                ((GfxWorldVertexDx7 *)tess.vertexData)[tess.vertexCount + index].texCoord);
-            Vector2Copy(poly->verts[index].lmapCoord,
-                ((GfxWorldVertexDx7 *)tess.vertexData)[tess.vertexCount + index].lmapCoord);
+            int byteOffset = 0;
+            do
+            {
+                VectorCopy(((const GfxWorldVertex *)((const byte *)poly->verts + byteOffset))->xyz,
+                    ((GfxWorldVertexDx7 *)tess.vertexData)[tess.vertexCount + index].xyz);
+                ((GfxWorldVertexDx7 *)tess.vertexData)[tess.vertexCount + index].color
+                    = ((const GfxWorldVertex *)((const byte *)poly->verts + byteOffset))->color;
+                Vector2Copy(((const GfxWorldVertex *)((const byte *)poly->verts + byteOffset))->texCoord,
+                    ((GfxWorldVertexDx7 *)tess.vertexData)[tess.vertexCount + index].texCoord);
+                Vector2Copy(((const GfxWorldVertex *)((const byte *)poly->verts + byteOffset))->lmapCoord,
+                    ((GfxWorldVertexDx7 *)tess.vertexData)[tess.vertexCount + index].lmapCoord);
+                ++index;
+                byteOffset += sizeof(GfxWorldVertex);
+            }
+            while (index < poly->vertCount);
         }
     }
     else
