@@ -238,22 +238,30 @@ static int R_BuildLightmapMergability(const GfxBspLoad *load, r_lightmapGroup_t 
 static void R_CombineLightmapsForDx7(int height, int width, const float *sunColor, byte **images)
 {
     int pixel = 0;
-    for (int y = 0; y < height; ++y)
+    if (height > 0)
     {
-        int sunPixel = y * width * 4;
-        for (int x = 0; x < width; ++x)
+        // stand-in: guarded user-local sunRow gives sunPixel smaller sym_id than images[3] reload (SIB [edx+esi*1])
+        int sunRow = 0;
+        int rem = height;
+        do
         {
-            float sunVis = images[3][sunPixel];
-            int r = I_fround(((images[0][pixel] + sunVis * sunColor[0]) * 0.5f));
-            int g = I_fround(((images[1][pixel] + sunVis * sunColor[1]) * 0.5f));
-            int b = I_fround(((images[2][pixel] + sunVis * sunColor[2]) * 0.5f));
-            images[0][pixel + 2] = (byte)I_min(255, r);
-            images[0][pixel + 1] = (byte)I_min(255, g);
-            images[0][pixel] = (byte)I_min(255, b);
-            images[0][pixel + 3] = 255;
-            pixel += 4;
-            sunPixel += 2;
+            int sunPixel = sunRow;
+            for (int x = 0; x < width; ++x)
+            {
+                float sunVis = images[3][sunPixel];
+                int r = I_fround(((images[0][pixel] + sunVis * sunColor[0]) * 0.5f));
+                int g = I_fround((((*(byte * const volatile *)&images[1])[pixel] + sunVis * sunColor[1]) * 0.5f));
+                int b = I_fround((((*(byte * const volatile *)&images[2])[pixel] + sunVis * sunColor[2]) * 0.5f));
+                images[0][pixel + 2] = (byte)I_min(255, r);
+                images[0][pixel + 1] = (byte)I_min(255, g);
+                images[0][pixel] = (byte)I_min(255, b);
+                images[0][pixel + 3] = 255;
+                pixel += 4;
+                sunPixel += 2;
+            }
+            sunRow += width * 4;
         }
+        while (--rem);
     }
 }
 
