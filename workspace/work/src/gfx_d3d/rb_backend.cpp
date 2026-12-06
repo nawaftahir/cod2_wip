@@ -2105,10 +2105,10 @@ void RB_DrawLines3D(int count, int width, const GfxPointVertex *verts, bool dept
         xyz[0][0] = ((transform[0] * v[0]->xyz[0] + v[0]->xyz[1] * transform[4]) + transform[8] * v[0]->xyz[2]) + transform[12];
         // four paren layers: retail schedule
         xyz[0][1] = ((((((m[5] * v[0]->xyz[1])))) + m[9] * v[0]->xyz[2]) + m[1] * v[0]->xyz[0]) + m[13];
-        xyz[0][2] = ((verts[2 * lineIndex].xyz[2] * m[10] + m[2] * verts[2 * lineIndex].xyz[0]) + verts[2 * lineIndex].xyz[1] * m[6]) + m[14];
+        xyz[0][2] = (((verts[2 * lineIndex].xyz[2] * m[10]) + m[2] * verts[2 * lineIndex].xyz[0]) + verts[2 * lineIndex].xyz[1] * m[6]) + m[14];
         xyz[0][3] = ((m[7] * v[0]->xyz[1] + m[11] * v[0]->xyz[2]) + m[3] * v[0]->xyz[0]) + m[15];
         v[1] = &verts[2 * lineIndex + 1];
-        xyz[1][0] = ((((m[8] * v[1]->xyz[2])) + v[1]->xyz[1] * m[4]) + m[0] * v[1]->xyz[0]) + m[12];
+        xyz[1][0] = (((m[8] * v[1]->xyz[2]) + v[1]->xyz[1] * m[4]) + m[0] * v[1]->xyz[0]) + m[12];
         // four paren layers: retail schedule
         xyz[1][1] = ((((m[9] * v[1]->xyz[2])) + m[5] * v[1]->xyz[1]) + v[1]->xyz[0] * m[1]) + m[13];
         xyz[1][2] = ((m[2] * v[1]->xyz[0] + v[1]->xyz[2] * m[10]) + v[1]->xyz[1] * m[6]) + m[14];
@@ -2132,13 +2132,13 @@ void RB_DrawLines3D(int count, int width, const GfxPointVertex *verts, bool dept
         tess.indices[tess.indexCount + 5] = (unsigned short)(tess.vertexCount + 1);
         tess.indexCount += 6;
         RB_SetVertex4D(tess.vertexCount, xyz[0][0] - offset[0][0], xyz[0][1] - offset[0][1],
-            xyz[0][2], xyz[0][3], 0.0f, 0.0f, (const GfxColor *)v[0]->color);
+            xyz[0][2], xyz[0][3], 0.0f, 0.0f, (const GfxColor *)verts[2 * lineIndex].color);
         RB_SetVertex4D(tess.vertexCount + 1, xyz[1][0] - offset[1][0], xyz[1][1] - offset[1][1],
-            xyz[1][2], xyz[1][3], 0.0f, 1.0f, (const GfxColor *)v[1]->color);
+            xyz[1][2], xyz[1][3], 0.0f, 1.0f, (const GfxColor *)verts[2 * lineIndex + 1].color);
         RB_SetVertex4D(tess.vertexCount + 2, xyz[1][0] + offset[1][0], xyz[1][1] + offset[1][1],
-            xyz[1][2], xyz[1][3], 1.0f, 1.0f, (const GfxColor *)v[1]->color);
+            xyz[1][2], xyz[1][3], 1.0f, 1.0f, (const GfxColor *)verts[2 * lineIndex + 1].color);
         RB_SetVertex4D(tess.vertexCount + 3, xyz[0][0] + offset[0][0], xyz[0][1] + offset[0][1],
-            xyz[0][2], xyz[0][3], 1.0f, 0.0f, (const GfxColor *)v[0]->color);
+            xyz[0][2], xyz[0][3], 1.0f, 0.0f, (const GfxColor *)verts[2 * lineIndex].color);
         tess.vertexCount += 4;
     }
     RB_EndSurface();
