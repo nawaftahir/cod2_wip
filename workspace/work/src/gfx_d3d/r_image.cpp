@@ -231,12 +231,24 @@ void Image_GetMipmapResolution(int baseWidth, int baseHeight, int mipmap,
 
 int Image_GetPlatformScreenWidth(int platform)
 {
-    return platform - 1 ? vidConfig.width : 640;
+    switch (platform)
+    {
+    case 1:
+        return 640;
+    default:
+        return vidConfig.width;
+    }
 }
 
 int Image_GetPlatformScreenHeight(int platform)
 {
-    return platform - 1 ? vidConfig.height : 480;
+    switch (platform)
+    {
+    case 1:
+        return 480;
+    default:
+        return vidConfig.height;
+    }
 }
 
 // PINNED: PC 0x1000c9d0 accumulates, with dimensions truncated to 16 bits.
@@ -251,16 +263,8 @@ void Image_TrackFullscreenTexture(GfxImage *image, int picmip, D3DFORMAT format)
 
     for (int platform = 0; platform < 2; ++platform)
     {
-        screenWidth = vidConfig.width;
-        if (platform == 1)
-            screenWidth = 640;
-        screenHeight = vidConfig.height;
-        switch (platform)
-        {
-        case 1:
-            screenHeight = 480;
-            break;
-        }
+        screenWidth = Image_GetPlatformScreenWidth(platform);
+        screenHeight = Image_GetPlatformScreenHeight(platform);
         width = I_max(1, screenWidth >> picmip);
         height = I_max(1, screenHeight >> picmip);
         memory = Image_GetCardMemoryAmount(3, format,
