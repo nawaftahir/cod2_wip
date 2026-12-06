@@ -1463,7 +1463,15 @@ Bool R_RecoverLostDevice()
 	Material_ReloadDeviceObjects();
 	R_ReloadLostImages();
 	R_FinishLoadingModels();
-	dx.sunSpriteSamples = RB_CalcSunSpriteSamples();
+	// stand-in: single-trip while(!done) sets c2's label align bit [label+0x3f]|=4 at 0x1074dd12 before latch fold
+	{
+		int done = 0;
+		while (!done)
+		{
+			dx.sunSpriteSamples = RB_CalcSunSpriteSamples();
+			done = 1;
+		}
+	}
 	ri.Printf(0, "Finished recovering lost device.\n");
 	return 1;
 }
