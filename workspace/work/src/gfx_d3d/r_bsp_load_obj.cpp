@@ -522,7 +522,9 @@ void R_LoadSurfaces(GfxBspLoad *load)
     int indexLen = indexLump->filelen;
     if (indexLen < 0 || indexLen / 2 * 2 != indexLen)
         R_Error(ERR_DROP, "LoadMap: funny lump size in %s", s_world.name);
-    const byte *indexBase = load->fileBase + indexLump->fileofs;
+    // stand-in: volatile read keeps header a named value, for the retail registers
+    const dheader_t *header = *(const dheader_t *const volatile *)&load->header;
+    const byte *indexBase = load->fileBase + header->lumps[9].fileofs;
     s_world.surfaceCount = surfCount;
     s_world.surfaces = (GfxSurface *)ri.Hunk_AllocInternal(surfCount * sizeof(GfxSurface));
     int indexBytes = 0;
@@ -541,7 +543,9 @@ void R_LoadSurfaces(GfxBspLoad *load)
         tris->indexCount = in[index].indexCount;
         tris->indices = (int (*)[4])indexMem;
         Com_Memcpy(indexMem, indexBase + in[index].firstIndex * 2, tris->indexCount * 2);
-        const r_lightmapMerge_t *merge = &load->lmapMergeInfo[(short)in[index].lightmapIndex];
+        // stand-in: volatile read, for the retail merge address
+        int lmapIndex = *(const volatile short *)&in[index].lightmapIndex;
+        const r_lightmapMerge_t *merge = &load->lmapMergeInfo[lmapIndex];
         R_SetSurfaceBoundsAndLmapCoords(tris, verts, diskVerts, merge);
         Material *material = Material_Register(load->materials[(short)in[index].materialIndex].material, 9);
         surfaces[index].material = material;
