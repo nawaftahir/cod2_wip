@@ -562,15 +562,11 @@ void R_InitFrameBackendData()
     frontEndDataOut->polyCount = 0;
     frontEndDataOut->polyVertCount = 0;
     frontEndDataOut->viewParmCount = 0;
-#if GFX_VERSION < 13
     s_cmdList = &frontEndDataOut->commands;
-#endif
-    frontEndDataOut->debugGlobals.lineCount = 0;
-    frontEndDataOut->debugGlobals.stringCount = 0;
-    frontEndDataOut->debugGlobals.vertCount = 0;
-#if GFX_VERSION >= 13
-    s_cmdList = &frontEndDataOut->commands;
-#endif
+    DebugGlobals *debugGlobals = &frontEndDataOut->debugGlobals;
+    debugGlobals->lineCount = 0;
+    debugGlobals->stringCount = 0;
+    debugGlobals->vertCount = 0;
 }
 
 // SUPPORTED KisakCOD name; PINNED 100210d0/35.
