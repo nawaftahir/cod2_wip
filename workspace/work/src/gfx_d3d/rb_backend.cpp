@@ -1128,7 +1128,9 @@ static void RB_DrawRawSurface(int x, int y, int w, int h, int cols, int rows,
     {
         for (int col = 0; col < cols; ++col)
         {
-            byte alpha = data[3], blue = data[2], green = data[1], red = data[0];
+            byte alpha = data[3], blue = data[2], red = data[0];
+            // stand-in: match retail 4-byte aligned spill slot [esp+0x10] for green
+            __declspec(align(4)) byte green = data[1];
             destination[2] = red;
             destination[1] = green;
             destination[0] = blue;
