@@ -1197,29 +1197,33 @@ static __declspec(noinline) Bool Material_ParseCodeConstantSource_r(const char *
                 argument->u.codeConst.rowCount = routing->elemCount;
                 return 1;
             }
-            if (((const D3DXSHADER_TYPEINFO *)routing->typeInfo)->Class == 3)
+            // stand-in: break ebx/edi Round-2 tie (n3=0x10) so text takes ebx and routing/argument take edi
+            const ShaderConstantRouting *rt = *(const ShaderConstantRouting *const volatile *)&routing;
+            if (((const D3DXSHADER_TYPEINFO *)rt->typeInfo)->Class == 3)
                 source ^= 2;
-            token = Com_Parse(text);
+            const char **txt = *(const char **const volatile *)&text;
+            token = Com_Parse(txt);
             if (token[0] == ';')
             {
                 Com_UngetToken();
                 argument->u.codeConst.index = (unsigned short)source;
                 argument->u.codeConst.firstRow = 0;
-                argument->u.codeConst.rowCount = (byte)routing->constantInfo->RegisterCount;
+                argument->u.codeConst.rowCount = (byte)rt->constantInfo->RegisterCount;
                 return 1;
             }
             if (token[0] == '[')
             {
-                argument->u.codeConst.index = (unsigned short)source;
-                int row = Com_ParseInt(text);
+                MaterialShaderArgument *arg = *(MaterialShaderArgument *const volatile *)&argument;
+                arg->u.codeConst.index = (unsigned short)source;
+                int row = Com_ParseInt(txt);
                 if (row < 0 || row > 3)
                 {
                     Com_ScriptWarning("row index %i should be in the range [0, 3]\n", row);
                     return 0;
                 }
-                argument->u.codeConst.firstRow = (byte)row;
-                argument->u.codeConst.rowCount = 1;
-                return Com_MatchToken(text, "]", 1) != 0;
+                arg->u.codeConst.firstRow = (byte)row;
+                arg->u.codeConst.rowCount = 1;
+                return Com_MatchToken(txt, "]", 1) != 0;
             }
             Com_ScriptWarning("expected ';' or '[', found '%s' instead\n", token);
             return 0;
