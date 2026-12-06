@@ -262,8 +262,10 @@ static void R_CreateShadowCookie(const GfxViewParms *viewParms, int sourceCount,
     R_SetShadowViewParms(cookie->shadowViewParms, sceneEnt->curMins, sceneEnt->curMaxs);
     cookie->fade = fade;
     cookie->shadowLookupMatrix = cookie->shadowViewParms->viewProjectionMatrix;
-    for (int i = 0; i < 4; ++i)
-        cookie->shadowLookupMatrix.m[i][1] *= -1.0f;
+    cookie->shadowLookupMatrix.m[0][1] *= -1.0f;
+    cookie->shadowLookupMatrix.m[1][1] *= -1.0f;
+    cookie->shadowLookupMatrix.m[2][1] *= -1.0f;
+    cookie->shadowLookupMatrix.m[3][1] *= -1.0f;
     for (int i = 0; i < 2; ++i)
     {
         for (int j = 0; j < 3; ++j)
