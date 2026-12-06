@@ -532,6 +532,10 @@ void Image_GenerateCubemapFunction(GfxImage *image, byte *pixels, int resolution
     };
     vec3_t facePos;
     vec3_t faceVecs[3];
+    // stand-in: dead reads number facePos before faceVecs[1]
+    scale = facePos[0];
+    scale = facePos[1];
+    scale = facePos[2];
     float pixelWidth = 1.0f / resolution;
     int pixelIndex = 0;
     for (int face = 0; face < 6; ++face)

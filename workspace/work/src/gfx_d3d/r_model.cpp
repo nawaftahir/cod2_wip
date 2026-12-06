@@ -542,7 +542,9 @@ static void R_XModelDebugAxes(const GfxSceneEntity *sceneEnt, const GfxEntity *e
             VectorAdd(start, ent->origin, start);
             TransformVectorByAnimMat(translation[axis], &boneMatrix[bone], point);
             const vec3_t *entAxis = ent->axis;
-            MatrixTransformVector(point, entAxis, end);
+            end[0] = point[0] * entAxis[0][0] + point[1] * entAxis[1][0] + point[2] * entAxis[2][0];
+            end[1] = point[0] * entAxis[0][1] + point[1] * entAxis[1][1] + point[2] * entAxis[2][1];
+            end[2] = point[0] * entAxis[0][2] + point[1] * entAxis[1][2] + point[2] * entAxis[2][2];
             VectorAdd(end, ent->origin, end);
             R_AddDebugLine(&frontEndDataOut->debugGlobals, start, end, color);
         }
