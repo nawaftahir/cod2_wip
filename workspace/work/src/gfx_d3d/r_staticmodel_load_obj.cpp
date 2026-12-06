@@ -402,7 +402,8 @@ void R_StaticModelBounds(XModel *model, const vec3_t *axis, float *mins, float *
     if (surfaceCount > 0)
     do
     {
-        XSurface *surface = surfaces[surfIndex];
+        // stand-in: volatile read of the list, plain read of the index: retail load order
+        XSurface *surface = (*(XSurface **volatile *)&surfaces)[*(int *)&surfIndex];
         vertCount = surface->vertCount;
         XSurfaceGetVerts(surface, matArray, verts, 0, 0);
         if (vertCount > 0)
