@@ -1480,7 +1480,8 @@ Bool Material_ParseShaderArguments(const char **text, const char *shaderName,
             }
         }
     }
-    if (usedCount == table->Constants)
+    // stand-in: force usedCount reload join at default-loop exit
+    if (*(const volatile int *)&usedCount == table->Constants)
         return 1;
     Com_ScriptWarning("Undefined shader constant(s) in %s\n", shaderName);
     for (unsigned int index = 0; index < table->Constants; ++index)
