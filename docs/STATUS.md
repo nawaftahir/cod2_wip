@@ -4,9 +4,10 @@
 - 1.3 `243505f56ec0f86122fc09b3a6c18f0daf49a00abb2d969147f595991584a6b2`
 - 1.0 `4553b22daff76e1f628d7ba16fda840b8ba415ae5024072b279fe8b820f634f6`
 
-Not done: boot test (owner), CI run (ledger/meter.json is still the old CI number).
+Boot tested by the owner 2026-12-07: 1.3 and 1.0, our exe + our DLL, both work.
+Not done: CI run (ledger/meter.json is still the old CI number).
 - Names: `docs/NAMES.tsv` (tools/names_evidence.py). Tricks: `docs/STANDINS.md` (tools/standins.py).
-- Public tree: `tools/export_cod2engine.py <cod2engine>/archive/mp-1.x tools/export_headers.txt`.
+- Public tree: cod2engine `archive/mp-1.0` and `mp-1.3`. Since 2026-12-08 the engine files are shared with the client there (`GFX_DLL`), so edit there; this tree keeps the older separate copies. Merge scripts: `tools/lab/share/`.
 - Compiler lab scripts: `tools/lab/` (copies of ~/gfx_tools; scripts only, they patch your own c2.dll at run time).
 
 Everything below is history.
