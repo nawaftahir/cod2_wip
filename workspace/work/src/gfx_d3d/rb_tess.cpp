@@ -495,8 +495,7 @@ static void RB_TessCylinder(const GfxEntity *ent)
         segments = 8;
     else if (segments > 32)
         segments = 32;
-    int vertCount = segments * 2;
-    RB_CheckOverflow(vertCount + 2, segments * 6);
+    RB_CheckOverflow(segments * 2 + 2, segments * 6);
     float direction[3], right[3], up[3];
     VectorSubtract(ent->origin, ent->endpos, direction);
     Vec3Normalize(direction);
@@ -515,7 +514,7 @@ static void RB_TessCylinder(const GfxEntity *ent)
     FastSinCos(angle, &sine, &cosine);
     float x = 1.0f, y = 0.0f;
     int vert;
-    for (vert = 0; vert < vertCount; vert += 2)
+    for (vert = 0; vert < segments * 2; vert += 2)
     {
         VectorMA(ent->origin, y * ent->radius[1], right, vertices[vert].xyzw);
         VectorMA(vertices[vert].xyzw, x * ent->radius[1], up, vertices[vert].xyzw);
@@ -554,7 +553,7 @@ static void RB_TessCylinder(const GfxEntity *ent)
     vertices[vert + 1].texCoord[0] = 1.0f;
     vertices[vert + 1].texCoord[1] = 0.0f;
     vertices[vert + 1].color.packed = color;
-    tess.vertexCount += vertCount + 2;
+    tess.vertexCount += segments * 2 + 2;
 }
 
 // PINNED 100401a0: LOD count before overflow, basis/radii afterward; normals untouched.
@@ -573,8 +572,7 @@ static void RB_TessCylinderDx7(const GfxEntity *ent)
         segments = 8;
     else if (segments > 32)
         segments = 32;
-    int vertCount = segments * 2;
-    RB_CheckOverflow(vertCount + 2, segments * 6);
+    RB_CheckOverflow(segments * 2 + 2, segments * 6);
     float direction[3], right[3], up[3];
     VectorSubtract(ent->origin, ent->endpos, direction);
     Vec3Normalize(direction);
@@ -593,7 +591,7 @@ static void RB_TessCylinderDx7(const GfxEntity *ent)
     FastSinCos(angle, &sine, &cosine);
     float x = 1.0f, y = 0.0f;
     int first;
-    for (first = 0; first < vertCount; first += 2)
+    for (first = 0; first < segments * 2; first += 2)
     {
         VectorMA(ent->origin, y * ent->radius[1], right, vertices[first].xyz);
         VectorMA(vertices[first].xyz, x * ent->radius[1], up, vertices[first].xyz);
@@ -627,7 +625,7 @@ static void RB_TessCylinderDx7(const GfxEntity *ent)
     vertices[first + 1].texCoord[0] = 1.0f;
     vertices[first + 1].texCoord[1] = 0.0f;
     vertices[first + 1].color.packed = color;
-    tess.vertexCount += vertCount + 2;
+    tess.vertexCount += segments * 2 + 2;
 }
 
 // Line and rail geometry.
