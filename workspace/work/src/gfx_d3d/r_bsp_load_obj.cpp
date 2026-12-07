@@ -1121,7 +1121,7 @@ void R_LoadPortals(GfxBspLoad *load)
         R_SetDpvsPlaneSides(&out->plane);
         out->cell = &s_world.cells[in[index].cellIndex];
         out->vertices = &rgl.portalVerts[in[index].firstPortalVertex];
-        out->vertexCount = (byte)in[index].portalVertexCount;
+        portals[index].vertexCount = (byte)in[index].portalVertexCount;
         out->hullPointCount = 0;
         out->hullPoints = 0;
         PerpendicularVector(plane, out->hullAxis[0]);
