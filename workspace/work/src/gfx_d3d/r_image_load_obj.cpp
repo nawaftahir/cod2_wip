@@ -540,20 +540,22 @@ void Image_GenerateCubemapFunction(GfxImage *image, byte *pixels, int resolution
     int pixelIndex = 0;
     for (int face = 0; face < 6; ++face)
     {
-        int axis = faceAxis[face][0];
+        // stand-in: the three memcpy reads set the loop-end reload order
+        int axis;
+        memcpy(&axis, &faceAxis[face][0], 4);
         int component = axis >> 1;
         faceVecs[0][0] = 0.0f;
         faceVecs[0][1] = 0.0f;
         faceVecs[0][2] = 0.0f;
         faceVecs[0][component] = axis & 1 ? -1.0f : 1.0f;
-        axis = faceAxis[face][1];
+        memcpy(&axis, &faceAxis[face][1], 4);
         component = axis >> 1;
         faceVecs[1][0] = 0.0f;
         faceVecs[1][1] = 0.0f;
         faceVecs[1][2] = 0.0f;
         faceVecs[0][component] = axis & 1 ? 1.0f : -1.0f;
         faceVecs[1][component] = faceVecs[0][component] * -2.0f;
-        axis = faceAxis[face][2];
+        memcpy(&axis, &faceAxis[face][2], 4);
         component = axis >> 1;
         faceVecs[2][0] = 0.0f;
         faceVecs[2][1] = 0.0f;
