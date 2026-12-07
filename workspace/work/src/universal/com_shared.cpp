@@ -24,17 +24,19 @@ bool Com_Filter( const char *filter, const char *name, int casesensitive )
 	char buf[MAX_TOKEN_CHARS];
 	const char *ptr;
 	int i, found;
+	const char *f = filter;
 
-	while(*filter)
+	char ch;
+	while((ch = *f) != 0)
 	{
-		if (*filter == '*')
+		if (ch == '*')
 		{
-			filter++;
-			for (i = 0; *filter; i++)
+			f++;
+			for (i = 0; *f; i++)
 			{
-				if (*filter == '*' || *filter == '?') break;
-				buf[i] = *filter;
-				filter++;
+				if (*f == '*' || *f == '?') break;
+				buf[i] = *f;
+				f++;
 			}
 			buf[i] = '\0';
 			if (strlen(buf))
@@ -44,69 +46,70 @@ bool Com_Filter( const char *filter, const char *name, int casesensitive )
 				name = ptr + strlen(buf);
 			}
 		}
-		else if (*filter == '?')
+		else if (ch == '?')
 		{
-			filter++;
+			f++;
 			name++;
 		}
-		else if (*filter == '[' && *(filter+1) == '[')
+		else if (ch == '[' && *(f+1) == '[')
 		{
-			filter++;
+			f++;
 		}
-		else if (*filter == '[')
+		else if (ch == '[')
 		{
-			filter++;
+			f++;
 			found = false;
-			while(*filter && !found)
+			while(*f && !found)
 			{
-				if (*filter == ']' && *(filter+1) != ']') break;
-				if (*(filter+1) == '-' && *(filter+2) && (*(filter+2) != ']' || *(filter+3) == ']'))
+				if (*f == ']' && *(f+1) != ']') break;
+				if (*(f+1) == '-' && *(f+2) && (*(f+2) != ']' || *(f+3) == ']'))
 				{
 					if (casesensitive)
 					{
-						if (*name >= *filter && *name <= *(filter+2)) found = true;
+						if (*name >= *f && *name <= *(f+2)) found = true;
 					}
 					else
 					{
-						if (toupper(*name) >= toupper(*filter) &&
-							toupper(*name) <= toupper(*(filter+2))) found = true;
+						if (toupper(*name) >= toupper(*f) &&
+							toupper(*name) <= toupper(*(f+2))) found = true;
 					}
-					filter += 3;
+					f += 3;
 				}
 				else
 				{
 					if (casesensitive)
 					{
-						if (*filter == *name) found = true;
+						if (*f == *name) found = true;
 					}
 					else
 					{
-						if (toupper(*name) == toupper(*filter)) found = true;
+						if (toupper(*f) == toupper(*name)) found = true;
 					}
-					filter++;
+					f++;
 				}
 			}
 			if (!found) return false;
-			while(*filter)
+			char ch;
+	while((ch = *f) != 0)
 			{
-				if (*filter == ']' && *(filter+1) != ']') break;
-				filter++;
+				if (*f == ']' && *(f+1) != ']') break;
+				f++;
 			}
-			filter++;
+			f++;
 			name++;
 		}
 		else
 		{
 			if (casesensitive)
 			{
-				if (*filter != *name) return false;
+				if (ch != *name) return false;
 			}
 			else
 			{
 				int c = toupper(*name);
-				if (toupper(*filter) != c) return false;
+				if (toupper(*f) != c) return false;
 			}
-			filter++;
+			f++;
 			name++;
 		}
 	}
