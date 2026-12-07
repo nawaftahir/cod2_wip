@@ -477,6 +477,7 @@ void R_GenerateShadowCookies(const GfxViewParms *viewParms, ShadowCookieList *sh
     R_BuildShadowCookieList(viewParms, candidates, shadows);
 }
 
+#pragma optimize("p", off)
 // PINNED 10028120/35
 void R_ResetShadowCookies()
 {
