@@ -86,8 +86,11 @@ static Bool R_PointLightRanksBefore(const GfxLight *b, const GfxLight *a)
     float radiusSq[2];
     float distSq[2];
     float diff[3];
-    radiusSq[0] = b->position[3] * b->position[3];
-    radiusSq[1] = a->position[3] * a->position[3];
+    // stand-in: the memcpy orders the second radius load after the first square
+    float r = b->position[3];
+    radiusSq[0] = r * r;
+    memcpy(&r, &a->position[3], 4);
+    radiusSq[1] = r * r;
     diff[0] = rg.viewOrg[0] - b->position[0];
     diff[1] = rg.viewOrg[1] - b->position[1];
     diff[2] = rg.viewOrg[2] - b->position[2];
