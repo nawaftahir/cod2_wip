@@ -685,7 +685,9 @@ void Image_GenerateWaterColor(GfxImage *image, byte red, byte green, byte blue)
     color[1] = green;
     color[0] = blue;
     color[3] = 0xff;
-    Image_GenerateCubemapFunction(image, pixels, 16, *(int *)color, Image_WaterColorForDirection);
+    int packed;
+    memcpy(&packed, color, 4);
+    Image_GenerateCubemapFunction(image, pixels, 16, packed, Image_WaterColorForDirection);
 }
 
 
