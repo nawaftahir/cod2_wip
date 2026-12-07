@@ -952,7 +952,7 @@ void RB_UpdateViewportConstants()
 	float renderTargetWidth;
 	// stand-in: keep viewportCenter/viewportOffset/halfViewportSize unshared at retail's 0x34 frame slots
 	union { float v[2]; struct { volatile float x; float y; } s; } viewportCenter;
-	struct { float x; volatile float y; } viewportOffset;
+	struct { float x; float y; } viewportOffset;
 	float halfViewportSize[2];
 	GfxViewport viewport;
 
@@ -974,15 +974,15 @@ void RB_UpdateViewportConstants()
 	else
 		viewport = backEnd.sceneViewport;
 	viewportOffset.x = viewport.width * invW;
-	viewportOffset.y = viewport.height * invH;
+	*(volatile float *)&viewportOffset.y = viewport.height * invH;
 	halfViewportSize[0] = viewportOffset.x * 0.5f;
 	viewportCenter.s.x = halfViewportSize[0];
-	halfViewportSize[1] = viewportOffset.y * 0.5f;
+	viewportCenter.s.y = viewportOffset.y * 0.5f;
+	halfViewportSize[1] = viewportCenter.s.y;
 	viewportOffset.x = viewport.x * invW;
-	float off1 = viewport.y * invH;
-	viewportOffset.y = off1;
+	*(volatile float *)&viewportOffset.y = viewport.y * invH;
 	viewportCenter.s.x = viewportCenter.s.x + viewportOffset.x;
-	viewportCenter.s.y = halfViewportSize[1] + off1;
+	viewportCenter.s.y = viewportCenter.s.y + viewportOffset.y;
 	// The retail copy at 1003c0b0 is VectorMA2; this is its only user here.
 	VectorMA2(viewportCenter.v, 0.5f, invRenderTargetSize, viewportCenter.v);
 	RB_SetCodeConstant(43, renderTargetWidth, renderTargetHeight, invW, invH);
