@@ -1523,10 +1523,8 @@ void R_SkinSceneDObj(GfxSceneEntity *sceneEnt, GfxEntity *ent)
     sceneEnt->surfs = (surfaceType_t *)(frontEndDataOut->surfsBuffer + offset);
     memcpy(sceneEnt->surfs, surfBuffer, size);
     sceneEnt->surfCount = surfaceCount;
-    // stand-in: obj reloaded once for the tail, as retail keeps it in a register
-    const DObj *loopObj = *(const DObj *const volatile *)&obj;
     if (r_xdebug->current.integer)
-        R_DebugModelSurfaces(sceneEnt, ent, loopObj);
+        R_DebugModelSurfaces(sceneEnt, ent, obj);
     if (boneCount == 1)
     {
         SkinRigidXModelCmd command;
@@ -1541,7 +1539,7 @@ void R_SkinSceneDObj(GfxSceneEntity *sceneEnt, GfxEntity *ent)
         for (int index = 0; index < surfaceCount; ++index)
         {
             int modelIndex = surfaces[index].modelIndex;
-            skinCmd.matOffset[index] = (byte)ri.DObjGetMatOffset(loopObj, modelIndex);
+            skinCmd.matOffset[index] = (byte)ri.DObjGetMatOffset(obj, modelIndex);
         }
         skinCmd.surfs = sceneEnt->surfs;
         skinCmd.e = ent;
