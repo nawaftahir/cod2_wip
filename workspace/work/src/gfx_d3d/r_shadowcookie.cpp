@@ -192,20 +192,22 @@ static void R_SetShadowViewParms(GfxViewParms *view, const float *mins, const fl
 }
 
 // PINNED 10027540/69: all five planes test the far corner of receiver bounds.
+#pragma optimize("p", off)
 static bool R_IsShadowReceiverOutside(const DpvsPlane *planes, const float *bounds)
 {
     for (int i = 0; i != 5; ++i)
     {
         const DpvsPlane *plane = &planes[i];
-        const byte *side = plane->side;
-        if (*(const float *)((const byte *)bounds + side[0]) * plane->coeffs[0]
-            + *(const float *)((const byte *)bounds + side[1]) * plane->coeffs[1]
-            + *(const float *)((const byte *)bounds + side[2]) * plane->coeffs[2]
-            + plane->coeffs[3] <= 0.0f)
+        float dist = *(const float *)((const byte *)bounds + plane->side[0]) * plane->coeffs[0];
+        dist += *(const float *)((const byte *)bounds + plane->side[1]) * plane->coeffs[1];
+        dist += *(const float *)((const byte *)bounds + plane->side[2]) * plane->coeffs[2];
+        dist += plane->coeffs[3];
+        if (dist <= 0.0f)
             return true;
     }
     return false;
 }
+#pragma optimize("p", on)
 
 // PINNED 10027590/303: ignore the caster itself and surfaces without receiver technique32.
 // KisakCOD name (SUPPORTED); PINNED 101904a8.
