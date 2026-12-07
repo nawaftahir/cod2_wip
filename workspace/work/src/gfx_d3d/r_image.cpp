@@ -697,7 +697,6 @@ void R_SetPicmip()
     unsigned int texMemInMegs;
     unsigned int sysMemInMegs;
     int minPicmip;
-    int picmip, picmipBump, picmipSpec;
     bool changed;
 
     texMemInMegs = R_AvailableTextureMemory();
@@ -705,7 +704,7 @@ void R_SetPicmip()
     if (r_picmip_manual->current.enabled)
     {
         ri.Printf(0, "Picmip is set manually.\n");
-        picmip = imageGlobals.picmip = r_picmip->current.integer;
+        imageGlobals.picmip = r_picmip->current.integer;
         imageGlobals.picmipBump = r_picmip_bump->current.integer;
         imageGlobals.picmipSpec = r_picmip_spec->current.integer;
     }
@@ -717,89 +716,88 @@ void R_SetPicmip()
             ri.Printf(0, "Texture detail is set automatically for DirectX 7.\n");
             if (texMemInMegs >= 100)
             {
-                picmip = 0;
-                picmipBump = 0;
-                picmipSpec = 0;
+                imageGlobals.picmip = 0;
+                imageGlobals.picmipBump = 0;
+                imageGlobals.picmipSpec = 0;
             }
             else if (texMemInMegs >= 28)
             {
-                picmip = 1;
-                picmipBump = 1;
-                picmipSpec = 1;
+                imageGlobals.picmip = 1;
+                imageGlobals.picmipBump = 1;
+                imageGlobals.picmipSpec = 1;
             }
             else
             {
-                picmip = 2;
-                picmipBump = 2;
-                picmipSpec = 2;
+                imageGlobals.picmip = 2;
+                imageGlobals.picmipBump = 2;
+                imageGlobals.picmipSpec = 2;
             }
-            imageGlobals.picmip = picmip;
-            imageGlobals.picmipBump = picmipBump;
-            imageGlobals.picmipSpec = picmipSpec;
             if (sysMemInMegs >= 384)
-                goto setDvars;
-            minPicmip = 1;
+                minPicmip = 0;
+            else
+                minPicmip = 1;
         }
         else
         {
             ri.Printf(0, "Texture detail is set automatically.\n");
             if (texMemInMegs >= 300)
             {
-                picmip = 0;
-                picmipBump = 0;
-                picmipSpec = 0;
+                imageGlobals.picmip = 0;
+                imageGlobals.picmipBump = 0;
+                imageGlobals.picmipSpec = 0;
             }
             else if (texMemInMegs >= 240)
             {
-                picmip = 0;
-                picmipBump = 0;
-                picmipSpec = 1;
+                imageGlobals.picmip = 0;
+                imageGlobals.picmipBump = 0;
+                imageGlobals.picmipSpec = 1;
             }
             else if (texMemInMegs >= 190)
             {
-                picmip = 0;
-                picmipBump = 1;
-                picmipSpec = 1;
+                imageGlobals.picmip = 0;
+                imageGlobals.picmipBump = 1;
+                imageGlobals.picmipSpec = 1;
+            }
+            else if (texMemInMegs >= 150)
+            {
+                imageGlobals.picmip = 1;
+                imageGlobals.picmipBump = 1;
+                imageGlobals.picmipSpec = 1;
+            }
+            else if (texMemInMegs >= 130)
+            {
+                imageGlobals.picmip = 1;
+                imageGlobals.picmipBump = 1;
+                imageGlobals.picmipSpec = 2;
+            }
+            else if (texMemInMegs >= 120)
+            {
+                imageGlobals.picmip = 1;
+                imageGlobals.picmipBump = 2;
+                imageGlobals.picmipSpec = 2;
             }
             else
             {
-                picmip = 1;
-                if (texMemInMegs >= 150)
-                {
-                    picmipBump = 1;
-                    picmipSpec = 1;
-                }
-                else
-                {
-                    if (texMemInMegs >= 130)
-                        picmipBump = 1;
-                    else
-                    {
-                        picmipBump = 2;
-                        if (texMemInMegs < 120)
-                            picmip = 2;
-                    }
-                    picmipSpec = 2;
-                }
+                imageGlobals.picmip = 2;
+                imageGlobals.picmipBump = 2;
+                imageGlobals.picmipSpec = 2;
             }
-            imageGlobals.picmip = picmip;
-            imageGlobals.picmipBump = picmipBump;
-            imageGlobals.picmipSpec = picmipSpec;
             if (sysMemInMegs >= 384)
             {
                 if (sysMemInMegs >= 480)
-                    goto setDvars;
-                minPicmip = 1;
+                    minPicmip = 0;
+                else
+                    minPicmip = 1;
             }
         }
+        if (minPicmip)
         {
             changed = false;
-            if (picmip < minPicmip)
+            if (imageGlobals.picmip < minPicmip)
             {
-                picmip = minPicmip;
+                imageGlobals.picmip = minPicmip;
                 changed = true;
             }
-            imageGlobals.picmip = picmip;
             if (imageGlobals.picmipBump < minPicmip)
             {
                 imageGlobals.picmipBump = minPicmip;
@@ -811,14 +809,10 @@ void R_SetPicmip()
                 changed = true;
             }
             if (changed)
-            {
                 ri.Printf(0, "Reducing texture detail based on total system memory of %i MB to improve load times.\n", sysMemInMegs);
-                picmip = imageGlobals.picmip;
-            }
         }
     }
-setDvars:
-    ri.Dvar_SetInt(r_picmip, picmip);
+    ri.Dvar_SetInt(r_picmip, imageGlobals.picmip);
     ri.Dvar_SetInt(r_picmip_bump, imageGlobals.picmipBump);
     ri.Dvar_SetInt(r_picmip_spec, imageGlobals.picmipSpec);
     ri.Printf(0, "Using picmip %i on most textures, %i on normal maps, and %i on specular maps\n", imageGlobals.picmip, imageGlobals.picmipBump, imageGlobals.picmipSpec);
