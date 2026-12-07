@@ -253,12 +253,14 @@ static void RB_TessSunBillboard(float width, float height, GfxColor color)
     }
     float w = width, h = height;
     const D3DMATRIX *matrix = &backEnd.viewProjectionMatrix;
+    // stand-in: dead locals shift sun symbol id mod 8 to match retail v[3] term order
+    float d0 = width, d1 = width, d2 = width, d3 = width, d4 = width;
     const float *sun = ((const GfxSunWorldView *)rgp.world)->sun.sunFxPosition;
     // stand-in: keep 8-byte frame gap between offset[3] and clip[4] for retail 0x64 frame
     struct { float pad[2]; float v[4]; } clipS;
-    for (int component = 0; component < 3; ++component)
-        clipS.v[component] = matrix->m[0][component] * sun[0]
-            + matrix->m[2][component] * sun[2] + matrix->m[1][component] * sun[1];
+    clipS.v[0] = matrix->m[0][0] * sun[0] + matrix->m[2][0] * sun[2] + matrix->m[1][0] * sun[1];
+    clipS.v[1] = matrix->m[0][1] * sun[0] + matrix->m[2][1] * sun[2] + matrix->m[1][1] * sun[1];
+    clipS.v[2] = matrix->m[0][2] * sun[0] + matrix->m[2][2] * sun[2] + matrix->m[1][2] * sun[1];
     clipS.v[3] = matrix->m[2][3] * sun[2] + matrix->m[1][3] * sun[1] + matrix->m[0][3] * sun[0];
     D3DMATRIX identity;
     memcpy(&identity, identityMatrix44, sizeof(identity));
