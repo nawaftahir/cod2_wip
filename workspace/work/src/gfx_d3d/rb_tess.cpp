@@ -80,9 +80,12 @@ extern const dvar_t *r_railCoreWidth;
 #pragma optimize("p", on)
 static int RB_ParticleCloudOriginsMatch(const float *a, const float *b)
 {
-    for (int index = 0; index < 3; ++index)
+    int index = 0;
+    // stand-in: a holds the byte distance from b, for the retail address operand order
+    a = (const float *)((const byte *)a - (const byte *)b);
+    for (; index < 3; ++index)
     {
-        float delta = a[index] - b[index];
+        float delta = *(const float *)((const byte *)&b[index] + (int)a) - b[index];
         if (delta * delta > 0.0000010000001111620804f)
             return 0;
     }
