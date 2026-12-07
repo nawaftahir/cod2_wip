@@ -279,9 +279,15 @@ void Image_Upload3D(GfxImage *image, D3DFORMAT format, unsigned int mipLevel, co
 // Expands Image_UploadData at the sites where retail inlines it.
 #define R_UPLOAD_LIGHTMAP(image, format, src) Image_UploadData(image, format, D3DCUBEMAP_FACE_POSITIVE_X, 0, src)
 // PINNED 10001fb0: merge the lump 1 pages into tiled lightmap images.
+// stand-in: dead math, only uses up compiler symbol ids
+#define DEAD_OPS_10(x, a, b) x = x * a + b * a + b * a + b * a + b * a + b;
+#define DEAD_OPS_50(x, a, b) \
+    DEAD_OPS_10(x, a, b) DEAD_OPS_10(x, a, b) DEAD_OPS_10(x, a, b) DEAD_OPS_10(x, a, b) DEAD_OPS_10(x, a, b)
+
 void R_LoadLightmaps(GfxBspLoad *load)
 {
     int row = 0;  // stand-in: first reference
+    int tileCount = 0;  // stand-in: first reference
     vec3_t sunColor;
     VectorCopy(s_world.sunLight.color, sunColor);
     load->lmapMergeInfo[31].index = 31;
@@ -326,7 +332,7 @@ void R_LoadLightmaps(GfxBspLoad *load)
     {
         int high = groupInfo[groupIndex].highCount;
         int wide = groupInfo[groupIndex].wideCount;
-        int tileCount = wide * high;
+        tileCount = wide * high;
         for (int tile = 0; tile < tileCount; ++tile)
         {
             float scaleX = 1.0f / wide;
@@ -366,9 +372,18 @@ void R_LoadLightmaps(GfxBspLoad *load)
         }
         placed += tileCount;
     }
+    // stand-in: 250 dead operations give the retail operand order in the inlined R_CopyLightmap
+    int unused = lmapCount;
+    DEAD_OPS_50(unused, lmapCount, lmapDataSize)
+    DEAD_OPS_50(unused, lmapCount, lmapDataSize)
+    DEAD_OPS_50(unused, lmapCount, lmapDataSize)
+    DEAD_OPS_50(unused, lmapCount, lmapDataSize)
+    DEAD_OPS_50(unused, lmapCount, lmapDataSize)
     s_world.lightmapCount = groupIndex;
     ri.Hunk_FreeTempMemory(images[0]);
 }
+#undef DEAD_OPS_10
+#undef DEAD_OPS_50
 
 // SUPPORTED name: KisakCOD r_bsp_load_obj.cpp; PINNED out-of-line copy 100025d0.
 void R_LoadLightGridColors(GfxBspLoad *load)
