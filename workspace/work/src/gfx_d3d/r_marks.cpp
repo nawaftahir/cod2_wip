@@ -20,7 +20,7 @@ void R_BoxSurfaces_r(mnode_t *node, const float *mins, const float *maxs,
 int R_MarkFragments(vec3_t *points, const float *origin, vec3_t *axis, float radius,
     int maxPoints, GfxWorldVertex *verts, int maxFragments, GfxMarkFragment *fragments, MaterialHandle markMaterial);
 
-// Name unconfirmed; PINNED 0x100151e0 interpolates all eight clip-point floats.
+// CoD4 name; PINNED 0x100151e0 interpolates all eight clip-point floats.
 static __declspec(noinline) void R_LerpMarkPoints(const ClipPoint *from, const ClipPoint *to, float fraction, ClipPoint *out)
 {
     // retail keeps the Vec2Lerp/Vec3Lerp copies at the head of this object (10015190, 100151b0)
@@ -250,7 +250,7 @@ static int R_AddMarkFragment(ClipPoint (*clipPoints)[9], const vec3_t *normals, 
     return pingPong;
 }
 
-// Name unconfirmed; PINNED 0x10015a20 expands the four corners in both projection directions.
+// CoD4 name; PINNED 0x10015a20 expands the four corners in both projection directions.
 static void R_GetMarkFragmentBounds(const vec3_t *points, const float *axis, float radius, float *mins, float *maxs)
 {
     vec3_t scaledAxis;

@@ -38,18 +38,18 @@ void R_AddCellCullGroups(const GfxCell*,DpvsPlane*,int){++groups;}
 int R_GetFurtherCellList_r(const GfxCell*,const DpvsPlane*,const DpvsPlane*,int,vec3_t [2][128],const GfxCell **list,int count){list[count]=&world.cells[1];return count+1;}
 bool R_PortalBehindAnyPlane(const GfxPortal*,const DpvsPlane*,int){return reject;}bool R_IsPortalOccluded(const GfxPortal*){return false;}
 bool R_ChopPortalAndAddHullPoints(GfxPortal *p,const DpvsPlane*,const DpvsPlane*,int){if(!chop)return false;if(!p->hullPoints){auto *pool=nextFreeHullPoints;assert(pool);nextFreeHullPoints=pool->nextFree;p->hullPoints=pool->points;p->hullPointCount=3;for(int i=0;i<3;++i){p->hullPoints[i][0]=i;p->hullPoints[i][1]=i+1;}}return true;}
-void R_PortalQueuePush(GfxPortal *p){p->writable.isQueued=true;portalQueue[portalQueueCount++].portal=p;++queued;}
-GfxPortal *R_PortalQueuePopMin(){assert(portalQueueCount);auto*p=portalQueue[--portalQueueCount].portal;p->writable.isQueued=false;++popped;return p;}
+void R_EnqueuePortal(GfxPortal *p){p->writable.isQueued=true;portalQueue[portalQueueCount++].portal=p;++queued;}
+GfxPortal *R_NextQueuedPortal(){assert(portalQueueCount);auto*p=portalQueue[--portalQueueCount].portal;p->writable.isQueued=false;++popped;return p;}
 int Com_ConvexHull(vec2_t *points,int n,vec2_t *hull){memcpy(hull,points,n*sizeof(vec2_t));return degenerate?0:n;}
 int R_PortalClipPlanes(DpvsPlane*,int n,const vec3_t *w,DpvsClipChildren *clip){assert(n==3&&w[0][0]==1&&w[0][1]==0&&w[0][2]==1);*clip=childMode;return 0;}
 void R_CullSceneEntities(DpvsPlane*,int){++routed;}void R_AddSkySurfaces(DpvsPlane*,int){++sky;}void R_CullSceneLights(const DpvsPlane*,int){++culled;}
 void R_SetupDpvsForPoint(const GfxViewParms*){++pointSetups;portalNearPlane=nearFar?&nearValue:0;portalFarPlane=nearFar?&farValue:0;}
 void R_SetupDpvsForDir(const GfxViewParms*){++dirSetups;portalNearPlane=portalFarPlane=0;}
-int R_AppendNearFarPlanes(DpvsPlane *p,int n){if(portalNearPlane)p[n++]=*portalNearPlane;if(portalFarPlane)p[n++]=*portalFarPlane;return n;}
+int R_AddNearAndFarClipPlanes(DpvsPlane *p,int n){if(portalNearPlane)p[n++]=*portalNearPlane;if(portalFarPlane)p[n++]=*portalFarPlane;return n;}
 '''+source+r'''
 void RB_ShowLightVisCachePoints(const GfxViewParms*,const DpvsPlane*,int){++logged;}
 void R_AddDebugPolygon(DebugGlobals*,const float *color,int count,const vec3_t*){assert(count==3&&color[0]==0&&color[1]==1&&color[2]==1&&color[3]==.25f);++polygons;}
-int PointInPolygon(const vec3_t*,int,const vec3_t normal,const vec3_t point){assert(normal&&point==dpvsViewOrg);return inside;}
+int WindingContainsCoplanarPoint(const vec3_t*,int,const vec3_t normal,const vec3_t point){assert(normal&&point==dpvsViewOrg);return inside;}
 void reset(GfxCell *cells,GfxPortal *portals){memset(settings,0,sizeof(settings));memset(&dpvsGlob,0,sizeof(dpvsGlob));memset(portals,0,2*sizeof(*portals));world.cells=cells;world.cellCount=2;cells[0]={0,0,portals};cells[1]={1,0,0};for(int i=0;i<2;++i){portals[i].cell=&cells[1];portals[i].plane.coeffs[0]=1;portals[i].plane.coeffs[3]=-1;portals[i].hullAxis[0][0]=1;portals[i].hullAxis[1][2]=1;}allocated.clear();released.clear();visible.clear();allocationCount=occluderSetups=groups=queued=popped=culled=routed=sky=logged=polygons=pointSetups=dirSetups=0;reject=degenerate=false;chop=inside=true;childMode=DPVS_CLIP_CHILDREN;nearFar=0;dpvsViewOrg[0]=dpvsViewOrg[1]=dpvsViewOrg[2]=0;dpvsViewOrg[3]=1;}
 int main(){GfxCell cells[2];GfxPortal portals[2];DpvsPlane planes[6]={};int cases=0;
  for(int limit:{0,1,2})for(int bad=0;bad<2;++bad)for(int debug=0;debug<2;++debug){reset(cells,portals);cells[0].portalCount=2;settings[0].current.integer=limit;settings[9].current.integer=debug;degenerate=bad;dpvsGlob.debug.drawWorld=true;R_VisitPortals(&cells[0],planes,planes,0);assert(queued==2&&popped==2&&!portalQueueCount);assert(!portals[0].hullPoints&&!portals[1].hullPoints);assert(released==std::vector<int>{0}&&allocated==std::vector<int>{0x20000});int done=bad?0:(limit==1?0:limit==2?1:2);assert(visible.size()==(unsigned)(1+done)&&polygons==done*debug);for(auto &p:portals)assert(!p.writable.isQueued&&!p.writable.isAncestor);++cases;}

@@ -84,16 +84,16 @@ int main() {
     const int count=sizeof(vars)/sizeof(vars[0]);
     for(int n:{0,1,2}) {
         assert(R_FloatForKey("angle",7.5f,vars,n)==7.5);vec3_t out={99,99,99};
-        assert(!R_Vec3ForKey("angles","8 9",vars,n,out));
+        assert(!R_VectorForKey("angles","8 9",vars,n,out));
         assert(out[0]==8&&out[1]==9&&out[2]==0);++cases;
     }
     const char *lookups[][2]={{"x","999"},{"VaLuE","1.25"},{"value","9"},{"partial","1 nope"},
         {"empty",0},{"empty","7 8 9"},{"hex","FF804020"}};
     assert(R_FloatForKey("value",0,lookups,7)==1.25);
     assert(R_FloatForKey("empty",6,lookups,7)==6);
-    vec3_t vector;assert(R_Vec3ForKey("partial","0 0 0",lookups,7,vector));
+    vec3_t vector;assert(R_VectorForKey("partial","0 0 0",lookups,7,vector));
     assert(vector[0]==1&&vector[1]==0&&vector[2]==0);
-    assert(!R_Vec3ForKey("empty","4 5 6",lookups,7,vector)&&vector[0]==4&&vector[2]==6);
+    assert(!R_VectorForKey("empty","4 5 6",lookups,7,vector)&&vector[0]==4&&vector[2]==6);
     vec4_t hex;assert(R_Vec4ForKeyHex("hex","00000000",lookups,7,hex));
     assert(hex[0]==1&&fabs(hex[1]-128/255.0f)<1e-7f&&fabs(hex[3]-32/255.0f)<1e-7f);
     bool threw=false;try{R_Vec4ForKeyHex("absent","nope",lookups,7,hex);}catch(Failure&){threw=true;}assert(threw);++cases;
@@ -154,7 +154,7 @@ import copy
 import json
 
 accepted = {
-    '?R_Vec3ForKey@@YAEPBD0PAY01PBDHPAM@Z': (0x10002ed0, 115),
+    '?R_VectorForKey@@YAEPBD0PAY01PBDHPAM@Z': (0x10002ed0, 115),
     '?R_Vec4ForKeyHex@@YAEPBD0PAY01PBDHPAM@Z': (0x10002f50, 192),
 }
 

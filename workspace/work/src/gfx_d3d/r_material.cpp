@@ -381,7 +381,7 @@ int Material_HashName1024(const char *name)
 }
 
 
-// Name unconfirmed; PINNED 10016590/35, used by Material_AllocVertexDecl (inlined in retail).
+// CoD4 name; PINNED 10016590/35, used by Material_AllocVertexDecl (inlined in retail).
 int Material_HashVertexDecl(const MaterialStreamRouting *routingData, int streamCount)
 {
     int hash;
@@ -815,7 +815,7 @@ void Material_Sort()
 
 
 
-// Keep the accepted outlined body; historical name unconfirmed (EAX material, CX slot).
+// Keep the accepted outlined body; CoD4 name (EAX material, CX slot).
 __declspec(noinline) static void Material_Add(Material *material, unsigned short hashIndex)
 {
     Material **slot = &rg.materialHashTable[hashIndex];
@@ -861,7 +861,7 @@ Material *Material_Duplicate(const Material *mtlCopy, const char *name)
 
 
 
-// Name unconfirmed; PINNED 10016fe0/51, failure path of Material_Register (inlined in retail).
+// CoD4 name; PINNED 10016fe0/51, failure path of Material_Register (inlined in retail).
 Material *Material_MakeDefault(const char *name)
 {
     if (!rgp.defaultMaterial)
@@ -948,7 +948,7 @@ Material *Material_RegisterRawImage(const char *name, int imageTrack)
 
 
 
-// Name unconfirmed.
+// CoD4 name.
 Material *Material_Find(const char *name)
 {
     unsigned short hashIndex;
@@ -1023,7 +1023,7 @@ bool R_IsMaterialRefractive(const RefractMaterial *material)
 
 
 
-// PINNED 10017350/71; helper name unconfirmed.
+// PINNED 10017350/71; helper CoD4 name.
 static void Material_LoadBuiltIn(const BuiltInMaterialTable *table, int count)
 {
     for (int index = 0; index < count; ++index)
@@ -1060,7 +1060,7 @@ void Material_Init()
 }
 
 
-// Name unconfirmed; PINNED 10017460/1: an empty function; retail has an uncalled copy.
+// Mac name; PINNED 10017460/1: an empty function; retail has an uncalled copy.
 void Material_FinishLoading()
 {
 }
@@ -1194,7 +1194,7 @@ void Material_ReloadTextures(Material *material)
 }
 
 
-// Name unconfirmed; PINNED 10017710/19 (tail call to Image_UpdatePicmip), retail has an uncalled copy.
+// CoD4 name; PINNED 10017710/19 (tail call to Image_UpdatePicmip), retail has an uncalled copy.
 void Material_UpdatePicmipForTexdef(MaterialTextureDef *texture)
 {
     if (texture->semantic != 5 && texture->u.image)

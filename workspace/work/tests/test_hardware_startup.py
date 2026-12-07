@@ -48,8 +48,8 @@ void hide() {assert(events.back()=="device");++hides;events.push_back("hide");}
 struct {void (*Dvar_SetInt)(const dvar_t*,int);void (*Printf)(int,const char*,...);
     void (*Sys_DirectXFatalError)();void (*Sys_HideSplashWindow)();} ri={set,print,fatal,hide};
 void R_InitSystems() {assert(events.empty()&&dx.device);++systems;events.push_back("systems");}
-bool R_CreateDirect3D() {assert(events.empty()&&!dx.device);++factories;events.push_back("factory");return factoryResult;}
-void R_SetupWindowParms(GfxWindowParms *parms) {
+bool R_PreCreateWindow() {assert(events.empty()&&!dx.device);++factories;events.push_back("factory");return factoryResult;}
+void R_SetWndParms(GfxWindowParms *parms) {
     assert(factories==1);++attempts;events.push_back("setup");
     parms->hwnd=(HWND)0x1234;parms->width=640;parms->height=480;
 }

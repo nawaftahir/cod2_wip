@@ -2144,7 +2144,7 @@ bool Material_RegisterTextureImage(GfxImage **image, byte *base, byte semantic, 
     return *image != 0;
 }
 
-// Name unconfirmed. PINNED 1001bd70 (107 B), uncalled in retail.
+// CoD4 name. PINNED 1001bd70 (107 B), uncalled in retail.
 bool Material_FinishLoadingTexdef(MaterialTextureDef *texture, byte *base, int imageTrack)
 {
     texture->name = Material_RegisterString((const char *)(base + (uintptr_t)texture->name));
@@ -2351,7 +2351,7 @@ bool Material_HasConstant(const Material *material, const char *name)
     return false;
 }
 
-// PINNED 1001c2c0: name unconfirmed.
+// PINNED 1001c2c0: CoD4 name.
 bool Material_HasTexture(const Material *material, const char *name)
 {
     for (int index = 0; index < material->textureCount; ++index)
@@ -2403,7 +2403,7 @@ static bool Material_ValidateTechniqueDx7(const Material *material, const char *
     return true;
 }
 
-// Name unconfirmed.
+// CoD4 name.
 static bool Material_ValidateTechnique(const Material *material, const char *techniqueSetName, const MaterialTechnique *technique)
 {
     int passIndex;
@@ -2507,7 +2507,7 @@ void Material_PreLoadSingleShaderText(const char *name, const char *prefix, GfxC
     cached->textSize = length;
 }
 
-// Name unconfirmed. PINNED 1001c8a0 (45 B), inlined twice into Material_PreLoadAllShaderText.
+// CoD4 name. PINNED 1001c8a0 (45 B), inlined twice into Material_PreLoadAllShaderText.
 void Material_PreLoadShaderTextList(char **names, int count, const char *prefix, GfxCachedShaderText *cached)
 {
     for (int index = 0; index < count; ++index)

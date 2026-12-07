@@ -1,3 +1,5 @@
+**2026-12-07: workspace/work/src builds both DLLs SHA-identical; see STATUS.md. The text below is the 11-05 state.**
+
 # Reconstructed renderer source
 
 **Verified-only snapshots:** [src/](src/README.md). These are actual C++ files,

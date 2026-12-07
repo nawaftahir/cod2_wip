@@ -402,7 +402,7 @@ void R_SyncRenderThread()
 }
 #endif
 
-// Name unconfirmed; PINNED 10020d00/26, retail keeps this out-of-line copy.
+// CoD4 name; PINNED 10020d00/26, retail keeps this out-of-line copy.
 void R_ClearCmdList()
 {
     frontEndDataOut->commands.usedTotal = 0;
@@ -433,7 +433,7 @@ void R_ToggleSmpFrameCmd()
 }
 #endif
 
-// Name unconfirmed; PINNED 10020d20/36, retail keeps this out-of-line copy.
+// CoD4 name; PINNED 10020d20/36, retail keeps this out-of-line copy.
 void R_FreeTempSkinBuffer()
 {
     if (!R_TEMP_SKIN->tempSkinPos)
@@ -510,7 +510,7 @@ static void *R_GrowCommandBuffer(int bytes)
     return R_GetCommandBuffer(lastCmd->id, lastCmd->byteCount + bytes) ? result : 0;
 }
 
-// name unconfirmed: header-only command id 0 (end of list)
+// CoD4 name: header-only command id 0 (end of list)
 void R_AddCmdEndOfList()
 {
     R_GetCommandBuffer(0, sizeof(GfxCmdHeader));
@@ -906,7 +906,7 @@ bool R_LightTweaksModified()
     return changed;
 }
 
-// Name unconfirmed; PINNED out-of-line copy 10021d70/63.
+// CoD4 name; PINNED out-of-line copy 10021d70/63.
 bool R_GpuSyncModified()
 {
     bool changed;

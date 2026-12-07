@@ -62,7 +62,7 @@ unsigned _controlfp(unsigned value,unsigned mask){assert(value==(controlCalls?0x
 const char *DXGetErrorDescription9(HRESULT result){assert(result==resetResult&&result<0&&controlCalls==2);return "reset_error";}
 char *va(const char *format,...){static char buffer[1024];va_list args;va_start(args,format);vsnprintf(buffer,sizeof(buffer),format,args);va_end(args);return buffer;}
 void R_FatalInitError(const char *message){events.push_back(13);errors.push_back(message);if(throwFatal)throw Failure();}
-Bool R_CreateDeviceResources(){assert(!dx.deviceLost&&controlCalls==2);events.push_back(12);if(worldMode==2)rgp.world=&alternate;if(worldMode==3)rgp.world=0;return resourceResult;}
+Bool R_CreateForInitOrReset(){assert(!dx.deviceLost&&controlCalls==2);events.push_back(12);if(worldMode==2)rgp.world=&alternate;if(worldMode==3)rgp.world=0;return resourceResult;}
 void Print(int level,const char *message,...){assert(!level);if(!strcmp(message,"Recovering lost device...\n"))events.push_back(1);else{assert(!strcmp(message,"Finished recovering lost device.\n")&&dx.sunSpriteSamples==sampleValue);events.push_back(20);}}
 void Enum(int type,void (*callback)(XAssetHeader,void *),void *data,int overrides){assert(type==1&&callback==R_OptimizeModel&&!data&&overrides==1);events.push_back(18);}
 struct {void (*Printf)(int,const char *,...);void (*DB_EnumXAssets)(int,void (*)(XAssetHeader,void *),void *,int);} ri={Print,Enum};

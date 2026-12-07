@@ -73,7 +73,7 @@ static const char *R_DescribeFormat(D3DFORMAT format)
     }
 }
 
-// name unconfirmed: fullscreen uses the mode size, windowed the desktop extent
+// CoD4 name: fullscreen uses the mode size, windowed the desktop extent
 void R_GetFrameBufferDepthStencilRes(int *width, int *height)
 {
     if (vidConfig.isFullscreen)
@@ -169,7 +169,7 @@ static inline void R_InitRenderTargetImage(int imageProgId, int width, int heigh
     renderTarget->height = (unsigned short)height;
 }
 
-// name unconfirmed: retail keeps an out-of-line copy at 10022b00/46
+// CoD4 name: retail keeps an out-of-line copy at 10022b00/46
 static inline void R_InitAndTrackRenderTargetImage(int imageProgId, int width,
     int height, D3DFORMAT format, RenderTargetUsage usage, GfxRenderTarget *renderTarget)
 {

@@ -21,7 +21,7 @@ int main() {
     memset(entities,0x5a,sizeof(entities));memset(records,0x39,sizeof(records));
     for(int base=0;base<=2;++base) for(int i=0;i<16;++i) {
         scene.def.entities=entities+base;scene.sceneEnts=records;
-        calls=0;R_UpdateGfxEntityBoundsCmd(entities+base+i);
+        calls=0;R_UpdateXModelBoundsDelayed(entities+base+i);
         assert(calls==1&&observedRecord==records+i&&observedEntity==entities+base+i);
         calls=0;R_UpdateGfxEntityBounds(entities+base+i);
         assert(calls==1&&observedRecord==records+i&&observedEntity==entities+base+i);

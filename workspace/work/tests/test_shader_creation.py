@@ -100,7 +100,7 @@ int main() {
         compileCalls=deviceCalls=fpCalls=allocations=0;warnings.clear();prints.clear();
         cached=scenario!=0;hasCode=scenario!=2;hasConstants=scenario!=3;hasMessages=scenario%2;
         compileResult=scenario==1?-1:0;deviceResult=scenario==4?-2:0;
-        MaterialShader *shader=Material_CreateShader(expectedName.c_str(),type,version);
+        MaterialShader *shader=Material_LoadShader(expectedName.c_str(),type,version);
         if(!cached) {assert(!shader&&compileCalls==0&&warnings.size()==1);}
         else {
             assert(compileCalls==1&&fpCalls==3&&messageBuffer.releases==int(hasMessages));

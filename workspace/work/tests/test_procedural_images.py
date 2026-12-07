@@ -121,7 +121,7 @@ int main() {
     }
     for(int subMap:{0,1,19}) {
         reset();resolution=32;userExpected=subMap;
-        Image_GenerateLightGridWeights(&image,subMap);
+        Image_LoadLightGridWeights(&image,subMap);
         assert(pixelCalls==6144&&uploads.size()==6);++cases;
     }
     reset();resolution=64;userExpected=0;allocations=frees=0;

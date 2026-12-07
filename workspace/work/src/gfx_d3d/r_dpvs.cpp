@@ -50,7 +50,7 @@ inline float R_DpvsPlaneDistToPoint(const DpvsPlane *plane, const float *point)
     return DotProduct(plane->coeffs, point) + plane->coeffs[3];
 }
 
-// Name unconfirmed; PINNED out-of-line copy 10005cd0.
+// CoD4 name; PINNED out-of-line copy 10005cd0.
 inline float R_DpvsPlaneMinSignedDistToBox(const DpvsPlane *plane, const float *bounds)
 {
     float dist = *(const float *)((const byte *)bounds + plane->side[1]) * plane->coeffs[1];
@@ -60,7 +60,7 @@ inline float R_DpvsPlaneMinSignedDistToBox(const DpvsPlane *plane, const float *
     return dist;
 }
 
-// Name unconfirmed; PINNED out-of-line copy 10005d00.
+// CoD4 name; PINNED out-of-line copy 10005d00.
 inline float R_DpvsPlaneMaxSignedDistToBox(const DpvsPlane *plane, const float *bounds)
 {
     float dist = *(const float *)((const byte *)bounds + 12 - plane->side[0]) * plane->coeffs[0];
@@ -93,7 +93,7 @@ union GfxHullPointsPool
 };
 int Com_ConvexHull(vec2_t *points, int pointCount, vec2_t *hull);
 
-// PINNED caller 0x10009770 uses a plane at 0x101ce588; historical name unconfirmed.
+// PINNED caller 0x10009770 uses a plane at 0x101ce588; CoD4 name.
 // PINNED 1.0 view origin/direction is at 0x101ce5d0, homogeneous component at +12.
 
 double R_FurthestPointOnWinding(const vec3_t *points, int pointCount, const float *plane);
@@ -1429,7 +1429,7 @@ GfxPortal *R_NextQueuedPortal()
     return top;
 }
 
-// Names unconfirmed; PINNED out-of-line copies 100098c0 and 10009900, no direct callers in retail.
+// CoD4 names; PINNED out-of-line copies 100098c0 and 10009900, no direct callers in retail.
 GfxHullPointsPool *R_AllocHullPoints()
 {
     GfxHullPointsPool *pool = nextFreeHullPoints;
@@ -1475,7 +1475,7 @@ void R_AddVertToPortalHullPoints(GfxPortal *portal, const float *v)
     ++portal->hullPointCount;
 }
 
-// Name unconfirmed; PINNED out-of-line copy at 10009a10, no direct callers in retail.
+// CoD4 name; PINNED out-of-line copy at 10009a10, no direct callers in retail.
 bool R_ShouldSkipPortal(const GfxPortal *portal, const DpvsPlane *planes, int planeCount)
 {
     if (portal->writable.isAncestor)

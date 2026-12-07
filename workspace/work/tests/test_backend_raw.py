@@ -58,7 +58,7 @@ int main() {
         original.cmd.x=-17;original.cmd.y=23;original.cmd.w=641;original.cmd.h=-19;original.cmd.cols=cols;original.cmd.rows=rows;original.cmd.data=input;wanted=original.cmd;
         GfxRenderCommandExecState state={&original,1,{&original,&alternate}};live=&state;
         dx.device=&first;dx.renderTargets[0].colorSurface=&target0;locks=alwaysfails=0;events.clear();pitch=cols*4+padding;
-        if(command)RB_StretchRawCmd(&state);else RB_DrawRawSurface(wanted.x,wanted.y,wanted.w,wanted.h,cols,rows,input);
+        if(command)RB_StretchRawCmd(&state);else RB_StretchRaw(wanted.x,wanted.y,wanted.w,wanted.h,cols,rows,input);
         std::vector<int> expected={0};byte bytes[512];memset(bytes,0xa5,sizeof(bytes));
         if(createResult>=0){
             for(int i=0;i<=retryCount;++i){expected.push_back(1);expected.push_back(2);}expected.push_back(3);expected.push_back(4);expected.push_back(5);

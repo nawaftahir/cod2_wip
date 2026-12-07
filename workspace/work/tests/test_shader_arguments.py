@@ -5,7 +5,7 @@ import tempfile
 
 work = Path(__file__).resolve().parents[1]
 text = (work / 'src/gfx_d3d/r_material_load_obj.cpp').read_text()
-source = text[text.index('Bool Material_FindScalarSamplerSource('):text.index('// PINNED 10019400:')]
+source = text[text.index('Bool Material_DefaultSamplerSourceFromTable('):text.index('// PINNED 10019400:')]
 source += text[text.index('// PINNED 10019e10:'):text.index('// PINNED 1001a160:')]
 header = (work / 'src/gfx_d3d/r_material_state_tables.h').read_text()
 header = header[:header.index('// PINNED PC 1.0 material state names')]
@@ -48,7 +48,7 @@ int main() {
         int expected=!strcmp(name,"eyePosition")?139:!strcmp(name,"ambientColor")?158:!strcmp(name,"filterTap")?163:
             !strcmp(name,"worldMatrix")?(matrixClass==3?190:188):!strcmp(name,"lightPosition1")?132:777;
         MaterialShaderArgument arg={0x1234,0x5678,{}};arg.u.codeConst={777,7,9};
-        assert(Material_FindDefaultConstantSource(name,&routing,&arg)==(expected!=777));
+        assert(Material_DefaultConstantSource(name,&routing,&arg)==(expected!=777));
         assert(arg.type==1&&arg.dest==0x5678&&arg.u.codeConst.index==expected);
         assert(arg.u.codeConst.firstRow==(expected==777?7:0));
         assert(arg.u.codeConst.rowCount==(expected==777?9:4));
@@ -78,7 +78,7 @@ int main() {
         const char *cursor="";expectedText=&cursor;tokens={"="};position=warnings=ungets=constantCalls=samplerCalls=0;parseResult=result;
         bool sampler=kind==10||kind==12||kind==13||kind==14,supported=sampler||kind==3;
         MaterialShaderArgument arg={0x1234,0x5678,{}};arg.u.codeConst={777,7,9};
-        assert(Material_ParseShaderArgument(&cursor,&routing,&arg)==(supported&&result));
+        assert(Material_ParseArgumentSource(&cursor,&routing,&arg)==(supported&&result));
         assert(constantCalls==(kind==3)&&samplerCalls==sampler&&warnings==!supported);
         assert(routing.firstElem==0&&routing.elemCount==(cls==1?4:1));
         assert(arg.type==0x1234&&arg.dest==0x5678&&arg.u.codeConst.index==777);
@@ -87,7 +87,7 @@ int main() {
         type={uint16_t(cls),uint16_t(kind),0,0,4};routing.name=kind==3?"worldMatrix":"lightmapSamplerR";routing.firstElem=99;routing.elemCount=88;
         MaterialShaderArgument arg={0x1234,0x5678,{}};arg.u.codeConst={777,7,9};
         bool sampler=kind==10||kind==12||kind==13||kind==14;
-        assert(Material_DefaultShaderArgument(routing.name,&routing,&arg)==(kind==3||sampler));
+        assert(Material_DefaultArgumentSource(routing.name,&routing,&arg)==(kind==3||sampler));
         assert(routing.firstElem==0&&routing.elemCount==(cls==1?4:1));
         assert(arg.type==(kind==3?1:sampler?3:0x1234)&&arg.dest==0x5678);
         if(kind==3)assert(arg.u.codeConst.index==(cls==3?190:188)&&arg.u.codeConst.firstRow==0&&arg.u.codeConst.rowCount==4);

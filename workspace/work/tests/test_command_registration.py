@@ -21,7 +21,7 @@ names = []
 for ins in decoder.disasm(retail.get_data(0x52c0,151),0x100052c0):
     if ins.mnemonic=='push' and ins.op_str.startswith('0x1019'):
         names.append(retail.get_string_at_rva(int(ins.op_str,16)-0x10000000).decode())
-callbacks = ['R_ScreenShot_f','R_ScreenShotJpeg_f','R_ImageList_f','R_ApplyPicmip_f','Material_ReloadTextures_f','R_LoadSun_f','R_SaveSun_f','R_StaticModelCacheStats_f','R_StaticModelCacheFlush_f']
+callbacks = ['R_Cmd_Screenshot','R_Cmd_ScreenshotJpeg','R_ImageList_f','R_Cmd_ApplyPicmip','R_Cmd_ReloadMaterialTextures','R_Cmd_LoadSun','R_Cmd_SaveSun','R_StaticModelCacheStats_f','R_StaticModelCacheFlush_f']
 assert len(names)==len(callbacks)==9
 program = r'''
 #include <cassert>

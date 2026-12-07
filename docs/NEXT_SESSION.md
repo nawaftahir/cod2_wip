@@ -1,3 +1,5 @@
+# DONE 2026-12-07: both DLLs SHA-identical, see STATUS.md. Below is history.
+
 # Update 2026-12-04 (evening, gfx/13-l5 Claude)
 HEAD 7b8c23770 clean: 1.3 1853576 (99.897%), 1.0 1849485 (99.897%). Paid: R_BlendSkinPosition helper/twin split (+12 both), R_LoadLightGridColors split (+10 both). New lever in KNOWLEDGE (copy vs twin split + labelled dead call). Dead today (TRIED 12-04): occluder/edge-plane/gaussian/copy-lightmap/sampler twins, 1/1024 pool via divide, SkinSceneDObj boneMatrix fetch shapes. Prompt for next session: docs/NEXT_PROMPT.md.
 

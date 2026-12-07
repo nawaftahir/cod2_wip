@@ -52,7 +52,7 @@ void *Allocate(int size) {
     return buffers[allocations++];
 }
 struct {void *(*Hunk_AllocInternal)(int);} ri={Allocate};
-void R_InitFrameBackendData() {
+void R_ToggleSmpFrame() {
     assert(allocations==2&&!frontEndDataOut);++frameInits;
     frontEndDataOut=&s_backEndData;
 }

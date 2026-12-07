@@ -63,7 +63,7 @@ void Image_TrackTexture(GfxImage *im,int flags,int format,int w,int h,int d) {
  assert(w==(unsigned short)a.w && h==(unsigned short)a.h);events.push_back(3);
 }
 Surface *Image_GetSurface(GfxImage *im) { assert(im->id==textures.back().id);events.push_back(4);return &color; }
-Surface *R_GetOrCreateDepthStencil() { ++depthCalls;events.push_back(5);return &depth; }
+Surface *R_AssignSingleSampleDepthStencilSurface() { ++depthCalls;events.push_back(5);return &depth; }
 void Image_TrackFullscreenTexture(GfxImage *im,int picmip,int format) {
  auto a=textures.back();assert(im->id==a.id && format==a.format && (picmip==0 || picmip==2));events.push_back(6);
 }

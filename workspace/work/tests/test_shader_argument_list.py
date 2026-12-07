@@ -48,7 +48,7 @@ void Com_SetScriptWarningPrefix(const char *prefix) { prefixes.push_back(prefix)
 void Com_SkipRestOfLine(const char **text) { assert(text==expectedText);while(position<tokens.size()&&tokens[position++]!="EOL"){} }
 void Com_Printf(const char *format,...) { assert(!strcmp(format,"  %s\n")||!strcmp(format,"%i constant(s) were undefined\n"));++undefinedPrints; }
 int testPrintf(const char *format,...) { assert(!strcmp(format,"*WARNING*: constant '%s' is not used by shader '%s'\n"));++unknownPrints;return 0; }
-Bool Material_ParseShaderArgument(const char **text,ShaderConstantRouting *routing,MaterialShaderArgument *arg) {
+Bool Material_ParseArgumentSource(const char **text,ShaderConstantRouting *routing,MaterialShaderArgument *arg) {
     ++parseCalls;
     assert(routing->constantInfo==&blob.info[(arg->dest-2)/3]);
     assert((void*)routing->typeInfo==&blob.types[(arg->dest-2)/3]);
@@ -57,7 +57,7 @@ Bool Material_ParseShaderArgument(const char **text,ShaderConstantRouting *routi
     arg->type=(!strcmp(value,"sun")||!strcmp(value,"scene"))?3:1;
     arg->u.codeSampler=!strcmp(value,"sun")?14:!strcmp(value,"scene")?15:77;return 1;
 }
-Bool Material_DefaultShaderArgument(const char *name,ShaderConstantRouting *,MaterialShaderArgument *arg) {
+Bool Material_DefaultArgumentSource(const char *name,ShaderConstantRouting *,MaterialShaderArgument *arg) {
     ++defaultCalls;if(strncmp(name,"auto",4))return 0;
     arg->type=1;arg->u.codeSampler=88;return 1;
 }

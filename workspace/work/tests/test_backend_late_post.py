@@ -51,11 +51,11 @@ int main(){int cases=0;
   float r[2];int first=RB_GetGlowRadii(r);float x=sky||bloom?a:0,y=sky||bloom?b:0;bool swap=y!=0&&(x==0||x>y);assert(first==int(swap)&&r[0]==(swap?y:x)&&r[1]==(swap?x:y));++cases;
  }
  for(float radius:{0.5f,1.0f,3.0f,8.0f}){
-  reset();RB_DrawBlur(radius);assert(gaussians==1&&gaussianRadius==(radius<3?3:radius));assert(draws.size()==1&&draws[0].image==images+8&&draws[0].material==rgp.feedbackBlendMaterial);unsigned alpha=radius<3?(unsigned)lrintl((long double)(radius/3*255)+1.0L/(1u<<30)):255;assert(draws[0].color==((alpha<<24)|0xffffff));++cases;
+  reset();RB_BlurScreen(radius);assert(gaussians==1&&gaussianRadius==(radius<3?3:radius));assert(draws.size()==1&&draws[0].image==images+8&&draws[0].material==rgp.feedbackBlendMaterial);unsigned alpha=radius<3?(unsigned)lrintl((long double)(radius/3*255)+1.0L/(1u<<30)):255;assert(draws[0].color==((alpha<<24)|0xffffff));++cases;
  }
  for(int debug:{0,1,2})for(bool dz:{false,true})for(bool shadow:{false,true})for(int mode:{2,3}){
   reset();vars[0].current.integer=mode;vars[3].current.integer=debug;vars[13].current.enabled=dz;vars[14].current.enabled=shadow;float saved[4];memcpy(saved,backEnd.codeConsts[27],16);
-  RB_DrawPostDebug();assert(!memcmp(saved,backEnd.codeConsts[27],16));int expected=debug==1?4:mode==2?0:debug==2?4:dz||shadow?1:0;assert(draws.size()==(unsigned)expected);
+  RB_DrawDebugPostEffects();assert(!memcmp(saved,backEnd.codeConsts[27],16));int expected=debug==1?4:mode==2?0:debug==2?4:dz||shadow?1:0;assert(draws.size()==(unsigned)expected);
   if(debug==1){assert(draws[0].color==0xffff0000&&draws[1].color==0xff00ff00&&draws[2].color==0xff0000ff&&draws[3].material==rgp.frameAlphaDebugMaterial);}
   if(mode==3&&debug==2)for(int i=0;i<4;++i){assert(draws[i].image==images+3);for(int c=0;c<4;++c)assert(draws[i].c27[c]==float(i==c));}
   if(mode==3&&debug==0&&dz){unsigned bits;memcpy(&bits,&draws[0].c27[0],4);assert(draws[0].image==images+6&&bits==0x3a83126f);}
@@ -69,7 +69,7 @@ int main(){int cases=0;
   reset();mutation=change;packet={{26,12},1};tess.indexCount=3;vars[1].current.enabled=0;GfxRenderCommandExecState state={&packet,1,{&packet,&alternate}};live=&state;
   RB_ApplyLatePostEffectsCmd(&state);assert(state.cmd==(const byte*)&alternate+24);assert(targets.back()==(change==1?7:5)&&state.stackPos==1&&state.retCmd[0]==&packet);++cases;
  }
- reset();dx.renderTargets[6].colorSurface=0;RB_DrawFloatZDebug();assert(draws.empty());++cases;
+ reset();dx.renderTargets[6].colorSurface=0;RB_ShowFloatZDebug();assert(draws.empty());++cases;
  printf("PASS: %d real late-post cases, glow ordering, filter/clamp alpha, debug precedence/constant restoration, effect gates and callback/cursor timing\n",cases);
 }
 '''

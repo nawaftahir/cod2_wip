@@ -78,7 +78,7 @@ int main() {
         }
         R_ComputeOutdoorBounds(&world);
         assert(!memcmp(expected,outdoorGlob.bbox,sizeof(expected)));
-        R_ComputeOutdoorScale();R_ComputeOutdoorLookupMatrix(&world);
+        Outdoor_UpdateTransforms();Outdoor_SetRendererOutdoorLookupMatrix(&world);
         assert(world.guard==0x12345678);
         for(int axis=0;axis<3;++axis) {
             float range=expected[1][axis]-expected[0][axis];
@@ -100,7 +100,7 @@ int main() {
     outdoorGlob.bbox[0][2]=-50;outdoorGlob.bbox[1][2]=300;
     for(float fraction:{-.5f,0.0f,.25f,1.0f,1.5f,nan}) {
         fractionInput=fraction;xExpected=31;yExpected=-19;traceCalls=0;
-        float result=R_OutdoorTraceHeight(xExpected,yExpected);
+        float result=Outdoor_TraceHeightInWorld(xExpected,yExpected);
         float want=301.0f+(-51.0f-301.0f)*fraction;
         assert(traceCalls==1&&(std::isnan(want)?std::isnan(result):result==want));++cases;
     }

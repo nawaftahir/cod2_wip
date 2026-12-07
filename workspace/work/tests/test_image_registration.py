@@ -52,9 +52,9 @@ void Image_GenerateSolidColor(GfxImage *image,byte r,byte g,byte b,byte a) {
     else {assert(!strcmp(expectedName,"$identitynormalmap")&&b==255&&g==128&&r==128&&a==128);mark(image,3);}
 }
 void Image_GenerateSpecularity(GfxImage *i){mark(i,4);}
-void R_CreateOutdoorImage(GfxImage *i){mark(i,5);}
+void R_GenerateOutdoorImage(GfxImage *i){mark(i,5);}
 void Image_LoadLightmapWeights(GfxImage *i){mark(i,6);}
-void Image_GenerateLightGridWeights(GfxImage *i,int sub){assert(sub==(!strcmp(expectedName,"$lightgridweights1")));mark(i,7+sub);}
+void Image_LoadLightGridWeights(GfxImage *i,int sub){assert(sub==(!strcmp(expectedName,"$lightgridweights1")));mark(i,7+sub);}
 void Image_GenerateWaterColor(GfxImage *i,byte r,byte g,byte b){assert(b==77&&g==64&&r==51);mark(i,9);}
 void Image_GenerateSunHalfAngle(GfxImage *i){mark(i,10);}
 void Com_Printf(const char *format,...) {

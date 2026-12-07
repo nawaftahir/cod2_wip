@@ -88,7 +88,7 @@ static bool R_ShadowCandidatePred(const ShadowCandidate &a, const ShadowCandidat
 }
 
 // PINNED 10027930/839: a new empty group still selects/clears its receiver target.
-// Name unconfirmed; PINNED out-of-line copy 10027190/27.
+// CoD4 name; PINNED out-of-line copy 10027190/27.
 void R_EmitShadowCookieSurfs(GfxDrawSurf *drawSurfs, int drawSurfCount, MaterialTechniqueType technique)
 {
     qsortDrawSurfs(drawSurfs, drawSurfCount);
@@ -468,7 +468,7 @@ void R_BuildShadowCookieList(const GfxViewParms *viewParms, const ShadowCandidat
 
 #pragma optimize("p", on)
 
-// Name unconfirmed; PINNED 100280e0/59: retail keeps this copy, inlined in R_GenerateSceneCommands.
+// Mac name; PINNED 100280e0/59: retail keeps this copy, inlined in R_GenerateSceneCommands.
 void R_GenerateShadowCookies(const GfxViewParms *viewParms, ShadowCookieList *shadows)
 {
     ShadowCandidate candidates[24];

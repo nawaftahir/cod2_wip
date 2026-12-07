@@ -118,7 +118,7 @@ float R_OutdoorTexelToWorld(int axis, int texel)
     return ((float)texel + 0.5f - outdoorGlob.add[axis]) * outdoorGlob.invScale[axis];
 }
 
-// Name unconfirmed; PINNED 100208b0/77, no retail callers.
+// CoD4 name; PINNED 100208b0/77, no retail callers.
 int Outdoor_TransformToTextureClamped(int axis, float world)
 {
     return I_clamp(I_ffloor(world * outdoorGlob.scale[axis] + outdoorGlob.add[axis]),

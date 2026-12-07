@@ -26,7 +26,7 @@ int Device::TestCooperativeLevel(){events.push_back(1);return cooperative;}
 int Device::Clear(int n,const void *r,int flags,int color,float z,int stencil){assert(n==0&&!r&&flags==1&&color==0&&z==0&&stencil==0);assert(dx.inScene);++clears;events.push_back(6);if(clears==2)alwaysfails=0;return -1;}
 int Device::EndScene(){assert(dx.inScene);++ends;events.push_back(10);if(ends==2)alwaysfails=0;return -1;}
 Bool R_RecoverLostDevice(){events.push_back(2);if(recovery)dx.deviceLost=0;return (Bool)recovery;}
-void RB_UpdateBackendDvars(){events.push_back(3);if(mutation==1)backEndData=frames+1;}
+void RB_UpdateBackEndDvarOptions(){events.push_back(3);if(mutation==1)backEndData=frames+1;}
 void RB_BeginScene(){events.push_back(4);dx.inScene=1;}
 void RB_TouchAllImages(){events.push_back(5);}
 void RB_UpdateViewport(){events.push_back(7);backEnd.viewportIsDirty=0;}
@@ -38,7 +38,7 @@ void RB_TestFill(){events.push_back(13);if(mutation==2)r_testFill=vars+4;}
 void RB_TestTransform(){events.push_back(14);}
 void set(const dvar_t *v,int value){assert(value==0&&(v==r_testFill||v==r_testTransform));events.push_back(15);const_cast<dvar_t*>(v)->current.integer=0;}
 struct {void(*Dvar_SetInt)(const dvar_t*,int);}ri={set};
-void R_FinishGpuFence(){events.push_back(16);}void R_InsertGpuFence(){events.push_back(17);}
+void RB_FinishGpuFence(){events.push_back(16);}void R_InsertGpuFence(){events.push_back(17);}
 #define R_DX_CALL(call) do {call;} while(alwaysfails)
 '''+controls+r'''
 void probe(GfxRenderCommandExecState *state){assert(state->stackPos==0||state->stackPos==1);++dispatches;events.push_back(20+state->stackPos);const byte *p=(const byte*)state->cmd;state->cmd=p+((const GfxCmdHeader*)p)->byteCount;}

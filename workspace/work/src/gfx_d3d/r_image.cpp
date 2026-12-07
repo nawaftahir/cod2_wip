@@ -540,7 +540,7 @@ void Image_PicmipForSemantic(unsigned char semantic, Picmip *picmip)
     picmip->platform[0] = (unsigned char)picmipUsed;
 }
 
-/* Name unconfirmed (role of KisakCOD R_RebuildLostImage); PINNED 1000d0f0/74.
+/* CoD4 name (role of KisakCOD R_RebuildLostImage); PINNED 1000d0f0/74.
    Category 5 is the dynamic water texture; Image_BuildWaterMap is inlined here. */
 void R_RebuildLostImage(GfxImage *image)
 {

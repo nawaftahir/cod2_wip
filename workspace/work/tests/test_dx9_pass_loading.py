@@ -90,7 +90,7 @@ int main() {
     const char *text="input";int cases=0;
     for(const char *name : {"position","normal","color","texcoord","bad"})for(int i : {-1,0,1,7,8,254,INT_MIN,INT_MAX}) {
         setup(&text);tokens={"[",std::to_string(i),"]"};byte dest=0xcc;
-        Bool result=Material_ParseStreamDestination(&text,name,&dest);
+        Bool result=Material_StreamDestForName(&text,name,&dest);
         if(!strcmp(name,"position"))assert(result&&dest==0&&cursor==0);
         else if(!strcmp(name,"normal"))assert(result&&dest==1&&cursor==0);
         else if(!strcmp(name,"bad"))assert(!result&&dest==0xcc&&warnings.size()==1);
@@ -100,7 +100,7 @@ int main() {
     }
     for(const char *name : {"position","normal","color","tangent","binormal","texcoord","bad"}) {
         setup(&text);tokens={"[","1","]"};byte src=0xcc;
-        Bool result=Material_ParseStreamSource(&text,name,&src);
+        Bool result=Material_StreamSourceForName(&text,name,&src);
         const char *names[]={"position","normal","color","tangent","binormal","texcoord","bad"};
         const int codes[]={0,1,2,6,5,4,-1};int j=0;while(strcmp(name,names[j]))++j;
         assert(result==(codes[j]>=0));if(result)assert(src==codes[j]);else assert(src==0xcc);

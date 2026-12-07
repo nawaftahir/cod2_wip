@@ -1751,7 +1751,7 @@ void RB_SetGammaRamp(const GfxGammaRamp *gammaTable)
 	dx.device->SetGammaRamp(dx.targetWindowIndex, 0, &ramp);
 }
 
-// Name unconfirmed; PINNED out-of-line copy 10030840.
+// CoD4 name; PINNED out-of-line copy 10030840.
 unsigned char RB_UsingBlur(float blurRadius)
 {
     return r_rendererInUse->current.integer != 2
@@ -1815,7 +1815,7 @@ static void RB_BlurShadowCookieCmd(GfxRenderCommandExecState *state)
     state->cmd = (const byte *)header + header->byteCount;
 }
 
-// Name unconfirmed; PINNED out-of-line copy 10030a20.
+// CoD4 name; PINNED out-of-line copy 10030a20.
 float RB_GetBlurRadius(float blurRadius)
 {
     float blur = r_blur->current.value;
@@ -2399,7 +2399,7 @@ void RB_DrawChar(const Material *material, float x, float y, float w, float h,
     RB_DrawStretchPic(material, x, y, w, h, glyph->s0, glyph->t0, glyph->s1, glyph->t1, color);
 }
 
-// Private name unconfirmed; the PC cursor has one pass and signed time division.
+// CoD4 name; the PC cursor has one pass and signed time division.
 static void RB_DrawCursor(const Material *material, char cursor, float x, float y,
     Font_s *font, float xScale, float yScale, GfxColor color)
 {
@@ -2501,7 +2501,7 @@ void RB_DrawText(const char *text, Font_s *font, float x, float y, GfxColorArg c
     RB_DrawTextWithCursor(text, 0x7fffffff, font, x, y, 1.0f, 1.0f, color, 0, -1, 0);
 }
 
-// Private name unconfirmed; PC 10032890 uses a 16-bit index write cursor.
+// CoD4 name; PC 10032890 uses a 16-bit index write cursor.
 static void RB_DrawCharInSpace(const Material *material, const float *org,
     const float *width, const float *height, const Glyph *glyph, GfxColor color)
 {
@@ -2608,7 +2608,7 @@ void R_InsertGpuFence()
 }
 
 #if GFX_VERSION >= 13
-// 1.3 refexport slot 106, PINNED 10033210; the 1.3 client uses it as the CL_SyncGpu wait limit. Name unconfirmed.
+// 1.3 refexport slot 106, PINNED 10033210; the 1.3 client uses it as the CL_SyncGpu wait limit. Mac name.
 int RB_GpuSyncDelay()
 {
 	return dx.gpuSyncDelay;

@@ -99,15 +99,15 @@ int main(){
   guards();++cases;
  }
  for(float x:{-10.f,0.f,.0009f,.001f,3.f})for(float y:{-20.f,0.f,.0009f,.001f,4.f}){
-  reset();entity.radius[0]=5;entity.radius[1]=7;float up[3]={x,y,99},out[4];RB_ProjectParticleCloudAxis(&entity,up,out);
+  reset();entity.radius[0]=5;entity.radius[1]=7;float up[3]={x,y,99},out[4];RB_CreateParticleCloud2dAxis(&entity,up,out);
   if(x<.001f&&y<.001f)assert(out[0]==5&&out[1]==0&&out[2]==0&&out[3]==7);
   else{double len=hypot((double)x,y),s=5/len;assert(close(out[0],(float)(y*s))&&close(out[1],(float)(-x*s)));assert(close(out[2],(float)(x*(len<5?s:1)))&&close(out[3],(float)(y*(len<5?s:1))));}
   ++cases;
  }
  reset();float in[3]={1,1,1},out[3];view.viewMatrix.m[0][0]=1048576;view.viewMatrix.m[1][0]=-1048576;view.viewMatrix.m[2][0]=ldexpf(1.f,-64);
- RB_RotateParticleCloudDirection(in,out);assert(out[0]==0);++cases;
+ RB_Vec3DirWorldToView(in,out);assert(out[0]==0);++cases;
  reset();for(int r=0;r<3;++r)for(int c=0;c<3;++c)view.viewMatrix.m[r][c]=(float)(r*3+c+1);
- RB_RotateParticleCloudDirection(in,&view.viewMatrix.m[0][1]);
+ RB_Vec3DirWorldToView(in,&view.viewMatrix.m[0][1]);
  assert(view.viewMatrix.m[0][1]==12&&view.viewMatrix.m[0][2]==15&&view.viewMatrix.m[0][3]==18);++cases;
 
  for(int n=0;n<256;++n){

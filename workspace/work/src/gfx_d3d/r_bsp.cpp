@@ -69,7 +69,7 @@ void R_ResetSunLightParseParams()
 
 void R_InterpretSunLightParseParamsIntoLights(SunLightParseParams *sunParse, GfxLight *sunLight);
 
-// name unconfirmed: reads the r_lightTweak dvars into a parse block
+// CoD4 name: reads the r_lightTweak dvars into a parse block
 // SUPPORTED name: KisakCOD r_bsp.cpp; PINNED 10001290.
 static void R_GetNormalizedColorFromDvar(const dvar_t *dvar, float *outVec)
 {

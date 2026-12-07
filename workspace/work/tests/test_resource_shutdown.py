@@ -101,13 +101,13 @@ int main() {
         if(hardware) {
             if(dx.windowCount){expected.push_back(300);if(windowResult)expected.push_back(301);after.windows[0].hwnd=0;}
             after.windowCount=0;expected.push_back(44);expected.push_back(43);after.device=0;after.d3d9=0;
-            R_ShutdownHardware();
+            R_ShutdownDirect3D();
         } else R_ReleaseForShutdownOrReset();
         assert(events==expected&&!memcmp(&dx,&after,sizeof(dx))&&!memcmp(sunAfter,sunFlareState,sizeof(sunAfter)));
         assert(!alwaysfails);++cases;
     }
     memset(&dx,0,sizeof(dx));dx.dynamicIndexBufferPool[0].buffer=&refs[28];
-    throwId=28;bool threw=false;try{R_ReleaseDynamicBuffers();}catch(Failure &){threw=true;}
+    throwId=28;bool threw=false;try{R_DestroyDynamicBuffers();}catch(Failure &){threw=true;}
     assert(threw&&dx.dynamicIndexBufferPool[0].buffer==&refs[28]);
     printf("PASS: %d actual shutdown/reset routes, shared PC layouts, release order, aliases, optional resources, Win32 reloads and untouched state; normal retry flag only\n",cases);
 }

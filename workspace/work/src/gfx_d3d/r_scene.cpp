@@ -771,7 +771,7 @@ int R_SceneDynamicShadowsEnabled()
     return 0;
 }
 
-// Name unconfirmed; PINNED 10024600/5, uncalled forward to qsortDrawSurfs.
+// Mac name; PINNED 10024600/5, uncalled forward to qsortDrawSurfs.
 void R_SortDrawSurfs(GfxDrawSurf *drawSurfs, int drawSurfCount)
 {
     qsortDrawSurfs(drawSurfs, drawSurfCount);

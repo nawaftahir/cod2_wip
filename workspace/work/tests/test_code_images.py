@@ -4,7 +4,7 @@ import subprocess
 import tempfile
 
 text = (Path(__file__).resolve().parents[1] / 'src/gfx_d3d/rb_shade.cpp').read_text()
-start = text.index('static void RB_GetCodeImage(')
+start = text.index('static void RB_GetTextureFromCode(')
 source = text[start:text.index('\nextern const dvar_t *r_colorMap', start)]
 program = r'''
 #include <cassert>
@@ -49,25 +49,25 @@ int main() {
     const int expected[]={1,0,2,3,32,5,6,7,35,36,37,38,14,41,11,12,34,39,40,0,33,16,31,30,-1,-1};
     for(int code=0;code<26;++code) {
         GfxImage *out=images+47;byte state=0xfe;overrides=0;
-        RB_GetCodeImage(code,&out,&state);
+        RB_GetTextureFromCode(code,&out,&state);
         assert(out==(expected[code]<0?nullptr:images+expected[code]));
         int want=code<3?1:code==4?0x72:code==16?0x43:code==17?70:code==18?71:code==21?0x31:code>=24?0:0x32;
         assert(state==want&&overrides==(code>=8&&code<=11));
     }
     for(int type=0;type<5;++type)for(int flags:{0,0x100})for(bool on:{false,true}) {
         entity.reType=type;entity.renderFx=flags;enabled.current.enabled=on;
-        GfxImage *out;byte state;RB_GetCodeImage(19,&out,&state);
+        GfxImage *out;byte state;RB_GetTextureFromCode(19,&out,&state);
         assert(out==((on&&(type>2||(flags&0x100)))?images+13:rgp.whiteImage)&&state==0x32);
     }
     for(int code:{4,16,20}) {
         rgp.world=nullptr;GfxImage *out=images+47;byte state=0xfe;errorText=nullptr;
-        try { RB_GetCodeImage(code,&out,&state);assert(false); } catch(int) {}
+        try { RB_GetTextureFromCode(code,&out,&state);assert(false); } catch(int) {}
         assert(errorCode==ERR_DROP&&errorText&&out==images+47&&state==0xfe);
     }
     rgp.world=&world;tess.lmapIndex=31;
     for(int code=8;code<=11;++code) {
         GfxImage *out=images+47;byte state=0xfe;
-        try { RB_GetCodeImage(code,&out,&state);assert(false); } catch(int) {}
+        try { RB_GetTextureFromCode(code,&out,&state);assert(false); } catch(int) {}
         assert(errorCode==ERR_FATAL&&out==images+47&&state==0xfe);
     }
 }

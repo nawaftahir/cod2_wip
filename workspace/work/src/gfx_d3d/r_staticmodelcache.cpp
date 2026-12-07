@@ -185,7 +185,7 @@ Bool SMC_GetFreeBlockOfSize(static_model_cache_t *cache, int listIndex)
     return 1;
 }
 
-// PINNED 1002acd0/215; allocation helper name unconfirmed.
+// PINNED 1002acd0/215; allocation helper CoD4 name.
 static GfxStaticModelSurfaceCached *SMC_Allocate(static_model_cache_t *cache, int sizeBits)
 {
     int listIndex = 9 - sizeBits;

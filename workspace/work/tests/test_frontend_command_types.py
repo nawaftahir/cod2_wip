@@ -27,7 +27,7 @@ for address,size,pointer in [(0x402230,18,0x60f160),(0x402260,9,0x60f158),(0x413
     assert ('call','dword ptr ['+hex(pointer)+']') in ops(address,size)
 assert (0x60f15c-0x60f080)//4==55 and (0x60f160-0x60f080)//4==56 and (0x60f158-0x60f080)//4==54
 source = text[text.index('// PINNED 10021bf0'):text.index('int R_BeginDelayedDrawing()')]
-source += text[text.index('// PINNED 10021890'):text.index('void R_AddCmdId9(')]
+source += text[text.index('// PINNED 10021890'):text.index('void R_AddCmdShadowCookie(')]
 source += text[text.index('// PINNED 10022220'):text.index('// Mac command layouts;')]
 program = r'''
 #include <cassert>

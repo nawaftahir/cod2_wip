@@ -354,7 +354,7 @@ void RB_DrawTechnique(int vertDeclType, const GfxDrawPrimArgs *args);
 void RB_BeginSurface(const Material *material, int techType, int lmapIndex);
 
 /* Header-style inline helpers. Retail keeps their out-of-line copies at the head of this
-   object in this order (PINNED 100381f0..10038426); names unconfirmed. */
+   object in this order (PINNED 100381f0..10038426); CoD4 names. */
 inline void Vec4Add(const float *a, const float *b, float *sum)
 {
     sum[0] = a[0] + b[0];

@@ -36,7 +36,7 @@ void RB_ExecuteRenderCommands(const void *p) {
     frontEndDataOut=&frames[1];
 }
 void RB_EndFrame(){events.push_back(6);assert(frontEndDataOut==&frames[1]);}
-void R_InitFrameBackendData(){events.push_back(7);frontEndDataOut=&frames[0];s_cmdList=&frames[0].commands;dx.tempSkinPos=37;dx.tempSkinBuf=&frames[2];}
+void R_ToggleSmpFrame(){events.push_back(7);frontEndDataOut=&frames[0];s_cmdList=&frames[0].commands;dx.tempSkinPos=37;dx.tempSkinBuf=&frames[2];}
 void R_LockSkinnedCache(int type){events.push_back(8);assert(type==1 && !s_debugFrameGlob.restoreSkinnedCache);assert(frontEndDataOut==&frames[mutation==1?2:0]);assert(s_cmdList==&frontEndDataOut->commands);++locks;s_debugFrameGlob.restoreCmdList=&frames[1].commands;s_debugFrameGlob.restoreFrontEndDataOut=&frames[1];}
 void RB_AdaptiveGpuSyncTarget(){events.push_back(1);}
 void R_UnlockSkinnedCache(){events.push_back(2);}

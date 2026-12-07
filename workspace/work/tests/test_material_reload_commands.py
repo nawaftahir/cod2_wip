@@ -53,7 +53,7 @@ Bool Image_LoadFromFile(GfxImage *image) {
 }
 void R_SetPicmip() {++setCalls;imageGlobals.picmip=imageGlobals.picmipBump=imageGlobals.picmipSpec=wanted;}
 Material **R_GetMaterialHashTable(){return table;}
-Material *Material_FindRegistered(const char *name) {assert(!strcmp(name,"requested"));++finds;return hit?&m:0;}
+Material *Material_Find(const char *name) {assert(!strcmp(name,"requested"));++finds;return hit?&m:0;}
 int count(){return argc;}
 const char *arg(int index){assert(index==1);return "requested";}
 void print(int channel,const char *format,...) {
@@ -84,7 +84,7 @@ int main() {
         assert(reloaded.size()==4);for(int i=0;i<4;++i)assert(reloaded[i]==&images[3-i]);++cases;
     }
     for(argc=0;argc<4;++argc)for(int found=0;found<2;++found) {
-        reset();hit=found;changeWhite=true;Material_ReloadTextures_f();
+        reset();hit=found;changeWhite=true;R_Cmd_ReloadMaterialTextures();
         if(argc!=2)assert(!finds&&!binds&&reloaded.empty()&&prints.size()==1&&prints[0]=="Usage: reloadmaterialtextures <materialname>\n");
         else if(!hit)assert(finds==1&&!binds&&reloaded.empty()&&prints.size()==1&&prints[0]=="ReloadMaterialTextures: Material 'requested' is not currently loaded.\n");
         else assert(finds==1&&binds==16&&prints.empty()&&reloaded.size()==4);
@@ -94,7 +94,7 @@ int main() {
         reset();failLoad=fail;
         for(auto &image:images)image.noPicmip=fixed;
         table[0]=table[1023]=&m;bool caught=false;
-        try{R_ApplyPicmip_f();}catch(const std::runtime_error&){caught=true;}
+        try{R_Cmd_ApplyPicmip();}catch(const std::runtime_error&){caught=true;}
         bool changes=fixed||wanted!=1;assert(setCalls==1&&caught==bool(changes&&fail));
         if(!changes)assert(!releases&&!loads&&!errors&&images[0].picmip.platform[1]==99);
         else if(fail)assert(releases==1&&loads==1&&errors==1);

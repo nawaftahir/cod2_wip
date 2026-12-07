@@ -58,7 +58,7 @@ int main() {
     for(const char *name:{"nested","array","value","missing","VALUE",""}) {
         MaterialShaderArgument argument={0x1234,0x5678,{777}};
         int expected=!strcmp(name,"nested")?29:(!strcmp(name,"value")?17:777);
-        assert(Material_FindScalarSamplerSource(name,sources,&argument)==(expected!=777));
+        assert(Material_DefaultSamplerSourceFromTable(name,sources,&argument)==(expected!=777));
         assert(argument.type==0x1234&&argument.dest==0x5678&&argument.u.codeSampler==expected);
     }
     struct Blob { D3DXSHADER_CONSTANTTABLE table;D3DXSHADER_CONSTANTINFO info[3];char names[3][16]; } blob={};

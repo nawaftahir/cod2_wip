@@ -56,7 +56,7 @@ typedef char occluderSizeCheck[sizeof(GfxOccluder) == 0x24 ? 1 : -1];
 
 // PINNED 10001940: lump element count, never inlined in retail (22 calls).
 
-// Name unconfirmed; PINNED out-of-line copy at 10001900: frustum side offsets from the coefficient signs.
+// CoD4 name; PINNED out-of-line copy at 10001900: frustum side offsets from the coefficient signs.
 void R_SetDpvsPlaneSides(DpvsPlane *plane)
 {
     plane->side[0] = FloatAsInt(&plane->coeffs[0]) > 0 ? 12 : 0;

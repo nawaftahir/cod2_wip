@@ -4,7 +4,7 @@ import subprocess
 import tempfile
 
 text = (Path(__file__).resolve().parents[1] / 'src/gfx_d3d/r_material_load_obj.cpp').read_text()
-source = text[text.index('Bool Material_ParseLiteralVector('):text.index('int Material_TechniqueTypeForName(')]
+source = text[text.index('Bool Material_ParseLiteral('):text.index('int Material_TechniqueTypeForName(')]
 program = r'''
 #include <cassert>
 #include <cstring>
@@ -25,7 +25,7 @@ int main() {
         float literal[4]={9,8,7,6};
         bool known=strlen(type)==6&&!memcmp(type,"float",5)&&type[5]>='1'&&type[5]<='4';
         int n=known?type[5]-'0':0;
-        assert(Material_ParseLiteralVector(&text,token,literal)==known);
+        assert(Material_ParseLiteral(&text,token,literal)==known);
         assert(calls==known&&count==n);
         for(int i=0;i<4;++i)assert(literal[i]==(i<n?i+.25f:(i==3?1.0f:0.0f)));
     }

@@ -514,7 +514,7 @@ static __forceinline void R_FinishCubemapShotCapture(int bufferSize, byte *buffe
         R_GammaCorrect(bufferSize, buffer);
 }
 
-// Name unconfirmed; PINNED 100267b0/46: retail keeps a standalone copy of the TGA header init.
+// CoD4 name; PINNED 100267b0/46: retail keeps a standalone copy of the TGA header init.
 static __forceinline void R_CubemapShotWriteTargaHeader(byte *targa, int resolution)
 {
     memset(targa, 0, 18);
@@ -613,7 +613,7 @@ void R_SaveCubemapShot(const char *filename, int shotIndex, float n0, float n1)
     R_CubemapShotWriteTargaFile(shotIndex, filename, n0, n1);
 }
 
-// Name unconfirmed; PINNED 10026ab0/121: retail keeps a standalone copy.
+// CoD4 name; PINNED 10026ab0/121: retail keeps a standalone copy.
 static __forceinline void R_GetDirForCubemapPixel(int faceIndex, float x, float y, float *dir)
 {
     int shotIndex = faceIndex + 1;

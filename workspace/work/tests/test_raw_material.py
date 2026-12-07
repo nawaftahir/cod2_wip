@@ -61,8 +61,8 @@ int main(){
   raw=def;if(equal==1)raw.textures=(void*)4;if(equal==2)raw.constants=(void*)4;if(equal==3)raw.techniqueSet=(void*)4;
   img.mapType=map;calls.clear();registerCalls=0;
   assert(R_RegisterRawImage("",123,expectedTrack)==&def&&calls.empty());
-  assert(R_RegisterMaterial("",456,expectedTrack)==&def&&!registerCalls);
-  assert(R_RegisterMaterial("raw.jpg",789,expectedTrack)==&registered&&registerCalls==1&&calls.empty());
+  assert(Material_RegisterHandle("",456,expectedTrack)==&def&&!registerCalls);
+  assert(Material_RegisterHandle("raw.jpg",789,expectedTrack)==&registered&&registerCalls==1&&calls.empty());
   Material *result=R_RegisterRawImage("raw.jpg",-99,expectedTrack);
   if(!equal){assert(result==&raw&&calls.empty());}
   else if(!scenario){assert(result==&def&&(calls==std::vector<int>{1,2}));}

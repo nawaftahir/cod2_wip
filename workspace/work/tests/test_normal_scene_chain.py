@@ -43,7 +43,7 @@ void R_AddCmdDrawFullScreenColoredQuad(float s0,float t0,float s1,float t1,const
 void R_AddCmdApplyEarlyPostEffects(){events.push_back(1800);}
 void R_AddCmdApplyLatePostEffects(float blur){lateBlur=blur;events.push_back(1801);}
 void R_AddCmdDrawSunPostEffects(int i){assert(i==2);events.push_back(1802);}
-void R_AddCmdId9(const RcWords16 *words,int fade){matrixCaptured=*words;fadeCaptured=fade;++shadowsEmitted;events.push_back(1900);}
+void R_AddCmdShadowCookie(const RcWords16 *words,int fade){matrixCaptured=*words;fadeCaptured=fade;++shadowsEmitted;events.push_back(1900);}
 void R_AddCmdHeaderOnly1C(){++blurCommands;events.push_back(1901);}
 void qsortDrawSurfs(GfxDrawSurf *p,int n){assert(n>0);events.push_back(1950);}
 void R_DrawShadowCookies(int,const GfxViewParms*,const ShadowCookieList*);

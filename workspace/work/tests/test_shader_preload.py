@@ -17,7 +17,7 @@ assert ('push','0x1001c8d0') in ops and ('call','0x1001ca80') in ops
 for address,expected in [(0x10194938,b'materials/shaders/%s%s'),(0x10194930,b'%s%s')]:
     assert retail.get_string_at_rva(address-0x10000000)==expected
 text = (work / 'src/gfx_d3d/r_material_load_obj.cpp').read_text()
-source = text[text.index('void Material_CacheShaderText('):text.index('// Names of the split helpers')]
+source = text[text.index('void Material_PreLoadSingleShaderText('):text.index('// Names of the split helpers')]
 lookup = text[text.index('bool Material_FindCachedShaderText('):text.index('extern "C" HRESULT __stdcall IncludeClass_Open(')]
 program = r'''
 #include <algorithm>
@@ -88,7 +88,7 @@ void fillFiles() {
     for(auto &name:libNames)files["materials/shaders/lib/"+name]="lib:"+name;
 }
 void verify() {
-    fillFiles();Material_PreloadShaderText();
+    fillFiles();Material_PreLoadAllShaderText();
     std::vector<std::string> names=rootNames;for(auto &name:libNames)names.push_back("lib/"+name);
     std::sort(names.begin(),names.end());
     assert(lists==2&&mtlLoadGlob.cachedCount==(int)names.size()&&tableBytes==(int)names.size()*12);
@@ -114,10 +114,10 @@ int main() {
     const char *out=(const char*)0x1234;int size=99;
     assert(!Material_FindCachedShaderText("ZETA.hlsl",&out,&size)&&out==(const char*)0x1234&&size==99);++cases;
     reset();files["materials/shaders/lib/short.hlsl"]="abcdef";shortRead=true;GfxCachedShaderText entry;
-    Material_CacheShaderText("short.hlsl","lib/",&entry);
+    Material_PreLoadSingleShaderText("short.hlsl","lib/",&entry);
     assert(!strcmp(entry.name,"lib/short.hlsl")&&entry.textSize==6&&entry.text[6]==0&&entry.text[0]=='a'&&entry.text[1]=='b');
     for(int index=2;index<6;++index)assert((byte)entry.text[index]==0x5a);assert(reads==1&&closes==1);++cases;
-    reset();Material_CacheShaderText("missing.hlsl","",&entry);
+    reset();Material_PreLoadSingleShaderText("missing.hlsl","",&entry);
     assert(entry.textSize==-1&&!strcmp(entry.name,"missing.hlsl")&&reads==1&&closes==1);
     assert(entry.text==(const char*)blocks.back().data()+blocks.back().size());++cases;
     printf("PASS: %d actual shader preload/cache scenarios, >32-entry original-library sort, owned text, prefixes, short/failed opens and original case-sort mismatch\n",cases);

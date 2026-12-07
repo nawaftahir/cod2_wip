@@ -115,7 +115,7 @@ int main() {
     for(int scenario=0;scenario<3;++scenario) {
         reset();setCacheHit=scenario==0;readFailure=scenario==2;cacheHit=false;
         tokens={"\"sky\"",":","tech",";"};
-        MaterialTechniqueSet *set=Material_LoadCachedTechniqueSet(setName);
+        MaterialTechniqueSet *set=Material_RegisterTechniqueSet(setName);
         assert(setFindCalls==1);
         if(scenario==0)assert(set==&cachedSet&&!allocations&&!begins&&!setInsertCalls);
         else if(scenario==1)assert(set&&allocations==1&&frees==1&&setInsertCalls==1);

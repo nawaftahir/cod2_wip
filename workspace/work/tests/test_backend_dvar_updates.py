@@ -5,7 +5,7 @@ import tempfile
 
 work=Path(__file__).resolve().parents[1]
 text=(work/'src/gfx_d3d/rb_backend.cpp').read_text()
-updates=text[text.index('void RB_UpdateBackendDvars()'):text.index('// PINNED PC text drawing, 10032370..10032c92.')]
+updates=text[text.index('void RB_UpdateBackEndDvarOptions()'):text.index('// PINNED PC text drawing, 10032370..10032c92.')]
 text=(work/'src/gfx_d3d/r_image.cpp').read_text()
 rebuild=text[text.index('void Image_RebuildCosinePowerMap(float shift)'):]
 text=(work/'src/gfx_d3d/rb_state.cpp').read_text()
@@ -103,7 +103,7 @@ int main(){
   reset();renderer.current.integer=rendererId;dx.hasTransparencyMsaa=capability;clearMode=replacements;
   for(int i=0;i<5;++i)vars[i].modified=modifiedMask&(1<<i);
   wantedShift=(replacements?alternate[2]:vars[2]).current.value;
-  RB_UpdateBackendDvars();++cases;
+  RB_UpdateBackEndDvarOptions();++cases;
   int expectedClear=0;for(int i=0;i<5;++i)expectedClear+=!!(modifiedMask&(1<<i));assert(clearCalls==expectedClear);
   assert(anisotropyCalls==!!(modifiedMask&2));if(modifiedMask&2)assert(lastAnisotropy==(replacements?16:8));
   assert(alphaCalls==((modifiedMask&16)&&capability));if(alphaCalls)assert(alphaBits==0x12345678);
@@ -129,10 +129,10 @@ int main(){
   else assert(calls==std::vector<int>({10,11,12,13,14}));
   for(auto &image:images)assert(image.track==1&&image.memory[0]==8192&&image.memory[1]==8192&&image.guard==12345);
  }
- reset();clearMode=2;vars[0].modified=vars[2].modified=true;RB_UpdateBackendDvars();++cases;
+ reset();clearMode=2;vars[0].modified=vars[2].modified=true;RB_UpdateBackEndDvarOptions();++cases;
  assert(calls==std::vector<int>({0,1,6})&&clearCalls==2&&!kernelCalls);
  reset();vars[3].modified=true;unsigned nanBits=0x7fc12345;memcpy(&vars[3].current.value,&nanBits,4);
- RB_UpdateBackendDvars();++cases;for(float v:backEnd.codeConsts[50])assert(bits(v)==nanBits);
+ RB_UpdateBackEndDvarOptions();++cases;for(float v:backEnd.codeConsts[50])assert(bits(v)==nanBits);
  printf("PASS: %d backend dvar/rebuild routes, all32 masks, clear/live replacement order, DX7 skip, 8192-byte upload and image tracking guards\n",cases);
 }
 '''

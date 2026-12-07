@@ -104,7 +104,7 @@ lod_source = (root / 'gfx_d3d/r_model.cpp').read_text()
 program += function(lod_source, 'float R_GetModelLodDistance(')
 debug_source = (root / 'gfx_d3d/r_debug.cpp').read_text()
 program += function(debug_source, 'void R_AddDebugLine(')
-program += source[source.index('static void R_CalcSceneEntityPose('):]
+program += source[source.index('static void R_DObjCalcPose('):]
 program += r'''
 void reset() {
  for(void *p:allocations)std::free(p);allocations.clear();

@@ -447,7 +447,7 @@ void R_DestroyDynamicBuffers()
 #endif
 }
 
-// Name unconfirmed (only our notes use it); PINNED 10011f00/14, no callers in retail (R_CreateDevice inlines it).
+// CoD4 name; PINNED 10011f00/14, no callers in retail (R_CreateDevice inlines it).
 void R_InitGamma()
 {
 	ri.Dvar_SetModified(r_gamma);

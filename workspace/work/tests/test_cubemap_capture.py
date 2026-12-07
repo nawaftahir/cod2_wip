@@ -6,7 +6,7 @@ from fragment import fragment
 
 work = Path(__file__).resolve().parents[1]
 image = fragment('gfx_d3d/r_screenshot.cpp')
-capture = image[image.index('static __declspec(noinline) void R_FlipCubemapShot('):
+capture = image[image.index('static __declspec(noinline) void R_CubemapShotFlipVerticalBuffer('):
                 image.index('// PINNED 100269c0;')]
 end = image[image.index('void R_EndCubemapShot('):image.index('// PINNED 0x101903a8')]
 init = fragment('gfx_d3d/r_init.cpp')
@@ -68,7 +68,7 @@ int main() {
     }
     for(float setting:{0.5f,0.75f,1.0f,1.25f,2.0f,2.2f,3.0f}) {
         gammaSetting.current.value=setting;
-        GfxGammaRamp table;R_BuildGammaTable(&table);
+        GfxGammaRamp table;R_CalcGammaRamp(&table);
         assert(table.entries[0]==0 && table.entries[255]==65535);
         for(int i=1;i<256;++i)assert(table.entries[i]>=table.entries[i-1]);
         for(bool hardware:{false,true}) {

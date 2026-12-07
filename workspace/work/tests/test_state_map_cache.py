@@ -4,7 +4,7 @@ import subprocess
 import tempfile
 
 text = (Path(__file__).resolve().parents[1] / 'src/gfx_d3d/r_material_load_obj.cpp').read_text()
-source = text[text.index('MaterialStateMap *Material_LoadCachedStateMap('):text.index('bool Material_FindCachedShaderText(')]
+source = text[text.index('MaterialStateMap *Material_RegisterStateMap('):text.index('bool Material_FindCachedShaderText(')]
 program = r'''
 #define Com_ParseInternal Com_Parse
 
@@ -42,20 +42,20 @@ void Material_SetStateMap(const char *name,MaterialStateMap *map) {
 '''+source+r'''
 int main() {
     expectedName="first";cache["first"]=&first;loadResult=&second;
-    assert(Material_LoadCachedStateMap(expectedName)==&first);
+    assert(Material_RegisterStateMap(expectedName)==&first);
     assert(calls==std::vector<std::string>({"find"}));
     calls.clear();expectedName="second";loadResult=nullptr;
-    assert(!Material_LoadCachedStateMap(expectedName));
+    assert(!Material_RegisterStateMap(expectedName));
     assert(calls==std::vector<std::string>({"find","load"}));
     assert(cache.size()==1&&cache["first"]==&first);
     calls.clear();loadResult=&second;
-    assert(Material_LoadCachedStateMap(expectedName)==&second);
+    assert(Material_RegisterStateMap(expectedName)==&second);
     assert(calls==std::vector<std::string>({"find","load","set"}));
     calls.clear();loadResult=nullptr;
-    assert(Material_LoadCachedStateMap(expectedName)==&second);
+    assert(Material_RegisterStateMap(expectedName)==&second);
     assert(calls==std::vector<std::string>({"find"})&&cache.size()==2);
     calls.clear();cache["second"]=nullptr;
-    assert(!Material_LoadCachedStateMap(expectedName)&&cache["second"]==nullptr);
+    assert(!Material_RegisterStateMap(expectedName)&&cache["second"]==nullptr);
     assert(calls==std::vector<std::string>({"find","load"}));
     for(int problem=0;problem<6;++problem) {
         tokens={"stateMap","second",";"};cursor=0;warnings=0;calls.clear();cache.clear();

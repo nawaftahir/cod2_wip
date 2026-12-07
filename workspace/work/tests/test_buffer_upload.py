@@ -12,8 +12,8 @@ import pefile
 work = Path(__file__).resolve().parents[1]
 source = fragment('gfx_d3d/rb_buffer_upload.cpp')
 init = (work / 'src/gfx_d3d/r_init.cpp').read_text()
-helper = init[init.index('void R_FatalBufferLockError(HRESULT result)\n'):init.index('// PINNED 10011460/100:')]
-source = helper + source[source.index('void R_FatalBufferLockError(HRESULT result);'):]
+helper = init[init.index('void R_FatalLockError(HRESULT result)\n'):init.index('// PINNED 10011460/100:')]
+source = helper + source[source.index('void R_FatalLockError(HRESULT result);'):]
 retail = pefile.PE(str(retail_anchor()))
 decoder = capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_32)
 for rva,size in [(0x386b0,282),(0x387d0,282)]:

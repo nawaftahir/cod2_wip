@@ -72,11 +72,11 @@ int main() {
     for(int pass=0;pass<2;++pass)for(int x=3;x>=0;--x)for(int y=3;y>=0;--y)for(int z=3;z>=0;--z) {
         std::array<unsigned short,3> key={(unsigned short)x,(unsigned short)y,(unsigned short)z};
         auto it=std::lower_bound(expected.begin(),expected.end(),key);int index=it-expected.begin();bool exists=it!=expected.end()&&*it==key;
-        int before=s_vc_logCount;assert(RB_GridVisLogIndex(x,y,z,false)==(exists?index:-1));assert(s_vc_logCount==before);
-        assert(RB_GridVisLogIndex(x,y,z,true)==index);if(!exists)expected.insert(it,key);
+        int before=s_vc_logCount;assert(RB_SortedHistoryEntry(x,y,z,false)==(exists?index:-1));assert(s_vc_logCount==before);
+        assert(RB_SortedHistoryEntry(x,y,z,true)==index);if(!exists)expected.insert(it,key);
         checkLog(expected);++cacheCases;
     }
-    for(int flag:{0,1,-1,256}) {resetLog();assert(RB_GridVisLogIndex(1,2,3,flag)==(flag?0:-1));assert(s_vc_logCount==(flag!=0));++cacheCases;}
+    for(int flag:{0,1,-1,256}) {resetLog();assert(RB_SortedHistoryEntry(1,2,3,flag)==(flag?0:-1));assert(s_vc_logCount==(flag!=0));++cacheCases;}
     for(int cap:{0x400000,0x400001}) {s_vc_log=0;s_vc_logCount=cap;assert(!RB_InsertGridVisLog(0,1,2,3)&&s_vc_logCount==cap);++cacheCases;}
     resetLog();assert(RB_InsertGridVisLog(0,(unsigned short)70000,(unsigned short)-1,(unsigned short)65536));
     checkLog({{{(unsigned short)70000,65535,0}}});++cacheCases;

@@ -11,7 +11,7 @@ import pefile
 
 work = Path(__file__).resolve().parents[1]
 text = fragment('gfx_d3d/r_dxbuffers.cpp')
-source = text[text.index('void R_CreateDynamicVertexBuffer('):text.index('void R_FinishStaticIndexBuffer(')]
+source = text[text.index('void R_AllocDynamicVertexBuffer('):text.index('void R_FinishStaticIndexBuffer(')]
 retail = pefile.PE(str(retail_anchor()))
 decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
 ops = [(i.mnemonic,i.op_str) for i in decoder.disasm(retail.get_data(0x11b60,143),0x10011b60)]
@@ -94,7 +94,7 @@ int main() {
     for(int kind=0;kind<2;++kind)for(int bytes:{0,1,65536,2097152})for(int failure=0;failure<2;++failure) {
         integrated=false;calls=0;failAt=failure?1:0;expectedBytes=bytes;expectedKind=kind?"index":"vertex";
         r_vb_state_t vb={19,23,0};r_ib_state_t ib={29,31,0};bool threw=false;
-        try {if(kind)R_CreateDynamicIndexBuffer(&ib,bytes);else R_CreateDynamicVertexBuffer(&vb,bytes);}
+        try {if(kind)R_AllocDynamicIndexBuffer(&ib,bytes);else R_AllocDynamicVertexBuffer(&vb,bytes);}
         catch(const std::runtime_error&){threw=true;}
         assert(threw==bool(failure)&&calls==1);
         if(kind)assert(!ib.used&&ib.total==bytes&&ib.buffer==(failure?0:&indices));

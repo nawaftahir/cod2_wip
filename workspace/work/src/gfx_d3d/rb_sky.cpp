@@ -80,7 +80,7 @@ int RB_CalcSunSpriteSamples()
 }
 
 // Sun fade and quads.
-// name unconfirmed
+// CoD4 name
 float R_UpdateOverTime(float current, float goal, int fadeInTime, int fadeOutTime, int frameTime)
 {
 	if (current < goal)
@@ -102,7 +102,7 @@ float R_UpdateOverTime(float current, float goal, int fadeInTime, int fadeOutTim
 	return current;
 }
 
-// name unconfirmed: Dx7 sun quad
+// Mac name: Dx7 sun quad
 GfxVertexDx7 *RB_SetTessQuadDx7(GfxColor color)
 {
 	unsigned short vertCount;
@@ -145,7 +145,7 @@ GfxVertexDx7 *RB_SetTessQuadDx7(GfxColor color)
 	return v;
 }
 
-// name unconfirmed: sun quad
+// Mac name: sun quad
 GfxVertex *RB_SetTessQuad(GfxColor color)
 {
 	unsigned short vertCount;
@@ -283,7 +283,7 @@ static void RB_TessSunBillboard(float width, float height, GfxColor color)
 }
 #pragma optimize("p", off)
 
-// Name unconfirmed; PINNED 1003b310/407: fraction of a width x height sun sprite that lands on screen
+// CoD4 name; PINNED 1003b310/407: fraction of a width x height sun sprite that lands on screen
 float RB_GetSunSampleRectRelativeArea(int width, int height)
 {
 	const D3DMATRIX *mtx;

@@ -12,7 +12,7 @@ work = Path(__file__).resolve().parents[1]
 retail = pefile.PE(str(retail_anchor()))
 assert struct.pack('<f',1.333) == struct.pack('<I',0x3faa9fbe)
 text = (work / 'src/gfx_d3d/r_image_load_obj.cpp').read_text()
-source = text[text.index('void Image_WaterColorForDirection('):text.index('void R_CreateOutdoorImage(GfxImage *image);')]
+source = text[text.index('void Image_GetWaterColorForVector('):text.index('void R_GenerateOutdoorImage(GfxImage *image);')]
 program = r'''
 #include <cassert>
 #include <cmath>
@@ -35,9 +35,9 @@ float FresnelTerm(float n0,float n1,float cosine){
     ++reflectCalls;return reflectance;
 }
 int I_fround(float value){return (int)nearbyint((double)value+1.0/(1<<30));}
-void Image_WaterColorForDirection(const float*,int,byte*);
+void Image_GetWaterColorForVector(const float*,int,byte*);
 void Image_GenerateCubemapFunction(GfxImage *im,byte *pixels,int size,int color,CubemapPixelCallback callback) {
-    assert(im==&image&&size==16&&color==expectedColor&&callback==Image_WaterColorForDirection);
+    assert(im==&image&&size==16&&color==expectedColor&&callback==Image_GetWaterColorForVector);
     float direction[3]={3,4,-5};callback(direction,color,pixels);++cubes;
 }
 '''+source+r'''
@@ -45,7 +45,7 @@ int main() {
     int cases=0;
     for(int packed:{0,0x33404d,0x12345678})for(float alpha:{0.f,.5f,1.f})for(int axis=-1;axis<=1;++axis) {
         byte pixel[8];memset(pixel,0xa5,sizeof(pixel));float direction[3]={3,4,(float)axis};
-        reflectance=alpha;normalizations=reflectCalls=0;Image_WaterColorForDirection(direction,packed,pixel+1);
+        reflectance=alpha;normalizations=reflectCalls=0;Image_GetWaterColorForVector(direction,packed,pixel+1);
         assert(normalizations==1&&reflectCalls==1&&pixel[0]==0xa5&&pixel[5]==0xa5);
         assert(pixel[1]==byte(packed)&&pixel[2]==byte(packed>>8)&&pixel[3]==byte(packed>>16));
         assert(pixel[4]==I_fround(alpha*255));++cases;

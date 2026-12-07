@@ -35,7 +35,7 @@ int main() {
         original.mapType=mapType;water.image=&original;textures[1].semantic=semantic;
         if(semantic==5)textures[1].u.water=&waterDef;else textures[1].u.image=&original;
         GfxImage *image=&sentinel;byte sampler=0x99;uploads=0;
-        RB_GetMaterialImage(key,&image,&sampler);
+        RB_GetTextureFromMaterial(key,&image,&sampler);
         GfxImage *expected=&original;int expectedSampler=0x32;
         if(mapType==3) {
             if((semantic==2||semantic==4)&&(mode==1||mode==2)) {
@@ -47,11 +47,11 @@ int main() {
         assert(image==expected&&sampler==expectedSampler);
         assert(uploads==(mapType==3&&semantic==5));
         image=&sentinel;sampler=0x99;
-        RB_GetMaterialImage(equalText,&image,&sampler);
+        RB_GetTextureFromMaterial(equalText,&image,&sampler);
         assert(image==&sentinel&&sampler==0x99);++cases;
     }
     material.textureCount=0;GfxImage *image=&sentinel;byte sampler=0x99;
-    RB_GetMaterialImage(key,&image,&sampler);assert(image==&sentinel&&sampler==0x99);
+    RB_GetTextureFromMaterial(key,&image,&sampler);assert(image==&sentinel&&sampler==0x99);
     std::printf("PASS: %d material-image routes, pointer-key misses and empty table\n",cases);
 }
 '''

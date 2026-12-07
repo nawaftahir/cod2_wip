@@ -209,7 +209,7 @@ void XSurfaceFreeVertexBuffer(XSurface *surf)
     }
 }
 
-// Name unconfirmed: retail 1002db80 inlines index allocation and checks its result.
+// CoD4 name: retail 1002db80 inlines index allocation and checks its result.
 void XSurfaceOptimize(XModel *model, XSurface *surface)
 {
     void *indexData;

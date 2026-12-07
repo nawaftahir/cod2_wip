@@ -755,7 +755,7 @@ void RB_TessRailCore(const GfxEntity *ent)
             color, 0.0f, 0.0f, 1.0f, length * 0.00390625f);
 }
 
-// Private name unconfirmed; PINNED 10040ca0 uses Z,Y,X accumulation order.
+// CoD4 name; PINNED 10040ca0 uses Z,Y,X accumulation order.
 static void RB_Vec3DirWorldToView(const float *in, float *out)
 {
     const D3DMATRIX *view = &backEnd.viewParms->viewMatrix;
@@ -766,7 +766,7 @@ static void RB_Vec3DirWorldToView(const float *in, float *out)
     MatrixTransformVector(in, matrix, out);
 }
 
-// Private name unconfirmed; PINNED 10040d40 tests signed components, not fabs.
+// CoD4 name; PINNED 10040d40 tests signed components, not fabs.
 static void RB_CreateParticleCloud2dAxis(const GfxEntity *ent, const float *viewUp, float *axis)
 {
     if (viewUp[0] < 0.001f && viewUp[1] < 0.001f)

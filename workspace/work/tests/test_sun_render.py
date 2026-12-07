@@ -14,7 +14,7 @@ def drop(src,sig):
     for k in range(j,len(src)):
         d+=src[k]=='{';d-=src[k]=='}'
         if d==0: return src[:i]+src[k+1:]
-source=drop(source,'float RB_SunSpriteScreenFraction(').replace('extern vidConfig_t vidConfig;','')  # stubbed below
+source=drop(source,'float RB_GetSunSampleRectRelativeArea(').replace('extern vidConfig_t vidConfig;','')  # stubbed below
 backend=(w/'src/gfx_d3d/rb_backend.h').read_text().replace('#pragma once','').replace('__declspec(align(16)) struct','struct alignas(16)')
 sun=(w/'src/gfx_d3d/r_sun_state.h').read_text().replace('#pragma once','')
 tess=(w/'src/gfx_d3d/rb_tess.h').read_text().replace('#pragma once','')
@@ -50,7 +50,7 @@ void RB_ProjectionMatrixChanged(){++projections;assert(!memcmp(&backEnd.codeMatr
 void RB_SetViewMatrix(const D3DMATRIX *m){++views;assert(!memcmp(m,identityMatrix44,64));}
 void RB_SetViewMatrixForWDx7(float x){viewW.push_back(x);}
 void RB_Set3D(){++sets;backEnd.projection2D=0;}
-float RB_SunSpriteScreenFraction(int x,int y){assert(x==16&&y==16);return coverage;}
+float RB_GetSunSampleRectRelativeArea(int x,int y){assert(x==16&&y==16);return coverage;}
 int I_fround(float x){return (int)lrintl((long double)x+1.0L/(1u<<30));}
 void Vec3Cross(const float *a,const float *b,float *o){o[0]=a[1]*b[2]-a[2]*b[1];o[1]=a[2]*b[0]-a[0]*b[2];o[2]=a[0]*b[1]-a[1]*b[0];}
 float Vec3Normalize(float *v){float l=sqrtf(v[0]*v[0]+v[1]*v[1]+v[2]*v[2]);if(l)for(int c=0;c<3;++c)v[c]/=l;return l;}
@@ -78,10 +78,10 @@ int main(){int cases=0;
   if(mode==2)RB_DrawSunSpriteDx7();else RB_DrawSunSprite();assert(begins==1&&ends==1&&tess.techType==1);assert(viewW==(mode==2?std::vector<float>{0,1}:std::vector<float>{}));
   float total[3]={};for(int i=0;i<4;++i)for(int c=0;c<3;++c)total[c]+=mode==2?((GfxVertexDx7*)tess.vertexData)[i].xyz[c]:((GfxVertex*)tess.vertexData)[i].xyzw[c];for(int c=0;c<3;++c)assert(near(total[c],4*world.sun.sunFxPosition[c]));if(mode==3)for(int i=0;i<4;++i)assert(((GfxVertex*)tess.vertexData)[i].xyzw[3]==0);++cases;
  }
- for(int hit:{0,9})for(float fraction:{0.0f,.5f}){reset(3);coverage=fraction;traceResult=hit;sunFlareState[0].hitNum=77;RB_TraceSunVisibility(sunFlareState);assert(traces==int(fraction!=0));assert(sunFlareState[0].lastVisibility==(hit?0:fraction));++cases;}
+ for(int hit:{0,9})for(float fraction:{0.0f,.5f}){reset(3);coverage=fraction;traceResult=hit;sunFlareState[0].hitNum=77;RB_UpdateSunVisibilityWithoutQuery(sunFlareState);assert(traces==int(fraction!=0));assert(sunFlareState[0].lastVisibility==(hit?0:fraction));++cases;}
  for(int mode:{2,3})for(int issued:{0,1})for(int wait:{0,2})for(int error:{0,-1})for(unsigned samples:{0u,25u,150u}){
   reset(mode);query.waits=wait;query.result=error;query.samples=samples;SunFlareDynamic *f=sunFlareState;f->sunQuery[0]=&query;f->sunQueryIssued[0]=issued;f->lastVisibility=.75f;
-  RB_QuerySunVisibility(f);float want=issued?(!error&&samples<=100?float(samples)/100:.75f):0;
+  RB_DrawSunQuerySprite(f);float want=issued?(!error&&samples<=100?float(samples)/100:.75f):0;
   assert(f->lastVisibility==want&&f->error==0&&f->sunQueryIssued[0]);assert(query.gets==(issued?wait+1:0)&&sleeps==(issued?wait:0));assert(query.issues==std::vector<int>({2,1}));assert(pushes==1&&pops==1&&backEnd.codeMatrixStackLevel==0);++cases;
  }
  for(int mode:{2,3})for(int frame:{0,10,100,-10}){

@@ -281,7 +281,7 @@ void Sys_SetEventD()
     ri.Sys_SetEventD();
 }
 #else
-// Name unconfirmed; PINNED 10061fa0, forwards import slot 113.
+// Mac name; PINNED 10061fa0, forwards import slot 113.
 void RI_Slot113()
 {
     ri.slot113();

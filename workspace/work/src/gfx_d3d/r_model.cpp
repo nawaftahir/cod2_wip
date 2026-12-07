@@ -551,7 +551,7 @@ static void R_XModelDebugAxes(const GfxSceneEntity *sceneEnt, const GfxEntity *e
     }
 }
 
-// PINNED 1001e220/50; composite debug helper name unconfirmed.
+// PINNED 1001e220/50; composite debug helper CoD4 name.
 static void R_XModelDebug(const GfxSceneEntity *sceneEnt, const GfxEntity *ent, const DObj *obj)
 {
     if (r_xdebug->current.integer & 1)
@@ -1328,7 +1328,7 @@ const DObj *R_GetGfxEntityDObj(const GfxSceneEntity *sceneEnt, const GfxEntity *
 }
 
 // PINNED 1001f6f0/886: all-cached static surfaces need no further skinning.
-// Name unconfirmed; PINNED out-of-line copy 1001f6e0/8: skinning finished.
+// CoD4 name; PINNED out-of-line copy 1001f6e0/8: skinning finished.
 void R_FlagXModelAsSkinned(GfxSceneEntity *sceneEnt)
 {
     sceneEnt->cullState = 4;

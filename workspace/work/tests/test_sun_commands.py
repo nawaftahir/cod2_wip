@@ -117,7 +117,7 @@ int main() {
     for(argc=0;argc<4;++argc)for(int cheat=0;cheat<2;++cheat)for(int loaded=0;loaded<2;++loaded)
     for(int length:{-1,0,8})for(int success=0;success<2;++success) {
         reset();readLength=length;cheats.current.enabled=cheat;rgp.world=loaded?&world:0;parseSuccess=success;
-        byte before[96];memcpy(before,&world.sun,96);R_LoadSun_f();
+        byte before[96];memcpy(before,&world.sun,96);R_Cmd_LoadSun();
         bool load=argc==2&&cheat&&loaded;assert(reads==int(load));
         if(!load)assert(prints.size()==1&&!parses&&!frees&&!vectors);
         else if(readLength<0)assert(prints.size()==1&&!parses&&!frees&&!vectors);
@@ -125,7 +125,7 @@ int main() {
         if(!vectors)assert(!memcmp(before,&world.sun,96));++cases;
     }
     for(argc=0;argc<4;++argc)for(int cheat=0;cheat<2;++cheat)for(int loaded=0;loaded<2;++loaded)for(int success=0;success<2;++success) {
-        reset();cheats.current.enabled=cheat;rgp.world=loaded?&world:0;saveSuccess=success;R_SaveSun_f();
+        reset();cheats.current.enabled=cheat;rgp.world=loaded?&world:0;saveSuccess=success;R_Cmd_SaveSun();
         assert(saves==int(argc==2)&&writes==int(argc==2&&success)&&prints.size()==size_t(argc!=2)&&!reads&&!vectors);++cases;
     }
     printf("PASS: %d actual sun routes, 21 retail dvar names, PC layout, rounding modes, material track/defaults, parse/free order and load/save command gates\n",cases);

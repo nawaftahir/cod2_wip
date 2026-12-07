@@ -53,7 +53,7 @@ Material registered[41],defaultMaterial,rawMaterial;
 MaterialTextureDef defaultTextures[2],rawTextures[2];
 int defaultConstants,rawConstants,defaultTechniques,rawTechniques;
 int scenario,rawCount,preloads,prints,failEntry;
-void Material_PreloadShaderText() {
+void Material_PreLoadAllShaderText() {
     byte zeros[sizeof(materialGlobals)]={};assert(!memcmp(zeros,&materialGlobals,sizeof(zeros)));
     assert(calls.empty());++preloads;
 }

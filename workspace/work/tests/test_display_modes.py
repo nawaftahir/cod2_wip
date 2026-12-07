@@ -5,7 +5,7 @@ import tempfile
 from fragment import fragment
 
 text = fragment('gfx_d3d/r_display_modes.cpp')
-source = text[text.index('struct GfxResolution'):text.index('bool R_CreateDirect3D(')]
+source = text[text.index('struct GfxResolution'):text.index('bool R_PreCreateWindow(')]
 program = r'''
 #include <algorithm>
 #include <cassert>
@@ -62,20 +62,20 @@ void reset(std::initializer_list<D3DDISPLAYMODE> modes) {
 int main() {
     reset({{1920,1080,144,22},{640,480,0,22},{800,600,75,22},
         {640,480,60,22},{320,200,50,22},{1920,1080,60,22},{1024,768,120,22}});
-    adapter.failures={6};R_EnumerateDisplayModes(7);
+    adapter.failures={6};R_EnumDisplayModes(7);
     assert(adapter.enumerated==7&&dx.displayModeCount==6);
     assert(resolutions==std::vector<std::string>({"640x480","800x600","1920x1080"}));
     assert(rates==std::vector<std::string>({"50 Hz","60 Hz","75 Hz","144 Hz"}));
     assert(modeDvar.selection==0&&refreshDvar.selection==1);
     assert(r_mode==&modeDvar&&r_displayRefresh==&refreshDvar);
     reset({});bool failed=false;
-    try { R_EnumerateDisplayModes(7); } catch(const std::runtime_error &) { failed=true; }
+    try { R_EnumDisplayModes(7); } catch(const std::runtime_error &) { failed=true; }
     assert(failed&&resolutions.empty()&&rates.empty());
     reset({{639,480,60,22},{640,479,60,22}});failed=false;
-    try { R_EnumerateDisplayModes(7); } catch(const std::runtime_error &) { failed=true; }
+    try { R_EnumDisplayModes(7); } catch(const std::runtime_error &) { failed=true; }
     assert(failed);
     reset({});for(int i=0;i<300;++i)adapter.modes.push_back({640u+(unsigned)i,480u,60u,22});
-    adapter.failures={0,1,2};R_EnumerateDisplayModes(7);
+    adapter.failures={0,1,2};R_EnumDisplayModes(7);
     assert(adapter.enumerated==259&&dx.displayModeCount==256&&resolutions.size()==256);
     assert(resolutions.front()=="643x480"&&resolutions.back()=="898x480");
     assert(rates==std::vector<std::string>({"60 Hz"}));

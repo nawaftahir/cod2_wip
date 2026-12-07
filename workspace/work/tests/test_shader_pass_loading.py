@@ -24,7 +24,7 @@ __attribute__((noinline)) int I_fround(float value) {return int(floor(double(val
 MaterialShader *Material_FindShader(const char *name,int type,int version) {
     assert(name==filename&&type==typeInput&&version==versionExpected);calls.push_back(3);return route==0?&cachedShader:0;
 }
-MaterialShader *Material_CreateShader(const char *name,int type,int version) {
+MaterialShader *Material_LoadShader(const char *name,int type,int version) {
     assert(name==filename&&type==typeInput&&version==versionExpected);calls.push_back(4);return route==1?0:&createdShader;
 }
 void Material_SetShader(const char *name,int type,int version,MaterialShader *shader) {

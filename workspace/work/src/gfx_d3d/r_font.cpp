@@ -112,7 +112,7 @@ void R_DuplicateFont(Font_s *fontCopy, const char *name)
     registeredFontCount++;
 }
 
-// Name unconfirmed; PINNED 1000bf20/1. Empty uncalled retail function.
+// Mac name; PINNED 1000bf20/1. Empty uncalled retail function.
 void R_InitFonts()
 {
 }

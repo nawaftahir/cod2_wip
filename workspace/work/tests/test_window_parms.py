@@ -21,7 +21,7 @@ for address, expected in [(0x10193c84,b'%ix%i'),(0x10193c74,b'%i Hz')]:
     assert retail.get_string_at_rva(address-0x10000000) == expected
 header = (work / 'src/gfx_d3d/r_window.h').read_text().replace('#pragma once', '')
 text = fragment('gfx_d3d/r_window.cpp')
-source = text[text.index('int R_ChooseRefreshRate('):]
+source = text[text.index('int R_ClosestRefreshRateForMode('):]
 program = r'''
 #include <cassert>
 #include <cstdio>
@@ -53,7 +53,7 @@ int main() {
         while(last+1<7&&modes[last+1].Width==modes[first].Width)++last;
         int selected=first;
         for(int index=first;index<=last;++index)if((int)modes[index].RefreshRate<=hz)selected=index;
-        assert(R_ChooseRefreshRate(modes[first].Width,modes[first].Height,hz)==(int)modes[selected].RefreshRate);
+        assert(R_ClosestRefreshRateForMode(modes[first].Width,modes[first].Height,hz)==(int)modes[selected].RefreshRate);
         ++cases;
     }
     for(int which=0;which<3;++which)for(int position=-1;position<2;++position)for(int aa:{1,2,8}) {
@@ -61,7 +61,7 @@ int main() {
         modeDvar.text=names[which];refreshDvar.text="73 Hz";
         xDvar.current.integer=position*1700;yDvar.current.integer=position*400;aaDvar.current.integer=aa;
         GfxWindowParms parms;memset(&parms,0x5a,sizeof(parms));int oldTileCount=parms.tileCount;
-        enumCalls=0;R_SetupWindowParms(&parms);
+        enumCalls=0;R_SetWndParms(&parms);
         assert(enumCalls==2&&!parms.hwnd&&parms.fullscreen==1&&parms.tileCount==oldTileCount);
         assert(parms.width==(which==0?640:which==1?800:1920));
         assert(parms.height==(which==0?480:which==1?600:1080));

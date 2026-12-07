@@ -85,7 +85,7 @@ void R_ShutdownImages(){
     step(9);rgp.world=(void *)2;
 }
 void R_UnlockSkinnedCache(){assert(!rgp.world);step(10);}
-void R_FlushStaticModelCache(){step(11);}void R_ShutdownHardware(){step(12);}
+void R_FlushStaticModelCache(){step(11);}void R_ShutdownDirect3D(){step(12);}
 void unregisterSystem(int flag){assert(flag==0x2000);step(13);}
 const char *names[]={''' + ','.join(json.dumps(n) for n in names) + r'''};
 void removeCommand(const char *name){assert(removed<10&&!strcmp(name,names[removed]));step(14+removed++);}

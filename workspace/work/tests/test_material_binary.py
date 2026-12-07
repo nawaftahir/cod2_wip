@@ -73,7 +73,7 @@ water_t *R_LoadWaterSetup(const water_t *water) {
     assert(water->windvel==17&&water->winddir[0]==19&&water->winddir[1]==23);
     assert(water->amplitude==29&&!water->image);++waters;return waterFail?0:&waterMap;
 }
-MaterialTechniqueSet *Material_LoadCachedTechniqueSet(const char *name) {
+MaterialTechniqueSet *Material_RegisterTechniqueSet(const char *name) {
     assert(!strcmp(name,"set"));events.push_back("techset");return setFail?0:&set;
 }
 bool Material_ValidateTechnique(const Material *in,const char *name,const MaterialTechnique *tech) {
@@ -89,15 +89,15 @@ int readFile(void *ptr,int length,int handle) {
 }
 struct {int (*FS_FOpenFileRead)(const char*,int*,int);void (*FS_FCloseFile)(int);
     void *(*Hunk_AllocInternal)(int);int (*FS_Read)(void*,int,int);} ri={openFile,closeFile,allocate,readFile};
-''' + source.replace('Material *Material_LoadBinary(', 'Material *Actual_LoadBinary(') + r'''
+''' + source.replace('Material *Material_Load(', 'Material *Actual_LoadBinary(') + r'''
 Material **R_GetMaterialHashTable() {return table;}
-void Material_FindHashSlot(const char *name,unsigned short *slot,bool *found) {
+void Material_GetHashIndex(const char *name,unsigned short *slot,bool *found) {
     assert(!strcmp(name,"requested"));events.push_back("lookup");*slot=37;*found=hit;
 }
-Material *Material_LoadBinary(const char *name,int track) {
+Material *Material_Load(const char *name,int track) {
     assert(!strcmp(name,"requested")&&track==expectedTrack);events.push_back("load");return loadFail?0:&loaded;
 }
-void Material_AddToTable(Material *value,unsigned short slot) {
+void Material_Add(Material *value,unsigned short slot) {
     assert(value==&loaded&&slot==37);events.push_back("add");
 }
 Material *Material_Duplicate(const Material *value,const char *name) {
@@ -136,7 +136,7 @@ int main() {
         if(failure==5)setFail=true;if(failure==6)validateFail=true;
         bool skip=mode==2&&(semantic==3||semantic==4);
         bool expected=!(failure==4||failure==5||failure==6||(failure==1&&semantic!=5&&!skip)||(failure==2&&semantic==5));
-        assert(Material_FixupBinary(m,expectedTrack)==expected);
+        assert(Material_FinishLoadingInstance(m,expectedTrack)==expected);
         auto *texture=(MaterialTextureDef*)(buffer+80);
         assert(m->info.name==(const char*)buffer+400&&m->info.refImageName==(const char*)buffer);
         assert(m->textures==texture&&texture->samplerState==0x5a);
@@ -155,12 +155,12 @@ int main() {
     memcpy(buffer+92,buffer+80,sizeof(MaterialTextureDef));
     memcpy(buffer+124,buffer+104,sizeof(MaterialConstantDef));
     replaceTextures=replaceConstants=true;
-    assert(Material_FixupBinary(m,7)&&images==2&&validationCalls==2);
+    assert(Material_FinishLoadingInstance(m,7)&&images==2&&validationCalls==2);
     assert(m->textures==alternateTextures&&m->constants==alternateConstants);
     assert(((MaterialTextureDef*)(buffer+92))->u.image==&image);
     assert(((MaterialConstantDef*)(buffer+124))->name==(const char*)buffer+430);++cases;
     reset();m->textureCount=m->constantCount=0;m->textures=0;m->constants=0;
-    assert(Material_FixupBinary(m,7)&&m->textures==(MaterialTextureDef*)buffer&&m->constants==(MaterialConstantDef*)buffer);++cases;
+    assert(Material_FinishLoadingInstance(m,7)&&m->textures==(MaterialTextureDef*)buffer&&m->constants==(MaterialConstantDef*)buffer);++cases;
     for(int length:{-1,0,1024})for(const char *name:{"sample","$default"})for(int fail=0;fail<2;++fail) {
         reset();fileLength=length;readResult=-1;setFail=fail;
         Material *result=Actual_LoadBinary(name,7);assert(result==(length>0&&!fail?m:0));

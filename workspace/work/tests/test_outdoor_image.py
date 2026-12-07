@@ -12,7 +12,7 @@ work = Path(__file__).resolve().parents[1]
 retail = pefile.PE(str(retail_anchor()))
 assert struct.unpack('<d',retail.get_data(0x19bd68,8))[0] == .5-1.0/(1<<30)
 text = (work / 'src/gfx_d3d/r_outdoor.cpp').read_text()
-source = text[text.index('void R_GenerateOutdoorLookup('):]
+source = text[text.index('void Outdoor_ComputeTexels('):]
 source = source[:source.index('GfxImage *Image_Register(')] + source[source.index('// PINNED 10020a70'):]
 program = r'''
 #include <cassert>
@@ -30,7 +30,7 @@ byte storage[262144+32],replacement[1];
 int traces,setups,uploads,frees,mode;bool replace;
 const float samples[]={-10,-.5f,0,.5f,.99999994f,1,1.5f,127.999992f,128,255,255.5f,256,300};
 float R_OutdoorTexelToWorld(int axis,int texel){assert(axis==0||axis==1);return (float)texel;}
-float R_OutdoorTraceHeight(float x,float y){assert(x==traces%512&&y==traces/512);return samples[traces++%13];}
+float Outdoor_TraceHeightInWorld(float x,float y){assert(x==traces%512&&y==traces/512);return samples[traces++%13];}
 int I_fround(float value){return (int)nearbyint((double)value+1.0/(1<<30));}
 byte *Allocate(int size){assert(size==262144);return storage+16;}
 void Free(void *pixels){assert(pixels==(replace?(void*)replacement:(void*)(storage+16)));++frees;}
@@ -53,7 +53,7 @@ int main() {
     for(int rounding:{FE_TONEAREST,FE_DOWNWARD,FE_UPWARD,FE_TOWARDZERO})for(int change=0;change<2;++change) {
         assert(!fesetround(rounding));replace=change;traces=setups=uploads=frees=0;
         memset(storage,0xa5,sizeof(storage));outdoorGlob.scale[2]=1;outdoorGlob.add[2]=0;
-        R_CreateOutdoorImage(&image);
+        R_GenerateOutdoorImage(&image);
         assert(traces==262144&&setups==1&&uploads==1&&frees==1);
         assert(outdoorGlob.pic==(replace?replacement:storage+16));
         for(int index=0;index<16;++index)assert(storage[index]==0xa5&&storage[index+262160]==0xa5);

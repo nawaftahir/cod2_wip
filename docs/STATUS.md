@@ -1,3 +1,16 @@
+# gfx status (2026-12-07): DONE
+
+`gfx_d3d_mp_x86_s.dll` 1.3 and 1.0 both build SHA-256 identical to retail from a clean tree (gfx/13-l5).
+- 1.3 `243505f56ec0f86122fc09b3a6c18f0daf49a00abb2d969147f595991584a6b2`
+- 1.0 `4553b22daff76e1f628d7ba16fda840b8ba415ae5024072b279fe8b820f634f6`
+
+Not done: boot test (owner), CI run (ledger/meter.json is still the old CI number).
+- Names: `docs/NAMES.tsv` (tools/names_evidence.py). Tricks: `docs/STANDINS.md` (tools/standins.py).
+- Public tree: `tools/export_cod2engine.py <cod2engine>/archive/mp-1.x tools/export_headers.txt`.
+- Compiler lab scripts: `tools/lab/` (copies of ~/gfx_tools; scripts only, they patch your own c2.dll at run time).
+
+Everything below is history.
+
 ## Saved checkpoint - 2026-11-05
 
 Owner requested stopping at a saved checkpoint. Read docs/HANDOFF.md first.

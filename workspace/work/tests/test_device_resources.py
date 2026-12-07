@@ -21,7 +21,7 @@ assert ('call','0x1003c2a0') in ops
 messages = [retail.get_string_at_rva(a-0x10000000).decode() for a in
             [0x10193dc4,0x10193da0,0x10193d7c,0x10193d54,0x10193d34,0x10193cbc,0x10193d08,0x10193cd8]]
 text = fragment('gfx_d3d/r_device.cpp')
-source = text[text.index('Bool R_CreateDeviceResources('):text.index('// PINNED 100113e0;')]
+source = text[text.index('Bool R_CreateForInitOrReset('):text.index('// PINNED 100113e0;')]
 header = (work / 'src/gfx_d3d/r_sun_state.h').read_text().replace('#pragma once','')
 program = r'''
 #include <cassert>
@@ -81,7 +81,7 @@ int main() {
         eventFailure=failure;occlusionFailures=mask;replaceDevice=replace;queryCalls=0;events.clear();
         dx.device=&firstDevice;dx.flushGpuQuery=&goodQuery;dx.flushGpuQueryIssued=128;
         memset(sunFlareState,0x5a,sizeof(sunFlareState));SunFlareDynamic before[4];memcpy(before,sunFlareState,sizeof(before));
-        assert(R_CreateDeviceResources()==!eventFailure);
+        assert(R_CreateForInitOrReset()==!eventFailure);
         std::vector<int> expected={10,0,11,1,2,12,3,13,4,14,30};
         if(eventFailure)expected.push_back(16);
         else {

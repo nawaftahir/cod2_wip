@@ -11,7 +11,7 @@ from fragment import fragment
 
 work = Path(__file__).resolve().parents[1]
 text = fragment('gfx_d3d/r_device.cpp')
-source = text[text.index('Bool R_CreateDevice(const GfxWindowParms *parms)'):text.index('void R_SetupWindowParms(')]
+source = text[text.index('Bool R_CreateDevice(const GfxWindowParms *parms)'):text.index('void R_SetWndParms(')]
 header = (work / 'src/gfx_d3d/r_window.h').read_text().replace('#pragma once', '')
 retail = pefile.PE(str(retail_anchor()))
 decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
@@ -65,7 +65,7 @@ void R_StoreWindowSettings(const GfxWindowParms *in) {
     assert(dx.gpuSync==(multi.current.enabled?0:sync.current.integer));
     vidConfig.width=parms.width+7;vidConfig.height=parms.height+11;events.push_back("video");
 }
-Bool R_CreateDeviceResources() {
+Bool R_CreateForInitOrReset() {
     assert(events.back()=="video"&&backEnd.sceneViewport.width==vidConfig.width&&backEnd.sceneViewport.height==vidConfig.height);
     events.push_back("resources");return failure!=2;
 }

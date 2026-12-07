@@ -63,7 +63,7 @@ int R_HashString(const char *string)
     return hash;
 }
 
-/* Name unconfirmed (CoDUO has an R_PointInLeaf of this shape). PINNED 1002c010/70:
+/* Quake III name (CoDUO has an R_PointInLeaf of this shape). PINNED 1002c010/70:
    uncalled retail copy, no null-world check; equal or below the plane takes child 1. */
 mnode_t *R_PointInLeaf(const vec_t *point)
 {

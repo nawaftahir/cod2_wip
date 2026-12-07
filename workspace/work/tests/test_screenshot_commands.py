@@ -80,7 +80,7 @@ int main() {
         if(special==1)args={"cmd","savegame","save/thumb"};
         if(special==2)args={"cmd","savegame"};
         if(special==3)args={"cmd","savegame",""};
-        R_ScreenShotCmd(type);assert(!live);
+        R_ScreenshotCommand(type);assert(!live);
         if(special==0)assert(resamples==1&&levelWrites==!fail&&frees==!fail&&jpegs==0&&tgas==0&&lastScreenShotNumber==7);
         else if(special==1)assert(resamples==1&&jpegs==!fail&&frees==!fail&&tgas==0&&prints.empty()&&lastScreenShotNumber==7&&(fail||savedPath=="save/thumb.jpg"));
         else {
@@ -93,7 +93,7 @@ int main() {
     }
     for(int type:{0,1})for(int start:{-1,0,9998,9999,10000})for(int used:{0,2})for(int silent=0;silent<2;++silent) {
         reset();lastScreenShotNumber=start;occupied=used;if(silent)args.push_back("silent");
-        R_ScreenShotCmd(type);assert(!live);
+        R_ScreenshotCommand(type);assert(!live);
         bool success=start<9999&&(start+used)<9999;
         if(success) {
             assert(jpegs+tgas==1&&prints.size()==size_t(!silent));
@@ -103,12 +103,12 @@ int main() {
         } else assert(!jpegs&&!tgas&&prints.size()==1&&prints[0]=="ScreenShot: Couldn't create a file\n");
         assert(checks.size()==size_t(start>9999?0:success?used+1:start==9999?(used?1:1):2));++cases;
     }
-    reset();lastScreenShotNumber=10000;args={"cmd","custom"};R_ScreenShot_f();
+    reset();lastScreenShotNumber=10000;args={"cmd","custom"};R_Cmd_Screenshot();
     assert(savedPath=="screenshots/custom.tga"&&checks.empty()&&lastScreenShotNumber==10000);++cases;
-    reset();overrideCounter=9999;R_ScreenShotJpeg_f();assert(!jpegs&&!tgas&&lastScreenShotNumber==9999&&prints.size()==1);++cases;
-    reset();R_ScreenShot_f();assert(savedPath=="screenshots/shot0007.tga");R_ScreenShotJpeg_f();assert(savedPath=="screenshots/shot0008.jpg"&&lastScreenShotNumber==9);++cases;
-    reset();mutateSize=true;R_ScreenShotJpeg_f();assert(jpegs==1&&width==640&&height==480&&vidConfig.width==1024);++cases;
-    for(int type:{-1,2,99}){reset();R_ScreenShotCmd(type);assert(checks.empty()&&prints.empty()&&!jpegs&&!tgas&&lastScreenShotNumber==7);++cases;}
+    reset();overrideCounter=9999;R_Cmd_ScreenshotJpeg();assert(!jpegs&&!tgas&&lastScreenShotNumber==9999&&prints.size()==1);++cases;
+    reset();R_Cmd_Screenshot();assert(savedPath=="screenshots/shot0007.tga");R_Cmd_ScreenshotJpeg();assert(savedPath=="screenshots/shot0008.jpg"&&lastScreenShotNumber==9);++cases;
+    reset();mutateSize=true;R_Cmd_ScreenshotJpeg();assert(jpegs==1&&width==640&&height==480&&vidConfig.width==1024);++cases;
+    for(int type:{-1,2,99}){reset();R_ScreenshotCommand(type);assert(checks.empty()&&prints.empty()&&!jpegs&&!tgas&&lastScreenShotNumber==7);++cases;}
     printf("PASS: %d actual screenshot command routes, JPEG/TGA wrappers, level/savegame paths, cached dimensions, numbering edge cases, capture failures and ownership\n",cases);
 }
 '''

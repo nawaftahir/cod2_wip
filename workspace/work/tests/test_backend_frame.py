@@ -10,7 +10,7 @@ import pefile
 
 work = Path(__file__).resolve().parents[1]
 text = (work / 'src/gfx_d3d/r_rendercmds.cpp').read_text()
-source = text[text.index('void R_InitFrameBackendData()'):text.index('// PINNED 10020b50/')]
+source = text[text.index('void R_ToggleSmpFrame()'):text.index('// PINNED 10020b50/')]
 retail = pefile.PE(str(retail_anchor()))
 decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
 decoder.detail = True
@@ -72,7 +72,7 @@ int main() {
         dx.skinnedCacheVbPool[1]={300,400,(void*)0x5678};
         rg.frameCountInternal=frameCount;expectedFrame=frameCount+1;replaceOwner=replace;unlocks=0;
         frontEndDataOut=&alternate;s_cmdList=0;
-        R_InitFrameBackendData();
+        R_ToggleSmpFrame();
         int selected=(oldFrame+1)%2;assert(selected==0||selected==1);
         GfxBackEndData *data=replace?&alternate:&s_backEndData;
         assert(unlocks==1&&frontEndDataOut==data&&s_cmdList==&data->commands);

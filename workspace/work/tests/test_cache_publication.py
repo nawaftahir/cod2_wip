@@ -59,7 +59,7 @@ int main(){
  int cases=0;
  for(int base:{0,32,65504})for(int count:{2,3,4,16}){
   reset();xsurf.triCount=count;GfxStaticModelSurfaceCached cached={base,0,&xsurf,0};
-  R_CopyCachedSurfaceIndices(&cached);
+  R_CacheStaticModelIndices(&cached);
   unsigned copied=(count/2)*6,start=base*6;
   for(unsigned i=0;i<copied;++i)assert(dx.smodelCacheIndices[start+i]==base+triangles[i]);
   assert(dx.smodelCacheIndices[start+copied]==0xcccc);if(start)assert(dx.smodelCacheIndices[start-1]==0xcccc);
