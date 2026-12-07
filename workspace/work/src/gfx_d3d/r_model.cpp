@@ -1476,8 +1476,13 @@ void R_SkinSceneDObj(GfxSceneEntity *sceneEnt, GfxEntity *ent)
     SkinXModelCmd skinCmd;
     char lods[8];
     int surfaceCount = R_GetSurfaceData(ent, obj, surfaces, skinCmd.surfacePartBits, lods);
-    const DObjAnimMat *boneMatrix;
-    if (!surfaceCount || !(boneMatrix = ri.DObjGetRotTransArray(obj)))
+    if (!surfaceCount)
+    {
+        R_SetSceneEntSkinned(sceneEnt);
+        return;
+    }
+    const DObjAnimMat *boneMatrix = ri.DObjGetRotTransArray(obj);
+    if (!boneMatrix)
     {
         R_SetSceneEntSkinned(sceneEnt);
         return;
