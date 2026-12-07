@@ -30,7 +30,7 @@ void R_AddCmdBeginView(int viewCount, const GfxSceneDef *sceneDef,
     const GfxViewParms *viewParms, const GfxLodParms *lodParms);
 void R_AddCmdDrawSurfs(GfxDrawSurf *drawSurfs, int drawSurfCount,
     MaterialTechniqueType technique, GfxDrawSurfOrder order);
-void R_AddCmdId9(const RcWords16 *data, int extra);
+void R_AddCmdShadowCookie(const RcWords16 *data, int extra);
 void R_AddCmdHeaderOnly1C();
 void qsortDrawSurfs(GfxDrawSurf *drawSurfs, int drawSurfCount);
 
@@ -69,20 +69,20 @@ void R_ClearShadowReceiverTarget();
 void R_ClearShadowCookieTarget(const float *color);
 void R_DrawShadowCookies(int viewIndex, const GfxViewParms *viewParms,
     const ShadowCookieList *shadows);
-static bool R_CompareShadowCandidates(const ShadowCandidate &a, const ShadowCandidate &b);
-static void R_GetShadowLightAxis(vec3_t *axis);
-static void R_SetShadowViewParms(GfxViewParms *view, const float *mins, const float *maxs);
-static bool R_IsShadowReceiverOutside(const DpvsPlane *planes, const float *bounds);
+static bool R_ShadowCandidatePred(const ShadowCandidate &a, const ShadowCandidate &b);
+static void R_GetSunAxes(vec3_t *axis);
+static void R_GenerateShadowCookieViewParms(GfxViewParms *view, const float *mins, const float *maxs);
+static bool R_OutsideOfShadowFrustumPlanes(const DpvsPlane *planes, const float *bounds);
 void R_DecomposeSort(unsigned int sortValue, int *entIndex, const Material **material, int *lmapIndex);
 static void R_AddShadowReceivers(ShadowCookie *cookie, int sourceCount, int casterIndex);
-static void R_CreateShadowCookie(const GfxViewParms *viewParms, int sourceCount,
+static void R_AddShadowCookie(const GfxViewParms *viewParms, int sourceCount,
     int entIndex, float fade, ShadowCookieList *shadows);
 void R_BuildShadowCookieList(const GfxViewParms *viewParms, const ShadowCandidate *candidates,
     ShadowCookieList *shadows);
 void R_DrawShadowCookieOverlay();
 
 // PINNED 10027170/30; the original VC7.1 STL supplies the sort implementation.
-static bool R_CompareShadowCandidates(const ShadowCandidate &a, const ShadowCandidate &b)
+static bool R_ShadowCandidatePred(const ShadowCandidate &a, const ShadowCandidate &b)
 {
     return a.weight < b.weight;
 }
@@ -98,7 +98,7 @@ void R_EmitShadowCookieSurfs(GfxDrawSurf *drawSurfs, int drawSurfCount, Material
 // PINNED 100271b0/220: choose a stable perpendicular to the incoming sun ray.
 #pragma optimize("p", on)
 
-static void R_GetShadowLightAxis(vec3_t *axis)
+static void R_GetSunAxes(vec3_t *axis)
 {
     VectorNegate(rgp.world->sunLight.position, axis[0]);
     if (axis[0][1] * axis[0][1] + axis[0][0] * axis[0][0] < 0.1f)
@@ -111,12 +111,12 @@ static void R_GetShadowLightAxis(vec3_t *axis)
 }
 
 // PINNED 10027290/673: orthographic shadow projection includes the128px border.
-static void R_SetShadowViewParms(GfxViewParms *view, const float *mins, const float *maxs)
+static void R_GenerateShadowCookieViewParms(GfxViewParms *view, const float *mins, const float *maxs)
 {
-    // stand-in: a named double only sets the c2 alignment level that pads R_CreateShadowCookie's frame
+    // stand-in: a named double only sets the c2 alignment level that pads R_AddShadowCookie's frame
     double unused = 0.0;
     vec3_t axis[3];
-    R_GetShadowLightAxis(axis);
+    R_GetSunAxes(axis);
     VectorNegate(axis[1], axis[1]);
     vec3_t projectedMaxs, projectedMins;
     for (int corner = 0; corner != 8; ++corner)
@@ -193,7 +193,7 @@ static void R_SetShadowViewParms(GfxViewParms *view, const float *mins, const fl
 
 // PINNED 10027540/69: all five planes test the far corner of receiver bounds.
 #pragma optimize("p", off)
-static bool R_IsShadowReceiverOutside(const DpvsPlane *planes, const float *bounds)
+static bool R_OutsideOfShadowFrustumPlanes(const DpvsPlane *planes, const float *bounds)
 {
     for (int i = 0; i != 5; ++i)
     {
@@ -236,7 +236,7 @@ static void R_AddShadowReceivers(ShadowCookie *cookie, int sourceCount, int cast
             bounds = scene.sceneEnts[entIndex].curMins;
         else
             continue;
-        if (R_IsShadowReceiverOutside(planes, bounds))
+        if (R_OutsideOfShadowFrustumPlanes(planes, bounds))
             continue;
         scene.drawSurfs[cookie->firstUnusedDrawSurf] = *surf;
         ++cookie->firstUnusedDrawSurf;
@@ -248,7 +248,7 @@ static void R_AddShadowReceivers(ShadowCookie *cookie, int sourceCount, int cast
 // PINNED 100276d0/499: degenerate caster bounds do not allocate a cookie or view.
 #pragma optimize("p", off)
 GfxViewParms *R_AllocViewParms();
-static void R_CreateShadowCookie(const GfxViewParms *viewParms, int sourceCount,
+static void R_AddShadowCookie(const GfxViewParms *viewParms, int sourceCount,
     int entIndex, float fade, ShadowCookieList *shadows)
 {
     GfxSceneEntity *sceneEnt = &scene.sceneEnts[entIndex];
@@ -261,7 +261,7 @@ static void R_CreateShadowCookie(const GfxViewParms *viewParms, int sourceCount,
         return;
     ShadowCookie *cookie = &shadows->cookies[shadows->cookieCount++];
     cookie->shadowViewParms = R_AllocViewParms();
-    R_SetShadowViewParms(cookie->shadowViewParms, sceneEnt->curMins, sceneEnt->curMaxs);
+    R_GenerateShadowCookieViewParms(cookie->shadowViewParms, sceneEnt->curMins, sceneEnt->curMaxs);
     cookie->fade = fade;
     cookie->shadowLookupMatrix = cookie->shadowViewParms->viewProjectionMatrix;
     cookie->shadowLookupMatrix.m[0][1] *= -1.0f;
@@ -318,7 +318,7 @@ void R_DrawShadowCookies(int viewIndex, const GfxViewParms *viewParms,
             if (!receiverCount || !casterCount || i >= sc_debugCasterCount->current.integer)
                 continue;
             {
-                R_AddCmdId9((const RcWords16 *)&cookie->shadowLookupMatrix, *(const int *)&cookie->fade);
+                R_AddCmdShadowCookie((const RcWords16 *)&cookie->shadowLookupMatrix, *(const int *)&cookie->fade);
                 R_AddCmdSetRenderTarget((GfxRenderTargetId)4);
                 R_ClearShadowCookieTarget(clearColor);
                 R_AddCmdBeginView(scene.viewCount, &scene.def, cookie->shadowViewParms, &rg.lodParms);
@@ -357,7 +357,7 @@ void R_DrawShadowCookieOverlay()
     float size = (float)vidConfig.width * 0.25f;
     RcWords16 identity;
     MatrixIdentity44((float (*)[4])&identity);
-    R_AddCmdId9(&identity, 0x3f800000);
+    R_AddCmdShadowCookie(&identity, 0x3f800000);
     R_AddCmdDrawStretchPic(4.0f, 4.0f, size, size,
         0.0f, 0.0f, 1.0f, 1.0f, colorWhite, rgp.shadowCookieOverlayMaterial);
 }
@@ -446,7 +446,7 @@ void R_BuildShadowCookieList(const GfxViewParms *viewParms, const ShadowCandidat
             fade = (shadowCookieGlob.weightCap - weight) * fadeScale;
         else
             fade = 1.0f;
-        R_CreateShadowCookie(viewParms, sourceCount, entIndex, fade, shadows);
+        R_AddShadowCookie(viewParms, sourceCount, entIndex, fade, shadows);
     }
     float seconds;
     if (shadowCookieGlob.lastTime == -1)
@@ -473,7 +473,7 @@ void R_GenerateShadowCookies(const GfxViewParms *viewParms, ShadowCookieList *sh
 {
     ShadowCandidate candidates[24];
     R_PopulateCandidates(viewParms->origin, candidates);
-    std::sort(candidates, candidates + 24, R_CompareShadowCandidates);
+    std::sort(candidates, candidates + 24, R_ShadowCandidatePred);
     R_BuildShadowCookieList(viewParms, candidates, shadows);
 }
 

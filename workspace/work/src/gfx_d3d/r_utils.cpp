@@ -29,7 +29,7 @@ void R_ConvertColorToBytes(const vec_t *colorFloat, byte *colorBytes);
 int R_PickMaterial(const vec_t *org, const vec_t *dir, char *name, char *surfaceFlags, char *contents, size_t charLimit);
 bool R_ValidXModelName(const char *name);
 float FresnelTerm(float n0, float n1, float cosIncidentAngle);
-__declspec(noinline) bool R_IsBoundsOutsideView(const float *bounds, DpvsPlane *planes,
+__declspec(noinline) bool R_CullBoxLeaf(const float *bounds, DpvsPlane *planes,
     int planeCount, int stackLevel);
 
 // r_utils in Mac 1.3; inlined at every call site in retail 1.0.
@@ -180,7 +180,7 @@ float FresnelTerm(float n0, float n1, float cosIncidentAngle)
     double rs, rp;
     float reflectance;
     // stand-in: dead call only sets this function's LTCG compile slot.
-    if (0) R_IsBoundsOutsideView(0, 0, 0, 0);
+    if (0) R_CullBoxLeaf(0, 0, 0, 0);
     cosIncidentAngle = (float)fabs(cosIncidentAngle);
     incidentAngle = acos(cosIncidentAngle);
     sinRefracted = (n0 / n1) * sin(incidentAngle);

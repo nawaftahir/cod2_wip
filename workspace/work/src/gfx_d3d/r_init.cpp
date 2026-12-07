@@ -63,7 +63,7 @@ void R_FatalInitError(const char *msg)
 // PINNED 100113e0/49; both retail upload paths also inline it.
 static const char *R_ErrorDescription(HRESULT hr);
 
-void R_FatalBufferLockError(HRESULT result)
+void R_FatalLockError(HRESULT result)
 {
 	ri.Printf(0, "********** DirectX failed a call to lock a vertex buffer or an index buffer **********\n");
 	ri.Printf(0, "********** error information:  %s\n", R_ErrorDescription(result));
@@ -192,7 +192,7 @@ aspect16x10:
 }
 
 // PINNED 100116c0/139: capability query.
-void R_GetDeviceCaps(UINT adapter, D3DCAPS9 *caps)
+void R_GetDirect3DCaps(UINT adapter, D3DCAPS9 *caps)
 {
 	HRESULT hr;
 	int attempt;
@@ -209,13 +209,13 @@ void R_GetDeviceCaps(UINT adapter, D3DCAPS9 *caps)
 }
 
 // PINNED 10011750/16
-static const char *R_RendererName(int renderer)
+static const char *R_DescribeRenderer(int renderer)
 {
 	return renderer == 1 ? "Direct3D 9" : "Direct3D 7";
 }
 
 // PINNED 10011760/358
-void R_ChooseRenderer(const D3DCAPS9 *caps)
+void R_PickRenderer(const D3DCAPS9 *caps)
 {
 	int allowedPaths;
 	int selected;
@@ -232,7 +232,7 @@ void R_ChooseRenderer(const D3DCAPS9 *caps)
 		if (allowedPaths & (1 << renderer))
 		{
 			selected = renderer;
-			ri.Printf(0, "%s code path is available.\n", R_RendererName(renderer));
+			ri.Printf(0, "%s code path is available.\n", R_DescribeRenderer(renderer));
 		}
 	}
 	if (!selected)
@@ -243,15 +243,15 @@ void R_ChooseRenderer(const D3DCAPS9 *caps)
 		{
 			selected = r_rendererPreference->current.integer;
 			ri.Printf(0, "Using %s code path because r_rendererPreference is set to %s.\n",
-				R_RendererName(selected), ri.Dvar_EnumToString((dvar_t *)r_rendererPreference));
+				R_DescribeRenderer(selected), ri.Dvar_EnumToString((dvar_t *)r_rendererPreference));
 		}
 		else
 			ri.Printf(0, "Using %s code path because the requested %s code path is unavailable.\n",
-				R_RendererName(selected), R_RendererName(r_rendererPreference->current.integer));
+				R_DescribeRenderer(selected), R_DescribeRenderer(r_rendererPreference->current.integer));
 	}
 	else
 		ri.Printf(0, "Using %s code path because it is the best available path on this hardware.\n",
-			R_RendererName(selected));
+			R_DescribeRenderer(selected));
 	ri.Dvar_SetInt(r_rendererInUse, selected);
 }
 
@@ -269,8 +269,8 @@ void R_StoreDirect3DCaps(UINT adapter)
 {
 	D3DCAPS9 caps;
 
-	R_GetDeviceCaps(adapter, &caps);
-	R_ChooseRenderer(&caps);
+	R_GetDirect3DCaps(adapter, &caps);
+	R_PickRenderer(&caps);
 	if ((int)(caps.MaxTextureHeight - caps.MaxTextureWidth) >= 0)
 		vidConfig.maxTextureSize = caps.MaxTextureWidth;
 	else
@@ -298,7 +298,7 @@ void R_StoreDirect3DCaps(UINT adapter)
 
 // Direct3D buffer creation.
 // PINNED 10011a40/129: total is the requested byte count, not a vertex count.
-void R_CreateDynamicVertexBuffer(r_vb_state_t *state, int bytes)
+void R_AllocDynamicVertexBuffer(r_vb_state_t *state, int bytes)
 {
 	state->used = 0;
 	state->total = bytes;
@@ -310,7 +310,7 @@ void R_CreateDynamicVertexBuffer(r_vb_state_t *state, int bytes)
 }
 
 // PINNED 10011ad0/129: dynamic index entries use the SDK's 16-bit format.
-void R_CreateDynamicIndexBuffer(r_ib_state_t *state, int bytes)
+void R_AllocDynamicIndexBuffer(r_ib_state_t *state, int bytes)
 {
 	state->used = 0;
 	state->total = bytes;
@@ -323,21 +323,21 @@ void R_CreateDynamicIndexBuffer(r_ib_state_t *state, int bytes)
 
 // PINNED 10011b60/143: reserve the skin arena; committing it belongs elsewhere.
 #if GFX_VERSION >= 13
-void R_InitTempSkinBuffers();
-void R_ShutdownTempSkinBuffers();
+void R_InitTempSkinBuf();
+void R_ShutdownTempSkinBuf();
 #endif
 void R_CreateDynamicBuffers()
 {
-	R_CreateDynamicVertexBuffer(&dx.dynamicVertexBufferPool[0],
+	R_AllocDynamicVertexBuffer(&dx.dynamicVertexBufferPool[0],
 		R_DynamicVertexSize() * 32768);
 	dx.dynamicVertexBuffer = &dx.dynamicVertexBufferPool[0];
 	for (int index = 0; index != 2; ++index)
-		R_CreateDynamicVertexBuffer(&dx.skinnedCacheVbPool[index],
+		R_AllocDynamicVertexBuffer(&dx.skinnedCacheVbPool[index],
 			R_DynamicVertexSize() * 131072);
-	R_CreateDynamicIndexBuffer(&dx.dynamicIndexBufferPool[0], 2097152);
+	R_AllocDynamicIndexBuffer(&dx.dynamicIndexBufferPool[0], 2097152);
 	dx.dynamicIndexBuffer = &dx.dynamicIndexBufferPool[0];
 #if GFX_VERSION >= 13
-	R_InitTempSkinBuffers();
+	R_InitTempSkinBuf();
 #else
 	dx.tempSkinBuf = (byte *)ri.Z_VirtualReserveInternal(10485760);
 #endif
@@ -414,7 +414,7 @@ void R_DestroyParticleCloudBuffer()
 }
 
 // PINNED 10011e60: release pools before freeing the reserved skin arena.
-void R_ReleaseDynamicBuffers()
+void R_DestroyDynamicBuffers()
 {
 	if (dx.dynamicIndexBufferPool[0].buffer)
 		do
@@ -436,7 +436,7 @@ void R_ReleaseDynamicBuffers()
 				dx.skinnedCacheVbPool[index].buffer = 0;
 			} while (alwaysfails);
 #if GFX_VERSION >= 13
-	R_ShutdownTempSkinBuffers();
+	R_ShutdownTempSkinBuf();
 #else
 	if (dx.tempSkinBuf)
 	{
@@ -448,14 +448,14 @@ void R_ReleaseDynamicBuffers()
 }
 
 // Name unconfirmed (only our notes use it); PINNED 10011f00/14, no callers in retail (R_CreateDevice inlines it).
-void R_ResetGamma()
+void R_InitGamma()
 {
 	ri.Dvar_SetModified(r_gamma);
 }
 
 #pragma intrinsic(pow)
 // PINNED 10011f10: the existing I_fround expansion is accounted as assembly.
-static __declspec(noinline) void R_BuildGammaTable(GfxGammaRamp *gammaTable)
+static __declspec(noinline) void R_CalcGammaRamp(GfxGammaRamp *gammaTable)
 {
 	float inverseGamma = 1.0f / r_gamma->current.value;
 	int index = 0;
@@ -485,7 +485,7 @@ void R_SetColorMappings()
 	GfxGammaRamp gammaTable;
 	if (vidConfig.deviceSupportsGamma)
 	{
-		R_BuildGammaTable(&gammaTable);
+		R_CalcGammaRamp(&gammaTable);
 		RB_SetGammaRamp(&gammaTable);
 	}
 }
@@ -494,7 +494,7 @@ void R_SetColorMappings()
 void R_GammaCorrect(int bufferSize, byte *buffer)
 {
 	GfxGammaRamp gammaTable;
-	R_BuildGammaTable(&gammaTable);
+	R_CalcGammaRamp(&gammaTable);
 	for (int index = 0; index < bufferSize; ++index)
 		buffer[index] = (byte)(gammaTable.entries[buffer[index]] * 255 / 65535);
 }
@@ -558,7 +558,7 @@ void R_InitStaticModelCache();
 void RB_SetInitialState();
 
 // PINNED 10012100/261: occlusion-query failures log and continue, event failure stops.
-Bool R_CreateDeviceResources()
+Bool R_CreateForInitOrReset()
 {
 	ri.Printf(0, "Initializing render targets...\n");
 	R_InitRenderTargets();
@@ -604,7 +604,7 @@ void R_ReleaseForShutdownOrReset()
 		} while (alwaysfails);
 	R_ShutdownRenderTargets();
 	R_ShutdownStaticModelCache();
-	R_ReleaseDynamicBuffers();
+	R_DestroyDynamicBuffers();
 	R_DestroyParticleCloudBuffer();
 	if (dx.flushGpuQuery)
 		do
@@ -639,7 +639,7 @@ static bool R_DisplayModeLess(const D3DDISPLAYMODE &a, const D3DDISPLAYMODE &b)
 }
 
 // PINNED 10012360/55
-static int R_AddRefreshRate(int count, int *rates, int rate)
+static int R_AddValidRefreshRate(int count, int *rates, int rate)
 {
 	int index;
 	for (index = 0; index < count; ++index)
@@ -652,7 +652,7 @@ static int R_AddRefreshRate(int count, int *rates, int rate)
 }
 
 // PINNED 100123a0/41
-static int R_AddResolution(int count, GfxResolution *resolutions, int width, int height)
+static int R_AddValidResolution(int count, GfxResolution *resolutions, int width, int height)
 {
 	if (count > 0 && resolutions[count - 1].width == width && resolutions[count - 1].height == height)
 		return count;
@@ -664,7 +664,7 @@ static int R_AddResolution(int count, GfxResolution *resolutions, int width, int
 }
 
 // PINNED 100123d0/738
-void R_EnumerateDisplayModes(UINT adapter)
+void R_EnumDisplayModes(UINT adapter)
 {
 	int refreshRates[256];
 	GfxResolution resolutions[256];
@@ -696,9 +696,9 @@ void R_EnumerateDisplayModes(UINT adapter)
 	refreshCount = 0;
 	for (index = 0; index < (unsigned int)dx.displayModeCount; ++index)
 	{
-		resolutionCount = R_AddResolution(resolutionCount, resolutions,
+		resolutionCount = R_AddValidResolution(resolutionCount, resolutions,
 			dx.displayModes[index].Width, dx.displayModes[index].Height);
-		refreshCount = R_AddRefreshRate(refreshCount, refreshRates, dx.displayModes[index].RefreshRate);
+		refreshCount = R_AddValidRefreshRate(refreshCount, refreshRates, dx.displayModes[index].RefreshRate);
 	}
 	text = dx.modeText;
 	if (!resolutionCount)
@@ -813,7 +813,7 @@ unsigned int R_ChooseAdapter()
 }
 
 // PINNED 10012820/91
-bool R_CreateDirect3D()
+bool R_PreCreateWindow()
 {
 	UINT adapter;
 	if (!dx.d3d9)
@@ -829,7 +829,7 @@ bool R_CreateDirect3D()
 	adapter = R_ChooseAdapter();
 	dx.adapterIndex = adapter;
 	R_StoreDirect3DCaps(adapter);
-	R_EnumerateDisplayModes(dx.adapterIndex);
+	R_EnumDisplayModes(dx.adapterIndex);
 	return true;
 }
 
@@ -877,7 +877,7 @@ Bool R_CreateDevice(const GfxWindowParms *parms)
 	R_StoreWindowSettings(parms);
 	backEnd.sceneViewport.width = vidConfig.width;
 	backEnd.sceneViewport.height = vidConfig.height;
-	if (!R_CreateDeviceResources())
+	if (!R_CreateForInitOrReset())
 		return 0;
 	ri.Dvar_SetModified(r_gamma);
 	R_InitSystems();
@@ -945,7 +945,7 @@ static Bool R_SetUpWindow(GfxWindowParms *parms)
 }
 
 // PINNED 10012b00/131: prefer the preceding rate only for the same resolution.
-int R_ChooseRefreshRate(int width, int height, int hz)
+int R_ClosestRefreshRateForMode(int width, int height, int hz)
 {
 	int low = 0;
 	int high = dx.displayModeCount - 1;
@@ -971,7 +971,7 @@ int R_ChooseRefreshRate(int width, int height, int hz)
 }
 
 // PINNED 10012b90/133: the PC startup path forces fullscreen and preserves tileCount.
-void R_SetupWindowParms(GfxWindowParms *parms)
+void R_SetWndParms(GfxWindowParms *parms)
 {
 	const char *resolutionString;
 	int hz;
@@ -981,7 +981,7 @@ void R_SetupWindowParms(GfxWindowParms *parms)
 	sscanf(resolutionString, "%ix%i", &parms->width, &parms->height);
 	refreshRateString = ri.Dvar_EnumToString((dvar_t *)r_displayRefresh);
 	sscanf(refreshRateString, "%i Hz", &hz);
-	parms->hz = R_ChooseRefreshRate(parms->width, parms->height, hz);
+	parms->hz = R_ClosestRefreshRateForMode(parms->width, parms->height, hz);
 	parms->x = vid_xpos->current.integer;
 	parms->y = vid_ypos->current.integer;
 	parms->fullscreen = 1;
@@ -1019,10 +1019,10 @@ void R_InitHardware()
 		return;
 	}
 	GfxWindowParms parms;
-	R_CreateDirect3D();
+	R_PreCreateWindow();
 	for (;;)
 	{
-		R_SetupWindowParms(&parms);
+		R_SetWndParms(&parms);
 		if (R_SetUpWindow(&parms))
 			break;
 		if (!R_ReduceWindowSettings())
@@ -1031,7 +1031,7 @@ void R_InitHardware()
 }
 
 // PINNED 10012db0/168: reload the current window index after Win32 calls.
-void R_ShutdownHardware()
+void R_ShutdownDirect3D()
 {
 	R_ReleaseForShutdownOrReset();
 	while (dx.windowCount)
@@ -1209,7 +1209,7 @@ void R_Shutdown(int destroyWindow)
 	R_FlushStaticModelCache();
 	if (destroyWindow)
 	{
-		R_ShutdownHardware();
+		R_ShutdownDirect3D();
 		R_UnregisterDvars();
 	}
 	R_UnregisterCmds();
@@ -1304,7 +1304,7 @@ extern "C" RendererExports59 *GetRefAPI(int apiVersion, const refimport_t *impor
 	re.R_RegisterModel = R_RegisterModel;
 	re.R_RegisterInlineModel = R_RegisterInlineModel;
 	re.R_GetMinSpecImageMemory = R_GetMinSpecImageMemory;
-	re.R_RegisterMaterial = R_RegisterMaterial;
+	re.Material_RegisterHandle = Material_RegisterHandle;
 	re.R_RegisterRawImage = R_RegisterRawImage;
 	re.Material_IsDefault = Material_IsDefault;
 	re.R_LoadWorld = R_LoadWorld;
@@ -1330,9 +1330,9 @@ extern "C" RendererExports59 *GetRefAPI(int apiVersion, const refimport_t *impor
 	re.R_MarkFragments = R_MarkFragments;
 	re.R_ModelBounds = R_ModelBounds;
 	re.R_ClearScene = R_ClearScene;
-	re.R_SkinGfxEntityCmd = R_SkinGfxEntityCmd;
+	re.R_SkinGfxEntityDelayed = R_SkinGfxEntityDelayed;
 	re.R_AddRefEntityToScene = R_AddRefEntityToScene;
-	re.R_UpdateGfxEntityBoundsCmd = R_UpdateGfxEntityBoundsCmd;
+	re.R_UpdateXModelBoundsDelayed = R_UpdateXModelBoundsDelayed;
 	re.R_UpdateEffectsBolt = R_UpdateEffectsBolt;
 	re.R_UpdateEffectsNonBolt = R_UpdateEffectsNonBolt;
 #if GFX_VERSION >= 13
@@ -1378,7 +1378,7 @@ extern "C" RendererExports59 *GetRefAPI(int apiVersion, const refimport_t *impor
 	re.R_NormalizedTextScale = R_NormalizedTextScale;
 	re.R_TextWidth = R_TextWidth;
 	re.R_TextHeight = R_TextHeight;
-	re.R_AddCmdDrawText = R_AddCmdDrawText;
+	re.R_DrawText = R_DrawText;
 	re.R_AddCmdDrawTextInSpace = R_AddCmdDrawTextInSpace;
 	re.R_ConsoleTextWidth = R_ConsoleTextWidth;
 	re.R_DrawConsoleText = R_DrawConsoleText;
@@ -1389,7 +1389,7 @@ extern "C" RendererExports59 *GetRefAPI(int apiVersion, const refimport_t *impor
 	re.Material_Duplicate = Material_Duplicate;
 	re.R_DuplicateFont = R_DuplicateFont;
 	re.XModelReadSurface = XModelReadSurface;
-	re.R_LoadXModelSkins = R_LoadXModelSkins;
+	re.R_LoadXSkins = R_LoadXSkins;
 	re.XSurfaceGetVerts = XSurfaceGetVerts;
 	re.XSurfaceGetTris = XSurfaceGetTris;
 	re.XSurfaceGetNumTris = XSurfaceGetNumTris;
@@ -1398,7 +1398,7 @@ extern "C" RendererExports59 *GetRefAPI(int apiVersion, const refimport_t *impor
 	re.R_AbortRenderCommands = R_AbortRenderCommands;
 	re.RB_IsGpuFenceFinished = RB_IsGpuFenceFinished;
 #if GFX_VERSION >= 13
-	re.RB_GetGpuSyncDelay = RB_GetGpuSyncDelay;
+	re.RB_GpuSyncDelay = RB_GpuSyncDelay;
 #else
 	re.RB_AdaptiveGpuSyncWait = RB_AdaptiveGpuSyncWait;
 	re.RB_GpuWaited = RB_GpuWaited;
@@ -1428,7 +1428,7 @@ void R_ResetDevice()
 		R_FatalInitError(va("Couldn't reset a lost Direct3D device - IDirect3DDevice9::Reset returned 0x%08x (%s)",
 			result, R_ErrorDescription(result)));
 	dx.deviceLost = 0;
-	if (!R_CreateDeviceResources())
+	if (!R_CreateForInitOrReset())
 		R_FatalInitError("Couldn't reinitialize after a lost Direct3D device");
 }
 

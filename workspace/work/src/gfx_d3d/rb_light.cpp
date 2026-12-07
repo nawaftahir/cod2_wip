@@ -26,7 +26,7 @@ void RB_DefaultGridColors(vec4_t *out);
 bool RB_GetNearestGridColors(const GfxLightGrid *grid, int x, int y, int z,
     vec4_t *out, float *sunVisibility);
 bool RB_InsertGridVisLog(int index, unsigned short x, unsigned short y, unsigned short z);
-int RB_GridVisLogIndex(int x, int y, int z, int insert);
+int RB_SortedHistoryEntry(int x, int y, int z, int insert);
 void RB_DrawGridPointBox(const float *origin, float radius, const float *color);
 void RB_DrawGridSampleBox(const float *origin);
 void RB_DrawGridCellBox(int x, int y, int z);
@@ -87,7 +87,7 @@ void RB_DefaultGridColors(vec4_t *out);
 bool RB_GetNearestGridColors(const GfxLightGrid *grid, int x, int y, int z,
     vec4_t *out, float *sunVisibility);
 bool RB_InsertGridVisLog(int index, unsigned short x, unsigned short y, unsigned short z);
-int RB_GridVisLogIndex(int x, int y, int z, int insert);
+int RB_SortedHistoryEntry(int x, int y, int z, int insert);
 void RB_SetupEntityLighting(const GfxEntity *entity, GfxEntityLighting *lighting);
 static void RB_InterleaveLightColors(const float *colors, vec3_t *error);
 static void RB_AverageLightColors(const float *colors, float *average);
@@ -183,7 +183,7 @@ bool RB_InsertGridVisLog(int index, unsigned short x, unsigned short y, unsigned
 }
 
 // PINNED 10035c40: existing keys do not consume capacity.
-int RB_GridVisLogIndex(int x, int y, int z, int insert)
+int RB_SortedHistoryEntry(int x, int y, int z, int insert)
 {
     int top = s_vc_logCount - 1;
     int bottom = 0;
@@ -243,7 +243,7 @@ void RB_ShowLightVisCachePoints(const GfxViewParms *viewParms,
                 int x = centerX + dx;
                 if (x < 0 || (int)((unsigned int)x << 5) > 0x80000)
                     continue;
-                if (RB_GridVisLogIndex(x, y, z, 0) >= 0)
+                if (RB_SortedHistoryEntry(x, y, z, 0) >= 0)
                     continue;
                 origin[0] = (float)(int)(((unsigned int)x - 4096u) << 5);
                 origin[1] = (float)(int)(((unsigned int)y - 4096u) << 5);
@@ -301,7 +301,7 @@ const GfxLightGridPoint *RB_GetValidGridPoint(const GfxLightGrid *grid,
     int x, int y, int z, unsigned int corner, const float *sampleOrigin)
 {
     if (r_vc_makelog->current.integer)
-        RB_GridVisLogIndex(x, y, z, true);
+        RB_SortedHistoryEntry(x, y, z, true);
     int index;
     if (!RB_FindGridPoint(grid, x, y, z, &index))
         return 0;

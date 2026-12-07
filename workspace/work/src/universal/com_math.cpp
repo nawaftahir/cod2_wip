@@ -749,10 +749,10 @@ void Vec3Cross( const vec3_t v0, const vec3_t v1, vec3_t cross )
 
 /*
 ==============
-VecLargestAxis
+Vec3MajorAxis
 ==============
 */
-int VecLargestAxis( const vec3_t v )
+int Vec3MajorAxis( const vec3_t v )
 {
 	vec3_t sq;
 	int i;
@@ -768,12 +768,12 @@ int VecLargestAxis( const vec3_t v )
 
 /*
 ==============
-PickProjectionAxes
+Vec3ProjectionCoords
 
 Picks the two axes of the plane most facing normal, wound to keep its facing.
 ==============
 */
-void PickProjectionAxes( const vec3_t normal, int *i, int *j )
+void Vec3ProjectionCoords( const vec3_t normal, int *i, int *j )
 {
 	vec3_t sq;
 
@@ -1011,10 +1011,10 @@ void MatrixTransformVectorRows( const vec3_t in, const vec3_t mat[3], vec3_t out
 
 /*
 ==============
-MatrixTransformVectorCols
+Vec3RotateTranspose
 ==============
 */
-void MatrixTransformVectorCols( const vec3_t in, const vec3_t mat[3], vec3_t out )
+void Vec3RotateTranspose( const vec3_t in, const vec3_t mat[3], vec3_t out )
 {
 	out[0] = in[0] * mat[0][0] + in[1] * mat[1][0] + in[2] * mat[2][0];
 	out[1] = in[0] * mat[0][1] + in[1] * mat[1][1] + in[2] * mat[2][1];
@@ -1026,7 +1026,7 @@ void MatrixTransformVectorCols( const vec3_t in, const vec3_t mat[3], vec3_t out
 RotatePointAroundVector
 ==============
 */
-// PINNED 10059530 (525 B): retail places it here, after MatrixTransformVectorCols.
+// PINNED 10059530 (525 B): retail places it here, after Vec3RotateTranspose.
 void RotatePointAroundVector( vec3_t dst, const vec3_t dir, const vec3_t point, float degrees )
 {
 	float m[3][3];
@@ -1281,10 +1281,10 @@ void vectoangles( const vec3_t value1, vec3_t angles )
 
 /*
 ==============
-vectoanglessigned
+vectosignedangles
 ==============
 */
-void vectoanglessigned( const vec3_t value1, vec3_t angles )
+void vectosignedangles( const vec3_t value1, vec3_t angles )
 {
 	float forward;
 	float yaw, pitch;
@@ -1434,10 +1434,10 @@ void PlaneNormalFromPoints( const vec3_t p0, const vec3_t p1, const vec3_t p2, v
 
 /*
 ==============
-ProjectPointOntoLine
+ProjectPointOntoVector
 ==============
 */
-void ProjectPointOntoLine( const vec3_t point, const vec3_t start, const vec3_t end, vec3_t out )
+void ProjectPointOntoVector( const vec3_t point, const vec3_t start, const vec3_t end, vec3_t out )
 {
 	vec3_t dir;
 	vec3_t v;
@@ -2130,10 +2130,10 @@ float RotationToYaw( const vec2_t rot )
 
 /*
 ==============
-QuatFromPitch
+PitchToQuat
 ==============
 */
-void QuatFromPitch( float angle, vec4_t quat )
+void PitchToQuat( float angle, vec4_t quat )
 {
 	angle *= 0.008726646259971648f;
 	quat[0] = 0;
@@ -2156,10 +2156,10 @@ void QuatFromYaw( float angle, vec4_t quat )
 
 /*
 ==============
-QuatFromRoll
+RollToQuat
 ==============
 */
-void QuatFromRoll( float angle, vec4_t quat )
+void RollToQuat( float angle, vec4_t quat )
 {
 	angle *= 0.008726646259971648f;
 	quat[1] = 0;
@@ -2169,10 +2169,10 @@ void QuatFromRoll( float angle, vec4_t quat )
 
 /*
 ==============
-QuatFromAxisAngle
+AngleAxisToQuat
 ==============
 */
-void QuatFromAxisAngle( float angle, const vec3_t axis, vec4_t quat )
+void AngleAxisToQuat( float angle, const vec3_t axis, vec4_t quat )
 {
 	float s;
 
@@ -2345,10 +2345,10 @@ unsigned int ColorBytesFromRGBA( float r, float g, float b, float a )
 
 /*
 ==============
-Vec3NormalizeByMax
+ColorNormalize
 ==============
 */
-float Vec3NormalizeByMax( const vec3_t v, vec3_t out )
+float ColorNormalize( const vec3_t v, vec3_t out )
 {
 	float max;
 
@@ -2579,12 +2579,12 @@ float RadiusFromBounds2D( const vec2_t mins, const vec2_t maxs )
 
 /*
 ==============
-ExpandBoundsByDelta
+ExtendBounds
 
 Grows the bounds along a signed delta.
 ==============
 */
-void ExpandBoundsByDelta( vec3_t mins, vec3_t maxs, const vec3_t delta )
+void ExtendBounds( vec3_t mins, vec3_t maxs, const vec3_t delta )
 {
 	if ( delta[0] > 0 )
 		maxs[0] += delta[0];
@@ -3119,7 +3119,7 @@ void AxisToSignedAngles( const vec3_t axis[3], vec3_t angles )
 	float temp;
 	float pitch;
 
-	vectoanglessigned(axis[0], angles);
+	vectosignedangles(axis[0], angles);
 	VectorCopy(axis[1], right);
 
 	a = ((-angles[YAW]) * 0.017453292519943295f);
@@ -3328,12 +3328,12 @@ void SnapPointToPlanes( const vec4_t *planes, int planeCount, vec3_t xyz, float 
 
 /*
 ==============
-PointInPolygon
+WindingContainsCoplanarPoint
 
 True when point lies inside the convex polygon, tested in its dominant plane.
 ==============
 */
-int PointInPolygon( const vec3_t *verts, int vertCount, const vec3_t normal, const vec3_t point )
+int WindingContainsCoplanarPoint( const vec3_t *verts, int vertCount, const vec3_t normal, const vec3_t point )
 {
 	int i;
 	int j;
@@ -3343,7 +3343,7 @@ int PointInPolygon( const vec3_t *verts, int vertCount, const vec3_t normal, con
 	vec2_t delta;
 	float dot;
 
-	PickProjectionAxes(normal, &i, &j);
+	Vec3ProjectionCoords(normal, &i, &j);
 	prev = vertCount - 1;
 
 	for ( k = 0; k < vertCount; k++ )
@@ -3511,13 +3511,13 @@ int BoxOnPlaneSide( vec3_t emins, vec3_t emaxs, struct cplane_s *p )
 
 /*
 ==============
-PointInCylinderArc
+IsPosInsideArc
 
 True when point lies in a vertical cylinder shell of the given radius and
 thickness, within halfHeight of center and between minYaw and maxYaw.
 ==============
 */
-int PointInCylinderArc( const vec3_t point, float radius, const vec3_t center, float thickness, float minYaw, float maxYaw, float halfHeight )
+int IsPosInsideArc( const vec3_t point, float radius, const vec3_t center, float thickness, float minYaw, float maxYaw, float halfHeight )
 {
 	vec3_t delta;
 	float dist;
@@ -3772,7 +3772,7 @@ int irand( int min, int max )
 	return result;
 }
 
-// PINNED 1005e2b0: retail's jmp to 10058310 sits between irand and AxisToQuat.
+// PINNED 1005e2b0: retail's jmp to 10058310 sits between irand and ConvertMatToQuat.
 #pragma optimize("p", off)
 void TransformVectorByAnimMat(const float *in, const DObjAnimMat *mat, float *out)
 {
@@ -3782,10 +3782,10 @@ void TransformVectorByAnimMat(const float *in, const DObjAnimMat *mat, float *ou
 
 /*
 ==============
-AxisToQuat
+ConvertMatToQuat
 ==============
 */
-void AxisToQuat( const vec3_t mat[3], vec4_t out )
+void ConvertMatToQuat( const vec3_t mat[3], vec4_t out )
 {
 	vec4_t test[4];
 	int i;

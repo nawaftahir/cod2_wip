@@ -15,8 +15,8 @@ static void R_ProcessFrontendCmdInternal(int type, void *data, int context);
 void R_AddFrontendCmd(int type, void *data);
 void R_UpdateEffectsBolt();
 void R_UpdateEffectsNonBolt();
-void R_UpdateGfxEntityBoundsCmd(GfxEntity *ent);
-void R_SkinGfxEntityCmd(GfxEntity *ent);
+void R_UpdateXModelBoundsDelayed(GfxEntity *ent);
+void R_SkinGfxEntityDelayed(GfxEntity *ent);
 void R_IssueRenderCommands();
 void R_AbortRenderCommands();
 void R_SyncRenderThread();
@@ -26,7 +26,7 @@ void R_AddCmdEndOfList();
 int R_BeginDelayedDrawing();
 void R_EndDelayedDrawing(int marker);
 void R_IssueDelayedDrawing(int marker);
-void R_InitFrameBackendData();
+void R_ToggleSmpFrame();
 GfxViewParms *R_AllocViewParms();
 void R_AddCmdDrawStretchPic(float x, float y, float w, float h, float s0, float t0, float s1, float t1, const vec_t *color, MaterialHandle material);
 void R_AddCmdDrawStretchPicRotate(float x, float y, float w, float h, float s0, float t0, float s1, float t1, float angle, const vec_t *color, MaterialHandle material);
@@ -42,15 +42,15 @@ void R_AddCmdSetRenderTarget(GfxRenderTargetId renderTargetId);
 void R_AddCmdDrawSurfs(GfxDrawSurf *drawSurfs, int drawSurfCount,
     MaterialTechniqueType techType, GfxDrawSurfOrder order);
 void R_AddCmdDrawSun(int viewIndex);
-void R_AddCmdId9(const RcWords16 *data, int extra);
+void R_AddCmdShadowCookie(const RcWords16 *data, int extra);
 void R_AddCmdBeginView(int viewCount, const GfxSceneDef *sceneDef,
     const GfxViewParms *viewParms, const GfxLodParms *lodParms);
 void R_AddCmdSetViewport(int x, int y, int width, int height);
 static bool R_ClearModifiedDvar(const dvar_t *dvar);
-bool R_ClearModifiedLightDvars();
-bool R_ClearModifiedGpuSyncDvars();
-static void R_UpdateLodDistances();
-static void R_UpdateFrameDvars();
+bool R_LightTweaksModified();
+bool R_GpuSyncModified();
+static void R_SetTestLods();
+static void R_UpdateFrontEndDvarOptions();
 void R_BeginFrame();
 void R_EndFrame();
 void R_BeginDebugFrame();
@@ -143,7 +143,7 @@ void R_EndDelayedDrawing(int marker);
 void R_IssueDelayedDrawing(int marker);
 void R_AddCmdDrawSurfs(GfxDrawSurf *drawSurfs, int drawSurfCount,
     MaterialTechniqueType techType, GfxDrawSurfOrder order);
-void R_AddCmdId9(const RcWords16 *data, int extra);
+void R_AddCmdShadowCookie(const RcWords16 *data, int extra);
 void R_AddCmdClearScreen(int whichToClear, const float *color, float depth, int stencil);
 void R_AddCmdSetMaterialColor(const vec_t *color);
 void R_AddCmdDrawStretchPic(float x, float y, float w, float h, float s0, float t0, float s1, float t1, const vec_t *color, MaterialHandle material);
@@ -203,7 +203,7 @@ extern const dvar_t *r_specularColorScale;
 GfxCmdHeader *R_GetCommandBuffer(int renderCmd, int bytes);
 static void *R_GrowCommandBuffer(int bytes);
 static bool R_ClearModifiedDvar(const dvar_t *dvar);
-bool R_ClearModifiedLightDvars();
+bool R_LightTweaksModified();
 void R_AddCmdEndOfList();
 void R_IssueRenderCommands();
 void R_EndDebugFrame();
@@ -221,7 +221,7 @@ void R_AddCmdDrawFullScreenColoredQuad(float s0, float t0, float s1, float t1, c
 void R_AddCmdSetMaterialColor(const vec_t *color);
 void R_AddCmdDrawSurfs(GfxDrawSurf *drawSurfs, int drawSurfCount,
     MaterialTechniqueType techType, GfxDrawSurfOrder order);
-void R_AddCmdId9(const RcWords16 *data, int extra);
+void R_AddCmdShadowCookie(const RcWords16 *data, int extra);
 void R_AddCmdSetViewport(int x, int y, int width, int height);
 void R_AddCmdApplyEarlyPostEffects();
 void R_AddCmdApplyLatePostEffects(float blurRadius);
@@ -230,14 +230,14 @@ void R_AddCmdHeaderOnly1C();
 void R_AddCmdClearScreen(int whichToClear, const float *color, float depth, int stencil);
 void R_AddCmdSaveScreen();
 void R_AddCmdBlendSavedScreen(int fadeMsec);
-bool R_ClearModifiedGpuSyncDvars();
-static void R_UpdateLodDistances();
-static void R_UpdateFrameDvars();
+bool R_GpuSyncModified();
+static void R_SetTestLods();
+static void R_UpdateFrontEndDvarOptions();
 void R_BeginFrame();
 void R_EndFrame();
 void R_AbortRenderCommands();
 void R_SyncRenderThread();
-void R_SkinGfxEntityCmd(GfxEntity *ent);
+void R_SkinGfxEntityDelayed(GfxEntity *ent);
 void R_AddCmdDrawPoints(short pointCount, short size, const GfxPointVertex *verts);
 void R_AddCmdDrawLines(short lineCount, short width, const GfxPointVertex *verts);
 void R_AddCmdDrawTriangles(Material *material, MaterialTechniqueType techType,
@@ -277,7 +277,7 @@ void R_InitRenderCmds()
     tess.indices = (unsigned short *)ri.Hunk_AllocInternal(0x200000);
     tess.secondaryIndices = (unsigned short *)ri.Hunk_AllocInternal(0x200000);
     if (!frontEndDataOut)
-        R_InitFrameBackendData();
+        R_ToggleSmpFrame();
     else
     {
         frontEndDataOut->commands.usedTotal = 0;
@@ -295,13 +295,13 @@ void R_ShutdownBackendData()
 }
 
 // 1.3 only, PINNED 10020e10/10020e40/10020e80; first two names unconfirmed, the last from KisakCOD.
-void R_InitTempSkinBuffers()
+void R_InitTempSkinBuf()
 {
     for (unsigned int frame = 0; frame < 2; ++frame)
         s_backEndData[frame].tempSkinBuf = (byte *)ri.Z_VirtualReserveInternal(10485760);
 }
 
-void R_ShutdownTempSkinBuffers()
+void R_ShutdownTempSkinBuf()
 {
     GfxBackEndData *data = s_backEndData;
     for (int frame = 0; frame < 2; ++frame, ++data)
@@ -376,12 +376,12 @@ void R_UpdateEffectsNonBolt()
 }
 
 // PINNED refapi callback 10020cd0/12; the internal worker receives ESI. Mac r_rendercmds.c: R_UpdateXModelBoundsDelayed.
-void R_UpdateGfxEntityBoundsCmd(GfxEntity *ent)
+void R_UpdateXModelBoundsDelayed(GfxEntity *ent)
 {
     R_UpdateGfxEntityBounds(ent);
 }
 // PINNED 10020ce0/12: API59's wrapper calls the shared entity skinning body.
-void R_SkinGfxEntityCmd(GfxEntity *ent)
+void R_SkinGfxEntityDelayed(GfxEntity *ent)
 {
     R_SkinGfxEntity(ent);
 }
@@ -403,7 +403,7 @@ void R_SyncRenderThread()
 #endif
 
 // Name unconfirmed; PINNED 10020d00/26, retail keeps this out-of-line copy.
-void R_ResetCommandCounters()
+void R_ClearCmdList()
 {
     frontEndDataOut->commands.usedTotal = 0;
     frontEndDataOut->commands.usedCritical = 0;
@@ -427,7 +427,7 @@ void R_ToggleSmpFrameCmd()
     ri.Sys_WaitEventD();
     GfxBackEndData *data = frontEndDataOut;
     dx.smpFrame ^= 1;
-    R_InitFrameBackendData();
+    R_ToggleSmpFrame();
     dx.frameData = (LONG)frontEndDataOut;
     ri.Sys_SignalB((int)data);
 }
@@ -446,7 +446,7 @@ void R_FreeTempSkinBuffer()
 void R_IssueRenderCommands()
 {
     R_AddCmdEndOfList();
-    R_ResetCommandCounters();
+    R_ClearCmdList();
 #if GFX_VERSION >= 13
     if (r_smp_backend->current.enabled && r_smp_backend_allowed->current.enabled && !dx.deviceLost)
     {
@@ -458,12 +458,12 @@ void R_IssueRenderCommands()
     RB_ExecuteRenderCommands(frontEndDataOut);
     RB_EndFrame();
     dx.smpFrame = 0;
-    R_InitFrameBackendData();
+    R_ToggleSmpFrame();
     dx.frameData = 0;
 #else
     RB_ExecuteRenderCommands(frontEndDataOut);
     RB_EndFrame();
-    R_InitFrameBackendData();
+    R_ToggleSmpFrame();
 #endif
 }
 
@@ -472,9 +472,9 @@ void R_AbortRenderCommands()
     if (!rg.registered)
         return;
     R_UnlockSkinnedCache();
-    R_ResetCommandCounters();
+    R_ClearCmdList();
 #if GFX_VERSION < 13
-    R_FreeTempSkinBuffer();  // 1.3 frees per frame in R_InitFrameBackendData
+    R_FreeTempSkinBuffer();  // 1.3 frees per frame in R_ToggleSmpFrame
 #endif
 }
 
@@ -542,7 +542,7 @@ void R_IssueDelayedDrawing(int marker)
 }
 
 // PINNED 10021040/143: selecting a normal frame does not reset command counters.
-void R_InitFrameBackendData()
+void R_ToggleSmpFrame()
 {
 #if GFX_VERSION >= 13
     frontEndDataOut = &s_backEndData[dx.smpFrame];
@@ -850,7 +850,7 @@ void R_AddCmdSetClipPlanes(int planeCount, const float (*planes)[4])
     memcpy(cmd->clipPlanes, planes, planeCount * 16);
 }
 
-void R_AddCmdId9(const RcWords16 *data, int extra)
+void R_AddCmdShadowCookie(const RcWords16 *data, int extra)
 {
     RcCmdId9 *cmd;
 
@@ -890,7 +890,7 @@ static bool R_ClearModifiedDvar(const dvar_t *dvar)
     return true;
 }
 
-bool R_ClearModifiedLightDvars()
+bool R_LightTweaksModified()
 {
     bool changed;
 
@@ -907,7 +907,7 @@ bool R_ClearModifiedLightDvars()
 }
 
 // Name unconfirmed; PINNED out-of-line copy 10021d70/63.
-bool R_ClearModifiedGpuSyncDvars()
+bool R_GpuSyncModified()
 {
     bool changed;
 
@@ -916,7 +916,7 @@ bool R_ClearModifiedGpuSyncDvars()
     return changed;
 }
 
-static void R_UpdateLodDistances()
+static void R_SetTestLods()
 {
     if (r_forceLod->current.integer != r_forceLod->reset.integer)
     {
@@ -933,9 +933,9 @@ static void R_UpdateLodDistances()
 }
 
 // Role name; PINNED 10021e50: clear modified flags before reading live values.
-static void R_UpdateFrameDvars()
+static void R_UpdateFrontEndDvarOptions()
 {
-    if (R_ClearModifiedLightDvars())
+    if (R_LightTweaksModified())
         R_UpdateLightsFromDvars();
     if (r_zFeather->modified)
     {
@@ -946,9 +946,9 @@ static void R_UpdateFrameDvars()
     }
     if (r_sun_from_dvars->current.enabled && rgp.world)
         R_SetSunFromDvars(&rgp.world->sun);
-    if (R_ClearModifiedGpuSyncDvars())
+    if (R_GpuSyncModified())
         dx.gpuSync = r_multiGpu->current.enabled ? 0 : r_gpuSync->current.integer;
-    R_UpdateLodDistances();
+    R_SetTestLods();
 }
 
 // PINNED 10021f40: API59 slot47; sorting and settings precede client flushing.
@@ -961,7 +961,7 @@ void R_BeginFrame()
         rgp.materialLoaded = 0;
         Material_Sort();
     }
-    R_UpdateFrameDvars();
+    R_UpdateFrontEndDvarOptions();
     ri.CL_FlushDebugData(0);
     if (r_skinCache->current.enabled)
         R_LockSkinnedCache(0);
@@ -979,7 +979,7 @@ void R_EndFrame()
     R_TransferDebugGlobals(&frontEndDataOut->debugGlobals);
     R_IssueRenderCommands();
 #if GFX_VERSION < 13
-    // 1.3 frees the temp skin buffer per frame in R_InitFrameBackendData
+    // 1.3 frees the temp skin buffer per frame in R_ToggleSmpFrame
     if (R_TEMP_SKIN->tempSkinPos)
     {
         ri.Z_VirtualDecommitInternal(R_TEMP_SKIN->tempSkinBuf, R_TEMP_SKIN->tempSkinPos);

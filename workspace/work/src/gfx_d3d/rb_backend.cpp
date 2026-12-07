@@ -77,7 +77,7 @@ void R_QuantizeCachedColor(const float *color, byte *out);
 static __forceinline __int64 RB_Rdtsc();
 RB_GPU_STATIC Bool RB_IsGpuFinished();
 int RB_IsGpuFenceFinished();
-void R_FinishGpuFence();
+void RB_FinishGpuFence();
 void R_InsertGpuFence();
 void RB_GpuWaited(int ticks);
 void RB_AdaptiveGpuSyncWait();
@@ -143,7 +143,7 @@ void RB_TouchAllImages();
 static __forceinline __int64 RB_Rdtsc();
 void RB_SetFrustumConstants();
 RB_GPU_STATIC Bool RB_IsGpuFinished();
-void R_FinishGpuFence();
+void RB_FinishGpuFence();
 void R_InsertGpuFence();
 void RB_GpuWaited(int ticks);
 void RB_AdaptiveGpuSyncWait();
@@ -184,7 +184,7 @@ static void RB_SetClipPlanesCmd(GfxRenderCommandExecState *state);
 void RB_Set3D();
 static void RB_BeginViewCmd(GfxRenderCommandExecState *state);
 static void RB_TouchAllImagesCmd(GfxRenderCommandExecState *state);
-static void RB_DrawRawSurface(int x, int y, int w, int h, int cols, int rows,
+static void RB_StretchRaw(int x, int y, int w, int h, int cols, int rows,
     const byte *data);
 static void RB_StretchRawCmd(GfxRenderCommandExecState *state);
 
@@ -284,7 +284,7 @@ typedef char backendDvarFieldsCheck[(offsetof(r_backEndGlobals_t, codeConsts) + 
 static void RB_CopyBackBufferToSurface(GfxImage *image);
 static void RB_ApplyEarlyPostEffectsCmd(GfxRenderCommandExecState *state);
 static void RB_SaveScreenCmd(GfxRenderCommandExecState *state);
-static void RB_BlurShadowCookiePass(float minCoord, float maxCoord);
+static void RB_BlurShadowPass(float minCoord, float maxCoord);
 static void RB_BlurShadowCookieCmd(GfxRenderCommandExecState *state);
 static void RB_BlendSavedScreenCmd(GfxRenderCommandExecState *state);
 static void RB_StencilPlanesCmd(GfxRenderCommandExecState *state);
@@ -299,7 +299,7 @@ static void RB_DrawLines2D(int count, const GfxPointVertex *verts);
 void RB_DrawLines3D(int count, int width, const GfxPointVertex *verts, bool depthTest);
 static void RB_DrawLinesCmd(GfxRenderCommandExecState *state);
 void RB_EndFrame();
-void RB_UpdateBackendDvars();
+void RB_UpdateBackEndDvarOptions();
 
 
 
@@ -399,7 +399,7 @@ void MatrixSet44(float out[4][4], const vec3_t origin, const vec3_t axis[3], flo
 // Backend sun commands.
 struct GfxCmdSunView { GfxCmdHeader header; int viewIndex; };
 void RB_DrawSun(int viewIndex);
-void RB_QuerySunVisibility(SunFlareDynamic *flare);
+void RB_DrawSunQuerySprite(SunFlareDynamic *flare);
 void RB_DrawSunSpriteForView(SunFlareDynamic *flare);
 extern const dvar_t *r_drawSun;
 void RB_DrawSunPostEffects(int viewIndex);
@@ -466,7 +466,7 @@ static void RB_CallCmd(GfxRenderCommandExecState *state);
 static void RB_ReturnCmd(GfxRenderCommandExecState *state);
 static void RB_StretchPicRotateCmd(GfxRenderCommandExecState *state);
 static void RB_DrawQuadPicCmd(GfxRenderCommandExecState *state);
-static void RB_DrawRawSurface(int x, int y, int w, int h, int cols, int rows, const byte *data);
+static void RB_StretchRaw(int x, int y, int w, int h, int cols, int rows, const byte *data);
 static void RB_StretchRawCmd(GfxRenderCommandExecState *state);
 static void RB_SetShadowCookieCmd(GfxRenderCommandExecState *state);
 static void RB_SetClipPlanesCmd(GfxRenderCommandExecState *state);
@@ -485,7 +485,7 @@ static void RB_TouchAllImagesCmd(GfxRenderCommandExecState *state);
 static void RB_UpdateColorInternal(const float *floatColor, unsigned char *color);
 void RB_UpdateColor(const float *color_allies, const float *color_axis);
 RB_GPU_STATIC Bool RB_IsGpuFinished();
-void R_FinishGpuFence();
+void RB_FinishGpuFence();
 void R_InsertGpuFence();
 void RB_GpuWaited(int ticks);
 void RB_AdaptiveGpuSyncWait();
@@ -493,7 +493,7 @@ void RB_AdaptiveGpuSyncTarget();
 void RB_AbandonGpuFence();
 void RB_AdaptiveGpuSyncFinal();
 int RB_IsGpuFenceFinished();
-void R_HW_FinishGpu();
+void RB_FinishGpu();
 void RB_BeginBenchmarkGpu(LARGE_INTEGER *time);
 void RB_EndBenchmarkGpu(LARGE_INTEGER *time);
 double RB_BenchmarkSeconds(const LARGE_INTEGER *start, const LARGE_INTEGER *end);
@@ -501,7 +501,7 @@ void RB_BeginScene();
 static void RB_CopyBackBufferToSurface(GfxImage *image);
 static void RB_ApplyEarlyPostEffectsCmd(GfxRenderCommandExecState *state);
 static void RB_SaveScreenCmd(GfxRenderCommandExecState *state);
-static void RB_BlurShadowCookiePass(float minCoord, float maxCoord);
+static void RB_BlurShadowPass(float minCoord, float maxCoord);
 static void RB_BlurShadowCookieCmd(GfxRenderCommandExecState *state);
 static void RB_StencilPlanesCmd(GfxRenderCommandExecState *state);
 static void RB_DrawTriangles(const Material *material, int technique, short indexCount, const unsigned short *indices, short vertexCount, const float (*xyzw)[4], const float (*normals)[3], const GfxColor *colors, const float (*texCoords)[2]);
@@ -516,13 +516,13 @@ static void RB_DrawLinesCmd(GfxRenderCommandExecState *state);
 static void RB_DrawTrianglesCmd(GfxRenderCommandExecState *state);
 void RB_EndFrame();
 void RB_UpdateOutdoorFeather();
-void RB_UpdateBackendDvars();
+void RB_UpdateBackEndDvarOptions();
 void RB_LookupColor(byte c, byte *color);
-void RB_DrawGlyphStretchPic(const Material *material, float x, float y, float w, float h, const Glyph *glyph, unsigned int color);
-static void RB_DrawTextCursor(const Material *material, char cursor, float x, float y, Font_s *font, float xScale, float yScale, GfxColor color);
+void RB_DrawChar(const Material *material, float x, float y, float w, float h, const Glyph *glyph, unsigned int color);
+static void RB_DrawCursor(const Material *material, char cursor, float x, float y, Font_s *font, float xScale, float yScale, GfxColor color);
 static void RB_DrawTextWithCursor(const char *text, int maxChars, Font_s *font, float x, float y, float xScale, float yScale, GfxColorArg color, int style, int cursorPos, char cursor);
 static void RB_DrawTextCmd(GfxRenderCommandExecState *execState);
-static void RB_DrawTextQuad(const Material *material, const float *org, const float *width, const float *height, const Glyph *glyph, GfxColor color);
+static void RB_DrawCharInSpace(const Material *material, const float *org, const float *width, const float *height, const Glyph *glyph, GfxColor color);
 void RB_DrawTextInSpace(const char *text, Font_s *font, const float *org, const float *xPixelStep, const float *yPixelStep, GfxColor color);
 static void RB_DrawTextInSpaceCmd(GfxRenderCommandExecState *execState);
 static void RB_DrawSpriteCmd(GfxRenderCommandExecState *state);
@@ -534,27 +534,27 @@ static void RB_DrawSunCmd(GfxRenderCommandExecState *state);
 static void RB_DrawSunPostEffectsCmd(GfxRenderCommandExecState *state);
 static void RB_DrawResolvedChannelDebug();
 static void RB_DrawFrameColorDebug();
-static void RB_DrawFloatZDebug();
-static void RB_DrawShadowDebug();
-static void RB_DrawGlowImage(int index, GfxImage *image);
-static void RB_DrawGlowImages();
+static void RB_ShowFloatZDebug();
+static void RB_ShowShadowsDebug();
+static void RB_ApplyGlowEffectPass(int index, GfxImage *image);
+static void RB_ApplyGlowEffect();
 static int RB_GetGlowRadii(float radius[2]);
-static void RB_GenerateGlowImages();
-static void RB_DrawBlur(float radius);
+static void RB_CalcGlowEffect();
+static void RB_BlurScreen(float radius);
 #if GFX_VERSION >= 13
 // 1.3 inlines this into RB_ApplyLatePostEffectsCmd and keeps a copy (PINNED 10030d20, 1003102c)
-__forceinline void RB_DrawPostDebug();
+__forceinline void RB_DrawDebugPostEffects();
 #else
-static void RB_DrawPostDebug();
+static void RB_DrawDebugPostEffects();
 #endif
-unsigned char RB_NeedsBlur(float blurRadius);
+unsigned char RB_UsingBlur(float blurRadius);
 unsigned char RB_NeedsGlow();
 float RB_GetBlurRadius(float blurRadius);
 static void RB_ApplyLatePostEffects(float blurRadius);
 static void RB_ApplyLatePostEffectsCmd(GfxRenderCommandExecState *state);
-static float RB_Benchmark2D(const Material *material, float width, float height, int count);
+static float RB_BenchmarkRepeatedCalls(const Material *material, float width, float height, int count);
 float RB_TestFillPass2D(const Material *material);
-static float RB_Benchmark3D(const Material *material, int technique);
+static float RB_TestFillPass3D(const Material *material, int technique);
 static void RB_TestFill();
 float RB_TestTransformStatic();
 float RB_TestTransformSkinned();
@@ -1112,7 +1112,7 @@ static void RB_DrawFullScreenColoredQuadCmd(GfxRenderCommandExecState *state)
 
 // Backend raw-frame command.
 // PINNED 1002f110: role name; PC creates a surface rather than a texture.
-static void RB_DrawRawSurface(int x, int y, int w, int h, int cols, int rows,
+static void RB_StretchRaw(int x, int y, int w, int h, int cols, int rows,
     const byte *data)
 {
     IDirect3DSurface9 *rawSurf;
@@ -1155,7 +1155,7 @@ static void RB_DrawRawSurface(int x, int y, int w, int h, int cols, int rows,
 static void RB_StretchRawCmd(GfxRenderCommandExecState *state)
 {
     const GfxCmdStretchRaw *cmd = (const GfxCmdStretchRaw *)state->cmd;
-    RB_DrawRawSurface(cmd->x, cmd->y, cmd->w, cmd->h, cmd->cols, cmd->rows, cmd->data);
+    RB_StretchRaw(cmd->x, cmd->y, cmd->w, cmd->h, cmd->cols, cmd->rows, cmd->data);
     const GfxCmdHeader *header = (const GfxCmdHeader *)state->cmd;
     state->cmd = (const byte *)header + header->byteCount;
 }
@@ -1413,7 +1413,7 @@ static void RB_DrawSunCmd(GfxRenderCommandExecState *state)
         if (backEnd.projection2D)
             RB_Set3D();
         SunFlareDynamic *flare = &sunFlareState[viewIndex];
-        RB_QuerySunVisibility(flare);
+        RB_DrawSunQuerySprite(flare);
         RB_DrawSunSpriteForView(flare);
     }
 #else
@@ -1606,7 +1606,7 @@ static void RB_DrawFrameColorDebug()
 }
 
 // PINNED 100302b0: the existence check tests the float-Z SURFACE, not its image.
-static void RB_DrawFloatZDebug()
+static void RB_ShowFloatZDebug()
 {
     if (!dx.renderTargets[R_RENDERTARGET_FLOAT_Z].colorSurface)
         return;
@@ -1633,7 +1633,7 @@ static void RB_DrawFloatZDebug()
 }
 
 // PINNED 100303c0: the dynamic-shadow RGB view uses the original luminance mix.
-static void RB_DrawShadowDebug()
+static void RB_ShowShadowsDebug()
 {
     float width = dxState.renderTargetWidth * 0.5f;
     float height = dxState.renderTargetHeight * 0.5f;
@@ -1658,7 +1658,7 @@ static void RB_DrawShadowDebug()
 }
 
 // PINNED 100304d0: intensity indexing follows the sorted glow radius index.
-static void RB_DrawGlowImage(int index, GfxImage *image)
+static void RB_ApplyGlowEffectPass(int index, GfxImage *image)
 {
     float sky = ((const GfxPostWorldView *)rgp.world)->skyImage
         ? r_glowSkyBleedIntensity[index]->current.value : 0.0f;
@@ -1675,12 +1675,12 @@ static void RB_DrawGlowImage(int index, GfxImage *image)
 }
 
 // PINNED 10030580: images stay in filter order; intensity index alternates.
-static void RB_DrawGlowImages()
+static void RB_ApplyGlowEffect()
 {
     int index = backEnd.glowIndexFirst;
     for (int pass = 0; pass < backEnd.glowCount; ++pass)
     {
-        RB_DrawGlowImage(index, backEnd.glowImage[pass]);
+        RB_ApplyGlowEffectPass(index, backEnd.glowImage[pass]);
         index = 1 - index;
     }
     backEnd.glowCount = 0;
@@ -1708,7 +1708,7 @@ static int RB_GetGlowRadii(float radius[2])
 }
 
 // PINNED 100306b0: float desaturation, no invented pass counters.
-static void RB_GenerateGlowImages()
+static void RB_CalcGlowEffect()
 {
     float cutoff = r_glowBloomCutoff->current.value;
     float desaturation = r_glowBloomDesaturation->current.value;
@@ -1722,7 +1722,7 @@ static void RB_GenerateGlowImages()
 }
 
 // PINNED 10030710: small radii use a fixed filter with reduced HIGH alpha.
-static void RB_DrawBlur(float radius)
+static void RB_BlurScreen(float radius)
 {
     float minimum = ri.GetVirtualWidthFromRealWidth(3.0f);
     unsigned int color = 0xffffffff;
@@ -1752,7 +1752,7 @@ void RB_SetGammaRamp(const GfxGammaRamp *gammaTable)
 }
 
 // Name unconfirmed; PINNED out-of-line copy 10030840.
-unsigned char RB_NeedsBlur(float blurRadius)
+unsigned char RB_UsingBlur(float blurRadius)
 {
     return r_rendererInUse->current.integer != 2
         && (r_blur->current.value > 0.0f || blurRadius > 0.0f);
@@ -1770,9 +1770,9 @@ unsigned char RB_NeedsGlow()
 
 // PINNED 100308c0: debug paths are mutually exclusive and ordered.
 #if GFX_VERSION >= 13
-__forceinline void RB_DrawPostDebug()
+__forceinline void RB_DrawDebugPostEffects()
 #else
-static void RB_DrawPostDebug()
+static void RB_DrawDebugPostEffects()
 #endif
 {
     int debug = r_showFbColorDebug->current.integer;
@@ -1783,14 +1783,14 @@ static void RB_DrawPostDebug()
         if (debug == 2)
             RB_DrawResolvedChannelDebug();
         else if (r_showFloatZDebug->current.enabled)
-            RB_DrawFloatZDebug();
+            RB_ShowFloatZDebug();
         else if (sc_showDebug->current.enabled)
-            RB_DrawShadowDebug();
+            RB_ShowShadowsDebug();
     }
 }
 
 // PINNED 10030920: role name; dimensions/image precede copy, material follows it.
-static void RB_BlurShadowCookiePass(float minCoord, float maxCoord)
+static void RB_BlurShadowPass(float minCoord, float maxCoord)
 {
     float width = (float)dxState.renderTargetWidth;
     float height = (float)dxState.renderTargetHeight;
@@ -1808,8 +1808,8 @@ static void RB_BlurShadowCookieCmd(GfxRenderCommandExecState *state)
     RB_EndTessSurface();
     for (int iteration = 0; iteration < sc_blur->current.integer; ++iteration)
     {
-        RB_BlurShadowCookiePass(0.01171875f, 0.99609375f);
-        RB_BlurShadowCookiePass(0.00390625f, 0.98828125f);
+        RB_BlurShadowPass(0.01171875f, 0.99609375f);
+        RB_BlurShadowPass(0.00390625f, 0.98828125f);
     }
     const GfxCmdHeader *header = (const GfxCmdHeader *)state->cmd;
     state->cmd = (const byte *)header + header->byteCount;
@@ -1852,15 +1852,15 @@ static void RB_ApplyLatePostEffects(float blurRadius)
     if (r_rendererInUse->current.integer != 2 && dx.hasSeparateAlphaBlend
         && r_glow->current.enabled && !r_fullbright->current.enabled)
     {
-        RB_GenerateGlowImages();
+        RB_CalcGlowEffect();
         RB_SetRenderTarget(R_RENDERTARGET_FRAME_BUFFER);
-        RB_DrawGlowImages();
+        RB_ApplyGlowEffect();
     }
     if (r_rendererInUse->current.integer != 2
         && (r_blur->current.value > 0.0f || blurRadius > 0.0f))
     {
         float blur = r_blur->current.value;
-        RB_DrawBlur(sqrtf(blur * blur + blurRadius * blurRadius));
+        RB_BlurScreen(sqrtf(blur * blur + blurRadius * blurRadius));
     }
 }
 
@@ -1884,7 +1884,7 @@ static void RB_ApplyLatePostEffectsCmd(GfxRenderCommandExecState *state)
     if (RB_NeedsSceneCopy(cmd->blurRadius))
         RB_ApplyLatePostEffects(cmd->blurRadius);
     RB_SetRenderTarget(target);
-    RB_DrawPostDebug();
+    RB_DrawDebugPostEffects();
     const byte *next = (const byte *)state->cmd;
     state->cmd = next + ((const GfxCmdHeader *)next)->byteCount;
 }
@@ -2393,14 +2393,14 @@ void RB_LookupColor(byte c, byte *color)
 }
 
 // Name unconfirmed; PINNED 100323c0/49: uncalled glyph quad draw through RB_DrawStretchPic.
-void RB_DrawGlyphStretchPic(const Material *material, float x, float y, float w, float h,
+void RB_DrawChar(const Material *material, float x, float y, float w, float h,
     const Glyph *glyph, unsigned int color)
 {
     RB_DrawStretchPic(material, x, y, w, h, glyph->s0, glyph->t0, glyph->s1, glyph->t1, color);
 }
 
 // Private name unconfirmed; the PC cursor has one pass and signed time division.
-static void RB_DrawTextCursor(const Material *material, char cursor, float x, float y,
+static void RB_DrawCursor(const Material *material, char cursor, float x, float y,
     Font_s *font, float xScale, float yScale, GfxColor color)
 {
     if ((ri.Milliseconds() / 256) & 1)
@@ -2485,13 +2485,13 @@ static void RB_DrawTextWithCursor(const char *text, int maxChars, Font_s *font,
             glyph->pixelWidth * xScale, glyph->pixelHeight * yScale,
             glyph->s0, glyph->t0, glyph->s1, glyph->t1, newColor.packed);
         if (count == cursorPos)
-            RB_DrawTextCursor(material, cursor, glyphX, y, font, xScale, yScale, newColor.packed);
+            RB_DrawCursor(material, cursor, glyphX, y, font, xScale, yScale, newColor.packed);
         x += glyph->dx * xScale;
         ++count;
         --maxChars;
     }
     if (count == cursorPos)
-        RB_DrawTextCursor(material, cursor, xOffset + x, y, font, xScale, yScale, newColor.packed);
+        RB_DrawCursor(material, cursor, xOffset + x, y, font, xScale, yScale, newColor.packed);
 }
 
 // KisakCOD name; PINNED 10032850/64: uncalled wrapper.
@@ -2502,7 +2502,7 @@ void RB_DrawText(const char *text, Font_s *font, float x, float y, GfxColorArg c
 }
 
 // Private name unconfirmed; PC 10032890 uses a 16-bit index write cursor.
-static void RB_DrawTextQuad(const Material *material, const float *org,
+static void RB_DrawCharInSpace(const Material *material, const float *org,
     const float *width, const float *height, const Glyph *glyph, GfxColor color)
 {
     RB_SetTessTechnique(material, 3, 31);
@@ -2553,7 +2553,7 @@ void RB_DrawTextInSpace(const char *text, Font_s *font, const float *org,
         VectorMA(pos, glyph->y0, yStep, pos);
         VectorScale(xPixelStep, glyph->pixelWidth, width);
         VectorScale(yStep, glyph->pixelHeight, height);
-        RB_DrawTextQuad(material, pos, width, height, glyph, color);
+        RB_DrawCharInSpace(material, pos, width, height, glyph, color);
         VectorMA(start, glyph->dx, xPixelStep, start);
     }
 }
@@ -2594,7 +2594,7 @@ int RB_IsGpuFenceFinishedLocal();
 #define RB_FENCE_DONE RB_IsGpuFenceFinished
 #endif
 
-void R_FinishGpuFence()
+void RB_FinishGpuFence()
 {
 	while (!RB_FENCE_DONE())
 		;
@@ -2609,7 +2609,7 @@ void R_InsertGpuFence()
 
 #if GFX_VERSION >= 13
 // 1.3 refexport slot 106, PINNED 10033210; the 1.3 client uses it as the CL_SyncGpu wait limit. Name unconfirmed.
-int RB_GetGpuSyncDelay()
+int RB_GpuSyncDelay()
 {
 	return dx.gpuSyncDelay;
 }
@@ -2629,7 +2629,7 @@ void RB_AdaptiveGpuSyncWait()
 
 	if (dx.gpuSync != 3)
 	{
-		R_FinishGpuFence();
+		RB_FinishGpuFence();
 		return;
 	}
 	waitedTime = 0;
@@ -2740,18 +2740,18 @@ int RB_IsGpuFenceFinished()
 #endif
 
 // PINNED 10032f80/15, uncalled copy; name from KisakCOD rb_pixelcost.cpp.
-void R_HW_FinishGpu()
+void RB_FinishGpu()
 {
-	R_FinishGpuFence();
+	RB_FinishGpuFence();
 	R_InsertGpuFence();
-	R_FinishGpuFence();
+	RB_FinishGpuFence();
 }
 
 void RB_BeginBenchmarkGpu(LARGE_INTEGER *time)
 {
-	R_FinishGpuFence();
+	RB_FinishGpuFence();
 	R_InsertGpuFence();
-	R_FinishGpuFence();
+	RB_FinishGpuFence();
 	QueryPerformanceCounter(time);
 	dx.inScene = 1;
 	R_DX_CALL(dx.device->BeginScene());
@@ -2761,9 +2761,9 @@ void RB_EndBenchmarkGpu(LARGE_INTEGER *time)
 {
 	R_DX_CALL(dx.device->EndScene());
 	dx.inScene = 0;
-	R_FinishGpuFence();
+	RB_FinishGpuFence();
 	R_InsertGpuFence();
-	R_FinishGpuFence();
+	RB_FinishGpuFence();
 	QueryPerformanceCounter(time);
 }
 
@@ -2780,7 +2780,7 @@ double RB_BenchmarkSeconds(const LARGE_INTEGER *start, const LARGE_INTEGER *end)
 }
 
 // PINNED 100330c0: count is captured before timing; default aliases return zero.
-static float RB_Benchmark2D(const Material *material, float width, float height, int count)
+static float RB_BenchmarkRepeatedCalls(const Material *material, float width, float height, int count)
 {
     if (Material_IsDefault(material))
         return 0.0f;
@@ -2795,12 +2795,12 @@ static float RB_Benchmark2D(const Material *material, float width, float height,
 
 float RB_TestFillPass2D(const Material *material)
 {
-    return RB_Benchmark2D(material, (float)dxState.renderTargetWidth, (float)dxState.renderTargetHeight,
+    return RB_BenchmarkRepeatedCalls(material, (float)dxState.renderTargetWidth, (float)dxState.renderTargetHeight,
         r_testFill->current.integer) * 0.016666668f;
 }
 
 #pragma optimize("p", on)
-static float RB_Benchmark3D(const Material *material, int technique)
+static float RB_TestFillPass3D(const Material *material, int technique)
 {
     vec3_t origin = {0.0f, 0.0f, 0.0f};
     vec3_t axis[3] = {{1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, {0.0f, 0.0f, 1.0f}};
@@ -2863,33 +2863,33 @@ static void RB_TestFill()
         return;
     }
     ri.Printf(0, "-----------------------------------------------\n");
-    ri.Printf(0, "normal fill                 %4.1f overdraw @ 60Hz\n", RB_Benchmark2D(rgp.normalFillMaterial,
+    ri.Printf(0, "normal fill                 %4.1f overdraw @ 60Hz\n", RB_BenchmarkRepeatedCalls(rgp.normalFillMaterial,
         (float)dxState.renderTargetWidth, (float)dxState.renderTargetHeight, r_testFill->current.integer) * 0.016666668f);
-    ri.Printf(0, "alpha blend fill            %4.1f overdraw @ 60Hz\n", RB_Benchmark2D(rgp.alphaBlendFillMaterial,
+    ri.Printf(0, "alpha blend fill            %4.1f overdraw @ 60Hz\n", RB_BenchmarkRepeatedCalls(rgp.alphaBlendFillMaterial,
         (float)dxState.renderTargetWidth, (float)dxState.renderTargetHeight, r_testFill->current.integer) * 0.016666668f);
-    ri.Printf(0, "alpha test pass fill        %4.1f overdraw @ 60Hz\n", RB_Benchmark2D(rgp.alphaTestPassFillMaterial,
+    ri.Printf(0, "alpha test pass fill        %4.1f overdraw @ 60Hz\n", RB_BenchmarkRepeatedCalls(rgp.alphaTestPassFillMaterial,
         (float)dxState.renderTargetWidth, (float)dxState.renderTargetHeight, r_testFill->current.integer) * 0.016666668f);
-    ri.Printf(0, "alpha test fail fill        %4.1f overdraw @ 60Hz\n", RB_Benchmark2D(rgp.alphaTestFailFillMaterial,
+    ri.Printf(0, "alpha test fail fill        %4.1f overdraw @ 60Hz\n", RB_BenchmarkRepeatedCalls(rgp.alphaTestFailFillMaterial,
         (float)dxState.renderTargetWidth, (float)dxState.renderTargetHeight, r_testFill->current.integer) * 0.016666668f);
-    ri.Printf(0, "additive fill               %4.1f overdraw @ 60Hz\n", RB_Benchmark2D(rgp.additiveFillMaterial,
+    ri.Printf(0, "additive fill               %4.1f overdraw @ 60Hz\n", RB_BenchmarkRepeatedCalls(rgp.additiveFillMaterial,
         (float)dxState.renderTargetWidth, (float)dxState.renderTargetHeight, r_testFill->current.integer) * 0.016666668f);
-    ri.Printf(0, "depth only fill             %4.1f overdraw @ 60Hz\n", RB_Benchmark2D(rgp.depthOnlyFillMaterial,
+    ri.Printf(0, "depth only fill             %4.1f overdraw @ 60Hz\n", RB_BenchmarkRepeatedCalls(rgp.depthOnlyFillMaterial,
         (float)dxState.renderTargetWidth, (float)dxState.renderTargetHeight, r_testFill->current.integer) * 0.016666668f);
-    ri.Printf(0, "1-sided stencil keep fill   %4.1f overdraw @ 60Hz\n", RB_Benchmark2D(rgp.stencilOneSideKeepFillMaterial,
+    ri.Printf(0, "1-sided stencil keep fill   %4.1f overdraw @ 60Hz\n", RB_BenchmarkRepeatedCalls(rgp.stencilOneSideKeepFillMaterial,
         (float)dxState.renderTargetWidth, (float)dxState.renderTargetHeight, r_testFill->current.integer) * 0.016666668f);
-    ri.Printf(0, "1-sided stencil reject fill %4.1f overdraw @ 60Hz\n", RB_Benchmark2D(rgp.stencilOneSideRejectFillMaterial,
+    ri.Printf(0, "1-sided stencil reject fill %4.1f overdraw @ 60Hz\n", RB_BenchmarkRepeatedCalls(rgp.stencilOneSideRejectFillMaterial,
         (float)dxState.renderTargetWidth, (float)dxState.renderTargetHeight, r_testFill->current.integer) * 0.016666668f);
     if (dx.stencilTwoSided)
     {
-        ri.Printf(0, "2-sided stencil keep fill   %4.1f overdraw @ 60Hz\n", RB_Benchmark2D(rgp.stencilTwoSideKeepFillMaterial,
+        ri.Printf(0, "2-sided stencil keep fill   %4.1f overdraw @ 60Hz\n", RB_BenchmarkRepeatedCalls(rgp.stencilTwoSideKeepFillMaterial,
             (float)dxState.renderTargetWidth, (float)dxState.renderTargetHeight, r_testFill->current.integer) * 0.016666668f);
-        ri.Printf(0, "2-sided stencil reject fill %4.1f overdraw @ 60Hz\n", RB_Benchmark2D(rgp.stencilTwoSideRejectFillMaterial,
+        ri.Printf(0, "2-sided stencil reject fill %4.1f overdraw @ 60Hz\n", RB_BenchmarkRepeatedCalls(rgp.stencilTwoSideRejectFillMaterial,
             (float)dxState.renderTargetWidth, (float)dxState.renderTargetHeight, r_testFill->current.integer) * 0.016666668f);
     }
-    ri.Printf(0, "phong point bump fill       %4.1f overdraw @ 60Hz\n", (double)RB_Benchmark3D(rgp.phongBumpFillMaterial, 18));
-    ri.Printf(0, "phong point bump+spec fill  %4.1f overdraw @ 60Hz\n", (double)RB_Benchmark3D(rgp.phongBumpSpecFillMaterial, 18));
-    ri.Printf(0, "phong dir bump fill         %4.1f overdraw @ 60Hz\n", (double)RB_Benchmark3D(rgp.phongBumpFillMaterial, 9));
-    ri.Printf(0, "phong dir bump+spec fill    %4.1f overdraw @ 60Hz\n", (double)RB_Benchmark3D(rgp.phongBumpSpecFillMaterial, 9));
+    ri.Printf(0, "phong point bump fill       %4.1f overdraw @ 60Hz\n", (double)RB_TestFillPass3D(rgp.phongBumpFillMaterial, 18));
+    ri.Printf(0, "phong point bump+spec fill  %4.1f overdraw @ 60Hz\n", (double)RB_TestFillPass3D(rgp.phongBumpSpecFillMaterial, 18));
+    ri.Printf(0, "phong dir bump fill         %4.1f overdraw @ 60Hz\n", (double)RB_TestFillPass3D(rgp.phongBumpFillMaterial, 9));
+    ri.Printf(0, "phong dir bump+spec fill    %4.1f overdraw @ 60Hz\n", (double)RB_TestFillPass3D(rgp.phongBumpSpecFillMaterial, 9));
     ri.Printf(0, "-----------------------------------------------\n");
 }
 
@@ -2905,7 +2905,7 @@ float RB_TestTransformSkinned()
 
 float RB_TestTransformDynamic(const Material *material)
 {
-    float rate = RB_Benchmark2D(material, 0.0f, 0.0f, 1362);
+    float rate = RB_BenchmarkRepeatedCalls(material, 0.0f, 0.0f, 1362);
     return rate / 60.0f;
 }
 
@@ -2936,7 +2936,7 @@ void RB_BeginScene()
 	else if (dx.gpuSync == 1)
 #endif
 	{
-		R_FinishGpuFence();
+		RB_FinishGpuFence();
 		R_InsertGpuFence();
 	}
 	dx.inScene = 1;
@@ -2982,7 +2982,7 @@ void RB_UpdateOutdoorFeather()
 }
 
 // The private PC helper name is unconfirmed.
-void RB_UpdateBackendDvars()
+void RB_UpdateBackEndDvarOptions()
 {
     if (r_textureMode->modified)
     {
@@ -3033,7 +3033,7 @@ void RB_ExecuteRenderCommands(const void *data)
     if (dx.deviceLost && !R_RecoverLostDevice())
         return;
     backEndData = (GfxBackEndData *)data;
-    RB_UpdateBackendDvars();
+    RB_UpdateBackEndDvarOptions();
     RB_BeginScene();
     if (touchImages)
         RB_TouchAllImages();
@@ -3081,7 +3081,7 @@ void RB_ExecuteRenderCommands(const void *data)
     dx.gpuSyncDelay = 0;
     if (dx.gpuSync == 2)
     {
-        R_FinishGpuFence();
+        RB_FinishGpuFence();
         R_InsertGpuFence();
     }
 #else
@@ -3089,7 +3089,7 @@ void RB_ExecuteRenderCommands(const void *data)
         R_InsertGpuFence();
     else if (dx.gpuSync == 2)
     {
-        R_FinishGpuFence();
+        RB_FinishGpuFence();
         R_InsertGpuFence();
     }
 #endif
@@ -3100,7 +3100,7 @@ void RB_ExecuteRenderCommands(const void *data)
 
 // 1.3 only. Names unconfirmed; PINNED 10034350 and 10034370.
 
-void RB_RenderFrame(const void *data)
+void RB_RenderCommandFrame(const void *data)
 {
     RB_ExecuteRenderCommands(data);
     ri.Sys_SetEventD();
@@ -3123,7 +3123,7 @@ void RB_RenderThread()
         {
             s_renderThreadData = (const void *)ri.Sys_ClearFlag();
             if (s_renderThreadData)
-                RB_RenderFrame(s_renderThreadData);
+                RB_RenderCommandFrame(s_renderThreadData);
             ri.Sys_SignalCWaitA();
         }
         if (!s_renderThreadData)
@@ -3131,7 +3131,7 @@ void RB_RenderThread()
             s_renderThreadData = (const void *)ri.Sys_ClearFlag();
             if (!s_renderThreadData)
                 continue;
-            RB_RenderFrame(s_renderThreadData);
+            RB_RenderCommandFrame(s_renderThreadData);
         }
         s_renderThreadData = 0;
     }

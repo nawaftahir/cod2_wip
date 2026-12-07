@@ -756,7 +756,7 @@ void RB_TessRailCore(const GfxEntity *ent)
 }
 
 // Private name unconfirmed; PINNED 10040ca0 uses Z,Y,X accumulation order.
-static void RB_RotateParticleCloudDirection(const float *in, float *out)
+static void RB_Vec3DirWorldToView(const float *in, float *out)
 {
     const D3DMATRIX *view = &backEnd.viewParms->viewMatrix;
     vec3_t matrix[3];
@@ -767,7 +767,7 @@ static void RB_RotateParticleCloudDirection(const float *in, float *out)
 }
 
 // Private name unconfirmed; PINNED 10040d40 tests signed components, not fabs.
-static void RB_ProjectParticleCloudAxis(const GfxEntity *ent, const float *viewUp, float *axis)
+static void RB_CreateParticleCloud2dAxis(const GfxEntity *ent, const float *viewUp, float *axis)
 {
     if (viewUp[0] < 0.001f && viewUp[1] < 0.001f)
     {
@@ -813,8 +813,8 @@ static void RB_SetParticleCloudConstants(const GfxEntity *ent)
         VectorSubtract(endpos, origin, worldUp);
         Vec3Normalize(worldUp);
         VectorScale(worldUp, ent->radius[1], scaledWorldUp);
-        RB_RotateParticleCloudDirection(scaledWorldUp, viewUp);
-        RB_ProjectParticleCloudAxis(ent, viewUp, axis);
+        RB_Vec3DirWorldToView(scaledWorldUp, viewUp);
+        RB_CreateParticleCloud2dAxis(ent, viewUp, axis);
     }
     RB_SetCodeConstantVec4(177, axis);
     const float oneOver255 = 0.003921568859368563f; // PINNED float at1019bd54.

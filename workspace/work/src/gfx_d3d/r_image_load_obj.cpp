@@ -30,7 +30,7 @@ void R_LoadJpg(const char *filename, byte **file, byte **pixels,
 typedef void (*CubemapPixelCallback)(const float *direction, int userData, byte *pixel);
 void Image_GenerateCubemapFunction(GfxImage *image, byte *pixels, int resolution,
     int userData, CubemapPixelCallback callback);
-void Image_GenerateLightGridWeights(GfxImage *image, int subMap);
+void Image_LoadLightGridWeights(GfxImage *image, int subMap);
 void Image_GenerateSunHalfAngle(GfxImage *image);
 static unsigned int Image_CountMipmapsForFile(const GfxImageFileHeader *fileHeader);
 void Image_LoadWavelet(GfxImage *image, const GfxImageFileHeader *fileHeader,
@@ -54,7 +54,7 @@ void Image_GenerateSpecularity(GfxImage *image);
 void Image_GenerateSolidColor(GfxImage *image, byte red, byte green, byte blue, byte alpha);
 void Image_GenerateCubemapFunction(GfxImage *image, byte *pixels, int resolution,
     int userData, CubemapPixelCallback callback);
-void Image_GenerateLightGridWeights(GfxImage *image, int subMap);
+void Image_LoadLightGridWeights(GfxImage *image, int subMap);
 void Image_GenerateSunHalfAngle(GfxImage *image);
 static unsigned int Image_CountMipmapsForFile(const GfxImageFileHeader *fileHeader);
 void Image_LoadWavelet(GfxImage *image, const GfxImageFileHeader *fileHeader,
@@ -91,22 +91,22 @@ void R_GetLightmapWeightsForDir(const float *dir, float *weights);
 void Image_GenerateSolidColor(GfxImage *image, byte red, byte green, byte blue, byte alpha);
 void Image_GenerateCubemapFunction(GfxImage *image, byte *pixels, int resolution,
     int userData, CubemapPixelCallback callback);
-void Image_GenerateLightGridWeights(GfxImage *image, int subMap);
+void Image_LoadLightGridWeights(GfxImage *image, int subMap);
 void Image_GenerateSunHalfAngle(GfxImage *image);
 GfxImage *R_CreateWaterMap(char *name, unsigned short imageWidth, unsigned short imageHeight);
 
 float FresnelTerm(float n0, float n1, float cosIncidentAngle);
 
-void R_CreateOutdoorImage(GfxImage *image);
+void R_GenerateOutdoorImage(GfxImage *image);
 void Com_Printf(const char *format, ...);
 
 // Light-grid cubemap weights.
-void Image_WaterColorForDirection(const float *direction, int color, byte *pixel);
+void Image_GetWaterColorForVector(const float *direction, int color, byte *pixel);
 void Image_GenerateWaterColor(GfxImage *image, byte red, byte green, byte blue);
 GfxImage *Image_LoadBuiltin(const char *name, byte semantic, int imageTrack);
 GfxImage *Image_Load(const char *name, int semantic, int imageTrack);
 void Image_BuildWaterMap(GfxImage *image);
-int VecLargestAxis(const float vector[3]);
+int Vec3MajorAxis(const float vector[3]);
 
 
 // PINNED 1000f2a0/67; compare individual tag bytes, then version5.
@@ -602,7 +602,7 @@ void Image_GetLightGridWeightsForVector(const float *facePos, int subMap, byte *
         {0.57735026f, 0.57735026f, 0.57735026f}
     };
     Image_TransformLightGridVector(facePos[0], facePos[1], facePos[2], transformed);
-    int majorAxis = VecLargestAxis(transformed);
+    int majorAxis = Vec3MajorAxis(transformed);
     float scale = 1.0f / I_fabs(transformed[majorAxis]);
     VectorScale(transformed, scale, transformed);
     value = (transformed[0] + 1.0f) * 0.5f;
@@ -625,7 +625,7 @@ void Image_GetLightGridWeightsForVector(const float *facePos, int subMap, byte *
 
 
 // PINNED 10010680/43: submap is passed unchanged to every pixel callback.
-void Image_GenerateLightGridWeights(GfxImage *image, int subMap)
+void Image_LoadLightGridWeights(GfxImage *image, int subMap)
 {
     byte pixels[6 * 32 * 32 * 4];
     Image_GenerateCubemapFunction(image, pixels, 32, subMap, Image_GetLightGridWeightsForVector);
@@ -668,7 +668,7 @@ void Image_GenerateSunHalfAngle(GfxImage *image)
 
 
 // PINNED 100107e0/98: copy the BGRA color, then replace only alpha with Fresnel reflectance.
-void Image_WaterColorForDirection(const float *direction, int color, byte *pixel)
+void Image_GetWaterColorForVector(const float *direction, int color, byte *pixel)
 {
     float normal[3];
     Vec3NormalizeTo(direction, normal);
@@ -689,7 +689,7 @@ void Image_GenerateWaterColor(GfxImage *image, byte red, byte green, byte blue)
     color[3] = 0xff;
     int packed;
     memcpy(&packed, color, 4);
-    Image_GenerateCubemapFunction(image, pixels, 16, packed, Image_WaterColorForDirection);
+    Image_GenerateCubemapFunction(image, pixels, 16, packed, Image_GetWaterColorForVector);
 }
 
 
@@ -724,7 +724,7 @@ GfxImage *Image_LoadBuiltin(const char *name, byte semantic, int imageTrack)
     if (!strcmp(name, "$outdoor"))
     {
         image = Image_Alloc(name, 1, semantic, imageTrack);
-        R_CreateOutdoorImage(image);
+        R_GenerateOutdoorImage(image);
         return image;
     }
     if (!strcmp(name, "$lightmapweights"))
@@ -736,13 +736,13 @@ GfxImage *Image_LoadBuiltin(const char *name, byte semantic, int imageTrack)
     if (!strcmp(name, "$lightgridweights0"))
     {
         image = Image_Alloc(name, 1, semantic, imageTrack);
-        Image_GenerateLightGridWeights(image, 0);
+        Image_LoadLightGridWeights(image, 0);
         return image;
     }
     if (!strcmp(name, "$lightgridweights1"))
     {
         image = Image_Alloc(name, 1, semantic, imageTrack);
-        Image_GenerateLightGridWeights(image, 1);
+        Image_LoadLightGridWeights(image, 1);
         return image;
     }
     if (!strcmp(name, "$watercolor"))

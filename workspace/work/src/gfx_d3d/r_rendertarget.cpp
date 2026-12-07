@@ -10,7 +10,7 @@ void Image_SetupRenderTarget(GfxImage *, int, int, D3DFORMAT);
 void Image_SetupSystem(GfxImage *, int, int, D3DFORMAT);
 IDirect3DSurface9 *Image_GetSurface(GfxImage *);
 void Com_Error(errorParm_t code, const char *fmt, ...);
-void R_GetFrameBufferExtent(int *width, int *height);
+void R_GetFrameBufferDepthStencilRes(int *width, int *height);
 void Image_TrackFullscreenTexture(GfxImage *, int, D3DFORMAT);
 char *va(const char *format, ...);
 extern const dvar_t *r_zFeather;
@@ -19,8 +19,8 @@ void Image_Release(GfxImage *image);
 void R_ShutdownRenderTargets();
 static const char *R_DescribeFormat(D3DFORMAT format);
 void R_InitFrameBuffer(GfxRenderTarget *renderTarget);
-IDirect3DSurface9 *R_GetOrCreateDepthStencil();
-static IDirect3DSurface9 *R_CreateSmallDepthStencil();
+IDirect3DSurface9 *R_AssignSingleSampleDepthStencilSurface();
+static IDirect3DSurface9 *R_AssignShadowCookieDepthStencilSurface();
 
 enum RenderTargetUsage {
     RENDERTARGET_USAGE_RENDER = 0,
@@ -30,13 +30,13 @@ enum RenderTargetUsage {
 
 extern "C" __declspec(dllimport) int __stdcall GetSystemMetrics(int nIndex);
 static const char *R_DescribeFormat(D3DFORMAT format);
-IDirect3DSurface9 *R_GetOrCreateDepthStencil();
-static IDirect3DSurface9 *R_CreateSmallDepthStencil();
+IDirect3DSurface9 *R_AssignSingleSampleDepthStencilSurface();
+static IDirect3DSurface9 *R_AssignShadowCookieDepthStencilSurface();
 void R_InitFrameBuffer(GfxRenderTarget *renderTarget);
 void R_ShutdownRenderTargets();
 static inline void R_InitRenderTargetImage(int imageProgId, int width, int height,
     D3DFORMAT format, RenderTargetUsage usage, GfxRenderTarget *renderTarget);
-static inline void R_InitTrackedRenderTargetImage(int imageProgId, int width,
+static inline void R_InitAndTrackRenderTargetImage(int imageProgId, int width,
     int height, D3DFORMAT format, RenderTargetUsage usage, GfxRenderTarget *renderTarget);
 void R_InitShadowCookieRenderTarget(GfxRenderTarget *renderTarget);
 void R_InitShadowCookieBlurRenderTarget(GfxRenderTarget *renderTarget);
@@ -45,7 +45,7 @@ static __forceinline void R_InitFullscreenRenderTargetImage(int imageProgId, int
 static void R_InitMainFrameBuffer();
 static void R_LogFrameBufferFormat();
 void R_InitRenderTargets();
-void R_GetFrameBufferExtent(int *width, int *height);
+void R_GetFrameBufferDepthStencilRes(int *width, int *height);
 
 // PINNED 0x10022710: the PC switch includes R5G6B5 and D16_LOCKABLE, not D32.
 static const char *R_DescribeFormat(D3DFORMAT format)
@@ -74,7 +74,7 @@ static const char *R_DescribeFormat(D3DFORMAT format)
 }
 
 // name unconfirmed: fullscreen uses the mode size, windowed the desktop extent
-void R_GetFrameBufferExtent(int *width, int *height)
+void R_GetFrameBufferDepthStencilRes(int *width, int *height)
 {
     if (vidConfig.isFullscreen)
     {
@@ -94,7 +94,7 @@ void R_GetFrameBufferExtent(int *width, int *height)
 }
 
 // PINNED 0x10022830: cache/reuse a single-sample depth surface.
-IDirect3DSurface9 *R_GetOrCreateDepthStencil()
+IDirect3DSurface9 *R_AssignSingleSampleDepthStencilSurface()
 {
     if (!dx.singleSampleDepthStencilSurface && !dx.multiSampleType)
         dx.singleSampleDepthStencilSurface = dx.renderTargets[R_RENDERTARGET_FRAME_BUFFER].depthStencilSurface;
@@ -104,7 +104,7 @@ IDirect3DSurface9 *R_GetOrCreateDepthStencil()
         return dx.singleSampleDepthStencilSurface;
     }
     int width, height;
-    R_GetFrameBufferExtent(&width, &height);
+    R_GetFrameBufferDepthStencilRes(&width, &height);
     HRESULT hr = dx.device->CreateDepthStencilSurface(width, height, D3DFMT_D24S8,
         D3DMULTISAMPLE_NONE, 0, FALSE, &dx.singleSampleDepthStencilSurface, NULL);
     if (FAILED(hr))
@@ -114,7 +114,7 @@ IDirect3DSurface9 *R_GetOrCreateDepthStencil()
 }
 
 // PINNED 0x100228d0: reuse the cookie depth surface, otherwise create without caching it.
-static IDirect3DSurface9 *R_CreateSmallDepthStencil()
+static IDirect3DSurface9 *R_AssignShadowCookieDepthStencilSurface()
 {
     if (dx.renderTargets[R_RENDERTARGET_SHADOWCOOKIE].depthStencilSurface)
     {
@@ -141,7 +141,7 @@ void R_InitFrameBuffer(GfxRenderTarget *renderTarget)
             DXGetErrorDescription9(hr));
     R_DX_CALL(dx.device->GetBackBuffer( 0, 0, D3DBACKBUFFER_TYPE_MONO, &renderTarget->colorSurface ));
     int width, height;
-    R_GetFrameBufferExtent(&width, &height);
+    R_GetFrameBufferDepthStencilRes(&width, &height);
     hr = dx.device->CreateDepthStencilSurface(width, height, D3DFMT_D24S8,
         dx.multiSampleType, dx.multiSampleQuality, FALSE, &renderTarget->depthStencilSurface, NULL);
     if (FAILED(hr))
@@ -170,7 +170,7 @@ static inline void R_InitRenderTargetImage(int imageProgId, int width, int heigh
 }
 
 // name unconfirmed: retail keeps an out-of-line copy at 10022b00/46
-static inline void R_InitTrackedRenderTargetImage(int imageProgId, int width,
+static inline void R_InitAndTrackRenderTargetImage(int imageProgId, int width,
     int height, D3DFORMAT format, RenderTargetUsage usage, GfxRenderTarget *renderTarget)
 {
     R_InitRenderTargetImage(imageProgId, width, height, format, usage, renderTarget);
@@ -186,23 +186,23 @@ static __forceinline void R_InitFullscreenRenderTargetImage(int imageProgId, int
     int height = 1 > (vidConfig.height >> picmip) ? 1 : (vidConfig.height >> picmip);
     R_InitRenderTargetImage(imageProgId, width, height, format, usage, renderTarget);
     if (usage == RENDERTARGET_USAGE_RENDER)
-        renderTarget->depthStencilSurface = R_GetOrCreateDepthStencil();
+        renderTarget->depthStencilSurface = R_AssignSingleSampleDepthStencilSurface();
     Image_TrackFullscreenTexture(renderTarget->image, picmip, format);
 }
 
 // PINNED 0x10022b90 and 0x10022c30; names are descriptive, not historical proof.
 void R_InitShadowCookieRenderTarget(GfxRenderTarget *renderTarget)
 {
-    R_InitTrackedRenderTargetImage(1, 128, 128, D3DFMT_A8R8G8B8, RENDERTARGET_USAGE_RENDER,
+    R_InitAndTrackRenderTargetImage(1, 128, 128, D3DFMT_A8R8G8B8, RENDERTARGET_USAGE_RENDER,
         renderTarget);
-    renderTarget->depthStencilSurface = R_CreateSmallDepthStencil();
+    renderTarget->depthStencilSurface = R_AssignShadowCookieDepthStencilSurface();
 }
 
 void R_InitShadowCookieBlurRenderTarget(GfxRenderTarget *renderTarget)
 {
-    R_InitTrackedRenderTargetImage(2, 128, 128, D3DFMT_A8R8G8B8, RENDERTARGET_USAGE_RENDER,
+    R_InitAndTrackRenderTargetImage(2, 128, 128, D3DFMT_A8R8G8B8, RENDERTARGET_USAGE_RENDER,
         renderTarget);
-    renderTarget->depthStencilSurface = R_CreateSmallDepthStencil();
+    renderTarget->depthStencilSurface = R_AssignShadowCookieDepthStencilSurface();
 }
 
 // name unconfirmed: retail keeps an unreferenced out-of-line copy at 10022cd0/64

@@ -58,27 +58,27 @@ byte *R_TakeResampledScreenshot(int width, int height, int bytesPerPixel, int he
 void R_SaveJpg(const char *filename, int quality, int width, int height, byte *pixels);
 Bool R_GetFrontBufferData(int x, int y, int width, int height, int bytesPerPixel, byte *buffer);
 void R_TakeScreenshotTga(int x, int y, int width, int height, const char *filename);
-static __forceinline void R_TakeScreenshotJpeg(int x, int y, int width, int height, const char *filename);
+static __forceinline void R_TakeScreenshotJpg(int x, int y, int width, int height, const char *filename);
 void R_SaveGameShot(const char *name);
 void R_ScreenshotFilename(int number, const char *extension, char *filename);
-void R_ScreenShotCmd(int type);
-void R_ScreenShot_f();
-void R_ScreenShotJpeg_f();
+void R_ScreenshotCommand(int type);
+void R_Cmd_Screenshot();
+void R_Cmd_ScreenshotJpeg();
 void R_UpsamplePixelData(int oldSize, int newSize, int stride, int bytesPerPixel, byte *src, byte *dst);
 void R_ResampleImage(int oldWidth, int oldHeight, int newWidth, int newHeight, int bytesPerPixel, byte *data);
 byte *R_TakeResampledScreenshot(int width, int height, int bytesPerPixel, int headerSize);
 Bool R_GetFrontBufferData(int x, int y, int width, int height, int bytesPerPixel, byte *buffer);
 void R_DownsamplePixelData(int oldSize, int newSize, int stride, int bytesPerPixel, byte *src, byte *dst);
 void R_TakeScreenshotTga(int x, int y, int width, int height, const char *filename);
-static __declspec(noinline) void R_FlipCubemapShot(byte *buffer);
+static __declspec(noinline) void R_CubemapShotFlipVerticalBuffer(byte *buffer);
 static __declspec(noinline) void R_CaptureCubemapShot(int shotIndex);
 static __declspec(noinline) void R_ClearForCubemapShot();
 void R_BeginCubemapShot(int pixelWidthHeight, int pixelBorder);
 void R_EndCubemapShot(int shotIndex);
-static __declspec(noinline) byte R_CubemapShotAlpha(int shotIndex, int column, int row, float n0, float n1);
+static __declspec(noinline) byte R_CubemapShotCalcReflectionFactor(int shotIndex, int column, int row, float n0, float n1);
 static __declspec(noinline) void R_CopyCubemapShot(const byte *source, byte *targa);
-static __declspec(noinline) void R_WriteCubemapShotAlpha(int shotIndex, float n0, float n1, byte *targa);
-static __declspec(noinline) void R_WriteCubemapShot(int shotIndex, const char *filename, float n0, float n1);
+static __declspec(noinline) void R_CubemapShotApplyFresnelToTarga(int shotIndex, float n0, float n1, byte *targa);
+static __declspec(noinline) void R_CubemapShotWriteTargaFile(int shotIndex, const char *filename, float n0, float n1);
 void R_SaveCubemapShot(const char *filename, int shotIndex, float n0, float n1);
 static __forceinline void R_GetDirForCubemapPixel(int faceIndex, float x, float y, float *dir);
 void R_CubemapLightingForDir(float (**linearColors)[3], int width, int height, const float *dir, const float *baseColor, unsigned char *pixel);
@@ -87,10 +87,10 @@ static void R_CubemapShotExtractLinearLight(unsigned char **pixels, int width, i
 void R_LightingFromCubemapShots(const float *baseColor);
 void R_LevelShot();
 void R_ScreenshotFilename(int number, const char *extension, char *filename);
-void R_ScreenShotCmd(int type);
-void R_ScreenShot_f();
-void R_ScreenShotJpeg_f();
-static __forceinline void R_TakeScreenshotJpeg(int x, int y, int width, int height, const char *filename);
+void R_ScreenshotCommand(int type);
+void R_Cmd_Screenshot();
+void R_Cmd_ScreenshotJpeg();
+static __forceinline void R_TakeScreenshotJpg(int x, int y, int width, int height, const char *filename);
 void R_SaveGameShot(const char *name);
 
 // PINNED 10025960: invalid signed numbers use the final screenshot name.
@@ -376,7 +376,7 @@ void R_TakeScreenshotTga(int x, int y, int width, int height, const char *filena
 }
 
 // PINNED 10026240/78: capture failure still frees the pixel allocation.
-static __forceinline void R_TakeScreenshotJpeg(int x, int y, int width, int height, const char *filename)
+static __forceinline void R_TakeScreenshotJpg(int x, int y, int width, int height, const char *filename)
 {
     byte *buffer = (byte *)ri.Z_MallocInternal(width * height * 3);
     if (R_GetFrontBufferData(x, y, width, height, 3, buffer))
@@ -418,7 +418,7 @@ void R_SaveGameShot(const char *name)
 }
 
 // PINNED 100263a0/567: preserve the original9999 rejection and negative-counter fallback.
-void R_ScreenShotCmd(int type)
+void R_ScreenshotCommand(int type)
 {
     const char *extension;
     switch (type)
@@ -465,7 +465,7 @@ void R_ScreenShotCmd(int type)
     switch (type)
     {
     case 0:
-        R_TakeScreenshotJpeg(0, 0, vidConfig.width, vidConfig.height, filename);
+        R_TakeScreenshotJpg(0, 0, vidConfig.width, vidConfig.height, filename);
         break;
     case 1:
         R_TakeScreenshotTga(0, 0, vidConfig.width, vidConfig.height, filename);
@@ -478,7 +478,7 @@ void R_ScreenShotCmd(int type)
 }
 
 // PINNED 100265e0: the ray is normalized before using its Z for Fresnel alpha.
-static __declspec(noinline) byte R_CubemapShotAlpha(int shotIndex, int column, int row, float n0, float n1)
+static __declspec(noinline) byte R_CubemapShotCalcReflectionFactor(int shotIndex, int column, int row, float n0, float n1)
 {
     vec3_t direction;
     VectorScale(cubemapShotAxis[shotIndex][0], dx.cubemapShotRes * 0.5f, direction);
@@ -489,7 +489,7 @@ static __declspec(noinline) byte R_CubemapShotAlpha(int shotIndex, int column, i
 }
 
 // PINNED 100266f0: flip complete BGRA words, leaving the odd middle row alone.
-static __declspec(noinline) void R_FlipCubemapShot(byte *buffer)
+static __declspec(noinline) void R_CubemapShotFlipVerticalBuffer(byte *buffer)
 {
     for (int row = 0; row < dx.cubemapShotRes / 2; ++row)
     {
@@ -509,13 +509,13 @@ static __forceinline void R_FinishCubemapShotCapture(int bufferSize, byte *buffe
 {
     R_GetFrontBufferData(dx.cubemapShotPixelBorder, dx.cubemapShotPixelBorder,
         dx.cubemapShotRes, dx.cubemapShotRes, 4, buffer);
-    R_FlipCubemapShot(buffer);
+    R_CubemapShotFlipVerticalBuffer(buffer);
     if (r_overbrightBits->current.integer > 0 && vidConfig.deviceSupportsGamma)
         R_GammaCorrect(bufferSize, buffer);
 }
 
 // Name unconfirmed; PINNED 100267b0/46: retail keeps a standalone copy of the TGA header init.
-static __forceinline void R_InitCubemapShotHeader(byte *targa, int resolution)
+static __forceinline void R_CubemapShotWriteTargaHeader(byte *targa, int resolution)
 {
     memset(targa, 0, 18);
     targa[2] = 2;
@@ -544,14 +544,14 @@ static __declspec(noinline) void R_CopyCubemapShot(const byte *source, byte *tar
 }
 
 // PINNED 10026840: only the alpha byte is replaced, including for failed writes.
-static __declspec(noinline) void R_WriteCubemapShotAlpha(int shotIndex, float n0, float n1, byte *targa)
+static __declspec(noinline) void R_CubemapShotApplyFresnelToTarga(int shotIndex, float n0, float n1, byte *targa)
 {
     for (int row = 0; row < dx.cubemapShotRes; ++row)
     {
         for (int column = 0; column < dx.cubemapShotRes; ++column)
         {
             int offset = (row * dx.cubemapShotRes + column) * 4 + 18;
-            targa[offset + 3] = R_CubemapShotAlpha(shotIndex, column, row, n0, n1);
+            targa[offset + 3] = R_CubemapShotCalcReflectionFactor(shotIndex, column, row, n0, n1);
         }
     }
 }
@@ -566,14 +566,14 @@ static __declspec(noinline) void R_CaptureCubemapShot(int shotIndex)
 }
 
 // PINNED 10026920: release both buffers without clearing the saved face pointer.
-static __declspec(noinline) void R_WriteCubemapShot(int shotIndex, const char *filename, float n0, float n1)
+static __declspec(noinline) void R_CubemapShotWriteTargaFile(int shotIndex, const char *filename, float n0, float n1)
 {
     int fileSize = dx.cubemapShotRes * dx.cubemapShotRes * 4 + 18;
     byte *targa = (byte *)ri.Z_MallocInternal(fileSize);
     int resolution = dx.cubemapShotRes;
-    R_InitCubemapShotHeader(targa, resolution);
+    R_CubemapShotWriteTargaHeader(targa, resolution);
     R_CopyCubemapShot(cubeShotGlob.pixels[shotIndex - 1], targa);
-    R_WriteCubemapShotAlpha(shotIndex, n0, n1, targa);
+    R_CubemapShotApplyFresnelToTarga(shotIndex, n0, n1, targa);
     ri.FS_WriteFile(filename, targa, fileSize);
     ri.Z_FreeInternal(targa);
     ri.Z_FreeInternal(cubeShotGlob.pixels[shotIndex - 1]);
@@ -610,7 +610,7 @@ void R_EndCubemapShot(int shotIndex)
 // PINNED 10026a90: API59 slot66 adapts the public filename-first parameter order.
 void R_SaveCubemapShot(const char *filename, int shotIndex, float n0, float n1)
 {
-    R_WriteCubemapShot(shotIndex, filename, n0, n1);
+    R_CubemapShotWriteTargaFile(shotIndex, filename, n0, n1);
 }
 
 // Name unconfirmed; PINNED 10026ab0/121: retail keeps a standalone copy.

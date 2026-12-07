@@ -23,10 +23,10 @@ void Material_ReloadAll();
 const float *Material_RegisterLiteral(const float *literal);
 const char *Material_RegisterString(const char *string);
 MaterialVertexDeclaration *Material_AllocVertexDecl(MaterialStreamRouting *routingData, int streamCount, Bool *existing);
-static bool Material_FindTechniqueSlot(const char *name, int *slot);
+static bool MaterialTechnique_FindHashLocation(const char *name, int *slot);
 MaterialTechnique *Material_FindTechnique(const char *name);
 void Material_SetTechnique(const char *name, MaterialTechnique *technique);
-static bool Material_FindTechniqueSetSlot(const char *name, int *slot);
+static bool MaterialTechniqueSet_FindHashLocation(const char *name, int *slot);
 MaterialTechniqueSet *Material_FindTechniqueSet(const char *name);
 void Material_SetTechniqueSet(const char *name, MaterialTechniqueSet *techniqueSet);
 static bool Material_FindStateMapSlot(const char *name, int *slot);
@@ -70,10 +70,10 @@ const char *Material_RegisterString(const char *string);
 static IDirect3DVertexDeclaration9 *Material_BuildVertexDecl(const MaterialStreamRouting *routingData, int streamCount, const stream_source_info_t *sourceTable);
 void Material_BuildVertexDecls(MaterialVertexDeclaration **declaration);
 MaterialVertexDeclaration *Material_AllocVertexDecl(MaterialStreamRouting *routingData, int streamCount, Bool *existing);
-static bool Material_FindTechniqueSlot(const char *name, int *slot);
+static bool MaterialTechnique_FindHashLocation(const char *name, int *slot);
 MaterialTechnique *Material_FindTechnique(const char *name);
 void Material_SetTechnique(const char *name, MaterialTechnique *technique);
-static bool Material_FindTechniqueSetSlot(const char *name, int *slot);
+static bool MaterialTechniqueSet_FindHashLocation(const char *name, int *slot);
 MaterialTechniqueSet *Material_FindTechniqueSet(const char *name);
 void Material_SetTechniqueSet(const char *name, MaterialTechniqueSet *techniqueSet);
 static bool Material_FindStateMapSlot(const char *name, int *slot);
@@ -102,12 +102,12 @@ typedef char materialStartupLayoutCheck[(sizeof(MaterialGlobals) == 0x299c &&
 Bool Material_IsDefault(const Material *material);
 void Material_ReleaseShaders();
 void Material_ReloadShaders();
-static void Material_FindHashSlot(const char *name, unsigned short *hashIndex, bool *found);
-__declspec(noinline) static void Material_AddToTable(Material *material, unsigned short hashIndex);
+static void Material_GetHashIndex(const char *name, unsigned short *hashIndex, bool *found);
+__declspec(noinline) static void Material_Add(Material *material, unsigned short hashIndex);
 Material *Material_Duplicate(const Material *mtlCopy, const char *name);
-Material *Material_FindRegistered(const char *name);
+Material *Material_Find(const char *name);
 
-Material *Material_LoadBinary(const char *name, int imageTrack);
+Material *Material_Load(const char *name, int imageTrack);
 void Com_Printf(const char *format, ...);
 
 void Image_Reload(GfxImage *image);
@@ -235,7 +235,7 @@ extern const byte g_useTechnique[34] =
 };
 
 void Com_Error(errorParm_t code, const char *format, ...);
-void Material_PreloadShaderText();
+void Material_PreLoadAllShaderText();
 extern const dvar_t *r_testFillEnable;
 
 void RB_SetFVF(DWORD fvf);
@@ -255,17 +255,17 @@ void Material_ReleaseShaders();
 void Material_ReloadShaders();
 Material *Material_Duplicate(const Material *mtlCopy, const char *name);
 Bool Material_IsDefault(const Material *material);
-static void Material_FindHashSlot(const char *name, unsigned short *hashIndex, bool *found);
-__declspec(noinline) static void Material_AddToTable(Material *material, unsigned short hashIndex);
-Material *Material_FindRegistered(const char *name);
+static void Material_GetHashIndex(const char *name, unsigned short *hashIndex, bool *found);
+__declspec(noinline) static void Material_Add(Material *material, unsigned short hashIndex);
+Material *Material_Find(const char *name);
 Material *Material_Register(const char *name, int imageTrack);
 Material *Material_RegisterRawImage(const char *name, int imageTrack);
-Material *R_RegisterMaterial(const char *name, int baseImageFlags, int imageTrack);
+Material *Material_RegisterHandle(const char *name, int baseImageFlags, int imageTrack);
 Material *R_RegisterRawImage(const char *name, int baseImageFlags, int imageTrack);
 void Material_ReloadTextures(Material *material);
-void Material_ReloadTextures_f();
-void R_ApplyPicmip();
-static void Material_RegisterBuiltins(const BuiltInMaterialTable *table, int count);
+void R_Cmd_ReloadMaterialTextures();
+void Material_UpdatePicmipAll();
+static void Material_LoadBuiltIn(const BuiltInMaterialTable *table, int count);
 static void Material_RegisterRawMaterial();
 void Material_Init();
 void Material_ClearStringTable();
@@ -382,7 +382,7 @@ int Material_HashName1024(const char *name)
 
 
 // Name unconfirmed; PINNED 10016590/35, used by Material_AllocVertexDecl (inlined in retail).
-int Material_HashStreamRouting(const MaterialStreamRouting *routingData, int streamCount)
+int Material_HashVertexDecl(const MaterialStreamRouting *routingData, int streamCount)
 {
     int hash;
     int i;
@@ -465,7 +465,7 @@ MaterialVertexDeclaration *Material_AllocVertexDecl(MaterialStreamRouting *routi
     MaterialStreamRouting *copy;
 
     dataSize = streamCount * 2;
-    hash = Material_HashStreamRouting(routingData, streamCount);
+    hash = Material_HashVertexDecl(routingData, streamCount);
     vertexDecl = &materialGlobals.vertexDecls[hash];
     while (vertexDecl->data)
     {
@@ -507,7 +507,7 @@ static bool Material_Compare(const Material *left, const Material *right)
 
 
 // Slot helpers: retail passes the name in EDI and the slot out-pointer in EBX (LTCG).
-static bool Material_FindTechniqueSlot(const char *name, int *slot)
+static bool MaterialTechnique_FindHashLocation(const char *name, int *slot)
 {
     int hash;
 
@@ -529,7 +529,7 @@ MaterialTechnique *Material_FindTechnique(const char *name)
 {
     int slot;
 
-    if (!Material_FindTechniqueSlot(name, &slot))
+    if (!MaterialTechnique_FindHashLocation(name, &slot))
         return 0;
     return materialGlobals.techniqueTable[slot];
 }
@@ -542,7 +542,7 @@ void Material_SetTechnique(const char *name, MaterialTechnique *technique)
 
     if (materialGlobals.techniqueCount == 1023)
         R_Error(ERR_DROP, "More than %i techniques in use", 1023);
-    Material_FindTechniqueSlot(name, &slot);
+    MaterialTechnique_FindHashLocation(name, &slot);
     ++materialGlobals.techniqueCount;
     materialGlobals.techniqueTable[slot] = technique;
 }
@@ -568,7 +568,7 @@ void Material_ClearTechniqueTable()
 
 
 
-static bool Material_FindTechniqueSetSlot(const char *name, int *slot)
+static bool MaterialTechniqueSet_FindHashLocation(const char *name, int *slot)
 {
     int hash;
 
@@ -590,7 +590,7 @@ MaterialTechniqueSet *Material_FindTechniqueSet(const char *name)
 {
     int slot;
 
-    if (!Material_FindTechniqueSetSlot(name, &slot))
+    if (!MaterialTechniqueSet_FindHashLocation(name, &slot))
         return 0;
     return materialGlobals.techSetTable[slot];
 }
@@ -601,7 +601,7 @@ void Material_SetTechniqueSet(const char *name, MaterialTechniqueSet *techniqueS
 {
     int slot;
 
-    Material_FindTechniqueSetSlot(name, &slot);
+    MaterialTechniqueSet_FindHashLocation(name, &slot);
     materialGlobals.techSetTable[slot] = techniqueSet;
 }
 
@@ -816,7 +816,7 @@ void Material_Sort()
 
 
 // Keep the accepted outlined body; historical name unconfirmed (EAX material, CX slot).
-__declspec(noinline) static void Material_AddToTable(Material *material, unsigned short hashIndex)
+__declspec(noinline) static void Material_Add(Material *material, unsigned short hashIndex)
 {
     Material **slot = &rg.materialHashTable[hashIndex];
 
@@ -839,7 +839,7 @@ Material *Material_Duplicate(const Material *mtlCopy, const char *name)
     const char *oldName;
     int nameLen;
 
-    Material_FindHashSlot(name, &hashIndex, &found);
+    Material_GetHashIndex(name, &hashIndex, &found);
     if (found)
     {
         material = rg.materialHashTable[hashIndex];
@@ -854,7 +854,7 @@ Material *Material_Duplicate(const Material *mtlCopy, const char *name)
     memcpy(material, mtlCopy, sizeof(Material));
     material->info.name = (const char *)(material + 1);
     memcpy(material + 1, name, nameLen);
-    Material_AddToTable(material, hashIndex);
+    Material_Add(material, hashIndex);
     return material;
 }
 
@@ -862,7 +862,7 @@ Material *Material_Duplicate(const Material *mtlCopy, const char *name)
 
 
 // Name unconfirmed; PINNED 10016fe0/51, failure path of Material_Register (inlined in retail).
-Material *Material_DuplicateDefault(const char *name)
+Material *Material_MakeDefault(const char *name)
 {
     if (!rgp.defaultMaterial)
         R_Error(ERR_FATAL, "couldn't load material '$default'");
@@ -886,7 +886,7 @@ Bool Material_IsDefault(const Material *material)
 
 
 // Retail passes the name in EBX (LTCG).
-static void Material_FindHashSlot(const char *name, unsigned short *hashIndex, bool *found)
+static void Material_GetHashIndex(const char *name, unsigned short *hashIndex, bool *found)
 {
     Material **hashTable = rg.materialHashTable;
 
@@ -910,13 +910,13 @@ Material *Material_Register(const char *name, int imageTrack)
 {
     unsigned short hashIndex;
     bool found;
-    Material_FindHashSlot(name, &hashIndex, &found);
+    Material_GetHashIndex(name, &hashIndex, &found);
     if (found)
         return rg.materialHashTable[hashIndex];
-    Material *material = Material_LoadBinary(name, imageTrack);
+    Material *material = Material_Load(name, imageTrack);
     if (!material)
-        return Material_DuplicateDefault(name);
-    Material_AddToTable(material, hashIndex);
+        return Material_MakeDefault(name);
+    Material_Add(material, hashIndex);
     return material;
 }
 
@@ -949,12 +949,12 @@ Material *Material_RegisterRawImage(const char *name, int imageTrack)
 
 
 // Name unconfirmed.
-Material *Material_FindRegistered(const char *name)
+Material *Material_Find(const char *name)
 {
     unsigned short hashIndex;
     bool found;
 
-    Material_FindHashSlot(name, &hashIndex, &found);
+    Material_GetHashIndex(name, &hashIndex, &found);
     if (!found)
         return 0;
     return rg.materialHashTable[hashIndex];
@@ -963,7 +963,7 @@ Material *Material_FindRegistered(const char *name)
 
 
 // PINNED 10017290/29: API59 retains its unused middle argument.
-Material *R_RegisterMaterial(const char *name, int baseImageFlags, int imageTrack)
+Material *Material_RegisterHandle(const char *name, int baseImageFlags, int imageTrack)
 {
     if (!*name)
         return rgp.defaultMaterial;
@@ -1024,7 +1024,7 @@ bool R_IsMaterialRefractive(const RefractMaterial *material)
 
 
 // PINNED 10017350/71; helper name unconfirmed.
-static void Material_RegisterBuiltins(const BuiltInMaterialTable *table, int count)
+static void Material_LoadBuiltIn(const BuiltInMaterialTable *table, int count)
 {
     for (int index = 0; index < count; ++index)
     {
@@ -1052,16 +1052,16 @@ void Material_InitRawMaterial()
 void Material_Init()
 {
     memset(&materialGlobals, 0, sizeof(materialGlobals));
-    Material_PreloadShaderText();
-    Material_RegisterBuiltins(s_builtInMaterials, sizeof(s_builtInMaterials) / sizeof(s_builtInMaterials[0]));
+    Material_PreLoadAllShaderText();
+    Material_LoadBuiltIn(s_builtInMaterials, sizeof(s_builtInMaterials) / sizeof(s_builtInMaterials[0]));
     if (r_testFillEnable->current.enabled)
-        Material_RegisterBuiltins(s_fillTestMaterials, sizeof(s_fillTestMaterials) / sizeof(s_fillTestMaterials[0]));
+        Material_LoadBuiltIn(s_fillTestMaterials, sizeof(s_fillTestMaterials) / sizeof(s_fillTestMaterials[0]));
     Material_InitRawMaterial();
 }
 
 
 // Name unconfirmed; PINNED 10017460/1: an empty function; retail has an uncalled copy.
-void Material_NoOp17460()
+void Material_FinishLoading()
 {
 }
 
@@ -1195,7 +1195,7 @@ void Material_ReloadTextures(Material *material)
 
 
 // Name unconfirmed; PINNED 10017710/19 (tail call to Image_UpdatePicmip), retail has an uncalled copy.
-void Material_ReloadTextureImage(MaterialTextureDef *texture)
+void Material_UpdatePicmipForTexdef(MaterialTextureDef *texture)
 {
     if (texture->semantic != 5 && texture->u.image)
         Image_UpdatePicmip(texture->u.image);
@@ -1203,7 +1203,7 @@ void Material_ReloadTextureImage(MaterialTextureDef *texture)
 
 
 // PINNED 10017730/357: a platform-zero change alone triggers release and reload.
-void R_ApplyPicmip()
+void Material_UpdatePicmipAll()
 {
     R_SetPicmip();
     for (unsigned int slot = 0; slot < 1024; ++slot)
@@ -1224,7 +1224,7 @@ void R_ApplyPicmip()
 
 
 // PINNED 100178b0/137: use the loaded material; never load a new one for this command.
-void Material_ReloadTextures_f()
+void R_Cmd_ReloadMaterialTextures()
 {
     if (ri.Cmd_Argc() != 2)
     {
@@ -1232,7 +1232,7 @@ void Material_ReloadTextures_f()
         return;
     }
     const char *name = ri.Cmd_Argv(1);
-    Material *material = Material_FindRegistered(name);
+    Material *material = Material_Find(name);
     if (!material)
     {
         ri.Printf(0, va("ReloadMaterialTextures: Material '%s' is not currently loaded.\n", name));

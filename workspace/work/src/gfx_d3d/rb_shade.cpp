@@ -133,7 +133,7 @@ typedef char dynamicBufferLayoutCheck[(sizeof(r_ib_state_t) == 12
     && offsetof(DxGlobals, dynamicVertexBuffer) == (GFX_VERSION >= 13 ? 0x2dc0 : 0x2db4)
     && offsetof(refimport_t, Sys_DirectXFatalError) == (GFX_VERSION >= 13 ? 0x54 : 0x54)) ? 1 : -1];
 
-void R_FatalBufferLockError(HRESULT result);
+void R_FatalLockError(HRESULT result);
 
 extern const dvar_t *r_colorMap, *r_normalMap, *r_specularMap;
 void RB_UploadWaterTexture(GfxImage *image, water_t *water);
@@ -284,10 +284,10 @@ const char *RB_TechniqueName(int techType);
 int RB_SetIndexData(const unsigned short *indices, int indexCount);
 void RB_SetVertexData(unsigned int streamIndex, const void *data, int vertexCount, int stride);
 void RB_ApplyImageOverride(const dvar_t *overrideDvar, GfxImage **image, byte *samplerState);
-static void RB_GetCodeImage(int code, GfxImage **image, byte *samplerState);
+static void RB_GetTextureFromCode(int code, GfxImage **image, byte *samplerState);
 void RB_ApplyMaterialImageOverride(const MaterialTextureDef *texture,
     GfxImage **image, byte *samplerState);
-void RB_GetMaterialImage(const char *name, GfxImage **image,
+void RB_GetTextureFromMaterial(const char *name, GfxImage **image,
     byte *samplerState);
 void RB_SetSamplerFromArgument(const MaterialShaderArgument *argument, int samplerIndex);
 static void RB_ScaleCodeMatrix(float scale, const float *in, float *out);
@@ -303,7 +303,7 @@ void RB_SetVertexShaderArguments(int argCount, const MaterialShaderArgument *arg
 void RB_SetPixelShaderArguments(int argCount, const MaterialShaderArgument *args);
 Bool RB_ApplyStateMapRules(const MaterialStateMapRuleSet *ruleSet,
     const int *refStateBits, int *stateBits);
-void RB_EvaluateStateMap(const int *refStateBits,
+void RB_RemapStateBits(const int *refStateBits,
     const MaterialStateMap *stateMap, int *stateBits);
 void RB_GetObjectiveColorDx7(byte *color);
 void RB_SetupPassDx7(const GfxStateOverride *stateOverride,
@@ -320,10 +320,10 @@ const char *RB_TechniqueName(int techType);
 int RB_SetIndexData(const unsigned short *indices, int indexCount);
 void RB_SetVertexData(unsigned int streamIndex, const void *data, int vertexCount, int stride);
 void RB_ApplyImageOverride(const dvar_t *overrideDvar, GfxImage **image, byte *samplerState);
-static void RB_GetCodeImage(int code, GfxImage **image, byte *samplerState);
+static void RB_GetTextureFromCode(int code, GfxImage **image, byte *samplerState);
 void RB_ApplyMaterialImageOverride(const MaterialTextureDef *texture,
     GfxImage **image, byte *samplerState);
-void RB_GetMaterialImage(const char *name, GfxImage **image,
+void RB_GetTextureFromMaterial(const char *name, GfxImage **image,
     byte *samplerState);
 static void RB_ScaleCodeMatrix(float scale, const float *in, float *out);
 const float *RB_GetCodeMatrix(unsigned int code, int firstRow, int rowCount);
@@ -338,7 +338,7 @@ void RB_SetVertexShaderArguments(int argCount, const MaterialShaderArgument *arg
 void RB_SetPixelShaderArguments(int argCount, const MaterialShaderArgument *args);
 Bool RB_ApplyStateMapRules(const MaterialStateMapRuleSet *ruleSet,
     const int *refStateBits, int *stateBits);
-void RB_EvaluateStateMap(const int *refStateBits,
+void RB_RemapStateBits(const int *refStateBits,
     const MaterialStateMap *stateMap, int *stateBits);
 void RB_GetObjectiveColorDx7(byte *color);
 void RB_SetupPass(const GfxStateOverride *stateOverride,
@@ -525,7 +525,7 @@ int RB_SetIndexData(const unsigned short *indices, int indexCount)
     void *bufferData;
     HRESULT result = dxIb->Lock(offset, bytes, &bufferData, flags);
     if (result < 0)
-        R_FatalBufferLockError(result);
+        R_FatalLockError(result);
     Com_Memcpy(bufferData, indices, bytes);
     R_DX_CALL(dxIb->Unlock());
     if (dxState.indexBuffer != dxIb)
@@ -544,7 +544,7 @@ void RB_SetVertexData(unsigned int streamIndex, const void *data, int vertexCoun
     void *bufferData;
     HRESULT result = dxVb->Lock(offset, bytes, &bufferData, flags);
     if (result < 0)
-        R_FatalBufferLockError(result);
+        R_FatalLockError(result);
     Com_Memcpy(bufferData, data, bytes);
     R_DX_CALL(dxVb->Unlock());
     RB_SetStreamSource(streamIndex, dxVb, dx.dynamicVertexBuffer->used, stride);
@@ -590,7 +590,7 @@ void RB_ApplyMaterialImageOverride(const MaterialTextureDef *texture,
 }
 
 // PINNED PC 1.0 code samplers; Mac switch labels and comments are not proof.
-static void RB_GetCodeImage(int code, GfxImage **image, byte *samplerState)
+static void RB_GetTextureFromCode(int code, GfxImage **image, byte *samplerState)
 {
     switch (code)
     {
@@ -645,7 +645,7 @@ static void RB_GetCodeImage(int code, GfxImage **image, byte *samplerState)
 }
 
 // PINNED 10038c00: names are interned pointers; a miss leaves outputs unchanged.
-void RB_GetMaterialImage(const char *name, GfxImage **image,
+void RB_GetTextureFromMaterial(const char *name, GfxImage **image,
     byte *samplerState)
 {
     int count = tess.material->textureCount;
@@ -897,11 +897,11 @@ void RB_SetPixelShaderArguments(int argCount, const MaterialShaderArgument *args
             RB_ChangePixelShaderConstants(args->dest, data, rowCount);
             break;
         case 3:
-            RB_GetCodeImage(args->u.codeSampler, &image, &samplerState);
+            RB_GetTextureFromCode(args->u.codeSampler, &image, &samplerState);
             RB_SetSampler(args->dest, samplerState, image);
             break;
         case 4:
-            RB_GetMaterialImage(args->u.name, &image, &samplerState);
+            RB_GetTextureFromMaterial(args->u.name, &image, &samplerState);
             RB_SetSampler(args->dest, samplerState, image);
             break;
         }
@@ -927,7 +927,7 @@ Bool RB_ApplyStateMapRules(const MaterialStateMapRuleSet *ruleSet,
     return 0;
 }
 
-void RB_EvaluateStateMap(const int *refStateBits,
+void RB_RemapStateBits(const int *refStateBits,
     const MaterialStateMap *stateMap, int *stateBits)
 {
     stateBits[0] = refStateBits[0];
@@ -948,7 +948,7 @@ void RB_SetupPass(const GfxStateOverride *stateOverride,
         R_Error(ERR_FATAL, "Vertex type %i doesn't have the information used by shader %s in material %s\n",
             vertDeclType, pass->vertexShader->name, tess.material->name);
     int stateBits[2];
-    RB_EvaluateStateMap(tess.material->stateBits, pass->stateMap, stateBits);
+    RB_RemapStateBits(tess.material->stateBits, pass->stateMap, stateBits);
     if (stateOverride)
     {
         for (int i = 0; i < 2; ++i)
@@ -987,9 +987,9 @@ void RB_SetSamplerFromArgument(const MaterialShaderArgument *argument, int sampl
     GfxImage *image;
     byte samplerState;
     if (argument->type == 3)
-        RB_GetCodeImage(argument->u.codeSampler, &image, &samplerState);
+        RB_GetTextureFromCode(argument->u.codeSampler, &image, &samplerState);
     else
-        RB_GetMaterialImage(argument->u.name, &image, &samplerState);
+        RB_GetTextureFromMaterial(argument->u.name, &image, &samplerState);
     RB_SetSampler(samplerIndex, samplerState, image);
 }
 
@@ -1022,7 +1022,7 @@ void RB_SetupPassDx7(const GfxStateOverride *stateOverride,
 {
     int stateBits[2];
     unsigned int textureFactor;
-    RB_EvaluateStateMap(tess.material->stateBits, pass->stateMap, stateBits);
+    RB_RemapStateBits(tess.material->stateBits, pass->stateMap, stateBits);
     if (stateOverride)
     {
         for (int i = 0; i < 2; ++i)

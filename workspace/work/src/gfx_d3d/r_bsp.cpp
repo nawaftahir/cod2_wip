@@ -82,7 +82,7 @@ static void R_GetNormalizedColorFromDvar(const dvar_t *dvar, float *outVec)
     Vec3ScaleToUnitMax(outVec, outVec);
 }
 
-static void R_GetSunLightParseParamsFromDvars(SunLightParseParams *sunParse)
+static void R_CopyParseParamsFromDvars(SunLightParseParams *sunParse)
 {
     sunParse->ambientScale = r_lightTweakAmbient->current.value;
     sunParse->diffuseFraction = r_lightTweakDiffuseFraction->current.value;
@@ -104,7 +104,7 @@ __declspec(noinline) void R_UpdateLightsFromDvars()
 {
     SunLightParseParams sunParse;
 
-    R_GetSunLightParseParamsFromDvars(&sunParse);
+    R_CopyParseParamsFromDvars(&sunParse);
     R_InterpretSunLightParseParamsIntoLights(&sunParse, &rgp.world->sunLight);
     VectorCopy(rgp.world->sunLight.color, rgp.world->sunColorFromBsp);
 }

@@ -33,7 +33,7 @@ void Outdoor_TempHunkFreePic()
 }
 
 // PINNED 10020590/175: trace from above the world to below it.
-float R_OutdoorTraceHeight(float x, float y)
+float Outdoor_TraceHeightInWorld(float x, float y)
 {
     float startZ = outdoorGlob.bbox[1][2] + 1.0f;
     float endZ = outdoorGlob.bbox[0][2] - 1.0f;
@@ -81,7 +81,7 @@ void R_ComputeOutdoorBounds(const GfxWorld *world)
 }
 
 // PINNED 10020790/82: the depth map has256 levels, not512.
-void R_ComputeOutdoorScale()
+void Outdoor_UpdateTransforms()
 {
     for (int axis = 0; axis != 3; ++axis)
     {
@@ -93,7 +93,7 @@ void R_ComputeOutdoorScale()
 }
 
 // PINNED 100207f0/150: renderer matrix storage is row-major.
-void R_ComputeOutdoorLookupMatrix(GfxWorld *world)
+void Outdoor_SetRendererOutdoorLookupMatrix(GfxWorld *world)
 {
     vec3_t scale;
     vec3_t translate;
@@ -119,7 +119,7 @@ float R_OutdoorTexelToWorld(int axis, int texel)
 }
 
 // Name unconfirmed; PINNED 100208b0/77, no retail callers.
-int R_OutdoorWorldToTexel(int axis, float world)
+int Outdoor_TransformToTextureClamped(int axis, float world)
 {
     return I_clamp(I_ffloor(world * outdoorGlob.scale[axis] + outdoorGlob.add[axis]),
         0, outdoorMapSize[axis] - 1);
@@ -137,7 +137,7 @@ inline void R_OutdoorEncodeHeight(float height, byte *out)
 }
 
 // PINNED 10020950/201: map traces to clamped depth bytes; instruction tuning remains deferred.
-void R_GenerateOutdoorLookup()
+void Outdoor_ComputeTexels()
 {
     byte *pixel = outdoorGlob.pic;
     for (int row = 0; row != 512; ++row)
@@ -146,7 +146,7 @@ void R_GenerateOutdoorLookup()
         for (int column = 0; column != 512; ++column)
         {
             float x = R_OutdoorTexelToWorld(0, column);
-            float height = R_OutdoorTraceHeight(x, y);
+            float height = Outdoor_TraceHeightInWorld(x, y);
             R_OutdoorEncodeHeight(height, pixel);
             ++pixel;
         }
@@ -165,17 +165,17 @@ void R_RegisterOutdoorImage(GfxWorld *world)
         return;
     }
     R_ComputeOutdoorBounds(world);
-    R_ComputeOutdoorScale();
-    R_ComputeOutdoorLookupMatrix(world);
+    Outdoor_UpdateTransforms();
+    Outdoor_SetRendererOutdoorLookupMatrix(world);
     world->outdoorImage = Image_Register("$outdoor", 1, 0);
 }
 #pragma inline_depth()
 
 // PINNED 10020a70/136: the saved upload pointer and the pointer freed later differ in ownership.
-void R_CreateOutdoorImage(GfxImage *image)
+void R_GenerateOutdoorImage(GfxImage *image)
 {
     outdoorGlob.pic = (byte *)ri.Hunk_AllocateTempMemoryInternal(262144);
-    R_GenerateOutdoorLookup();
+    Outdoor_ComputeTexels();
     byte *pixels = outdoorGlob.pic;
     Image_Setup(image, 512, 512, 1, 3, 0, D3DFMT_L8);
     Image_UploadData(image, D3DFMT_L8, D3DCUBEMAP_FACE_POSITIVE_X, 0, pixels);

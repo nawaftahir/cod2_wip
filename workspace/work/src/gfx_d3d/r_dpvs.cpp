@@ -51,7 +51,7 @@ inline float R_DpvsPlaneDistToPoint(const DpvsPlane *plane, const float *point)
 }
 
 // Name unconfirmed; PINNED out-of-line copy 10005cd0.
-inline float R_DpvsPlaneNearCornerDist(const DpvsPlane *plane, const float *bounds)
+inline float R_DpvsPlaneMinSignedDistToBox(const DpvsPlane *plane, const float *bounds)
 {
     float dist = *(const float *)((const byte *)bounds + plane->side[1]) * plane->coeffs[1];
     dist += *(const float *)((const byte *)bounds + plane->side[0]) * plane->coeffs[0];
@@ -61,7 +61,7 @@ inline float R_DpvsPlaneNearCornerDist(const DpvsPlane *plane, const float *boun
 }
 
 // Name unconfirmed; PINNED out-of-line copy 10005d00.
-inline float R_DpvsPlaneFarCornerDist(const DpvsPlane *plane, const float *bounds)
+inline float R_DpvsPlaneMaxSignedDistToBox(const DpvsPlane *plane, const float *bounds)
 {
     float dist = *(const float *)((const byte *)bounds + 12 - plane->side[0]) * plane->coeffs[0];
     dist += *(const float *)((const byte *)bounds + 20 - plane->side[1]) * plane->coeffs[1];
@@ -114,11 +114,11 @@ static __declspec(noinline) bool R_IsPortalOccluded(const GfxPortal *portal);
 static bool R_IsCellInList(const GfxCell *cell, const GfxCell **list, int count);
 int R_GetFurtherCellList_r(const GfxCell *cell, const DpvsPlane *parentPlane,
     const DpvsPlane *planes, int planeCount, vec3_t v[2][128], const GfxCell **list, int count);
-void R_PortalQueuePush(GfxPortal *portal);
+void R_EnqueuePortal(GfxPortal *portal);
 void R_ClearDpvsScene();
 float R_GetFarPlaneDist();
 void R_SetCullDist(float dist);
-GfxPortal *R_PortalQueuePopMin();
+GfxPortal *R_NextQueuedPortal();
 double R_FurthestPointOnWinding(const vec3_t *points, int pointCount, const float *plane);
 double R_NearestPointOnWinding(const vec3_t *points, int pointCount, const float *plane);
 
@@ -167,7 +167,7 @@ extern const dvar_t *r_drawSModels;
 extern const dvar_t *r_drawXModels;
 extern const dvar_t *r_vc_makelog;
 void R_AddDebugPolygon(DebugGlobals *debug, const float *color, int pointCount, const vec3_t *points);
-int PointInPolygon(const vec3_t *verts, int vertCount, const vec3_t normal, const vec3_t point);
+int WindingContainsCoplanarPoint(const vec3_t *verts, int vertCount, const vec3_t normal, const vec3_t point);
 void RB_ShowLightVisCachePoints(const GfxViewParms *viewParms, const DpvsPlane *planes, int planeCount);
 void R_AddVertToPortalHullPoints(GfxPortal *portal, const float *v);
 void R_GetSidePlaneNormals(const vec3_t *winding, int vertexCount, vec3_t *normals);
@@ -185,12 +185,12 @@ bool R_ChopPortalAndAddHullPoints(GfxPortal *portal, const DpvsPlane *parentPlan
 static bool R_IsCellInList(const GfxCell *cell, const GfxCell **list, int count);
 int R_GetFurtherCellList_r(const GfxCell *cell, const DpvsPlane *parentPlane,
     const DpvsPlane *planes, int planeCount, vec3_t v[2][128], const GfxCell **list, int count);
-void R_PortalQueuePush(GfxPortal *portal);
+void R_EnqueuePortal(GfxPortal *portal);
 void R_SetupDpvsForDir(const GfxViewParms *viewParms);
 void R_ClearDpvsScene();
 float R_GetFarPlaneDist();
 void R_SetCullDist(float dist);
-GfxPortal *R_PortalQueuePopMin();
+GfxPortal *R_NextQueuedPortal();
 double R_FurthestPointOnWinding(const vec3_t *points, int pointCount, const float *plane);
 double R_NearestPointOnWinding(const vec3_t *points, int pointCount, const float *plane);
 static void R_ProjectPortal(int vertexCount, const vec3_t *winding, float *mins,
@@ -208,7 +208,7 @@ void R_SetupOccludersForCell(const GfxCell *cell, const DpvsPlane *planes, int p
 void R_DrawModel(int entIndex);
 int R_CellForPoint(const vec_t *origin);
 void R_CullSceneLights(const DpvsPlane *planes, int planeCount);
-__declspec(noinline) bool R_IsBoundsOutsideView(const float *bounds, DpvsPlane *planes,
+__declspec(noinline) bool R_CullBoxLeaf(const float *bounds, DpvsPlane *planes,
     int planeCount, int stackLevel);
 __declspec(noinline) bool R_IsAabbOutsideView(const float *bounds, DpvsPlane *planes,
     int planeCount, int stackLevel);
@@ -230,8 +230,8 @@ static void R_CullSceneEntities(DpvsPlane *planes, int planeCount);
 static void R_DrawCellEntities(const GfxCell *cell, DpvsPlane *planes, int planeCount);
 static void R_AddVisibleSurfacesInCell(const GfxCell *cell, DpvsPlane *planes, int planeCount);
 static void R_AddSkySurfaces(DpvsPlane *planes, int planeCount);
-__declspec(noinline) int R_AppendNearFarPlanes(DpvsPlane *planes, int planeCount);
-static void R_DrawFurtherCells(const GfxCell *cell, const DpvsPlane *parentPlane,
+__declspec(noinline) int R_AddNearAndFarClipPlanes(DpvsPlane *planes, int planeCount);
+static void R_VisitAllFurtherCells(const GfxCell *cell, const DpvsPlane *parentPlane,
     DpvsPlane *planes, int planeCount);
 void RB_TessOverflow();
 static void R_VisitPortalsForCell(const GfxCell *cell, GfxPortal *parentPortal,
@@ -298,21 +298,21 @@ void R_GetSidePlaneNormals(const vec3_t *winding, int vertexCount, vec3_t *norma
 // Names unconfirmed; PINNED out-of-line copies 100061d0, 10006210, 10006260 (NearCornerBehind not inline: no caller left, copy stays).
 bool R_DpvsPlaneNearCornerBehind(const DpvsPlane *plane, const float *bounds)
 {
-    return R_DpvsPlaneNearCornerDist(plane, bounds) <= 0.0f;
+    return R_DpvsPlaneMinSignedDistToBox(plane, bounds) <= 0.0f;
 }
 
 inline bool R_DpvsPlaneFarCornerNotBehind(const DpvsPlane *plane, const float *bounds)
 {
-    return R_DpvsPlaneFarCornerDist(plane, bounds) >= 0.0f;
+    return R_DpvsPlaneMaxSignedDistToBox(plane, bounds) >= 0.0f;
 }
 
 inline bool R_DpvsPlaneNearCornerInFront(const DpvsPlane *plane, const float *bounds)
 {
-    return R_DpvsPlaneNearCornerDist(plane, bounds) > 0.0f;
+    return R_DpvsPlaneMinSignedDistToBox(plane, bounds) > 0.0f;
 }
 
 // PINNED 100062a0/95: near then far; input count is preserved when both absent.
-__declspec(noinline) int R_AppendNearFarPlanes(DpvsPlane *planes, int planeCount)
+__declspec(noinline) int R_AddNearAndFarClipPlanes(DpvsPlane *planes, int planeCount)
 {
     if (portalNearPlane)
         planes[planeCount++] = *portalNearPlane;
@@ -322,7 +322,7 @@ __declspec(noinline) int R_AppendNearFarPlanes(DpvsPlane *planes, int planeCount
 }
 
 // PINNED 10006300/214: stack stamps skip planes proved inside by an ancestor.
-__declspec(noinline) bool R_IsBoundsOutsideView(const float *bounds, DpvsPlane *planes,
+__declspec(noinline) bool R_CullBoxLeaf(const float *bounds, DpvsPlane *planes,
     int planeCount, int stackLevel)
 {
     for (int i = 0; i < planeCount; ++i)
@@ -949,7 +949,7 @@ static void R_AddWorldSurfaceWithCull(int surfIndex, DpvsPlane *planes,
         return;
     const srfTriangles_t *tris = rgp.world->surfaces[surfIndex].tris;
     if (r_portalFineCull->current.enabled &&
-        R_IsBoundsOutsideView((const float *)tris->bounds, planes, planeCount, stackLevel))
+        R_CullBoxLeaf((const float *)tris->bounds, planes, planeCount, stackLevel))
         return;
     R_AddWorldSurfaceDirect(surfIndex);
 }
@@ -1324,7 +1324,7 @@ static void R_AddStaticModelWithCull(int smodelIndex, DpvsPlane *planes,
         dync->viewCount = viewCount;
         return;
     }
-    if (R_IsBoundsOutsideView(instance->mins, planes, planeCount, stackLevel))
+    if (R_CullBoxLeaf(instance->mins, planes, planeCount, stackLevel))
         return;
     dync->viewCount = scene.viewCount;
     R_PUBLISH_STATIC_MODEL(smodelIndex, instance);
@@ -1372,12 +1372,12 @@ int R_PortalQueueFirstChild(int index)
     return index * 2 + 1;
 }
 
-void R_PortalQueueCheck()
+void R_AssertValidQueue()
 {
 }
 
 // PINNED 10009770/161.
-void R_PortalQueuePush(GfxPortal *portal)
+void R_EnqueuePortal(GfxPortal *portal)
 {
     int index;
     int parent;
@@ -1402,7 +1402,7 @@ void R_PortalQueuePush(GfxPortal *portal)
 }
 
 // PINNED 10009820/156.
-GfxPortal *R_PortalQueuePopMin()
+GfxPortal *R_NextQueuedPortal()
 {
     GfxPortal *top;
     int count;
@@ -1476,7 +1476,7 @@ void R_AddVertToPortalHullPoints(GfxPortal *portal, const float *v)
 }
 
 // Name unconfirmed; PINNED out-of-line copy at 10009a10, no direct callers in retail.
-bool R_IsPortalCulled(const GfxPortal *portal, const DpvsPlane *planes, int planeCount)
+bool R_ShouldSkipPortal(const GfxPortal *portal, const DpvsPlane *planes, int planeCount)
 {
     if (portal->writable.isAncestor)
         return true;
@@ -1543,7 +1543,7 @@ static bool R_IsCellInList(const GfxCell *cell, const GfxCell **list, int count)
 }
 
 // Name and param order unconfirmed; PINNED out-of-line copy at 10009bb0 (cell first gives retail regs), no direct callers.
-int R_AppendCellToList(const GfxCell *cell, const GfxCell **list, int count)
+int R_AddCellToList(const GfxCell *cell, const GfxCell **list, int count)
 {
     list[count] = cell;
     return count + 1;
@@ -1571,7 +1571,7 @@ int R_GetFurtherCellList_r(const GfxCell *cell, const DpvsPlane *parentPlane,
 }
 
 // PINNED 10009cf0/167: cells beyond an unclipped opening reuse the current frustum.
-static void R_DrawFurtherCells(const GfxCell *cell, const DpvsPlane *parentPlane,
+static void R_VisitAllFurtherCells(const GfxCell *cell, const DpvsPlane *parentPlane,
     DpvsPlane *planes, int planeCount)
 {
     const GfxCell *cells[1024];
@@ -1584,7 +1584,7 @@ static void R_DrawFurtherCells(const GfxCell *cell, const DpvsPlane *parentPlane
 }
 
 // Names unconfirmed; PINNED out-of-line copies 10009da0, 10009db0, 10009dd0, no direct callers in retail.
-void R_SetPortalAncestorFlags(GfxPortal *portal, byte value)
+void R_SetAncestorListStatus(GfxPortal *portal, byte value)
 {
     for (; portal; portal = portal->writable.queuedParent)
         portal->writable.isAncestor = value;
@@ -1617,7 +1617,7 @@ static void R_VisitPortalsForCell(const GfxCell *cell, GfxPortal *parentPortal,
         ancestor->writable.isAncestor = true;
     if (clipChildren == DPVS_DONT_CLIP_CHILDREN)
     {
-        R_DrawFurtherCells(cell, parentPlane, planes, planeCount);
+        R_VisitAllFurtherCells(cell, parentPlane, planes, planeCount);
         for (GfxPortal *ancestor = parentPortal; ancestor; ancestor = ancestor->writable.queuedParent)
             ancestor->writable.isAncestor = false;
         return;
@@ -1639,12 +1639,12 @@ static void R_VisitPortalsForCell(const GfxCell *cell, GfxPortal *parentPortal,
                 if (!portal->writable.isQueued)
                 {
                     portal->writable.queuedParent = parentPortal;
-                    R_PortalQueuePush(portal);
+                    R_EnqueuePortal(portal);
                 }
                 else if (portal->writable.queuedParent != parentPortal)
                     portal->writable.queuedParent = 0;
             }
-            else if (PointInPolygon(portal->vertices, portal->vertexCount,
+            else if (WindingContainsCoplanarPoint(portal->vertices, portal->vertexCount,
                 portal->plane.coeffs, dpvsViewOrg))
             {
                 portal->writable.queuedParent = 0;
@@ -1673,7 +1673,7 @@ static void R_VisitPortals(const GfxCell *cell, const DpvsPlane *parentPlane,
     int visited = 0;
     while (portalQueueCount)
     {
-        GfxPortal *portal = R_PortalQueuePopMin();
+        GfxPortal *portal = R_NextQueuedPortal();
         vec2_t hull[64];
         int count = Com_ConvexHull(portal->hullPoints, portal->hullPointCount, hull);
         GfxHullPointsPool *released = (GfxHullPointsPool *)portal->hullPoints;
@@ -1686,7 +1686,7 @@ static void R_VisitPortals(const GfxCell *cell, const DpvsPlane *parentPlane,
         {
             while (portalQueueCount)
             {
-                portal = R_PortalQueuePopMin();
+                portal = R_NextQueuedPortal();
                 released = (GfxHullPointsPool *)portal->hullPoints;
                 released->nextFree = nextFreeHullPoints;
                 nextFreeHullPoints = released;
@@ -1859,7 +1859,7 @@ void R_AddWorldSurfacesDpvs(const GfxViewParms *viewParms, int cameraCell)
         R_SetupDpvsForPoint(viewParms);
     else
         R_SetupDpvsForDir(viewParms);
-    int planeCount = R_AppendNearFarPlanes(planes, 4);
+    int planeCount = R_AddNearAndFarClipPlanes(planes, 4);
     rg.debugViewParms = viewParms;
     R_AddWorldSurfacesAndSky(cameraCell, planes, planeCount);
     R_CullSceneLights(planes, planeCount);

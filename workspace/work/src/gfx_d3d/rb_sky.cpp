@@ -81,7 +81,7 @@ int RB_CalcSunSpriteSamples()
 
 // Sun fade and quads.
 // name unconfirmed
-float RB_FadeToGoal(float current, float goal, int fadeInTime, int fadeOutTime, int frameTime)
+float R_UpdateOverTime(float current, float goal, int fadeInTime, int fadeOutTime, int frameTime)
 {
 	if (current < goal)
 	{
@@ -284,7 +284,7 @@ static void RB_TessSunBillboard(float width, float height, GfxColor color)
 #pragma optimize("p", off)
 
 // Name unconfirmed; PINNED 1003b310/407: fraction of a width x height sun sprite that lands on screen
-float RB_SunSpriteScreenFraction(int width, int height)
+float RB_GetSunSampleRectRelativeArea(int width, int height)
 {
 	const D3DMATRIX *mtx;
 	const float *sunPos;
@@ -328,9 +328,9 @@ float RB_SunSpriteScreenFraction(int width, int height)
 }
 
 // PINNED 1003b4b0: use screen coverage and reuse the last collision hit.
-static void RB_TraceSunVisibility(SunFlareDynamic *flare)
+static void RB_UpdateSunVisibilityWithoutQuery(SunFlareDynamic *flare)
 {
-    flare->lastVisibility = RB_SunSpriteScreenFraction(16, 16);
+    flare->lastVisibility = RB_GetSunSampleRectRelativeArea(16, 16);
     if (flare->lastVisibility != 0.0f)
     {
         vec3_t end;
@@ -346,12 +346,12 @@ static void RB_TraceSunVisibility(SunFlareDynamic *flare)
 }
 
 // PINNED 1003b550: delayed query results publish only after the final tile.
-RB_SKY_STATIC void RB_QuerySunVisibility(SunFlareDynamic *flare)
+RB_SKY_STATIC void RB_DrawSunQuerySprite(SunFlareDynamic *flare)
 {
     int queryIndex = backEnd.tileIndex * 2 + backEnd.frameCount % 2;
     if (!flare->sunQuery[queryIndex])
     {
-        RB_TraceSunVisibility(flare);
+        RB_UpdateSunVisibilityWithoutQuery(flare);
         return;
     }
     if (tess.indexCount || tess.optimizedIndexCount)
@@ -512,14 +512,14 @@ static void RB_UpdateSunFlare(SunFlareDynamic *flare, int frameTime)
             : (flare->lastDot - sun->flareMinDot) / (sun->flareMaxDot - sun->flareMinDot);
         float goal = amount * sun->flareMaxAlpha;
         float size = amount * sun->flareMaxSize + sun->flareMinSize;
-        flare->flareIntensity = RB_FadeToGoal(flare->flareIntensity, flare->lastVisibility,
+        flare->flareIntensity = R_UpdateOverTime(flare->flareIntensity, flare->lastVisibility,
             sun->flareFadeInTime, sun->flareFadeOutTime, frameTime);
         RB_DrawSunFlare(flare->flareIntensity * goal, size);
     }
 }
 
 // PINNED 1003bda0: two independent temporal fades, then world-defined strengths.
-static void RB_CalcSunBlindGlare(SunFlareDynamic *flare, int frameTime, float *blind, float *glare)
+static void RB_CalcSunBlind(SunFlareDynamic *flare, int frameTime, float *blind, float *glare)
 {
     const GfxSunParams *sun = &((const GfxSunWorldView *)rgp.world)->sun;
     const float *forward = backEnd.viewParms->axis[0];
@@ -536,7 +536,7 @@ static void RB_CalcSunBlindGlare(SunFlareDynamic *flare, int frameTime, float *b
             goal = 1.0f;
         else
             goal = (dot - sun->blindMinDot) / (sun->blindMaxDot - sun->blindMinDot);
-        flare->currentBlind = RB_FadeToGoal(flare->currentBlind, goal * flare->lastVisibility,
+        flare->currentBlind = R_UpdateOverTime(flare->currentBlind, goal * flare->lastVisibility,
             sun->blindFadeInTime, sun->blindFadeOutTime, frameTime);
         *blind = flare->currentBlind * ((const GfxSunWorldView *)rgp.world)->sun.blindMaxDarken;
     }
@@ -552,7 +552,7 @@ static void RB_CalcSunBlindGlare(SunFlareDynamic *flare, int frameTime, float *b
             goal = 1.0f;
         else
             goal = (dot - sun->glareMinDot) / (sun->glareMaxDot - sun->glareMinDot);
-        flare->currentGlare = RB_FadeToGoal(flare->currentGlare, goal * flare->lastVisibility,
+        flare->currentGlare = R_UpdateOverTime(flare->currentGlare, goal * flare->lastVisibility,
             sun->glareFadeInTime, sun->glareFadeOutTime, frameTime);
         *glare = flare->currentGlare * ((const GfxSunWorldView *)rgp.world)->sun.glareMaxLighten;
     }
@@ -574,10 +574,10 @@ RB_SKY_STATIC void RB_DrawSunSpriteForView(SunFlareDynamic *flare)
 }
 
 // PINNED 1003bf60: glare occupies RGB and blind occupies alpha; truncate each.
-static void RB_DrawSunBlindGlare(SunFlareDynamic *flare, int frameTime)
+static void RB_DrawBlindAndGlare(SunFlareDynamic *flare, int frameTime)
 {
     float blind, glare;
-    RB_CalcSunBlindGlare(flare, frameTime, &blind, &glare);
+    RB_CalcSunBlind(flare, frameTime, &blind, &glare);
     byte light = (byte)(int)(glare * 255.0f);
     byte dark = (byte)(int)(blind * 255.0f);
     GfxColor color;
@@ -597,7 +597,7 @@ void RB_DrawSun(int viewIndex)
         if (backEnd.projection2D)
             RB_Set3D();
         SunFlareDynamic *flare = &sunFlareState[viewIndex];
-        RB_QuerySunVisibility(flare);
+        RB_DrawSunQuerySprite(flare);
         RB_DrawSunSpriteForView(flare);
     }
 }
@@ -612,6 +612,6 @@ void RB_DrawSunPostEffects(int viewIndex)
     if (r_drawSun->current.enabled && ((const GfxSunWorldView *)rgp.world)->sun.hasValidData)
     {
         RB_UpdateSunFlare(flare, frameTime);
-        RB_DrawSunBlindGlare(flare, frameTime);
+        RB_DrawBlindAndGlare(flare, frameTime);
     }
 }

@@ -32,7 +32,7 @@ static struct
     unsigned char *pixels;
 } smodelLoadGlob;
 void R_AllocStaticModels(GfxAabbTree *tree);
-static int R_CompareStaticModelIndex(const void *a, const void *b);
+static int CompareStaticModels(const void *a, const void *b);
 static int R_SortGfxAabbTreeChildren(GfxWorld *world, const float *mins, const float *maxs, int *staticModels, int staticModelCount);
 void R_SortGfxAabbTree(GfxWorld *world, GfxAabbTree *tree);
 void R_AddStaticModelToAabbTree_r(GfxWorld *world, GfxAabbTree *tree, int smodelIndex);
@@ -83,7 +83,7 @@ static int R_SortGfxAabbTreeChildren(GfxWorld *world, const float *mins, const f
     return childCount < 2 ? 0 : childCount;
 }
 
-static int R_CompareStaticModelIndex(const void *a, const void *b)
+static int CompareStaticModels(const void *a, const void *b)
 {
     return *(const int *)a - *(const int *)b;
 }
@@ -104,7 +104,7 @@ void R_SortGfxAabbTree(GfxWorld *world, GfxAabbTree *tree)
     int count;
     int i;
 
-    qsort(tree->staticModels, tree->staticModelCount, 4, R_CompareStaticModelIndex);
+    qsort(tree->staticModels, tree->staticModelCount, 4, CompareStaticModels);
     if (tree->childCount)
     {
         for (childIndex = 0; childIndex < tree->childCount; ++childIndex)

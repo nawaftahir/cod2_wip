@@ -49,7 +49,7 @@ typedef char model_bounds_layout[(offsetof(GfxEntity, origin) == 0x3c
     && offsetof(GfxSceneEntity, curMins) == 0x14
     && offsetof(GfxBackEndData, debugGlobals) == (GFX_VERSION >= 13 ? 0x249d20 : 0x249d18)
     && sizeof(DObjAnimMat) == 32 && sizeof(DSurface_s) == 4) ? 1 : -1];
-static void R_CalcSceneEntityPose(const GfxSceneEntity *sceneEnt, const DObj *obj, int *partBits);
+static void R_DObjCalcPose(const GfxSceneEntity *sceneEnt, const DObj *obj, int *partBits);
 static int R_GetSurfaceData(const GfxEntity *ent, const DObj *obj,
     DSurface_s *surfaces, int *partBits, char *lods);
 
@@ -69,7 +69,7 @@ static void R_XModelDebugAxes(const GfxSceneEntity *sceneEnt, const GfxEntity *e
 static void R_SetEntityOriginBounds(GfxSceneEntity *sceneEnt, const float *origin);
 static void R_ExpandBoneBounds(const vec3_t *bounds, const float *origin,
     const vec3_t *axis, vec3_t *out);
-const DObj *R_GetSceneEntDObj(const GfxSceneEntity *sceneEnt, const GfxEntity *ent);
+const DObj *R_GetGfxEntityDObj(const GfxSceneEntity *sceneEnt, const GfxEntity *ent);
 void R_UpdateXModelBounds(GfxSceneEntity *sceneEnt, const GfxEntity *ent);
 
 // PINNED PC rigid vertex transforms, 1001e260/1001e3a0/1001ed70/1001ee00.
@@ -85,7 +85,7 @@ typedef char skinning_layout[(sizeof(XBlendInfo) == 16 && offsetof(XBlendInfo, b
     && offsetof(GfxEntity, origin) == 60) ? 1 : -1];
 
 // Helper names, formal argument order and TU grouping are provisional.
-static void R_TransformRigidVertex(const float *position, const float *normal, const float *binormal, const float *tangent, GfxVertex *out, const DObjSkelMat *bone);
+static void MatrixTransformVertexAndBasis(const float *position, const float *normal, const float *binormal, const float *tangent, GfxVertex *out, const DObjSkelMat *bone);
 static void R_TransformRigidVertexDx7(const float *position, const float *normal, GfxVertexDx7 *out, const DObjSkelMat *bone);
 void R_SkinXSurfaceRigid(const XSurface *surface, const DObjSkelMat *bones, GfxVertex *out, int boneOffset);
 void R_SkinXSurfaceRigidDx7(const XSurface *surface, const DObjSkelMat *bones,
@@ -170,17 +170,17 @@ void R_ReleaseAllModels();
 float R_GetModelLodDistance(const float *origin, float scale);
 static int R_GetSurfaceData(const GfxEntity *ent, const DObj *obj,
     DSurface_s *surfaces, int *partBits, char *lods);
-static void R_CalcSceneEntityPose(const GfxSceneEntity *sceneEnt, const DObj *obj, int *partBits);
+static void R_DObjCalcPose(const GfxSceneEntity *sceneEnt, const DObj *obj, int *partBits);
 static void R_XModelDebugBoxes(const GfxSceneEntity *sceneEnt, const GfxEntity *ent,
     const DObj *obj);
 static void R_XModelDebugAxes(const GfxSceneEntity *sceneEnt, const GfxEntity *ent,
     const DObj *obj);
-const DObj *R_GetSceneEntDObj(const GfxSceneEntity *sceneEnt, const GfxEntity *ent);
+const DObj *R_GetGfxEntityDObj(const GfxSceneEntity *sceneEnt, const GfxEntity *ent);
 void R_UpdateXModelBounds(GfxSceneEntity *sceneEnt, const GfxEntity *ent);
 static void R_SetEntityOriginBounds(GfxSceneEntity *sceneEnt, const float *origin);
 static void R_ExpandBoneBounds(const vec3_t *bounds, const float *origin,
     const vec3_t *axis, vec3_t *out);
-static void R_TransformRigidVertex(const float *position, const float *normal, const float *binormal, const float *tangent, GfxVertex *out, const DObjSkelMat *bone);
+static void MatrixTransformVertexAndBasis(const float *position, const float *normal, const float *binormal, const float *tangent, GfxVertex *out, const DObjSkelMat *bone);
 static void R_TransformRigidVertexDx7(const float *position, const float *normal, GfxVertexDx7 *out, const DObjSkelMat *bone);
 void R_SkinXSurfaceRigid(const XSurface *surface, const DObjSkelMat *bones, GfxVertex *out, int boneOffset);
 void R_SkinXSurfaceRigidDx7(const XSurface *surface, const DObjSkelMat *bones,
@@ -206,7 +206,7 @@ byte Material_UsesDx7GridLighting(const Material *material);
 static int R_PreSkinStaticSurface(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex,
     const XModel *model, XSurface *xsurf, int surfaceIndex, int lod,
     qboolean *needSkinningSurf, byte *surfPos);
-static void R_DebugModelSurfaces(const GfxSceneEntity *sceneEnt, const GfxEntity *ent, const DObj *obj);
+static void R_XModelDebug(const GfxSceneEntity *sceneEnt, const GfxEntity *ent, const DObj *obj);
 void R_SkinSceneDObj(GfxSceneEntity *sceneEnt, GfxEntity *ent);
 void R_SkinXModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex);
 void R_SkinStaticModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex);
@@ -227,12 +227,12 @@ void R_ModelBounds(const vec_t *bounds, vec_t *mins, vec_t *maxs);
 float R_GetModelLodDistance(const float *origin, float scale);
 static int R_GetSurfaceData(const GfxEntity *ent, const DObj *obj,
     DSurface_s *surfaces, int *partBits, char *lods);
-static void R_CalcSceneEntityPose(const GfxSceneEntity *sceneEnt, const DObj *obj, int *partBits);
+static void R_DObjCalcPose(const GfxSceneEntity *sceneEnt, const DObj *obj, int *partBits);
 static void R_XModelDebugBoxes(const GfxSceneEntity *sceneEnt, const GfxEntity *ent,
     const DObj *obj);
 static void R_XModelDebugAxes(const GfxSceneEntity *sceneEnt, const GfxEntity *ent,
     const DObj *obj);
-static void R_DebugModelSurfaces(const GfxSceneEntity *sceneEnt, const GfxEntity *ent, const DObj *obj);
+static void R_XModelDebug(const GfxSceneEntity *sceneEnt, const GfxEntity *ent, const DObj *obj);
 void R_LockSkinnedCache(int lockType);
 void R_UnlockSkinnedCache();
 int R_AllocSkinnedCachedVerts(int vertCount);
@@ -257,7 +257,7 @@ byte *R_SkinXModelSurface(const DObjSkelMat *bone, const GfxEntity *entity, byte
 void R_SkinRigidXModelCmd(SkinRigidXModelCmd *cmd);
 static __declspec(noinline) void R_ConvertSurfaceBones(const SkinXModelCmd *cmd, DObjSkelMat *out);
 void R_SkinXModelCmd(SkinXModelCmd *cmd, int context);
-const DObj *R_GetSceneEntDObj(const GfxSceneEntity *sceneEnt, const GfxEntity *ent);
+const DObj *R_GetGfxEntityDObj(const GfxSceneEntity *sceneEnt, const GfxEntity *ent);
 void R_UpdateXModelBounds(GfxSceneEntity *sceneEnt, const GfxEntity *ent);
 void R_SkinXModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex);
 void R_SkinStaticModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex);
@@ -266,7 +266,7 @@ void R_SkinSceneDObj(GfxSceneEntity *sceneEnt, GfxEntity *ent);
 static void R_SetEntityOriginBounds(GfxSceneEntity *sceneEnt, const float *origin);
 static void R_ExpandBoneBounds(const vec3_t *bounds, const float *origin,
     const vec3_t *axis, vec3_t *out);
-static void R_TransformRigidVertex(const float *position, const float *normal, const float *binormal, const float *tangent, GfxVertex *out, const DObjSkelMat *bone);
+static void MatrixTransformVertexAndBasis(const float *position, const float *normal, const float *binormal, const float *tangent, GfxVertex *out, const DObjSkelMat *bone);
 static void R_TransformRigidVertexDx7(const float *position, const float *normal, GfxVertexDx7 *out, const DObjSkelMat *bone);
 void R_SkinXSurfaceRigid(const XSurface *surface, const DObjSkelMat *bones, GfxVertex *out, int boneOffset);
 void R_SkinXSurfaceRigidDx7(const XSurface *surface, const DObjSkelMat *bones,
@@ -284,12 +284,12 @@ void R_ModelBounds(const vec_t *bounds, vec_t *mins, vec_t *maxs);
 float R_GetModelLodDistance(const float *origin, float scale);
 static int R_GetSurfaceData(const GfxEntity *ent, const DObj *obj,
     DSurface_s *surfaces, int *partBits, char *lods);
-static void R_CalcSceneEntityPose(const GfxSceneEntity *sceneEnt, const DObj *obj, int *partBits);
+static void R_DObjCalcPose(const GfxSceneEntity *sceneEnt, const DObj *obj, int *partBits);
 static void R_XModelDebugBoxes(const GfxSceneEntity *sceneEnt, const GfxEntity *ent,
     const DObj *obj);
 static void R_XModelDebugAxes(const GfxSceneEntity *sceneEnt, const GfxEntity *ent,
     const DObj *obj);
-static void R_DebugModelSurfaces(const GfxSceneEntity *sceneEnt, const GfxEntity *ent, const DObj *obj);
+static void R_XModelDebug(const GfxSceneEntity *sceneEnt, const GfxEntity *ent, const DObj *obj);
 void R_LockSkinnedCache(int lockType);
 void R_UnlockSkinnedCache();
 int R_AllocSkinnedCachedVerts(int vertCount);
@@ -318,7 +318,7 @@ byte *R_SkinXModelSurface(const DObjSkelMat *bone, const GfxEntity *entity, byte
 void R_SkinRigidXModelCmd(SkinRigidXModelCmd *cmd);
 static __declspec(noinline) void R_ConvertSurfaceBones(const SkinXModelCmd *cmd, DObjSkelMat *out);
 void R_SkinXModelCmd(SkinXModelCmd *cmd, int context);
-const DObj *R_GetSceneEntDObj(const GfxSceneEntity *sceneEnt, const GfxEntity *ent);
+const DObj *R_GetGfxEntityDObj(const GfxSceneEntity *sceneEnt, const GfxEntity *ent);
 void R_UpdateXModelBounds(GfxSceneEntity *sceneEnt, const GfxEntity *ent);
 void R_SkinXModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex);
 void R_SkinStaticModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex);
@@ -327,7 +327,7 @@ void R_SkinSceneDObj(GfxSceneEntity *sceneEnt, GfxEntity *ent);
 static void R_SetEntityOriginBounds(GfxSceneEntity *sceneEnt, const float *origin);
 static void R_ExpandBoneBounds(const vec3_t *bounds, const float *origin,
     const vec3_t *axis, vec3_t *out);
-static void R_TransformRigidVertex(const float *position, const float *normal, const float *binormal, const float *tangent, GfxVertex *out, const DObjSkelMat *bone);
+static void MatrixTransformVertexAndBasis(const float *position, const float *normal, const float *binormal, const float *tangent, GfxVertex *out, const DObjSkelMat *bone);
 static void R_TransformRigidVertexDx7(const float *position, const float *normal, GfxVertexDx7 *out, const DObjSkelMat *bone);
 void R_SkinXSurfaceRigid(const XSurface *surface, const DObjSkelMat *bones, GfxVertex *out, int boneOffset);
 void R_SkinXSurfaceRigidDx7(const XSurface *surface, const DObjSkelMat *bones,
@@ -465,7 +465,7 @@ static int R_GetSurfaceData(const GfxEntity *ent, const DObj *obj,
 }
 
 // PINNED ri+0x22c: pose context, DObj, four part-bit words.
-static void R_CalcSceneEntityPose(const GfxSceneEntity *sceneEnt, const DObj *obj, int *partBits)
+static void R_DObjCalcPose(const GfxSceneEntity *sceneEnt, const DObj *obj, int *partBits)
 {
     if (sceneEnt->cent)
         ((void (*)(const centity_s *, const DObj *, int *))ri.slot139)(sceneEnt->cent, obj, partBits);
@@ -479,7 +479,7 @@ static void R_XModelDebugBoxes(const GfxSceneEntity *sceneEnt, const GfxEntity *
     char lods[8];
     XBoneInfo *boneInfo[128];
     R_GetSurfaceData(ent, obj, surfaces, partBits, lods);
-    R_CalcSceneEntityPose(sceneEnt, obj, partBits);
+    R_DObjCalcPose(sceneEnt, obj, partBits);
     int boneCount = ri.DObjNumBones(obj);
     ri.DObjGetBoneInfo(obj, boneInfo);
     const DObjAnimMat *boneMatrix = ri.DObjGetRotTransArray(obj);
@@ -522,7 +522,7 @@ static void R_XModelDebugAxes(const GfxSceneEntity *sceneEnt, const GfxEntity *e
     int partBits[4];
     char lods[8];
     R_GetSurfaceData(ent, obj, surfaces, partBits, lods);
-    R_CalcSceneEntityPose(sceneEnt, obj, partBits);
+    R_DObjCalcPose(sceneEnt, obj, partBits);
     vec3_t translation[3] = {{6,0,0},{0,6,0},{0,0,6}};
     int boneCount = ri.DObjNumBones(obj);
     const DObjAnimMat *boneMatrix = ri.DObjGetRotTransArray(obj);
@@ -552,14 +552,14 @@ static void R_XModelDebugAxes(const GfxSceneEntity *sceneEnt, const GfxEntity *e
 }
 
 // PINNED 1001e220/50; composite debug helper name unconfirmed.
-static void R_DebugModelSurfaces(const GfxSceneEntity *sceneEnt, const GfxEntity *ent, const DObj *obj)
+static void R_XModelDebug(const GfxSceneEntity *sceneEnt, const GfxEntity *ent, const DObj *obj)
 {
     if (r_xdebug->current.integer & 1)
         R_XModelDebugBoxes(sceneEnt, ent, obj);
     if (r_xdebug->current.integer & 2)
         R_XModelDebugAxes(sceneEnt, ent, obj);
 }
-static void R_TransformRigidVertex(const float *position, const float *normal, const float *binormal, const float *tangent, GfxVertex *out, const DObjSkelMat *bone)
+static void MatrixTransformVertexAndBasis(const float *position, const float *normal, const float *binormal, const float *tangent, GfxVertex *out, const DObjSkelMat *bone)
 {
     float d;
     const float (*axis)[4] = bone->axis;
@@ -830,7 +830,7 @@ static void R_SkinXSurfaceBlended(const XSurface *surface, const DObjSkelMat *bo
     {
         __declspec(align(16)) GfxVertex vertex;
         const DObjSkelMat *bone = (const DObjSkelMat *)((const byte *)bones + in->boneOffset);
-        R_TransformRigidVertex(in->offset, in->normal, in->binormal, in->tangent, &vertex, bone);
+        MatrixTransformVertexAndBasis(in->offset, in->normal, in->binormal, in->tangent, &vertex, bone);
         vertex.color = *(const GfxColor *)in->color;
         vertex.texCoord[0] = in->texCoordX;
         vertex.texCoord[1] = in->texCoordY;
@@ -990,7 +990,7 @@ void R_SkinXSurfaceRigid(const XSurface *surface, const DObjSkelMat *bones, GfxV
         vertex.color = *(const GfxColor *)in->color;
         vertex.texCoord[0] = in->texCoordX;
         vertex.texCoord[1] = in->texCoordY;
-        R_TransformRigidVertex(in->offset, in->normal, in->binormal, in->tangent, &vertex, bone);
+        MatrixTransformVertexAndBasis(in->offset, in->normal, in->binormal, in->tangent, &vertex, bone);
         ++in;
         --remaining;
         memcpy(dst, &vertex, sizeof(vertex));
@@ -1318,7 +1318,7 @@ void R_SkinXModelCmd(SkinXModelCmd *cmd, int context)
 }
 
 // PINNED 1001f6b0/34: select DObj or bind model to rg.modelDObj.
-const DObj *R_GetSceneEntDObj(const GfxSceneEntity *sceneEnt, const GfxEntity *ent)
+const DObj *R_GetGfxEntityDObj(const GfxSceneEntity *sceneEnt, const GfxEntity *ent)
 {
     if (ent->reType == 0)
         return sceneEnt->u.obj;
@@ -1329,7 +1329,7 @@ const DObj *R_GetSceneEntDObj(const GfxSceneEntity *sceneEnt, const GfxEntity *e
 
 // PINNED 1001f6f0/886: all-cached static surfaces need no further skinning.
 // Name unconfirmed; PINNED out-of-line copy 1001f6e0/8: skinning finished.
-void R_SetSceneEntSkinned(GfxSceneEntity *sceneEnt)
+void R_FlagXModelAsSkinned(GfxSceneEntity *sceneEnt)
 {
     sceneEnt->cullState = 4;
 }
@@ -1354,7 +1354,7 @@ void R_SkinXModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex)
             R_XModelDebugBoxes(sceneEnt, ent, rg.modelDObj);
             R_XModelDebugAxes(sceneEnt, ent, rg.modelDObj);
         }
-        R_SetSceneEntSkinned(sceneEnt);
+        R_FlagXModelAsSkinned(sceneEnt);
         return;
     }
     int boneCount = ri.XModelNumBones(model);
@@ -1362,7 +1362,7 @@ void R_SkinXModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex)
     int lod = ri.XModelGetLodForDist(model, distance);
     if (lod < 0)
     {
-        R_SetSceneEntSkinned(sceneEnt);
+        R_FlagXModelAsSkinned(sceneEnt);
         return;
     }
     XSurface **surfaces;
@@ -1377,7 +1377,7 @@ void R_SkinXModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex)
             skinWarnFrame = frontEndDataOut->frameCount;
             ri.Printf(2, "MAX_SCENE_MATERIALS exceeded - not drawing surface\n");
         }
-        R_SetSceneEntSkinned(sceneEnt);
+        R_FlagXModelAsSkinned(sceneEnt);
         return;
     }
     sceneEnt->materials = scene.sceneMaterials + firstMaterial;
@@ -1391,7 +1391,7 @@ void R_SkinXModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex)
             surfaces[index], index, lod, &needSkinningSurf, surfPos);
         if (!bytes)
         {
-            R_SetSceneEntSkinned(sceneEnt);
+            R_FlagXModelAsSkinned(sceneEnt);
             return;
         }
         surfPos += bytes;
@@ -1406,7 +1406,7 @@ void R_SkinXModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex)
             skinWarnFrame = frontEndDataOut->frameCount;
             ri.Printf(2, "MAX_SCENE_SURFS_SIZE exceeded - not drawing surface\n");
         }
-        R_SetSceneEntSkinned(sceneEnt);
+        R_FlagXModelAsSkinned(sceneEnt);
         return;
     }
     sceneEnt->surfs = (surfaceType_t *)(frontEndDataOut->surfsBuffer + offset);
@@ -1415,11 +1415,11 @@ void R_SkinXModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex)
     if (r_xdebug->current.integer)
     {
         ri.DObjSetModel(rg.modelDObj, model);
-        R_DebugModelSurfaces(sceneEnt, ent, rg.modelDObj);
+        R_XModelDebug(sceneEnt, ent, rg.modelDObj);
     }
     if (!needSkinningSurf)
     {
-        R_SetSceneEntSkinned(sceneEnt);
+        R_FlagXModelAsSkinned(sceneEnt);
         return;
     }
     const DObjAnimMat *boneMatrix = ri.XModelGetBasePose(model);
@@ -1445,7 +1445,7 @@ void R_SkinXModel(GfxSceneEntity *sceneEnt, GfxEntity *ent, int smodelIndex)
         command.boneCount = (byte)boneCount;
         R_AddFrontendCmd(surfaceCount > 10 ? 7 : 6, &command);
     }
-    R_SetSceneEntSkinned(sceneEnt);
+    R_FlagXModelAsSkinned(sceneEnt);
 }
 
 // PINNED 1001fa70/766: acquire state 2 -> 3 before publishing scene surfaces.
@@ -1468,7 +1468,7 @@ void R_SkinSceneDObj(GfxSceneEntity *sceneEnt, GfxEntity *ent)
             R_XModelDebugBoxes(sceneEnt, ent, obj);
             R_XModelDebugAxes(sceneEnt, ent, obj);
         }
-        R_SetSceneEntSkinned(sceneEnt);
+        R_FlagXModelAsSkinned(sceneEnt);
         return;
     }
     int boneCount = ri.DObjNumBones(obj);
@@ -1478,13 +1478,13 @@ void R_SkinSceneDObj(GfxSceneEntity *sceneEnt, GfxEntity *ent)
     int surfaceCount = R_GetSurfaceData(ent, obj, surfaces, skinCmd.surfacePartBits, lods);
     if (!surfaceCount)
     {
-        R_SetSceneEntSkinned(sceneEnt);
+        R_FlagXModelAsSkinned(sceneEnt);
         return;
     }
     const DObjAnimMat *boneMatrix = ri.DObjGetRotTransArray(obj);
     if (!boneMatrix)
     {
-        R_SetSceneEntSkinned(sceneEnt);
+        R_FlagXModelAsSkinned(sceneEnt);
         return;
     }
     int firstMaterial = InterlockedExchangeAdd((long *)&scene.sceneEntMaterialCount, surfaceCount);
@@ -1496,7 +1496,7 @@ void R_SkinSceneDObj(GfxSceneEntity *sceneEnt, GfxEntity *ent)
             skinWarnFrame = frontEndDataOut->frameCount;
             ri.Printf(2, "MAX_SCENE_MATERIALS exceeded - not drawing surface\n");
         }
-        R_SetSceneEntSkinned(sceneEnt);
+        R_FlagXModelAsSkinned(sceneEnt);
         return;
     }
     sceneEnt->materials = scene.sceneMaterials + firstMaterial;
@@ -1507,7 +1507,7 @@ void R_SkinSceneDObj(GfxSceneEntity *sceneEnt, GfxEntity *ent)
         int bytes = R_PreSkinXSurface(sceneEnt, obj, &surfaces[index], index, lods, cursor);
         if (!bytes)
         {
-            R_SetSceneEntSkinned(sceneEnt);
+            R_FlagXModelAsSkinned(sceneEnt);
             return;
         }
         cursor += bytes;
@@ -1522,14 +1522,14 @@ void R_SkinSceneDObj(GfxSceneEntity *sceneEnt, GfxEntity *ent)
             skinWarnFrame = frontEndDataOut->frameCount;
             ri.Printf(2, "MAX_SCENE_SURFS_SIZE exceeded - not drawing surface\n");
         }
-        R_SetSceneEntSkinned(sceneEnt);
+        R_FlagXModelAsSkinned(sceneEnt);
         return;
     }
     sceneEnt->surfs = (surfaceType_t *)(frontEndDataOut->surfsBuffer + offset);
     memcpy(sceneEnt->surfs, surfBuffer, size);
     sceneEnt->surfCount = surfaceCount;
     if (r_xdebug->current.integer)
-        R_DebugModelSurfaces(sceneEnt, ent, obj);
+        R_XModelDebug(sceneEnt, ent, obj);
     if (boneCount == 1)
     {
         SkinRigidXModelCmd command;
@@ -1553,7 +1553,7 @@ void R_SkinSceneDObj(GfxSceneEntity *sceneEnt, GfxEntity *ent)
         skinCmd.boneCount = (byte)boneCount;
         R_AddFrontendCmd(surfaceCount > 10 ? 7 : 6, &skinCmd);
     }
-    R_SetSceneEntSkinned(sceneEnt);
+    R_FlagXModelAsSkinned(sceneEnt);
 }
 
 void R_SkinSceneEnt(GfxSceneEntity *sceneEnt, GfxEntity *ent)
@@ -1616,7 +1616,7 @@ void R_UpdateXModelBounds(GfxSceneEntity *sceneEnt, const GfxEntity *ent)
         while (sceneEnt->cullState < 2) {}
         return;
     }
-    const DObj *obj = R_GetSceneEntDObj(sceneEnt, ent);
+    const DObj *obj = R_GetGfxEntityDObj(sceneEnt, ent);
     if (ri.DObjBad(obj))
     {
         if (developer->current.integer)
@@ -1634,7 +1634,7 @@ void R_UpdateXModelBounds(GfxSceneEntity *sceneEnt, const GfxEntity *ent)
         R_SetSceneEntBounded(sceneEnt);
         return;
     }
-    R_CalcSceneEntityPose(sceneEnt, obj, partBits);
+    R_DObjCalcPose(sceneEnt, obj, partBits);
     const DObjAnimMat *boneMatrix = ri.DObjGetRotTransArray(obj);
     if (!boneMatrix)
     {

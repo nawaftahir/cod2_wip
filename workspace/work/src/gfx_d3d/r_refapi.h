@@ -8,7 +8,7 @@ void R_Shutdown(int destroyWindow);
 void R_BeginRegistration(vidConfig_t *config);
 XModel *R_RegisterModel(const char *name);
 GfxBrushModel *R_RegisterInlineModel(int index);
-Material *R_RegisterMaterial(const char *name, int baseImageFlags, int imageTrack);
+Material *Material_RegisterHandle(const char *name, int baseImageFlags, int imageTrack);
 Material *R_RegisterRawImage(const char *name, int baseImageFlags, int imageTrack);
 Bool Material_IsDefault(const Material *material);
 void R_LoadWorld(const char *name, int *checksum);
@@ -23,9 +23,9 @@ bool R_IsMaterialRefractive(const RefractMaterial *material);
 float R_GetFarPlaneDist();
 void R_EndRegistration();
 void R_ClearScene();
-void R_SkinGfxEntityCmd(GfxEntity *ent);
+void R_SkinGfxEntityDelayed(GfxEntity *ent);
 GfxEntity *R_AddRefEntityToScene(const GfxEntity *refEnt, GfxModel sceneModel, const centity_s *cent);
-void R_UpdateGfxEntityBoundsCmd(GfxEntity *ent);
+void R_UpdateXModelBoundsDelayed(GfxEntity *ent);
 void R_UpdateEffectsBolt();
 void R_UpdateEffectsNonBolt();
 void R_ResetEntries(int count, float (*entries)[17]);
@@ -80,7 +80,7 @@ void RB_UpdateColor(const float *color_allies, const float *color_axis);
 float R_NormalizedTextScale(Font_s *font, float scale);
 int R_TextWidth(const char *text, int maxChars, Font_s *font);
 int R_TextHeight(Font_s *font);
-void R_AddCmdDrawText(const char *text, int maxChars, FontHandle font, float x, float y, float xScale, float yScale, const vec_t *color, int style);
+void R_DrawText(const char *text, int maxChars, FontHandle font, float x, float y, float xScale, float yScale, const vec_t *color, int style);
 void R_AddCmdDrawTextInSpace(const char *text, FontHandle font, const vec_t *org, const vec_t *xPixelStep, const vec_t *yPixelStep, const vec_t *color);
 int R_ConsoleTextWidth(const short *string, int maxChars, Font_s *font);
 void R_DrawConsoleText(const short *string, int maxChars, Font_s *font, float x, float y, float xScale, float yScale, const float *color, int style);
@@ -91,7 +91,7 @@ const char *R_ParseSunLight(SunLightParseParams *params, const char *text);
 Material *Material_Duplicate(const Material *mtlCopy, const char *name);
 void R_DuplicateFont(Font_s *fontCopy, const char *name);
 XSurface *XModelReadSurface(XModel *model, int *partBits, const byte **pos, Alloc_t Alloc);
-Material ***R_LoadXModelSkins(const XModel *model);
+Material ***R_LoadXSkins(const XModel *model);
 void XSurfaceGetVerts(const XSurface *surf, DObjSkelMat *boneMatrix, float *pVert, float *pTexCoord, float *pNormal);
 void XSurfaceGetTris(const XSurface *surface, r_index_t *dstIndices, short offset);
 int XSurfaceGetNumTris(const XSurface *surface);
@@ -101,7 +101,7 @@ void R_AbortRenderCommands();
 int RB_IsGpuFenceFinished();
 void RB_AdaptiveGpuSyncWait();
 void RB_GpuWaited(int ticks);
-int RB_GetGpuSyncDelay();
+int RB_GpuSyncDelay();
 void R_SetLodOrigin(const refdef_t *refdef);
 
 struct RendererExports59
@@ -110,7 +110,7 @@ struct RendererExports59
     void (*R_BeginRegistration)(vidConfig_t *config);
     XModel *(*R_RegisterModel)(const char *name);
     GfxBrushModel *(*R_RegisterInlineModel)(int index);
-    Material *(*R_RegisterMaterial)(const char *name, int baseImageFlags, int imageTrack);
+    Material *(*Material_RegisterHandle)(const char *name, int baseImageFlags, int imageTrack);
     Material *(*R_RegisterRawImage)(const char *name, int baseImageFlags, int imageTrack);
     Bool (*Material_IsDefault)(const Material *material);
     void (*R_LoadWorld)(const char *name, int *checksum);
@@ -125,9 +125,9 @@ struct RendererExports59
     float (*R_GetFarPlaneDist)();
     void (*R_EndRegistration)();
     void (*R_ClearScene)();
-    void (*R_SkinGfxEntityCmd)(GfxEntity *ent);
+    void (*R_SkinGfxEntityDelayed)(GfxEntity *ent);
     GfxEntity *(*R_AddRefEntityToScene)(const GfxEntity *refEnt, GfxModel sceneModel, const centity_s *cent);
-    void (*R_UpdateGfxEntityBoundsCmd)(GfxEntity *ent);
+    void (*R_UpdateXModelBoundsDelayed)(GfxEntity *ent);
     void (*R_UpdateEffectsBolt)();
     void (*R_UpdateEffectsNonBolt)();
 #if GFX_VERSION >= 13
@@ -185,7 +185,7 @@ struct RendererExports59
     float (*R_NormalizedTextScale)(Font_s *font, float scale);
     int (*R_TextWidth)(const char *text, int maxChars, Font_s *font);
     int (*R_TextHeight)(Font_s *font);
-    void (*R_AddCmdDrawText)(const char *text, int maxChars, FontHandle font, float x, float y, float xScale, float yScale, const vec_t *color, int style);
+    void (*R_DrawText)(const char *text, int maxChars, FontHandle font, float x, float y, float xScale, float yScale, const vec_t *color, int style);
     void (*R_AddCmdDrawTextInSpace)(const char *text, FontHandle font, const vec_t *org, const vec_t *xPixelStep, const vec_t *yPixelStep, const vec_t *color);
     int (*R_ConsoleTextWidth)(const short *string, int maxChars, Font_s *font);
     void (*R_DrawConsoleText)(const short *string, int maxChars, Font_s *font, float x, float y, float xScale, float yScale, const float *color, int style);
@@ -197,7 +197,7 @@ struct RendererExports59
     void (*R_DuplicateFont)(Font_s *fontCopy, const char *name);
     void (*reserved[10])();
     XSurface *(*XModelReadSurface)(XModel *model, int *partBits, const byte **pos, Alloc_t Alloc);
-    Material ***(*R_LoadXModelSkins)(const XModel *model);
+    Material ***(*R_LoadXSkins)(const XModel *model);
     void (*XSurfaceGetVerts)(const XSurface *surf, DObjSkelMat *boneMatrix, float *pVert, float *pTexCoord, float *pNormal);
     void (*XSurfaceGetTris)(const XSurface *surface, r_index_t *dstIndices, short offset);
     int (*XSurfaceGetNumTris)(const XSurface *surface);
@@ -206,7 +206,7 @@ struct RendererExports59
     void (*R_AbortRenderCommands)();
     int (*RB_IsGpuFenceFinished)();
 #if GFX_VERSION >= 13
-    int (*RB_GetGpuSyncDelay)();
+    int (*RB_GpuSyncDelay)();
 #else
     void (*RB_AdaptiveGpuSyncWait)();
     void (*RB_GpuWaited)(int ticks);

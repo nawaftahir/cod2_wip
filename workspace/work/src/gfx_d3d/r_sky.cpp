@@ -56,9 +56,9 @@ void R_LoadSunThroughDvars(const char *name, sunflare_t *sun);
 void R_FlushSun();
 void R_RegisterSunDvars();
 void R_SetSunFromDvars(sunflare_t *sun);
-void R_LoadSun_f();
-void R_SaveSun(const char *name);
-void R_SaveSun_f();
+void R_Cmd_LoadSun();
+void R_SaveSunFromDvars(const char *name);
+void R_Cmd_SaveSun();
 
 // PINNED 10028a00/6, uncalled; name from Mac r_sky (count of s_sundvars).
 int R_GetSundvarsSize()
@@ -122,7 +122,7 @@ void R_SetSunFromDvars(sunflare_t *sun)
 }
 
 // PINNED 10029010/122: argument count, cheats and loaded world are checked in order.
-void R_LoadSun_f()
+void R_Cmd_LoadSun()
 {
     if (ri.Cmd_Argc() != 2)
         ri.Printf(0, "USAGE: r_loadsun <sunname>\n  sunname must not have an extension\n");
@@ -135,7 +135,7 @@ void R_LoadSun_f()
 }
 
 // PINNED 10029080/101: only a successful dvar serialization writes the file.
-void R_SaveSun(const char *name)
+void R_SaveSunFromDvars(const char *name)
 {
     char buffer[8192];
     if (ri.Com_SaveDvarsToBuffer(sunDvarNames, 21, buffer, sizeof(buffer)))
@@ -146,14 +146,14 @@ void R_SaveSun(const char *name)
 }
 
 // PINNED 100290f0/46: saving does not require cheats or a loaded world.
-void R_SaveSun_f()
+void R_Cmd_SaveSun()
 {
     if (ri.Cmd_Argc() != 2)
     {
         ri.Printf(0, "USAGE: r_savesun <sunname>\n  sunname must not have an extension\n");
         return;
     }
-    R_SaveSun(ri.Cmd_Argv(1));
+    R_SaveSunFromDvars(ri.Cmd_Argv(1));
 }
 
 void R_FlushSun()

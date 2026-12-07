@@ -24,7 +24,7 @@ typedef char waterTimeCheck[(offsetof(r_backEndGlobals_t, sceneDef)
     + offsetof(GfxSceneDef, floatTime) == 0x3bc) ? 1 : -1];
 
 // PINNED 1002c470: the cosine lookup is phase +255, not +256.
-__declspec(noinline) void R_WaterHkt(water_t *water, complex_t *H, float time)
+__declspec(noinline) void WaterFrequenciesAtTime(water_t *water, complex_t *H, float time)
 {
     int n, m, index = 0;
     int phase;
@@ -51,7 +51,7 @@ __declspec(noinline) void R_WaterHkt(water_t *water, complex_t *H, float time)
 }
 
 // PINNED 1002c570: rows first, then strided columns.
-__declspec(noinline) void R_WaterFFT(water_t *water, complex_t *H)
+__declspec(noinline) void WaterAmplitudesFromFrequencies(water_t *water, complex_t *H)
 {
     int log2N = 0;
     int row, column;
@@ -149,7 +149,7 @@ __declspec(noinline) void R_WaterHeightMap(complex_t *H, byte *pixels, water_t *
 }
 
 // PINNED 1002c850: in-place luminance mips, including rectangular tails.
-__declspec(noinline) void R_WaterMipmaps(water_t *water, GfxImage *image,
+__declspec(noinline) void GenerateMipMaps(water_t *water, GfxImage *image,
     D3DFORMAT format, byte *pixels)
 {
     int width = water->M;
@@ -174,8 +174,8 @@ void RB_UploadWaterTexture(GfxImage *image, water_t *water)
     water->writable.frameCount = frame;
     if (!r_drawWater->current.enabled)
         return;
-    R_WaterHkt(water, waterGlob.H, backEnd.sceneDef.floatTime);
-    R_WaterFFT(water, waterGlob.H);
+    WaterFrequenciesAtTime(water, waterGlob.H, backEnd.sceneDef.floatTime);
+    WaterAmplitudesFromFrequencies(water, waterGlob.H);
     if (r_rendererInUse->current.integer == 2)
     {
         R_WaterNormalMap(waterGlob.H, waterGlob.pixels, water);
@@ -185,6 +185,6 @@ void RB_UploadWaterTexture(GfxImage *image, water_t *water)
     {
         R_WaterHeightMap(waterGlob.H, waterGlob.pixels, water);
         Image_UploadData(image, D3DFMT_L8, D3DCUBEMAP_FACE_POSITIVE_X, 0, waterGlob.pixels);
-        R_WaterMipmaps(water, image, D3DFMT_L8, waterGlob.pixels);
+        GenerateMipMaps(water, image, D3DFMT_L8, waterGlob.pixels);
     }
 }

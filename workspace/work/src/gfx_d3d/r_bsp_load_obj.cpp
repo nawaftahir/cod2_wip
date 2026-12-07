@@ -101,7 +101,7 @@ void R_CopyLightmap(const byte *srcImage, int srcWidth, int srcHeight, int bytes
 }
 
 // PINNED 10001a20: vertex weight shared by each lightmap pair, per material.
-static int R_BuildLightmapCoupling(const GfxBspLoad *load, int (*coupling)[31])
+static int R_DetermineLightmapCoupling(const GfxBspLoad *load, int (*coupling)[31])
 {
     const lump_t *lump = &load->header->lumps[7];
     int surfCount = R_GetLumpElemCount(load, 7, sizeof(DiskTriangleSoup));
@@ -155,7 +155,7 @@ static int R_BuildLightmapMergability(const GfxBspLoad *load, r_lightmapGroup_t 
     int index;
     int other;
     int coupling[31][31];
-    int lmapCount = R_BuildLightmapCoupling(load, coupling);
+    int lmapCount = R_DetermineLightmapCoupling(load, coupling);
     byte used[31];
     memset(used, 0, sizeof(used));
     int groupCount = 0;
@@ -631,7 +631,7 @@ void R_LoadSubmodels(GfxBspLoad *load)
 }
 
 // SUPPORTED name: Mac r_bsp_load_obj.c; PINNED out-of-line copy 10002e40 (inlined at every call).
-const char *R_FindSpawnVar(const char *key, const char *(*vars)[2], int count)
+const char *R_ValueForKey(const char *key, const char *(*vars)[2], int count)
 {
     for (int index = 1; index < count; ++index)
         if (!stricmp(vars[index][0], key))
@@ -643,14 +643,14 @@ const char *R_FindSpawnVar(const char *key, const char *(*vars)[2], int count)
 double R_FloatForKey(const char *key, float defaultValue,
     const char *(*vars)[2], int count)
 {
-    const char *value = R_FindSpawnVar(key, vars, count);
+    const char *value = R_ValueForKey(key, vars, count);
     if (!value)
         return defaultValue;
     return atof(value);
 }
 
 // PINNED 10002ed0; descriptive name.
-Bool R_Vec3ForKey(const char *key, const char *defaultValue,
+Bool R_VectorForKey(const char *key, const char *defaultValue,
     const char *(*vars)[2], int count, float *out)
 {
     const char *value = 0;
@@ -712,7 +712,7 @@ Bool R_IsValidStaticModel(const char *(*vars)[2], int count,
     XModel **outModel, float *outOrigin)
 {
     vec3_t origin;
-    if (!R_Vec3ForKey("origin", "0 0 0", vars, count, origin))
+    if (!R_VectorForKey("origin", "0 0 0", vars, count, origin))
         R_Error(ERR_DROP, "\x15R_LoadMiscModel: no origin specified\n");
     const char *name;
     for (int index = 1; index < count; ++index)
@@ -780,9 +780,9 @@ void R_LoadMiscModel(const char *(*vars)[2], int count)
         VectorSet(angles, 0.0f, yaw, 0.0f);
     }
     else
-        R_Vec3ForKey("angles", "0 0 0", vars, count, angles);
+        R_VectorForKey("angles", "0 0 0", vars, count, angles);
     vec3_t scale;
-    if (!R_Vec3ForKey("modelscale_vec", "1 1 1", vars, count, scale))
+    if (!R_VectorForKey("modelscale_vec", "1 1 1", vars, count, scale))
         scale[2] = scale[1] = scale[0] = (float)R_FloatForKey("modelscale", 1.0f, vars, count);
     R_CreateStaticModel(&s_world, model, origin, angles, scale[2], instance);
     bool hasGroundLight = (ri.XModelGetFlags(model) & 1) != 0;

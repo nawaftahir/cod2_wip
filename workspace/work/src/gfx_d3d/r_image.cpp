@@ -561,7 +561,7 @@ GfxImage *Image_FindExisting(const char *name)
     return Image_IsCodeImage(image) ? 0 : image;
 }
 
-// PINNED 1000d200/94; also inlined in Material_FixupBinary at1001c4e0.
+// PINNED 1000d200/94; also inlined in Material_FinishLoadingInstance at1001c4e0.
 GfxImage *Image_Register(const char *name, byte semantic, int imageTrack)
 {
     GfxImage *image = Image_FindExisting(name);

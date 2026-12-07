@@ -70,7 +70,7 @@ extern const char *Material_RegisterString(const char *string);
 extern const float *Material_RegisterLiteral(const float *literal);
 extern MaterialShader *Material_FindShader(const char *name, int shaderType, int shaderVersion);
 extern void Material_SetShader(const char *name, int shaderType, int shaderVersion, MaterialShader *shader);
-extern MaterialShader *Material_CreateShader(const char *name, int shaderType, int shaderVersion);
+extern MaterialShader *Material_LoadShader(const char *name, int shaderType, int shaderVersion);
 extern char *Com_ParseOnLine(const char **text);
 extern MaterialVertexDeclaration *Material_AllocVertexDecl(MaterialStreamRouting *routing, int count, Bool *existing);
 extern void Material_BuildVertexDecls(MaterialVertexDeclaration **declaration);
@@ -153,11 +153,11 @@ __declspec(noinline) Bool Material_ParseArrayOffset(const char **text, int array
 static __declspec(noinline) Bool Material_CodeSamplerSource_r(const char **text, int offset,
     const CodeSamplerSource *sources, MaterialShaderArgument *argument);
 Bool Material_ParseSamplerSource(const char **text, MaterialShaderArgument *argument);
-Bool Material_FindScalarSamplerSource(const char *name, const CodeSamplerSource *sources,
+Bool Material_DefaultSamplerSourceFromTable(const char *name, const CodeSamplerSource *sources,
     MaterialShaderArgument *argument);
 unsigned int Material_FindShaderConstant(const char *shaderName,
     const D3DXSHADER_CONSTANTTABLE *table, const D3DXSHADER_CONSTANTINFO *info, const char *name);
-Bool Material_ParseLiteralVector(const char **text, const char *type, float *literal);
+Bool Material_ParseLiteral(const char **text, const char *type, float *literal);
 int Material_TechniqueTypeForName(const char *name);
 
 struct MtlLoadGlob
@@ -171,10 +171,10 @@ MtlLoadGlob mtlLoadGlob;
 typedef char cachedShaderTextLayoutCheck[(sizeof(GfxCachedShaderText) == 12 &&
     offsetof(GfxCachedShaderText, text) == 4 &&
     offsetof(GfxCachedShaderText, textSize) == 8) ? 1 : -1];
-void Material_CacheShaderText(const char *name, const char *prefix, GfxCachedShaderText *cached);
-bool Material_CompareShaderText(const GfxCachedShaderText &left, const GfxCachedShaderText &right);
-void Material_PreloadShaderText();
-static const MtlStateMapBitName *Material_ParseStateValue(const char **text,
+void Material_PreLoadSingleShaderText(const char *name, const char *prefix, GfxCachedShaderText *cached);
+bool Material_CachedShaderTextLess(const GfxCachedShaderText &left, const GfxCachedShaderText &right);
+void Material_PreLoadAllShaderText();
+static const MtlStateMapBitName *Material_ParseValueForState(const char **text,
     const MtlStateMapBitName *bitNames);
 static MtlParseSuccess Material_ParseRuleSetConditionTest(const char **text, const char *token,
     MaterialStateMapRule *rule);
@@ -183,7 +183,7 @@ static MtlParseSuccess Material_ParseRuleSetCondition(const char **text, const c
 static Bool Material_MatchToken(const char **text, const char *match);
 static Bool Material_ParseRuleSetValue(const char **text, const char *token,
     const MtlStateMapBitGroup *stateSet, MaterialStateMapRule *rule);
-static MaterialStateMapRuleSet *Material_AllocRuleSet(int count,
+static MaterialStateMapRuleSet *Material_AssembleRuleSet(int count,
     const MaterialStateMapRule *rules);
 static Bool Material_ParseRuleSet(const char **text, const char *name,
     const MtlStateMapBitGroup *stateSet, const MaterialStateMapRuleSet **ruleSet);
@@ -191,7 +191,7 @@ static void Material_FixupRgbBlend(MaterialStateMapRuleSet *ruleSet);
 static void Material_FixupAlphaBlend(MaterialStateMapRuleSet *ruleSet);
 static Bool Material_ParseStateMap(const char **text, MaterialStateMap *stateMap);
 MaterialStateMap *Material_LoadStateMap(const char *name);
-MaterialStateMap *Material_LoadCachedStateMap(const char *name);
+MaterialStateMap *Material_RegisterStateMap(const char *name);
 Bool Material_LoadPassStateMap(const char **text, MaterialStateMap **stateMap);
 bool Material_FindCachedShaderText(const char *name, const char **text, int *textSize);
 // Mac 1.3 keeps the vtable _ZTV12IncludeClass; PINNED 101948ec = { 100182c0, 10018310 }.
@@ -214,33 +214,33 @@ static __declspec(noinline) Bool Material_ParseCodeConstantSource_r(const char *
     int offset, const CodeConstantSource *sources, MaterialShaderArgument *argument);
 Bool Material_ParseConstantSource(const char **text, const ShaderConstantRouting *routing,
     MaterialShaderArgument *argument);
-Bool Material_FindScalarConstantSource(const char *name, const ShaderConstantRouting *routing,
+Bool Material_DefaultConstantSourceFromTable(const char *name, const ShaderConstantRouting *routing,
     const CodeConstantSource *sources, MaterialShaderArgument *argument);
-Bool Material_FindDefaultConstantSource(const char *name, const ShaderConstantRouting *routing,
+Bool Material_DefaultConstantSource(const char *name, const ShaderConstantRouting *routing,
     MaterialShaderArgument *argument);
 Bool Material_ParseShaderArgumentArray(const char **text, ShaderConstantRouting *routing);
-Bool Material_ParseShaderArgument(const char **text, ShaderConstantRouting *routing,
+Bool Material_ParseArgumentSource(const char **text, ShaderConstantRouting *routing,
     MaterialShaderArgument *argument);
-Bool Material_DefaultShaderArgument(const char *name, ShaderConstantRouting *routing,
+Bool Material_DefaultArgumentSource(const char *name, ShaderConstantRouting *routing,
     MaterialShaderArgument *argument);
 Bool Material_ParseShaderArguments(const char **text, const char *shaderName,
     const D3DXSHADER_CONSTANTTABLE *table, byte *techFlags, MaterialShaderArgument *arguments);
-MaterialShader *Material_CreateShader(const char *name, int shaderType, int shaderVersion);
+MaterialShader *Material_LoadShader(const char *name, int shaderType, int shaderVersion);
 MaterialShader *Material_LoadPassShader(const char **text, int shaderType);
 Bool Material_SetPassShaderArguments(const char **text, const MaterialShader *shader,
     byte *techFlags, unsigned short *argumentCount, MaterialShaderArgument **arguments);
 Bool Material_ParseStreamIndex(const char **text, int count, int *index);
-Bool Material_ParseStreamDestination(const char **text, const char *name, byte *destination);
-Bool Material_ParseStreamSource(const char **text, const char *name, byte *source);
+Bool Material_StreamDestForName(const char **text, const char *name, byte *destination);
+Bool Material_StreamSourceForName(const char **text, const char *name, byte *source);
 Bool Material_LoadPassVertexDecl(const char **text, MaterialPassDx9 *pass);
 __declspec(noinline) Bool Material_LoadPassVertexShader(const char **text, MaterialPassDx9 *pass, byte *techFlags);
 __declspec(noinline) Bool Material_LoadPassPixelShader(const char **text, MaterialPassDx9 *pass, byte *techFlags);
 Bool Material_LoadPassDx9(const char **text, MaterialPassDx9 *pass, byte *techFlags);
 MaterialTechnique *Material_LoadTechniqueDx9(const char *name);
 MaterialTechnique *Material_LoadTechniqueDx7(const char *name);
-MaterialTechnique *Material_LoadCachedTechnique(const char *name);
+MaterialTechnique *Material_RegisterTechnique(const char *name);
 MaterialTechniqueSet *Material_LoadTechniqueSet(const char *name);
-MaterialTechniqueSet *Material_LoadCachedTechniqueSet(const char *name);
+MaterialTechniqueSet *Material_RegisterTechniqueSet(const char *name);
 
 GfxImage *Image_Register(const char *name, byte semantic, int imageTrack);
 water_t *R_LoadWaterSetup(const water_t *water);
@@ -267,9 +267,9 @@ Bool Material_ParseTextureArgumentsDx7(const char **text, int samplerIndex,
     int argumentCount, int *stageBits);
 unsigned int Material_FindShaderConstant(const char *shaderName,
     const D3DXSHADER_CONSTANTTABLE *table, const D3DXSHADER_CONSTANTINFO *info, const char *name);
-Bool Material_FindScalarSamplerSource(const char *name, const CodeSamplerSource *sources,
+Bool Material_DefaultSamplerSourceFromTable(const char *name, const CodeSamplerSource *sources,
     MaterialShaderArgument *argument);
-Bool Material_ParseLiteralVector(const char **text, const char *type, float *literal);
+Bool Material_ParseLiteral(const char **text, const char *type, float *literal);
 Bool Material_ParseTextureFunctionDx7(const char **text, int samplerIndex,
     int validTest, int *stageBits);
 Bool Material_LoadPassTextureStateDx7(const char **text, int samplerIndex,
@@ -285,10 +285,10 @@ static __declspec(noinline) Bool Material_CodeSamplerSource_r(const char **text,
     const CodeSamplerSource *sources, MaterialShaderArgument *argument);
 Bool Material_ParseSamplerSource(const char **text, MaterialShaderArgument *argument);
 int Material_TechniqueTypeForName(const char *name);
-void Material_CacheShaderText(const char *name, const char *prefix, GfxCachedShaderText *cached);
+void Material_PreLoadSingleShaderText(const char *name, const char *prefix, GfxCachedShaderText *cached);
 bool Material_FindCachedShaderText(const char *name, const char **text, int *textSize);
 static Bool Material_MatchToken(const char **text, const char *match);
-static const MtlStateMapBitName *Material_ParseStateValue(const char **text,
+static const MtlStateMapBitName *Material_ParseValueForState(const char **text,
     const MtlStateMapBitName *bitNames);
 static MtlParseSuccess Material_ParseRuleSetConditionTest(const char **text, const char *token,
     MaterialStateMapRule *rule);
@@ -296,7 +296,7 @@ static MtlParseSuccess Material_ParseRuleSetCondition(const char **text, const c
     MaterialStateMapRule *rule);
 static Bool Material_ParseRuleSetValue(const char **text, const char *token,
     const MtlStateMapBitGroup *stateSet, MaterialStateMapRule *rule);
-static MaterialStateMapRuleSet *Material_AllocRuleSet(int count,
+static MaterialStateMapRuleSet *Material_AssembleRuleSet(int count,
     const MaterialStateMapRule *rules);
 static Bool Material_ParseRuleSet(const char **text, const char *name,
     const MtlStateMapBitGroup *stateSet, const MaterialStateMapRuleSet **ruleSet);
@@ -304,10 +304,10 @@ static void Material_FixupRgbBlend(MaterialStateMapRuleSet *ruleSet);
 static void Material_FixupAlphaBlend(MaterialStateMapRuleSet *ruleSet);
 static Bool Material_ParseStateMap(const char **text, MaterialStateMap *stateMap);
 MaterialStateMap *Material_LoadStateMap(const char *name);
-MaterialStateMap *Material_LoadCachedStateMap(const char *name);
+MaterialStateMap *Material_RegisterStateMap(const char *name);
 Bool Material_LoadPassStateMap(const char **text, MaterialStateMap **stateMap);
-bool Material_CompareShaderText(const GfxCachedShaderText &left, const GfxCachedShaderText &right);
-void Material_PreloadShaderText();
+bool Material_CachedShaderTextLess(const GfxCachedShaderText &left, const GfxCachedShaderText &right);
+void Material_PreLoadAllShaderText();
 static bool Material_ValidatePassArguments(const Material *material, const char *techniqueSetName, const char *techniqueName, int argCount, const MaterialShaderArgument *args);
 static bool Material_ValidateTechniqueDx7(const Material *material, const char *techniqueSetName, const MaterialTechnique *technique);
 static bool Material_ValidateTechnique(const Material *material, const char *techniqueSetName, const MaterialTechnique *technique);
@@ -318,39 +318,39 @@ static __declspec(noinline) Bool Material_ParseCodeConstantSource_r(const char *
 Bool Material_ParseConstantSource(const char **text, const ShaderConstantRouting *routing,
     MaterialShaderArgument *argument);
 Bool Material_ParseStreamIndex(const char **text, int count, int *index);
-Bool Material_ParseStreamDestination(const char **text, const char *name, byte *destination);
-Bool Material_ParseStreamSource(const char **text, const char *name, byte *source);
+Bool Material_StreamDestForName(const char **text, const char *name, byte *destination);
+Bool Material_StreamSourceForName(const char **text, const char *name, byte *source);
 Bool Material_LoadPassVertexDecl(const char **text, MaterialPassDx9 *pass);
 __declspec(noinline) Bool Material_LoadPassVertexShader(const char **text, MaterialPassDx9 *pass, byte *techFlags);
 __declspec(noinline) Bool Material_LoadPassPixelShader(const char **text, MaterialPassDx9 *pass, byte *techFlags);
 Bool Material_LoadPassDx9(const char **text, MaterialPassDx9 *pass, byte *techFlags);
 MaterialTechnique *Material_LoadTechniqueDx9(const char *name);
 MaterialTechnique *Material_LoadTechniqueDx7(const char *name);
-MaterialTechnique *Material_LoadCachedTechnique(const char *name);
+MaterialTechnique *Material_RegisterTechnique(const char *name);
 MaterialTechniqueSet *Material_LoadTechniqueSet(const char *name);
-MaterialTechniqueSet *Material_LoadCachedTechniqueSet(const char *name);
-Bool Material_FindScalarConstantSource(const char *name, const ShaderConstantRouting *routing,
+MaterialTechniqueSet *Material_RegisterTechniqueSet(const char *name);
+Bool Material_DefaultConstantSourceFromTable(const char *name, const ShaderConstantRouting *routing,
     const CodeConstantSource *sources, MaterialShaderArgument *argument);
-Bool Material_FindDefaultConstantSource(const char *name, const ShaderConstantRouting *routing,
+Bool Material_DefaultConstantSource(const char *name, const ShaderConstantRouting *routing,
     MaterialShaderArgument *argument);
 Bool Material_ParseShaderArgumentArray(const char **text, ShaderConstantRouting *routing);
-Bool Material_ParseShaderArgument(const char **text, ShaderConstantRouting *routing,
+Bool Material_ParseArgumentSource(const char **text, ShaderConstantRouting *routing,
     MaterialShaderArgument *argument);
-Bool Material_DefaultShaderArgument(const char *name, ShaderConstantRouting *routing,
+Bool Material_DefaultArgumentSource(const char *name, ShaderConstantRouting *routing,
     MaterialShaderArgument *argument);
 Bool Material_ParseShaderArguments(const char **text, const char *shaderName,
     const D3DXSHADER_CONSTANTTABLE *table, byte *techFlags, MaterialShaderArgument *arguments);
-MaterialShader *Material_CreateShader(const char *name, int shaderType, int shaderVersion);
+MaterialShader *Material_LoadShader(const char *name, int shaderType, int shaderVersion);
 MaterialShader *Material_LoadPassShader(const char **text, int shaderType);
 Bool Material_SetPassShaderArguments(const char **text, const MaterialShader *shader,
     byte *techFlags, unsigned short *argumentCount, MaterialShaderArgument **arguments);
-bool Material_FixupBinary(Material *material, int imageTrack);
-Material *Material_LoadBinary(const char *name, int imageTrack);
+bool Material_FinishLoadingInstance(Material *material, int imageTrack);
+Material *Material_Load(const char *name, int imageTrack);
 bool Material_FindCachedShaderText(const char *name, const char **text, int *textSize);
 static Bool Material_MatchToken(const char **text, const char *match);
 Bool Material_ParseIndex(const char **text, int expected);
 Bool Material_ParseNamedIndex(const char **text, const char *name, int expected);
-static const MtlStateMapBitName *Material_ParseStateValue(const char **text,
+static const MtlStateMapBitName *Material_ParseValueForState(const char **text,
     const MtlStateMapBitName *bitNames);
 static MtlParseSuccess Material_ParseRuleSetConditionTest(const char **text, const char *token,
     MaterialStateMapRule *rule);
@@ -358,7 +358,7 @@ static MtlParseSuccess Material_ParseRuleSetCondition(const char **text, const c
     MaterialStateMapRule *rule);
 static Bool Material_ParseRuleSetValue(const char **text, const char *token,
     const MtlStateMapBitGroup *stateSet, MaterialStateMapRule *rule);
-static MaterialStateMapRuleSet *Material_AllocRuleSet(int count,
+static MaterialStateMapRuleSet *Material_AssembleRuleSet(int count,
     const MaterialStateMapRule *rules);
 static Bool Material_ParseRuleSet(const char **text, const char *name,
     const MtlStateMapBitGroup *stateSet, const MaterialStateMapRuleSet **ruleSet);
@@ -366,37 +366,37 @@ static void Material_FixupRgbBlend(MaterialStateMapRuleSet *ruleSet);
 static void Material_FixupAlphaBlend(MaterialStateMapRuleSet *ruleSet);
 static Bool Material_ParseStateMap(const char **text, MaterialStateMap *stateMap);
 MaterialStateMap *Material_LoadStateMap(const char *name);
-MaterialStateMap *Material_LoadCachedStateMap(const char *name);
+MaterialStateMap *Material_RegisterStateMap(const char *name);
 Bool Material_LoadPassStateMap(const char **text, MaterialStateMap **stateMap);
 Bool Material_ParseStreamIndex(const char **text, int count, int *index);
-Bool Material_ParseStreamDestination(const char **text, const char *name, byte *destination);
-Bool Material_ParseStreamSource(const char **text, const char *name, byte *source);
+Bool Material_StreamDestForName(const char **text, const char *name, byte *destination);
+Bool Material_StreamSourceForName(const char **text, const char *name, byte *source);
 Bool Material_LoadPassVertexDecl(const char **text, MaterialPassDx9 *pass);
 __declspec(noinline) Bool Material_LoadPassVertexShader(const char **text, MaterialPassDx9 *pass, byte *techFlags);
 __declspec(noinline) Bool Material_LoadPassPixelShader(const char **text, MaterialPassDx9 *pass, byte *techFlags);
 unsigned int Material_FindShaderConstant(const char *shaderName,
     const D3DXSHADER_CONSTANTTABLE *table, const D3DXSHADER_CONSTANTINFO *info, const char *name);
 Bool Material_ParseSamplerSource(const char **text, MaterialShaderArgument *argument);
-Bool Material_FindScalarSamplerSource(const char *name, const CodeSamplerSource *sources,
+Bool Material_DefaultSamplerSourceFromTable(const char *name, const CodeSamplerSource *sources,
     MaterialShaderArgument *argument);
 Bool Material_ParseVector(const char **text, int elemCount, float *vector);
 bool Material_ParseEmptyFunctionCall(const char **text);
 void Material_SetPassOptionDx7(const PassOptionDx7 *option,
     MaterialPassDx7 *pass, Bool enabled);
 void Material_InitPassOptionsDx7(MaterialPassDx7 *pass);
-Bool Material_ParseLiteralVector(const char **text, const char *type, float *literal);
-Bool Material_FindScalarConstantSource(const char *name, const ShaderConstantRouting *routing,
+Bool Material_ParseLiteral(const char **text, const char *type, float *literal);
+Bool Material_DefaultConstantSourceFromTable(const char *name, const ShaderConstantRouting *routing,
     const CodeConstantSource *sources, MaterialShaderArgument *argument);
-Bool Material_FindDefaultConstantSource(const char *name, const ShaderConstantRouting *routing,
+Bool Material_DefaultConstantSource(const char *name, const ShaderConstantRouting *routing,
     MaterialShaderArgument *argument);
 Bool Material_ParseShaderArgumentArray(const char **text, ShaderConstantRouting *routing);
-Bool Material_ParseShaderArgument(const char **text, ShaderConstantRouting *routing,
+Bool Material_ParseArgumentSource(const char **text, ShaderConstantRouting *routing,
     MaterialShaderArgument *argument);
-Bool Material_DefaultShaderArgument(const char *name, ShaderConstantRouting *routing,
+Bool Material_DefaultArgumentSource(const char *name, ShaderConstantRouting *routing,
     MaterialShaderArgument *argument);
 Bool Material_ParseShaderArguments(const char **text, const char *shaderName,
     const D3DXSHADER_CONSTANTTABLE *table, byte *techFlags, MaterialShaderArgument *arguments);
-MaterialShader *Material_CreateShader(const char *name, int shaderType, int shaderVersion);
+MaterialShader *Material_LoadShader(const char *name, int shaderType, int shaderVersion);
 MaterialShader *Material_LoadPassShader(const char **text, int shaderType);
 Bool Material_SetPassShaderArguments(const char **text, const MaterialShader *shader,
     byte *techFlags, unsigned short *argumentCount, MaterialShaderArgument **arguments);
@@ -422,15 +422,15 @@ static __declspec(noinline) Bool Material_CodeSamplerSource_r(const char **text,
     const CodeSamplerSource *sources, MaterialShaderArgument *argument);
 MaterialTechnique *Material_LoadTechniqueDx9(const char *name);
 MaterialTechnique *Material_LoadTechniqueDx7(const char *name);
-MaterialTechnique *Material_LoadCachedTechnique(const char *name);
+MaterialTechnique *Material_RegisterTechnique(const char *name);
 int Material_TechniqueTypeForName(const char *name);
 MaterialTechniqueSet *Material_LoadTechniqueSet(const char *name);
-MaterialTechniqueSet *Material_LoadCachedTechniqueSet(const char *name);
-bool Material_FixupBinary(Material *material, int imageTrack);
-Material *Material_LoadBinary(const char *name, int imageTrack);
-void Material_CacheShaderText(const char *name, const char *prefix, GfxCachedShaderText *cached);
-bool Material_CompareShaderText(const GfxCachedShaderText &left, const GfxCachedShaderText &right);
-void Material_PreloadShaderText();
+MaterialTechniqueSet *Material_RegisterTechniqueSet(const char *name);
+bool Material_FinishLoadingInstance(Material *material, int imageTrack);
+Material *Material_Load(const char *name, int imageTrack);
+void Material_PreLoadSingleShaderText(const char *name, const char *prefix, GfxCachedShaderText *cached);
+bool Material_CachedShaderTextLess(const GfxCachedShaderText &left, const GfxCachedShaderText &right);
+void Material_PreLoadAllShaderText();
 static bool Material_ValidatePassArguments(const Material *material, const char *techniqueSetName, const char *techniqueName, int argCount, const MaterialShaderArgument *args);
 static bool Material_ValidateTechniqueDx7(const Material *material, const char *techniqueSetName, const MaterialTechnique *technique);
 static bool Material_ValidateTechnique(const Material *material, const char *techniqueSetName, const MaterialTechnique *technique);
@@ -530,7 +530,7 @@ Bool Material_ParseNamedIndex(const char **text, const char *name, int expected)
 }
 
 // Names of the split helpers are unconfirmed; PC 1.0 addresses are pinned.
-static const MtlStateMapBitName *Material_ParseStateValue(const char **text,
+static const MtlStateMapBitName *Material_ParseValueForState(const char **text,
     const MtlStateMapBitName *bitNames)
 {
     const char *token = Com_Parse(text);
@@ -557,7 +557,7 @@ static MtlParseSuccess Material_ParseRuleSetConditionTest(const char **text, con
         {
             if (!Com_MatchToken(text, "==", 1))
                 return MTL_PARSE_ERROR;
-            value = Material_ParseStateValue(text, s_stateMapSrcBitGroup[sourceIndex].bitNames);
+            value = Material_ParseValueForState(text, s_stateMapSrcBitGroup[sourceIndex].bitNames);
             if (!value)
                 return MTL_PARSE_ERROR;
             for (wordIndex = 0; !s_stateMapSrcBitGroup[sourceIndex].stateBitsMask[wordIndex]; ++wordIndex)
@@ -617,7 +617,7 @@ static Bool Material_ParseRuleSetValue(const char **text, const char *token,
         return Com_MatchToken(text, ";", 1) != 0;
     Com_UngetToken();
     groupIndex = 0;
-    value = Material_ParseStateValue(text, stateSet[groupIndex].bitNames);
+    value = Material_ParseValueForState(text, stateSet[groupIndex].bitNames);
     while (value)
     {
         wordIndex = 0;
@@ -629,12 +629,12 @@ static Bool Material_ParseRuleSetValue(const char **text, const char *token,
             return Material_MatchToken(text, ";");
         if (!Com_MatchToken(text, ",", 1))
             return 0;
-        value = Material_ParseStateValue(text, stateSet[groupIndex].bitNames);
+        value = Material_ParseValueForState(text, stateSet[groupIndex].bitNames);
     }
     return 0;
 }
 
-static MaterialStateMapRuleSet *Material_AllocRuleSet(int count,
+static MaterialStateMapRuleSet *Material_AssembleRuleSet(int count,
     const MaterialStateMapRule *rules)
 {
     MaterialStateMapRuleSet *ruleSet;
@@ -679,7 +679,7 @@ static Bool Material_ParseRuleSet(const char **text, const char *name,
                 Com_ScriptWarning("missing value for state %s\n", name);
                 return 0;
             }
-            *ruleSet = Material_AllocRuleSet(ruleCount, rules);
+            *ruleSet = Material_AssembleRuleSet(ruleCount, rules);
             return 1;
         }
         result = Material_ParseRuleSetCondition(text, token, &rules[ruleCount]);
@@ -825,7 +825,7 @@ MaterialStateMap *Material_LoadStateMap(const char *name)
 }
 
 // Descriptive name; PINNED10018e80 loads only cache misses and never caches failures.
-MaterialStateMap *Material_LoadCachedStateMap(const char *name)
+MaterialStateMap *Material_RegisterStateMap(const char *name)
 {
     MaterialStateMap *stateMap = Material_FindStateMap(name);
     if (stateMap)
@@ -848,7 +848,7 @@ Bool Material_LoadPassStateMap(const char **text, MaterialStateMap **stateMap)
         Com_ScriptWarning("missing stateMap filename\n");
         return 0;
     }
-    *stateMap = Material_LoadCachedStateMap(name);
+    *stateMap = Material_RegisterStateMap(name);
     if (!*stateMap)
         return 0;
     return Com_MatchToken(text, ";", 1) != 0;
@@ -866,7 +866,7 @@ Bool Material_ParseStreamIndex(const char **text, int count, int *index)
 }
 
 // PINNED 10018ff0: destination indices narrow to bytes after warning-only bounds.
-Bool Material_ParseStreamDestination(const char **text, const char *name, byte *destination)
+Bool Material_StreamDestForName(const char **text, const char *name, byte *destination)
 {
     if (!strcmp(name, "position"))
         *destination = 0;
@@ -895,7 +895,7 @@ Bool Material_ParseStreamDestination(const char **text, const char *name, byte *
 }
 
 // PINNED 100190c0: tangent/binormal source codes are6/5; texcoord starts at3.
-Bool Material_ParseStreamSource(const char **text, const char *name, byte *source)
+Bool Material_StreamSourceForName(const char **text, const char *name, byte *source)
 {
     if (!strcmp(name, "position"))
         *source = 0;
@@ -942,10 +942,10 @@ Bool Material_LoadPassVertexDecl(const char **text, MaterialPassDx9 *pass)
         byte destination;
         byte source;
         if (!Com_MatchToken(text, ".", 1)
-            || !Material_ParseStreamDestination(text, Com_Parse(text), &destination)
+            || !Material_StreamDestForName(text, Com_Parse(text), &destination)
             || !Com_MatchToken(text, "=", 1) || !Com_MatchToken(text, "code", 1)
             || !Com_MatchToken(text, ".", 1)
-            || !Material_ParseStreamSource(text, Com_Parse(text), &source)
+            || !Material_StreamSourceForName(text, Com_Parse(text), &source)
             || !Com_MatchToken(text, ";", 1))
             return 0;
         int index;
@@ -1054,7 +1054,7 @@ Bool Material_ParseSamplerSource(const char **text, MaterialShaderArgument *argu
 }
 
 // PINNED 10019700: array and subtable entries are not scalar sampler sources.
-Bool Material_FindScalarSamplerSource(const char *name, const CodeSamplerSource *sources,
+Bool Material_DefaultSamplerSourceFromTable(const char *name, const CodeSamplerSource *sources,
     MaterialShaderArgument *argument)
 {
     for (int index = 0; sources[index].name; ++index)
@@ -1071,7 +1071,7 @@ Bool Material_FindScalarSamplerSource(const char *name, const CodeSamplerSource 
 Bool Material_DefaultSamplerSource(const char *name, MaterialShaderArgument *argument)
 {
     argument->type = 3;
-    return Material_FindScalarSamplerSource(name, s_defaultCodeSamplers, argument) != 0;
+    return Material_DefaultSamplerSourceFromTable(name, s_defaultCodeSamplers, argument) != 0;
 }
 
 Bool Material_ParseVector(const char **text, int elemCount, float *vector)
@@ -1093,7 +1093,7 @@ Bool Material_ParseVector(const char **text, int elemCount, float *vector)
 }
 
 // PINNED 100198c0: recognized types return success even when value parsing fails.
-Bool Material_ParseLiteralVector(const char **text, const char *type, float *literal)
+Bool Material_ParseLiteral(const char **text, const char *type, float *literal)
 {
     literal[0] = 0.0f;
     literal[1] = 0.0f;
@@ -1239,7 +1239,7 @@ Bool Material_ParseConstantSource(const char **text, const ShaderConstantRouting
 {
     float literal[4];
     const char *token = Com_Parse(text);
-    if (Material_ParseLiteralVector(text, token, literal))
+    if (Material_ParseLiteral(text, token, literal))
     {
         if (routing->elemCount > 1)
         {
@@ -1274,7 +1274,7 @@ Bool Material_ParseConstantSource(const char **text, const ShaderConstantRouting
 }
 
 // PINNED 10019e10: array entries are allowed; only subtables are excluded.
-Bool Material_FindScalarConstantSource(const char *name, const ShaderConstantRouting *routing,
+Bool Material_DefaultConstantSourceFromTable(const char *name, const ShaderConstantRouting *routing,
     const CodeConstantSource *sources, MaterialShaderArgument *argument)
 {
     for (int index = 0; sources[index].name; ++index)
@@ -1301,13 +1301,13 @@ Bool Material_FindScalarConstantSource(const char *name, const ShaderConstantRou
 }
 
 // PINNED 10019ed0: a failed lookup still sets the argument type.
-Bool Material_FindDefaultConstantSource(const char *name, const ShaderConstantRouting *routing,
+Bool Material_DefaultConstantSource(const char *name, const ShaderConstantRouting *routing,
     MaterialShaderArgument *argument)
 {
     argument->type = 1;
-    if (Material_FindScalarConstantSource(name, routing, s_codeConsts, argument))
+    if (Material_DefaultConstantSourceFromTable(name, routing, s_codeConsts, argument))
         return true;
-    return Material_FindScalarConstantSource(name, routing, s_defaultCodeConsts, argument) != 0;
+    return Material_DefaultConstantSourceFromTable(name, routing, s_defaultCodeConsts, argument) != 0;
 }
 
 // PINNED 10019f10: the first index is narrowed before its range test.
@@ -1355,7 +1355,7 @@ parseRows:
 }
 
 // PINNED 1001a030: sampler1D is not one of this build's supported types.
-Bool Material_ParseShaderArgument(const char **text, ShaderConstantRouting *routing,
+Bool Material_ParseArgumentSource(const char **text, ShaderConstantRouting *routing,
     MaterialShaderArgument *argument)
 {
     if (((const D3DXSHADER_TYPEINFO *)routing->typeInfo)->Class == 1)
@@ -1386,7 +1386,7 @@ Bool Material_ParseShaderArgument(const char **text, ShaderConstantRouting *rout
 }
 
 // PINNED 1001a0e0: default sampler names use the separate alias table.
-Bool Material_DefaultShaderArgument(const char *name, ShaderConstantRouting *routing,
+Bool Material_DefaultArgumentSource(const char *name, ShaderConstantRouting *routing,
     MaterialShaderArgument *argument)
 {
     const D3DXSHADER_TYPEINFO *type = (const D3DXSHADER_TYPEINFO *)routing->typeInfo;
@@ -1398,7 +1398,7 @@ Bool Material_DefaultShaderArgument(const char *name, ShaderConstantRouting *rou
     switch (type->Type)
     {
     case 3:
-        return Material_FindDefaultConstantSource(name, routing, argument);
+        return Material_DefaultConstantSource(name, routing, argument);
     case 10:
     case 12:
     case 13:
@@ -1456,7 +1456,7 @@ Bool Material_ParseShaderArguments(const char **text, const char *shaderName,
         routing.constantInfo = &info[index];
         routing.typeInfo = (const D3DXSHADER_TYPEINFO *)((const byte *)table + routing.constantInfo->TypeInfo);
         ((MaterialShaderArgument *)(value - 4))->dest = routing.constantInfo->RegisterIndex;
-        if (!Material_ParseShaderArgument(text, &routing, ((MaterialShaderArgument *)(value - 4))))
+        if (!Material_ParseArgumentSource(text, &routing, ((MaterialShaderArgument *)(value - 4))))
             return 0;
         if (!Com_MatchToken(text, ";", 1))
             return 0;
@@ -1491,7 +1491,7 @@ Bool Material_ParseShaderArguments(const char **text, const char *shaderName,
                 routing.typeInfo = (const D3DXSHADER_TYPEINFO *)((const byte *)table + info[index].TypeInfo);
                 arguments[usedCount].dest = info[index].RegisterIndex;
                 const char *name = (const char *)table + info[index].Name;
-                if (Material_DefaultShaderArgument(name, &routing, &arguments[usedCount]))
+                if (Material_DefaultArgumentSource(name, &routing, &arguments[usedCount]))
                 {
                     usedConstant[index] = 1;
                     ++usedCount;
@@ -1511,7 +1511,7 @@ Bool Material_ParseShaderArguments(const char **text, const char *shaderName,
 }
 
 // PINNED 1001a4c0: compile cached PC text, retain the original failure cleanup.
-MaterialShader *Material_CreateShader(const char *name, int shaderType, int shaderVersion)
+MaterialShader *Material_LoadShader(const char *name, int shaderType, int shaderVersion)
 {
     IncludeClass include;
     D3DXMACRO defines[] = { { "PC", "" }, { 0, 0 } };
@@ -1598,7 +1598,7 @@ MaterialShader *Material_RegisterShader(const char *name, int shaderType, int sh
     MaterialShader *shader = Material_FindShader(name, shaderType, shaderVersion);
     if (shader)
         return shader;
-    shader = Material_CreateShader(name, shaderType, shaderVersion);
+    shader = Material_LoadShader(name, shaderType, shaderVersion);
     if (!shader)
         return 0;
     Material_SetShader(name, shaderType, shaderVersion, shader);
@@ -2113,7 +2113,7 @@ MaterialTechnique *Material_LoadTechniqueDx7(const char *name)
     return technique;
 }
 
-// PINNED 1001bcc0 (97 B); KisakCOD (CoD4) name, inlined into Material_FixupBinary.
+// PINNED 1001bcc0 (97 B); KisakCOD (CoD4) name, inlined into Material_FinishLoadingInstance.
 bool Material_RegisterWaterImage(MaterialWaterDef *definition)
 {
     water_t water;
@@ -2170,7 +2170,7 @@ bool Material_FinishLoadingTexdef(MaterialTextureDef *texture, byte *base, int i
 }
 
 // PINNED 1001bde0: cached techniques bypass renderer selection and file loading.
-MaterialTechnique *Material_LoadCachedTechnique(const char *name)
+MaterialTechnique *Material_RegisterTechnique(const char *name)
 {
     MaterialTechnique *technique = Material_FindTechnique(name);
     if (technique)
@@ -2304,7 +2304,7 @@ unknown_type:
                 goto unknown_type;
             if (used)
             {
-                MaterialTechnique *technique = Material_LoadCachedTechnique(token);
+                MaterialTechnique *technique = Material_RegisterTechnique(token);
                 if (!technique)
                 {
                     set = 0;
@@ -2328,7 +2328,7 @@ unknown_type:
 }
 
 // PINNED 1001c240..1001c28e: failed loads are never inserted into the cache.
-MaterialTechniqueSet *Material_LoadCachedTechniqueSet(const char *name)
+MaterialTechniqueSet *Material_RegisterTechniqueSet(const char *name)
 {
     MaterialTechniqueSet *set = Material_FindTechniqueSet(name);
     if (set)
@@ -2434,7 +2434,7 @@ bool Material_ValidateTechniqueSet(const Material *material, const MaterialTechn
 }
 
 // PINNED 1001c4e0/603: serialized pointers are offsets from the material base, including zero.
-bool Material_FixupBinary(Material *material, int imageTrack)
+bool Material_FinishLoadingInstance(Material *material, int imageTrack)
 {
     byte *base = (byte *)material;
     material->info.name = (const char *)(base + (uintptr_t)material->info.name);
@@ -2455,7 +2455,7 @@ bool Material_FixupBinary(Material *material, int imageTrack)
             return false;
     }
     const char *techniqueName = (const char *)(base + (uintptr_t)material->techniqueSet);
-    MaterialTechniqueSet *set = Material_LoadCachedTechniqueSet(techniqueName);
+    MaterialTechniqueSet *set = Material_RegisterTechniqueSet(techniqueName);
     material->techniqueSet = set;
     if (!set)
         return false;
@@ -2463,7 +2463,7 @@ bool Material_FixupBinary(Material *material, int imageTrack)
 }
 
 // PINNED 1001c740/171: close zero-length files, retain permanent allocations on fixup failure.
-Material *Material_LoadBinary(const char *name, int imageTrack)
+Material *Material_Load(const char *name, int imageTrack)
 {
     char path[64];
     Com_sprintf(path, sizeof(path), "materials/%s", name);
@@ -2484,11 +2484,11 @@ Material *Material_LoadBinary(const char *name, int imageTrack)
     Material *material = (Material *)ri.Hunk_AllocInternal(length);
     ri.FS_Read(material, length, file);
     ri.FS_FCloseFile(file);
-    return Material_FixupBinary(material, imageTrack) ? material : 0;
+    return Material_FinishLoadingInstance(material, imageTrack) ? material : 0;
 }
 
 // PINNED 1001c7f0/173: name and text share one allocation; read results are not checked here.
-void Material_CacheShaderText(const char *name, const char *prefix, GfxCachedShaderText *cached)
+void Material_PreLoadSingleShaderText(const char *name, const char *prefix, GfxCachedShaderText *cached)
 {
     char path[64];
     Com_sprintf(path, sizeof(path), "materials/shaders/%s%s", prefix, name);
@@ -2507,21 +2507,21 @@ void Material_CacheShaderText(const char *name, const char *prefix, GfxCachedSha
     cached->textSize = length;
 }
 
-// Name unconfirmed. PINNED 1001c8a0 (45 B), inlined twice into Material_PreloadShaderText.
-void Material_CacheShaderTextList(char **names, int count, const char *prefix, GfxCachedShaderText *cached)
+// Name unconfirmed. PINNED 1001c8a0 (45 B), inlined twice into Material_PreLoadAllShaderText.
+void Material_PreLoadShaderTextList(char **names, int count, const char *prefix, GfxCachedShaderText *cached)
 {
     for (int index = 0; index < count; ++index)
-        Material_CacheShaderText(names[index], prefix, &cached[index]);
+        Material_PreLoadSingleShaderText(names[index], prefix, &cached[index]);
 }
 
 // PINNED 1001c8d0/83: sort is case-sensitive although cache lookup uses _stricmp.
-bool Material_CompareShaderText(const GfxCachedShaderText &left, const GfxCachedShaderText &right)
+bool Material_CachedShaderTextLess(const GfxCachedShaderText &left, const GfxCachedShaderText &right)
 {
     return strcmp(left.name, right.name) < 0;
 }
 
 // PINNED 1001c930/288: publish the existing cache, sort with the original compiler library.
-void Material_PreloadShaderText()
+void Material_PreLoadAllShaderText()
 {
     int shaderCount, libraryCount;
     char **shaders = ri.FS_ListFiles("materials/shaders/", "hlsl", 0, &shaderCount, 20);
@@ -2529,10 +2529,10 @@ void Material_PreloadShaderText()
     mtlLoadGlob.cachedCount = shaderCount + libraryCount;
     int size = mtlLoadGlob.cachedCount * sizeof(GfxCachedShaderText);
     mtlLoadGlob.cached = (GfxCachedShaderText *)ri.Hunk_AllocInternal(size);
-    Material_CacheShaderTextList(shaders, shaderCount, "", mtlLoadGlob.cached);
-    Material_CacheShaderTextList(libraries, libraryCount, "lib/", mtlLoadGlob.cached + shaderCount);
+    Material_PreLoadShaderTextList(shaders, shaderCount, "", mtlLoadGlob.cached);
+    Material_PreLoadShaderTextList(libraries, libraryCount, "lib/", mtlLoadGlob.cached + shaderCount);
     std::sort(mtlLoadGlob.cached, mtlLoadGlob.cached + mtlLoadGlob.cachedCount,
-        Material_CompareShaderText);
+        Material_CachedShaderTextLess);
     ri.FS_FreeFileList(libraries, 20);
     ri.FS_FreeFileList(shaders, 20);
 }

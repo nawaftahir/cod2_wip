@@ -81,7 +81,7 @@ void R_AddPointLightSurfaces(const vec_t *origin, float radius,
 }
 
 // PINNED 10014e50/212: ordered ties compare true, unordered values false.
-static Bool R_PointLightRanksBefore(const GfxLight *b, const GfxLight *a)
+static Bool R_LightImportanceGreaterEqual(const GfxLight *b, const GfxLight *a)
 {
     float radiusSq[2];
     float distSq[2];
@@ -100,7 +100,7 @@ static Bool R_PointLightRanksBefore(const GfxLight *b, const GfxLight *a)
 }
 
 // PINNED 10014f30/131: partition the chosen prefix without sorting all lights.
-static void R_SelectPointLights(const GfxLight **lights, int count, int wanted)
+static void R_MostImportantLights(const GfxLight **lights, int count, int wanted)
 {
     for (;;)
     {
@@ -109,8 +109,8 @@ static void R_SelectPointLights(const GfxLight **lights, int count, int wanted)
         int lo = 0;
         for (;;)
         {
-            do { ++lo; } while (lo < hi && R_PointLightRanksBefore(lights[lo], pivot));
-            do { --hi; } while (hi >= lo && R_PointLightRanksBefore(pivot, lights[hi]));
+            do { ++lo; } while (lo < hi && R_LightImportanceGreaterEqual(lights[lo], pivot));
+            do { --hi; } while (hi >= lo && R_LightImportanceGreaterEqual(pivot, lights[hi]));
             if (lo > hi)
                 break;
             const GfxLight *swap = lights[lo];
@@ -150,7 +150,7 @@ int R_GetPointLightPartitions(const GfxDrawSurf *drawSurfs, int drawSurfCount,
         maxPartitions = r_dlightLimit->current.integer;
     if (count > maxPartitions)
     {
-        R_SelectPointLights(lights, count, maxPartitions);
+        R_MostImportantLights(lights, count, maxPartitions);
         count = maxPartitions;
     }
     int partitionCount = 0;

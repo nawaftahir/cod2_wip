@@ -86,8 +86,8 @@ void R_SkinStaticModelCachedCmd(SkinStaticModelCachedCmd *skinCmd, SkinBuffers *
 static void SMC_FreeCachedSurface_r(static_model_cache_t *cache, static_model_tree_t *tree, int nodeIndex, int levelsToLeaf);
 static Bool SMC_ForceFreeBlock(static_model_cache_t *cache);
 Bool SMC_GetFreeBlockOfSize(static_model_cache_t *cache, int listIndex);
-static GfxStaticModelSurfaceCached *SMC_AllocCachedSurface(static_model_cache_t *cache, int sizeBits);
-static void R_CopyCachedSurfaceIndices(const GfxStaticModelSurfaceCached *cached);
+static GfxStaticModelSurfaceCached *SMC_Allocate(static_model_cache_t *cache, int sizeBits);
+static void R_CacheStaticModelIndices(const GfxStaticModelSurfaceCached *cached);
 GfxStaticModelSurfaceCached *R_CacheStaticModelSurface(GfxStaticSurface *surface,
     const XSurface *xsurf, int smodelIndex, const Material *material);
 void R_UsedCachedStaticModelSurface(GfxStaticModelSurfaceCached *surface);
@@ -186,7 +186,7 @@ Bool SMC_GetFreeBlockOfSize(static_model_cache_t *cache, int listIndex)
 }
 
 // PINNED 1002acd0/215; allocation helper name unconfirmed.
-static GfxStaticModelSurfaceCached *SMC_AllocCachedSurface(static_model_cache_t *cache, int sizeBits)
+static GfxStaticModelSurfaceCached *SMC_Allocate(static_model_cache_t *cache, int sizeBits)
 {
     int listIndex = 9 - sizeBits;
     if (cache->freelist[listIndex].next == (intptr_t)&cache->freelist[listIndex]
@@ -337,7 +337,7 @@ void R_SkinStaticModelCachedCmd(SkinStaticModelCachedCmd *skinCmd, SkinBuffers *
 }
 
 // PINNED 1002b790/82: each iteration copies two packed triangles.
-static void R_CopyCachedSurfaceIndices(const GfxStaticModelSurfaceCached *cached)
+static void R_CacheStaticModelIndices(const GfxStaticModelSurfaceCached *cached)
 {
     const unsigned int *src = (const unsigned int *)cached->xsurf->triIndices;
     unsigned int base = cached->baseVertIndex;
@@ -363,7 +363,7 @@ GfxStaticModelSurfaceCached *R_CacheStaticModelSurface(GfxStaticSurface *surface
     int sizeBits = 5;
     while (xsurf->vertCount > (1 << sizeBits))
         ++sizeBits;
-    GfxStaticModelSurfaceCached *cached = SMC_AllocCachedSurface(&s_cache, sizeBits);
+    GfxStaticModelSurfaceCached *cached = SMC_Allocate(&s_cache, sizeBits);
     if (!cached)
         return 0;
     s_cache.stats.allocatedVerts += 1 << sizeBits;
@@ -376,7 +376,7 @@ GfxStaticModelSurfaceCached *R_CacheStaticModelSurface(GfxStaticSurface *surface
     command.smodelIndex = smodelIndex;
     command.material = material;
     R_SkinStaticModelCachedCmd(&command, &g_skinBuffers[0]);
-    R_CopyCachedSurfaceIndices(cached);
+    R_CacheStaticModelIndices(cached);
     return cached;
 }
 

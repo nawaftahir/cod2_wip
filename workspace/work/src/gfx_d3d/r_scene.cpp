@@ -602,18 +602,18 @@ void R_UpdateFrameFog()
 
 // Names unconfirmed; retail 10024280/46, 100242b0/46, 100242e0/32: uncalled copies of
 // pieces of R_SetViewParmsForScene.
-float R_SceneZNear()
+float R_GetDefaultNearClip()
 {
     return I_fmax(0.01f, r_znear->current.value);
 }
 
-void R_SetViewParmsProjection(GfxViewParms *viewParms, float fovX, float fovY, float zNear)
+void R_SetupProjection(GfxViewParms *viewParms, float fovX, float fovY, float zNear)
 {
     InfinitePerspectiveMatrix((float (*)[4])&viewParms->projectionMatrix, fovX, fovY, zNear);
     viewParms->depthHackNearClip = r_znear_depthhack->current.value;
 }
 
-void R_SetViewParmsViewProjection(GfxViewParms *viewParms)
+void R_SetupViewProjectionMatrices(GfxViewParms *viewParms)
 {
     MatrixMultiply44((const float (*)[4])&viewParms->viewMatrix,
         (const float (*)[4])&viewParms->projectionMatrix,

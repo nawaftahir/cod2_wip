@@ -29,7 +29,7 @@ void R_DuplicateFont(Font_s *fontCopy, const char *name);
 float R_NormalizedTextScale(Font_s *font, float scale);
 int R_TextWidth(const char *text, int maxChars, Font_s *font);
 int R_TextHeight(Font_s *font);
-void R_AddCmdDrawText(const char *text, int maxChars, FontHandle font, float x, float y, float xScale, float yScale, const vec_t *color, int style);
+void R_DrawText(const char *text, int maxChars, FontHandle font, float x, float y, float xScale, float yScale, const vec_t *color, int style);
 static const short *R_GetConsoleString(const short *string, int *limit, char *text,
     float *color, Bool *foundIcon);
 static const short *R_GetConsoleIcon(const short *string, int *limit, float *width,
@@ -113,7 +113,7 @@ void R_DuplicateFont(Font_s *fontCopy, const char *name)
 }
 
 // Name unconfirmed; PINNED 1000bf20/1. Empty uncalled retail function.
-void R_FontNoOp()
+void R_InitFonts()
 {
 }
 
@@ -168,7 +168,7 @@ int R_TextHeight(Font_s *font)
     return font->pixelHeight;
 }
 
-void R_AddCmdDrawText(const char *text, int maxChars, FontHandle font, float x, float y, float xScale, float yScale, const vec_t *color, int style)
+void R_DrawText(const char *text, int maxChars, FontHandle font, float x, float y, float xScale, float yScale, const vec_t *color, int style)
 {
     R_AddCmdDrawTextWithCursor(text, maxChars, font, x, y, xScale, yScale, color, style, -1, 0);
 }
@@ -346,7 +346,7 @@ void R_DrawConsoleText(const short *string, int maxChars, Font_s *font, float x,
         if (convertedString[0])
         {
             // stand-in: volatile read keeps style in its stack slot instead of promoting it to ebp.
-            R_AddCmdDrawText(convertedString, 0x7fffffff, font, xOfs + x, y, xScale, yScale, curColor, *(const volatile int *)&style);
+            R_DrawText(convertedString, 0x7fffffff, font, xOfs + x, y, xScale, yScale, curColor, *(const volatile int *)&style);
             if (iconWasFound)
                 xOfs += (float)R_TextWidth(convertedString, maxChars, font) * xScale;
         }

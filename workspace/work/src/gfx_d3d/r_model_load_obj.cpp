@@ -6,7 +6,7 @@ Material *Material_Register(const char *name, int imageTrack);
 char *strlwr(char *string);
 
 // PINNED 10020400/278: API59 slot97; Mac 1.3 calls this R_LoadXSkins.
-Material ***R_LoadXModelSkins(const XModel *model)
+Material ***R_LoadXSkins(const XModel *model)
 {
     XSurface **surfaces;
     int *partBits;

@@ -31,7 +31,7 @@ int ColorIndex( unsigned char c )
 	return 7;
 }
 
-const char *Com_GetFilenameSubString( const char *pathname )
+const char *Com_SkipPath( const char *pathname )
 {
 	const char *last;
 
@@ -120,7 +120,7 @@ void Com_StripFilename( const char *in, char *out )
 	const char *filename;
 	int len;
 
-	filename = Com_GetFilenameSubString( in );
+	filename = Com_SkipPath( in );
 	len = filename - in;
 	memcpy( out, in, len );
 	out[len] = 0;
@@ -1223,14 +1223,14 @@ struct orientation_t
 	vec3_t axis[3];
 };
 
-void OrientationPosToWorld( const orientation_t *orient, const float *pos, float *out )
+void OrientationPosToWorldPos( const orientation_t *orient, const float *pos, float *out )
 {
 	out[0] = orient->origin[0] + pos[0] * orient->axis[0][0] + pos[1] * orient->axis[1][0] + pos[2] * orient->axis[2][0];
 	out[1] = orient->origin[1] + pos[0] * orient->axis[0][1] + pos[1] * orient->axis[1][1] + pos[2] * orient->axis[2][1];
 	out[2] = orient->origin[2] + pos[0] * orient->axis[0][2] + pos[1] * orient->axis[1][2] + pos[2] * orient->axis[2][2];
 }
 
-void OrientationDirToWorld( const orientation_t *orient, const float *dir, float *out )
+void OrientationDirToWorldDir( const orientation_t *orient, const float *dir, float *out )
 {
 	out[0] = dir[0] * orient->axis[0][0] + dir[1] * orient->axis[1][0] + dir[2] * orient->axis[2][0];
 	out[1] = dir[0] * orient->axis[0][1] + dir[1] * orient->axis[1][1] + dir[2] * orient->axis[2][1];
@@ -1239,11 +1239,11 @@ void OrientationDirToWorld( const orientation_t *orient, const float *dir, float
 
 void OrientationPlaneToWorld( const orientation_t *orient, const float *plane, float *out )
 {
-	OrientationDirToWorld( orient, plane, out );
+	OrientationDirToWorldDir( orient, plane, out );
 	out[3] = plane[3] + DotProduct( orient->origin, out );
 }
 
-void OrientationPosToLocal( const orientation_t *orient, const float *pos, float *out )
+void OrientationPosFromWorldPos( const orientation_t *orient, const float *pos, float *out )
 {
 	vec3_t delta;
 
@@ -1256,7 +1256,7 @@ void OrientationPosToLocal( const orientation_t *orient, const float *pos, float
 	out[2] = delta[0] * orient->axis[2][0] + delta[1] * orient->axis[2][1] + delta[2] * orient->axis[2][2];
 }
 
-void OrientationDirToLocal( const orientation_t *orient, const float *dir, float *out )
+void OrientationDirFromWorldDir( const orientation_t *orient, const float *dir, float *out )
 {
 	out[0] = dir[0] * orient->axis[0][0] + dir[1] * orient->axis[0][1] + dir[2] * orient->axis[0][2];
 	out[1] = dir[0] * orient->axis[1][0] + dir[1] * orient->axis[1][1] + dir[2] * orient->axis[1][2];
@@ -1265,15 +1265,15 @@ void OrientationDirToLocal( const orientation_t *orient, const float *dir, float
 
 void OrientationConcatenate( const orientation_t *child, const orientation_t *parent, orientation_t *out )
 {
-	OrientationDirToWorld( parent, child->axis[0], out->axis[0] );
-	OrientationDirToWorld( parent, child->axis[1], out->axis[1] );
-	OrientationDirToWorld( parent, child->axis[2], out->axis[2] );
-	OrientationPosToWorld( parent, child->origin, out->origin );
+	OrientationDirToWorldDir( parent, child->axis[0], out->axis[0] );
+	OrientationDirToWorldDir( parent, child->axis[1], out->axis[1] );
+	OrientationDirToWorldDir( parent, child->axis[2], out->axis[2] );
+	OrientationPosToWorldPos( parent, child->origin, out->origin );
 }
 
 void OrientationPlaneToLocal( const orientation_t *orient, const float *plane, float *out )
 {
-	OrientationDirToLocal( orient, plane, out );
+	OrientationDirFromWorldDir( orient, plane, out );
 	out[3] = plane[3] - DotProduct( orient->origin, plane );
 }
 
@@ -1286,7 +1286,7 @@ void ScaledOrientationPosToWorld( const orientation_t *orient, float scale, cons
 
 void ScaledOrientationPlaneToWorld( const orientation_t *orient, float scale, const float *plane, float *out )
 {
-	OrientationDirToWorld( orient, plane, out );
+	OrientationDirToWorldDir( orient, plane, out );
 	out[3] = plane[3] * scale + DotProduct( orient->origin, out );
 }
 
@@ -1308,7 +1308,7 @@ void ScaledOrientationPosToLocal( const orientation_t *orient, float scale, cons
 
 void ScaledOrientationPlaneToLocal( const orientation_t *orient, float scale, const float *plane, float *out )
 {
-	OrientationDirToLocal( orient, plane, out );
+	OrientationDirFromWorldDir( orient, plane, out );
 	out[3] = ( plane[3] - DotProduct( orient->origin, plane ) ) / scale;
 }
 
