@@ -518,9 +518,10 @@ void R_LoadSurfaces(GfxBspLoad *load)
         verts[index].binormal[0] = diskVerts[index].binormal[0];
         verts[index].binormal[1] = diskVerts[index].binormal[1];
         verts[index].binormal[2] = diskVerts[index].binormal[2];
-        verts[index].normal[0] = diskVerts[index].normal[0];
-        verts[index].normal[1] = diskVerts[index].normal[1];
-        verts[index].normal[2] = diskVerts[index].normal[2];
+        GfxWorldVertex *out = &verts[index];
+        out->normal[0] = diskVerts[index].normal[0];
+        out->normal[1] = diskVerts[index].normal[1];
+        out->normal[2] = diskVerts[index].normal[2];
     }
     const lump_t *indexLump = &load->header->lumps[9];
     if (LittleLong(indexLump->filelen) + LittleLong(indexLump->fileofs) > load->fileSize)
