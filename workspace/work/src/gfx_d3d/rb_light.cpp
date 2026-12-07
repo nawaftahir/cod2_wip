@@ -250,7 +250,7 @@ void RB_ShowLightVisCachePoints(const GfxViewParms *viewParms,
                 origin[2] = (float)(int)(((unsigned int)z - 2048u) << 6);
                 if (R_CullPointAndRadius(origin, 0.0f, planes, planeCount) != 2)
                     R_AddDebugString(&backEndData->debugGlobals, origin,
-                        dz == 0 || dz == 1 ? colorGreen : colorYellow, 1.0f, ".");
+                        dz ? (dz == 1 ? colorGreen : colorYellow) : colorGreen, 1.0f, ".");
             }
         }
     }
