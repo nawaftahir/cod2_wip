@@ -1334,13 +1334,12 @@ GfxWorld *R_LoadWorldInternal(const char *name)
     R_LoadLightmaps(&load);
     R_LoadStep("lightgrid coefficients");
     {
-        // stand-in: keep lump->filelen reloaded after Hunk_AllocInternal
         const lump_t *lump = &load.header->lumps[3];
         s_world.lightGrid.colorCount = R_GetLumpElemCount(&load, 3, sizeof(GfxLightGridColors));
-        s_world.lightGrid.colors = (GfxLightGridColors *)ri.Hunk_AllocInternal(lump->filelen);
-        int len = *(const volatile int *)&lump->filelen;
+        int size = lump->filelen;
+        s_world.lightGrid.colors = (GfxLightGridColors *)ri.Hunk_AllocInternal(size);
         const byte *in = load.fileBase + lump->fileofs;
-        Com_Memcpy(s_world.lightGrid.colors, in, len);
+        Com_Memcpy(s_world.lightGrid.colors, in, lump->filelen);
     }
     R_LoadStep("lightgrid hash");
     R_LoadLightGridPoints(&load);
