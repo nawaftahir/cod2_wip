@@ -1409,6 +1409,8 @@ Bool Material_DefaultShaderArgument(const char *name, ShaderConstantRouting *rou
     }
 }
 
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 // PINNED 1001a160: serialized offsets are relative to the constant-table header.
 Bool Material_ParseShaderArguments(const char **text, const char *shaderName,
     const D3DXSHADER_CONSTANTTABLE *table, byte *techFlags, MaterialShaderArgument *arguments)
@@ -1421,6 +1423,8 @@ Bool Material_ParseShaderArguments(const char **text, const char *shaderName,
     memset(usedConstant, 0, table->Constants);
     if (!Com_MatchToken(text, "{", 1))
         return 0;
+    // stand-in: walking pointer to the union, keeps the retail pointer base
+    byte *value = (byte *)&arguments->u;
     for (;;)
     {
         const char *token = Com_Parse(text);
@@ -1451,19 +1455,30 @@ Bool Material_ParseShaderArguments(const char **text, const char *shaderName,
         usedConstant[index] = 1;
         routing.constantInfo = &info[index];
         routing.typeInfo = (const D3DXSHADER_TYPEINFO *)((const byte *)table + routing.constantInfo->TypeInfo);
-        arguments[usedCount].dest = routing.constantInfo->RegisterIndex;
-        if (!Material_ParseShaderArgument(text, &routing, &arguments[usedCount]))
+        ((MaterialShaderArgument *)(value - 4))->dest = routing.constantInfo->RegisterIndex;
+        if (!Material_ParseShaderArgument(text, &routing, ((MaterialShaderArgument *)(value - 4))))
             return 0;
         if (!Com_MatchToken(text, ";", 1))
             return 0;
-        if (arguments[usedCount].type == 3)
+        if (((MaterialShaderArgument *)(value - 4))->type == 3)
         {
-            if (arguments[usedCount].u.codeSampler == 14)
-                *techFlags |= 1;
-            else if (arguments[usedCount].u.codeSampler == 15)
+            if (*(unsigned int *)value == 14)
+            {
+                // stand-in: volatile reads and barriers keep the retail instruction order
+                byte *flags = *(byte *const volatile *)&techFlags;
+                int count = *(const volatile int *)&usedCount;
+                _ReadWriteBarrier();
+                *flags |= 1;
+                _ReadWriteBarrier();
+                usedCount = count + 1;
+                value += 8;
+                continue;
+            }
+            if (*(unsigned int *)value == 15)
                 *techFlags |= 2;
         }
         ++usedCount;
+        value += 8;
     }
     if (usedCount == table->Constants)
         return 1;
