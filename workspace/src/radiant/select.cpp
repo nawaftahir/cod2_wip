@@ -1016,7 +1016,7 @@ void FUN_0046fb30()
     g_nUpdateBits = -1;
 }
 void FUN_00470c00(float mid[3]);
-void FUN_0045f340(brush_t *b, float *matrix, int a, int c, float d, bool flip, float *origin);
+void FUN_0045f340(brush_t *b, float *matrix, bool a, int c, float d, bool flip, float *origin);
 void FUN_00470c50(float *mid);
 struct patchMesh_t; void FUN_0042f840(patchMesh_t *p, const float *center, const float *scale, bool bRebuild);
 void SetupVertexSelection();
@@ -1040,24 +1040,9 @@ void FUN_00470ab0(float mins[3], float maxs[3])
     }
     for (int i = 0; i < n; i++)
     {
-        SelFace &sf = g_SelectedFaces[i];
-        face_t *faces = sf.brush->def->faces;
-        for (int j = 0; j < faces[0].winding->numpoints; j++)
-        {
-            float *pt = faces[sf.index].winding->points[j];
-            if (pt[0] < mins[0])
-                mins[0] = pt[0];
-            if (pt[0] > maxs[0])
-                maxs[0] = pt[0];
-            if (pt[1] < mins[1])
-                mins[1] = pt[1];
-            if (pt[1] > maxs[1])
-                maxs[1] = pt[1];
-            if (pt[2] < mins[2])
-                mins[2] = pt[2];
-            if (pt[2] > maxs[2])
-                maxs[2] = pt[2];
-        }
+        SelFace selFace = g_SelectedFaces[i];
+        for (int j = 0; j < selFace.brush->def->faces[0].winding->numpoints; j++)
+            AddPointToBounds(selFace.brush->def->faces[selFace.index].winding->points[j], mins, maxs);
     }
 }
 
@@ -1089,7 +1074,7 @@ void FUN_00470c50(float *mid)
 }
 
 // apply a transform to every selected brush
-void FUN_00470ce0(float *origin, float *matrix, int bSnap, int nAxis, float fDeg, bool bFlip)
+void FUN_00470ce0(float *origin, float *matrix, bool bSnap, int nAxis, float fDeg, bool bFlip)
 {
     for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
         FUN_0045f340(b, matrix, bSnap, nAxis, fDeg, bFlip, origin);
@@ -1108,48 +1093,42 @@ void FUN_00470d30(int axis)
 }
 
 // Q3 Select_Scale
+void FUN_004559f0(brushdef_t *b, bool snap, bool markMap);
+
 void FUN_00470d80(float x, float y, float z)
 {
-    float scale[3], mid[3];
+    float mid[3];
 
     FUN_00470c50(mid);
     for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
     {
-        if (b->patch == NULL)
+        if (b->patch)
         {
-            for (int i = 0; i < b->faceCount; i++)
-            {
-                float *p = b->def->faces[i].planepts[0];
-                int j = 3;
-                do
-                {
-                    p[0] = p[0] - mid[0];
-                    p[1] = p[1] - mid[1];
-                    p[2] = p[2] - mid[2];
-                    p[0] = x * p[0];
-                    p[1] = y * p[1];
-                    p[2] = z * p[2];
-                    p[0] = mid[0] + p[0];
-                    p[1] = mid[1] + p[1];
-                    p[2] = mid[2] + p[2];
-                    p += 3;
-                    j--;
-                } while (j != 0);
-            }
-            FUN_0045a220(b->def, false);
-            if (g_qeglobals.d_select_mode == 1 || g_qeglobals.d_select_mode == 2)
-                SetupVertexSelection();
-            Sys_MarkMapModified();
-            b->def->version++;
-        }
-        else
-        {
+            float scale[3];
             scale[0] = x;
             scale[1] = y;
             scale[2] = z;
 #line 1066
             assert(b->patch->def == b->def->patch);
             FUN_0042f840((patchMesh_t *)b->def->patch, mid, scale, true);
+        }
+        else
+        {
+            for (int i = 0; i < b->faceCount; i++)
+            {
+                face_t *f = &b->def->faces[i];
+                int j = 0;
+                do
+                {
+                    VectorSubtract(f->planepts[j], mid, f->planepts[j]);
+                    f->planepts[j][0] = x * f->planepts[j][0];
+                    f->planepts[j][1] = y * f->planepts[j][1];
+                    f->planepts[j][2] = z * f->planepts[j][2];
+                    VectorAdd(mid, f->planepts[j], f->planepts[j]);
+                    j++;
+                } while (j < 3);
+            }
+            FUN_004559f0(b->def, false, true);
         }
     }
 }
@@ -1174,26 +1153,26 @@ void FUN_00470ef0(int axis, float deg, bool bUpdate, bool bMouse)
     deg = -deg;
     SinCosDegrees(deg, &s, &c);
     AxisClear(matrix);
-    if (axis == 0)
+    switch (axis)
     {
+    case 0:
+        matrix[1][1] = c;
         matrix[1][2] = -s;
         matrix[2][1] = s;
-        matrix[1][1] = c;
         matrix[2][2] = c;
-    }
-    else if (axis == 1)
-    {
-        matrix[2][0] = -s;
+        break;
+    case 1:
         matrix[0][0] = c;
         matrix[0][2] = s;
+        matrix[2][0] = -s;
         matrix[2][2] = c;
-    }
-    else if (axis == 2)
-    {
-        matrix[0][1] = -s;
+        break;
+    case 2:
         matrix[0][0] = c;
+        matrix[0][1] = -s;
         matrix[1][0] = s;
         matrix[1][1] = c;
+        break;
     }
     FUN_00470ce0(origin, matrix[0], !bMouse, axis, deg, false);
     if (bUpdate)
@@ -1449,6 +1428,7 @@ void FUN_00471670()
     int num = 0;
     for (brush_t *sb = selected_brushes.next; sb != &selected_brushes; sb = sb->next)
     {
+#line 1367
         assert(sb->owner);
         assert(sb->def);
         assert(sb->owner->def == sb->def->owner);

@@ -254,7 +254,7 @@ extern int DAT_01128d90;
 void FUN_00470c50(float *mid);
 void SinCosDegrees(float angle, float *sinOut, float *cosOut);
 void AxisClear(float axis[3][3]);
-void FUN_00470ce0(float *origin, float *matrix, int bSnap, int nAxis, float fDeg, bool bFlip);
+void FUN_00470ce0(float *origin, float *matrix, bool bSnap, int nAxis, float fDeg, bool bFlip);
 void FUN_0046fe50();
 void FUN_0045e0b0(brushdef_t *b);
 extern selbrush_t DAT_010a44dc;

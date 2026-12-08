@@ -18,7 +18,7 @@ extern MainFrameView *dword_01233488; extern int g_nUpdateBits; extern CPrefsDlg
 char *ValueForKey(epair_t *&e, const char *key); void FUN_00465bf0(entity_t *e, const char *key, const char *value);
 int FUN_0046d680(const char *file); void Sys_Printf(const char *text, ...);
 void FUN_0046f0b0(brush_t *brush, bool bComplete, bool bStatus, bool bPositionView);
-void FUN_00470c50(float *mid); void FUN_00470ce0(float *origin, float *matrix, int bSnap, int nAxis, float fDeg, bool bFlip);
+void FUN_00470c50(float *mid); void FUN_00470ce0(float *origin, float *matrix, bool bSnap, int nAxis, float fDeg, bool bFlip);
 void FUN_0045c6b0(); void Brush_MakeSidedCone(int sides); void Brush_MakeSidedSphere(int sides); void Brush_MakeSided(int sides);
 BOOL CALLBACK FUN_00476aa0(HWND hwndDlg, UINT msg, WPARAM wParam, LPARAM lParam);
 bool g_bDoCone = false; bool g_bDoSphere = false;

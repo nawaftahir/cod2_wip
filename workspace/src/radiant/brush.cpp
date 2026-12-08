@@ -173,7 +173,7 @@ void SinCosDegrees(float degrees, float *pSin, float *pCos);
 void AxisClear(vec3_t axis[3]);
 void Vec3Rotate(const vec3_t in, const vec3_t mat[3], vec3_t out);
 void FUN_0045f240(brush_t *b, int axis, float angle, bool markDirty, bool useCached);
-void FUN_0045f340(brush_t *b, float *matrix, int a, int axis, float angle, bool flip, float *origin);
+void FUN_0045f340(brush_t *b, float *matrix, bool a, int axis, float angle, bool flip, float *origin);
 void FUN_0045e070(entityList_t *head);
 // snaps float values within 4 of a 0x1000 boundary of the low mantissa bits (texture scale cleanup)
 static inline float SnapFloatLowBits(float v)
