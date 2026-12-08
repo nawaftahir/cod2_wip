@@ -290,11 +290,11 @@ bool FUN_0046e520(const float *org, const float *dir, brush_t *brush, float *dis
     float best = 3.402823466e+38F;
     for (int i = 0; i < count; i += 3)
     {
-        if (FUN_00436bc0(lorg, ldir, verts[indices[i]], verts[indices[i + 1]], verts[indices[i + 2]], 0, &t, 0, 0) && best > t)
+        if (FUN_00436bc0(lorg, ldir, verts[indices[i + 2]], verts[indices[i + 1]], verts[indices[i]], 0, &t, 0, 0) && best > t)
         {
             if (normal)
             {
-                PlaneFromPoints(plane, verts[indices[i]], verts[indices[i + 2]], verts[indices[i + 1]]);
+                PlaneFromPoints(plane, verts[indices[i + 1]], verts[indices[i + 2]], verts[indices[i]]);
                 VectorCopy(plane, normal);
             }
             best = t;

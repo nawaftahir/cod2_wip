@@ -2060,6 +2060,7 @@ addr	size	source	symbol	name	tag
 0x0046e460	50	src/radiant/qe3.cpp	?FUN_0046e460@@YAHPBD@Z	FUN_0046e460	UNNAMED
 0x0046e4a0	55	src/radiant/select.cpp	?FUN_0046e4a0@@YAXXZ	FUN_0046e4a0	SUPPORTED
 0x0046e4e0	51	src/radiant/select.cpp	?FUN_0046e4e0@@YAXH@Z	FUN_0046e4e0	SUPPORTED
+0x0046e520	1032	src/radiant/select.cpp	?FUN_0046e520@@YA_NPBM0PAUbrush_t@@PAM2@Z	FUN_0046e520	UNNAMED
 0x0046e930	346	src/radiant/select.cpp	?FUN_0046e930@@YAPAUfaceInst_t@@PBM0HPAUbrush_t@@PAM2@Z	FUN_0046e930	UNNAMED
 0x0046ea90	513	src/radiant/select.cpp	?FUN_0046ea90@@YAXPBM0HPAUtrace_t@@PAUbrush_t@@@Z	FUN_0046ea90	UNNAMED
 0x0046eca0	609	src/radiant/select.cpp	?FUN_0046eca0@@YA?AUtrace_t@@PBM0H@Z	FUN_0046eca0	UNNAMED
