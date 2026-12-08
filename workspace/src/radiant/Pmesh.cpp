@@ -7,7 +7,7 @@
 #include "../universal/assertive.h"
 #include <afxtempl.h>
 #define iassert(expr) \
-    do { \
+    { \
         static bool s_assertDisable; \
         if ( !(expr) && !s_assertDisable ) \
         { \
@@ -17,7 +17,7 @@
             case 2: s_assertDisable = true; break; \
             } \
         } \
-    } while ( 0 )
+    }
 
 struct material_t
 {
@@ -3599,7 +3599,7 @@ struct symbiot_t
 
 // asserts whose retail text is the field name, not the C++ spelling used here
 #define assertText(cond, text) \
-    do { \
+    { \
         static bool s_assertDisable; \
         if ( !(cond) && !s_assertDisable ) \
         { \
@@ -3609,10 +3609,10 @@ struct symbiot_t
             case 2: s_assertDisable = true; break; \
             } \
         } \
-    } while ( 0 )
+    }
 
 #define assertMsgText(cond, text, fmt, a1) \
-    do { \
+    { \
         static bool s_assertDisable; \
         if ( !(cond) && !s_assertDisable ) \
         { \
@@ -3622,7 +3622,7 @@ struct symbiot_t
             case 2: s_assertDisable = true; break; \
             } \
         } \
-    } while ( 0 )
+    }
 
 // 0x0042f660 (290 B), patch in esi
 void FUN_0042f660(patchMesh_t *p)

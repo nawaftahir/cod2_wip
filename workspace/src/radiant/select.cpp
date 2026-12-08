@@ -1448,7 +1448,7 @@ void FUN_00471530()
 }
 
 void FUN_00467240(brushdef_t *b); void FUN_004671b0(entity_t *owner, brushdef_t *b); void FUN_0045a220(brushdef_t *b, bool bSnap); void SetupVertexSelection(); void Brush_RemoveFromEntity(brush_t *b, entity_t *owner);
-#define sel_assert2(expr, txt) do { static bool s_assertDisable; if (!(expr) && !s_assertDisable) { switch (FUN_0047d980(txt, __FILE__, __LINE__, 1, 1)) { case 0: DebugBreak(); break; case 2: s_assertDisable = true; break; } } } while (0)
+#define sel_assert2(expr, txt)  { static bool s_assertDisable; if (!(expr) && !s_assertDisable) { switch (FUN_0047d980(txt, __FILE__, __LINE__, 1, 1)) { case 0: DebugBreak(); break; case 2: s_assertDisable = true; break; } } }
 void FUN_00471670()
 {
     int num = 0;

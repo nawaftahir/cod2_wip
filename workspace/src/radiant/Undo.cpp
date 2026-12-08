@@ -101,7 +101,7 @@ extern entity_t entities;
 
 // level-1 assert: retail passes 1 as the fourth argument
 #define assert1(expr) \
-	do { \
+	 { \
 		static bool s_assertDisable; \
 		if ( !(expr) && !s_assertDisable ) \
 		{ \
@@ -115,7 +115,7 @@ extern entity_t entities;
 				break; \
 			} \
 		} \
-	} while ( 0 )
+	}
 
 char *va(const char *format, ...);
 void Sys_Printf(const char *text, ...);

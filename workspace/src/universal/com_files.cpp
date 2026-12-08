@@ -9,7 +9,7 @@
 #define PATH_SEP '\\'
 
 #define iassert(expr) \
-	do { \
+	 { \
 		static bool s_assertDisable; \
 		if ( !(expr) && !s_assertDisable ) \
 		{ \
@@ -19,7 +19,7 @@
 			case 2: s_assertDisable = true; break; \
 			} \
 		} \
-	} while ( 0 )
+	}
 #line 28
 extern dvar_t *com_sv_running;
 

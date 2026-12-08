@@ -104,11 +104,11 @@ struct brushDef_t
 // from entity.cpp
 char *ValueForKey(epair_t *&e, const char *key);
 int FUN_0047d980(const char *expr, const char *file, int line, int type, int skip);
-#define map_assert2(expr) do { static bool s_assertDisable; if (!(expr) && !s_assertDisable) { switch (FUN_0047d980(#expr, __FILE__, __LINE__, 1, 1)) { case 0: DebugBreak(); break; case 2: s_assertDisable = true; break; } } } while (0)
+#define map_assert2(expr)  { static bool s_assertDisable; if (!(expr) && !s_assertDisable) { switch (FUN_0047d980(#expr, __FILE__, __LINE__, 1, 1)) { case 0: DebugBreak(); break; case 2: s_assertDisable = true; break; } } }
 #define ECLASS_PREFAB 0x10
 void FUN_00464c20(entityInst_t *inst);
 extern void (__cdecl *dword_0059c490)(void *);
-#define map_assert1(expr) do { static bool s_assertDisable; if (!(expr) && !s_assertDisable) { switch (FUN_0047d980(#expr, __FILE__, __LINE__, 0, 1)) { case 0: DebugBreak(); break; case 2: s_assertDisable = true; break; } } } while (0)
+#define map_assert1(expr)  { static bool s_assertDisable; if (!(expr) && !s_assertDisable) { switch (FUN_0047d980(#expr, __FILE__, __LINE__, 0, 1)) { case 0: DebugBreak(); break; case 2: s_assertDisable = true; break; } } }
 bool FUN_00465e10(entity_t *ent, const char *key, const char *value);
 void Sys_Printf(const char *fmt, ...);
 
@@ -503,7 +503,7 @@ void FUN_0045e0b0(brushdef_t *b);
 void FUN_0041e160(const char *msg);
 void Map_New(void);
 void ConvertDOSToUnixName(char *dst, const char *src);
-#define map_assert1_txt(expr, text) do { static bool s_assertDisable; if (!(expr) && !s_assertDisable) { switch (FUN_0047d980(text, __FILE__, __LINE__, 0, 1)) { case 0: DebugBreak(); break; case 2: s_assertDisable = true; break; } } } while (0)
+#define map_assert1_txt(expr, text)  { static bool s_assertDisable; if (!(expr) && !s_assertDisable) { switch (FUN_0047d980(text, __FILE__, __LINE__, 0, 1)) { case 0: DebugBreak(); break; case 2: s_assertDisable = true; break; } } }
 void Map_LoadFile(const char *filename)
 {
 	char temp[1024];

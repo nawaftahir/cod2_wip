@@ -540,7 +540,7 @@ int DObjSkelIsBoneUpToDate(DObj_s *obj, int boneIndex)
 
 // asserts whose retail text is the field name, not the C++ spelling used here
 #define assertText(cond, text) \
-	do { \
+	 { \
 		static bool s_assertDisable; \
 		if ( !(cond) && !s_assertDisable ) \
 		{ \
@@ -550,7 +550,7 @@ int DObjSkelIsBoneUpToDate(DObj_s *obj, int boneIndex)
 			case 2: s_assertDisable = true; break; \
 			} \
 		} \
-	} while ( 0 )
+	}
 
 #define ASSERT_CHILD_QUAT_OK() \
 	assert(!IS_NAN((childMat->quat)[0]) && !IS_NAN((childMat->quat)[1]) && !IS_NAN((childMat->quat)[2]) && !IS_NAN((childMat->quat)[3]))

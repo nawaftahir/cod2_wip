@@ -29,7 +29,7 @@ void TextureAxisFromPlane(const vec3_t normal, vec3_t xv, vec3_t yv)
 }
 float SnapFloatToGrid(float value, float granularity, float epsilon);
 #define iassert(expr) \
-	do { \
+	 { \
 		static bool s_assertDisable; \
 		if ( !(expr) && !s_assertDisable ) \
 		{ \
@@ -39,7 +39,7 @@ float SnapFloatToGrid(float value, float granularity, float epsilon);
 			case 2: s_assertDisable = true; break; \
 			} \
 		} \
-	} while ( 0 )
+	}
 
 void TextureVecsForNormal(const vec3_t normal, vec3_t xv, vec3_t yv, int *s, int *t)
 {

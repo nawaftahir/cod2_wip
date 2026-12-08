@@ -10,7 +10,7 @@
 #include "../universal/com_math.h"
 
 // retail level-1 assert without a message (same shape as brush.cpp)
-#define assert1(expr) do { static bool s_assertDisable; if (!(expr) && !s_assertDisable) { switch (FUN_0047d980(#expr, __FILE__, __LINE__, 1, 1)) { case 0: DebugBreak(); break; case 2: s_assertDisable = true; break; } } } while (0)
+#define assert1(expr)  { static bool s_assertDisable; if (!(expr) && !s_assertDisable) { switch (FUN_0047d980(#expr, __FILE__, __LINE__, 1, 1)) { case 0: DebugBreak(); break; case 2: s_assertDisable = true; break; } } }
 
 void Error(const char *error, ...);
 void FUN_0047a760(const char *error, ...);

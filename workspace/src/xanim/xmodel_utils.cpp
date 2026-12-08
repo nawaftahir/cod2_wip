@@ -11,7 +11,7 @@ int FUN_0047d980(const char *expr, const char *file, int line, int type, int ski
 const char *SL_ConvertToString(unsigned int stringValue);
 
 #define Assert(expr) \
-    do { \
+    { \
         static char s_assertDisable; \
         if (!(expr) && !s_assertDisable) { \
             switch (FUN_0047d980(#expr, "\\trees\\cod2src\\src\\xanim\\xmodel_utils.cpp", __LINE__, 0, 1)) { \
@@ -23,10 +23,10 @@ const char *SL_ConvertToString(unsigned int stringValue);
                 break; \
             } \
         } \
-    } while (0)
+    }
 
 #define AssertAt(expr, line) \
-    do { \
+    { \
         static char s_assertDisable; \
         if (!(expr) && !s_assertDisable) { \
             switch (FUN_0047d980(#expr, "\\trees\\cod2src\\src\\xanim\\xmodel_utils.cpp", line, 0, 1)) { \
@@ -38,10 +38,10 @@ const char *SL_ConvertToString(unsigned int stringValue);
                 break; \
             } \
         } \
-    } while (0)
+    }
 
 #define AssertMsgAt(expr, fmt, a1, a2, line) \
-    do { \
+    { \
         static char s_assertDisable; \
         if (!(expr) && !s_assertDisable) { \
             switch (FUN_0047d980(va("%s\n\t%s", #expr, va(fmt, a1, a2)), "\\trees\\cod2src\\src\\xanim\\xmodel_utils.cpp", line, 0, 1)) { \
@@ -53,7 +53,7 @@ const char *SL_ConvertToString(unsigned int stringValue);
                 break; \
             } \
         } \
-    } while (0)
+    }
 
 #define MAX_LODS 4
 

@@ -150,7 +150,7 @@ extern char *va(const char *format, ...);
 extern void FUN_00458af0(brushdef_t *def);
 void FUN_00467240(brushdef_t *b);
 extern void FUN_00457bd0(brushdef_t *b);
-#define assert1(expr) do { static bool s_assertDisable; if (!(expr) && !s_assertDisable) { switch (FUN_0047d980(#expr, __FILE__, __LINE__, 1, 1)) { case 0: DebugBreak(); break; case 2: s_assertDisable = true; break; } } } while (0)
+#define assert1(expr)  { static bool s_assertDisable; if (!(expr) && !s_assertDisable) { switch (FUN_0047d980(#expr, __FILE__, __LINE__, 1, 1)) { case 0: DebugBreak(); break; case 2: s_assertDisable = true; break; } } }
 extern void (__cdecl *dword_0059c490)(void *);
 extern void Brush_Free(brush_t *b);
 void FUN_004678c0(entityInst_t *e);

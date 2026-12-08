@@ -69,7 +69,7 @@ extern char *ValueForKey(epair_t *&e, const char *key);
 extern void FUN_00465bf0(entity_t *e, const char *key, const char *value);
 struct patchMesh_t { void *def; };
 struct patch_t { patchMesh_t *def; short pad_04; unsigned char selected; };
-#define brush_assert1(expr) do { static bool s_assertDisable; if (!(expr) && !s_assertDisable) { switch (FUN_0047d980(#expr, __FILE__, __LINE__, 1, 1)) { case 0: DebugBreak(); break; case 2: s_assertDisable = true; break; } } } while (0)
+#define brush_assert1(expr)  { static bool s_assertDisable; if (!(expr) && !s_assertDisable) { switch (FUN_0047d980(#expr, __FILE__, __LINE__, 1, 1)) { case 0: DebugBreak(); break; case 2: s_assertDisable = true; break; } } }
 static const float brush_colorWhite[4] = { 1.0f, 1.0f, 1.0f, 1.0f };
 struct qtexture_s;
 extern qtexture_s *__fastcall FUN_00440840(char *name);

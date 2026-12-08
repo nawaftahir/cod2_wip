@@ -1099,7 +1099,7 @@ void CXYWnd::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags)
 
 // retail assert with the first flag set (CreateEntityFromName)
 #define xy_assert1(expr) \
-    do { \
+    { \
         static bool s_assertDisable; \
         if (!(expr) && !s_assertDisable) \
         { \
@@ -1113,7 +1113,7 @@ void CXYWnd::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags)
                 break; \
             } \
         } \
-    } while (0)
+    }
 
 struct entity_t;
 struct texdef_t;

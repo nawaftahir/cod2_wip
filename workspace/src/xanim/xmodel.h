@@ -90,7 +90,7 @@ struct DObjAnimMat *XModelGetBasePose(const XModel *model);
 char *XModelGetBasePoseOffset(const XModel *model, int skelMatBoneOffset);
 
 #define AssertMsg(expr, fmt, a1, a2) \
-    do { \
+     { \
         static char s_assertDisable; \
         if (!(expr) && !s_assertDisable) { \
             switch (AssertFailed(va("%s\n\t%s", #expr, va(fmt, a1, a2)), __FILE__, __LINE__, 0, 1)) { \
@@ -102,4 +102,4 @@ char *XModelGetBasePoseOffset(const XModel *model, int skelMatBoneOffset);
                 break; \
             } \
         } \
-    } while (0)
+    }
