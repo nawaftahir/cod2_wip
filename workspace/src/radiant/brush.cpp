@@ -16,7 +16,7 @@ struct face_t { vec3_t planepts[3]; texdef_t texdef[2]; texdef_t lmTexdef; int c
 struct entity_t; struct epair_t; struct brushdef_t; struct entityList_t { entityList_t *prev; entityList_t *next; brushdef_t *oprev; brushdef_t *onext; }; struct entModel_t { unsigned char pad_00[8]; entityList_t entities; }; struct patchMesh_t; struct patch_t; struct faceRender_t { void *matHandle; int vertCount; void *vertHandle; };
 struct brushdef_t { brushdef_t *oprev; brushdef_t *onext; entity_t *owner; int pad_0c[4]; int refCount; vec3_t mins; vec3_t maxs; int faceCount; face_t *faces; bool modelFailed; char pad_41; short version; patchMesh_t *patch; };
 struct brush_t { brush_t *prev; brush_t *next; entity_t *owner; brush_t *ownerNext; brush_t *ownerPrev; brushdef_t *def; int faceCount; faceRender_t *faces; patch_t *patch; short version; unsigned char field_26; unsigned char pad_27; };
-struct qeglobals_t { unsigned char pad0[0x18]; int d_gridsize; unsigned char pad1[0x6c060]; int activeMaterial; unsigned char pad2[0xaf4]; int d_exclude; unsigned char pad3[0x24]; int d_select_mode; unsigned char pad4[0x20]; int d_parsed_brushes; };
+struct qeglobals_t { unsigned char pad0[0x18]; int d_gridsize; unsigned char pad1[0x8054]; int d_num_move_points; float *d_move_points[4096]; unsigned char pad1b[0x60008]; int activeMaterial; unsigned char pad2[0xaf4]; int d_exclude; unsigned char pad3[0x24]; int d_select_mode; unsigned char pad4[0x20]; int d_parsed_brushes; };
 struct orientation_t { vec3_t origin; vec3_t axis[3]; };
 #define CrossProduct(a,b,c) ((c)[0]=(a)[1]*(b)[2]-(a)[2]*(b)[1],(c)[1]=(a)[2]*(b)[0]-(a)[0]*(b)[2],(c)[2]=(a)[0]*(b)[1]-(a)[1]*(b)[0])
 extern qeglobals_t g_qeglobals;
@@ -2063,16 +2063,14 @@ bool FUN_004599b0(vec3_t p1, vec3_t p2, face_t *f)
 
 int FUN_00459aa0(float *f)
 {
-    int *count = (int *)((char *)&g_qeglobals + 0x8070);
-    float **points = (float **)((char *)&g_qeglobals + 0x8074);
-    if (*count == 0x1000)
+    if (g_qeglobals.d_num_move_points == 4096)
         return false;
-    for (int i = 0; i < *count; i++)
+    for (int i = 0; i < g_qeglobals.d_num_move_points; i++)
     {
-        if (points[i] == f)
+        if (g_qeglobals.d_move_points[i] == f)
             return false;
     }
-    points[(*count)++] = f;
+    g_qeglobals.d_move_points[g_qeglobals.d_num_move_points++] = f;
     return true;
 }
 
@@ -2083,11 +2081,15 @@ void FUN_00459ae0(brushdef_t *b, face_t *f, bool shear)
 {
     int i, j;
     float d;
+    face_t *f2;
     if (((entity_t *)b->owner)->eclass->fixedsize)
         return;
     int c = 0;
     for (i = 0; i < 3; i++)
-        c += FUN_00459aa0(f->planepts[i]);
+    {
+        float *pt = f->planepts[i];
+        c += FUN_00459aa0(pt);
+    }
     if (c == 0)
         return;
     // select all the planes that have the same points
@@ -2098,7 +2100,7 @@ void FUN_00459ae0(brushdef_t *b, face_t *f, bool shear)
             continue;
         for (j = 0; j < def2->faceCount; j++)
         {
-            face_t *f2 = &def2->faces[j];
+            f2 = &def2->faces[j];
             for (i = 0; i < 3; i++)
             {
                 const float *n = f->plane.normal;
@@ -2117,7 +2119,7 @@ void FUN_00459ae0(brushdef_t *b, face_t *f, bool shear)
         return;
     for (j = 0; j < b->faceCount; j++)
     {
-        face_t *f2 = &b->faces[j];
+        f2 = &b->faces[j];
         if (f2 == f)
             continue;
         winding_t *w = FUN_00455800(b, f2);
@@ -3419,12 +3421,8 @@ void FUN_0045e1a0(brushdef_t *b, const vec3_t move, bool bSnap)
     {
         f = &b->faces[i];
         FUN_00454b70(f, st);
-        j = 0;
-        do
-        {
-            float *pt = f->planepts[j];
-            VectorAdd(move, pt, pt);
-        } while (++j < 3);
+        for (j = 0; j < 3; j++)
+            VectorAdd(f->planepts[j], move, f->planepts[j]);
         FUN_00454c80(f, st, lock);
     }
     FUN_004559f0(b, bSnap, true);
@@ -3434,9 +3432,10 @@ void FUN_0045e1a0(brushdef_t *b, const vec3_t move, bool bSnap)
 
     if (b->patch)
         FUN_0042ea50(b->patch, move);
-    if (b->owner->eclass->fixedsize)
+    entity_t *owner = b->owner;
+    if (owner->eclass->fixedsize)
     {
-        VectorAdd(b->owner->origin, move, b->owner->origin);
+        VectorAdd(owner->origin, move, owner->origin);
         b->owner->field_68++;
     }
 }

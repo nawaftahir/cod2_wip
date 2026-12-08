@@ -1893,6 +1893,7 @@ addr	size	source	symbol	name	tag
 0x00459920	144	src/radiant/brush.cpp	?FUN_00459920@@YAXPAUbrushdef_t@@H@Z	FUN_00459920	UNNAMED
 0x004599b0	233	src/radiant/brush.cpp	?FUN_004599b0@@YA_NQAM0PAUface_t@@@Z	FUN_004599b0	UNNAMED
 0x00459aa0	56	src/radiant/brush.cpp	?FUN_00459aa0@@YAHPAM@Z	FUN_00459aa0	UNNAMED
+0x00459ae0	1346	src/radiant/brush.cpp	?FUN_00459ae0@@YAXPAUbrushdef_t@@PAUface_t@@_N@Z	FUN_00459ae0	UNNAMED
 0x0045a030	278	src/radiant/brush.cpp	?FUN_0045a030@@YAXPAUbrushdef_t@@QBM1_N@Z	FUN_0045a030	UNNAMED
 0x0045a150	201	src/radiant/brush.cpp	?FUN_0045a150@@YAHPAUbrushdef_t@@PBHQBMHPAX3@Z	FUN_0045a150	SUPPORTED
 0x0045a220	991	src/radiant/brush.cpp	?FUN_0045a220@@YAXPAUbrushdef_t@@_N@Z	FUN_0045a220	UNNAMED
@@ -1923,6 +1924,7 @@ addr	size	source	symbol	name	tag
 0x0045def0	372	src/radiant/brush.cpp	?FUN_0045def0@@YAXPAHPAUface_t@@PBI0HPAGHPAY03MPAY02MPAIPAY01M@Z	FUN_0045def0	UNNAMED
 0x0045e070	63	src/radiant/brush.cpp	?FUN_0045e070@@YAXPAUentityList_t@@@Z	FUN_0045e070	SUPPORTED
 0x0045e0b0	228	src/radiant/brush.cpp	?FUN_0045e0b0@@YAXPAUbrushdef_t@@@Z	FUN_0045e0b0	UNNAMED
+0x0045e1a0	275	src/radiant/brush.cpp	?FUN_0045e1a0@@YAXPAUbrushdef_t@@QBM_N@Z	FUN_0045e1a0	UNNAMED
 0x0045e2c0	171	src/radiant/brush.cpp	?FUN_0045e2c0@@YAXPAUbrushdef_t@@@Z	FUN_0045e2c0	UNNAMED
 0x0045e370	765	src/radiant/brush.cpp	?Brush_MakeSidedCone@@YAXH@Z	Brush_MakeSidedCone	SUPPORTED
 0x0045e670	1360	src/radiant/brush.cpp	?Brush_MakeSidedSphere@@YAXH@Z	Brush_MakeSidedSphere	SUPPORTED
