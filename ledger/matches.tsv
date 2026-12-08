@@ -2129,6 +2129,7 @@ addr	size	source	symbol	name	tag
 0x0046f2c0	367	src/radiant/select.cpp	?FUN_0046f2c0@@YAXPAUbrush_t@@@Z	FUN_0046f2c0	SUPPORTED
 0x0046f430	188	src/radiant/select.cpp	?FUN_0046f430@@YAXPAUbrush_t@@@Z	FUN_0046f430	SUPPORTED
 0x0046f4f0	438	src/radiant/select.cpp	?FUN_0046f4f0@@YAXXZ	FUN_0046f4f0	PINNED
+0x0046f6b0	1146	src/radiant/select.cpp	?FUN_0046f6b0@@YAXPBM0H@Z	FUN_0046f6b0	UNNAMED
 0x0046fb30	172	src/radiant/select.cpp	?FUN_0046fb30@@YAXXZ	FUN_0046fb30	UNNAMED
 0x0046fbe0	355	src/radiant/select.cpp	?FUN_0046fbe0@@YAX_N@Z	FUN_0046fbe0	SUPPORTED
 0x0046fd50	252	src/radiant/select.cpp	?FUN_0046fd50@@YAXPAM_N@Z	FUN_0046fd50	UNNAMED
