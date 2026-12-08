@@ -1574,7 +1574,8 @@ void FUN_0044c620(int left, int top, int right, int bottom, float *out)
     {
         VectorSubtract(origin[i], origin[(i + 3) & 3], edge);
         Vec3Cross(edge, dir, planes[i].normal);
-        planes[i].dist = DotProduct(origin[i], planes[i].normal);
+        const float *normal = planes[i].normal;
+        planes[i].dist = origin[i][0] * normal[0] + origin[i][1] * normal[1] + origin[i][2] * normal[2];
         planes[i].type = -1;
     }
 }
