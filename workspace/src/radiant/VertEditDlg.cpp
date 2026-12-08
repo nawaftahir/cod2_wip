@@ -246,6 +246,7 @@ static int FindMovePoint(PatchControl *c)
     return -1;
 }
 
+int FUN_00429df0(PatchControl *v);
 static void BracketPatch(patchMesh_t *p)
 {
     if (!p->field_382e)
@@ -572,7 +573,7 @@ void CVertEditDlg::FUN_00447690()
                 PatchControl *c = &p->ctrl[col][row];
                 if (c->flags_34 & 2)
                     continue;
-                if (FindMovePoint(c) < 0)
+                if (FUN_00429df0(c) < 0)
                     continue;
                 m_rgb.r = p->ctrl[col][row].color_28[2];
                 m_rgb.g = p->ctrl[col][row].color_28[1];

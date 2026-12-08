@@ -739,6 +739,9 @@ float fDiff(float f1, float f2)
 }
 
 // 0x0044a2f0: Q3Radiant CXYWnd::OnMouseMove.
+void Sys_GetCursorPos(int *x, int *y);
+void Sys_SetCursorPos(int x, int y);
+
 void CXYWnd::OnMouseMove(UINT nFlags, CPoint point)
 {
     m_ptDown.x = 0;
@@ -763,9 +766,9 @@ void CXYWnd::OnMouseMove(UINT nFlags, CPoint point)
                 dy = m_nHeight - point.y;
             point.x += dx;
             point.y += dy;
-            CPoint cursor;
-            GetCursorPos(&cursor);
-            SetCursorPos(cursor.x + dx, cursor.y + dy);
+            int x, y;
+            Sys_GetCursorPos(&x, &y);
+            Sys_SetCursorPos(x + dx, y + dy);
         }
         if (point.x < 32.0f)
             m_ptDragAdj.x = (int)(32.0f - point.x);
@@ -2100,7 +2103,7 @@ void CXYWnd::XY_DrawGrid()
     right[nDim2] = -1.0f / m_fScale;
     VectorClear(up);
     up[nDim1] = -1.0f / m_fScale;
-    pos[nDim2] = h + m_vOrigin[nDim2] - 1.0f / m_fScale;
+    pos[nDim2] = (float)(h + m_vOrigin[nDim2] - 1.0f / m_fScale);
     pos[nDim3] = 0;
     for (x = xb; x < xe; x += (float)step)
     {
@@ -2114,7 +2117,7 @@ void CXYWnd::XY_DrawGrid()
     right[nDim1] = 1.0f / m_fScale;
     VectorClear(up);
     up[nDim2] = -1.0f / m_fScale;
-    pos[nDim1] = m_vOrigin[nDim1] - w + 1.0f / m_fScale;
+    pos[nDim1] = (float)(m_vOrigin[nDim1] - w + 1.0f / m_fScale);
     pos[nDim3] = 0;
     for (y = yb; y < ye; y += (float)step)
     {
@@ -2322,21 +2325,21 @@ void CXYWnd::DrawCameraIcon()
         d1 = 0;
         d2 = 1;
         cam = reinterpret_cast<CMainFrameCamProjection *>(g_pParentWnd)->m_pCamWnd;
-        a = (cam->m_Camera.angles[1] + 45.0f) * 0.017453292f;
+        a = (float)((cam->m_Camera.angles[1] + 45.0f) * 0.017453292f);
     }
     else if (m_nViewType == YZ)
     {
         d1 = 1;
         d2 = 2;
         cam = reinterpret_cast<CMainFrameCamProjection *>(g_pParentWnd)->m_pCamWnd;
-        a = (cam->m_Camera.angles[0] + 45.0f) * 0.017453292f;
+        a = (float)((cam->m_Camera.angles[0] + 45.0f) * 0.017453292f);
     }
     else
     {
         d1 = 0;
         d2 = 2;
         cam = reinterpret_cast<CMainFrameCamProjection *>(g_pParentWnd)->m_pCamWnd;
-        a = (cam->m_Camera.angles[0] + 45.0f) * 0.017453292f;
+        a = (float)((cam->m_Camera.angles[0] + 45.0f) * 0.017453292f);
     }
     VectorCopy(cam->m_Camera.origin, org);
     org[3 - d1 - d2] = 131072.0f;
@@ -3612,36 +3615,36 @@ void CXYWnd::XY_Draw()
     if (dword_011298ec == (void *)FUN_0044c620 && (DAT_011298b0 == 5 || DAT_011298b0 == 14 || DAT_011298b0 == 15
         || DAT_011298b0 == 16 || DAT_011298b0 == 17))
     {
-        int x1, x2, y1, y2;
+        int x[2], y[2];
         if (dword_011298dc < dword_011298e0)
         {
-            x1 = dword_011298dc;
-            x2 = dword_011298e0;
+            x[0] = dword_011298dc;
+            x[1] = dword_011298e0;
         }
         else
         {
-            x1 = dword_011298e0;
-            x2 = dword_011298dc;
+            x[0] = dword_011298e0;
+            x[1] = dword_011298dc;
         }
         if (dword_011298e4 < dword_011298e8)
         {
-            y1 = dword_011298e4;
-            y2 = dword_011298e8;
+            y[0] = dword_011298e4;
+            y[1] = dword_011298e8;
         }
         else
         {
-            y1 = dword_011298e8;
-            y2 = dword_011298e4;
+            y[0] = dword_011298e8;
+            y[1] = dword_011298e4;
         }
         float p1[3], p2[3];
-        XY_ToPoint(x1, y1, p1);
+        XY_ToPoint(x[0], y[0], p1);
         if (m_nViewType == XY)
             p1[2] = 131072.0f;
         else if (m_nViewType == YZ)
             p1[0] = 131072.0f;
         else
             p1[1] = 131072.0f;
-        XY_ToPoint(x2, y2, p2);
+        XY_ToPoint(x[1], y[1], p2);
         if (m_nViewType == XY)
             p2[2] = 131072.0f;
         else if (m_nViewType == YZ)
