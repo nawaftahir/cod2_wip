@@ -266,3 +266,4 @@
 0x0045e1a0	lane-a	2026-12-09	98%: 12 VectorAdd/pointer forms of the planepts loop, 43-98%.
 0x004623e0	lane-a	2026-12-09	98 raw, 100 shape, 894/893: one scratch pick off in the last if. `bool rect = mode == 5 || IsPatchSelectMode2(mode)` gives the retail registers and size but swaps the two end blocks (97%).
 0x00474230	lane-a	2026-12-09	98 raw, 784/782: retail folds faces into `add esi,[eax+0x3c]` after the pushes of the 0x45ebf0 call, ours loads it to ebx first. 12 forms of the face argument: no gain.
+0x0046ff10	l34f	2026-12-09	Retested with 0x4168c0, 0x4884a0 and the 0x4559f0 wrapper merged: still one alignment level short (97%, frame 0x18 vs 0x1c). A callee of 0x4597f0 or 0x45a220 is one level higher in retail.

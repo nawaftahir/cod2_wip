@@ -76,3 +76,5 @@ Added 12-09 (lane-c, Pmesh):
 - Nest a call used once as an argument instead of naming its result: one local less flips fadd orders and stack slots (4348e0 88% to 99%).
 - A flag byte in the g_qeglobals range as a `bool` member, not an extern: 42a890 54% to exact, 434690 78% to 99%.
 - **FUN_004559f0(b, snap, markMap) is the rebuild wrapper**: call it, never write 45a220 + SetupVertexSelection + Sys_MarkMapModified + version++ out. Stack alignment levels count source call sites, so written-out bodies raise them (4884a0).
+- `bool found` set in the search loop, then `if (found)` after it (46f6b0). One `const float *normal = f->plane.normal` for both the call and the dot product frees a register (460470).
+- "+4/+8 frame" and "early push" leftovers are stack alignment levels, not registers: look at call sites in the source, also in callees.
