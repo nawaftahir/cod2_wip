@@ -1678,6 +1678,7 @@ addr	size	source	symbol	name	tag
 0x0044f5d0	86	src/radiant/XYWnd.cpp	?FUN_0044f5d0@@YA_NPAUbrush_t@@@Z	FUN_0044f5d0	UNNAMED
 0x004501f0	1958	src/radiant/XYWnd.cpp	?ConnectEntitiesByTargetname@@YAXXZ	ConnectEntitiesByTargetname	SUPPORTED
 0x004509a0	994	src/radiant/XYWnd.cpp	?ConnectEntitiesByScriptLinkName@@YAXXZ	ConnectEntitiesByScriptLinkName	SUPPORTED
+0x00451230	563	src/radiant/XYWnd.cpp	?DrawLightRadiusIcon@CXYWnd@@QAEXPBMHMHPAI@Z	CXYWnd::DrawLightRadiusIcon	SUPPORTED
 0x00451470	219	src/radiant/XYWnd.cpp	?DrawLight_Radius@CXYWnd@@QAEXPAUbrush_t@@HPAI@Z	CXYWnd::DrawLight_Radius	SUPPORTED
 0x00451550	391	src/radiant/XYWnd.cpp	?DrawLight_Color@CXYWnd@@QAEXPAUbrush_t@@H@Z	CXYWnd::DrawLight_Color	SUPPORTED
 0x004516e0	561	src/radiant/XYWnd.cpp	?DrawLight_Box@CXYWnd@@QAEXPBMPAIHMMMH@Z	CXYWnd::DrawLight_Box	SUPPORTED
@@ -1696,6 +1697,7 @@ addr	size	source	symbol	name	tag
 0x00452b00	294	src/radiant/XYWnd.cpp	?PositionView@CXYWnd@@IAEXXZ	CXYWnd::PositionView	SUPPORTED
 0x00452c30	43	src/radiant/XYWnd.cpp	?FUN_00452c30@CXYWnd@@QAEXXZ	CXYWnd::FUN_00452c30	UNNAMED
 0x00452c60	51	src/radiant/XYWnd.cpp	?VectorCopyXY@CXYWnd@@QAEXQAM0@Z	CXYWnd::VectorCopyXY	SUPPORTED
+0x00452ca0	169	src/radiant/XYWnd.cpp	?SetViewType@CXYWnd@@QAEXH@Z	CXYWnd::SetViewType	SUPPORTED
 0x00452d50	30	src/radiant/XYWnd.cpp	?Redraw@CXYWnd@@QAEXI@Z	CXYWnd::Redraw	SUPPORTED
 0x00452d70	6	src/radiant/XYWnd.cpp	?RotateMode@CXYWnd@@QAE_NXZ	CXYWnd::RotateMode	SUPPORTED
 0x00452d80	6	src/radiant/XYWnd.cpp	?ScaleMode@CXYWnd@@QAE_NXZ	CXYWnd::ScaleMode	SUPPORTED

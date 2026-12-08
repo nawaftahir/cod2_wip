@@ -3179,10 +3179,10 @@ void CXYWnd::DrawLightRadiusIcon(const float *center, int width, float radius, i
     VectorAdd(axis1, center, pts[1]);
     for (int i = 0; i < segments; i++)
     {
-        VectorCopy(pts[1], pts[0]);
         float ns = cs * s + sn * c;
         cs = cs * c - sn * s;
         sn = ns;
+        VectorCopy(pts[1], pts[0]);
         VectorMA(center, sn, axis0, pts[1]);
         VectorMA(pts[1], cs, axis1, pts[1]);
         n = R_Add3DLine(verts, pts[0], pts[1], color, width, n, 0x400);
@@ -3830,10 +3830,18 @@ void CXYWnd::VectorCopyXY(float in[3], float out[3])
 }
 
 // Q3Radiant CXYWnd::SetViewType; CMainFrame+0x7a0 = current layout style (1 = QE4)
+struct CMainFrameStyle
+{
+    char pad_000[0x7a0];
+    int m_nCurrentStyle;
+
+    int CurrentStyle() { return m_nCurrentStyle; }
+};
+
 void CXYWnd::SetViewType(int n)
 {
     m_nViewType = n;
-    if (*(int *)((char *)g_pParentWnd + 0x7a0) == 1)
+    if (reinterpret_cast<CMainFrameStyle *>(g_pParentWnd)->CurrentStyle() == 1)
     {
         CString str = "YZ Side";
         if (m_nViewType == XY)
