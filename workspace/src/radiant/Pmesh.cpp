@@ -362,11 +362,11 @@ protected:
 
 void FUN_00428e20(bool bCone, bool bBevel, bool bEndcap, bool bSquare);
 
-bool FUN_00436bc0(const float *tri0, const float *org, int mode, const float *tri1, const float *pt, const float *nrm, float *outT, float *outU, float *outV);
+bool FUN_00436bc0(const float *tri0, const float *org, const float *tri1, int mode, const float *pt, const float *nrm, float *outT, float *outU, float *outV);
 void FUN_00436690();
 void TextureAxisFromPlane(const vec3_t normal, vec3_t xv, vec3_t yv);
 bool FUN_004379f0(patchMesh_t *p, float *out);
-void FUN_00438510(brush_t *pb1, brush_t *pb0, const int *a3, const int *a4, const int *a5);
+void FUN_00438510(brush_t *pb1, brush_t *pb0, int size, const int *a3, const int *a4, const int *a5);
 void Brush_Free(brush_t *b);
 struct entityInst_t; void FUN_004678c0(entityInst_t *e);
 void FUN_00432950(patchMesh_t *p);
@@ -4421,8 +4421,11 @@ void FUN_00432bb0()
 // Retail 0x00432ca0: mirror the texture coordinates of every selected patch along one axis.
 void FUN_00432ca0(bool bFlipWidth)
 {
+    vec2_t temp;
+    int i, j;
     bool bUpdate = false;
-    for (brush_t *b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
+
+    for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
     {
         if (!b->patch)
             continue;
@@ -4430,33 +4433,27 @@ void FUN_00432ca0(bool bFlipWidth)
         assert( b->patch->def == b->def->patch );
         patchMesh_t *p = b->patch->def;
         bUpdate = true;
-        if (!bFlipWidth)
+        if (bFlipWidth)
         {
-            for (int i = 0; i < p->width; i++)
+            for (i = 0; i < p->height; i++)
             {
-                for (int j = 0; j < p->height / 2; j++)
+                for (j = 0; j < p->width / 2; j++)
                 {
-                    float s = p->ctrl[i][p->height - 1 - j].st[DAT_01128d94][0];
-                    float t = p->ctrl[i][p->height - 1 - j].st[DAT_01128d94][1];
-                    p->ctrl[i][p->height - 1 - j].st[DAT_01128d94][0] = p->ctrl[i][j].st[DAT_01128d94][0];
-                    p->ctrl[i][p->height - 1 - j].st[DAT_01128d94][1] = p->ctrl[i][j].st[DAT_01128d94][1];
-                    p->ctrl[i][j].st[DAT_01128d94][0] = s;
-                    p->ctrl[i][j].st[DAT_01128d94][1] = t;
+                    Vector2Copy(p->ctrl[p->width - 1 - j][i].st[DAT_01128d94], temp);
+                    Vector2Copy(p->ctrl[j][i].st[DAT_01128d94], p->ctrl[p->width - 1 - j][i].st[DAT_01128d94]);
+                    Vector2Copy(temp, p->ctrl[j][i].st[DAT_01128d94]);
                 }
             }
         }
         else
         {
-            for (int j = 0; j < p->height; j++)
+            for (i = 0; i < p->width; i++)
             {
-                for (int i = 0; i < p->width / 2; i++)
+                for (j = 0; j < p->height / 2; j++)
                 {
-                    float s = p->ctrl[p->width - 1 - i][j].st[DAT_01128d94][0];
-                    float t = p->ctrl[p->width - 1 - i][j].st[DAT_01128d94][1];
-                    p->ctrl[p->width - 1 - i][j].st[DAT_01128d94][0] = p->ctrl[i][j].st[DAT_01128d94][0];
-                    p->ctrl[p->width - 1 - i][j].st[DAT_01128d94][1] = p->ctrl[i][j].st[DAT_01128d94][1];
-                    p->ctrl[i][j].st[DAT_01128d94][0] = s;
-                    p->ctrl[i][j].st[DAT_01128d94][1] = t;
+                    Vector2Copy(p->ctrl[i][p->height - 1 - j].st[DAT_01128d94], temp);
+                    Vector2Copy(p->ctrl[i][j].st[DAT_01128d94], p->ctrl[i][p->height - 1 - j].st[DAT_01128d94]);
+                    Vector2Copy(temp, p->ctrl[i][j].st[DAT_01128d94]);
                 }
             }
         }
@@ -4489,17 +4486,19 @@ static float PatchStepLen(const PatchControl *a, const PatchControl *b, int ax, 
 }
 
 // Retail 0x00432f60: set texture coordinates of every selected patch (mode 1 = by length, 2 = even grid).
+bool AnyPatchesSelected();
 void FUN_00432f60(float scaleS, float scaleT, int mode)
 {
-    brush_t *b = DAT_010a44b4.next;
-    while (b != &DAT_010a44b4 && !b->patch)
-        b = b->next;
-    if (b == &DAT_010a44b4)
+    int x, y, axis0, axis1;
+    float total, scale;
+    vec3_t delta;
+
+    if (!AnyPatchesSelected())
         return;
     FUN_004433b0();
     Undo_GeneralStart("Patch set texturing");
-    Undo_AddBrushList((selbrush_t *)&DAT_010a44b4);
-    for (b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
+    Undo_AddBrushList((selbrush_t *)&selected_brushes);
+    for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
     {
         if (!b->patch)
             continue;
@@ -4508,74 +4507,117 @@ void FUN_00432f60(float scaleS, float scaleT, int mode)
         patchMesh_t *p = b->patch->def;
         if (mode != 2 && (p->type_10 & 0x40))
         {
-            int ax = -1, ay = -1;
-            if (mode != 1)
+            if (mode == 1)
             {
-                brushdef_t *d = b->def;
-                float dx = d->maxs[0] - d->mins[0];
-                float dy = d->maxs[1] - d->mins[1];
-                float dz = (d->maxs[2] - d->mins[2]) * 0.5f;
-                if (!(dz >= dx) && !(dz >= dy))
+                for (y = 0; y < p->height; y++)
                 {
-                    ay = 1;
-                    ax = 0;
-                }
-                else
-                {
-                    ay = 2;
-                    ax = 0;
-                    if (!(dy < dx))
-                        ax = 1;
-                }
-            }
-            for (int y = 0; y < p->height; y++)
-            {
-                float total = 0.0f;
-                if (p->width <= 1)
-                    total = 1.0f;
-                else
-                {
-                    for (int x = 1; x < p->width; x++)
-                        total += PatchStepLen(&p->ctrl[x - 1][y], &p->ctrl[x][y], ax, ay);
+                    total = 0.0f;
+                    for (x = 1; x < p->width; x++)
+                    {
+                        VectorSubtract(p->ctrl[x][y].xyz, p->ctrl[x - 1][y].xyz, delta);
+                        total += VectorLength(delta);
+                    }
                     if (total == 0.0f)
                         total = 1.0f;
+                    scale = scaleS / total;
+                    p->ctrl[0][y].st[DAT_01128d94][0] = 0.0f;
+                    total = 0.0f;
+                    for (x = 1; x < p->width; x++)
+                    {
+                        VectorSubtract(p->ctrl[x][y].xyz, p->ctrl[x - 1][y].xyz, delta);
+                        total += VectorLength(delta);
+                        p->ctrl[x][y].st[DAT_01128d94][0] = scale * total;
+                    }
                 }
-                float scale = scaleS / total;
-                p->ctrl[0][y].st[DAT_01128d94][0] = 0.0f;
-                total = 0.0f;
-                for (int x = 1; x < p->width; x++)
+                for (x = 0; x < p->width; x++)
                 {
-                    total += PatchStepLen(&p->ctrl[x - 1][y], &p->ctrl[x][y], ax, ay);
-                    p->ctrl[x][y].st[DAT_01128d94][0] = scale * total;
-                }
-            }
-            for (int x = 0; x < p->width; x++)
-            {
-                float total = 0.0f;
-                if (p->height <= 1)
-                    total = 1.0f;
-                else
-                {
-                    for (int y = 1; y < p->height; y++)
-                        total += PatchStepLen(&p->ctrl[x][y - 1], &p->ctrl[x][y], ax, ay);
+                    total = 0.0f;
+                    for (y = 1; y < p->height; y++)
+                    {
+                        VectorSubtract(p->ctrl[x][y].xyz, p->ctrl[x][y - 1].xyz, delta);
+                        total += VectorLength(delta);
+                    }
                     if (total == 0.0f)
                         total = 1.0f;
+                    scale = scaleT / total;
+                    p->ctrl[x][0].st[DAT_01128d94][1] = 0.0f;
+                    total = 0.0f;
+                    for (y = 1; y < p->height; y++)
+                    {
+                        VectorSubtract(p->ctrl[x][y].xyz, p->ctrl[x][y - 1].xyz, delta);
+                        total += VectorLength(delta);
+                        p->ctrl[x][y].st[DAT_01128d94][1] = scale * total;
+                    }
                 }
-                float scale = scaleT / total;
-                p->ctrl[x][0].st[DAT_01128d94][1] = 0.0f;
-                total = 0.0f;
-                for (int y = 1; y < p->height; y++)
+            }
+            else
+            {
+                VectorSubtract(b->def->maxs, b->def->mins, delta);
+                delta[2] *= 0.5f;
+                if (delta[2] < delta[0] && delta[2] < delta[1])
                 {
-                    total += PatchStepLen(&p->ctrl[x][y - 1], &p->ctrl[x][y], ax, ay);
-                    p->ctrl[x][y].st[DAT_01128d94][1] = scale * total;
+                    axis0 = 0;
+                    axis1 = 1;
+                }
+                else
+                {
+                    if (delta[1] < delta[0])
+                        axis0 = 0;
+                    else
+                        axis0 = 1;
+                    axis1 = 2;
+                }
+                for (y = 0; y < p->height; y++)
+                {
+                    total = 0.0f;
+                    for (x = 1; x < p->width; x++)
+                    {
+                        float d0 = p->ctrl[x][y].xyz[axis0] - p->ctrl[x - 1][y].xyz[axis0];
+                        float d1 = p->ctrl[x][y].xyz[axis1] - p->ctrl[x - 1][y].xyz[axis1];
+                        total += (float)sqrt(d0 * d0 + d1 * d1);
+                    }
+                    if (total == 0.0f)
+                        total = 1.0f;
+                    scale = scaleS / total;
+                    p->ctrl[0][y].st[DAT_01128d94][0] = 0.0f;
+                    total = 0.0f;
+                    for (x = 1; x < p->width; x++)
+                    {
+                        float d0 = p->ctrl[x][y].xyz[axis0] - p->ctrl[x - 1][y].xyz[axis0];
+                        float d1 = p->ctrl[x][y].xyz[axis1] - p->ctrl[x - 1][y].xyz[axis1];
+                        total += (float)sqrt(d0 * d0 + d1 * d1);
+                        p->ctrl[x][y].st[DAT_01128d94][0] = scale * total;
+                    }
+                }
+                for (x = 0; x < p->width; x++)
+                {
+                    total = 0.0f;
+                    for (y = 1; y < p->height; y++)
+                    {
+                        float d0 = p->ctrl[x][y].xyz[axis0] - p->ctrl[x][y - 1].xyz[axis0];
+                        float d1 = p->ctrl[x][y].xyz[axis1] - p->ctrl[x][y - 1].xyz[axis1];
+                        total += (float)sqrt(d0 * d0 + d1 * d1);
+                    }
+                    if (total == 0.0f)
+                        total = 1.0f;
+                    scale = scaleT / total;
+                    p->ctrl[x][0].st[DAT_01128d94][1] = 0.0f;
+                    total = 0.0f;
+                    for (y = 1; y < p->height; y++)
+                    {
+                        float d0 = p->ctrl[x][y].xyz[axis0] - p->ctrl[x][y - 1].xyz[axis0];
+                        float d1 = p->ctrl[x][y].xyz[axis1] - p->ctrl[x][y - 1].xyz[axis1];
+                        total += (float)sqrt(d0 * d0 + d1 * d1);
+                        p->ctrl[x][y].st[DAT_01128d94][1] = scale * total;
+                    }
                 }
             }
         }
         else
         {
-            for (int x = 0; x < p->width; x++)
+            for (x = 0; x < p->width; x++)
             {
-                for (int y = 0; y < p->height; y++)
+                for (y = 0; y < p->height; y++)
                 {
                     p->ctrl[x][y].st[DAT_01128d94][0] = (float)x * scaleS / (float)(p->width - 1);
                     p->ctrl[x][y].st[DAT_01128d94][1] = (float)y * scaleT / (float)(p->height - 1);
@@ -4589,7 +4631,7 @@ void FUN_00432f60(float scaleS, float scaleT, int mode)
         p->cache_3824 = FUN_004267d0(p, DAT_01128d94, NULL, NULL);
         p->version++;
     }
-    FUN_00443f80((selbrush_t *)&DAT_010a44b4);
+    FUN_00443f80((selbrush_t *)&selected_brushes);
     Undo_End();
 }
 
@@ -5203,17 +5245,17 @@ void FUN_00435900(patchMesh_t *p, int row)
     }
     if (!bFirst || !bSecond)
         return;
+    int steps = iSecond - iFirst;
     for (i = 0; i < p->height; i++)
     {
         if (IndexOfMovePoint(&p->ctrl[row][i]) == -1)
             continue;
         if (p->ctrl[row][i].flags_34 & 2)
             continue;
-        float t = (float)(i - iFirst) / (float)(iSecond - iFirst);
+        float t = (float)(i - iFirst) / (float)steps;
         float f = 1.0f - t;
-        p->ctrl[row][i].xyz[0] = f * first[0] + t * second[0];
-        p->ctrl[row][i].xyz[1] = f * first[1] + t * second[1];
-        p->ctrl[row][i].xyz[2] = f * first[2] + t * second[2];
+        for (int k = 0; k < 3; k++)
+            p->ctrl[row][i].xyz[k] = f * first[k] + t * second[k];
     }
 }
 
@@ -5244,17 +5286,17 @@ void FUN_00435a80(patchMesh_t *p, int col)
     }
     if (!bFirst || !bSecond)
         return;
+    int steps = iSecond - iFirst;
     for (i = 0; i < p->width; i++)
     {
         if (IndexOfMovePoint(&p->ctrl[i][col]) == -1)
             continue;
         if (p->ctrl[i][col].flags_34 & 2)
             continue;
-        float t = (float)(i - iFirst) / (float)(iSecond - iFirst);
+        float t = (float)(i - iFirst) / (float)steps;
         float f = 1.0f - t;
-        p->ctrl[i][col].xyz[0] = f * first[0] + t * second[0];
-        p->ctrl[i][col].xyz[1] = f * first[1] + t * second[1];
-        p->ctrl[i][col].xyz[2] = f * first[2] + t * second[2];
+        for (int k = 0; k < 3; k++)
+            p->ctrl[i][col].xyz[k] = f * first[k] + t * second[k];
     }
 }
 
@@ -5658,7 +5700,7 @@ void FUN_004369b0()
 }
 
 // Retail 0x00436bc0: ray/triangle test against a plane normal; mode 1 flips the triangle winding.
-bool FUN_00436bc0(const float *tri0, const float *org, int mode, const float *tri1, const float *pt, const float *nrm, float *outT, float *outU, float *outV)
+bool FUN_00436bc0(const float *tri0, const float *org, const float *tri1, int mode, const float *pt, const float *nrm, float *outT, float *outU, float *outV)
 {
     const float *base, *v2;
     vec3_t tvec, edge1, edge2, cross;
@@ -5695,7 +5737,7 @@ bool FUN_00436bc0(const float *tri0, const float *org, int mode, const float *tr
         return false;
     Vec3Cross(tvec, edge1, cross);
     v = DotProduct(nrm, cross) * sign;
-    if (v < 0.0f || u + v > det)
+    if (v < 0.0f || v + u > det)
         return false;
     *outT = DotProduct(edge2, cross) * sign / det;
     if (outU)
@@ -5820,8 +5862,8 @@ bool FUN_00436dc0(const float *origin, const float *dir, patch_t *pm, float *dis
                 a = &mesh->verts[idx + mesh->width];
                 d = &mesh->verts[idx + mesh->width + 1];
             }
-            if ((FUN_00436bc0(c->xyz, b->xyz, 0, a->xyz, origin, dir, &t, &u, &v)
-                 || FUN_00436bc0(b->xyz, c->xyz, 0, a->xyz, origin, dir, &t, &v, &u))
+            if ((FUN_00436bc0(c->xyz, b->xyz, a->xyz, 0, origin, dir, &t, &u, &v)
+                 || FUN_00436bc0(b->xyz, c->xyz, a->xyz, 0, origin, dir, &t, &v, &u))
                 && t > 2.0f)
             {
                 hit = true;
@@ -5844,8 +5886,8 @@ bool FUN_00436dc0(const float *origin, const float *dir, patch_t *pm, float *dis
                     color[3] = a->color[3] * w + b->color[3] * u + c->color[3] * v;
                 }
             }
-            if ((FUN_00436bc0(d->xyz, c->xyz, 0, a->xyz, origin, dir, &t, &u, &v)
-                 || FUN_00436bc0(c->xyz, d->xyz, 0, a->xyz, origin, dir, &t, &v, &u))
+            if ((FUN_00436bc0(d->xyz, c->xyz, a->xyz, 0, origin, dir, &t, &u, &v)
+                 || FUN_00436bc0(c->xyz, d->xyz, a->xyz, 0, origin, dir, &t, &v, &u))
                 && t > 2.0f)
             {
                 hit = true;
@@ -6220,7 +6262,7 @@ void FUN_00438430(const patchMesh_t *p, int edge, int side, int reverse, int *co
 }
 
 // Retail 0x00438510: stitch brush pb0's patch onto the end of pb1's patch, then free pb0.
-void FUN_00438510(brush_t *pb1, brush_t *pb0, const int *a3, const int *a4, const int *a5)
+void FUN_00438510(brush_t *pb1, brush_t *pb0, int size, const int *a3, const int *a4, const int *a5)
 {
 #line 7721
     assert( pb0->patch->def == pb0->def->patch );
@@ -6308,12 +6350,13 @@ bool FUN_004388b0(brush_t *pb0, brush_t *pb1)
     patchMesh_t *pm[2];
     int startRow[2], startCol[2], colStep[2], rowStep[2], reverse[2], row[2], col[2];
     int matchReverse[2], matchSide[2], matchEdge[2];
-    int size, i;
+    int size, matchSize, i;
     bool found;
 
     pm[0] = pb0->patch->def;
     pm[1] = pb1->patch->def;
     found = false;
+    matchSize = 0;
     reverse[0] = 0;
     for (edge[0] = 0; edge[0] < 2; edge[0]++)
     {
@@ -6357,6 +6400,7 @@ bool FUN_004388b0(brush_t *pb0, brush_t *pb1)
                             }
                         }
                         found = true;
+                        matchSize = size;
                         matchEdge[0] = edge[0];
                         matchEdge[1] = edge[1];
                         matchSide[0] = side[0];
@@ -6371,7 +6415,7 @@ nextEdge:;
     }
     if (!found)
         return false;
-    FUN_00438510(pb1, pb0, matchEdge, matchSide, matchReverse);
+    FUN_00438510(pb1, pb0, matchSize, matchEdge, matchSide, matchReverse);
     return true;
 }
 
