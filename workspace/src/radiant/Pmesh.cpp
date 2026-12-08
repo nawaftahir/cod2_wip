@@ -3759,6 +3759,12 @@ void FUN_00430010(patchMesh_t *p, int index)
 }
 
 // Retail 0x00430220: insert a control column at index, halfway between its neighbours.
+static void Vec2Avg(const float *a, const float *b, float *out)
+{
+    out[0] = (a[0] + b[0]) * 0.5f;
+    out[1] = (a[1] + b[1]) * 0.5f;
+}
+
 void FUN_00430220(patchMesh_t *p, int index)
 {
     if (p->width + 1 >= 16)
@@ -3767,9 +3773,9 @@ void FUN_00430220(patchMesh_t *p, int index)
     {
         for (int w = p->width - 1; w >= index; w--)
             p->ctrl[w + 1][h] = p->ctrl[w][h];
-        Vec3Avg(p->ctrl[index - 1][h].xyz, p->ctrl[index][h].xyz, p->ctrl[index][h].xyz);
-        for (int k = 0; k < 4; k++)
-            (&p->ctrl[index][h].st[0][0])[k] = ((&p->ctrl[index - 1][h].st[0][0])[k] + (&p->ctrl[index][h].st[0][0])[k]) * 0.5f;
+        Vec3Avg(p->ctrl[index][h].xyz, p->ctrl[index - 1][h].xyz, p->ctrl[index][h].xyz);
+        for (int k = 0; k < 2; k++)
+            Vec2Avg(p->ctrl[index - 1][h].st[k], p->ctrl[index][h].st[k], p->ctrl[index][h].st[k]);
         VectorCopy(p->ctrl[index][h].xyz, g_qeglobals.d_points[g_qeglobals.d_numpoints]);
         if (g_qeglobals.d_numpoints < 0x7ff)
             g_qeglobals.d_numpoints++;
@@ -3840,9 +3846,9 @@ void FUN_00430610(patchMesh_t *p, int index)
     {
         for (int h = p->height - 1; h >= index; h--)
             p->ctrl[w][h + 1] = p->ctrl[w][h];
-        Vec3Avg(p->ctrl[w][index - 1].xyz, p->ctrl[w][index].xyz, p->ctrl[w][index].xyz);
-        for (int k = 0; k < 4; k++)
-            (&p->ctrl[w][index].st[0][0])[k] = ((&p->ctrl[w][index - 1].st[0][0])[k] + (&p->ctrl[w][index].st[0][0])[k]) * 0.5f;
+        Vec3Avg(p->ctrl[w][index].xyz, p->ctrl[w][index - 1].xyz, p->ctrl[w][index].xyz);
+        for (int k = 0; k < 2; k++)
+            Vec2Avg(p->ctrl[w][index - 1].st[k], p->ctrl[w][index].st[k], p->ctrl[w][index].st[k]);
         VectorCopy(p->ctrl[w][index].xyz, g_qeglobals.d_points[g_qeglobals.d_numpoints]);
         if (g_qeglobals.d_numpoints < 0x7ff)
             g_qeglobals.d_numpoints++;
@@ -5704,9 +5710,9 @@ void FUN_004369b0()
 // Retail 0x00436bc0: ray/triangle test against a plane normal; mode 1 flips the triangle winding.
 bool FUN_00436bc0(const float *pt, const float *nrm, const float *tri0, const float *org, const float *tri1, int mode, float *outT, float *outU, float *outV)
 {
-    const float *base;
     vec3_t tvec, edge1, edge2, pvec, qvec;
     float det, sign, u, v;
+    const float *base;
 
     if (mode == 1)
     {
@@ -5737,7 +5743,7 @@ bool FUN_00436bc0(const float *pt, const float *nrm, const float *tri0, const fl
     if (u < 0.0f || u > det)
         return false;
     Vec3Cross(tvec, edge1, qvec);
-    v = DotProduct(nrm, qvec) * sign;
+    v = DotProduct(qvec, nrm) * sign;
     if (v < 0.0f || v + u > det)
         return false;
     *outT = DotProduct(edge2, qvec) * sign / det;
@@ -5880,8 +5886,8 @@ bool FUN_00436dc0(const float *origin, const float *dir, patch_t *pm, float *dis
                         normal[2] = plane[2];
                     }
                     w = 1.0f - u - v;
-                    bestRow = i;
                     best = t;
+                    bestRow = i;
                     bestCol = j;
                     color[0] = a->color[0] * w + b->color[0] * u + c->color[0] * v;
                     color[1] = a->color[1] * w + b->color[1] * u + c->color[1] * v;
@@ -5904,13 +5910,13 @@ bool FUN_00436dc0(const float *origin, const float *dir, patch_t *pm, float *dis
                         normal[2] = plane[2];
                     }
                     w = 1.0f - u - v;
-                    bestRow = i;
                     best = t;
+                    bestRow = i;
                     bestCol = j;
-                    color[0] = a->color[0] * w + d->color[0] * u + c->color[0] * v;
-                    color[1] = a->color[1] * w + d->color[1] * u + c->color[1] * v;
-                    color[2] = a->color[2] * w + d->color[2] * u + c->color[2] * v;
-                    color[3] = a->color[3] * w + d->color[3] * u + c->color[3] * v;
+                    color[0] = a->color[0] * w + c->color[0] * u + d->color[0] * v;
+                    color[1] = a->color[1] * w + c->color[1] * u + d->color[1] * v;
+                    color[2] = a->color[2] * w + c->color[2] * u + d->color[2] * v;
+                    color[3] = a->color[3] * w + c->color[3] * u + d->color[3] * v;
                 }
             }
         }
@@ -6399,8 +6405,8 @@ bool FUN_004388b0(brush_t *pb0, brush_t *pb1)
                             if (!FUN_00439620(pm[0]->ctrl[col[0]][row[0]].xyz, pm[1]->ctrl[col[1]][row[1]].xyz))
                                 goto nextEdge;
                             col[0] += colStep[0];
-                            row[0] += rowStep[0];
                             col[1] += colStep[1];
+                            row[0] += rowStep[0];
                             row[1] += rowStep[1];
                         }
                         if (found)
