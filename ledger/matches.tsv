@@ -235,9 +235,11 @@ addr	size	source	symbol	name	tag
 0x00409bd0	6	src/radiant/dlgcamera.cpp	?GetMessageMap@CDlgCamera@@MBEPBUAFX_MSGMAP@@XZ	CDlgCamera::GetMessageMap	SUPPORTED
 0x00409be0	195	src/radiant/dlgcamera.cpp	?OnBtnAddevent@CDlgCamera@@IAEXXZ	CDlgCamera::OnBtnAddevent	SUPPORTED
 0x00409cb0	36	src/radiant/dlgcamera.cpp	??1CDlgEvent@@UAE@XZ	CDlgEvent::~CDlgEvent	SUPPORTED
+0x00409ce0	248	src/radiant/dlgcamera.cpp	?OnBtnAddtarget@CDlgCamera@@IAEXXZ	CDlgCamera::OnBtnAddtarget	SUPPORTED
 0x00409de0	1	src/radiant/dlgcamera.cpp	?FUN_00409de0@CDlgCamera@@IAEXXZ	FUN_00409de0	UNNAMED
 0x00409df0	1	src/radiant/dlgcamera.cpp	_FUN_00409df0	FUN_00409df0	UNNAMED
 0x00409e00	1	src/radiant/dlgcamera.cpp	?FUN_00409e00@CDlgCamera@@IAEXXZ	FUN_00409e00	UNNAMED
+0x00409e10	345	src/radiant/dlgcamera.cpp	?OnSelchangeComboSplines@CDlgCamera@@IAEXXZ	CDlgCamera::OnSelchangeComboSplines	SUPPORTED
 0x00409f70	1	src/radiant/dlgcamera.cpp	?FUN_00409f70@CDlgCamera@@IAEXXZ	FUN_00409f70	UNNAMED
 0x00409f80	1	src/radiant/dlgcamera.cpp	?FUN_00409f80@CDlgCamera@@IAEXXZ	FUN_00409f80	UNNAMED
 0x00409f90	1044	src/radiant/dlgcamera.cpp	?setupFromCamera@CDlgCamera@@QAEXXZ	CDlgCamera::setupFromCamera	SUPPORTED
@@ -330,6 +332,7 @@ addr	size	source	symbol	name	tag
 0x0040bad0	6	src/radiant/dlgcamera.cpp	?getPoint@idFixedPosition@@UAEPAVidVec3_t@@H@Z	idFixedPosition::getPoint	SUPPORTED
 0x0040bae0	3	src/radiant/dlgcamera.cpp	?draw@idFixedPosition@@UAEX_N@Z	idFixedPosition::draw	SUPPORTED
 0x0040baf0	15	src/radiant/dlgcamera.cpp	?init@idFixedPosition@@QAEXXZ	idFixedPosition::init	SUPPORTED
+0x0040bb70	107	src/radiant/dlgcamera.cpp	?getActiveTarget@idCameraDef@@QAEPAVidCameraPosition@@H@Z	idCameraDef::getActiveTarget	SUPPORTED
 0x0040bbe0	76	src/radiant/dlgcamera.cpp	?setActiveTarget@idCameraDef@@QAEXH@Z	idCameraDef::setActiveTarget	SUPPORTED
 0x0040bc50	4	src/radiant/dlgcamera.cpp	@FUN_0040bc50@4	FUN_0040bc50	UNNAMED
 0x0040bc60	19	src/radiant/dlgcamera.cpp	?SetCurSel@CComboBox@@QAEHH@Z	CComboBox::SetCurSel	SUPPORTED
@@ -862,6 +865,7 @@ addr	size	source	symbol	name	tag
 0x0041bd20	5	src/radiant/MainFrm.cpp	_FUN_0041bd20	FUN_0041bd20	UNNAMED
 0x0041bd30	13	src/radiant/MainFrm.cpp	_FUN_0041bd30	FUN_0041bd30	UNNAMED
 0x0041bd40	149	src/radiant/MainFrm.cpp	@FUN_0041bd40@4	FUN_0041bd40	UNNAMED
+0x0041be80	29	src/radiant/MainFrm.cpp	?FUN_0041be80@CMainFrame@@QAEXXZ	CMainFrame::FUN_0041be80	UNNAMED
 0x0041bea0	17	src/radiant/MainFrm.cpp	_FUN_0041bea0	FUN_0041bea0	UNNAMED
 0x0041bec0	16	src/radiant/MainFrm.cpp	_FUN_0041bec0	FUN_0041bec0	UNNAMED
 0x0041bed0	466	src/radiant/MainFrm.cpp	?OnSplineTest@CMainFrame@@QAEXXZ	CMainFrame::OnSplineTest	SUPPORTED

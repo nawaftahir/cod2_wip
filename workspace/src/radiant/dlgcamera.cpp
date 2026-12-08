@@ -10,7 +10,9 @@
 
 struct qeglobals_t
 {
-	unsigned char pad_00[0x8070];
+	unsigned char pad_00[0x6068];
+	int d_numpoints;
+	unsigned char pad_606c[0x8070 - 0x606c];
 	int d_num_move_points;
 	unsigned char pad_8074[0x6cba0 - 0x8074];
 	idPointListInterface *selectObject;
@@ -134,7 +136,7 @@ void CDlgCamera::OnSelchangeComboSplines()
 		FUN_0041b190(dword_01233488);
 	if (mode != 0xa && old == 0xa)
 		FUN_0042beb0();
-	DAT_010c2d7c = 0;
+	g_qeglobals.d_numpoints = 0;
 	g_qeglobals.d_num_move_points = 0;
 	int i = m_wndSplines.GetCurSel();
 	if (i > 0)
