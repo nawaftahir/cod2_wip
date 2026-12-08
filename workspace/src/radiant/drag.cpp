@@ -162,7 +162,7 @@ public:
 protected:
 	idList<int> selectedPoints;
 };
-struct qeglobals_t { unsigned char pad_00[0x18]; int d_gridsize; unsigned char pad_1c[0x24 - 0x1c]; vec3_t field_24; vec3_t field_30; unsigned char pad_3c[0x5c - 0x3c]; HWND d_hwndStatus; unsigned char pad_60[0x8070 - 0x60]; int d_num_move_points; float *d_move_points[4096]; unsigned char pad_c074[0x6cb90 - 0xc074]; vec3_t d_select_translate; int d_select_mode; idPointListInterface *selectObject; unsigned char pad_6cba4[0x6cbc8 - 0x6cba4]; int field_6cbc8; int field_6cbcc; int field_6cbd0; int field_6cbd4; };
+struct qeglobals_t { unsigned char pad_00[0x18]; int d_gridsize; unsigned char pad_1c[0x24 - 0x1c]; vec3_t field_24; vec3_t field_30; unsigned char pad_3c[0x5c - 0x3c]; HWND d_hwndStatus; unsigned char pad_60[0x8070 - 0x60]; int d_num_move_points; float *d_move_points[4096]; unsigned char pad_c074[0x6c07c - 0xc074]; int activeMaterial; unsigned char pad_6c080[0x6c094 - 0x6c080]; int d_texdef[7]; unsigned char pad_6c0b0[0x6cb90 - 0x6c0b0]; vec3_t d_select_translate; int d_select_mode; idPointListInterface *selectObject; unsigned char pad_6cba4[0x6cbc8 - 0x6cba4]; int field_6cbc8; int field_6cbcc; int field_6cbd0; int field_6cbd4; };
 class CXYWnd { public: unsigned char pad_00[0x60]; float field_60; unsigned char pad_64[0xf4 - 0x64]; int m_nViewType; void FUN_0044c5c0(int x, int y, float origin[3], float dir[3]); BOOL AreaSelectOK(); };
 class CMainFrame
 {
@@ -221,8 +221,6 @@ extern bool DAT_0112993c;
 extern bool DAT_0112993d;
 extern void (*g_pfnDragRect)(int, int, int, int, float *);
 extern int DAT_005909f8;
-extern int DAT_01128d90;
-extern int DAT_01128da8;
 extern void FUN_004433b0(void);
 extern void Undo_GeneralStart(char *operation);
 struct selbrush_t;
@@ -566,10 +564,10 @@ void Drag_Begin(int x, int y, int buttons, const float *xaxis, const float *yaxi
         assert(t.brush->version == t.brush->def->version);
         char *f = (char *)t.brush->def->faces + (t.face - t.brush->faces) * 168;
         if (t.brush->patch)
-            FUN_004379f0(t.brush->def->patch, (float *)(f + DAT_01128d90 * 28 + 36));
+            FUN_004379f0(t.brush->def->patch, (float *)(f + g_qeglobals.activeMaterial * 28 + 36));
 #line 430
         assert((t.brush->patch == NULL && t.brush->def->patch == NULL) || (t.brush->patch->def == t.brush->def->patch));
-        FUN_00441a40(t.brush->patch ? (TexExtra *)t.brush->patch->def : NULL, (TexDef *)(f + DAT_01128d90 * 28 + 36));
+        FUN_00441a40(t.brush->patch ? (TexExtra *)t.brush->patch->def : NULL, (TexDef *)(f + g_qeglobals.activeMaterial * 28 + 36));
         FUN_0043e400();
         UpdatePatchInspector();
         }
@@ -590,7 +588,7 @@ void Drag_Begin(int x, int y, int buttons, const float *xaxis, const float *yaxi
             Sys_Printf("Can't change an entity texture\n");
             return;
         }
-        FUN_004597f0(t.brush->def, (const texdef_t *)&DAT_01128da8, 1, 1, false);
+        FUN_004597f0(t.brush->def, (const texdef_t *)g_qeglobals.d_texdef, 1, 1, false);
         g_nUpdateBits = -1;
         return;
     }
@@ -608,13 +606,13 @@ void Drag_Begin(int x, int y, int buttons, const float *xaxis, const float *yaxi
             return;
         }
         if (t.brush->patch)
-            FUN_004597f0(t.brush->def, (const texdef_t *)&DAT_01128da8, 1, 0, false);
+            FUN_004597f0(t.brush->def, (const texdef_t *)g_qeglobals.d_texdef, 1, 0, false);
         else
         {
 #line 493
             assert(t.face - t.brush->faces >= 0 && t.face - t.brush->faces < t.brush->faceCount && t.face == &t.brush->faces[t.face - t.brush->faces]);
             assert(t.brush->version == t.brush->def->version);
-            FUN_004593c0(t.brush->def, (face_t *)((char *)t.brush->def->faces + (t.face - t.brush->faces) * 168), (const texdef_t *)&DAT_01128da8);
+            FUN_004593c0(t.brush->def, (face_t *)((char *)t.brush->def->faces + (t.face - t.brush->faces) * 168), (const texdef_t *)g_qeglobals.d_texdef);
             FUN_004559f0(t.brush->def, true, true);
         }
         g_nUpdateBits = -1;
@@ -637,8 +635,7 @@ void Drag_Begin(int x, int y, int buttons, const float *xaxis, const float *yaxi
         if (t.brush->patch)
         {
             patchMesh_t *p = t.brush->patch->def;
-            int *image = &p->field_18[DAT_01128d90];
-            *image = DAT_01128da8;
+            p->field_18[g_qeglobals.activeMaterial] = g_qeglobals.d_texdef[0];
             p->version++;
             if (g_PatchDialog.GetSafeHwnd())
                 g_PatchDialog.GetPatchInfo();
@@ -648,7 +645,7 @@ void Drag_Begin(int x, int y, int buttons, const float *xaxis, const float *yaxi
 #line 524
             assert(t.face - t.brush->faces >= 0 && t.face - t.brush->faces < t.brush->faceCount && t.face == &t.brush->faces[t.face - t.brush->faces]);
             assert(t.brush->version == t.brush->def->version);
-            FUN_00459430(t.brush->def, (face_t *)((char *)t.brush->def->faces + (t.face - t.brush->faces) * 168), (radmat_t *)DAT_01128da8);
+            FUN_00459430(t.brush->def, (face_t *)((char *)t.brush->def->faces + (t.face - t.brush->faces) * 168), (radmat_t *)g_qeglobals.d_texdef[0]);
         }
         g_nUpdateBits = -1;
     }

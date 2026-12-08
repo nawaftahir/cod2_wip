@@ -1852,6 +1852,7 @@ addr	size	source	symbol	name	tag
 0x00460700	411	src/radiant/csg.cpp	?FUN_00460700@@YAXXZ	FUN_00460700	UNNAMED
 0x004608a0	309	src/radiant/drag.cpp	?AxializeVector@@YAXPAM@Z	AxializeVector	SUPPORTED
 0x004609e0	1523	src/radiant/drag.cpp	?Drag_Setup@@YAXHHHPBM000@Z	Drag_Setup	SUPPORTED
+0x00460fe0	2516	src/radiant/drag.cpp	?Drag_Begin@@YAXHHHPBM000P6AXHHHHPAM@Z@Z	Drag_Begin	SUPPORTED
 0x00462b10	175	src/radiant/drag.cpp	?Resize@?$idList@H@@QAEXH@Z	idList<int>::Resize	SUPPORTED
 0x00462bc0	46	src/radiant/drag.cpp	?Find@?$idList@H@@QAEPAHABHPAH@Z	idList<int>::Find	SUPPORTED
 0x00462bf0	201	src/radiant/drag.cpp	?RemoveIndex@?$idList@H@@QAE_NH@Z	idList<int>::RemoveIndex	SUPPORTED
@@ -2020,6 +2021,7 @@ addr	size	source	symbol	name	tag
 0x0046cc60	694	src/radiant/qe3.cpp	?Map_Snapshot@@YAXXZ	Map_Snapshot	SUPPORTED
 0x0046cf20	396	src/radiant/qe3.cpp	?QE_CheckAutoSave@@YAXXZ	QE_CheckAutoSave	SUPPORTED
 0x0046d0f0	159	src/radiant/qe3.cpp	?FUN_0046d0f0@@YAXPBD0@Z	FUN_0046d0f0	UNNAMED
+0x0046d190	503	src/radiant/qe3.cpp	?FUN_0046d190@@YAXPBD@Z	FUN_0046d190	UNNAMED
 0x0046d390	54	src/radiant/qe3.cpp	?FUN_0046d390@@YAXXZ	FUN_0046d390	UNNAMED
 0x0046d680	136	src/radiant/qe3.cpp	?FUN_0046d680@@YAHPBD@Z	FUN_0046d680	UNNAMED
 0x0046d710	257	src/radiant/qe3.cpp	?FUN_0046d710@@YAXPAHPBD@Z	FUN_0046d710	UNNAMED
