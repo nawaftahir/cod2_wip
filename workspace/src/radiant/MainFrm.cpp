@@ -3505,18 +3505,21 @@ extern "C" void FUN_00419230() { FUN_00472860((float)(-DAT_010bcd2c * 2), 0); }
 
 // the grid menu item that matches the current grid size gets the check mark
 #define CHECK_GRID_ITEM(hMenu) \
-  switch (DAT_010bcd2c) \
+  int id; \
+  switch (g_qeglobals.d_gridsize) \
   { \
-  case 1: ::CheckMenuItem(hMenu, 0x8116, MF_BYCOMMAND | MF_CHECKED); break; \
-  case 2: ::CheckMenuItem(hMenu, 0x8117, MF_BYCOMMAND | MF_CHECKED); break; \
-  case 4: ::CheckMenuItem(hMenu, 0x8118, MF_BYCOMMAND | MF_CHECKED); break; \
-  case 8: ::CheckMenuItem(hMenu, 0x8119, MF_BYCOMMAND | MF_CHECKED); break; \
-  case 0x10: ::CheckMenuItem(hMenu, 0x811a, MF_BYCOMMAND | MF_CHECKED); break; \
-  case 0x20: ::CheckMenuItem(hMenu, 0x811b, MF_BYCOMMAND | MF_CHECKED); break; \
-  case 0x40: ::CheckMenuItem(hMenu, 0x811c, MF_BYCOMMAND | MF_CHECKED); break; \
-  case 0x100: ::CheckMenuItem(hMenu, 0x811d, MF_BYCOMMAND | MF_CHECKED); break; \
-  case 0x200: ::CheckMenuItem(hMenu, 0x811e, MF_BYCOMMAND | MF_CHECKED); break; \
-  }
+  case 1: id = 0x8116; break; \
+  case 2: id = 0x8117; break; \
+  case 4: id = 0x8118; break; \
+  case 8: id = 0x8119; break; \
+  case 0x10: id = 0x811a; break; \
+  case 0x20: id = 0x811b; break; \
+  case 0x40: id = 0x811c; break; \
+  case 0x100: id = 0x811d; break; \
+  case 0x200: id = 0x811e; break; \
+  default: return; \
+  } \
+  ::CheckMenuItem(hMenu, id, MF_BYCOMMAND | MF_CHECKED);
 
 #define UNCHECK_GRID_ITEMS(hMenu) \
   ::CheckMenuItem(hMenu, 0x8116, MF_BYCOMMAND | MF_UNCHECKED); \
@@ -3532,10 +3535,10 @@ extern "C" void FUN_00419230() { FUN_00472860((float)(-DAT_010bcd2c * 2), 0); }
 // 0x00419260: grid size up (the carve also holds 0x004193e0 and both switch tables)
 void CMainFrame::FUN_00419260()
 {
-  if (DAT_010bcd2c < 64)
+  if (g_qeglobals.d_gridsize < 64)
   {
+    g_qeglobals.d_gridsize <<= 1;
     dword_0123348c |= 0xa;
-    DAT_010bcd2c = DAT_010bcd2c << 1;
     FUN_00419560();
     HMENU hMenu = ::GetMenu(GetSafeHwnd());
     UNCHECK_GRID_ITEMS(hMenu);
@@ -3546,10 +3549,10 @@ void CMainFrame::FUN_00419260()
 // 0x004193e0: grid size down
 void CMainFrame::FUN_004193e0()
 {
-  if (DAT_010bcd2c > 1)
+  if (g_qeglobals.d_gridsize > 1)
   {
+    g_qeglobals.d_gridsize >>= 1;
     dword_0123348c |= 0xa;
-    DAT_010bcd2c = DAT_010bcd2c >> 1;
     FUN_00419560();
     HMENU hMenu = ::GetMenu(GetSafeHwnd());
     UNCHECK_GRID_ITEMS(hMenu);
