@@ -279,14 +279,13 @@ int FUN_00421500(mesh_t *m, vec4_t plane)
     if (Vec3Normalize(sum) < 0.001f)
         return 0;
 
-    dist = (pt[2] * sum[2] + pt[1] * sum[1] + pt[0] * sum[0]) / (float)count;
+    dist = DotProduct(sum, pt) / count;
 
     for (i = 0; i < m->width - 1; i++)
     {
         for (j = 0; j < m->height - 1; j++)
         {
-            d = sum[0] * m->verts[j * m->width + i].xyz[0] + sum[1] * m->verts[j * m->width + i].xyz[1]
-                + sum[2] * m->verts[j * m->width + i].xyz[2] - dist;
+            d = DotProduct(m->verts[j * m->width + i].xyz, sum) - dist;
             if (d > 1.0f || d < -1.0f)
                 return 0;
         }
@@ -294,9 +293,7 @@ int FUN_00421500(mesh_t *m, vec4_t plane)
 
     if (plane)
     {
-        plane[0] = sum[0];
-        plane[1] = sum[1];
-        plane[2] = sum[2];
+        VectorCopy(sum, plane);
         plane[3] = dist;
     }
     return 1;

@@ -4435,13 +4435,13 @@ void FUN_00432ca0(bool bFlipWidth)
         bUpdate = true;
         if (bFlipWidth)
         {
-            for (i = 0; i < p->height; i++)
+            for (j = 0; j < p->height; j++)
             {
-                for (j = 0; j < p->width / 2; j++)
+                for (i = 0; i < p->width / 2; i++)
                 {
-                    Vector2Copy(p->ctrl[p->width - 1 - j][i].st[DAT_01128d94], temp);
-                    Vector2Copy(p->ctrl[j][i].st[DAT_01128d94], p->ctrl[p->width - 1 - j][i].st[DAT_01128d94]);
-                    Vector2Copy(temp, p->ctrl[j][i].st[DAT_01128d94]);
+                    Vector2Copy(p->ctrl[p->width - 1 - i][j].st[DAT_01128d94], temp);
+                    Vector2Copy(p->ctrl[i][j].st[DAT_01128d94], p->ctrl[p->width - 1 - i][j].st[DAT_01128d94]);
+                    Vector2Copy(temp, p->ctrl[i][j].st[DAT_01128d94]);
                 }
             }
         }
@@ -4561,11 +4561,11 @@ void FUN_00432f60(float scaleS, float scaleT, int mode)
                 }
                 else
                 {
+                    axis1 = 2;
                     if (delta[1] < delta[0])
                         axis0 = 0;
                     else
                         axis0 = 1;
-                    axis1 = 2;
                 }
                 for (y = 0; y < p->height; y++)
                 {
@@ -5770,7 +5770,8 @@ static float PatchControl_Distance(PatchControl a, PatchControl b)
     d[1] *= d[1];
     d[2] = a.xyz[2] - b.xyz[2];
     d[2] *= d[2];
-    return I_sqrt(d[0] + d[1] + d[2]);
+    float lenSq = d[0] + d[1] + d[2];
+    return sqrt(lenSq);
 }
 
 void FUN_00437400()
@@ -6503,24 +6504,37 @@ void FUN_00438de0(patchMesh_t *p, int col, int row, entity_t *owner)
 void FUN_00438ff0()
 {
     int x, y;
+    bool bSplit;
 
     FUN_004433b0();
     Undo_GeneralStart("split patches");
-    Undo_AddBrushList((selbrush_t *)&DAT_010a44b4);
-    bool bSplit = false;
-    for (;;)
+    Undo_AddBrushList((selbrush_t *)&selected_brushes);
+    bSplit = false;
+    while (1)
     {
-    for (brush_t *pb = DAT_010a44b4.next; pb != &DAT_010a44b4; pb = pb->next)
-    {
-        if (!pb->patch)
-            continue;
-#line 7995
-        assert(pb->patch->def == pb->def->patch);
-        patchMesh_t *p = pb->patch->def;
-        if (!FUN_00429bc0(p, &x, &y))
-            continue;
-        if (x >= 0)
+        for (brush_t *pb = selected_brushes.next;; pb = pb->next)
         {
+            if (pb == &selected_brushes)
+            {
+                FUN_00443f80((selbrush_t *)&selected_brushes);
+                Undo_End();
+                if (bSplit)
+                {
+                    if (g_PatchDialog.GetSafeHwnd())
+                        g_PatchDialog.GetPatchInfo();
+                    DAT_0123348c = -1;
+                }
+                return;
+            }
+            if (!pb->patch)
+                continue;
+#line 7995
+            assert(pb->patch->def == pb->def->patch);
+            patchMesh_t *p = pb->patch->def;
+            if (!FUN_00429bc0(p, &x, &y))
+                continue;
+            if (x >= 0)
+            {
             if (x == 0 || x == p->width - 1)
                 continue;
             if (!(p->type_10 & 0x40) && (x & 1))
@@ -6530,10 +6544,10 @@ void FUN_00438ff0()
             }
             FUN_00438de0(p, x, 0, pb->owner);
             bSplit = true;
-            goto next;
-        }
-        else
-        {
+            break;
+            }
+            else
+            {
             if (y == 0 || y == p->height - 1)
                 continue;
             if (!(p->type_10 & 0x40) && (y & 1))
@@ -6543,19 +6557,9 @@ void FUN_00438ff0()
             }
             FUN_00438de0(p, 0, y, pb->owner);
             bSplit = true;
-            goto next;
+            break;
+            }
         }
-    }
-    break;
-next:;
-    }
-    FUN_00443f80((selbrush_t *)&DAT_010a44b4);
-    Undo_End();
-    if (bSplit)
-    {
-        if (g_PatchDialog.GetSafeHwnd())
-            g_PatchDialog.GetPatchInfo();
-        DAT_0123348c = -1;
     }
 }
 
@@ -6954,9 +6958,7 @@ void Patch_SetBendRotateOrigin()
     int nType = reinterpret_cast<const CPatchBendMainProjection *>(g_pParentWnd)->m_pActiveXY->m_nViewType;
     int nDim3 = (nType == 2) ? 2 : (nType == 0) ? 0 : 1;
     g_vBendOrigin[nDim3] = 0.0f;
-    g_vRotateOrigin[0] = g_vBendOrigin[0];
-    g_vRotateOrigin[1] = g_vBendOrigin[1];
-    g_vRotateOrigin[2] = g_vBendOrigin[2];
+    VectorCopy(g_vBendOrigin, g_vRotateOrigin);
 }
 
 void FUN_004340e0()
