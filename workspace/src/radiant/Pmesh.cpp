@@ -7049,7 +7049,7 @@ void FUN_00434110()
 // Q3 Patch_GetTextureName
 const char *FUN_00434850()
 {
-    patch_t *pp = DAT_010a44b4.next->patch;
+    patch_t *pp = selected_brushes.next->patch;
     if (pp)
         return ((material_t *)(&pp->def->image_18)[DAT_01128d90])->name;
     return "";
