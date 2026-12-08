@@ -15,7 +15,7 @@ enum errorParm_t
 	ERR_MAPLOADERRORSUMMARY = 0x7,
 };
 
-void Com_Error(errorParm_t code, const char *fmt, ...);
+extern "C" void Com_Error(errorParm_t code, const char *fmt, ...);
 
 #define MAX_VASTRINGS 2
 
@@ -36,7 +36,7 @@ enum ThreadValue
 
 void *Sys_GetValue(int valueIndex);
 
-void Com_Printf(const char *fmt, ...);
+extern "C" void Com_Printf(const char *fmt, ...);
 void Com_DPrintf(const char *fmt, ...);
 enum conChannel_t
 {

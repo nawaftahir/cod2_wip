@@ -120,7 +120,7 @@ float DAT_0124b648[3];
 int R_Add3DLine(GfxPointVertex *verts, const float *p1, const float *p2, const void *color, int width, int vertCount, int maxVertCount);
 int FUN_004939a0(vp_pos_t *pos, int stopNode);
 vp_pos_t *FUN_00493850(vp_pos_t *pos, short nodeIdx);
-void Com_Printf(const char *fmt, ...);
+extern "C" void Com_Printf(const char *fmt, ...);
 float LerpAngle(float from, float to, float frac);
 
 #define vp_assert0(expr)  { static bool s_assertDisable; if (!(expr) && !s_assertDisable) { switch (FUN_0047d980(#expr, __FILE__, __LINE__, 0, 1)) { case 0: DebugBreak(); break; case 2: s_assertDisable = true; break; } } }

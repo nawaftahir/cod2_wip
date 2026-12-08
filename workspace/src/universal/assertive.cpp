@@ -37,7 +37,7 @@ void FUN_0047c580()
 
 #include <new>
 
-void Com_Printf(const char *fmt, ...) throw();
+extern "C" void Com_Printf(const char *fmt, ...);
 extern "C" void FUN_0047da60(const char *file, int line);
 
 struct LineNode
@@ -704,7 +704,7 @@ bool g_assertRecursive;
 int g_assertType;
 
 // 0x0047d980
-int FUN_0047d980(const char *expr, const char *file, int line, int type, int skip)
+extern "C" int FUN_0047d980(const char *expr, const char *file, int line, int type, int skip)
 {
     if (g_assertRecursive)
     {

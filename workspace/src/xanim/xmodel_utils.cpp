@@ -6,7 +6,7 @@ __declspec(dllimport) void __stdcall DebugBreak(void);
 void *SL_GetString(unsigned int stringValue);
 }
 char *va(const char *format, ...);
-int FUN_0047d980(const char *expr, const char *file, int line, int type, int skip);
+extern "C" int FUN_0047d980(const char *expr, const char *file, int line, int type, int skip);
 
 const char *SL_ConvertToString(unsigned int stringValue);
 
