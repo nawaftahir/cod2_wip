@@ -1135,8 +1135,9 @@ entity_t *FUN_00466d80(eclass_t *ec)
 		inst = FUN_00467770(e, &entityInsts, &active_brushes);
 		if (ec->fixedsize)
 		{
+			const float *origin = e->origin;
 			VectorSubtract(selected_brushes.next->def->mins, ec->mins, e->origin);
-			VectorAdd(ec->mins, e->origin, mins);
+			VectorAdd(ec->mins, origin, mins);
 			VectorAdd(ec->maxs, e->origin, maxs);
 			brushdef_t *def = Brush_CreateFromTexdef(ec, (const texdef_t *)ec->texdef);
 			Brush_InitSolid(def, mins, maxs, ec);
@@ -1166,6 +1167,7 @@ entity_t *FUN_00466d80(eclass_t *ec)
 		DAT_0123348c = -1;
 		return (entity_t *)inst;
 	}
+#line 1069
 	assert1(inst);
 	for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
 	{

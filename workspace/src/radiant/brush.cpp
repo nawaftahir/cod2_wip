@@ -1462,45 +1462,41 @@ brushdef_t *Brush_CreateFromTexdef(eclass_t *eclass, const texdef_t *td)
 
 void Brush_InitSolid(brushdef_t *b, const vec3_t mins, const vec3_t maxs, eclass_t *eclass)
 {
-    for (int i = 0; i < 3; ++i)
-    {
+    int i, j;
+    vec3_t pts[4][2];
+    face_t *f;
+
+    for (i = 0; i < 3; i++)
         if (maxs[i] < mins[i])
             FUN_0047a760("Brush_InitSolid: backwards");
-    }
-    vec3_t pts[4][2];
     if (eclass && (eclass->flags_160 & 1))
     {
         vec3_t mid;
-        mid[0] = (mins[0] + maxs[0]) * 0.5f;
-        mid[1] = (maxs[1] + mins[1]) * 0.5f;
-        mid[2] = (mins[2] + maxs[2]) * 0.5f;
-        pts[0][0][0] = mins[0];
-        pts[0][0][1] = mins[1];
-        pts[1][0][0] = mins[0];
-        pts[1][0][1] = maxs[1];
-        pts[2][0][0] = maxs[0];
-        pts[2][0][1] = maxs[1];
-        pts[3][0][0] = maxs[0];
-        pts[3][0][1] = mins[1];
-        for (int i = 0; i < 4; ++i)
-            pts[i][0][2] = mid[2];
-        for (int i = 0; i < 4; ++i)
+        Vec3Avg(mins, maxs, mid);
+        VectorSet(pts[0][0], mins[0], mins[1], mid[2]);
+        VectorSet(pts[1][0], mins[0], maxs[1], mid[2]);
+        VectorSet(pts[2][0], maxs[0], maxs[1], mid[2]);
+        VectorSet(pts[3][0], maxs[0], mins[1], mid[2]);
+        VectorSet(pts[0][1], mid[0], mid[1], mins[2]);
+        VectorSet(pts[1][1], mid[0], mid[1], maxs[2]);
+        f = b->faces;
+        for (i = 0; i < 4; i++)
         {
-            face_t *f = &b->faces[i];
 #line 1509
             assert(f);
-            f->planepts[0][0] = mid[0]; f->planepts[0][1] = mid[1]; f->planepts[0][2] = maxs[2];
+            VectorCopy(pts[1][1], f->planepts[0]);
             VectorCopy(pts[i][0], f->planepts[1]);
             VectorCopy(pts[(i + 1) & 3][0], f->planepts[2]);
+            f++;
         }
-        for (int i = 0; i < 4; ++i)
+        for (i = 0; i < 4; i++)
         {
-            face_t *f = &b->faces[i + 4];
 #line 1517
             assert(f);
-            f->planepts[0][0] = mid[0]; f->planepts[0][1] = mid[1]; f->planepts[0][2] = mins[2];
+            VectorCopy(pts[0][1], f->planepts[0]);
             VectorCopy(pts[(i + 1) & 3][0], f->planepts[1]);
             VectorCopy(pts[i][0], f->planepts[2]);
+            f++;
         }
         return;
     }
@@ -1512,27 +1508,29 @@ void Brush_InitSolid(brushdef_t *b, const vec3_t mins, const vec3_t maxs, eclass
     pts[2][0][1] = maxs[1];
     pts[3][0][0] = maxs[0];
     pts[3][0][1] = mins[1];
-    for (int i = 0; i < 4; ++i)
+    for (i = 0; i < 4; i++)
     {
         pts[i][0][2] = mins[2];
         pts[i][1][0] = pts[i][0][0];
         pts[i][1][1] = pts[i][0][1];
         pts[i][1][2] = maxs[2];
     }
-    for (int i = 0; i < 4; ++i)
+    f = b->faces;
+    VectorCopy(pts[2][0], f->planepts[0]);
+    VectorCopy(pts[1][0], f->planepts[1]);
+    VectorCopy(pts[0][0], f->planepts[2]);
+    f++;
+    VectorCopy(pts[0][1], f->planepts[0]);
+    VectorCopy(pts[1][1], f->planepts[1]);
+    VectorCopy(pts[2][1], f->planepts[2]);
+    for (i = 3; i >= 0; i--)
     {
-        face_t *f = &b->faces[i];
-        int j = (i + 1) & 3;
+        f++;
+        j = (i + 1) & 3;
         VectorCopy(pts[j][1], f->planepts[0]);
         VectorCopy(pts[i][1], f->planepts[1]);
         VectorCopy(pts[i][0], f->planepts[2]);
     }
-    VectorCopy(pts[0][1], b->faces[4].planepts[0]);
-    VectorCopy(pts[1][1], b->faces[4].planepts[1]);
-    VectorCopy(pts[2][1], b->faces[4].planepts[2]);
-    VectorCopy(pts[2][0], b->faces[5].planepts[0]);
-    VectorCopy(pts[1][0], b->faces[5].planepts[1]);
-    VectorCopy(pts[0][0], b->faces[5].planepts[2]);
 }
 
 #line 1571

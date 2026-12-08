@@ -1745,6 +1745,7 @@ addr	size	source	symbol	name	tag
 0x00455cf0	298	src/radiant/brush.cpp	?FUN_00455cf0@@YAXPAUbrushdef_t@@PBUface_t@@PAPAU1@2@Z	FUN_00455cf0	UNNAMED
 0x00456fb0	56	src/radiant/brush.cpp	?Brush_SetDefaultTexdefs@@YAXPAUbrushdef_t@@HM@Z	Brush_SetDefaultTexdefs	SUPPORTED
 0x00457ce0	236	src/radiant/brush.cpp	?Brush_CreateFromTexdef@@YAPAUbrushdef_t@@PAUeclass_t@@PBUtexdef_t@@@Z	Brush_CreateFromTexdef	SUPPORTED
+0x00457dd0	1040	src/radiant/brush.cpp	?Brush_InitSolid@@YAXPAUbrushdef_t@@QBM1PAUeclass_t@@@Z	Brush_InitSolid	SUPPORTED
 0x004581e0	602	src/radiant/brush.cpp	?Brush_RemoveFromEntity@@YAXPAUbrush_t@@PAUentity_t@@@Z	Brush_RemoveFromEntity	PINNED
 0x00458640	35	src/radiant/brush.cpp	?BrushDef_Create@@YAPAUbrushdef_t@@QBM0PAUeclass_t@@PBUtexdef_t@@@Z	BrushDef_Create	SUPPORTED
 0x00458670	1149	src/radiant/brush.cpp	?Brush_MakeSided@@YAXH@Z	Brush_MakeSided	SUPPORTED
@@ -1888,6 +1889,7 @@ addr	size	source	symbol	name	tag
 0x00466940	41	src/radiant/entity.cpp	?FUN_00466940@@YAXPBDPAU_iobuf@@0@Z	FUN_00466940	UNNAMED
 0x00466970	649	src/radiant/entity.cpp	?FUN_00466970@@YAXPAUentity_t@@_NPAU_iobuf@@@Z	FUN_00466970	UNNAMED
 0x00466c00	383	src/radiant/entity.cpp	?FUN_00466c00@@YAXPAUentity_t@@PAVAbstractFileWrapper@@@Z	FUN_00466c00	UNNAMED
+0x00466d80	1059	src/radiant/entity.cpp	?FUN_00466d80@@YAPAUentity_t@@PAUeclass_t@@@Z	FUN_00466d80	UNNAMED
 0x004671b0	142	src/radiant/entity.cpp	?FUN_004671b0@@YAXPAUentity_t@@PAUbrushdef_t@@@Z	FUN_004671b0	UNNAMED
 0x00467240	152	src/radiant/entity.cpp	?FUN_00467240@@YAXPAUbrushdef_t@@@Z	FUN_00467240	PINNED
 0x004672e0	135	src/radiant/entity.cpp	?FUN_004672e0@@YAPAUentity_t@@PAU1@@Z	FUN_004672e0	UNNAMED
@@ -1918,6 +1920,7 @@ addr	size	source	symbol	name	tag
 0x00468260	373	src/radiant/map.cpp	?FUN_00468260@@YAHPBDPAUentity_t@@@Z	FUN_00468260	SUPPORTED
 0x00468910	1022	src/radiant/map.cpp	?FUN_00468910@@YAXPBD_N@Z	FUN_00468910	UNNAMED
 0x00468d10	238	src/radiant/map.cpp	?Map_New@@YAXXZ	Map_New	SUPPORTED
+0x00468e00	705	src/radiant/map.cpp	?AddRegionBrushes@@YAXXZ	AddRegionBrushes	SUPPORTED
 0x004690d0	37	src/radiant/map.cpp	?FUN_004690d0@@YAXXZ	FUN_004690d0	UNNAMED
 0x00469100	53	src/radiant/map.cpp	?Map_IsBrushFiltered@@YA_NPAUbrushDef_t@@@Z	Map_IsBrushFiltered	SUPPORTED
 0x00469140	206	src/radiant/map.cpp	?Map_RemoveRegion@@YAXXZ	Map_RemoveRegion	SUPPORTED
