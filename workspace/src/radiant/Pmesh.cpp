@@ -4307,13 +4307,13 @@ brushdef_t *FUN_00431890(const char **data_p, int version, bool bTerrain)
     {
         p->lightmap_1c = FUN_00440c10(Com_Parse(data_p), version);
         DAT_00592788[DAT_00596d48 * 0x45c + 0x405] = 0;
-        p->width = Com_ParseInt(data_p);
     }
-    else
-    {
+    if (version < 4)
         Com_MatchToken(data_p, "(", 0);
+    if (version >= 4)
+        p->width = Com_ParseInt(data_p);
+    else
         p->width = atol(Com_ParseOnLine(data_p));
-    }
     p->height = atol(Com_ParseOnLine(data_p));
     if (version <= 3)
     {

@@ -1267,6 +1267,7 @@ addr	size	source	symbol	name	tag
 0x00431360	293	src/radiant/Pmesh.cpp	?FUN_00431360@@YAX_N00@Z	FUN_00431360	UNNAMED
 0x00431490	220	src/radiant/Pmesh.cpp	?FUN_00431490@@YAXHH@Z	FUN_00431490	SUPPORTED
 0x00431570	789	src/radiant/Pmesh.cpp	?FUN_00431570@@YA_NPAPBDPAUPatchControl@@H@Z	FUN_00431570	UNNAMED
+0x00431890	2341	src/radiant/Pmesh.cpp	?FUN_00431890@@YAPAUbrushdef_t@@PAPBDH_N@Z	FUN_00431890	UNNAMED
 0x004321c0	282	src/radiant/Pmesh.cpp	?FUN_004321c0@@YAXPAUPatchControl@@PAVAbstractFileWrapper@@H@Z	FUN_004321c0	UNNAMED
 0x004322e0	324	src/radiant/Pmesh.cpp	?FUN_004322e0@@YAXPAUpatchMesh_t@@PAVAbstractFileWrapper@@@Z	FUN_004322e0	UNNAMED
 0x00432430	416	src/radiant/Pmesh.cpp	?FUN_00432430@@YAXPAUpatchMesh_t@@M@Z	FUN_00432430	UNNAMED
@@ -3278,6 +3279,7 @@ addr	size	source	symbol	name	tag
 0x004ab610	251	src/xanim/xmodel_load_obj.cpp	?XModelLoadConfigFile@@YA_NPBDPAPBEPAUXModelConfig@@@Z	XModelLoadConfigFile	SUPPORTED
 0x004ab710	998	src/xanim/xmodel_load_obj.cpp	?XModelLoadCollData@@YAXPAPBEPAUXModel@@P6APAXH@ZPBD@Z	XModelLoadCollData	SUPPORTED
 0x004abb00	103	src/xanim/xmodel_load_obj.cpp	?XModelPartsPrecache@@YAPAUXModelParts_s@@PAUXModel@@PBDP6APAXH@Z@Z	FUN_004abb00	SUPPORTED
+0x004abb70	2156	src/xanim/xmodel_load_obj.cpp	?XModelLoadFile@@YAPAUXModel@@PBDP6APAXH@Z1@Z	XModelLoadFile	SUPPORTED
 0x004ac3e0	80	src/xanim/xmodel_load_obj.cpp	?FUN_004ac3e0@@YAPAXPAUXModel@@PAHPAPBEP6APAXH@Z@Z	FUN_004ac3e0	PINNED
 0x004ac430	80	src/xanim/xmodel_load_obj.cpp	?FUN_004ac430@@YAPAUMaterial@@PAUXModel@@@Z	FUN_004ac430	PINNED
 0x004ac480	14	src/xanim/xmodel_load_obj.cpp	?FUN_004ac480@@YA_NXZ	FUN_004ac480	SUPPORTED
