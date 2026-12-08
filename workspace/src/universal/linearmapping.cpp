@@ -90,7 +90,7 @@ static bool FUN_00493c10( double ( *a )[3], int *pivot )
 }
 
 /* solves lu * x = b in place */
-static void FUN_00494000( const double ( *lu )[3], double *b, const int *pivot )
+static void FUN_00494000( const double *lu, double *b, const int *pivot )
 {
 	int i, j, first;
 	double sum;
@@ -103,7 +103,7 @@ static void FUN_00494000( const double ( *lu )[3], double *b, const int *pivot )
 		if ( first >= 0 )
 		{
 			for ( j = first; j <= i - 1; j++ )
-				sum -= lu[i][j] * b[j];
+				sum -= lu[i * 3 + j] * b[j];
 		}
 		else if ( sum != 0.0 )
 		{
@@ -116,8 +116,8 @@ static void FUN_00494000( const double ( *lu )[3], double *b, const int *pivot )
 	{
 		sum = b[i];
 		for ( j = i + 1; j < 3; j++ )
-			sum -= lu[i][j] * b[j];
-		b[i] = sum / lu[i][i];
+			sum -= lu[i * 3 + j] * b[j];
+		b[i] = sum / lu[i * 3 + i];
 	}
 }
 
@@ -134,7 +134,7 @@ static void FUN_004941f0( const double ( *a )[3], const double *b, double *x, co
 			r[i] += a[i][j] * x[j];
 	}
 
-	FUN_00494000( lu, r, pivot );
+	FUN_00494000( lu[0], r, pivot );
 
 	for ( i = 0; i < 3; i++ )
 		x[i] -= r[i];
@@ -152,7 +152,7 @@ static void FUN_00494260( const double ( *a )[3], const double ( *lu )[3], const
 	b[1] = b1;
 	b[2] = b2;
 
-	FUN_00494000( lu, x, pivot );
+	FUN_00494000( lu[0], x, pivot );
 	FUN_004941f0( a, b, x, lu, pivot );
 
 	vec[ix] = (float)x[0];

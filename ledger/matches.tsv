@@ -2280,6 +2280,7 @@ addr	size	source	symbol	name	tag
 0x0047e9c0	17	src/universal/com_files.cpp	?FS_IsPathSepChar@@YAHD@Z	FS_IsPathSepChar	SUPPORTED
 0x0047e9e0	643	src/universal/com_files.cpp	?FS_SanitizeFilename@@YA_NPBDPADH@Z	FS_SanitizeFilename	PINNED
 0x0047ec70	161	src/universal/com_files.cpp	?FS_FilesAreLoadedGlobally@@YA_NPBD@Z	FS_FilesAreLoadedGlobally	SUPPORTED
+0x0047ed20	1396	src/universal/com_files.cpp	?FS_FOpenFileRead_Internal@@YAHPBDPAHHW4FsThread@@@Z	FS_FOpenFileRead_Internal	SUPPORTED
 0x0047f2a0	14	src/universal/com_files.cpp	?FS_FOpenFileReadStream@@YAHPBDPAHH@Z	FS_FOpenFileReadStream	SUPPORTED
 0x0047f2b0	37	src/universal/com_files.cpp	?FS_FOpenFileRead@@YAHPBDPAHH@Z	FS_FOpenFileRead	SUPPORTED
 0x0047f2e0	60	src/universal/com_files.cpp	?FS_TouchFile@@YAHPBD@Z	FS_TouchFile	SUPPORTED
@@ -2706,7 +2707,10 @@ addr	size	source	symbol	name	tag
 0x004939a0	321	src/universal/g_vehicle_path.cpp	?FUN_004939a0@@YAHPAUvp_pos_t@@H@Z	FUN_004939a0	UNNAMED
 0x00493af0	284	src/universal/g_vehicle_path.cpp	?FUN_00493af0@@YAXPAUvp_pos_t@@FF@Z	FUN_00493af0	UNNAMED
 0x00493c10	995	src/universal/linearmapping.cpp	?FUN_00493c10@@YA_NPAY02NPAH@Z	FUN_00493c10	UNNAMED
+0x00494000	495	src/universal/linearmapping.cpp	?FUN_00494000@@YAXPBNPANPBH@Z	FUN_00494000	UNNAMED
 0x004941f0	107	src/universal/linearmapping.cpp	?FUN_004941f0@@YAXPAY02$$CBNPBNPAN0PBH@Z	FUN_004941f0	UNNAMED
+0x00494260	244	src/universal/linearmapping.cpp	?FUN_00494260@@YAXPAY02$$CBN0PBHPAMMMMHHH@Z	FUN_00494260	UNNAMED
+0x00494360	157	src/universal/linearmapping.cpp	?FUN_00494360@@YA_NPBM000PAUlinmap_t@@@Z	FUN_00494360	UNNAMED
 0x00494400	121	src/universal/linearmapping.cpp	?FUN_00494400@@YAXPAUlinmap_t@@PAMMMM@Z	FUN_00494400	UNNAMED
 0x00494480	70	src/universal/UNKNOWN_00494480.cpp	?GetNoiseValue@@YAMHHHH@Z	GetNoiseValue	SUPPORTED
 0x004944d0	89	src/universal/UNKNOWN_00494480.cpp	_FUN_004944d0	R_NoiseInit	SUPPORTED

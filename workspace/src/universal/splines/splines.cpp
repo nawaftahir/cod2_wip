@@ -893,46 +893,30 @@ void idCameraDef::parse(const char *(*text)  ) {
 
 		if (Q_stricmp(token, "time") == 0) {
 			baseTime = Com_ParseFloat(text);
-		}
-
-		if (Q_stricmp(token, "camera_fixed") == 0) {
+		} else if (Q_stricmp(token, "camera_fixed") == 0) {
 			cameraPosition = new idFixedPosition();
 			cameraPosition->parse(text);
-		}
-
-		if (Q_stricmp(token, "camera_interpolated") == 0) {
+		} else if (Q_stricmp(token, "camera_interpolated") == 0) {
 			cameraPosition = new idInterpolatedPosition();
 			cameraPosition->parse(text);
-		}
-
-		if (Q_stricmp(token, "camera_spline") == 0) {
+		} else if (Q_stricmp(token, "camera_spline") == 0) {
 			cameraPosition = new idSplinePosition();
 			cameraPosition->parse(text);
-		}
-
-		if (Q_stricmp(token, "target_fixed") == 0) {
+		} else if (Q_stricmp(token, "target_fixed") == 0) {
 			idFixedPosition *pos = new idFixedPosition();
 			pos->parse(text);
 			targetPositions.Append(pos);
-		}
-		
-		if (Q_stricmp(token, "target_interpolated") == 0) {
+		} else if (Q_stricmp(token, "target_interpolated") == 0) {
 			idInterpolatedPosition *pos = new idInterpolatedPosition();
 			pos->parse(text);
 			targetPositions.Append(pos);
-		}
-
-		if (Q_stricmp(token, "target_spline") == 0) {
+		} else if (Q_stricmp(token, "target_spline") == 0) {
 			idSplinePosition *pos = new idSplinePosition();
 			pos->parse(text);
 			targetPositions.Append(pos);
-		}
-
-		if (Q_stricmp(token, "fov") == 0) {
+		} else if (Q_stricmp(token, "fov") == 0) {
 			fov.parse(text);
-		}
-
-		if (Q_stricmp(token, "event") == 0) {
+		} else if (Q_stricmp(token, "event") == 0) {
 			idCameraEvent *event = new idCameraEvent();
 			event->parse(text);
 			addEvent(event);
@@ -940,6 +924,10 @@ void idCameraDef::parse(const char *(*text)  ) {
 
 
 	} while (1);
+
+	if (!cameraPosition) {
+		cameraPosition = new idFixedPosition();
+	}
 
 	Com_UngetToken();
 	Com_MatchToken( text, "}" );
