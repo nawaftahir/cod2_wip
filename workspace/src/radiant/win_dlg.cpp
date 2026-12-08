@@ -293,7 +293,7 @@ void SinCosDegrees(float deg, float *s, float *c);
 void AxisClear(float axis[3][3]);
 
 #define ROTATE_AXIS_INLINE(axisVal, degVal) \
-    do { \
+    { \
         vec3_t mid; float matrix[3][3]; float s, c; \
         FUN_00470c50(mid); float deg = -(degVal); SinCosDegrees(deg, &s, &c); AxisClear(matrix); \
         if ((axisVal) == 0) { matrix[1][1] = c; matrix[1][2] = -s; matrix[2][1] = s; matrix[2][2] = c; } \
@@ -301,7 +301,7 @@ void AxisClear(float axis[3][3]);
         else { matrix[0][0] = c; matrix[0][1] = -s; matrix[1][0] = s; matrix[1][1] = c; } \
         FUN_00470ce0(mid, matrix[0], 1, (axisVal), deg, false); \
         g_nUpdateBits = -1; \
-    } while (0)
+    }
 
 BOOL CALLBACK RotateDlgProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {

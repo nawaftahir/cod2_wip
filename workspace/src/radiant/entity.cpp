@@ -176,7 +176,7 @@ char *ValueForKey(entity_t *ent, const char *key)
 }
 
 // 0x00464c20 (60 B); retail calls it from 0x467acf and 0x4678c0
-
+#pragma auto_inline(off) // retail calls both: 0x467a24, 0x467a2c
 void FUN_00464c20(entityInst_t *inst)
 {
 	if (inst->prefab)
@@ -198,7 +198,7 @@ void FUN_00464c60(entityInst_t *inst)
 		inst->modelInst = NULL;
 	}
 }
-
+#pragma auto_inline(on)
 // 0x00464c80 (1070 B)
 extern orientation_t g_editorOrientation;
 extern void *(__cdecl *dword_0059c48c)(void *model, const orientation_t *or, float scale);
@@ -357,7 +357,11 @@ void FUN_004651e0(entityInst_t *ent, float *mins, float *maxs)
 void FUN_00465550(entityInst_t *inst)
 {
 	FUN_00464c20(inst);
-	FUN_00464c60(inst);
+	if (inst->modelInst)
+	{
+		dword_0059c490(inst->modelInst);
+		inst->modelInst = NULL;
+	}
 }
 
 // 0x00465580 (102 B)
@@ -1468,8 +1472,9 @@ void FUN_004678c0(entityInst_t *e)
 	e->prev->next = e->next;
 	FUN_00464c20(e);
 	FUN_00464c60(e);
-	while (e->brushes.ownerNext != &e->brushes)
-		Brush_Free(e->brushes.ownerNext);
+	brush_t *b;
+	while ((b = e->brushes.ownerNext) != &e->brushes)
+		Brush_Free(b);
 	e->def->refCount--;
 	if (e->def->refCount == 0)
 		FUN_004661f0(e->def);
@@ -1487,7 +1492,11 @@ void FUN_00467a70(entityInst_t *e)
 	if (e->version == e->def->version)
 		return;
 	FUN_00464c20(e);
-	FUN_00464c60(e);
+	if (e->modelInst)
+	{
+		dword_0059c490(e->modelInst);
+		e->modelInst = NULL;
+	}
 	if (e->def->eclass->flags & ECLASS_PREFAB)
 		FUN_004651e0(e, mins, maxs);
 	else

@@ -2067,10 +2067,10 @@ static inline int XYAddLine(XYVert *verts, int n, int d1, int d2, int d3, float 
 }
 
 #define XY_ADDLINE(x0, y0, x1, y1) \
-    do { \
+    { \
         verts[n].xyz[nDim1] = (x0); verts[n].xyz[nDim2] = (y0); verts[n].xyz[nDim3] = -131072.0f; *(unsigned *)verts[n].color = color; n++; \
         verts[n].xyz[nDim1] = (x1); verts[n].xyz[nDim2] = (y1); verts[n].xyz[nDim3] = -131072.0f; *(unsigned *)verts[n].color = color; n++; \
-    } while (0)
+    }
 
 int R_Add3DLine(GfxPointVertex *verts, const float *p1, const float *p2, const void *color, int width, int vertCount, int maxVertCount);
 // 0x0044d7e0: coordinate grid with minor/major lines and labels
