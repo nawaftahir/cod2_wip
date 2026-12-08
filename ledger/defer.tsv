@@ -195,7 +195,6 @@
 0x00474230	claude-e12	2026-11-24	FUN_00474230 (fit texture to tiles, undo): 78%, 784/782, first diff +0x23 (arg-load order of the float args). hoisted selCount and d local applied; 2 extra bytes from an ebx hoist of the faces pointer that retail does not have l34c: inline &def->faces[index] as call arg (no face_t* local): no change, ebx hoist stays.
 0x00475150	bulk-d7	2026-11-22	FUN_475150: not drafted (21 B): inline CDWordArray member, no caller identified
 0x00499890	lane-d	2026-11-24	idVec3_t::operator==: bulk draft: 26%, sizes 100/152, first diff +0x0; retail uses LTCG register args (esi/edi)
-0x0049bed0	lane-d	2026-11-24	idCameraDef::parse: bulk draft: 34%, sizes 1222/988, first diff +0x18; retail inlines the parse-session buffer handling
 0x00494000	lane-d	2026-11-24	FUN_00494000 (LU back-substitute): bulk draft: 13%, sizes 461/495, first diff +0x5; retail unrolls by 4
 0x00494260	lane-d	2026-11-24	FUN_00494260 (solve and refine): bulk draft: 59%, sizes 242/244, first diff +0x5
 0x00494360	lane-d	2026-11-24	FUN_00494360 (build system from points): bulk draft: 21%, sizes 150/157, first diff +0x3
