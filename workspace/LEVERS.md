@@ -70,6 +70,6 @@ Added 12-09 (lane-c, Pmesh):
 - **Stack slots as pairs**: a scalar with an unused dword beside it was an 8-byte array in the source (`int x[2], y[2];`, all slots of 4520d0).
 - **Global that a pointer store may not cross**: make it a member of the real struct whose address is taken (`g_qeglobals.d_texturewin.width`, 4417f0).
 - **Loop head reloads a field just stored**: `for (int i = it->n + 1; it->n = i, it->n != count; i = it->n + 1)` (4417f0).
-- **Operand order of `a ^ b`, `a + b` follows first reference of the variable**: `unsigned int prev = 0;` (dead init) flipped it in SL_FreeString. `const float *normal = planes[i].normal;` taken after the cross fixed the dot order in 44c620.
+- **Operand order of `a ^ b`, `a + b` follows first reference of the variable**: `unsigned int prev = 0;` (dead init) flipped it in SL_FreeString; `const float *b = NULL;` fixed the fld order in 40c210. `const float *normal = planes[i].normal;` taken after the cross fixed the dot order in 44c620.
 - **`push imm` instead of a kept zero register after an inlined-helper call**: the helper is plain `inline`, not `static inline` (Vector4Compare, 44d7e0).
 - **Fast tries**: compile one file from `build/src` with plain `cl /O2 /Oy- /Op /GS /DV=n` (no /GL) and 20 `#if V==n` bodies, read the /Fa listing. 2 to 30 s for the lot. Confirm in a real build: spills and x87 order can differ under /LTCG.
