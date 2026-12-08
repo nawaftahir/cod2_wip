@@ -2635,7 +2635,10 @@ addr	size	source	symbol	name	tag
 0x004939a0	321	src/universal/g_vehicle_path.cpp	?FUN_004939a0@@YAHPAUvp_pos_t@@H@Z	FUN_004939a0	UNNAMED
 0x00493af0	284	src/universal/g_vehicle_path.cpp	?FUN_00493af0@@YAXPAUvp_pos_t@@FF@Z	FUN_00493af0	UNNAMED
 0x00493c10	995	src/universal/linearmapping.cpp	?FUN_00493c10@@YA_NPAY02NPAH@Z	FUN_00493c10	UNNAMED
+0x00494000	495	src/universal/linearmapping.cpp	?FUN_00494000@@YAXPBNPANPBH@Z	FUN_00494000	UNNAMED
 0x004941f0	107	src/universal/linearmapping.cpp	?FUN_004941f0@@YAXPAY02$$CBNPBNPAN0PBH@Z	FUN_004941f0	UNNAMED
+0x00494260	244	src/universal/linearmapping.cpp	?FUN_00494260@@YAXPAY02$$CBN0PBHPAMMMMHHH@Z	FUN_00494260	UNNAMED
+0x00494360	157	src/universal/linearmapping.cpp	?FUN_00494360@@YA_NPBM000PAUlinmap_t@@@Z	FUN_00494360	UNNAMED
 0x00494400	121	src/universal/linearmapping.cpp	?FUN_00494400@@YAXPAUlinmap_t@@PAMMMM@Z	FUN_00494400	UNNAMED
 0x00494480	70	src/universal/UNKNOWN_00494480.cpp	?GetNoiseValue@@YAMHHHH@Z	GetNoiseValue	SUPPORTED
 0x004944d0	89	src/universal/UNKNOWN_00494480.cpp	_FUN_004944d0	R_NoiseInit	SUPPORTED
