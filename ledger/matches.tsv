@@ -347,6 +347,7 @@ addr	size	source	symbol	name	tag
 0x0040bff0	259	src/radiant/draw.cpp	?FUN_0040bff0@@YAXXZ	FUN_0040bff0	UNNAMED
 0x0040c100	259	src/radiant/draw.cpp	?FUN_0040c100@@YAXXZ	FUN_0040c100	UNNAMED
 0x0040c4a0	226	src/radiant/draw.cpp	?FUN_0040c4a0@@YAXPAY03M@Z	FUN_0040c4a0	UNNAMED
+0x0040c590	107	src/radiant/draw.cpp	?FUN_0040c590@@YAPBMMHHHHHPBMPAM@Z	FUN_0040c590	UNNAMED
 0x0040c600	28	src/radiant/draw.cpp	?Vector4Set@@YAXQAMMMMM@Z	Vector4Set	SUPPORTED
 0x0040c6b0	80	src/radiant/EditWnd.cpp	?CreateObject@CEditWnd@@SGPAVCObject@@XZ	CEditWnd::CreateObject	SUPPORTED
 0x0040c700	6	src/radiant/EditWnd.cpp	?GetRuntimeClass@CEditWnd@@UBEPAUCRuntimeClass@@XZ	CEditWnd::GetRuntimeClass	SUPPORTED
@@ -1647,6 +1648,8 @@ addr	size	source	symbol	name	tag
 0x0044ad40	6	src/radiant/XYWnd.cpp	?RogueClipMode@CXYWnd@@QAE_NXZ	CXYWnd::RogueClipMode	SUPPORTED
 0x0044ad50	6	src/radiant/XYWnd.cpp	?PointMode@CXYWnd@@QAE_NXZ	CXYWnd::PointMode	SUPPORTED
 0x0044ad60	20	src/radiant/XYWnd.cpp	?SetPointMode@CXYWnd@@QAEX_N@Z	CXYWnd::SetPointMode	SUPPORTED
+0x0044ad80	211	src/radiant/XYWnd.cpp	?DrawCrosshairs@CXYWnd@@IAEXXZ	CXYWnd::DrawCrosshairs	SUPPORTED
+0x0044ae60	1086	src/radiant/XYWnd.cpp	?DrawClipPoints@CXYWnd@@IAEXXZ	CXYWnd::DrawClipPoints	SUPPORTED
 0x0044b2a0	205	src/radiant/XYWnd.cpp	?OnPaint@CXYWnd@@IAEXXZ	CXYWnd::OnPaint	SUPPORTED
 0x0044b370	15	src/radiant/XYWnd.cpp	?OnKeyDown@CXYWnd@@IAEXIII@Z	CXYWnd::OnKeyDown	SUPPORTED
 0x0044b380	1581	src/radiant/XYWnd.cpp	?CreateEntityFromName@@YAXPBD@Z	CreateEntityFromName	SUPPORTED
