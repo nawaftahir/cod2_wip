@@ -72,3 +72,6 @@ Added 12-09 (lane-c, Pmesh):
 - Shared engine code: take the text from the finished client first, `dev/cod2engine/archive/mp-1.0/src` (read only). Keep line counts, asserts carry line numbers (DB_EnumXAssets).
 - Globals next to a table belong to the table: the clean gate checks the AdvCurveDlg bindings (4015a0 = `g_curveControls[i].maximum`).
 - `sqrtf(x)` instead of `(float)sqrt(x)` fixes a load that sits after the call (4992b0); `fabs(float)` from math.h gives `call _fabs` with a float store on each side (499890).
+- **Per-loop or shared loop variable** (`for (int n` against one function-scope `int n`) flips SIB base/index and x87 operand order (4354b0 to exact, 4348e0 88% to 97%).
+- Nest a call used once as an argument instead of naming its result: one local less flips fadd orders and stack slots (4348e0 88% to 99%).
+- A flag byte in the g_qeglobals range as a `bool` member, not an extern: 42a890 54% to exact, 434690 78% to 99%.
