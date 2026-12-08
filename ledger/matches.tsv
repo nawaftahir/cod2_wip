@@ -2208,6 +2208,7 @@ addr	size	source	symbol	name	tag
 0x0047e9c0	17	src/universal/com_files.cpp	?FS_IsPathSepChar@@YAHD@Z	FS_IsPathSepChar	SUPPORTED
 0x0047e9e0	643	src/universal/com_files.cpp	?FS_SanitizeFilename@@YA_NPBDPADH@Z	FS_SanitizeFilename	PINNED
 0x0047ec70	161	src/universal/com_files.cpp	?FS_FilesAreLoadedGlobally@@YA_NPBD@Z	FS_FilesAreLoadedGlobally	SUPPORTED
+0x0047ed20	1396	src/universal/com_files.cpp	?FS_FOpenFileRead_Internal@@YAHPBDPAHHW4FsThread@@@Z	FS_FOpenFileRead_Internal	SUPPORTED
 0x0047f2a0	14	src/universal/com_files.cpp	?FS_FOpenFileReadStream@@YAHPBDPAHH@Z	FS_FOpenFileReadStream	SUPPORTED
 0x0047f2b0	37	src/universal/com_files.cpp	?FS_FOpenFileRead@@YAHPBDPAHH@Z	FS_FOpenFileRead	SUPPORTED
 0x0047f2e0	60	src/universal/com_files.cpp	?FS_TouchFile@@YAHPBD@Z	FS_TouchFile	SUPPORTED

@@ -1231,6 +1231,8 @@ int FS_FOpenFileRead_Internal(const char *filename, int *file, qboolean uniqueFI
 	FILE *filetemp;
 	int hash;
 
+	hash = 0;
+
 #line 1358
 	assert(filename);
 
@@ -1251,13 +1253,19 @@ int FS_FOpenFileRead_Internal(const char *filename, int *file, qboolean uniqueFI
 				continue;
 
 			if ( search->iwd )
-			{
 				hash = FS_HashFileName(sanitizedName, search->iwd->hashSize);
-				for ( iwdFile = search->iwd->hashTable[hash]; iwdFile; iwdFile = iwdFile->next )
+
+			if ( search->iwd && search->iwd->hashTable[hash] )
+			{
+				iwd = search->iwd;
+				iwdFile = iwd->hashTable[hash];
+				do
 				{
 					if ( !FS_FilenameCompare(iwdFile->name, sanitizedName) )
 						return 1;
+					iwdFile = iwdFile->next;
 				}
+				while ( iwdFile );
 			}
 			else if ( search->dir )
 			{
@@ -1283,9 +1291,12 @@ int FS_FOpenFileRead_Internal(const char *filename, int *file, qboolean uniqueFI
 
 		iwd = search->iwd;
 		if ( iwd )
-		{
 			hash = FS_HashFileName(sanitizedName, iwd->hashSize);
-			for ( iwdFile = iwd->hashTable[hash]; iwdFile; iwdFile = iwdFile->next )
+
+		if ( iwd && iwd->hashTable[hash] )
+		{
+			iwdFile = iwd->hashTable[hash];
+			do
 			{
 				if ( !FS_FilenameCompare(iwdFile->name, sanitizedName) )
 				{
@@ -1312,7 +1323,7 @@ int FS_FOpenFileRead_Internal(const char *filename, int *file, qboolean uniqueFI
 					}
 
 					I_strncpyz(fsh[*file].name, sanitizedName, sizeof(fsh[*file].name));
-					fsh[*file].zipFile = qtrue;
+					fsh[*file].zipFile = (qboolean)iwd;
 					zfi = (unz_s *)fsh[*file].handleFiles.file.z;
 					filetemp = zfi->file;
 					unzSetCurrentFileInfoPosition(iwd->handle, iwdFile->pos);
@@ -1326,7 +1337,10 @@ int FS_FOpenFileRead_Internal(const char *filename, int *file, qboolean uniqueFI
 
 					return zfi->cur_file_info.uncompressed_size;
 				}
+
+				iwdFile = iwdFile->next;
 			}
+			while ( iwdFile );
 		}
 		else if ( search->dir )
 		{
