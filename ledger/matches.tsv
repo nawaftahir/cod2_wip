@@ -1063,6 +1063,7 @@ addr	size	source	symbol	name	tag
 0x00420fa0	61	src/radiant/mesh.cpp	?CopyMesh@@YAPAUmesh_t@@PAU1@@Z	CopyMesh	SUPPORTED
 0x00420fe0	142	src/radiant/mesh.cpp	?TransposeMesh@@YAPAUmesh_t@@PAU1@@Z	TransposeMesh	SUPPORTED
 0x00421070	211	src/radiant/mesh.cpp	?InvertMesh@@YAXPAUmesh_t@@@Z	InvertMesh	SUPPORTED
+0x00421500	815	src/radiant/mesh.cpp	?FUN_00421500@@YAHPAUmesh_t@@QAM@Z	FUN_00421500	UNNAMED
 0x00421830	329	src/radiant/mesh.cpp	?PutMeshOnCurve@@YAXUmesh_t@@@Z	PutMeshOnCurve	SUPPORTED
 0x00421980	2531	src/radiant/mesh.cpp	?SubdivideMesh@@YAPAUmesh_t@@U1@MMPAH1@Z	SubdivideMesh	SUPPORTED
 0x00422370	1059	src/radiant/mesh.cpp	?RemoveLinearMeshColumnsRows@@YAPAUmesh_t@@PAU1@PAH1@Z	RemoveLinearMeshColumnsRows	SUPPORTED

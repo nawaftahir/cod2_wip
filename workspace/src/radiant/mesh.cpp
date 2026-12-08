@@ -285,7 +285,8 @@ int FUN_00421500(mesh_t *m, vec4_t plane)
     if (Vec3Normalize(sum) < 0.001f)
         return 0;
 
-    dist = DotProduct(sum, pt) / count;
+    const float *n = sum;
+    dist = DotProduct(n, pt) / count;
 
     for (j = 0; j < m->width - 1; j++)
     {
@@ -299,8 +300,7 @@ int FUN_00421500(mesh_t *m, vec4_t plane)
 
     if (plane)
     {
-        VectorCopy(sum, plane);
-        plane[3] = dist;
+        Vector4Set(plane, sum[0], sum[1], sum[2], dist);
     }
     return 1;
 }
