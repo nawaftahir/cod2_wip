@@ -4773,7 +4773,10 @@ void FUN_00433f20()
         for (int i = p->width - 1; i > DAT_012334c0; i--)
             FUN_0042a3f0(p, i, true);
     }
-    Patch_SetBendRotateOrigin();
+    int nType = reinterpret_cast<const CPatchBendMainProjection *>(g_pParentWnd)->m_pActiveXY->m_nViewType;
+    int nDim3 = (nType == 2) ? 2 : (nType == 0) ? 0 : 1;
+    g_vBendOrigin[nDim3] = 0.0f;
+    VectorCopy(g_vBendOrigin, g_vRotateOrigin);
 }
 
 // Retail 0x00434040: toggle the insert/delete patch tool on or off.
@@ -5222,8 +5225,8 @@ bool FUN_00435760(brushdef_t *b, const char *oldName, char *newName, bool bForce
 void FUN_00435900(patchMesh_t *p, int row)
 {
     vec3_t first, second;
-    int iFirst = 0, iSecond = 0;
     bool bFirst = false, bSecond = false;
+    int iFirst = 0, iSecond = 0;
     int i;
 
     for (i = 0; i < p->height; i++)
@@ -5232,15 +5235,15 @@ void FUN_00435900(patchMesh_t *p, int row)
             continue;
         if (!bFirst)
         {
-            VectorCopy(p->ctrl[row][i].xyz, first);
             bFirst = true;
+            VectorCopy(p->ctrl[row][i].xyz, first);
             iFirst = i;
         }
         else
         {
-            VectorCopy(p->ctrl[row][i].xyz, second);
             bSecond = true;
             iSecond = i;
+            VectorCopy(p->ctrl[row][i].xyz, second);
         }
     }
     if (!bFirst || !bSecond)
@@ -5253,9 +5256,8 @@ void FUN_00435900(patchMesh_t *p, int row)
         if (p->ctrl[row][i].flags_34 & 2)
             continue;
         float t = (float)(i - iFirst) / (float)steps;
-        float f = 1.0f - t;
         for (int k = 0; k < 3; k++)
-            p->ctrl[row][i].xyz[k] = f * first[k] + t * second[k];
+            p->ctrl[row][i].xyz[k] = first[k] * (1.0f - t) + second[k] * t;
     }
 }
 
@@ -5263,8 +5265,8 @@ void FUN_00435900(patchMesh_t *p, int row)
 void FUN_00435a80(patchMesh_t *p, int col)
 {
     vec3_t first, second;
-    int iFirst = 0, iSecond = 0;
     bool bFirst = false, bSecond = false;
+    int iFirst = 0, iSecond = 0;
     int i;
 
     for (i = 0; i < p->width; i++)
@@ -5273,15 +5275,15 @@ void FUN_00435a80(patchMesh_t *p, int col)
             continue;
         if (!bFirst)
         {
-            VectorCopy(p->ctrl[i][col].xyz, first);
             bFirst = true;
+            VectorCopy(p->ctrl[i][col].xyz, first);
             iFirst = i;
         }
         else
         {
-            VectorCopy(p->ctrl[i][col].xyz, second);
             bSecond = true;
             iSecond = i;
+            VectorCopy(p->ctrl[i][col].xyz, second);
         }
     }
     if (!bFirst || !bSecond)
@@ -5294,9 +5296,8 @@ void FUN_00435a80(patchMesh_t *p, int col)
         if (p->ctrl[i][col].flags_34 & 2)
             continue;
         float t = (float)(i - iFirst) / (float)steps;
-        float f = 1.0f - t;
         for (int k = 0; k < 3; k++)
-            p->ctrl[i][col].xyz[k] = f * first[k] + t * second[k];
+            p->ctrl[i][col].xyz[k] = first[k] * (1.0f - t) + second[k] * t;
     }
 }
 
@@ -5771,7 +5772,8 @@ static float PatchControl_Distance(PatchControl a, PatchControl b)
     d[2] = a.xyz[2] - b.xyz[2];
     d[2] *= d[2];
     float lenSq = d[0] + d[1] + d[2];
-    return sqrt(lenSq);
+    float len = sqrt(lenSq);
+    return len;
 }
 
 void FUN_00437400()
@@ -6195,8 +6197,22 @@ void FUN_00438120()
                 g_PatchDialog.GetPatchInfo();
 
             if (newTarget)
-                while (SelectByTargetname(newTarget))
-                    ;
+            {
+                bool bFound;
+                do
+                {
+                    bFound = false;
+                    for (n = DAT_010a44dc.next; n != &DAT_010a44dc; n = n->next)
+                    {
+                        if (FUN_00465e10(n->owner->def, "targetname", newTarget))
+                        {
+                            FUN_0046f0b0(n, 1, 1, 0);
+                            bFound = true;
+                            break;
+                        }
+                    }
+                } while (bFound);
+            }
             DAT_0123348c = -1;
             return;
         }
