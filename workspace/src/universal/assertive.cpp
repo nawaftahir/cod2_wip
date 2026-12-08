@@ -40,31 +40,26 @@ void FUN_0047c580()
 void Com_Printf(const char *fmt, ...) throw();
 extern "C" void FUN_0047da60(const char *file, int line);
 
-struct SymNode
+struct LineNode
 {
     char *name;
     unsigned int address;
-    union
-    {
-        int line;
-        char *symbol;
-    };
-    SymNode *next;
+    int line;
+    LineNode *next;
 
+    LineNode(LineNode *nextNode);
     void freeChainA();
-    SymNode *destroyA(int flags);
-    void freeChainB();
-    SymNode *destroyB(int flags);
+    LineNode *destroyA(int flags);
 };
 
-void FUN_0047c590(SymNode *next, SymNode *node)
+LineNode::LineNode(LineNode *nextNode)
 {
-    node->next = next;
+    next = nextNode;
 }
 
-void SymNode::freeChainA()
+void LineNode::freeChainA()
 {
-    SymNode *child = next;
+    LineNode *child = next;
     if (child)
     {
         child->freeChainA();
@@ -72,7 +67,7 @@ void SymNode::freeChainA()
     }
 }
 
-SymNode *SymNode::destroyA(int flags)
+LineNode *LineNode::destroyA(int flags)
 {
     if (next)
         next->destroyA(1);
@@ -81,9 +76,21 @@ SymNode *SymNode::destroyA(int flags)
     return this;
 }
 
-void FUN_0047c5f0(SymNode *next, SymNode *node)
+struct SymNode
 {
-    node->next = next;
+    char *name;
+    unsigned int address;
+    char *symbol;
+    SymNode *next;
+
+    SymNode(SymNode *nextNode);
+    void freeChainB();
+    SymNode *destroyB(int flags);
+};
+
+SymNode::SymNode(SymNode *nextNode)
+{
+    next = nextNode;
 }
 
 void SymNode::freeChainB()
@@ -121,7 +128,7 @@ struct StrTable
     char *moduleName;
     unsigned int base;
     unsigned int end;
-    SymNode *withLines;
+    LineNode *withLines;
     SymNode *noLines;
     HashNode *buckets[256];
     unsigned int iter;
@@ -187,9 +194,9 @@ void StrTable::freeAll()
     SymNode *list = noLines;
     if (list)
         list->destroyB(1);
-    list = withLines;
-    if (list)
-        list->destroyA(1);
+    LineNode *lines = withLines;
+    if (lines)
+        lines->destroyA(1);
     for (iter = 0; iter < 256; ++iter)
     {
         HashNode *node = buckets[iter];
@@ -273,34 +280,44 @@ bool FUN_0047ca40(StrTable *table, FILE *file, int base)
             return false;
     } while (sscanf(mapLine, " Preferred load address is %x\r\n", &loadAddress) != 1);
     table->base = base;
-    if (!SkipMapLines(mapLine, 0x7fff, file, 2))
-        return false;
+    for (int skip = 0; skip < 2; ++skip)
+    {
+        if (!ReadMapLine(file, mapLine, 0x7fff, true))
+            return false;
+    }
     for (;;)
     {
         if (!ReadMapLine(file, mapLine, 0x7fff, true))
             return false;
-        if (!memcmp(mapLine, "\r\n", 3))
+        if (!strcmp(mapLine, "\r\n"))
             break;
         if (sscanf(mapLine, "%x:%x %xH %s %s", &segment, &offset, &value, symbol, name) != 5)
         {
             MapParseError("Unknown line format in the segments section");
             return false;
         }
-        if (segment == 1 && table->end < offset + value + base + 0x1000)
-            table->end = offset + value + base + 0x1000;
+        if (segment == 1)
+        {
+            unsigned int end = offset + value + base + 0x1000;
+            if (table->end < end)
+                table->end = end;
+        }
     }
     do
     {
         if (!ReadMapLine(file, mapLine, 0x7fff, true))
             return false;
     } while (!strstr(mapLine, "Publics by Value"));
-    if (!SkipMapLines(mapLine, 0x7fff, file, 1))
-        return false;
+    for (int skip = 0; skip < 1; ++skip)
+    {
+        if (!ReadMapLine(file, mapLine, 0x7fff, true))
+            return false;
+    }
     for (;;)
     {
         if (!ReadMapLine(file, mapLine, 0x7fff, true))
             return false;
-        if (!memcmp(mapLine, "\r\n", 3))
+        if (!strcmp(mapLine, "\r\n"))
             break;
         if (sscanf(mapLine, "%x:%x %s %x", &segment, &offset, symbol, &value) != 4)
         {
@@ -313,10 +330,7 @@ bool FUN_0047ca40(StrTable *table, FILE *file, int base)
             MapParseError("Couldn't parse file name in the public symbols section");
             return false;
         }
-        SymNode *node = (SymNode *)operator new(sizeof(SymNode));
-        if (node)
-            FUN_0047c5f0(table->noLines, node);
-        table->noLines = node;
+        table->noLines = new SymNode(table->noLines);
 #line 491
         if (!table->noLines)
             FUN_0047da60(__FILE__, __LINE__);
@@ -324,16 +338,26 @@ bool FUN_0047ca40(StrTable *table, FILE *file, int base)
         table->noLines->address = value - loadAddress + base;
         table->noLines->symbol = InternString(table, symbol);
     }
-    if (!SkipMapLines(mapLine, 0x7fff, file, 2))
-        return false;
+    for (int skip = 0; skip < 2; ++skip)
+    {
+        if (!ReadMapLine(file, mapLine, 0x7fff, true))
+            return false;
+    }
     if (!ReadMapLine(file, mapLine, 0x7fff, true))
         return false;
-    if (!memcmp(mapLine, " Static symbols\r\n", 18))
+    if (!strcmp(mapLine, " Static symbols\r\n"))
     {
-        if (!SkipMapLines(mapLine, 0x7fff, file, 1))
-            return false;
-        while (fgets(mapLine, 0x7fff, file) && mapLine[0] && memcmp(mapLine, "\r\n", 3))
+        for (int skip = 0; skip < 1; ++skip)
         {
+            if (!ReadMapLine(file, mapLine, 0x7fff, true))
+                return false;
+        }
+        for (;;)
+        {
+            if (!ReadMapLine(file, mapLine, 0x7fff, false))
+                break;
+            if (!mapLine[0] || !strcmp(mapLine, "\r\n"))
+                break;
             if (sscanf(mapLine, "%x:%x %s %x", &segment, &offset, symbol, &value) != 4)
             {
                 MapParseError("Unknown line format in the static symbols section");
@@ -345,10 +369,7 @@ bool FUN_0047ca40(StrTable *table, FILE *file, int base)
                 MapParseError("Couldn't parse file name in the static symbols section");
                 return false;
             }
-            SymNode *node = (SymNode *)operator new(sizeof(SymNode));
-            if (node)
-                FUN_0047c5f0(table->noLines, node);
-            table->noLines = node;
+            table->noLines = new SymNode(table->noLines);
 #line 532
             if (!table->noLines)
                 FUN_0047da60(__FILE__, __LINE__);
@@ -357,8 +378,10 @@ bool FUN_0047ca40(StrTable *table, FILE *file, int base)
             table->noLines->symbol = InternString(table, symbol);
         }
     }
-    while (fgets(mapLine, 0x7fff, file))
+    for (;;)
     {
+        if (!ReadMapLine(file, mapLine, 0x7fff, false))
+            return true;
         if (strncmp(mapLine, "Line numbers for ", 17))
         {
             MapParseError("Expected line number section");
@@ -376,14 +399,20 @@ bool FUN_0047ca40(StrTable *table, FILE *file, int base)
             MapParseError("Couldn't find ')' for the name of the source file in line number section");
             return false;
         }
-        int length = close - open;
-        strncpy(name, open + 1, length - 1);
-        name[length - 1] = 0;
+        strncpy(name, open + 1, close - open - 1);
+        name[close - open - 1] = 0;
         fileName = (int)InternString(table, name);
-        if (!SkipMapLines(mapLine, 0x7fff, file, 1))
-            return false;
-        while (fgets(mapLine, 0x7fff, file) && mapLine[0] && memcmp(mapLine, "\r\n", 3))
+        for (int skip = 0; skip < 1; ++skip)
         {
+            if (!ReadMapLine(file, mapLine, 0x7fff, true))
+                return false;
+        }
+        for (;;)
+        {
+            if (!ReadMapLine(file, mapLine, 0x7fff, false))
+                break;
+            if (!mapLine[0] || !strcmp(mapLine, "\r\n"))
+                break;
             int segs[4], offs[4], lines[4];
             count = sscanf(mapLine, "%i %x:%x %i %x:%x %i %x:%x %i %x:%x\r\n", &lines[0], &segs[0], &offs[0], &lines[1], &segs[1], &offs[1], &lines[2], &segs[2], &offs[2], &lines[3], &segs[3], &offs[3]);
             if (count % 3 || count / 3 <= 0)
@@ -391,12 +420,9 @@ bool FUN_0047ca40(StrTable *table, FILE *file, int base)
                 MapParseError("unknown line format in the line number section");
                 return false;
             }
-            for (int i = 0, j = 0; j < count; j += 3, ++i)
+            for (int i = 0; i * 3 < count; ++i)
             {
-                SymNode *node = (SymNode *)operator new(sizeof(SymNode));
-                if (node)
-                    FUN_0047c590(table->withLines, node);
-                table->withLines = node;
+                table->withLines = new LineNode(table->withLines);
 #line 596
                 if (!table->withLines)
                     FUN_0047da60(__FILE__, __LINE__);
@@ -406,7 +432,6 @@ bool FUN_0047ca40(StrTable *table, FILE *file, int base)
             }
         }
     }
-    return true;
 }
 
 // module handle of the .exe or .dll that a .map file name belongs to
@@ -503,39 +528,33 @@ void FUN_0047d4b0()
 int FUN_0047d510(unsigned int addr, char *dest, char *isTop)
 {
     char symbol[1024];
-    const char *moduleName;
+    const char *name;
+    LineNode *lineNode;
     SymNode *function;
-    SymNode *lineNode;
 
     *isTop = 0;
-    moduleName = "<unknown module>";
     function = 0;
+    name = "<unknown module>";
     lineNode = 0;
     StrTable *module = g_mapModules;
     while (module && (addr < module->base || addr >= module->end))
         module = module->next;
     if (module)
     {
-        moduleName = module->moduleName;
+        name = module->moduleName;
         for (SymNode *node = module->noLines; node; node = node->next)
         {
             if (node->address <= addr && (!function || function->address < node->address))
                 function = node;
         }
-        for (SymNode *node = module->withLines; node; node = node->next)
+        for (LineNode *node = module->withLines; node; node = node->next)
         {
             if (node->address <= addr && (!lineNode || lineNode->address < node->address))
                 lineNode = node;
         }
     }
-    char *text = dest + sprintf(dest, "%s:\t", moduleName);
-    const char *functionName;
-    if (!function)
-    {
-        functionName = "<unknown function>";
-        *isTop = 1;
-    }
-    else
+    char *text = dest + sprintf(dest, "%s:\t", name);
+    if (function)
     {
         const char *raw = function->symbol;
         if (*raw == '_' || *raw == '?')
@@ -544,24 +563,27 @@ int FUN_0047d510(unsigned int addr, char *dest, char *isTop)
         char *at = strchr(symbol, '@');
         if (at)
             *at = 0;
-        functionName = symbol;
-        if (!memcmp(functionName, "WinMain", 8) || !memcmp(functionName, "main", 5))
+        name = symbol;
+        if (!strcmp(name, "WinMain") || !strcmp(name, "main"))
             *isTop = 1;
     }
-    int written;
+    else
+    {
+        name = "<unknown function>";
+        *isTop = 1;
+    }
     if (lineNode)
     {
         char *file = strrchr(lineNode->name, '\\');
-        written = sprintf(text, "%s\t\t...%s, line %i", functionName, file ? file + 1 : lineNode->name, lineNode->line);
+        text += sprintf(text, "%s\t\t...%s, line %i", name, file ? file + 1 : lineNode->name, lineNode->line);
     }
     else if (function)
     {
         char *file = strrchr(function->name, '\\');
-        written = sprintf(text, "%s\t\t...%s", functionName, file ? file + 1 : function->name);
+        text += sprintf(text, "%s\t\t...%s", name, file ? file + 1 : function->name);
     }
     else
-        written = sprintf(text, "%s", functionName);
-    text += written;
+        text += sprintf(text, "%s", name);
     return (text - dest) + sprintf(text, "\n");
 }
 

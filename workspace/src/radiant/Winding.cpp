@@ -150,17 +150,14 @@ winding_t *Winding_InsertPoint(winding_t *w, const vec3_t point, int pointIndex)
         FUN_0047a760("Winding_InsertPoint: pointIndex < 0");
     winding_t *neww = Winding_Alloc(w->pointCount + 1);
     neww->pointCount = w->pointCount + 1;
-    const float *src = w->points[0];
-    for (int i = 0; i < neww->pointCount; i++) {
-        if (pointIndex == 0) {
-            VectorCopy(point, neww->points[0]);
+    int i, j;
+    for (i = j = 0; i < neww->pointCount; i++) {
+        if (pointIndex == j) {
+            VectorCopy(point, neww->points[j]);
         } else {
-            VectorCopy(src, neww->points[0]);
+            VectorCopy(w->points[i], neww->points[j]);
             i++;
-            src += 3;
         }
-        i++;
-        src += 3;
     }
     return neww;
 }

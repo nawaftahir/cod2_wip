@@ -591,45 +591,40 @@ unsigned short MT_AllocIndex( int numBytes, int type )
 #line 581
 	assert(size >= 0 && size <= MEMORY_NODE_BITS);
 
-	for ( newSize = size; ; newSize++ )
+	for ( newSize = size; newSize <= MEMORY_NODE_BITS; newSize++ )
 	{
-		if ( newSize > MEMORY_NODE_BITS )
-		{
-			MT_Error("MT_AllocIndex", numBytes);
-			return 0;
-		}
-
 		nodeNum = scrMemTreeGlob.head[newSize];
 
-		if ( nodeNum )
+		if ( !nodeNum )
+			continue;
+
+		MT_RemoveHeadMemoryNode(newSize);
+
+		while ( newSize != size )
 		{
-			break;
+			newSize--;
+			MT_AddMemoryNode(nodeNum + (1 << newSize), newSize);
 		}
-	}
-
-	MT_RemoveHeadMemoryNode(newSize);
-
-	while ( newSize != size )
-	{
-		newSize--;
-		MT_AddMemoryNode(nodeNum + (1 << newSize), newSize);
-	}
 
 #line 598
-	assertMsg((nodeNum >= 0 && nodeNum < MEMORY_NODE_COUNT), "(nodeNum) = %i", nodeNum);
+		assertMsg((nodeNum >= 0 && nodeNum < MEMORY_NODE_COUNT), "(nodeNum) = %i", nodeNum);
 
-	scrMemTreeGlob.totalAlloc++;
-	scrMemTreeGlob.totalAllocBuckets += 1 << size;
+		scrMemTreeGlob.totalAlloc++;
+		scrMemTreeGlob.totalAllocBuckets += 1 << size;
 
 #line 604
-	assert(type);
-	assertMsg((!scrMemTreeDebugGlob.mt_usage[nodeNum]), "(MT_NodeInfoString( nodeNum )) = '%s'", MT_NodeInfoString(nodeNum));
-	assertMsg((!scrMemTreeDebugGlob.mt_usage_size[nodeNum]), "(MT_NodeInfoString( nodeNum )) = '%s'", MT_NodeInfoString(nodeNum));
+		assert(type);
+		assertMsg((!scrMemTreeDebugGlob.mt_usage[nodeNum]), "(MT_NodeInfoString( nodeNum )) = '%s'", MT_NodeInfoString(nodeNum));
+		assertMsg((!scrMemTreeDebugGlob.mt_usage_size[nodeNum]), "(MT_NodeInfoString( nodeNum )) = '%s'", MT_NodeInfoString(nodeNum));
 
-	scrMemTreeDebugGlob.mt_usage[nodeNum] = type;
-	scrMemTreeDebugGlob.mt_usage_size[nodeNum] = size;
+		scrMemTreeDebugGlob.mt_usage[nodeNum] = type;
+		scrMemTreeDebugGlob.mt_usage_size[nodeNum] = size;
 
-	return nodeNum;
+		return nodeNum;
+	}
+
+	MT_Error("MT_AllocIndex", numBytes);
+	return 0;
 }
 
 /*

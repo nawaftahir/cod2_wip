@@ -6,7 +6,11 @@
 #include <afxtempl.h>
 #include "../universal/assertive.h"
 #include "PrefsDlg.h"
+
+// level-1 assert
+#define assert1(expr)  { static bool s_assertDisable; if (!(expr) && !s_assertDisable) { switch (FUN_0047d980(#expr, __FILE__, __LINE__, 1, 1)) { case 0: DebugBreak(); break; case 2: s_assertDisable = true; break; } } }
 #include "../universal/splines/util_list.h"
+#include "refexport.h"
 
 // Cam_Draw context (layouts from retail accesses)
 struct GfxPointVertex { float xyz[3]; unsigned char color[4]; };
@@ -60,7 +64,8 @@ struct brush_t
     unsigned char hiddenBrush;
 };
 struct SelFace { brush_t *brush; faceRender_t *face; int index; };
-struct CamWndKeyValue { int id; int pad; float value; unsigned char pad0c[0x14]; };
+float FUN_00401b80();
+float FUN_00401bd0();
 
 char *ValueForKey(epair_t *&e, const char *key);
 bool FUN_00465d80(entity_t *e, const char *key);
@@ -76,7 +81,7 @@ bool FUN_0042af90(const float *origin, unsigned char *hitInfo, const float *dir,
 void FUN_0042e290(const float *center);
 void FUN_0045f7e0();
 void FUN_00451c00(brush_t *b, unsigned int *outColor);
-void __stdcall FUN_00405bb0(const float *origin, float radius, float top, float bottom, const unsigned int *color, int segments);
+void __stdcall FUN_00405bb0(const float *origin, float radius, float top, float bottom, const GfxColor *color, int segments);
 
 struct CAdvCurveEditDlg { int FUN_00401d90(); bool FUN_00401d30(); };
 // view of splines.h idPointListInterface (splines.h does not build next to com_math.h)
@@ -102,6 +107,7 @@ extern int dword_01129938;
 extern float color_011297b8[4];
 extern float color_01129808[4];
 extern void *dword_011298c8;
+extern void *DAT_011298d0;
 extern idPointListInterface *dword_011298b4;
 extern int DAT_011298b0;
 extern void *dword_011298ec;
@@ -112,7 +118,6 @@ extern int dword_011298e8;
 extern HWND dword_01233fb4;
 extern HWND dword_01233b84;
 extern CAdvCurveEditDlg DAT_01233b68;
-extern CamWndKeyValue DAT_0058fb80[3];
 extern CArray<SelFace, const SelFace &> g_SelectedFaces;
 extern int DAT_01128d90;
 extern CPrefsDlg *dword_01233b64;
@@ -142,7 +147,6 @@ void OrientationDirToLocal(const orientation_t *orient, const float *dir, float 
 extern CMainFrame *g_pParentWnd;
 extern HWND dword_010bcd58;
 
-#include "refexport.h"
 
 
 
@@ -452,90 +456,95 @@ void __stdcall FUN_00403610(CCamWnd *cam, int up)
 }
 
 // FUN_00403720..FUN_004039e0: mouse-drag camera modes, all follow the cursor delta then recentre it
+void Sys_GetCursorPos(int *x, int *y);
+
 void FUN_00403720(CCamWnd *cam)
 {
-    POINT pt;
-    float forward[3];
+    int x, y;
     float step;
 
-    GetCursorPos(&pt);
-    if (pt.x != cam->m_ptCursor.x || pt.y != cam->m_ptCursor.y)
+    Sys_GetCursorPos(&x, &y);
+    if (x != cam->m_ptCursor.x || y != cam->m_ptCursor.y)
     {
-        cam->m_Camera.angles[1] -= (float)dword_01233b64->m_nMoveSpeed / 500.0f * (float)(pt.x - cam->m_ptCursor.x);
+        vec3_t forward;
+
+        x -= cam->m_ptCursor.x;
+        step = x * (dword_01233b64->m_nMoveSpeed / 500.0f);
+        cam->m_Camera.angles[1] -= step;
+        y -= cam->m_ptCursor.y;
+        step = y * (dword_01233b64->m_nMoveSpeed / -250.0f);
         forward[0] = cam->m_Camera.vpn[0];
         forward[1] = cam->m_Camera.vpn[1];
         forward[2] = 0;
-        step = (float)dword_01233b64->m_nMoveSpeed / -250.0f * (float)(pt.y - cam->m_ptCursor.y);
         Vec3Normalize(forward);
-        cam->m_Camera.origin[0] += forward[0] * step;
-        cam->m_Camera.origin[1] += forward[1] * step;
-        cam->m_Camera.origin[2] += forward[2] * step;
+        VectorMA(cam->m_Camera.origin, step, forward, cam->m_Camera.origin);
         SetCursorPos(cam->m_ptCursor.x, cam->m_ptCursor.y);
         cam->field_128 = false;
         ShowCursor(FALSE);
-        dword_0123348c |= (dword_01233b64->m_bCamXYUpdate != 0) * 4 + 1;
+        dword_0123348c |= dword_01233b64->m_bCamXYUpdate ? 5 : 1;
     }
 }
 
 void FUN_00403840(CCamWnd *cam)
 {
-    POINT pt;
     int x, y;
+    float step;
 
-    GetCursorPos(&pt);
-    x = cam->m_ptCursor.x;
-    if (pt.x != x || pt.y != cam->m_ptCursor.y)
+    Sys_GetCursorPos(&x, &y);
+    if (x != cam->m_ptCursor.x || y != cam->m_ptCursor.y)
     {
-        cam->m_Camera.angles[1] -= (float)dword_01233b64->m_nMoveSpeed / 500.0f * (float)(pt.x - x);
-        y = cam->m_ptCursor.y;
-        cam->m_Camera.angles[0] -= (float)dword_01233b64->m_nMoveSpeed / 500.0f * (float)(pt.y - y);
-        SetCursorPos(x, y);
+        x -= cam->m_ptCursor.x;
+        step = x * (dword_01233b64->m_nMoveSpeed / 500.0f);
+        cam->m_Camera.angles[1] -= step;
+        y -= cam->m_ptCursor.y;
+        step = y * (dword_01233b64->m_nMoveSpeed / 500.0f);
+        cam->m_Camera.angles[0] -= step;
+        SetCursorPos(cam->m_ptCursor.x, cam->m_ptCursor.y);
         cam->field_128 = false;
         ShowCursor(FALSE);
-        dword_0123348c |= (dword_01233b64->m_bCamXYUpdate != 0) * 4 + 1;
+        dword_0123348c |= dword_01233b64->m_bCamXYUpdate ? 5 : 1;
     }
 }
 
 void FUN_00403920(CCamWnd *cam)
 {
-    POINT pt;
     int x, y;
+    float step;
 
-    GetCursorPos(&pt);
-    x = cam->m_ptCursor.x;
-    if (pt.x != x || pt.y != cam->m_ptCursor.y)
+    Sys_GetCursorPos(&x, &y);
+    if (x != cam->m_ptCursor.x || y != cam->m_ptCursor.y)
     {
-        y = cam->m_ptCursor.y;
-        cam->m_Camera.angles[1] -= (float)(pt.x - x) * 0.35f;
-        cam->m_Camera.angles[0] -= (float)(pt.y - y) * 0.35f;
-        SetCursorPos(x, y);
+        x -= cam->m_ptCursor.x;
+        step = x * 0.35f;
+        cam->m_Camera.angles[1] -= step;
+        y -= cam->m_ptCursor.y;
+        step = y * 0.35f;
+        cam->m_Camera.angles[0] -= step;
+        SetCursorPos(cam->m_ptCursor.x, cam->m_ptCursor.y);
         cam->field_128 = false;
         ShowCursor(FALSE);
-        dword_0123348c |= (dword_01233b64->m_bCamXYUpdate != 0) * 4 + 1;
+        dword_0123348c |= dword_01233b64->m_bCamXYUpdate ? 5 : 1;
     }
 }
 
 void FUN_004039e0(CCamWnd *cam)
 {
-    POINT pt;
-    float step;
     int x, y;
+    float step;
 
-    GetCursorPos(&pt);
-    if (pt.x != cam->m_ptCursor.x || pt.y != cam->m_ptCursor.y)
+    Sys_GetCursorPos(&x, &y);
+    if (x != cam->m_ptCursor.x || y != cam->m_ptCursor.y)
     {
-        step = (float)dword_01233b64->m_nMoveSpeed / 300.0f * (float)(pt.x - cam->m_ptCursor.x);
-        cam->m_Camera.origin[0] += step * cam->m_Camera.vright[0];
-        cam->m_Camera.origin[1] += step * cam->m_Camera.vright[1];
-        cam->m_Camera.origin[2] += step * cam->m_Camera.vright[2];
-        y = cam->m_ptCursor.y;
-        step = (float)dword_01233b64->m_nMoveSpeed / 300.0f * (float)(pt.y - y);
-        x = cam->m_ptCursor.x;
+        x -= cam->m_ptCursor.x;
+        step = x * (dword_01233b64->m_nMoveSpeed / 300.0f);
+        VectorMA(cam->m_Camera.origin, step, cam->m_Camera.vright, cam->m_Camera.origin);
+        y -= cam->m_ptCursor.y;
+        step = y * (dword_01233b64->m_nMoveSpeed / 300.0f);
         cam->m_Camera.origin[2] -= step;
-        SetCursorPos(x, y);
+        SetCursorPos(cam->m_ptCursor.x, cam->m_ptCursor.y);
         cam->field_128 = false;
         ShowCursor(FALSE);
-        dword_0123348c |= (dword_01233b64->m_bCamXYUpdate != 0) * 4 + 1;
+        dword_0123348c |= dword_01233b64->m_bCamXYUpdate ? 5 : 1;
     }
 }
 
@@ -906,94 +915,186 @@ bool FUN_00405450(CCamWnd *camera, brush_t *brush)
 }
 
 
-void __stdcall FUN_00405640(const float *origin, float radius, const float *color, int sideCount);
 
 // Solid cylinder: bottom cap, top cap and side quads
-void __stdcall FUN_00405bb0(const float *origin, float radius, float top, float bottom, const unsigned int *color, int sideCount)
+void __stdcall FUN_00405640(const float *origin, float radius, const float *color, int sideCount)
+{
+    float xyzw[64 * 30 + 2][4];
+    float normal[64 * 30 + 2][3];
+    float st[64 * 30 + 2][2];
+    float cosTable[64];
+    float sinTable[64];
+    unsigned char colors[64 * 30 + 2][4];
+    unsigned short indices[64 * 30 * 6];
+    GfxColor packed;
+    int vertCount;
+    int indexCount;
+    int row, col;
+    int i;
+
+    if (sideCount > 64)
+        sideCount = 64;
+    sideCount &= ~1;
+    float scale = 1.0f / sideCount;
+    float angle = scale * 6.2831855f;
+    for (i = 0; i < sideCount; i++)
+        FastSinCos(i * angle, &sinTable[i], &cosTable[i]);
+    re.ColorToBytes(color, &packed);
+
+    vertCount = 0;
+    for (row = 1; row < sideCount / 2; row++)
+    {
+        for (col = 0; col < sideCount; col++)
+        {
+#line 1227
+            assert1(vertCount == (row - 1) * sideCount + col);
+            VectorSet(normal[vertCount], cosTable[col] * sinTable[row], sinTable[col] * sinTable[row], cosTable[row]);
+            VectorMA(origin, radius, normal[vertCount], xyzw[vertCount]);
+            xyzw[vertCount][3] = 1.0f;
+            Byte4Copy(packed.array, colors[vertCount]);
+            st[vertCount][0] = row * scale;
+            st[vertCount][1] = col * scale;
+            vertCount++;
+        }
+    }
+#line 1236
+    assert1(vertCount == sideCount * (sideCount / 2 - 1));
+
+    VectorSet(normal[vertCount], 0, 0, 1.0f);
+    VectorMA(origin, radius, normal[vertCount], xyzw[vertCount]);
+    xyzw[vertCount][3] = 1.0f;
+    Byte4Copy(packed.array, colors[vertCount]);
+    st[vertCount][0] = 0;
+    st[vertCount][1] = 1.0f;
+    vertCount++;
+
+    VectorSet(normal[vertCount], 0, 0, -1.0f);
+    VectorMA(origin, radius, normal[vertCount], xyzw[vertCount]);
+    xyzw[vertCount][3] = 1.0f;
+    Byte4Copy(packed.array, colors[vertCount]);
+    st[vertCount][0] = 0;
+    st[vertCount][1] = 0;
+    vertCount++;
+
+    indexCount = 0;
+    for (row = 1; row < sideCount / 2 - 1; row++)
+    {
+        for (col = 0; col < sideCount; col++)
+        {
+            int quad[2][2];
+            quad[0][0] = (row - 1) * sideCount + col;
+            quad[0][1] = quad[0][0] + 1;
+            quad[1][0] = quad[0][0] + sideCount;
+            quad[1][1] = quad[0][0] + sideCount + 1;
+            if (col == sideCount - 1)
+            {
+                quad[0][1] -= sideCount;
+                quad[1][1] -= sideCount;
+            }
+            indices[indexCount + 0] = quad[0][0];
+            indices[indexCount + 1] = quad[0][1];
+            indices[indexCount + 2] = quad[1][0];
+            indices[indexCount + 3] = quad[1][0];
+            indices[indexCount + 4] = quad[0][1];
+            indices[indexCount + 5] = quad[1][1];
+            indexCount += 6;
+        }
+    }
+    for (col = 0; col < sideCount; col++)
+    {
+        indices[indexCount + 0] = vertCount - 2;
+        indices[indexCount + 1] = col + 1;
+        indices[indexCount + 2] = col;
+        indices[indexCount + 3] = vertCount - 1;
+        indices[indexCount + 4] = (sideCount / 2 - 2) * sideCount + col;
+        indices[indexCount + 5] = (sideCount / 2 - 2) * sideCount + col + 1;
+        if (col == sideCount - 1)
+        {
+            indices[indexCount + 1] -= sideCount;
+            indices[indexCount + 5] -= sideCount;
+        }
+        indexCount += 6;
+    }
+    re.DrawTris(DAT_011298d0, 3, indexCount, indices, vertCount, xyzw, normal, (unsigned int *)colors, st);
+}
+
+void __stdcall FUN_00405bb0(const float *origin, float radius, float top, float bottom, const GfxColor *color, int sideCount)
 {
     float xyzw[1024][4];
     float normal[1024][3];
     float st[1024][2];
+    int ring[4];
     int indexCount;
     int i;
-    float c, s;
-    unsigned int colors[1024];
     unsigned short indices[3060];
+    unsigned char colors[1024][4];
 
     if (sideCount > 256)
         sideCount = 256;
     else if (sideCount < 3)
         sideCount = 3;
+    ring[0] = 0;
+    ring[1] = sideCount;
+    ring[2] = sideCount * 2;
+    ring[3] = sideCount * 3;
     for (i = 0; i < sideCount; i++)
     {
-        FastSinCos((float)i * (6.2831855f / (float)sideCount), &s, &c);
-        xyzw[i][0] = c * radius + origin[0];
-        xyzw[i][1] = s * radius + origin[1];
+        float dir[2];
+        FastSinCos((float)i * (6.2831855f / (float)sideCount), &dir[1], &dir[0]);
+        VectorMA2(origin, radius, dir, xyzw[i]);
         xyzw[i][2] = top + origin[2];
         xyzw[i][3] = 1.0f;
-        xyzw[sideCount * 2 + i][0] = xyzw[i][0];
-        xyzw[sideCount * 2 + i][1] = xyzw[i][1];
-        xyzw[sideCount * 2 + i][2] = xyzw[i][2];
-        xyzw[sideCount * 2 + i][3] = xyzw[i][3];
-        xyzw[sideCount + i][0] = xyzw[i][0];
-        xyzw[sideCount + i][1] = xyzw[i][1];
-        xyzw[sideCount + i][2] = xyzw[i][2];
-        xyzw[sideCount + i][3] = xyzw[i][3];
-        xyzw[sideCount + i][2] = bottom + origin[2];
-        xyzw[sideCount * 3 + i][0] = xyzw[sideCount + i][0];
-        xyzw[sideCount * 3 + i][1] = xyzw[sideCount + i][1];
-        xyzw[sideCount * 3 + i][2] = xyzw[sideCount + i][2];
-        xyzw[sideCount * 3 + i][3] = xyzw[sideCount + i][3];
-        normal[i][0] = 0;
-        normal[i][1] = 0;
-        normal[i][2] = -1.0f;
-        normal[sideCount + i][0] = 0;
-        normal[sideCount + i][1] = 0;
-        normal[sideCount + i][2] = 1.0f;
-        normal[sideCount * 2 + i][0] = c;
-        normal[sideCount * 2 + i][1] = s;
-        normal[sideCount * 2 + i][2] = 0;
-        normal[sideCount * 3 + i][0] = c;
-        normal[sideCount * 3 + i][1] = s;
-        normal[sideCount * 3 + i][2] = 0;
-        colors[i] = *color;
-        colors[sideCount + i] = *color;
-        colors[sideCount * 2 + i] = *color;
-        colors[sideCount * 3 + i] = *color;
-        st[i][0] = 0;
-        st[i][1] = 0;
-        st[sideCount + i][0] = 0;
-        st[sideCount + i][1] = 0;
-        st[sideCount * 2 + i][0] = 0;
-        st[sideCount * 2 + i][1] = 0;
-        st[sideCount * 3 + i][0] = 0;
-        st[sideCount * 3 + i][1] = 0;
+        xyzw[ring[2] + i][0] = xyzw[i][0];
+        xyzw[ring[2] + i][1] = xyzw[i][1];
+        xyzw[ring[2] + i][2] = xyzw[i][2];
+        xyzw[ring[2] + i][3] = xyzw[i][3];
+        xyzw[ring[1] + i][0] = xyzw[i][0];
+        xyzw[ring[1] + i][1] = xyzw[i][1];
+        xyzw[ring[1] + i][2] = xyzw[i][2];
+        xyzw[ring[1] + i][3] = xyzw[i][3];
+        xyzw[ring[1] + i][2] = bottom + origin[2];
+        xyzw[ring[3] + i][0] = xyzw[ring[1] + i][0];
+        xyzw[ring[3] + i][1] = xyzw[ring[1] + i][1];
+        xyzw[ring[3] + i][2] = xyzw[ring[1] + i][2];
+        xyzw[ring[3] + i][3] = xyzw[ring[1] + i][3];
+        VectorSet(normal[i], 0, 0, -1.0f);
+        VectorSet(normal[ring[1] + i], 0, 0, 1.0f);
+        VectorSet(normal[ring[2] + i], dir[0], dir[1], 0);
+        VectorSet(normal[ring[3] + i], dir[0], dir[1], 0);
+        Byte4Copy(color->array, colors[i]);
+        Byte4Copy(color->array, colors[ring[1] + i]);
+        Byte4Copy(color->array, colors[ring[2] + i]);
+        Byte4Copy(color->array, colors[ring[3] + i]);
+        Vector2Set(st[i], 0, 0);
+        Vector2Set(st[ring[1] + i], 0, 0);
+        Vector2Set(st[ring[2] + i], 0, 0);
+        Vector2Set(st[ring[3] + i], 0, 0);
     }
     indexCount = 0;
     for (i = 2; i < sideCount; i++)
     {
-        indices[indexCount + 0] = 0;
+        indices[indexCount + 0] = ring[0];
         indices[indexCount + 1] = i - 1;
         indices[indexCount + 2] = i;
-        indices[indexCount + 3] = sideCount;
-        indices[indexCount + 4] = sideCount + i;
-        indices[indexCount + 5] = sideCount + i - 1;
+        indices[indexCount + 3] = ring[1];
+        indices[indexCount + 4] = ring[1] + i;
+        indices[indexCount + 5] = ring[1] + i - 1;
         indexCount += 6;
     }
     for (i = 0; i < sideCount; i++)
     {
+        indices[indexCount + 0] = ring[2] + i;
+        indices[indexCount + 1] = ring[3] + i;
         int next = (i + 1) % sideCount;
-        indices[indexCount + 0] = sideCount * 2 + i;
-        indices[indexCount + 1] = sideCount * 3 + i;
-        indices[indexCount + 2] = sideCount * 3 + next;
-        indices[indexCount + 3] = sideCount * 3 + next;
-        indices[indexCount + 4] = sideCount * 2 + next;
-        indices[indexCount + 5] = sideCount * 2 + i;
+        indices[indexCount + 2] = ring[3] + next;
+        indices[indexCount + 3] = ring[3] + next;
+        indices[indexCount + 4] = ring[2] + next;
+        indices[indexCount + 5] = ring[2] + i;
         indexCount += 6;
     }
 #line 1371
-    assert( indexCount == (sideCount * 2 + (sideCount - 2) * 2) * 3 );
-    re.DrawTris(dword_011298c8, 3, indexCount, indices, sideCount * 4, xyzw, normal, colors, st);
+    assert1(indexCount == (sideCount * 2 + (sideCount - 2) * 2) * 3);
+    re.DrawTris(dword_011298c8, 3, indexCount, indices, sideCount * 4, xyzw, normal, (unsigned int *)colors, st);
 }
 
 void __stdcall FUN_004061f0(brush_t *brush, CCamWnd *camera);
@@ -1010,10 +1111,9 @@ void __stdcall FUN_00406050(const float *origin, float radius, float height, int
     int i;
     for (i = 0; i < segments; i++)
     {
-        float c, s;
-        FastSinCos((float)i * (6.2831855f / (float)segments), &s, &c);
-        ring[i][0] = c * radius + origin[0];
-        ring[i][1] = s * radius + origin[1];
+        float dir[2];
+        FastSinCos((float)i * (6.2831855f / (float)segments), &dir[1], &dir[0]);
+        VectorMA2(origin, radius, dir, ring[i]);
         ring[i][2] = height + origin[2];
     }
     unsigned int color;
@@ -1032,9 +1132,7 @@ void __stdcall FUN_004061f0(brush_t *brush, CCamWnd *camera)
     if (FUN_0044f5d0(brush))
         return;
     float origin[3], color[4];
-    origin[0] = (brush->def->mins[0] + brush->def->maxs[0]) * 0.5f;
-    origin[1] = (brush->def->mins[1] + brush->def->maxs[1]) * 0.5f;
-    origin[2] = (brush->def->mins[2] + brush->def->maxs[2]) * 0.5f;
+    Vec3Avg(brush->def->mins, brush->def->maxs, origin);
 #line 1424
     assert(brush->owner->def == brush->def->owner);
     atof(ValueForKey(brush->owner->def->epairs, "light"));
@@ -1078,9 +1176,9 @@ void __stdcall FUN_004063b0(brush_t *brush, CCamWnd *camera)
         }
         else
             height = 32.0f;
-        unsigned int color;
-        FUN_00451c00(brush, &color);
-        ((unsigned char *)&color)[3] = 0x40;
+        GfxColor color;
+        FUN_00451c00(brush, &color.packed);
+        color.array[3] = 0x40;
         e = brush->owner->def;
         vec3_t origin;
         origin[0] = e->origin[0];
@@ -1127,15 +1225,15 @@ void __stdcall FUN_00406610(CCamWnd *camera)
     float axis[3][3];
     float fovX, fovY;
     float width, height;
-    unsigned int color;
+    GfxColor color;
     int mode;
     brush_t *brush;
     brush_t *list;
     int i;
     int count;
-    unsigned short indices[2043];
     GfxPointVertex lineVerts[1362];
-    unsigned int vertColors[1362];
+    unsigned short indices[2043];
+    unsigned char vertColors[1362][4];
     float vertSt[1362][2];
     float vertXyzw[1362][4];
     float vertNormal[1362][3];
@@ -1165,20 +1263,15 @@ void __stdcall FUN_00406610(CCamWnd *camera)
 
     width = (float)camera->m_Camera.width;
     height = (float)camera->m_Camera.height;
-    float fov;
     if (width > height)
     {
         fovX = 90.0f;
-        fov = atan2(height, width);
-        fov = fov * 360.0f / 3.1415927f;
-        fovY = fov;
+        fovY = atan2(height, width) * 360.0f / 3.1415927f;
     }
     else
     {
-        fov = atan2(width, height);
+        fovX = atan2(width, height) * 360.0f / 3.1415927f;
         fovY = 90.0f;
-        fov = fov * 360.0f / 3.1415927f;
-        fovX = fov;
     }
     float *origin = camera->m_Camera.origin;
     re.SetupCamera(origin, axis, fovX, fovY);
@@ -1212,8 +1305,8 @@ void __stdcall FUN_00406610(CCamWnd *camera)
 #line 1615
         assert(brush->owner->def == brush->def->owner);
         assert(brush->owner->def && brush->owner->def->eclass);
-        re.ColorToBytes(brush->owner->def->eclass->color, &color);
-        FUN_0045d7f0(brush, -1, 0, mode, 0, mode, &color, 1, 0);
+        re.ColorToBytes(brush->owner->def->eclass->color, &color.packed);
+        FUN_0045d7f0(brush, -1, 0, mode, 0, mode, &color.packed, 1, 0);
     }
     FUN_0040bff0();
     re.EndBrushes();
@@ -1225,17 +1318,18 @@ void __stdcall FUN_00406610(CCamWnd *camera)
             continue;
         if (FUN_0044f5d0(brush))
             continue;
+        if (!(brush->owner->def->eclass->flags & 0x20))
+            continue;
+        if (!strncmp(brush->owner->def->eclass->name, "node_scr", 8))
+            continue;
         entity_t *e = brush->owner->def;
-        if (!(e->eclass->flags & 0x20))
-            continue;
-        if (!strncmp(e->eclass->name, "node_scr", 8))
-            continue;
         if (!FUN_00465d80(e, "targetname"))
             continue;
-        if (!strncmp(ValueForKey(e->epairs, "targetname"), "auto", 4))
+        const char *targetname = ValueForKey(e->epairs, "targetname");
+        if (!strncmp(targetname, "auto", 4))
             continue;
-        re.ColorToBytes(colorGreen, &color);
-        FUN_0045d7f0(brush, -1, 0, 30, 0, 30, &color, 2, 1);
+        re.ColorToBytes(colorGreen, &color.packed);
+        FUN_0045d7f0(brush, -1, 0, 30, 0, 30, &color.packed, 2, 1);
     }
     re.EndBrushes();
 
@@ -1253,8 +1347,8 @@ void __stdcall FUN_00406610(CCamWnd *camera)
             continue;
 #line 1661
         assert(brush->owner->def == brush->def->owner);
-        re.ColorToBytes(brush->owner->def->eclass->color, &color);
-        FUN_0045d7f0(brush, -1, 0, mode, 0, mode, &color, (dword_01233b64->m_bThickLines != 0) + 1, 1);
+        re.ColorToBytes(brush->owner->def->eclass->color, &color.packed);
+        FUN_0045d7f0(brush, -1, 0, mode, 0, mode, &color.packed, (dword_01233b64->m_bThickLines != 0) + 1, 1);
         if (brush->owner->def->eclass->flags & 0xc0)
             FUN_004064f0(brush, camera);
     }
@@ -1267,7 +1361,7 @@ void __stdcall FUN_00406610(CCamWnd *camera)
         if (count > 0)
         {
             re.field_94(0);
-            re.ColorToBytes(color_01129808, &color);
+            re.ColorToBytes(color_01129808, &color.packed);
             indexCount = 0;
             vertCount = 0;
             for (i = 0; i < count; i++)
@@ -1275,11 +1369,11 @@ void __stdcall FUN_00406610(CCamWnd *camera)
                 SelFace selFace = g_SelectedFaces[i];
 #line 1685
                 assert(selFace.face == &selFace.brush->faces[selFace.index]);
-                FUN_0045def0(&vertCount, &selFace.brush->def->faces[selFace.index], &color, &indexCount, 2043, indices, 1362,
-                             vertXyzw, vertNormal, vertColors, vertSt);
+                FUN_0045def0(&vertCount, &selFace.brush->def->faces[selFace.index], &color.packed, &indexCount, 2043, indices, 1362,
+                             vertXyzw, vertNormal, (unsigned int *)vertColors, vertSt);
             }
             if (indexCount && vertCount)
-                re.DrawTris(dword_011298c8, 3, indexCount, indices, vertCount, vertXyzw, vertNormal, vertColors, vertSt);
+                re.DrawTris(dword_011298c8, 3, indexCount, indices, vertCount, vertXyzw, vertNormal, (unsigned int *)vertColors, vertSt);
         }
     }
 
@@ -1309,10 +1403,10 @@ void __stdcall FUN_00406610(CCamWnd *camera)
     if (!dword_01129934)
     {
         re.ClearScreen(6, colorBlack, 1.0f, 0);
-        re.ColorToBytes(colorWhite, &color);
+        re.ColorToBytes(colorWhite, &color.packed);
         re.BeginBrushes();
         for (brush = list->next; brush != list; brush = brush->next)
-            FUN_0045d7f0(brush, -1, 0, 30, 0, 30, &color, 1, 1);
+            FUN_0045d7f0(brush, -1, 0, 30, 0, 30, &color.packed, 1, 1);
         re.EndBrushes();
         count = g_SelectedFaces.GetSize();
         if (count)
@@ -1325,7 +1419,7 @@ void __stdcall FUN_00406610(CCamWnd *camera)
                 assert(selFace.face == &selFace.brush->faces[selFace.index]);
                 face_t *face = &selFace.brush->def->faces[selFace.index];
                 if (face->field_a0)
-                    lines = FUN_0045d9a0(face, -1, &color, 1, lines, 1362, lineVerts);
+                    lines = FUN_0045d9a0(face, -1, &color.packed, 1, lines, 1362, lineVerts);
             }
             if (lines)
                 re.AddLines(lines / 2, 1, lineVerts);
@@ -1387,25 +1481,7 @@ void __stdcall FUN_00406610(CCamWnd *camera)
         {
             if (DAT_01233b68.FUN_00401d90() != 6)
             {
-                float minValue = 0;
-                for (i = 0; i < 3; i++)
-                {
-                    if (DAT_0058fb80[i].id == 0x590)
-                    {
-                        minValue = DAT_0058fb80[i].value;
-                        break;
-                    }
-                }
-                float maxValue = 0;
-                for (i = 0; i < 3; i++)
-                {
-                    if (DAT_0058fb80[i].id == 0x591)
-                    {
-                        maxValue = DAT_0058fb80[i].value;
-                        break;
-                    }
-                }
-                if (minValue < maxValue)
+                if (FUN_00401b80() < FUN_00401bd0())
                 {
                     GetCursorPos(&pt);
                     ScreenToClient(camera->m_hWnd, &pt);

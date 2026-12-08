@@ -41,6 +41,41 @@ void FS_FCloseFile( int f );
  * Only retail-confirmed empty bodies; nontrivial methods remain unimplemented.
  * This is a PARTIAL translation unit, not a complete splines reconstruction.
  */
+idCameraDef camera[64];
+
+qboolean loadCamera(int camNum, const char *name) {
+	if (camNum < 0 || camNum >= 64) {
+		return qfalse;
+	}
+	camera[camNum].clear();
+	return static_cast<qboolean>(camera[camNum].load(name));
+}
+
+qboolean getCameraInfo(int camNum, int time, float *origin, float *angles, float *fov) {
+	idVec3_t dir, org;
+	if (camNum < 0 || camNum >= 64) {
+		return qfalse;
+	}
+	org[0] = origin[0];
+	org[1] = origin[1];
+	org[2] = origin[2];
+	if (camera[camNum].getCameraInfo(time, org, dir, fov)) {
+		origin[0] = org[0];
+		origin[1] = org[1];
+		origin[2] = org[2];
+		angles[1] = RAD2DEG((float)atan2(dir[1], dir[0]));
+		angles[0] = RAD2DEG((float)asin(dir[2]));
+		return qtrue;
+	}
+	return qfalse;
+}
+
+void startCamera(int camNum, int time) {
+	if (camNum >= 0 && camNum < 64) {
+		camera[camNum].startCamera(time);
+	}
+}
+
 extern "C" void FUN_0049a1c0() {}
 extern "C" void FUN_0049a1d0() {}
 extern "C" void FUN_0049a1e0() {}
@@ -69,41 +104,6 @@ void glLabeledPoint(idVec3_t &color, idVec3_t &point, float size, const char *la
 }
 
 
-void glBox(idVec3_t &color, idVec3_t &point, float size) {
-	idVec3_t mins(point);
-	idVec3_t maxs(point);
-	mins[0] -= size;
-	mins[1] += size;
-	mins[2] -= size;
-	maxs[0] += size;
-	maxs[1] -= size;
-	maxs[2] += size;
-	qglColor3fv(color);
-	qglBegin(GL_LINE_LOOP);
-	qglVertex3f(mins[0],mins[1],mins[2]);
-	qglVertex3f(maxs[0],mins[1],mins[2]);
-	qglVertex3f(maxs[0],maxs[1],mins[2]);
-	qglVertex3f(mins[0],maxs[1],mins[2]);
-	qglEnd();
-	qglBegin(GL_LINE_LOOP);
-	qglVertex3f(mins[0],mins[1],maxs[2]);
-	qglVertex3f(maxs[0],mins[1],maxs[2]);
-	qglVertex3f(maxs[0],maxs[1],maxs[2]);
-	qglVertex3f(mins[0],maxs[1],maxs[2]);
-	qglEnd();
-
-	qglBegin(GL_LINES);
-  	qglVertex3f(mins[0],mins[1],mins[2]);
-	qglVertex3f(mins[0],mins[1],maxs[2]);
-	qglVertex3f(mins[0],maxs[1],maxs[2]);
-	qglVertex3f(mins[0],maxs[1],mins[2]);
-	qglVertex3f(maxs[0],mins[1],mins[2]);
-	qglVertex3f(maxs[0],mins[1],maxs[2]);
-	qglVertex3f(maxs[0],maxs[1],maxs[2]);
-	qglVertex3f(maxs[0],maxs[1],mins[2]);
-	qglEnd();
-
-}
 
 void splineTest() {
 	//g_splineList->load("p:/doom/base/maps/test_base1.camera");
@@ -582,9 +582,6 @@ void idCameraDef::getActiveSegmentInfo(int segment, idVec3_t &origin, idVec3_t &
 */
 }
 
-extern idCameraDef camera[64];
-qboolean loadCamera(int camNum, const char *name);
-
 bool idCameraDef::getCameraInfo(long time, idVec3_t &origin, idVec3_t &direction, float *fv) {
 
 	char buff[1024];
@@ -642,6 +639,9 @@ bool idCameraDef::getCameraInfo(long time, idVec3_t &origin, idVec3_t &direction
 	}
 
 	origin = *cameraPosition->getPosition(time);
+
+
+
 
 
 
@@ -1498,41 +1498,4 @@ const idVec3_t *idSplinePosition::getPosition(long t) {
 		interpolatedPos = temp2;
 	}
 	return &interpolatedPos;
-}
-
-
-
-idCameraDef camera[64];
-
-qboolean loadCamera(int camNum, const char *name) {
-	if (camNum < 0 || camNum >= 64) {
-		return qfalse;
-	}
-	camera[camNum].clear();
-	return static_cast<qboolean>(camera[camNum].load(name));
-}
-
-qboolean getCameraInfo(int camNum, int time, float *origin, float *angles, float *fov) {
-	idVec3_t dir, org;
-	if (camNum < 0 || camNum >= 64) {
-		return qfalse;
-	}
-	org[0] = origin[0];
-	org[1] = origin[1];
-	org[2] = origin[2];
-	if (camera[camNum].getCameraInfo(time, org, dir, fov)) {
-		origin[0] = org[0];
-		origin[1] = org[1];
-		origin[2] = org[2];
-		angles[1] = RAD2DEG((float)atan2(dir[1], dir[0]));
-		angles[0] = RAD2DEG((float)asin(dir[2]));
-		return qtrue;
-	}
-	return qfalse;
-}
-
-void startCamera(int camNum, int time) {
-	if (camNum >= 0 && camNum < 64) {
-		camera[camNum].startCamera(time);
-	}
 }
