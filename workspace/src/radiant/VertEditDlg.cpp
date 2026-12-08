@@ -451,14 +451,13 @@ void CVertEditDlg::FUN_00446f50(NMHDR *pNMHDR, LRESULT *pResult)
 inline float LerpChannel(float from, float to, float frac) { return (1.0f - frac) * from + to * frac; }
 void CVertEditDlg::FUN_004470b0(CDC *dc, CRect rect, COLORREF from, COLORREF to)
 {
-    int width = rect.right - rect.left;
-    for (int i = 0; i < width; i++)
+    for (int i = 0; i < rect.Width(); i++)
     {
         CRect r;
         r.SetRect(rect.left + i, rect.top, rect.left + i + 1, rect.bottom);
-        int blue = (int)LerpChannel(GetBValue(from), GetBValue(to), (float)i / (float)width);
-        int green = (int)LerpChannel(GetGValue(from), GetGValue(to), (float)i / (float)width);
-        int red = (int)LerpChannel(GetRValue(from), GetRValue(to), (float)i / (float)width);
+        int red = (int)LerpChannel(GetRValue(from), GetRValue(to), (float)i / (float)rect.Width());
+        int green = (int)LerpChannel(GetGValue(from), GetGValue(to), (float)i / (float)rect.Width());
+        int blue = (int)LerpChannel(GetBValue(from), GetBValue(to), (float)i / (float)rect.Width());
         dc->FillSolidRect(&r, RGB(red, green, blue));
     }
 }

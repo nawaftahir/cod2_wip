@@ -1558,6 +1558,7 @@ addr	size	source	symbol	name	tag
 0x00446ab0	264	src/radiant/VertEditDlg.cpp	?FUN_00446ab0@CVertEditDlg@@IAEXXZ	FUN_00446ab0	UNNAMED
 0x00446bc0	84	src/radiant/VertEditDlg.cpp	?OnDrawItem@CVertEditDlg@@IAEXHPAUtagDRAWITEMSTRUCT@@@Z	CVertEditDlg::OnDrawItem	SUPPORTED
 0x00446f50	346	src/radiant/VertEditDlg.cpp	?FUN_00446f50@CVertEditDlg@@IAEXPAUtagNMHDR@@PAJ@Z	CVertEditDlg::FUN_00446f50	UNNAMED
+0x004470b0	341	src/radiant/VertEditDlg.cpp	?FUN_004470b0@CVertEditDlg@@IAEXPAVCDC@@VCRect@@KK@Z	CVertEditDlg::FUN_004470b0	UNNAMED
 0x00447210	28	src/radiant/VertEditDlg.cpp	?FUN_00447210@@YAXXZ	FUN_00447210	UNNAMED
 0x00447230	468	src/radiant/VertEditDlg.cpp	?FUN_00447230@@YA?AUVertEditHsl@@UVertEditRgb@@@Z	FUN_00447230	UNNAMED
 0x00447410	635	src/radiant/VertEditDlg.cpp	?FUN_00447410@@YA?AUVertEditRgb@@UVertEditHsl@@@Z	FUN_00447410	UNNAMED
