@@ -935,6 +935,7 @@ addr	size	source	symbol	name	tag
 0x0041e760	20	src/radiant/MainFrm.cpp	?addPoint@idSplinePosition@@UAEXABVidVec3_t@@@Z	idSplinePosition::addPoint	SUPPORTED
 0x0041e780	94	src/radiant/MainFrm.cpp	?addPoint@idSplineList@@QAEXABVidVec3_t@@@Z	idSplineList::addPoint	SUPPORTED
 0x0041e830	29	src/radiant/MainFrm.cpp	?addPoint@idSplinePosition@@UAEXMMM@Z	idSplinePosition::addPoint	SUPPORTED
+0x0041e850	97	src/radiant/MainFrm.cpp	?addPoint@idSplineList@@QAEXMMM@Z	idSplineList::addPoint	SUPPORTED
 0x0041e8c0	18	src/radiant/MainFrm.cpp	?getPoint@idSplinePosition@@UAEPAVidVec3_t@@H@Z	idSplinePosition::getPoint	SUPPORTED
 0x0041e8e0	100	src/radiant/MainFrm.cpp	?getPoint@idSplineList@@QAEPAVidVec3_t@@H@Z	idSplineList::getPoint	SUPPORTED
 0x0041e950	142	src/radiant/MainFrm.cpp	??A?$idList@PAVidVec3_t@@@@QAEAAPAVidVec3_t@@H@Z	idList<idVec3_t *>::operator[]	SUPPORTED
@@ -2855,6 +2856,7 @@ addr	size	source	symbol	name	tag
 0x004a0380	250	src/universal/splines/util_str.cpp	?EnsureAlloced@idStr@@IAEXH_N@Z	idStr::EnsureAlloced	PINNED
 0x004a0480	45	src/universal/splines/util_str.cpp	?BackSlashesToSlashes@idStr@@QAEXXZ	idStr::BackSlashesToSlashes	SUPPORTED
 0x004a04b0	146	src/universal/splines/util_str.cpp	?snprintf@idStr@@SAXPADHPBDZZ	idStr::snprintf	PINNED
+0x004a0550	2967	src/universal/splines/util_str.cpp	?TestStringClass@@YAXXZ	TestStringClass	SUPPORTED
 0x004a10f0	68	src/universal/splines/util_str.cpp	??_GidStr@@QAEPAXI@Z	idStr::scalar_deleting_dtor	SUPPORTED
 0x004a1140	38	src/universal/splines/util_str.cpp	?I_sgn@@YAMM@Z	I_sgn	SUPPORTED
 0x004a1170	719	src/xanim/dobj.cpp	?FUN_004a1170@@YAXPBUDObjAnimMat@@PAUDObjSkelMat_s@@@Z	FUN_004a1170	SUPPORTED
@@ -2923,9 +2925,12 @@ addr	size	source	symbol	name	tag
 0x004a7d20	150	src/script/scr_memorytree.cpp	?MT_Init@@YAXXZ	MT_Init	SUPPORTED
 0x004a7dc0	18	src/script/scr_memorytree.cpp	?MT_Error@@YAXPBDH@Z	MT_Error	SUPPORTED
 0x004a7de0	139	src/script/scr_memorytree.cpp	?MT_GetSize@@YAHH@Z	MT_GetSize	PINNED
+0x004a80c0	562	src/script/scr_memorytree.cpp	?MT_FreeIndex@@YAXIH@Z	MT_FreeIndex	SUPPORTED
 0x004a8300	465	src/script/scr_memorytree.cpp	?MT_SafeFreeIndex@@YAXI@Z	MT_SafeFreeIndex	PINNED
+0x004a84e0	21	src/script/scr_memorytree.cpp	?MT_Alloc@@YAPAXHH@Z	MT_Alloc	SUPPORTED
 0x004a8500	125	src/script/scr_memorytree.cpp	?MT_Free@@YAXPAXH@Z	MT_Free	PINNED
 0x004a8580	51	src/script/scr_memorytree.cpp	?MT_InitForceAlloc@@YAPAEXZ	MT_InitForceAlloc	SUPPORTED
+0x004a85c0	374	src/script/scr_memorytree.cpp	?MT_ForceAllocIndex@@YAXPAEIH@Z	MT_ForceAllocIndex	SUPPORTED
 0x004a8740	64	src/script/scr_memorytree.cpp	?MT_FinishForceAlloc@@YAXPAE@Z	MT_FinishForceAlloc	SUPPORTED
 0x004a8780	35	src/script/scr_memorytree.cpp	?MT_Realloc@@YAHHH@Z	MT_Realloc	SUPPORTED
 0x004a87b0	157	src/script/scr_stringlist.cpp	_SL_GetString	GetRefString	SUPPORTED

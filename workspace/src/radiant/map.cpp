@@ -1627,14 +1627,14 @@ extern int prefabStackLevel;
 #define entityInsts DAT_010a43d0
 bool FUN_0045b420(brush_t *b);
 struct CXYWndAccessor : public CXYWnd { void CallPositionView() { PositionView(); } };
-#pragma auto_inline(off)
+
 bool FUN_0046b550(void)
 {
 #line 1491
 	map_assert1(prefabStackLevel >= 0);
 	return prefabStackLevel > 0;
 }
-#pragma auto_inline(on)
+
 
 
 // 0x0046b5b0 (1017 B)
@@ -1702,7 +1702,7 @@ void FUN_0046b9b0()
 }
 
 // any unsaved change in the map or an entered prefab; retail calls it out of line (0x47a890)
-#pragma auto_inline(off)
+
 bool FUN_0046ba10(void)
 {
 	if (DAT_010a4908)
@@ -1714,7 +1714,7 @@ bool FUN_0046ba10(void)
 	}
 	return false;
 }
-#pragma auto_inline(on)
+
 
 void FUN_0045af00(brush_t *b);
 void FUN_00465580(entityInst_t *inst);

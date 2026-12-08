@@ -568,7 +568,7 @@ int FUN_0047d510(unsigned int addr, char *dest, char *isTop)
 extern "C" void *_AddressOfReturnAddress(void);
 
 // retail calls this out of line (call at 0x47d96a)
-#pragma auto_inline(off)
+
 // walks count + skip stack frames, describing each one after the first skip
 int FUN_0047d720(char *dest, int count, int skip)
 {
@@ -589,7 +589,7 @@ int FUN_0047d720(char *dest, int count, int skip)
     }
     return out - dest;
 }
-#pragma auto_inline(on)
+
 
 extern "C" {
 
@@ -630,7 +630,7 @@ void CopyMessageToClipboard()
 
 
 // retail calls this out of line (calls at 0x47d99b and 0x47da2d)
-#pragma auto_inline(off)
+
 // shows the assert box; returns 0 break, 1 continue, 2 ignore from now on
 int FUN_0047d830(int type, int flag)
 {
@@ -660,7 +660,7 @@ int FUN_0047d830(int type, int flag)
     }
     return 0;
 }
-#pragma auto_inline(on)
+
 
 char assertModuleName[260];
 

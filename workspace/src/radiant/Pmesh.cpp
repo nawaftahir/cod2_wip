@@ -4457,7 +4457,7 @@ void FUN_00432800(patchMesh_t *p, float fx, float fy)
     p->cache_3824 = FUN_004267d0(p, DAT_01128d94, NULL, NULL);
     p->version++;
 }
-#pragma auto_inline(off)
+
 // Retail 0x00432bb0: invert (flip) every selected patch. Out of line: retail 0x41af00 calls it.
 void FUN_00432bb0()
 {
@@ -4481,7 +4481,7 @@ void FUN_00432bb0()
     if (g_PatchDialog.GetSafeHwnd())
         g_PatchDialog.GetPatchInfo();
 }
-#pragma auto_inline(on)
+
 // Retail 0x00432ca0: mirror the texture coordinates of every selected patch along one axis.
 void FUN_00432ca0(bool bFlipWidth)
 {

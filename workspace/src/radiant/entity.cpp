@@ -176,7 +176,7 @@ char *ValueForKey(entity_t *ent, const char *key)
 }
 
 // 0x00464c20 (60 B); retail calls it from 0x467acf and 0x4678c0
-#pragma auto_inline(off)
+
 void FUN_00464c20(entityInst_t *inst)
 {
 	if (inst->prefab)
@@ -187,7 +187,7 @@ void FUN_00464c20(entityInst_t *inst)
 		inst->prefab = NULL;
 	}
 }
-#pragma auto_inline(on)
+
 
 // 0x00464c60 (25 B)
 void FUN_00464c60(entityInst_t *inst)

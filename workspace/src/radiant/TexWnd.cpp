@@ -551,7 +551,7 @@ void Texture_ShowAll(void)
         q->inuse = 1;
     }
 }
-#pragma auto_inline(off)
+
 // 0x00441460 (53 B), out of line: retail 0x41ba70 is a plain jmp to it
 void FUN_00441460(void)
 {
@@ -563,7 +563,7 @@ void FUN_00441460(void)
     g_nUpdateBits |= 0x10;
 }
 
-#pragma auto_inline(on)
+
 // Layout projections for FUN_004414a0 (offsets from retail).
 typedef qtexture_s InuseTex;
 struct InuseTexdef { InuseTex *radMat; unsigned char pad[0x18]; };

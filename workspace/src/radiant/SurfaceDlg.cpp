@@ -260,7 +260,7 @@ float FUN_0043ce20()
     return v;
 }
 
-#pragma auto_inline(off)
+
 // Retail 0x0043cf20 (89 B): out of line in retail; 11 call sites in 0x43cf80/0x43d400/0x43d630 (e.g. 0x43d1bc, 0x43d51a, 0x43d89f)
 void __stdcall FUN_0043cf20(char *buf, float f)
 {
@@ -269,7 +269,7 @@ void __stdcall FUN_0043cf20(char *buf, float f)
     else
         sprintf(buf, "%.6g", f);
 }
-#pragma auto_inline(on)
+
 
 bool OnlyPatchesSelected();
 int FUN_0046e0c0(bool quiet);
