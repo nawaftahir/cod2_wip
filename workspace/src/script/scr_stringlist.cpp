@@ -58,8 +58,6 @@ static RefString *GetRefString(unsigned int stringValue)
 	return (RefString *)SL_GetString(stringValue);
 }
 
-/* retail calls it from SL_TransferRefToUser (0x4a9b00) */
-#pragma auto_inline(off)
 static const char *SL_DebugConvertToString(unsigned int stringValue)
 {
 	RefString *refString;
@@ -73,7 +71,6 @@ static const char *SL_DebugConvertToString(unsigned int stringValue)
 	len = (refString->data - 1) & 0xff;
 	return str[len] == 0 ? str : "<BINARY>";
 }
-#pragma auto_inline(on)
 
 static int SL_GetRefStringLen(RefString *refString)
 {
@@ -588,7 +585,7 @@ void SL_FreeString(unsigned int stringValue, RefString *refStr, unsigned int len
 			newEntry = &scrStringGlob.hashTable[newIndex];
 		}
 
-		scrStringGlob.hashTable[prev].status_next = (scrStringGlob.hashTable[prev].status_next & HASH_STAT_MASK) | (newEntry->status_next & HASH_NEXT_MASK);
+		scrStringGlob.hashTable[prev].status_next = (newEntry->status_next & HASH_NEXT_MASK) | (scrStringGlob.hashTable[prev].status_next & HASH_STAT_MASK);
 	}
 
 
