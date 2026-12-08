@@ -2951,6 +2951,7 @@ addr	size	source	symbol	name	tag
 0x004a17f0	151	src/xanim/dobj.cpp	?QuatMultiplyEquals@@YAXPBMPAM@Z	QuatMultiplyEquals	SUPPORTED
 0x004a1890	265	src/xanim/dobj.cpp	?FUN_004a1890@@YAHPBUDObj_s@@I@Z	FUN_004a1890	PINNED
 0x004a1f00	837	src/xanim/dobj.cpp	?DObjGetHierarchyBits@@YAXPAUDObj_s@@HPAH@Z	DObjGetHierarchyBits	PINNED
+0x004a2250	818	src/xanim/dobj.cpp	?DObjCompleteHierarchyBits@@YAXPAUDObj_s@@PAH@Z	DObjCompleteHierarchyBits	SUPPORTED
 0x004a2590	165	src/xanim/dobj.cpp	?DObjSkelIsBoneUpToDate@@YAHPAUDObj_s@@H@Z	DObjSkelIsBoneUpToDate	PINNED
 0x004a2640	177	src/xanim/dobj.cpp	?DObjSkelAreBonesUpToDate@@YAHPBUDObj_s@@PAH@Z	DObjSkelAreBonesUpToDate	PINNED
 0x004a2700	6700	src/xanim/dobj.cpp	?DObjCalcSkel@@YAXPAUDObj_s@@PAH@Z	DObjCalcSkel	SUPPORTED

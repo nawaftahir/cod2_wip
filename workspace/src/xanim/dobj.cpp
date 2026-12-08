@@ -458,67 +458,64 @@ void DObjCompleteHierarchyBits(DObj_s *obj, int *partBits)
 #line 507
 		assert(j != numModels);
 	}
-	model = &obj->models[j];
 	parentList = parts->hierarchy->parentList;
 
 	while ( 1 )
 	{
-		while ( 1 )
+		localBoneIndex = boneIndex - startIndex[j];
+
+		if ( localBoneIndex < 0 )
 		{
-			localBoneIndex = boneIndex - startIndex[j];
+			if ( --j < 0 )
+				return;
 
-			if ( localBoneIndex < 0 )
-				break;
-
-			if ( partBits[boneIndex >> 5] & (1 << (boneIndex & 0x1F)) )
-			{
-				if ( !(duplicatePartBits[boneIndex >> 5] & (1 << (boneIndex & 0x1F))) )
-				{
-					newBoneIndex = localBoneIndex - parts->numRootBones;
-
-					if ( newBoneIndex < 0 )
-					{
-						newBoneIndex = obj->modelParents[j];
-
-						if ( newBoneIndex == 255 )
-						{
-							--boneIndex;
-							continue;
-						}
-					}
-					else
-					{
-						newBoneIndex = boneIndex - parentList[newBoneIndex];
-					}
-				}
-				else
-				{
-					for ( pos = duplicateParts; ; pos += 2 )
-					{
-#line 558
-						assert(*pos);
-
-						if ( boneIndex == *pos - 1 )
-							break;
-					}
-
-					newBoneIndex = pos[1] - 1;
-				}
-
-#line 568
-				assert((unsigned)newBoneIndex < obj->numBones);
-				partBits[newBoneIndex >> 5] |= 1 << (newBoneIndex & 0x1F);
-			}
-
-			--boneIndex;
+			parts = obj->models[j]->parts;
+			parentList = parts->hierarchy->parentList;
+			continue;
 		}
 
-		if ( --j < 0 )
-			return;
+		if ( !(partBits[boneIndex >> 5] & (1 << (boneIndex & 0x1F))) )
+		{
+			--boneIndex;
+			continue;
+		}
 
-		--model;
-		parts = (*model)->parts;
-		parentList = parts->hierarchy->parentList;
+		if ( !(duplicatePartBits[boneIndex >> 5] & (1 << (boneIndex & 0x1F))) )
+		{
+			newBoneIndex = localBoneIndex - parts->numRootBones;
+
+			if ( newBoneIndex >= 0 )
+			{
+				newBoneIndex = boneIndex - parentList[newBoneIndex];
+			}
+			else
+			{
+				newBoneIndex = obj->modelParents[j];
+
+				if ( newBoneIndex == 255 )
+				{
+					--boneIndex;
+					continue;
+				}
+			}
+		}
+		else
+		{
+			for ( pos = duplicateParts; ; pos += 2 )
+			{
+#line 558
+				assert(*pos);
+				if ( boneIndex == *pos - 1 )
+					break;
+			}
+
+			newBoneIndex = pos[1] - 1;
+		}
+
+#line 568
+		assert((unsigned)newBoneIndex < obj->numBones);
+		partBits[newBoneIndex >> 5] |= 1 << (newBoneIndex & 0x1F);
+		--boneIndex;
 	}
 }
 
