@@ -327,7 +327,6 @@ extern entity_t *DAT_012334ec;
 void Undo_AddEntity(entity_t *ent);
 void FUN_00438120();
 void FUN_00437400();
-extern int DAT_010bcd2c;
 void Brush_SnapToGrid(brushdef_t *b);
 void FUN_004354b0();
 extern int DAT_01128dc8, DAT_01128dcc, DAT_01128dd0;
@@ -2333,14 +2332,13 @@ float FUN_0042b790(int unused1, int index, float value, float delta, float weigh
     return (1.0f - t) * value + t * g_patchAccumVals[index];
 }
 
-extern int DAT_010bcd2c;
 float FUN_00494530(float x, float y, float z, float w);
 
 // Retail 0x0042b810: value-noise offset, seeded per component from the weights table.
 float FUN_0042b810(int c, int index, float value, float delta, float weight)
 {
     const float *xyz = (const float *)c;
-    float scale = (float)(DAT_010bcd2c << 5);
+    float scale = (float)(g_qeglobals.d_gridsize << 5);
     float x = xyz[0] / scale;
     float y = xyz[1] / scale;
     float z = xyz[2] / scale;
@@ -2393,7 +2391,7 @@ void FUN_0042b870(int buttons, const float *origin, const float *dir)
     switch (DAT_01233b68.FUN_00401d90())
     {
     case 0:
-        FUN_0042b680(flags, hit, (float)DAT_010bcd2c * scale * 0.5f, FUN_0042b6d0);
+        FUN_0042b680(flags, hit, (float)g_qeglobals.d_gridsize * scale * 0.5f, FUN_0042b6d0);
         break;
     case 1:
         break;
@@ -2441,7 +2439,7 @@ void FUN_0042b870(int buttons, const float *origin, const float *dir)
         else
             flags &= ~0x10;
         if (flags)
-            FUN_0042b680(flags, hit, FUN_00401c20() * (float)DAT_010bcd2c * 0.01f, FUN_0042b790);
+            FUN_0042b680(flags, hit, FUN_00401c20() * (float)g_qeglobals.d_gridsize * 0.01f, FUN_0042b790);
         break;
     case 4:
         g_patchAccumWeights[0] = DAT_0124a184;
@@ -5009,8 +5007,8 @@ int FUN_00434690(const hitplane_t *pl, bool bRemove)
         else if (FUN_00429e20(g_qeglobals.field_c074[i]) < 0)
         {
             VectorCopy(g_qeglobals.field_c074[i], g_qeglobals.field_3c078[g_qeglobals.field_6c078]);
-            g_qeglobals.field_6c078++;
             bChanged = true;
+            g_qeglobals.field_6c078++;
         }
     }
     return bChanged;
@@ -5224,7 +5222,7 @@ void FUN_004354b0()
         {
             VectorCopy((float *)g_qeglobals.d_move_points[i], oldPos[i]);
             for (k = 0; k < 3; k++)
-                ((float *)g_qeglobals.d_move_points[i])[k] = floor(((float *)g_qeglobals.d_move_points[i])[k] / DAT_010bcd2c + 0.5) * DAT_010bcd2c;
+                ((float *)g_qeglobals.d_move_points[i])[k] = floor(((float *)g_qeglobals.d_move_points[i])[k] / g_qeglobals.d_gridsize + 0.5) * g_qeglobals.d_gridsize;
         }
         for (b = selected_brushes.next; b != &selected_brushes; b = b->next)
         {
@@ -5253,7 +5251,7 @@ void FUN_004354b0()
             for (j = 0; j < p->height; j++)
             {
                 for (k = 0; k < 3; k++)
-                    p->ctrl[i][j].xyz[k] = floor(p->ctrl[i][j].xyz[k] / DAT_010bcd2c + 0.5) * DAT_010bcd2c;
+                    p->ctrl[i][j].xyz[k] = floor(p->ctrl[i][j].xyz[k] / g_qeglobals.d_gridsize + 0.5) * g_qeglobals.d_gridsize;
             }
         }
         FUN_004269d0(p, true);
