@@ -32,3 +32,8 @@ Added 12-08 late:
 - **Callee first**: fix its argument order and registers before its caller.
 - **Append and flush when full** repeated in several loops = an inlined helper returning the new count, with one return at the end.
 - **String-argument switch cases** that push and jump to one tail = each case assigns, then `goto apply`.
+- **Parameter order**: the order in which a call site sets its register arguments shows the prototype's parameter order.
+- **Loop step in the header** (`for (...; b = next)`) against `while` changes what gets inlined after the loop (Undo_Redo 55 to 97%).
+- **Const pointer alias per operand or per line** flips a multiply's operand order (466d80, 457270). `Dot2Product` does the same.
+- Keep a `head` pointer in list loops when retail holds the list head in a register.
+- `lost` and the row count in `s`/`par` now take under a second. Never edit data/tu_map.tsv, data/functions_cod2radiant.json or tools/: write a PROPOSAL line in defer.tsv.

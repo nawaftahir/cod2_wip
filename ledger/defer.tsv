@@ -269,3 +269,5 @@
 0x0046f6b0	lane-a	2026-12-09	83%, 1151/1146, shape 99 with AltDown() and Select_Brush last arg false. Left: the shared CArray bounds-error jmp sits after the found block (retail: before it, 0x46f9a0). Tried: if/else order of the not-found part, swapped compare, GetAt.
 0x00470d80	lane-a	2026-12-09	Select_Scale: patch branch first, Q3 plain ops or VectorSubtract/VectorAdd per point: 395-506/359 B, no better than the pointer loop.
 0x00470ef0	lane-a	2026-12-09	Select_RotateAxis: switch (axis) with stores in matrix order lifts it 41 -> 66% (250/248); not applied (one ledger row dipped in the same run). Left: esi/edi pushes sunk past the early return, sete via al.
+0x00444a00	l34f	2026-12-09	Undo_Redo: code matches over the real 1564 B span (epilogue ends at 0x44501c); the inventory row says 1561. PROPOSAL for the owner: size 1564. Symbol ?Undo_Redo@@YAXXZ.
+0x00464930	l34f	2026-12-09	matches, no row: its address bytes appear by chance in .rsrc (0x59b81c), so link.py forces /INCLUDE and the stack form. PROPOSAL: add an ignored_raw_hits entry in tools/link.py.
