@@ -929,16 +929,15 @@ void CCamWnd::Cam_MouseMoved(int x, int y, int buttons)
         Sys_GetCursorPos(&cx, &cy);
         if (cx == m_ptCursor.x && cy == m_ptCursor.y)
             return;
-        field_120 += cx - m_ptCursor.x;
-        field_124 += cy - m_ptCursor.y;
-        int *d = &field_120;
-        cx = d[0];
-        cy = d[1];
-        if (cx != cx % g_qeglobals.d_gridsize || cy != cy % g_qeglobals.d_gridsize)
+        cx -= m_ptCursor.x;
+        cy -= m_ptCursor.y;
+        field_120 += cx;
+        field_124 += cy;
+        if (field_120 != field_120 % g_qeglobals.d_gridsize || field_124 != field_124 % g_qeglobals.d_gridsize)
         {
-            cx -= cx % g_qeglobals.d_gridsize;
+            cx = field_120 - field_120 % g_qeglobals.d_gridsize;
             field_120 -= cx;
-            cy -= cy % g_qeglobals.d_gridsize;
+            cy = field_124 - field_124 % g_qeglobals.d_gridsize;
             field_124 -= cy;
             FUN_00472860((float)cx, (float)cy);
         }
