@@ -127,3 +127,4 @@ Every number on the page must be exact, reproducible, and mean what its label sa
 | `tools/dashboard/` | builds the progress page; meter format in its README |
 | `MIGRATE.md` | importing a target from its old repo |
 | `docs/RECON_PLAYBOOK.md` | how to start a new target (structure first, gates, meters) |
+| `docs/knowledge/` | everything learned so far, per binary and compiler; start at its README, grep it before any experiment |

@@ -1,0 +1,30 @@
+
+Server recon is done (SHA-identical). Detail files, kept for reference:
+- [**CHECKSUM PIVOT**](project_checksum_pivot.md) — goal = sha256-identical via original-VA pinned build; abandon packed-harness boot grind; pin per-TU (tu_map=136), fill gaps w/ orig bytes, splice into orig ELF container
+- [Mega-block box progress](project_megablock_box_progress.md) — 22 wall stubs remain; gcc-3.3.4 codegen forms
+- [Recon bits integration](reference_recon_bits_integration.md) — integrate compiled fns into fork68 harness
+- [Isolated worktree measure](reference_recon_isolated_worktree_measure.md) — build/measure in $SP/wt when peer leaves dirty files
+- [Worktree wipe recovery](reference_worktree_wipe_recovery.md) — `git worktree repair` + `git checkout -- .`
+- [gcc-3.3.4 decl order](reference_gcc334_decl_order_stack_slots.md) — first-declared = highest addr
+- [gcc-3.3.4 sret = C++](reference_gcc334_sret_nrv_cpp.md) — struct-return too big = TU is .cpp
+- [gcc-3.3.4 forms 2](reference_gcc334_codegen_forms_2.md) — C++ nested member add form, _Bool test al, per-offset rodata facts
+- [Recon absolute-alias](reference_recon_absolute_alias_unblock.md) — lds `Sym_abs = 0xVA;` for buried callees
+- [Recon layout-shift hazard](reference_recon_layout_shift_hazard.md) — only integrate stubs called from C/C++ TUs
+- [Recon bits rodata gap](reference_recon_bits_rodata_gap.md) — nrd=0 fns blocked by wrong bits_*.o .rodata VAs; de-static trick; skipped/named dead-ends
+- [**HOW TO GET THE %**](project_recon_honest_metric_site_targets.md) — fastbuild THEN build_pinned; never recall a number; 65.4% did NOT reproduce
+- [Callee extraction + ceiling](reference_recon_callee_extraction_and_ceiling.md) — callee-VA extraction from orig reloc sites; its "70.4%" and per-TU-static ceiling are SUPERSEDED (see honest metric)
+- [match.py normalizer bugs](reference_match_py_normalizer_bugs.md) — reloc-vs-immediate; fixed
+- [match.py empty-target](reference_match_py_empty_target_hazard.md) — missing binary = bogus NO MATCH
+- [MATCHES.md ledger integrity](reference_matches_ledger_integrity.md) — ledger mixes V2 shape-matches with unintegrated drafts
+- [CoD2rev -DNDEBUG](reference_cod2rev_ndebug_flag.md) — retail asserts OFF; invalidates some verdicts
+- [Tail-helper alias](reference_recon_tail_helper_alias.md) — extern sub_ aliases fix TU-end inline-helper call offsets; sa_one.sh before build
+- [CRT + align variants](reference_recon_crt_and_align_variants.md) — crt1/crtbegin/crtend reconstruction, ELF-header PINNED addrs, -falign-functions variant trick
+- [Trailing-inline rodata](reference_recon_trailing_inline_rodata.md) — retail emits I_fround etc. at TU end; rename+append trick; fclose PLT=0x804a1c0
+- [Release state 09-22](project_recon_release_state_0922.md) — 92db8a1 = clean 100%; HEAD 99.4% (codex layout shifts); runtime boot broken since pivot
+- [**Runtime boot 09-23**](project_recon_runtime_boot.md) — df04edb: mp_toujane boots, real 1.0 client joins; runtime_lds lessons
+- [**SHA-IDENTICAL LINK 09-25**](project_recon_sha_identical_link.md) — claude_p3 phase3 85927bc: real link == anchor sha256; ld 2.14.90.0.6, -ldl -lpthread first, implib stubs
+- [Clean-TU checkpoint](project_recon_clean_tu_checkpoint.md) — 09-25 e09f825 100% .text clean (tools/tu_cov.py), 138 TUs, G_Damage pure C++; next Phase 3
+- [TU pipeline](reference_recon_tu_pipeline.md) — per-TU real-link verify; period gcc (no leb128), --traditional-format, nothrow cdefs
+- [Recon lessons file](feedback_recon_lessons_file.md) — read LESSONS.md first; log every revert
+- [1.0 RH6 toolchain](reference_lnxded10_rh6_toolchain.md) — DONE: archive/toolchains/linux-2005 = RH 6.0 + real libs, SHA-identical; old-userland hang traps
+- [Server unknown objects → client lead](project_server_unknown_objects_client_lead.md) — 18 unnamed server objects; pin them from client 1.0 recon
