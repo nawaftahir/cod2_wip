@@ -111,7 +111,7 @@ struct brush_t;
 struct entity_t;
 brushdef_t *Brush_CreateFromTexdef(eclass_t *eclass, const texdef_t *td);
 void Brush_InitSolid(brushdef_t *b, const vec3_t mins, const vec3_t maxs, eclass_t *eclass);
-void FUN_0045a220(brushdef_t *b, bool snap);
+void FUN_0045a220(brushdef_t *b, bool snap); void FUN_004559f0(brushdef_t *b, bool snap, bool markMap);
 void FUN_004671b0(entity_t *owner, brushdef_t *b);
 brush_t *FUN_00458440(brushdef_t *def, entity_t *owner);
 void FUN_00459210(brush_t *b, brush_t *list);
@@ -876,11 +876,11 @@ brushdef_t *AddBrushForPatch(patchMesh_t *pm, entity_t *owner)
     if (owner)
     {
         FUN_004671b0(owner, b);
-        FUN_0045a220(b, true);
-        if (g_qeglobals.d_select_mode == 1 || g_qeglobals.d_select_mode == 2)
-            SetupVertexSelection();
-        Sys_MarkMapModified();
-        b->version++;
+        FUN_004559f0(b, true, true);
+
+
+
+
     }
     return b;
 }

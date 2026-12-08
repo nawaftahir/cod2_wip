@@ -81,7 +81,7 @@ char *COM_Parse(char *data);
 extern int DAT_011298b0;
 char *FUN_0046cb10(const char *str);
 void Sys_Printf(const char *fmt, ...);
-void FUN_0045a220(brushdef_t *b, bool snap);
+void FUN_0045a220(brushdef_t *b, bool snap); void FUN_004559f0(brushdef_t *b, bool snap, bool markMap);
 void SetupVertexSelection();
 int FUN_00468260(const char *path, entity_t *list);
 char *ValueForKey(entity_t *ent, const char *key);
@@ -178,10 +178,10 @@ bool FUN_00463240(entitymodel_t **pm, const char *path)
 		for (brushdef_t *b = e->brushes.onext; b != &e->brushes; b = b->onext)
 		{
 			b->refCount++;
-			FUN_0045a220(b, 1);
-			if (DAT_011298b0 == 1 || DAT_011298b0 == 2)
-				SetupVertexSelection();
-			b->version++;
+			FUN_004559f0(b, 1, false);
+
+
+
 		}
 	}
 	return true;

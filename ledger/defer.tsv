@@ -182,7 +182,6 @@
 0x00407db0	bulk-g18	2026-11-25	FUN_00407db0: duplicate of 0x407d90, same note
 0x00407f20	bulk-g18	2026-11-25	FUN_00407f20 (mov eax,ecx; ret): bytes equal CPoint::CPoint() but as a plain function LTCG folds it to a bare ret; needs a real caller to keep the ecx convention
 0x0041f2b0	bulk-d6	2026-11-22	FUN_0041f2b0: not drafted. inline/template shim emitted in this TU (ATL CStringT, MFC inline, idCameraDef/idList/idStr instances) with register-passed arguments; not drafted: no shared header for these types.
-0x004884a0	l34f	2026-12-02	SnapPointToIntersectingPlanes: Q_rint -> I_fround gives MATCH (retail bias 2^-30 at 0x556b28), but the gate then fails: Brush_ForEachVertex 0x454d90 calls a local label instead of it (CALLEE fail). Not kept; land together with Brush_ForEachVertex call shape.
 0x00454250	l34c	2026-12-02	Face_WriteMaya tie: extern g_qeglobals as real qeglobals_t in win_qe3/qe3/win_dlg/dlgcamera/vertsel (+selected_brushes as brush_t in vertsel/VertEditDlg) flips this row to 99% (+0x358), no new matches; reverted
 0x0040c620	l34f	2026-12-03	idCameraDef::draw (Q3 splines.h inline): uncommenting it in splines.h and calling DAT_00597154->draw(...) from draw.cpp, with q_shared.h + splines.h included before assertive.h and 2 blank lines dropped, MATCHES 142/142, but on a clean gate the include set flips the Face_WriteMaya tie (955 B) so matched bytes go down. Parked until the tie settles.
 0x0041e850	bulk-g18	2026-11-25	idSplineList::addPoint(x,y,z): see 0x41e830, 101/97 B in the full build || 12-08: matches while unclaimed (97 B); claiming the row flips it and 0x41e830 on a clean build
@@ -231,7 +230,6 @@
 0x004992b0	lane-b	2026-12-09	toQuat: 98%, an eax load sits before the fstp. Tried no cast, 0.5f*s, dst[3].
 0x004822a0	lane-b	2026-12-09	FS_FOpenFileByMode: our 204 B body equals retail; the 268 B inventory size also covers the jump table, padding and the start of FS_FTell 0x482370. Needs an inventory boundary fix (owner).
 0x00489260	lane-b	2026-12-09	12-09: VectorRotate 81%, 236/236; retail frame is 4 B bigger and c sits above s. Declaration order of s/c = no change, float angle = 242 B.
-0x004884a0	lane-b	2026-12-09	12-09: I_fround now 95%, 392/392 (frame 0x24 vs 0x20) and 10 other rows lose. Not kept.
 0x004699b0	lane-c	2026-12-09	PROPOSAL: all 4448 B match (raw 100, 4453/4448 with the source in map.cpp). The only extra bytes are the trailing `jmp ThrowMemoryException` (5 B); retail has the same jump at 0x0046ab10, reached by `je 0x46ab10` at 0x469f6f, but data lists it as its own 5 B function. Make 0x4699b0 4453 B and drop 0x46ab10 in tu_map.tsv and functions_cod2radiant.json, then add the row.
 0x0042a890	lane-c	2026-12-09	54%, also tried: PointCompare args swapped, nested if, x/y at top, index local, pb->patch->def repeated (35%), PatchControl pointer. Left: flags pointer in esi, retail ecx.
 0x00464930	lane-a	2026-12-09	Body matches and its callers 45b420 and 466440 match, but no ledger row: the address bytes occur once at 0x59b81c in .rsrc (image data), so link.py address_taken /INCLUDEs a row and forces the stack form. Needs an ignored_raw_hits entry in tools/link.py, then add the row (436 B).

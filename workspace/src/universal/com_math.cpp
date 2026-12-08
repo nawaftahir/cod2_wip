@@ -3182,7 +3182,7 @@ void SnapPointToIntersectingPlanes( const float **planes, vec3_t xyz, float snap
 
 	for ( axis = 0; axis < 3; axis++ )
 	{
-		rounded = Q_rint(xyz[axis] / snapGrid) * snapGrid;
+		rounded = I_fround(xyz[axis] / snapGrid) * snapGrid;
 
 		if ( I_fabs(rounded - xyz[axis]) < snapEpsilon )
 		{

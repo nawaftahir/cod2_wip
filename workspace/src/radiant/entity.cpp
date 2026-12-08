@@ -136,7 +136,7 @@ extern int DAT_00591cd8;
 extern char *FUN_0046cb10(const char *str);
 extern eclass_t *FUN_00464770(const char *name, int a);
 extern void Brush_InitSolid(brushdef_t *b, const vec3_t mins, const vec3_t maxs, eclass_t *eclass);
-extern void FUN_0045a220(brushdef_t *b, bool snap);
+extern void FUN_0045a220(brushdef_t *b, bool snap); void FUN_004559f0(brushdef_t *b, bool snap, bool markMap);
 extern void FUN_00457bd0(brushdef_t *b);
 extern void SetupVertexSelection();
 extern void Sys_MarkMapModified(void);
@@ -431,11 +431,11 @@ void FUN_004656b0(entity_t *e, const char *key, const char *value)
 			maxs[2] = ec->maxs[2] + e->origin[2];
 			brushdef_t *b = e->brushes.onext;
 			Brush_InitSolid(b, mins, maxs, ec);
-			FUN_0045a220(b, true);
-			if (DAT_011298b0 == 1 || DAT_011298b0 == 2)
-				SetupVertexSelection();
-			Sys_MarkMapModified();
-			b->version++;
+			FUN_004559f0(b, true, true);
+
+
+
+
 		}
 	}
 }
@@ -1144,11 +1144,11 @@ entity_t *FUN_00466d80(eclass_t *ec)
 			brushdef_t *def = Brush_CreateFromTexdef(ec, (const texdef_t *)ec->texdef);
 			Brush_InitSolid(def, mins, maxs, ec);
 			FUN_004671b0(e, def);
-			FUN_0045a220(def, true);
-			if (DAT_011298b0 == 1 || DAT_011298b0 == 2)
-				SetupVertexSelection();
-			Sys_MarkMapModified();
-			def->version++;
+			FUN_004559f0(def, true, true);
+
+
+
+
 			FUN_0046fb30();
 			FUN_00459210(FUN_00458440(def, (entity_t *)inst), &selected_brushes);
 			DAT_0123348c = -1;
@@ -1159,11 +1159,11 @@ entity_t *FUN_00466d80(eclass_t *ec)
 			FUN_00467240(b->def);
 			FUN_004671b0(e, b->def);
 			brushdef_t *bd = b->def;
-			FUN_0045a220(bd, true);
-			if (DAT_011298b0 == 1 || DAT_011298b0 == 2)
-				SetupVertexSelection();
-			Sys_MarkMapModified();
-			bd->version++;
+			FUN_004559f0(bd, true, true);
+
+
+
+
 			Brush_RemoveFromEntity(b, (entity_t *)inst);
 		}
 		DAT_0123348c = -1;
@@ -1184,11 +1184,11 @@ entity_t *FUN_00466d80(eclass_t *ec)
 			FUN_00467240(b->def);
 			FUN_004671b0(e, b->def);
 			brushdef_t *bd = b->def;
-			FUN_0045a220(bd, true);
-			if (DAT_011298b0 == 1 || DAT_011298b0 == 2)
-				SetupVertexSelection();
-			Sys_MarkMapModified();
-			bd->version++;
+			FUN_004559f0(bd, true, true);
+
+
+
+
 			Brush_RemoveFromEntity(b, (entity_t *)inst);
 		}
 	}

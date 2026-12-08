@@ -2574,6 +2574,7 @@ addr	size	source	symbol	name	tag
 0x004880e0	275	src/universal/com_math.cpp	?AxisToAngles@@YAXQAY02MQAM@Z	AxisToAngles	SUPPORTED
 0x00488200	275	src/universal/com_math.cpp	?AxisToSignedAngles@@YAXQAY02$$CBMQAM@Z	AxisToSignedAngles	SUPPORTED
 0x00488320	381	src/universal/com_math.cpp	?IntersectPlanes@@YAHPAPBMQAM@Z	IntersectPlanes	SUPPORTED
+0x004884a0	392	src/universal/com_math.cpp	?SnapPointToIntersectingPlanes@@YAXPAPBMQAMMM@Z	SnapPointToIntersectingPlanes	SUPPORTED
 0x00488630	958	src/universal/com_math.cpp	?SnapPointToPlanes@@YAXPAY03$$CBMHQAMMM@Z	SnapPointToPlanes	SUPPORTED
 0x004889f0	204	src/universal/com_math.cpp	?PointInPolygon@@YAHPAY02$$CBMHQBM1@Z	PointInPolygon	SUPPORTED
 0x00488ac0	169	src/universal/com_math.cpp	?PlaneFromPoints@@YAHQAMQBM11@Z	PlaneFromPoints	SUPPORTED

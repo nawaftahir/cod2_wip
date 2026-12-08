@@ -2000,7 +2000,7 @@ extern "C" void FUN_00415ea0()
 void FUN_00470d30(int axis);
 bool FUN_00465d80(entity_t *ent, const char *key);
 void FUN_00465bf0(entity_t *e, const char *key, const char *value);
-void FUN_0045a220(brushdef_t *b, bool snap);
+void FUN_0045a220(brushdef_t *b, bool snap); void FUN_004559f0(brushdef_t *b, bool snap, bool markMap);
 void SetupVertexSelection();
 void Sys_MarkMapModified();
 extern int DAT_011298b0;
@@ -2029,11 +2029,11 @@ void FUN_00415ef0(const char *name, int axis)
     angles[axis] = (float)((int)(angles[axis] * (65536.0f / 360.0f) + 32768.0f) & 0xffff) * (360.0f / 65536.0f);
     FUN_00465bf0(b->owner->def, "angles", va("%g %g %g", angles[0], angles[1], angles[2]));
     brushdef_t *bd = b->def;
-    FUN_0045a220(bd, true);
-    if (DAT_011298b0 == 1 || DAT_011298b0 == 2)
-      SetupVertexSelection();
-    Sys_MarkMapModified();
-    bd->version++;
+    FUN_004559f0(bd, true, true);
+
+
+
+
   }
   FUN_00443f80((selbrush_t *)&selected_brushes);
   Undo_End();

@@ -75,3 +75,4 @@ Added 12-09 (lane-c, Pmesh):
 - **Per-loop or shared loop variable** (`for (int n` against one function-scope `int n`) flips SIB base/index and x87 operand order (4354b0 to exact, 4348e0 88% to 97%).
 - Nest a call used once as an argument instead of naming its result: one local less flips fadd orders and stack slots (4348e0 88% to 99%).
 - A flag byte in the g_qeglobals range as a `bool` member, not an extern: 42a890 54% to exact, 434690 78% to 99%.
+- **FUN_004559f0(b, snap, markMap) is the rebuild wrapper**: call it, never write 45a220 + SetupVertexSelection + Sys_MarkMapModified + version++ out. Stack alignment levels count source call sites, so written-out bodies raise them (4884a0).

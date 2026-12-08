@@ -330,7 +330,7 @@ class CPrefsDlg
 extern CPrefsDlg *dword_01233b64;
 extern int DAT_011298b0;
 extern HCURSOR DAT_01129e28;
-void FUN_0045a220(brushdef_t *b, bool snap);
+void FUN_0045a220(brushdef_t *b, bool snap); void FUN_004559f0(brushdef_t *b, bool snap, bool markMap);
 void SetupVertexSelection();
 extern "C" void FUN_00467f00()
 {
@@ -346,10 +346,10 @@ extern "C" void FUN_00467f00()
 		{
 			brush_t *next = b->next;
 			brushDef_t *def = b->def;
-			FUN_0045a220((brushdef_t *)def, false);
-			if (DAT_011298b0 == 1 || DAT_011298b0 == 2)
-				SetupVertexSelection();
-			def->version++;
+			FUN_004559f0((brushdef_t *)def, false, false);
+
+
+
 			if (b->def->faces == 0)
 			{
 				Brush_Free(b);
