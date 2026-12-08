@@ -4925,7 +4925,7 @@ int FUN_00434360(const float *planes, bool bRemove)
                 PatchControl *c = &p->ctrl[x][y];
                 int k;
                 for (k = 0; k < 4; k++)
-                    if (!(pl[k].n[0] * c->xyz[0] + pl[k].n[2] * c->xyz[2] + pl[k].n[1] * c->xyz[1] < pl[k].d))
+                    if (DotProduct(p->ctrl[x][y].xyz, pl[k].n) >= pl[k].d)
                         break;
                 if (k != 4)
                     continue;
@@ -4933,7 +4933,7 @@ int FUN_00434360(const float *planes, bool bRemove)
                 {
 #line 5812
                     assert( !g_qeglobals.bLockPatchVerts && !g_qeglobals.bUnlockPatchVerts );
-                    int idx = IndexOfMovePoint(c);
+                    int idx = IndexOfMovePoint(&p->ctrl[x][y]);
                     if (idx >= 0)
                     {
                         int n = g_qeglobals.d_num_move_points - idx;
@@ -4944,15 +4944,15 @@ int FUN_00434360(const float *planes, bool bRemove)
                 }
                 else if (g_qeglobals.bLockPatchVerts)
                 {
-                    c->flags_34 |= 2;
+                    p->ctrl[x][y].flags_34 |= 2;
                     bChanged = true;
                 }
                 else if (g_qeglobals.bUnlockPatchVerts)
                 {
-                    c->flags_34 &= ~2;
+                    p->ctrl[x][y].flags_34 &= ~2;
                     bChanged = true;
                 }
-                else if (!(c->flags_34 & 2) && IndexOfMovePoint(c) < 0)
+                else if (!(p->ctrl[x][y].flags_34 & 2) && IndexOfMovePoint(&p->ctrl[x][y]) < 0)
                 {
                     bChanged = true;
                     FUN_0042a040(p, c);
@@ -5073,8 +5073,7 @@ void FUN_004348e0(int thickness, bool bSeam)
     }
     FUN_004269d0(dup, true);
     dup->type_10 |= 0x4000;
-    brush_t *nb = FUN_00458440((brushdef_t *)dup->cache_3828, DAT_010a44b4.next->owner);
-    FUN_00459210(nb, &DAT_010a44b4);
+    FUN_00459210(FUN_00458440((brushdef_t *)dup->cache_3828, DAT_010a44b4.next->owner), &DAT_010a44b4);
     if (bSeam)
     {
         if (!(p->type_10 & 1))

@@ -65,3 +65,6 @@ Added 12-09 (lane-c, Pmesh):
 - Take the element into a local once (`const winding_t *w = f->w`), but re-read `b->def`, `e->eclass`, `radMat` each time (45afc0, 45d450, 45c420). VectorSet plus local mins/maxs copies (45b840 29% to exact).
 - `~/radtools/l/free.py` after a build lists unclaimed functions whose bytes already sit in our exe; confirm each with `sc`.
 - One flat `while (1)` with `continue` instead of nested loops (4a2250 46% to exact); `if (n) { p = obj->arr; for (...) }` with local array pointers (DObjCreate); flat index `lu[i*3+j]` for unrolled-by-4 loops (494000); `CRect part = rc;` edited per call (446f50).
+- **Per-loop or shared loop variable** (`for (int n` against one function-scope `int n`) flips SIB base/index and x87 operand order (4354b0 to exact, 4348e0 88% to 97%).
+- Nest a call used once as an argument instead of naming its result: one local less flips fadd orders and stack slots (4348e0 88% to 99%).
+- A flag byte in the g_qeglobals range as a `bool` member, not an extern: 42a890 54% to exact, 434690 78% to 99%.
