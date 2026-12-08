@@ -78,7 +78,7 @@ extern XModel *(__cdecl *dword_0059c308)(const char *);
 extern void (__cdecl *dword_0059c44c)(void);
 extern void (__cdecl *dword_0059c450)(void);
 char *COM_Parse(char *data);
-extern int dword_011298b0;
+extern int DAT_011298b0;
 char *FUN_0046cb10(const char *str);
 void Sys_Printf(const char *fmt, ...);
 void FUN_0045a220(brushdef_t *b, bool snap);
@@ -179,7 +179,7 @@ bool FUN_00463240(entitymodel_t **pm, const char *path)
 		{
 			b->refCount++;
 			FUN_0045a220(b, 1);
-			if (dword_011298b0 == 1 || dword_011298b0 == 2)
+			if (DAT_011298b0 == 1 || DAT_011298b0 == 2)
 				SetupVertexSelection();
 			b->version++;
 		}

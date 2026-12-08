@@ -608,7 +608,7 @@ void Map_LoadFile(const char *filename)
 
 // 0x00468910 (1022 B)
 extern int DAT_01129894;
-extern HWND DAT_010bcd70;
+extern HWND dword_010bcd70;
 void AddRegionBrushes();
 void ConvertDOSToUnixName(char *dst, const char *src);
 void FUN_00466970(entity_t *e, bool use_region, FILE *f);
@@ -690,7 +690,7 @@ void FUN_00468910(const char *filename, bool use_region)
 			DAT_01129894 = 0;
 		}
 		fclose(log);
-		SendMessage(DAT_010bcd70, 0x401, 0, (LPARAM)"Saved.\n");
+		SendMessage(dword_010bcd70, 0x401, 0, (LPARAM)"Saved.\n");
 	}
 }
 

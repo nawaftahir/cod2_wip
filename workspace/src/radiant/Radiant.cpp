@@ -24,8 +24,8 @@ extern CMainFrame *g_pParentWnd;
 extern CPrefsDlg *dword_01233b64;
 extern CString g_strAppPath;
 extern bool g_bBuildList;
-extern int dword_011298f0;
-extern char byte_011298f4[];
+extern int dword_11298F0;
+extern char byte_11298F4[];
 extern char byte_01141f78[];
 extern char *FUN_0046cb10(const char *s);
 void AddSlash(CString &strPath);
@@ -89,7 +89,7 @@ BOOL CRadiantApp::InitInstance()
             key = "Software\\iw\\CoD2Radiant\\IniPrefs" + CString(iBuf);
             if (RegOpenKeyEx(HKEY_CURRENT_USER, key, 0, KEY_ALL_ACCESS, &hkResult) != ERROR_SUCCESS)
             {
-                strcpy(byte_011298f4, key.GetBuffer(0));
+                strcpy(byte_11298F4, key.GetBuffer(0));
                 RegCreateKeyEx(HKEY_CURRENT_USER, key, 0, NULL, REG_OPTION_NON_VOLATILE,
                     KEY_ALL_ACCESS, NULL, &hkResult, &dwDisp);
                 RegSetValueEx(hkResult, "RadiantName", 0, REG_SZ,
@@ -106,18 +106,18 @@ BOOL CRadiantApp::InitInstance()
                 RegCloseKey(hkResult);
                 if (!strcmp(RadiantAux, RadiantPath))
                 {
-                    strcpy(byte_011298f4, key.GetBuffer(0));
+                    strcpy(byte_11298F4, key.GetBuffer(0));
                     break;
                 }
             }
             i++;
         } while (1);
-        dword_011298f0 = 1;
+        dword_11298F0 = 1;
     }
     else
     {
         SetRegistryKey("iw\\CoD2Radiant");
-        dword_011298f0 = 0;
+        dword_11298F0 = 0;
     }
 
     LoadStdProfileSettings(4);

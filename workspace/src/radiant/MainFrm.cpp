@@ -111,7 +111,7 @@ void FUN_00477e80();
 void Sys_Printf(const char *text, ...);
 extern entity_t *edit_entity;
 void Com_StripExtension(const char *in, char *out);
-extern CString DAT_012345c0;
+extern CString dword_012345c0;
 BOOL CALLBACK ProjectDlgProc(HWND hwndDlg, UINT msg, WPARAM wParam, LPARAM lParam);
 void FUN_00470d80(float x, float y, float z);
 void FUN_004348e0(int thickness, bool bSeam);
@@ -282,7 +282,7 @@ void FUN_0046ddc0();
 void FUN_0045ff30();
 void FUN_00460700();
 extern int DAT_010bcd2c;
-extern float DAT_01128dc4;
+extern float dword_1128DC4;
 
 // 0x00411001
 // view of splines.h idCameraDef (splines.h does not build next to com_math.h)
@@ -360,7 +360,7 @@ extern bool DAT_012334f6;
 
 // 0x00411004
 void FUN_00441f80(int mx, int my);
-extern int DAT_01128da0;
+extern int dword_01128da0;
 
 // 0x00411210
 IMPLEMENT_DYNAMIC(CMainFrame, CFrameWnd)
@@ -2138,8 +2138,8 @@ extern "C" void FUN_004164a0()
 
 extern "C" void FUN_004164c0() { FUN_0046dc40(); }
 extern "C" void FUN_004164d0() { FUN_00471dd0(); }
-extern int DAT_01129934;
-extern int DAT_01129938;
+extern int dword_01129934;
+extern int dword_01129938;
 extern "C" void FUN_004164e0()
 {
   int count = 0;
@@ -2181,8 +2181,8 @@ extern "C" void FUN_00416570()
   Undo_End();
 }
 
-extern "C" void FUN_004165a0() { DAT_01129934 ^= 1; dword_0123348c |= 0xffffffff; }
-extern "C" void FUN_004165c0() { DAT_01129938 ^= 1; dword_0123348c |= 0xffffffff; }
+extern "C" void FUN_004165a0() { dword_01129934 ^= 1; dword_0123348c |= 0xffffffff; }
+extern "C" void FUN_004165c0() { dword_01129938 ^= 1; dword_0123348c |= 0xffffffff; }
 extern "C" void FUN_004165e0()
 {
   FUN_004433b0();
@@ -2721,7 +2721,7 @@ void CMainFrame::FUN_00417b50()
   strcpy(buf, dlg.m_strName);
   Com_StripExtension(buf, buf);
   strcat(buf, ".prj");
-  DAT_012345c0 = buf;
+  dword_012345c0 = buf;
   DialogBox(g_qeglobals.d_hInstance, (LPCSTR)153, g_qeglobals.d_hwndMain, ProjectDlgProc);
 }
 
@@ -2746,12 +2746,12 @@ void CMainFrame::FUN_00417d30(int nPane, const char *pText)
 }
 
 extern "C" void FUN_00417e00(unsigned v) { dword_0123348c |= v; }
-extern bool DAT_0109fe5c;
+extern bool byte_0109fe5c;
 extern "C" void __fastcall FUN_00417e10(CMainFrame *self)
 {
   if (self->field_07e0)
   {
-    DAT_0109fe5c = !DAT_0109fe5c;
+    byte_0109fe5c = !byte_0109fe5c;
     dword_0123348c |= 0x102;
   }
 }
@@ -4362,7 +4362,7 @@ extern "C" void FUN_0041b4c0() { FUN_00430ff0(); dword_0123348c = -1; }
 extern "C" void FUN_0041b4d0() { FUN_00435c00(); dword_0123348c = -1; }
 
 // 0x0041b4e0
-extern "C" void FUN_0041b4e0() { FUN_00434190(0, 0, DAT_01128dc4, DAT_01128dc4); dword_0123348c = -1; }
+extern "C" void FUN_0041b4e0() { FUN_00434190(0, 0, dword_1128DC4, dword_1128DC4); dword_0123348c = -1; }
 
 // 0x0041b500
 extern "C" void FUN_0041b500()
@@ -4445,7 +4445,7 @@ void CMainFrame::FUN_0041b720()
 }
 
 // 0x0041b7f0
-extern "C" void FUN_0041b7f0() { FUN_00434190(1, 1, DAT_01128dc4, DAT_01128dc4); dword_0123348c = -1; }
+extern "C" void FUN_0041b7f0() { FUN_00434190(1, 1, dword_1128DC4, dword_1128DC4); dword_0123348c = -1; }
 
 // 0x0041b810
 extern "C" void FUN_0041b810() { FUN_004353d0(); dword_0123348c = -1; }
@@ -4836,7 +4836,7 @@ BOOL CMainFrame::OnMouseWheel(UINT nFlags, short zDelta, CPoint pt)
     int step = (r.bottom - r.top) / 2;
     if (zDelta < 0)
       step = -step;
-    FUN_00442140(DAT_01128da0 - step);
+    FUN_00442140(dword_01128da0 - step);
     return TRUE;
   }
   if (field_078c && overCam)

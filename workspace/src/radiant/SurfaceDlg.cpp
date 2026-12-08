@@ -846,8 +846,8 @@ int CSurfaceDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	return 0;
 }
 
-extern float DAT_01128dc4;
-extern int dword_011298b8, dword_011298bc, dword_011298c0;
+extern float dword_1128DC4;
+extern int DAT_011298b8, DAT_011298bc, DAT_011298c0;
 void FUN_00434190(bool bCap, bool bCycle, float fScaleS, float fScaleT);
 void FUN_00432f60(float scaleS, float scaleT, int mode);
 void FUN_00434290();
@@ -860,12 +860,12 @@ void CSurfaceDlg::FUN_0043e980()
 	float w = (float)atof(text);
 	if (w != 0.0f)
 	{
-		w *= DAT_01128dc4;
+		w *= dword_1128DC4;
 		::GetWindowText(GetDlgItem(1142)->GetSafeHwnd(), text, 127);
 		float h = (float)atof(text);
 		if (h != 0.0f)
 		{
-			h *= DAT_01128dc4;
+			h *= dword_1128DC4;
 			FUN_00434190(1, 0, w, h);
 			g_nUpdateBits = -1;
 		}
@@ -874,7 +874,7 @@ void CSurfaceDlg::FUN_0043e980()
 
 void CSurfaceDlg::FUN_0043ea90()
 {
-	FUN_00434190(0, 0, DAT_01128dc4, DAT_01128dc4);
+	FUN_00434190(0, 0, dword_1128DC4, dword_1128DC4);
 	g_nUpdateBits = -1;
 }
 
@@ -893,9 +893,9 @@ void CSurfaceDlg::FUN_0043eac0()
 	float t = (float)atof(text);
 	int mode = GetCheckedRadioButton(1477, 1479);
 	if (mode)
-		dword_011298b8 = mode;
-	dword_011298bc = (int)s;
-	dword_011298c0 = (int)t;
+		DAT_011298b8 = mode;
+	DAT_011298bc = (int)s;
+	DAT_011298c0 = (int)t;
 	if (mode == 1477)
 		FUN_00432f60(s, t, 0);
 	else if (mode == 1478)

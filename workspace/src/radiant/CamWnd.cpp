@@ -96,14 +96,14 @@ public:
 extern brush_t active_brushes;
 extern brush_t selected_brushes;
 extern brush_t *dword_01233464;
-extern bool byte_0109fe5e;
+extern bool DAT_0109fe5e;
 extern int dword_01129934;
 extern int dword_01129938;
-extern float dword_011297b8[4];
+extern float color_011297b8[4];
 extern float color_01129808[4];
 extern void *dword_011298c8;
 extern idPointListInterface *dword_011298b4;
-extern int dword_011298b0;
+extern int DAT_011298b0;
 extern void *dword_011298ec;
 extern int dword_011298dc;
 extern int dword_011298e0;
@@ -114,7 +114,7 @@ extern HWND dword_01233b84;
 extern CAdvCurveEditDlg DAT_01233b68;
 extern CamWndKeyValue DAT_0058fb80[3];
 extern CArray<SelFace, const SelFace &> g_SelectedFaces;
-extern int dword_01128d90;
+extern int DAT_01128d90;
 extern CPrefsDlg *dword_01233b64;
 extern bool byte_0123353c;
 extern bool byte_01233558;
@@ -282,7 +282,7 @@ void CCamWnd::OnPaint()
     {
         BeginPaint(&ps);
         dword_01233464 = NULL;
-        if (byte_0109fe5e && byte_0123353c && byte_01233558)
+        if (DAT_0109fe5e && byte_0123353c && byte_01233558)
         {
             int state;
             if (reinterpret_cast<CMainFrameCamView *>(g_pParentWnd)->field_7e0->field_f4 == 1)
@@ -708,7 +708,7 @@ void CCamWnd::Cam_MouseMoved(int x, int y, int buttons)
     {
         if (AltDown())
         {
-            if (dword_011298b0 == 10)
+            if (DAT_011298b0 == 10)
             {
                 float dir[3];
                 FUN_00403ce0(x, y, dir);
@@ -808,7 +808,7 @@ void CCamWnd::Cam_MouseMoved(int x, int y, int buttons)
             dword_0123348c |= 0xb;
             return;
         }
-        if (dword_011298b0 == 14 || dword_011298b0 == 15 || dword_011298b0 == 16 || dword_011298b0 == 17)
+        if (DAT_011298b0 == 14 || DAT_011298b0 == 15 || DAT_011298b0 == 16 || DAT_011298b0 == 17)
         {
             DAT_0112993c = false;
             DAT_0112993d = false;
@@ -873,7 +873,7 @@ bool FUN_00405450(CCamWnd *camera, brush_t *brush)
 
     if (dword_01233b64->m_bCubicClipping)
     {
-        if (!dword_01233b64->m_bCullSkies && (brush->def->faces->texdef[dword_01128d90].radMat->flags & 4))
+        if (!dword_01233b64->m_bCullSkies && (brush->def->faces->texdef[DAT_01128d90].radMat->flags & 4))
             return false;
         float level = (float)(dword_01233b64->m_nCubicScale * 64);
         point[0] = camera->field_12c[0] - level;
@@ -1240,10 +1240,10 @@ void __stdcall FUN_00406610(CCamWnd *camera)
     re.EndBrushes();
 
     if (!dword_01129938)
-        re.field_94(dword_011297b8);
+        re.field_94(color_011297b8);
 
     re.BeginBrushes();
-    if (byte_0109fe5e && dword_01233464)
+    if (DAT_0109fe5e && dword_01233464)
         list = dword_01233464;
     else
         list = &selected_brushes;
@@ -1335,15 +1335,15 @@ void __stdcall FUN_00406610(CCamWnd *camera)
     FUN_0040c210();
 
     idPointListInterface *selectObject = dword_011298b4;
-    if (selectObject && (dword_011298b0 == 8 || dword_011298b0 == 9))
+    if (selectObject && (DAT_011298b0 == 8 || DAT_011298b0 == 9))
     {
         count = selectObject->selectedPoints.Num();
         for (i = 0; i < count; i++)
             selectObject->getPoint(selectObject->selectedPoints[i]);
     }
 
-    if (dword_011298ec == (void *)FUN_00403dc0 && (dword_011298b0 == 5 || dword_011298b0 == 14 || dword_011298b0 == 15
-        || dword_011298b0 == 16 || dword_011298b0 == 17 || dword_011298b0 == 12 || dword_011298b0 == 13))
+    if (dword_011298ec == (void *)FUN_00403dc0 && (DAT_011298b0 == 5 || DAT_011298b0 == 14 || DAT_011298b0 == 15
+        || DAT_011298b0 == 16 || DAT_011298b0 == 17 || DAT_011298b0 == 12 || DAT_011298b0 == 13))
     {
         int x1, x2, y1, y2;
         if (dword_011298dc < dword_011298e0)

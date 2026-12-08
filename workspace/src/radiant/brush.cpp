@@ -45,7 +45,7 @@ extern void DeleteKey(epair_t *&e, const char *key);
 extern void FUN_004655f0(entity_t *e, const char *key);
 extern void FUN_004657a0(entity_t *e, const char *key);
 extern brush_t dword_010a44dc, dword_010a44b4, dword_010a448c;
-extern int dword_012485bc;
+extern int DAT_012485bc;
 extern char *dword_012485b8;
 extern brushdef_t *FUN_00458dc0(const brushdef_t *b);
 void FUN_00458af0(brushdef_t *def);
@@ -121,7 +121,7 @@ void VectorRotate(const vec3_t vIn, const vec3_t vRotation, vec3_t out);
 int dword_011298d4;
 extern int DAT_011298b4;
 struct ContentFlag_t;
-extern ContentFlag_t dword_0053d944[], dword_0053d964[];
+extern ContentFlag_t DAT_0053d944[], DAT_0053d964[];
 extern char *Com_ParseOnLine(const char **data_p);
 void Com_SetSpaceDelimited(int spaceDelimited);
 struct qtexture_s; qtexture_s *FUN_00440c10(char *name, int version);
@@ -138,7 +138,7 @@ struct entityInst_t;
 void FUN_00464c20(entityInst_t *inst);
 void FUN_00467a70(entityInst_t *e);
 void FUN_004650b0(entity_t *ent, orientation_t *or);
-extern void (*FUN_0059c490)(void *model);
+extern void (*dword_0059c490)(void *model);
 bool FUN_00463d60(eclass_t *eclass);
 eclass_t *FUN_00464930(const char *name, entity_t *ent);
 void FUN_00467470(entity_t *e);
@@ -163,10 +163,10 @@ extern void (*FUN_0059c480)(void *mat, int mode, int vertCount, void *vertHandle
 extern void (*FUN_0059c484)(void *mat, int mode, int vertCount, void *vertHandle);
 int FUN_0045d9a0(face_t *face, int viewType, const unsigned int *lineColor, int width, int vertCount, int vertLimit, GfxPointVertex *verts);
 int FUN_0045dc70(face_t *face, const orientation_t *orient, int viewType, const unsigned int *lineColor, int width, int vertCount, int vertLimit, GfxPointVertex *verts);
-extern int dword_01128d90;
+extern int DAT_01128d90;
 void FUN_0042eaf0(patchMesh_t *p, const float *origin, const float *matrix, bool bSnap);
 void FUN_00470ab0(vec3_t mins, vec3_t maxs);
-extern int dword_01128d94;
+extern int DAT_01128d94;
 extern float DAT_0109fdfc[3];
 void FUN_0045f6a0(brush_t *b, float *out);
 void SinCosDegrees(float degrees, float *pSin, float *pCos);
@@ -1274,8 +1274,8 @@ brushdef_t *FUN_00457270(const char **data, int version)
     }
     else
     {
-        contents = FUN_004209a0(data, "contents", dword_0053d944);
-        toolFlags = FUN_004209a0(data, "toolFlags", dword_0053d964);
+        contents = FUN_004209a0(data, "contents", DAT_0053d944);
+        toolFlags = FUN_004209a0(data, "toolFlags", DAT_0053d964);
     }
     faceCount = 0;
     for (;;)
@@ -2500,7 +2500,7 @@ bool FUN_0045b420(brush_t *b)
     FUN_00464c20((entityInst_t *)owner);
     if (owner->model)
     {
-        (*FUN_0059c490)(owner->model);
+        (*dword_0059c490)(owner->model);
         owner->model = NULL;
     }
 #line 2743
@@ -3245,7 +3245,7 @@ void FUN_0045d450(brush_t *b, const vec3_t offset, int a3, int a4, int a5, int a
         face_t *f = &def->faces[i];
         if (f->w == NULL)
             continue;
-        radmat_t *mat = f->texdef[dword_01128d90].radMat;
+        radmat_t *mat = f->texdef[DAT_01128d90].radMat;
         const char *name = mat->name;
         faceRender_t *fr = &b->faces[i];
         if ((dword_01129888 & 0x2000) && (strstr(name, "caulk") || strstr(name, "nodraw_decal")))
@@ -3446,7 +3446,7 @@ void FUN_0045e0b0(brushdef_t *b)
         {
             for (int i = 0; i < b->faceCount; i++)
             {
-                if (b->faces[i].texdef[dword_01128d90].radMat->flags & 2)
+                if (b->faces[i].texdef[DAT_01128d90].radMat->flags & 2)
                 {
                     b->pad_41 = 1;
                     return;
@@ -3665,7 +3665,7 @@ void FUN_0045ebf0(face_t *face, float nHeight, float nWidth, bool useSelection)
         for (int i = 0; i < w->pointCount; i++)
             AddPointToBounds(w->points[i], mins, maxs);
     }
-    texdef_t *td = &face->texdef[dword_01128d94];
+    texdef_t *td = &face->texdef[DAT_01128d94];
     float sinv, cosv;
     FastSinCos(td->rotate * 0.017453292f, &sinv, &cosv);
     vec3_t vecs[2];
@@ -3859,11 +3859,11 @@ void FUN_0045f7b0()
 
 void FUN_0045f7e0()
 {
-    int n = dword_012485bc;
+    int n = DAT_012485bc;
     for (int i = 0; i != n; i++)
     {
         // inlined CArray::ElementAt bounds check
-        if (i < 0 || i >= dword_012485bc)
+        if (i < 0 || i >= DAT_012485bc)
             AfxThrowInvalidArgException();
         FUN_0045a830(*(brush_t **)((char *)dword_012485b8 + i * 12));
     }

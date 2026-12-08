@@ -454,7 +454,7 @@ struct qeglobals_t
 };
 extern qeglobals_t g_qeglobals;
 extern void *DAT_011298c4;
-extern void *DAT_011298c8;
+extern void *dword_011298c8;
 extern void *DAT_011298cc;
 extern void *DAT_011298d0;
 void Com_InitHunkMemory();
@@ -480,7 +480,7 @@ extern "C" void FUN_00410c40()
 	assert(g_qeglobals.d_hwndTexture);
 	((void (*)(HWND))re.fn[79])(g_qeglobals.d_hwndTexture);
 	DAT_011298c4 = ((void *(*)(const char *, int))re.fn[55])("fonts/qerfont", 7);
-	DAT_011298c8 = ((void *(*)(const char *, int, int))re.fn[4])("white", 3, 0);
+	dword_011298c8 = ((void *(*)(const char *, int, int))re.fn[4])("white", 3, 0);
 	DAT_011298cc = ((void *(*)(const char *, int, int))re.fn[4])("$opaque", 3, 0);
 	DAT_011298d0 = ((void *(*)(const char *, int, int))re.fn[4])("$additive", 3, 0);
 }

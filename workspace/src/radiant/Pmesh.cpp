@@ -196,7 +196,7 @@ extern void (*FUN_0059c488)(void *mat, int arg, int vertCount, void *vertHandle,
 #define ARRAY_COUNT(a) (sizeof(a) / sizeof((a)[0]))
 void FUN_0042ca80(patch_t *pm);
 extern bool DAT_012334ba;
-extern void *DAT_011298c8;
+extern void *dword_011298c8;
 extern patchMesh_t DAT_0109c538;
 class CMainFrame;
 extern "C" void FUN_0041b190(CMainFrame *self);
@@ -385,8 +385,8 @@ void Com_UngetToken();
 int Com_ParseInt(const char **data_p);
 int Com_MatchToken(const char **buf_p, const char *match, int warning);
 void FUN_0042d270(FILE *file, patch_t *pm, bool bBrush, bool bUV, bool bFacets);
-extern int DAT_01129984;
-extern int DAT_01129980;
+extern int dword_01129984;
+extern int dword_01129980;
 void FUN_00432f60(float scaleS, float scaleT, int mode);
 //E-DECLS-END
 
@@ -2932,10 +2932,10 @@ void FUN_0042d270(FILE *file, patch_t *pm, bool bBrush, bool bUV, bool bFacets)
         }
         fprintf(file, "\t\tparent $strPolyInfo[0] $strGroups[$iCurGroup];\r\n");
     }
-    DAT_01129984++;
+    dword_01129984++;
     fprintf(file, "\t}\r\n");
     fprintf(file, "\tprogressWindow -edit -s 1;\r\n");
-    fprintf(file, "\tprogressWindow -edit -st \"%d of %d objects\";\r\n", DAT_01129984, DAT_01129980);
+    fprintf(file, "\tprogressWindow -edit -st \"%d of %d objects\";\r\n", dword_01129984, dword_01129980);
 }
 
 // Retail 0x0042d560: rebuild the render data of a patch instance when it is stale.
@@ -3111,7 +3111,7 @@ void FUN_0042e550(patch_t *pm, void *mat, int mode, int bFlag)
     if (bFlag)
     {
         if (!bDrawn)
-            FUN_0042d5d0(pm, DAT_011298c8, PM_FRONT_FACE, mode);
+            FUN_0042d5d0(pm, dword_011298c8, PM_FRONT_FACE, mode);
     }
     else
     {
@@ -3130,8 +3130,8 @@ void FUN_0042e550(patch_t *pm, void *mat, int mode, int bFlag)
 void FUN_0042e6c0(patch_t *pm)
 {
     FUN_0042d560(pm);
-    FUN_0042d5d0(pm, DAT_011298c8, PM_FRONT_FACE, 29);
-    FUN_0042d5d0(pm, DAT_011298c8, PM_BACK_FACE, 29);
+    FUN_0042d5d0(pm, dword_011298c8, PM_FRONT_FACE, 29);
+    FUN_0042d5d0(pm, dword_011298c8, PM_BACK_FACE, 29);
 }
 
 // Retail 0x0042e7b0: draw the quad grid of a patch instance as 3D lines.
@@ -3493,7 +3493,7 @@ void FUN_0042ea50(patchMesh_t *p, const vec3_t v)
 extern vec3_t g_vRotateOrigin;
 static vec3_t g_vBendOrigin;
 
-extern int dword_5909F8;
+extern int DAT_005909f8;
 extern bool byte_12334B8;
 
 // Retail 0x0042f840: scale the (unselected-skipped) controls of a patch about a centre, per axis.
@@ -3521,8 +3521,8 @@ void FUN_0042f840(patchMesh_t *p, const float *center, const float *scale, bool 
 
 void FUN_0042f950(int value)
 {
-    byte_12334B8 = (value == dword_5909F8);
-    dword_5909F8 = value;
+    byte_12334B8 = (value == DAT_005909f8);
+    DAT_005909f8 = value;
 }
 
 char *va(const char *format, ...);

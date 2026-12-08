@@ -232,7 +232,7 @@ struct qtexture_s
 struct GfxPointVertex { float xyz[3]; unsigned char color[4]; };
 extern void (*FUN_0059c468)(const float *inColor, unsigned int *outColor);
 extern brush_t selected_brushes;
-extern int dword_011298b0;
+extern int DAT_011298b0;
 extern int dword_0123348c;
 extern unsigned char texdef_01128da8[];
 struct XYWorldEntity
@@ -1181,7 +1181,7 @@ void CreateEntityFromName(const char *name)
                     FUN_00465bf0((entity_t *)b->owner->def, "export", strExport);
                 }
                 FUN_0045a220(nb, 1);
-                if (dword_011298b0 == 1 || dword_011298b0 == 2)
+                if (DAT_011298b0 == 1 || DAT_011298b0 == 2)
                     SetupVertexSelection();
                 Sys_MarkMapModified();
                 ((short *)nb)[0x42 / 2]++;
@@ -1268,7 +1268,7 @@ brush_t *CreateEntityBrush(int height, int x, CXYWnd *pWnd)
     if (!n)
         return NULL;
     FUN_0045a220(n, true);
-    if (dword_011298b0 == 1 || dword_011298b0 == 2)
+    if (DAT_011298b0 == 1 || DAT_011298b0 == 2)
         SetupVertexSelection();
     Sys_MarkMapModified();
     (*(unsigned short *)((char *)n + 0x42))++;
@@ -1527,12 +1527,12 @@ public:
     virtual void addPoint(const float *v) {}
 };
 extern brush_t selected_brushes;
-extern int dword_011298b0;
+extern int DAT_011298b0;
 extern idPointListInterface *dword_011298b4;
-extern int dword_010bcd2c;
-extern int dword_005909f8;
+extern int DAT_010bcd2c;
+extern int DAT_005909f8;
 extern bool byte_012334b8;
-extern bool byte_012334ba;
+extern bool DAT_012334ba;
 extern float dword_0109c528[3];
 extern float dword_01139e54[2];
 void Sys_GetCursorPos(int *x, int *y);
@@ -1558,8 +1558,8 @@ void FUN_0044c620(int a0, int a1, int a2, int a3, float *out);
 void Drag_Begin(int x, int y, int buttons, const float *xaxis, const float *yaxis, const float *origin, const float *dir, void (*pfnDragRect)(int, int, int, int, float *));
 void Drag_MouseMoved(int x, int y, int buttons, float *origin, float *dir);
 extern bool g_bCrossHairs;
-extern bool byte_0112993c;
-extern bool byte_0112993d;
+extern bool DAT_0112993c;
+extern bool DAT_0112993d;
 void SetupVertexSelection();
 void Sys_MarkMapModified();
 void FUN_0045b310(brushdef_t *def, const vec3_t mins, const vec3_t maxs);
@@ -1688,7 +1688,7 @@ void CXYWnd::XY_MouseDown(int x, int y, int buttons)
     }
 
     if (AltDown() && (buttons == (MK_LBUTTON | MK_CONTROL) || buttons == (MK_SHIFT | nMouseButton))
-        && dword_011298b0 != 4)
+        && DAT_011298b0 != 4)
     {
         if (selected_brushes.next == &selected_brushes)
             return;
@@ -1705,10 +1705,10 @@ void CXYWnd::XY_MouseDown(int x, int y, int buttons)
         }
         float mid[3], dst[3], move[3];
         FUN_00470c50(mid);
-        int save = dword_010bcd2c;
-        dword_010bcd2c = 0;
+        int save = DAT_010bcd2c;
+        DAT_010bcd2c = 0;
         FUN_0046fe50();
-        dword_010bcd2c = save;
+        DAT_010bcd2c = save;
         FUN_004433b0();
         Undo_GeneralStart("duplicate");
         Undo_AddBrushList((selbrush_t *)&selected_brushes);
@@ -1740,7 +1740,7 @@ void CXYWnd::XY_MouseDown(int x, int y, int buttons)
         || buttons == (MK_LBUTTON | MK_CONTROL | MK_SHIFT)
         || ((buttons == MK_RBUTTON || buttons == (MK_RBUTTON | MK_SHIFT)) && AltDown()))
     {
-        if (dword_011298b0 == 8)
+        if (DAT_011298b0 == 8)
         {
             XY_ToGridPoint(x, y, point);
             if (dword_011298b4)
@@ -1748,8 +1748,8 @@ void CXYWnd::XY_MouseDown(int x, int y, int buttons)
             return;
         }
         int nView = (m_nViewType == 2) ? 2 : (m_nViewType == 0) ? 0x400 : 0x200;
-        byte_012334b8 = (nView == dword_005909f8);
-        dword_005909f8 = nView;
+        byte_012334b8 = (nView == DAT_005909f8);
+        DAT_005909f8 = nView;
         Drag_Begin(x, y, buttons, right, up, origin, dir, FUN_0044c620);
         return;
     }
@@ -1779,11 +1779,11 @@ void CXYWnd::XY_MouseDown(int x, int y, int buttons)
 
     if (m_nButtonstate == (MK_SHIFT | nMouseButton))
     {
-        if (RotateMode() || byte_012334ba)
+        if (RotateMode() || DAT_012334ba)
         {
             SnapToPoint(x, y, point);
             VectorCopyXY(point, g_vRotateOrigin);
-            if (byte_012334ba)
+            if (DAT_012334ba)
             {
                 dword_0109c528[0] = point[0];
                 dword_0109c528[1] = point[1];
@@ -1894,7 +1894,7 @@ void CXYWnd::NewBrushDrag(int x, int y)
         if (!n)
             return;
         FUN_0045a220(n, true);
-        if (dword_011298b0 == 1 || dword_011298b0 == 2)
+        if (DAT_011298b0 == 1 || DAT_011298b0 == 2)
             SetupVertexSelection();
         Sys_MarkMapModified();
         (*(unsigned short *)((char *)n + 0x42))++;
@@ -1928,7 +1928,7 @@ void CXYWnd::XY_MouseMoved(int x, int y, int buttons)
         return;
     }
 
-    if (m_nButtonstate == MK_LBUTTON && !m_bPress_selection && dword_011298b0 == 0)
+    if (m_nButtonstate == MK_LBUTTON && !m_bPress_selection && DAT_011298b0 == 0)
     {
         NewBrushDrag(x, y);
         return;
@@ -1936,17 +1936,17 @@ void CXYWnd::XY_MouseMoved(int x, int y, int buttons)
 
     if ((m_nButtonstate & MK_LBUTTON) || (m_nButtonstate == (MK_RBUTTON | MK_SHIFT) && AltDown()))
     {
-        if (!byte_0112993c && !byte_0112993d)
+        if (!DAT_0112993c && !DAT_0112993d)
         {
             FUN_0044c5c0(x, y, origin, dir);
             Drag_MouseMoved(x, y, buttons, origin, dir);
             g_nUpdateBits |= 0x10c;
             return;
         }
-        if (dword_011298b0 == 14 || dword_011298b0 == 15 || dword_011298b0 == 16 || dword_011298b0 == 17)
+        if (DAT_011298b0 == 14 || DAT_011298b0 == 15 || DAT_011298b0 == 16 || DAT_011298b0 == 17)
         {
-            byte_0112993c = false;
-            byte_0112993d = false;
+            DAT_0112993c = false;
+            DAT_0112993d = false;
             return;
         }
         if (buttons == 5 || buttons == 9 && AltDown() || buttons == 13)
@@ -1954,12 +1954,12 @@ void CXYWnd::XY_MouseMoved(int x, int y, int buttons)
             XY_MouseDown(x, y, buttons);
             return;
         }
-        byte_0112993c = false;
-        byte_0112993d = false;
+        DAT_0112993c = false;
+        DAT_0112993d = false;
         return;
     }
 
-    if (dword_011298b0 == 10 && m_nButtonstate == MK_RBUTTON && AltDown())
+    if (DAT_011298b0 == 10 && m_nButtonstate == MK_RBUTTON && AltDown())
     {
         FUN_0044c5c0(x, y, origin, dir);
         Drag_MouseMoved(x, y, buttons, origin, dir);
@@ -1979,11 +1979,11 @@ void CXYWnd::XY_MouseMoved(int x, int y, int buttons)
 
     if (m_nButtonstate == (MK_SHIFT | nMouseButton))
     {
-        if (RotateMode() || byte_012334ba)
+        if (RotateMode() || DAT_012334ba)
         {
             SnapToPoint(x, y, point);
             VectorCopyXY(point, g_vRotateOrigin);
-            if (byte_012334ba)
+            if (DAT_012334ba)
             {
                 dword_0109c528[0] = point[0];
                 dword_0109c528[1] = point[1];
@@ -2555,7 +2555,7 @@ extern unsigned int g_filterFlags;
 extern unsigned int g_filterFlags2;
 extern entityInst_t *g_pWorldEntity;
 bool FUN_00465d80(entity_t *e, const char *key);
-extern int dword_01128d90;
+extern int DAT_01128d90;
 extern int dword_01244d74;
 extern CString g_strFilter;
 struct entity_t;
@@ -2581,7 +2581,7 @@ bool FUN_0044f630(brushdef_t *b)
     assert(b);
     if (!b->owner)
         return true;
-    if (dword_01128d90 == 1 && !b->owner->eclass->field_08 && !FUN_0044f590(b, 2))
+    if (DAT_01128d90 == 1 && !b->owner->eclass->field_08 && !FUN_0044f590(b, 2))
         return true;
     const char *name = b->faces[0].shader->name;
     int i;
@@ -3467,7 +3467,7 @@ bool CXYWnd::FUN_00451fe0(brush_t *b)
 
 extern brush_t active_brushes;
 extern unsigned char byte_0109fe64;
-extern int dword_011298b0;
+extern int DAT_011298b0;
 extern int dword_011298dc, dword_011298e0, dword_011298e4, dword_011298e8;
 extern void *dword_011298ec;
 extern float color_011297a8[4];
@@ -3654,8 +3654,8 @@ void CXYWnd::XY_Draw()
         DrawConnectionArrow(nDim1, nDim2, this, vMinBounds, vMaxBounds);
     FUN_0040c210();
 
-    if (dword_011298ec == (void *)FUN_0044c620 && (dword_011298b0 == 5 || dword_011298b0 == 14 || dword_011298b0 == 15
-        || dword_011298b0 == 16 || dword_011298b0 == 17))
+    if (dword_011298ec == (void *)FUN_0044c620 && (DAT_011298b0 == 5 || DAT_011298b0 == 14 || DAT_011298b0 == 15
+        || DAT_011298b0 == 16 || DAT_011298b0 == 17))
     {
         int x1, x2, y1, y2;
         if (dword_011298dc < dword_011298e0)
@@ -3813,7 +3813,7 @@ void CXYWnd::PositionView()
 {
     int nDim1 = (m_nViewType == YZ) ? 1 : 0;
     int nDim2 = (m_nViewType == XY) ? 1 : 2;
-    int mode = dword_011298b0;
+    int mode = DAT_011298b0;
     if ((mode == 1 || mode == 4 || mode == 5 || mode == 6 || mode == 9) && dword_010c4d84[0] != 0)
     {
         m_vOrigin[nDim1] = 0;

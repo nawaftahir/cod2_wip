@@ -665,20 +665,20 @@ extern CMainFrame *g_pParentWnd;
 struct brush_t;
 void FUN_0045f720(brush_t *head);
 void FUN_0045f7e0();
-extern int dword_01128d90;
-extern int dword_01128d94;
-extern float dword_01128dc4;
+extern int DAT_01128d90;
+extern int DAT_01128d94;
+extern float dword_1128DC4;
 
 // 0x004416b0 (152 B), texture in eax
 void FUN_004416b0(qtexture_s *tex)
 {
-    if (tex != (qtexture_s *)dword_01128d90 || tex != (qtexture_s *)dword_01128d94)
+    if (tex != (qtexture_s *)DAT_01128d90 || tex != (qtexture_s *)DAT_01128d94)
     {
-        dword_01128d90 = (int)tex;
-        dword_01128d94 = (int)tex;
-        dword_01128dc4 = 0.25f;
+        DAT_01128d90 = (int)tex;
+        DAT_01128d94 = (int)tex;
+        dword_1128DC4 = 0.25f;
         if (tex)
-            dword_01128dc4 = 16.0f;
+            dword_1128DC4 = 16.0f;
         if (dword_0109fdb4)
         {
             FUN_0043dff0();
@@ -942,7 +942,7 @@ public:
 };
 extern CMainFrame *g_pParentWnd;
 extern HWND dword_010bcd70;
-extern float dword_01128dc4;
+extern float dword_1128DC4;
 
 // 0x00441f80 (438 B), x and y come in registers
 void FUN_00441f80(int mx, int my)
@@ -960,8 +960,8 @@ void FUN_00441f80(int mx, int my)
             TexDef tex;
             memset(&tex, 0, sizeof(tex));
             tex.radMat = iter.radMat;
-            tex.field_04 = (float)iter.radMat->width * dword_01128dc4;
-            tex.field_08 = (float)iter.radMat->height * dword_01128dc4;
+            tex.field_04 = (float)iter.radMat->width * dword_1128DC4;
+            tex.field_08 = (float)iter.radMat->height * dword_1128DC4;
             FUN_00441a40(0, &tex);
             CString strTex;
             strTex.Format("%s W: %i H: %i", iter.radMat->name, iter.radMat->width, iter.radMat->height);
@@ -1121,9 +1121,9 @@ void FUN_00442300()
 void FUN_004426b0(void)
 {
     FUN_004409a0();
-    dword_01128d90 = 0;
-    dword_01128d94 = 0;
-    dword_01128dc4 = 0.25f;
+    DAT_01128d90 = 0;
+    DAT_01128d94 = 0;
+    dword_1128DC4 = 0.25f;
     dword_01128da8.radMat = FUN_00440840((char *)"$default");
     FUN_00440ca0();
 }

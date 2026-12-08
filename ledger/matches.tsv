@@ -1321,6 +1321,7 @@ addr	size	source	symbol	name	tag
 0x0043cdf0	45	src/radiant/SurfaceDlg.cpp	?FUN_0043cdf0@@YAMPAUSelFace@@@Z	FUN_0043cdf0	SUPPORTED
 0x0043ce20	254	src/radiant/SurfaceDlg.cpp	?FUN_0043ce20@@YAMXZ	FUN_0043ce20	SUPPORTED
 0x0043cf20	89	src/radiant/SurfaceDlg.cpp	?FUN_0043cf20@@YGXPADM@Z	FUN_0043cf20	SUPPORTED
+0x0043cf80	1140	src/radiant/SurfaceDlg.cpp	?FUN_0043cf80@@YGXPAX@Z	FUN_0043cf80	UNNAMED
 0x0043d400	557	src/radiant/SurfaceDlg.cpp	?FUN_0043d400@@YGXPAVCSurfaceDlg@@@Z	FUN_0043d400	SUPPORTED
 0x0043da00	1007	src/radiant/SurfaceDlg.cpp	?FUN_0043da00@CSurfaceDlg@@IAEXH_N@Z	CSurfaceDlg::FUN_0043da00	UNNAMED
 0x0043ddf0	501	src/radiant/SurfaceDlg.cpp	?FUN_0043ddf0@CSurfaceDlg@@IAEXIPAVCScrollBar@@@Z	CSurfaceDlg::FUN_0043ddf0	UNNAMED

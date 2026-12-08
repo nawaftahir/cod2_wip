@@ -308,7 +308,7 @@ extern CString dword_012345c0;
 extern const char *DAT_00591cf4[3];
 extern int DAT_01128d90;
 extern int DAT_01128d94;
-extern float DAT_01128dc4;
+extern float dword_1128DC4;
 extern qtexture_s *DAT_01128da8;
 
 // 0x0046d0f0 (159 B)
@@ -417,7 +417,7 @@ int QE_LoadProject(const char *projectfile)
 	FUN_004409a0();
 	DAT_01128d90 = 0;
 	DAT_01128d94 = 0;
-	DAT_01128dc4 = 0.25f;
+	dword_1128DC4 = 0.25f;
 	DAT_01128da8 = FUN_00440840("$default");
 	FUN_00440ca0();
 	FUN_00464170(ValueForKey(g_qeglobals.d_project_entity->epairs, "entitypath"));
