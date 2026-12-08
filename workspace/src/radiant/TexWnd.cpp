@@ -757,7 +757,7 @@ bool FUN_004417f0(TexIter *iter)
 {
 #line 694
     assert(iter);
-    for (iter->sortedIndex++; iter->sortedIndex != texWndGlobals.materialCount; iter->sortedIndex++)
+    for (int index = iter->sortedIndex + 1; iter->sortedIndex = index, iter->sortedIndex != texWndGlobals.materialCount; index = iter->sortedIndex + 1)
     {
 #line 702
         assert(iter->sortedIndex >= 0 && iter->sortedIndex < texWndGlobals.materialCount);
