@@ -21,3 +21,8 @@ What paid, best first:
 Not worth time: pure register swaps or one operand order after 2 rounds of `par`. Note it in `ledger/defer.tsv`, move on.
 
 Rules: no asm, `_emit`, naked, byte arrays, forced noinline, invented names. Never edit scorer tools. A row counts only when `lost` shows no new losses.
+
+Added 12-08 late:
+- **Stack cookie / array at the top of the frame**: /GS only guards arrays that hold chars. Retail has the cookie and ours does not = a struct member is really `unsigned char color[4]`, not `unsigned`. One type fix took the z window from 17-32% to exact.
+- **Reloaded chain per element** (`edi+8 -> +8 -> +0x50` four times) = four written-out assignments, not VectorCopy4. This also fixed all registers of a 2.6 KB function.
+- **Stack slot order** of same-size locals: arrays follow declaration order downward in the frame when declared in one scope; two floats can swap by the order of their last plain assignments.
