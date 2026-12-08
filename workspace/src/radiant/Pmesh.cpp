@@ -363,7 +363,7 @@ protected:
 
 void FUN_00428e20(bool bCone, bool bBevel, bool bEndcap, bool bSquare);
 
-bool FUN_00436bc0(const float *pt, const float *nrm, const float *tri0, const float *org, const float *tri1, int mode, float *outT, float *outU, float *outV);
+bool FUN_00436bc0(const float *pt, const float *nrm, const float *tri1, const float *org, const float *tri0, int mode, float *outT, float *outU, float *outV);
 void FUN_00436690();
 void TextureAxisFromPlane(const vec3_t normal, vec3_t xv, vec3_t yv);
 bool FUN_004379f0(patchMesh_t *p, float *out);
@@ -567,7 +567,7 @@ void Patch_MeshNormals(patchMesh_t *in)
     }
 }
 
-bool FUN_00425d10(patchMesh_t *p, int outY[3], int outX[3])
+bool FUN_00425d10(patchMesh_t *p, int outX[3], int outY[3])
 {
     struct CornerPt
     {
@@ -589,11 +589,12 @@ bool FUN_00425d10(patchMesh_t *p, int outY[3], int outX[3])
 
     for (unsigned int i = 0; i < 8; i++)
     {
-        for (int j = 0; j < 3; j++)
-        {
-            outX[j] = tris[i][j].x;
-            outY[j] = tris[i][j].y;
-        }
+        outX[0] = tris[i][0].x;
+        outY[0] = tris[i][0].y;
+        outX[1] = tris[i][1].x;
+        outY[1] = tris[i][1].y;
+        outX[2] = tris[i][2].x;
+        outY[2] = tris[i][2].y;
         vec3_t d1, d2, normal;
         VectorSubtract(p->ctrl[outX[0]][outY[0]].xyz, p->ctrl[outX[1]][outY[1]].xyz, d1);
         VectorSubtract(p->ctrl[outX[2]][outY[2]].xyz, p->ctrl[outX[1]][outY[1]].xyz, d2);
@@ -696,6 +697,7 @@ void FUN_00426420(face_t *f, const texdef_t *td, int field78, int field7c,
     VectorCopy(p2, f->planepts[2]);
 }
 
+void FUN_004559f0(brushdef_t *b, bool snap, bool markMap);
 void Brush_RebuildBrush(brushdef_t *b, vec3_t vMins, vec3_t vMaxs)
 {
     int i, j;
@@ -765,11 +767,7 @@ void Brush_RebuildBrush(brushdef_t *b, vec3_t vMins, vec3_t vMaxs)
         FUN_00426420(f++, td, field78, field7c, pts[j][1], pts[i][1], pts[i][0]);
     }
 
-    FUN_0045a220(b, true);
-    if (g_qeglobals.d_select_mode == 1 || g_qeglobals.d_select_mode == 2)
-        SetupVertexSelection();
-    Sys_MarkMapModified();
-    b->version++;
+    FUN_004559f0(b, true, true);
 }
 
 void FUN_00426780(drawVert_t *out, const PatchControl *in, int layer)
@@ -5762,7 +5760,7 @@ void FUN_004369b0()
 }
 
 // Retail 0x00436bc0: ray/triangle test against a plane normal; mode 1 flips the triangle winding.
-bool FUN_00436bc0(const float *pt, const float *nrm, const float *tri0, const float *org, const float *tri1, int mode, float *outT, float *outU, float *outV)
+bool FUN_00436bc0(const float *pt, const float *nrm, const float *tri1, const float *org, const float *tri0, int mode, float *outT, float *outU, float *outV)
 {
     vec3_t tvec, edge1, edge2, pvec, qvec;
     float det, sign, u, v;
@@ -5918,8 +5916,8 @@ bool FUN_00436dc0(const float *origin, const float *dir, patch_t *pm, float *dis
                 a = &mesh->verts[idx + mesh->width];
                 d = &mesh->verts[idx + mesh->width + 1];
             }
-            if ((FUN_00436bc0(origin, dir, c->xyz, b->xyz, a->xyz, 0, &t, &u, &v)
-                 || FUN_00436bc0(origin, dir, b->xyz, c->xyz, a->xyz, 0, &t, &v, &u))
+            if ((FUN_00436bc0(origin, dir, a->xyz, b->xyz, c->xyz, 0, &t, &u, &v)
+                 || FUN_00436bc0(origin, dir, a->xyz, c->xyz, b->xyz, 0, &t, &v, &u))
                 && t > 2.0f)
             {
                 hit = true;
@@ -5942,8 +5940,8 @@ bool FUN_00436dc0(const float *origin, const float *dir, patch_t *pm, float *dis
                     color[3] = a->color[3] * w + b->color[3] * u + c->color[3] * v;
                 }
             }
-            if ((FUN_00436bc0(origin, dir, d->xyz, c->xyz, a->xyz, 0, &t, &u, &v)
-                 || FUN_00436bc0(origin, dir, c->xyz, d->xyz, a->xyz, 0, &t, &v, &u))
+            if ((FUN_00436bc0(origin, dir, a->xyz, c->xyz, d->xyz, 0, &t, &u, &v)
+                 || FUN_00436bc0(origin, dir, a->xyz, d->xyz, c->xyz, 0, &t, &v, &u))
                 && t > 2.0f)
             {
                 hit = true;
@@ -6049,7 +6047,7 @@ bool FUN_004379f0(patchMesh_t *p, float *out)
 
     if (!FUN_00425f40(p, &plane))
         return false;
-    if (!FUN_00425d10(p, iy, ix))
+    if (!FUN_00425d10(p, ix, iy))
         return false;
     TextureAxisFromPlane(plane.normal, xv, yv);
     for (int k = 0; k < 3; k++)

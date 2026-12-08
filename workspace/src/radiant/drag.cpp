@@ -197,7 +197,7 @@ extern vec3_t vPressStart;
 extern vec3_t pressdelta;
 extern void Sys_Printf(const char *fmt, ...);
 extern void FUN_00470d80(float x, float y, float z);
-extern void FUN_0046fd50(float *move, int bSnap);
+extern void FUN_0046fd50(float *move, bool bSnap);
 extern void FUN_0042bf10(const float *move);
 extern int FUN_00455ee0(brushdef_t *b, const vec3_t vertex, const vec3_t delta, vec3_t end, bool bSnap);
 extern void FUN_004559f0(brushdef_t *b, bool snap, bool markMap);

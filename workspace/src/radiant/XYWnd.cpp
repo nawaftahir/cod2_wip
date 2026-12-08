@@ -1508,7 +1508,7 @@ extern float dword_01139e54[2];
 void Sys_GetCursorPos(int *x, int *y);
 void FUN_0046e4a0();
 void FUN_00470c50(float *mid);
-void FUN_0046fd50(float *move, int snap);
+void FUN_0046fd50(float *move, bool snap);
 void FUN_0046fe50();
 void FUN_004433b0();
 void Undo_GeneralStart(char *op);

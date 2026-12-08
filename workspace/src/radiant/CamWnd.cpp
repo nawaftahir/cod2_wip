@@ -659,7 +659,7 @@ void FUN_00470c50(float *mid);
 void FUN_00470a50(float mins[3], float maxs[3]);
 void FUN_00470ef0(int axis, float deg, bool bUpdate, bool bMouse);
 void FUN_0042f950(int value);
-void FUN_0046fd50(float *delta, int bSnap);
+void FUN_0046fd50(float *delta, bool bSnap);
 void FUN_0046fe50();
 void FUN_004433b0();
 void Undo_GeneralStart(char *operation);

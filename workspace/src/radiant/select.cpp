@@ -226,7 +226,7 @@ void OrientationPosToLocal(const orientation_t *or, const float *world, float *l
 void OrientationDirToLocal(const orientation_t *or, const float *world, float *local);
 bool FUN_00465d80(entity_t *ent, const char *key);
 char *ValueForKey(epair_t *&e, const char *key);
-bool FUN_00436bc0(const float *pt, const float *nrm, const float *tri0, const float *org, const float *tri1, int mode, float *outT, float *outU, float *outV);
+bool FUN_00436bc0(const float *pt, const float *nrm, const float *tri1, const float *org, const float *tri0, int mode, float *outT, float *outU, float *outV);
 bool FUN_00436dc0(const float *origin, const float *dir, patch_t *patch, float *dist, int *row, int *col, unsigned char *hitInfo, float *normal);
 faceRender_t *FUN_00458fa0(const float *origin, const float *dir, brush_t *b, float *dist, float *outNormal);
 bool FUN_0045b420(brush_t *b);
@@ -247,7 +247,7 @@ bool FUN_0046e520(const float *org, const float *dir, brush_t *brush, float *dis
     unsigned short indices[0x10000];
     orientation_t orient;
     float angles[3];
-    float lorg[3], ldir[3], tmp[3];
+    float lorg[3], ldir[3];
     float plane[4];
     float t;
 
@@ -267,13 +267,14 @@ bool FUN_0046e520(const float *org, const float *dir, brush_t *brush, float *dis
         angles[1] = 0;
         angles[2] = 0;
     }
-    AngleVectors(angles, orient.axis[0], tmp, orient.axis[2]);
-    orient.origin[0] = ((float *)ent)[22];
-    orient.origin[1] = ((float *)ent)[23];
-    orient.origin[2] = ((float *)ent)[24];
-    orient.axis[1][0] = 0.0f - tmp[0];
-    orient.axis[1][1] = 0.0f - tmp[1];
-    orient.axis[1][2] = 0.0f - tmp[2];
+    {
+        float right[3];
+        AngleVectors(angles, orient.axis[0], right, orient.axis[2]);
+        orient.axis[1][0] = 0.0f - right[0];
+        orient.axis[1][1] = 0.0f - right[1];
+        orient.axis[1][2] = 0.0f - right[2];
+    }
+    VectorCopy((float *)brush->owner->def + 22, orient.origin);
     OrientationPosToLocal(&orient, org, lorg);
     char *scaleStr = ValueForKey(brush->owner->def->epairs, "modelscale");
     if (scaleStr)
@@ -281,25 +282,20 @@ bool FUN_0046e520(const float *org, const float *dir, brush_t *brush, float *dis
         float scale = (float)atof(scaleStr);
         if (scale > 0.0f)
         {
-            float inv = 1.0f / scale;
-            lorg[0] *= inv;
-            lorg[1] *= inv;
-            lorg[2] *= inv;
+            scale = 1.0f / scale;
+            VectorScale(lorg, scale, lorg);
         }
     }
     OrientationDirToLocal(&orient, dir, ldir);
     float best = 3.402823466e+38F;
     for (int i = 0; i < count; i += 3)
     {
-        unsigned short *tri = &indices[i];
-        if (FUN_00436bc0(lorg, ldir, verts[tri[0]], verts[tri[1]], verts[tri[2]], 0, &t, 0, 0) && !(best <= t))
+        if (FUN_00436bc0(lorg, ldir, verts[indices[i + 2]], verts[indices[i + 1]], verts[indices[i]], 0, &t, 0, 0) && best > t)
         {
             if (normal)
             {
-                PlaneFromPoints(plane, verts[tri[0]], verts[tri[2]], verts[tri[1]]);
-                normal[0] = plane[0];
-                normal[1] = plane[1];
-                normal[2] = plane[2];
+                PlaneFromPoints(plane, verts[indices[i + 1]], verts[indices[i + 2]], verts[indices[i]]);
+                VectorCopy(plane, normal);
             }
             best = t;
         }
@@ -800,14 +796,14 @@ void FUN_0046fbe0(bool bDeselectFaces)
 void FUN_0045e1a0(brushdef_t *b, const float move[3], bool bSnap);
 
 // Q3 Select_Move
-void FUN_0046fd50(float *delta, int bSnap)
+void FUN_0046fd50(float *delta, bool bSnap)
 {
     brush_t *b;
     float vMin[3], vMax[3];
     CString strStatus;
 
     for (b = selected_brushes.next; b != &selected_brushes; b = b->next)
-        FUN_0045e1a0(b->def, delta, bSnap != 0);
+        FUN_0045e1a0(b->def, delta, bSnap);
 
     FUN_00470a50(vMin, vMax);
     strStatus.Format("Origin X:: %.1f  Y:: %.1f  Z:: %.1f", vMin[0], vMax[1], vMax[2]);
@@ -1020,7 +1016,7 @@ void FUN_0046fb30()
     g_nUpdateBits = -1;
 }
 void FUN_00470c00(float mid[3]);
-void FUN_0045f340(brush_t *b, float *matrix, int a, int c, float d, bool flip, float *origin);
+void FUN_0045f340(brush_t *b, float *matrix, bool a, int c, float d, bool flip, float *origin);
 void FUN_00470c50(float *mid);
 struct patchMesh_t; void FUN_0042f840(patchMesh_t *p, const float *center, const float *scale, bool bRebuild);
 void SetupVertexSelection();
@@ -1044,24 +1040,9 @@ void FUN_00470ab0(float mins[3], float maxs[3])
     }
     for (int i = 0; i < n; i++)
     {
-        SelFace &sf = g_SelectedFaces[i];
-        face_t *faces = sf.brush->def->faces;
-        for (int j = 0; j < faces[0].winding->numpoints; j++)
-        {
-            float *pt = faces[sf.index].winding->points[j];
-            if (pt[0] < mins[0])
-                mins[0] = pt[0];
-            if (pt[0] > maxs[0])
-                maxs[0] = pt[0];
-            if (pt[1] < mins[1])
-                mins[1] = pt[1];
-            if (pt[1] > maxs[1])
-                maxs[1] = pt[1];
-            if (pt[2] < mins[2])
-                mins[2] = pt[2];
-            if (pt[2] > maxs[2])
-                maxs[2] = pt[2];
-        }
+        SelFace selFace = g_SelectedFaces[i];
+        for (int j = 0; j < selFace.brush->def->faces[0].winding->numpoints; j++)
+            AddPointToBounds(selFace.brush->def->faces[selFace.index].winding->points[j], mins, maxs);
     }
 }
 
@@ -1093,7 +1074,7 @@ void FUN_00470c50(float *mid)
 }
 
 // apply a transform to every selected brush
-void FUN_00470ce0(float *origin, float *matrix, int bSnap, int nAxis, float fDeg, bool bFlip)
+void FUN_00470ce0(float *origin, float *matrix, bool bSnap, int nAxis, float fDeg, bool bFlip)
 {
     for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
         FUN_0045f340(b, matrix, bSnap, nAxis, fDeg, bFlip, origin);
@@ -1112,48 +1093,42 @@ void FUN_00470d30(int axis)
 }
 
 // Q3 Select_Scale
+void FUN_004559f0(brushdef_t *b, bool snap, bool markMap);
+
 void FUN_00470d80(float x, float y, float z)
 {
-    float scale[3], mid[3];
+    float mid[3];
 
     FUN_00470c50(mid);
     for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
     {
-        if (b->patch == NULL)
+        if (b->patch)
         {
-            for (int i = 0; i < b->faceCount; i++)
-            {
-                float *p = b->def->faces[i].planepts[0];
-                int j = 3;
-                do
-                {
-                    p[0] = p[0] - mid[0];
-                    p[1] = p[1] - mid[1];
-                    p[2] = p[2] - mid[2];
-                    p[0] = x * p[0];
-                    p[1] = y * p[1];
-                    p[2] = z * p[2];
-                    p[0] = mid[0] + p[0];
-                    p[1] = mid[1] + p[1];
-                    p[2] = mid[2] + p[2];
-                    p += 3;
-                    j--;
-                } while (j != 0);
-            }
-            FUN_0045a220(b->def, false);
-            if (g_qeglobals.d_select_mode == 1 || g_qeglobals.d_select_mode == 2)
-                SetupVertexSelection();
-            Sys_MarkMapModified();
-            b->def->version++;
-        }
-        else
-        {
+            float scale[3];
             scale[0] = x;
             scale[1] = y;
             scale[2] = z;
 #line 1066
             assert(b->patch->def == b->def->patch);
             FUN_0042f840((patchMesh_t *)b->def->patch, mid, scale, true);
+        }
+        else
+        {
+            for (int i = 0; i < b->faceCount; i++)
+            {
+                face_t *f = &b->def->faces[i];
+                int j = 0;
+                do
+                {
+                    VectorSubtract(f->planepts[j], mid, f->planepts[j]);
+                    f->planepts[j][0] = x * f->planepts[j][0];
+                    f->planepts[j][1] = y * f->planepts[j][1];
+                    f->planepts[j][2] = z * f->planepts[j][2];
+                    VectorAdd(mid, f->planepts[j], f->planepts[j]);
+                    j++;
+                } while (j < 3);
+            }
+            FUN_004559f0(b->def, false, true);
         }
     }
 }
@@ -1178,26 +1153,26 @@ void FUN_00470ef0(int axis, float deg, bool bUpdate, bool bMouse)
     deg = -deg;
     SinCosDegrees(deg, &s, &c);
     AxisClear(matrix);
-    if (axis == 0)
+    switch (axis)
     {
+    case 0:
+        matrix[1][1] = c;
         matrix[1][2] = -s;
         matrix[2][1] = s;
-        matrix[1][1] = c;
         matrix[2][2] = c;
-    }
-    else if (axis == 1)
-    {
-        matrix[2][0] = -s;
+        break;
+    case 1:
         matrix[0][0] = c;
         matrix[0][2] = s;
+        matrix[2][0] = -s;
         matrix[2][2] = c;
-    }
-    else if (axis == 2)
-    {
-        matrix[0][1] = -s;
+        break;
+    case 2:
         matrix[0][0] = c;
+        matrix[0][1] = -s;
         matrix[1][0] = s;
         matrix[1][1] = c;
+        break;
     }
     FUN_00470ce0(origin, matrix[0], !bMouse, axis, deg, false);
     if (bUpdate)
@@ -1453,6 +1428,7 @@ void FUN_00471670()
     int num = 0;
     for (brush_t *sb = selected_brushes.next; sb != &selected_brushes; sb = sb->next)
     {
+#line 1367
         assert(sb->owner);
         assert(sb->def);
         assert(sb->owner->def == sb->def->owner);
@@ -1966,7 +1942,7 @@ void FUN_004325d0(patchMesh_t *p, int c);
 void FUN_00432430(patchMesh_t *p, float angle);
 void FUN_00432800(patchMesh_t *p, float shiftS, float shiftT);
 void FUN_004326b0(patchMesh_t *p, float scaleS, float scaleT);
-void FUN_0046b070(int);
+void FUN_0046b070(brush_t *brush);
 void FUN_00468910(const char *name, bool use_region);
 void FUN_0046b5b0();
 bool FUN_00435760(brushdef_t *b, const char *oldName, char *newName, bool bForce);
@@ -2228,7 +2204,7 @@ bool FindReplaceTexture_Brush(brush_t *b, bool usePrefab, const char *find, cons
     bool found;
     if (b->owner->prefab && usePrefab)
     {
-        FUN_0046b070((int)b);
+        FUN_0046b070(b);
         found = FindReplaceTextures(find, replace, false, force, usePrefab);
         if (found)
             FUN_00468910((const char *)&dword_010a4508, 0);
@@ -2239,22 +2215,23 @@ bool FindReplaceTexture_Brush(brush_t *b, bool usePrefab, const char *find, cons
         found = false;
         if (b->patch && FUN_00435760(b->def, find, (char *)replace, force))
             found = true;
-        for (int i = 0; i < b->faceCount; i++)
+        face_t *f = b->def->faces;
+        for (int i = 0; i < b->faceCount; i++, f++)
         {
-            face_t *f = &b->def->faces[i];
-            if (force || _stricmp(find, f->texdef[DAT_01128d90].mat->name) == 0)
+            if (force || _stricmp(f->texdef[DAT_01128d90].mat->name, find) == 0)
             {
                 FUN_00459430(b->def, f, (radmat_t *)FUN_00440840((char *)replace));
                 found = true;
             }
         }
     }
-    FUN_0045a220(b->def, true);
+    brushdef_t *d = b->def;
+    FUN_0045a220(d, true);
     if (DAT_011298b0 == 1 || DAT_011298b0 == 2)
         SetupVertexSelection();
     Sys_MarkMapModified();
+    d->version++;
     dword_0123348c |= 1;
-    b->def->version++;
     return found;
 }
 
