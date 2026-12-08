@@ -672,7 +672,10 @@ void FUN_004733f0(int);
 void FUN_00472860(float x, float y);
 int FUN_00449760();
 
-#define CAM_ALT() (((unsigned)GetAsyncKeyState(VK_MENU) >> 15) & 1)
+static __forceinline bool AltDown()
+{
+    return (unsigned)GetAsyncKeyState(VK_MENU) >> 15 & 1;
+}
 
 void Drag_MouseUp(int buttons);
 
@@ -687,12 +690,10 @@ void CCamWnd::Cam_MouseUp(int x, int y, int buttons)
         ;
 }
 
+struct qeglobals_t { unsigned char pad_00[0x14]; int d_gridsize; };
+extern qeglobals_t g_qeglobals;
 void CCamWnd::Cam_MouseMoved(int x, int y, int buttons)
 {
-    float dir[3];
-    int cx, cy, dx, dy, g, rx, ry;
-    POINT pt;
-
     m_nCambuttonstate = buttons;
     if (!buttons)
     {
@@ -705,29 +706,31 @@ void CCamWnd::Cam_MouseMoved(int x, int y, int buttons)
 
     if (buttons == MK_RBUTTON)
     {
-        if (CAM_ALT())
+        if (AltDown())
         {
             if (dword_011298b0 == 10)
             {
+                float dir[3];
                 FUN_00403ce0(x, y, dir);
                 Drag_MouseMoved(x, y, MK_RBUTTON, m_Camera.origin, dir);
                 dword_0123348c |= 1;
                 return;
             }
+            int cx, cy;
             Sys_GetCursorPos(&cx, &cy);
             if (cx == m_ptCursor.x && cy == m_ptCursor.y)
                 return;
             field_120 += cx - m_ptCursor.x;
             field_124 += cy - m_ptCursor.y;
-            g = DAT_010bcd2c;
-            rx = field_120 % g;
-            if (field_120 != rx || field_124 % g != field_124)
+            cx = field_120;
+            cy = field_124;
+            if (cx != cx % g_qeglobals.d_gridsize || cy != cy % g_qeglobals.d_gridsize)
             {
-                dx = field_120 - rx;
-                field_120 -= dx;
-                ry = field_124 - field_124 % DAT_010bcd2c;
-                field_124 -= ry;
-                FUN_00472860((float)dx, (float)ry);
+                cx -= cx % g_qeglobals.d_gridsize;
+                field_120 -= cx;
+                cy -= cy % g_qeglobals.d_gridsize;
+                field_124 -= cy;
+                FUN_00472860((float)cx, (float)cy);
             }
             SetCursorPos(m_ptCursor.x, m_ptCursor.y);
             ShowCursor(FALSE);
@@ -735,22 +738,21 @@ void CCamWnd::Cam_MouseMoved(int x, int y, int buttons)
             return;
         }
     }
-    else if (buttons == (MK_RBUTTON | MK_CONTROL) && CAM_ALT())
+    else if (buttons == (MK_RBUTTON | MK_CONTROL) && AltDown())
     {
+        POINT pt;
         GetCursorPos(&pt);
         if (pt.x == m_ptCursor.x && pt.y == m_ptCursor.y)
             return;
         field_120 += pt.x - m_ptCursor.x;
         field_124 += pt.y - m_ptCursor.y;
-        g = DAT_010bcd2c;
-        rx = field_120 % g;
-        if (field_120 != rx || field_124 % g != field_124)
+        if (field_120 != field_120 % g_qeglobals.d_gridsize || field_124 != field_124 % g_qeglobals.d_gridsize)
         {
-            dx = field_120 - rx;
-            field_120 = rx;
-            ry = field_124 - field_124 % DAT_010bcd2c;
-            field_124 -= ry;
-            FUN_004733f0(FUN_00449760() * (dx / DAT_010bcd2c + ry / DAT_010bcd2c));
+            int dx = field_120 - field_120 % g_qeglobals.d_gridsize;
+            field_120 -= dx;
+            int dy = field_124 - field_124 % g_qeglobals.d_gridsize;
+            field_124 -= dy;
+            FUN_004733f0(FUN_00449760() * (dx / g_qeglobals.d_gridsize + dy / g_qeglobals.d_gridsize));
         }
         SetCursorPos(m_ptCursor.x, m_ptCursor.y);
         ShowCursor(FALSE);
@@ -758,7 +760,7 @@ void CCamWnd::Cam_MouseMoved(int x, int y, int buttons)
         return;
     }
 
-    if ((buttons & MK_RBUTTON) && !CAM_ALT() && dword_01233b64->m_bCameraMode == 2)
+    if ((buttons & MK_RBUTTON) && !AltDown() && dword_01233b64->m_bCameraMode == 2)
     {
         if (buttons & MK_CONTROL)
             FUN_004039e0(this);
@@ -769,7 +771,7 @@ void CCamWnd::Cam_MouseMoved(int x, int y, int buttons)
     }
     if (buttons == MK_RBUTTON)
     {
-        if (!CAM_ALT() && dword_01233b64->m_bCameraMode == 1)
+        if (!AltDown() && dword_01233b64->m_bCameraMode == 1)
         {
             FUN_00403720(this);
             dword_0123348c |= 1;
@@ -778,7 +780,7 @@ void CCamWnd::Cam_MouseMoved(int x, int y, int buttons)
     }
     else if (buttons == 14)
     {
-        if (!CAM_ALT())
+        if (!AltDown())
         {
             FUN_00403840(this);
             dword_0123348c |= 1;
@@ -787,7 +789,7 @@ void CCamWnd::Cam_MouseMoved(int x, int y, int buttons)
     }
     else if (buttons == (MK_RBUTTON | MK_CONTROL))
     {
-        if (!CAM_ALT())
+        if (!AltDown())
         {
             FUN_004039e0(this);
             dword_0123348c |= 1;
@@ -800,6 +802,7 @@ void CCamWnd::Cam_MouseMoved(int x, int y, int buttons)
     {
         if (!DAT_0112993c && !DAT_0112993d)
         {
+            float dir[3];
             FUN_00403ce0(x, y, dir);
             Drag_MouseMoved(x, y, buttons, m_Camera.origin, dir);
             dword_0123348c |= 0xb;
@@ -811,7 +814,7 @@ void CCamWnd::Cam_MouseMoved(int x, int y, int buttons)
             DAT_0112993d = false;
             return;
         }
-        if (buttons == 5 || (buttons == 9 && CAM_ALT()) || buttons == 13)
+        if (buttons == 5 || (buttons == 9 && AltDown()) || buttons == 13)
         {
             Cam_MouseDown(x, y, buttons);
             return;

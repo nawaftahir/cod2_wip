@@ -291,3 +291,12 @@ PINNED (matched rows, plain C source, no annotation): LTCG does give edx args to
 - brush.cpp and Pmesh.cpp must declare shared functions with the same signature; compare build/unresolved.txt with the map names.
 - Q3Radiant pmesh.cpp bodies still fit: Patch_DragScale = 0x42fb50 (all but the 0x439620 SIB order).
 - Parked: 0x42efb0 / 0x42f2c0 (retail gives `out` its own slot), 0x439620 `[ecx+esi]` (header inline and I_square forms tried too).
+
+### 12-08 night: stack alignment solved for the patch mesh chain (69.18% to 70.05%)
+- `and esp,-8` level rule used in practice: an inline helper with a double parameter counts 2, each plain function around it takes 1 off. mesh.cpp VectorLength now wraps one more inline (Length), so SubdivideMesh & co. count 0. 0x4267d0 and 0x426f20 link the real mesh.cpp functions and no extra function aligns. Check with `~/radtools/andesp.py` against `~/radtools/ourandesp.py`.
+- Our aligned game functions now equal retail's except 0x4168c0 (not written) and 0x47b040 (Z_MouseMoved).
+- 0x46ff10 lost its row: retail pads its frame (entered aligned through 0x44c8a0 / 0x403fa0 -> 0x460fe0 -> 0x441a40). Needs those callers right, not a source change. 97%, frame 0x1c vs 0x18.
+- A global that is really a g_qeglobals member (0x10bcd18 base) must be read through the struct: the compiler then reloads it after member stores. Plain `extern int DAT_x` gets hoisted.
+- `if (A || B) { ...; return; }` first, then the rest, decides which copy of a merged tail stays (0x44d320).
+- Do not cache g_pParentWnd or `CameraState &`; take `CCamWnd *cam` at the use.
+- Parked: 0x404dc0 (51%, shape 92: this/y in esi/edi swapped), 0x4267d0 (99%, order of two loop adds).

@@ -1631,9 +1631,7 @@ void CXYWnd::XY_MouseDown(int x, int y, int buttons)
     m_nButtonstate = buttons;
     m_nPressx = x;
     m_nPressy = y;
-    m_vPressdelta[0] = 0;
-    m_vPressdelta[1] = 0;
-    m_vPressdelta[2] = 0;
+    VectorClear(m_vPressdelta);
 
     FUN_0044c5c0(x, y, origin, dir);
     XY_ToPoint(x, y, point);
@@ -1756,26 +1754,25 @@ void CXYWnd::XY_MouseDown(int x, int y, int buttons)
         return;
     }
 
-    CMainFrameCamProjection *frame = reinterpret_cast<CMainFrameCamProjection *>(g_pParentWnd);
     if (m_nButtonstate == (MK_CONTROL | nMouseButton))
     {
-        VectorCopyXY(point, frame->m_pCamWnd->m_Camera.origin);
+        VectorCopyXY(point, reinterpret_cast<CMainFrameCamProjection *>(g_pParentWnd)->m_pCamWnd->m_Camera.origin);
         g_nUpdateBits |= 5;
     }
 
     if ((dword_01233b64->m_nMouseButtons == 3 && m_nButtonstate == MK_MBUTTON)
         || (dword_01233b64->m_nMouseButtons == 2 && m_nButtonstate == (MK_SHIFT | MK_CONTROL | MK_RBUTTON)))
     {
-        CameraState &cam = frame->m_pCamWnd->m_Camera;
-        point[0] -= cam.origin[0];
-        point[1] -= cam.origin[1];
-        point[2] -= cam.origin[2];
+        CCamWnd *cam = reinterpret_cast<CMainFrameCamProjection *>(g_pParentWnd)->m_pCamWnd;
+        point[0] -= cam->m_Camera.origin[0];
+        point[1] -= cam->m_Camera.origin[1];
+        point[2] -= cam->m_Camera.origin[2];
         int n1 = (m_nViewType == 2) ? 1 : 2;
         int n2 = (m_nViewType == 0) ? 1 : 0;
         int nAngle = (m_nViewType == 2) ? 1 : 0;
         if (point[n1] || point[n2])
         {
-            cam.angles[nAngle] = FUN_00407800(point[n1], point[n2]) * (180 / 3.14159265358979323846f);
+            cam->m_Camera.angles[nAngle] = FUN_00407800(point[n1], point[n2]) * (180 / 3.14159265358979323846f);
             g_nUpdateBits |= 0x104;
         }
     }
@@ -1937,119 +1934,118 @@ void CXYWnd::XY_MouseMoved(int x, int y, int buttons)
         return;
     }
 
-    if (!(m_nButtonstate & MK_LBUTTON) && (m_nButtonstate != (MK_RBUTTON | MK_SHIFT) || !AltDown()))
+    if ((m_nButtonstate & MK_LBUTTON) || (m_nButtonstate == (MK_RBUTTON | MK_SHIFT) && AltDown()))
     {
-        if (dword_011298b0 == 10 && m_nButtonstate == MK_RBUTTON && AltDown())
+        if (!byte_0112993c && !byte_0112993d)
         {
             FUN_0044c5c0(x, y, origin, dir);
             Drag_MouseMoved(x, y, buttons, origin, dir);
             g_nUpdateBits |= 0x10c;
             return;
         }
-
-        int nMouseButton = dword_01233b64->m_nMouseButtons == 2 ? MK_RBUTTON : MK_MBUTTON;
-        CMainFrameCamProjection *frame = reinterpret_cast<CMainFrameCamProjection *>(g_pParentWnd);
-
-        if (m_nButtonstate == (MK_CONTROL | nMouseButton) && !AltDown())
+        if (dword_011298b0 == 14 || dword_011298b0 == 15 || dword_011298b0 == 16 || dword_011298b0 == 17)
         {
-            SnapToPoint(x, y, point);
-            VectorCopyXY(point, frame->m_pCamWnd->m_Camera.origin);
-            g_nUpdateBits |= 5;
+            byte_0112993c = false;
+            byte_0112993d = false;
             return;
         }
-
-        if (m_nButtonstate == (MK_SHIFT | nMouseButton))
+        if (buttons == 5 || buttons == 9 && AltDown() || buttons == 13)
         {
-            if (RotateMode() || byte_012334ba)
-            {
-                SnapToPoint(x, y, point);
-                VectorCopyXY(point, g_vRotateOrigin);
-                if (byte_012334ba)
-                {
-                    dword_0109c528[0] = point[0];
-                    dword_0109c528[1] = point[1];
-                    dword_0109c528[2] = point[2];
-                }
-                g_nUpdateBits |= 2;
-                return;
-            }
-            SnapToPoint(x, y, point);
-            if (m_nViewType == XY)
-            {
-                dword_01139e54[0] = point[0];
-                dword_01139e54[1] = point[1];
-                g_nUpdateBits |= 0xc;
-                return;
-            }
-            if (m_nViewType == YZ)
-            {
-                dword_01139e54[0] = point[1];
-                dword_01139e54[1] = point[2];
-                g_nUpdateBits |= 0xc;
-                return;
-            }
-            dword_01139e54[0] = point[0];
-            dword_01139e54[1] = point[2];
-            g_nUpdateBits |= 0xc;
+            XY_MouseDown(x, y, buttons);
             return;
         }
-
-        if ((dword_01233b64->m_nMouseButtons == 3 && m_nButtonstate == MK_MBUTTON)
-            || (dword_01233b64->m_nMouseButtons == 2 && m_nButtonstate == (MK_SHIFT | MK_CONTROL | MK_RBUTTON)))
-        {
-            CameraState &cam = frame->m_pCamWnd->m_Camera;
-            SnapToPoint(x, y, point);
-            point[0] -= cam.origin[0];
-            point[1] -= cam.origin[1];
-            point[2] -= cam.origin[2];
-            int n1 = (m_nViewType == XY) ? 1 : 2;
-            int n2 = (m_nViewType == YZ) ? 1 : 0;
-            int nAngle = (m_nViewType == XY) ? 1 : 0;
-            if (point[n1] || point[n2])
-            {
-                cam.angles[nAngle] = FUN_00407800(point[n1], point[n2]) * (180 / 3.14159265358979323846f);
-                g_nUpdateBits |= 0x104;
-            }
-            return;
-        }
-
-        if (m_nButtonstate == MK_RBUTTON)
-        {
-            Sys_GetCursorPos(&x, &y);
-            if (x != m_ptCursor.x || y != m_ptCursor.y)
-            {
-                int nDim1 = (m_nViewType == YZ) ? 1 : 0;
-                int nDim2 = (m_nViewType == XY) ? 1 : 2;
-                m_vOrigin[nDim1] -= (x - m_ptCursor.x) / m_fScale;
-                m_vOrigin[nDim2] += (y - m_ptCursor.y) / m_fScale;
-                SetCursorPos(m_ptCursor.x, m_ptCursor.y);
-                ::ShowCursor(FALSE);
-                g_nUpdateBits |= 6;
-            }
-        }
+        byte_0112993c = false;
+        byte_0112993d = false;
         return;
     }
 
-    if (!byte_0112993c && !byte_0112993d)
+    if (dword_011298b0 == 10 && m_nButtonstate == MK_RBUTTON && AltDown())
     {
         FUN_0044c5c0(x, y, origin, dir);
         Drag_MouseMoved(x, y, buttons, origin, dir);
         g_nUpdateBits |= 0x10c;
         return;
     }
-    if (dword_011298b0 == 14 || dword_011298b0 == 15 || dword_011298b0 == 16 || dword_011298b0 == 17)
+
+    int nMouseButton = dword_01233b64->m_nMouseButtons == 2 ? MK_RBUTTON : MK_MBUTTON;
+
+    if (m_nButtonstate == (MK_CONTROL | nMouseButton) && !AltDown())
     {
-        byte_0112993c = false;
-        byte_0112993d = false;
+        SnapToPoint(x, y, point);
+        VectorCopyXY(point, reinterpret_cast<CMainFrameCamProjection *>(g_pParentWnd)->m_pCamWnd->m_Camera.origin);
+        g_nUpdateBits |= 5;
         return;
     }
-    if (buttons == 5 || buttons == 9 && AltDown() || buttons == 13)
+
+    if (m_nButtonstate == (MK_SHIFT | nMouseButton))
     {
-        XY_MouseDown(x, y, buttons);
+        if (RotateMode() || byte_012334ba)
+        {
+            SnapToPoint(x, y, point);
+            VectorCopyXY(point, g_vRotateOrigin);
+            if (byte_012334ba)
+            {
+                dword_0109c528[0] = point[0];
+                dword_0109c528[1] = point[1];
+                dword_0109c528[2] = point[2];
+            }
+            g_nUpdateBits |= 2;
+            return;
+        }
+        SnapToPoint(x, y, point);
+        if (m_nViewType == XY)
+        {
+            dword_01139e54[0] = point[0];
+            dword_01139e54[1] = point[1];
+            g_nUpdateBits |= 0xc;
+            return;
+        }
+        if (m_nViewType == YZ)
+        {
+            dword_01139e54[0] = point[1];
+            dword_01139e54[1] = point[2];
+            g_nUpdateBits |= 0xc;
+            return;
+        }
+        dword_01139e54[0] = point[0];
+        dword_01139e54[1] = point[2];
+        g_nUpdateBits |= 0xc;
         return;
     }
-    byte_0112993c = false;
-    byte_0112993d = false;
+
+    if ((dword_01233b64->m_nMouseButtons == 3 && m_nButtonstate == MK_MBUTTON)
+        || (dword_01233b64->m_nMouseButtons == 2 && m_nButtonstate == (MK_SHIFT | MK_CONTROL | MK_RBUTTON)))
+    {
+        SnapToPoint(x, y, point);
+        CCamWnd *cam = reinterpret_cast<CMainFrameCamProjection *>(g_pParentWnd)->m_pCamWnd;
+        point[0] -= cam->m_Camera.origin[0];
+        point[1] -= cam->m_Camera.origin[1];
+        point[2] -= cam->m_Camera.origin[2];
+        int n1 = (m_nViewType == XY) ? 1 : 2;
+        int n2 = (m_nViewType == YZ) ? 1 : 0;
+        int nAngle = (m_nViewType == XY) ? 1 : 0;
+        if (point[n1] || point[n2])
+        {
+            cam->m_Camera.angles[nAngle] = FUN_00407800(point[n1], point[n2]) * (180 / 3.14159265358979323846f);
+            g_nUpdateBits |= 0x104;
+        }
+        return;
+    }
+
+    if (m_nButtonstate == MK_RBUTTON)
+    {
+        Sys_GetCursorPos(&x, &y);
+        if (x != m_ptCursor.x || y != m_ptCursor.y)
+        {
+            int nDim1 = (m_nViewType == YZ) ? 1 : 0;
+            int nDim2 = (m_nViewType == XY) ? 1 : 2;
+            m_vOrigin[nDim1] -= (x - m_ptCursor.x) / m_fScale;
+            m_vOrigin[nDim2] += (y - m_ptCursor.y) / m_fScale;
+            SetCursorPos(m_ptCursor.x, m_ptCursor.y);
+            ::ShowCursor(FALSE);
+            g_nUpdateBits |= 6;
+        }
+    }
 }
 
 
