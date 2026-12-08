@@ -143,7 +143,6 @@
 0x00445c10	bulk-d5	2026-11-22	not a function: mid-instruction tail of 0x445bc0 (see that row)
 0x00446030	bulk-d5	2026-11-22	not written: bool compare of two char* via _mbscmp (header comdat tail, owner unproven)
 0x004460a0	bulk-d5	2026-11-22	not written: SendMessage(m_hWnd,0x41a,0,eax) comdat tail, owner unproven
-0x0043c4f0	bulk-d5	2026-11-22	CRotateDlg::OnDeltaposSpin1 bulk draft: 80%, sizes 165/165, first diff +0x25; same Select_GetMid register convention (eax vs edi) plus axis-0 matrix store order from select.cpp 0x470ef0
 0x004015a0	bulk-d5	2026-11-22	CAdvCurveEditDlg::FUN_004015a0 (apply-size handler) bulk draft: 59%, sizes 453/453, first diff +0x1b; ours takes this in esi (custom LTCG convention), retail takes it in ecx (mov esi,ecx; OnOK 0x401770 is a jmp to it). Defining it also flips matched OnOK 0x401770 and FUN_00401f90 (both 10 B calls instead of 5 B jmp), so the body is kept out of the tree (draft saved in build/scratch/AdvCurve_4015a0_draft.cpp); FUN_00401cd0 needs auto_inline(off) when it lands
 0x00402620	bulk-d5	2026-11-22	header/CRT inline emitted in this TU by retail (27 B); compared against every inline body in our AdvCurveDlg.obj, none equal; source use that instantiates it not identified
 0x00402640	bulk-d5	2026-11-22	header/CRT inline emitted in this TU by retail (27 B); compared against every inline body in our AdvCurveDlg.obj, none equal; source use that instantiates it not identified

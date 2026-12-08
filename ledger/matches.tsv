@@ -1368,6 +1368,7 @@ addr	size	source	symbol	name	tag
 0x0043c2a0	16	src/radiant/RotateDlg.cpp	?OnOK@CRotateDlg@@MAEXXZ	CRotateDlg::OnOK	SUPPORTED
 0x0043c2b0	475	src/radiant/RotateDlg.cpp	?OnApply@CRotateDlg@@IAEXXZ	CRotateDlg::OnApply	SUPPORTED
 0x0043c490	86	src/radiant/RotateDlg.cpp	?OnInitDialog@CRotateDlg@@MAEHXZ	CRotateDlg::OnInitDialog	SUPPORTED
+0x0043c4f0	165	src/radiant/RotateDlg.cpp	?OnDeltaposSpin1@CRotateDlg@@IAEXPAUtagNMHDR@@PAJ@Z	CRotateDlg::OnDeltaposSpin1	SUPPORTED
 0x0043c5a0	165	src/radiant/RotateDlg.cpp	?OnDeltaposSpin2@CRotateDlg@@IAEXPAUtagNMHDR@@PAJ@Z	CRotateDlg::OnDeltaposSpin2	SUPPORTED
 0x0043c650	165	src/radiant/RotateDlg.cpp	?OnDeltaposSpin3@CRotateDlg@@IAEXPAUtagNMHDR@@PAJ@Z	CRotateDlg::OnDeltaposSpin3	SUPPORTED
 0x0043c700	1	src/radiant/RotateDlg.cpp	?ApplyNoPaint@CRotateDlg@@IAEXXZ	CRotateDlg::ApplyNoPaint	SUPPORTED
