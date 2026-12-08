@@ -2279,7 +2279,9 @@ addr	size	source	symbol	name	tag
 0x0047ae50	80	src/radiant/win_qe3.cpp	_Com_Error	Com_Error	SUPPORTED
 0x0047aea0	41	src/radiant/z.cpp	?Z_Init@@YAXXZ	Z_Init	SUPPORTED
 0x0047aed0	128	src/radiant/z.cpp	?FUN_0047aed0@@YAXHPAM0@Z	FUN_0047aed0	UNNAMED
+0x0047af50	222	src/radiant/z.cpp	?Z_MouseDown@@YAXHHH@Z	Z_MouseDown	SUPPORTED
 0x0047b030	8	src/radiant/z.cpp	?Z_MouseUp@@YAXHHH@Z	Z_MouseUp	SUPPORTED
+0x0047b040	312	src/radiant/z.cpp	?Z_MouseMoved@@YAXHHH@Z	Z_MouseMoved	SUPPORTED
 0x0047b180	1334	src/radiant/z.cpp	?Z_DrawGrid@@YAXXZ	Z_DrawGrid	SUPPORTED
 0x0047b6c0	964	src/radiant/z.cpp	?ZDrawCameraIcon@@YAXXZ	ZDrawCameraIcon	SUPPORTED
 0x0047ba90	2626	src/radiant/z.cpp	?Z_Draw@@YAXXZ	Z_Draw	SUPPORTED
