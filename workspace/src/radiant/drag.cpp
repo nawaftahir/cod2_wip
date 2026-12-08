@@ -4,7 +4,7 @@
 #include "../universal/com_math.h"
 #include "../universal/splines/util_list.h"
 
-struct patchMesh_t { unsigned char pad_00[0x18]; int field_18[1]; unsigned char pad_1c[0x3822 - 0x1c]; short version; };
+struct patchMesh_t { unsigned char pad_00[0x18]; int field_18[1]; unsigned char pad_1c[0x382c - 0x1c]; short version; };
 struct patch_t { patchMesh_t *def; };
 struct eclass_t { eclass_t *next; char *name; int fixedsize; };
 struct entitydef_t { unsigned char pad_00[0x50]; eclass_t *eclass; };
@@ -475,7 +475,7 @@ void Drag_Setup(int x, int y, int buttons, const float *xaxis, const float *yaxi
 // 0x00460fe0
 void Drag_Begin(int x, int y, int buttons, const float *xaxis, const float *yaxis, const float *origin, const float *dir, void (*pfnDragRect)(int, int, int, int, float *))
 {
-    int flags;
+    int flags = 0;
     trace_t t;
     int mode;
 
@@ -484,7 +484,6 @@ void Drag_Begin(int x, int y, int buttons, const float *xaxis, const float *yaxi
     VectorClear(vPressStart);
     drag_ok = false;
     drag_first = true;
-    flags = 0;
     if (g_PrefsDlg->field_1d0)
         flags = 0x200;
     if (g_PrefsDlg->field_27c)
@@ -495,45 +494,39 @@ void Drag_Begin(int x, int y, int buttons, const float *xaxis, const float *yaxi
 #line 323
     assert((buttons & MK_ALT) == 0);
 
-    if (buttons == 5 || buttons == 6)
+    if ((buttons == 5 && AltDown() || buttons == 6 && AltDown()) && g_qeglobals.d_select_mode != 4)
     {
-        if (AltDown())
-        {
-            if (g_qeglobals.d_select_mode != 4)
-            {
-                if (DAT_005909f8 != 1)
-                    Drag_Setup(x, y, buttons, xaxis, yaxis, origin, dir);
-                else if (dir[0] && dir[1] && dir[2])
-                    FUN_0046f6b0(origin, dir, flags);
-                else
-                    FUN_0046f6b0(origin, dir, flags | 4);
-                return;
-            }
-        }
-        else if (g_qeglobals.d_select_mode != 4)
+        if (DAT_005909f8 == 1)
         {
             if (dir[0] && dir[1] && dir[2])
                 FUN_0046f6b0(origin, dir, flags);
             else
                 FUN_0046f6b0(origin, dir, flags | 4);
-            return;
         }
+        else
+            Drag_Setup(x, y, buttons, xaxis, yaxis, origin, dir);
+        return;
     }
-    else if (buttons == 13)
+    if (buttons == 13 && AltDown() && g_qeglobals.d_select_mode != 4)
     {
-        if (AltDown() && g_qeglobals.d_select_mode != 4)
-        {
-            if (dir[0] && dir[1] && dir[2])
-                FUN_0046f6b0(origin, dir, flags | 0x40);
-            else
-                FUN_0046f6b0(origin, dir, flags | 0x44);
-            return;
-        }
-        if (!AltDown() && g_qeglobals.d_select_mode != 4)
-        {
-            FUN_0046f6b0(origin, dir, 0x208);
-            return;
-        }
+        if (dir[0] && dir[1] && dir[2])
+            FUN_0046f6b0(origin, dir, flags | 0x40);
+        else
+            FUN_0046f6b0(origin, dir, flags | 0x44);
+        return;
+    }
+    if (buttons == 13 && !AltDown() && g_qeglobals.d_select_mode != 4)
+    {
+        FUN_0046f6b0(origin, dir, 0x208);
+        return;
+    }
+    if (buttons == 5 && !AltDown() && g_qeglobals.d_select_mode != 4)
+    {
+        if (dir[0] && dir[1] && dir[2])
+            FUN_0046f6b0(origin, dir, flags);
+        else
+            FUN_0046f6b0(origin, dir, flags | 4);
+        return;
     }
 
     if (AltDown() && (buttons == 1 || buttons == 2))
@@ -559,15 +552,12 @@ void Drag_Begin(int x, int y, int buttons, const float *xaxis, const float *yaxi
         return;
     }
 
-    int texButtons = (g_PrefsDlg->field_2b0 != 2) ? 0x10 : 0x2;
+    int texButtons = (g_PrefsDlg->field_2b0 == 2) ? 0x2 : 0x10;
     if (buttons == texButtons && !AltDown())
     {
         t = FUN_0046eca0(origin, dir, 0x200);
-        if (!t.face)
+        if (t.face)
         {
-            Sys_Printf("Did not select a texture\n");
-            return;
-        }
         VectorCopy(t.brush->def->mins, g_qeglobals.field_24);
         VectorCopy(t.brush->def->maxs, g_qeglobals.field_30);
 #line 424
@@ -582,53 +572,55 @@ void Drag_Begin(int x, int y, int buttons, const float *xaxis, const float *yaxi
         FUN_00441a40(t.brush->patch ? (TexExtra *)t.brush->patch->def : NULL, (TexDef *)(f + DAT_01128d90 * 28 + 36));
         FUN_0043e400();
         UpdatePatchInspector();
+        }
+        else
+            Sys_Printf("Did not select a texture\n");
         return;
     }
     if (buttons == (texButtons | 8) && !AltDown())
     {
         t = FUN_0046eca0(origin, dir, 0);
-        if (t.brush)
+        if (!t.brush)
         {
-            if (t.brush->owner->def->eclass->fixedsize == 0)
-            {
-                FUN_004597f0(t.brush->def, (const texdef_t *)&DAT_01128da8, 1, 1, false);
-                g_nUpdateBits = -1;
-                return;
-            }
+            Sys_Printf("Didn't hit a brush\n");
+            return;
+        }
+        if (t.brush->owner->def->eclass->fixedsize)
+        {
             Sys_Printf("Can't change an entity texture\n");
             return;
         }
+        FUN_004597f0(t.brush->def, (const texdef_t *)&DAT_01128da8, 1, 1, false);
+        g_nUpdateBits = -1;
+        return;
     }
-    else if (buttons == (texButtons | 0xc) && !AltDown())
+    if (buttons == (texButtons | 0xc) && !AltDown())
     {
         t = FUN_0046eca0(origin, dir, 0);
-        if (t.brush)
+        if (!t.brush)
         {
-            if (t.brush->owner->def->eclass->fixedsize == 0)
-            {
-                if (t.brush->patch)
-                    FUN_004597f0(t.brush->def, (const texdef_t *)&DAT_01128da8, 1, 0, false);
-                else
-                {
-#line 493
-                    assert(t.face - t.brush->faces >= 0 && t.face - t.brush->faces < t.brush->faceCount && t.face == &t.brush->faces[t.face - t.brush->faces]);
-#line 494
-                    assert(t.brush->version == t.brush->def->version);
-                    FUN_004593c0(t.brush->def, (face_t *)((char *)t.brush->def->faces + (t.face - t.brush->faces) * 168), (const texdef_t *)&DAT_01128da8);
-                    FUN_0045a220(t.brush->def, true);
-                    if (g_qeglobals.d_select_mode == 1 || g_qeglobals.d_select_mode == 2)
-                        SetupVertexSelection();
-                    Sys_MarkMapModified();
-                    t.brush->def->version++;
-                }
-                g_nUpdateBits = -1;
-            }
-            else
-                Sys_Printf("Can't change an entity texture\n");
+            Sys_Printf("Didn't hit a brush\n");
             return;
         }
+        if (t.brush->owner->def->eclass->fixedsize)
+        {
+            Sys_Printf("Can't change an entity texture\n");
+            return;
+        }
+        if (t.brush->patch)
+            FUN_004597f0(t.brush->def, (const texdef_t *)&DAT_01128da8, 1, 0, false);
+        else
+        {
+#line 493
+            assert(t.face - t.brush->faces >= 0 && t.face - t.brush->faces < t.brush->faceCount && t.face == &t.brush->faces[t.face - t.brush->faces]);
+            assert(t.brush->version == t.brush->def->version);
+            FUN_004593c0(t.brush->def, (face_t *)((char *)t.brush->def->faces + (t.face - t.brush->faces) * 168), (const texdef_t *)&DAT_01128da8);
+            FUN_004559f0(t.brush->def, true, true);
+        }
+        g_nUpdateBits = -1;
+        return;
     }
-    else if (buttons == (texButtons | 4) && !AltDown())
+    if (buttons == (texButtons | 4) && !AltDown())
     {
         Sys_Printf("Set brush face texture but leave info\n");
         t = FUN_0046eca0(origin, dir, 0);
@@ -645,26 +637,21 @@ void Drag_Begin(int x, int y, int buttons, const float *xaxis, const float *yaxi
         if (t.brush->patch)
         {
             patchMesh_t *p = t.brush->patch->def;
-            p->field_18[DAT_01128d90] = DAT_01128da8;
+            int *image = &p->field_18[DAT_01128d90];
+            *image = DAT_01128da8;
             p->version++;
             if (g_PatchDialog.GetSafeHwnd())
-            {
                 g_PatchDialog.GetPatchInfo();
-                g_nUpdateBits = -1;
-                return;
-            }
-            g_nUpdateBits = -1;
-            return;
         }
+        else
+        {
 #line 524
-        assert(t.face - t.brush->faces >= 0 && t.face - t.brush->faces < t.brush->faceCount && t.face == &t.brush->faces[t.face - t.brush->faces]);
-#line 525
-        assert(t.brush->version == t.brush->def->version);
-        FUN_00459430(t.brush->def, (face_t *)((char *)t.brush->def->faces + (t.face - t.brush->faces) * 168), (radmat_t *)DAT_01128da8);
+            assert(t.face - t.brush->faces >= 0 && t.face - t.brush->faces < t.brush->faceCount && t.face == &t.brush->faces[t.face - t.brush->faces]);
+            assert(t.brush->version == t.brush->def->version);
+            FUN_00459430(t.brush->def, (face_t *)((char *)t.brush->def->faces + (t.face - t.brush->faces) * 168), (radmat_t *)DAT_01128da8);
+        }
         g_nUpdateBits = -1;
-        return;
     }
-    Sys_Printf("Didn't hit a brush\n");
 }
 
 // 0x004619c0
