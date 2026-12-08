@@ -97,7 +97,7 @@ int VecNCompareCustomEpsilon(const float *v0, const float *v1, float epsilon, in
 extern void FUN_0045a220(brushdef_t *b, bool snap);
 extern winding_t *FUN_00455660(int faceIndex, const brushVertex_t *verts, int count, const brushdef_t *b);
 extern void SetupVertexSelection();
-class CPrefsDlg { public: unsigned char pad_00[0x1b8]; int field_1b8; int field_1bc; unsigned char pad_1c0[0x18]; int field_1d8; unsigned char pad_1dc[0x68]; int field_244; BOOL m_bNoClamp; unsigned char pad_24c[0x60]; float field_2ac; unsigned char pad_2b0[0x1c]; int field_2cc; unsigned char pad_2d0[0x1c]; char *field_2ec; }; extern CPrefsDlg *dword_01233b64;
+class CPrefsDlg { public: unsigned char pad_00[0x1b8]; int field_1b8; int field_1bc; unsigned char pad_1c0[0x18]; int field_1d8; unsigned char pad_1dc[0x68]; int field_244; BOOL m_bNoClamp; unsigned char pad_24c[0x60]; float field_2ac; unsigned char pad_2b0[0x1c]; int field_2cc; unsigned char pad_2d0[0x1c]; CString field_2ec; }; extern CPrefsDlg *dword_01233b64;
 extern winding_t * Winding_Alloc(int points);
 extern void Sys_MarkMapModified();
 extern void (*FUN_0059c468)(const float *inColor, unsigned int *outColor);
@@ -442,10 +442,10 @@ void FUN_00454c80(face_t *f, float st[2][3][2], const bool *lock)
     {
         if (!lock[i])
             continue;
-        texdef_t *td = &f->texdef[i];
         vec4_t texMat[2];
         FUN_00494400(&solver, texMat[0], st[i][0][0], st[i][1][0], st[i][2][0]);
         FUN_00494400(&solver, texMat[1], st[i][0][1], st[i][1][1], st[i][2][1]);
+        texdef_t *td = &f->texdef[i];
         FUN_0043fbc0(texMat, f->plane.normal, (float)f->plane.dist, td->scale, td->shift, &td->rotate, &td->crossterm);
     }
 }
@@ -3248,7 +3248,8 @@ void FUN_0045d450(brush_t *b, const vec3_t offset, int a3, int a4, int a5, int a
 
 void FUN_0045d7f0(brush_t *b, int viewType, int a3, int a4, int a5, int a6, const unsigned int *color, int a8, bool a9)
 {
-    vec3_t angles, axis[3], offset;
+    orientation_t orient;
+    vec3_t angles;
 
     if (b->field_26)
         return;
@@ -3281,11 +3282,11 @@ void FUN_0045d7f0(brush_t *b, int viewType, int a3, int a4, int a5, int a6, cons
                 return;
         }
         FUN_00467640(e, angles);
-        AnglesToAxis(angles, axis);
-        MatrixTransformVectorCols(e->origin, axis, offset);
-        VectorSubtract(e->origin, offset, offset);
+        AnglesToAxis(angles, orient.axis);
+        MatrixTransformVectorCols(e->origin, orient.axis, orient.origin);
+        VectorSubtract(e->origin, orient.origin, orient.origin);
     }
-    FUN_0045d450(b, offset, viewType, a3, a4, (int)color, a8);
+    FUN_0045d450(b, orient.origin, viewType, a3, a4, (int)color, a8);
 }
 
 // 0x0045e070: refreshes every brush def of every entity in the list
