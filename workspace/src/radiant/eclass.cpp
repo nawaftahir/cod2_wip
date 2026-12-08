@@ -215,9 +215,11 @@ void FUN_004633d0(const char *file, entitymodel_t **model)
 		path += '\\';
 	path += file;
 	if (FUN_00463240(model, path))
+	{
 		Sys_Printf(" successful.\n");
-	else
-		Sys_Printf(" failed.\n");
+		return;
+	}
+	Sys_Printf(" failed.\n");
 }
 
 // 0x004634f0

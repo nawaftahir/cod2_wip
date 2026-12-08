@@ -369,7 +369,9 @@ void FUN_00465580(entityInst_t *inst)
 {
 	if (inst->prefab)
 	{
-		for (brush_t *b = inst->prefab->brushes.next; b != &inst->prefab->brushes; b = b->next)
+		brush_t *b = inst->prefab->brushes.next;
+		brush_t *brushHead = &inst->prefab->brushes;
+		for (; b != brushHead; b = b->next)
 			FUN_0045af00(b);
 		entityInst_t *head = inst->prefab;
 		for (entityInst_t *c = head->next; c != head; c = c->next)
@@ -1514,17 +1516,14 @@ void FUN_00467a70(entityInst_t *e)
 void FUN_00467be0(const float *normal, float *angles)
 {
 	float axis[3][3];
-	float cp, cy, sy, sp;
-	FastSinCos(angles[1] * 0.017453292f, &sy, &cy);
-	FastSinCos(angles[0] * 0.017453292f, &sp, &cp);
-	axis[0][0] = cp * cy; axis[0][1] = cp * sy; axis[0][2] = -sp;
-	float d = axis[0][2] * normal[2] + axis[0][1] * normal[1] + axis[0][0] * normal[0];
-	float neg = -d;
-	axis[0][0] = neg * normal[0] + axis[0][0]; axis[0][1] = neg * normal[1] + axis[0][1]; axis[0][2] = neg * normal[2] + axis[0][2];
+
+	AngleVectors(angles, axis[0], NULL, NULL);
+	float d = DotProduct(axis[0], normal);
+	VectorMA(axis[0], -d, normal, axis[0]);
 	Vec3Normalize(axis[0]);
-	axis[1][0] = axis[0][2] * normal[1] - axis[0][1] * normal[2]; axis[1][1] = axis[0][0] * normal[2] - axis[0][2] * normal[0]; axis[1][2] = axis[0][1] * normal[0] - axis[0][0] * normal[1];
+	Vec3Cross(normal, axis[0], axis[1]);
 	Vec3Normalize(axis[1]);
-	axis[2][0] = normal[0]; axis[2][1] = normal[1]; axis[2][2] = normal[2];
+	VectorCopy(normal, axis[2]);
 	AxisToAngles(axis, angles);
 }
 // 0x00467d00 (204 B): store the "angles" key of a fixed-size entity turned to the normal
@@ -1532,6 +1531,7 @@ void FUN_00467d00(entity_t *e, const float *normal)
 {
 	float angles[3];
 
+#line 1402
 	assert(e->eclass->fixedsize);
 	if (FUN_00465d80(e, "angles"))
 		sscanf(ValueForKey(e->epairs, "angles"), "%f %f %f", &angles[0], &angles[1], &angles[2]);

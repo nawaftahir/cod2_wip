@@ -1888,6 +1888,7 @@ addr	size	source	symbol	name	tag
 0x004631a0	155	src/radiant/eclass.cpp	?CleanUpEntities@@YAXXZ	CleanUpEntities	SUPPORTED
 0x00463240	203	src/radiant/eclass.cpp	?FUN_00463240@@YA_NPAPAUentitymodel_t@@PBD@Z	FUN_00463240	UNNAMED
 0x00463310	179	src/radiant/eclass.cpp	?FUN_00463310@@YAXPBDPAPAUentitymodel_t@@@Z	FUN_00463310	UNNAMED
+0x004633d0	281	src/radiant/eclass.cpp	?FUN_004633d0@@YAXPBDPAPAUentitymodel_t@@@Z	FUN_004633d0	UNNAMED
 0x004634f0	98	src/radiant/eclass.cpp	?FUN_004634f0@@YAXXZ	FUN_004634f0	SUPPORTED
 0x00463560	429	src/radiant/eclass.cpp	?FUN_00463560@@YAXPAUeclass_t@@@Z	FUN_00463560	PINNED
 0x00463710	326	src/radiant/eclass.cpp	?setSpecialLoad@@YAXPAUeclass_t@@PBDAAPAD@Z	setSpecialLoad	SUPPORTED
@@ -1910,6 +1911,7 @@ addr	size	source	symbol	name	tag
 0x004650b0	290	src/radiant/entity.cpp	?FUN_004650b0@@YAXPAUentity_t@@PAUorientation_t@@@Z	FUN_004650b0	UNNAMED
 0x004651e0	876	src/radiant/entity.cpp	?FUN_004651e0@@YAXPAUentityInst_t@@PAM1@Z	FUN_004651e0	UNNAMED
 0x00465550	34	src/radiant/entity.cpp	?FUN_00465550@@YAXPAUentityInst_t@@@Z	FUN_00465550	UNNAMED
+0x00465580	102	src/radiant/entity.cpp	?FUN_00465580@@YAXPAUentityInst_t@@@Z	FUN_00465580	UNNAMED
 0x004655f0	175	src/radiant/entity.cpp	?FUN_004655f0@@YAXPAUentity_t@@PBD@Z	FUN_004655f0	PINNED
 0x004656a0	5	src/radiant/entity.cpp	?FUN_004656a0@@YAXPAUentity_t@@@Z	FUN_004656a0	UNNAMED
 0x004656b0	202	src/radiant/entity.cpp	?FUN_004656b0@@YAXPAUentity_t@@PBD1@Z	FUN_004656b0	UNNAMED
@@ -1961,6 +1963,7 @@ addr	size	source	symbol	name	tag
 0x00467770	333	src/radiant/entity.cpp	?FUN_00467770@@YAPAUentityInst_t@@PAUentity_t@@PAU1@PAUbrush_t@@@Z	FUN_00467770	UNNAMED
 0x004678c0	432	src/radiant/entity.cpp	?FUN_004678c0@@YAXPAUentityInst_t@@@Z	FUN_004678c0	UNNAMED
 0x00467a70	361	src/radiant/entity.cpp	?FUN_00467a70@@YAXPAUentityInst_t@@@Z	FUN_00467a70	UNNAMED
+0x00467be0	286	src/radiant/entity.cpp	?FUN_00467be0@@YAXPBMPAM@Z	FUN_00467be0	UNNAMED
 0x00467d00	204	src/radiant/entity.cpp	?FUN_00467d00@@YAXPAUentity_t@@PBM@Z	FUN_00467d00	UNNAMED
 0x00467dd0	10	src/radiant/entity.cpp	??0NormalFileWrapper@@QAE@PAU_iobuf@@@Z	NormalFileWrapper::NormalFileWrapper	SUPPORTED
 0x00467de0	7	src/radiant/entity.cpp	??0AbstractFileWrapper@@QAE@XZ	AbstractFileWrapper::AbstractFileWrapper	SUPPORTED
