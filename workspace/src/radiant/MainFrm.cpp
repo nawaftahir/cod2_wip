@@ -271,7 +271,7 @@ bool AnyPatchesSelected();
 void FUN_0042ec60();
 void FUN_0042edc0();
 void FUN_00435840();
-extern RECT DAT_01234668;
+extern CRect DAT_01234668;
 void FUN_0046ab20(const char *filename);
 void FUN_0046ad90(const char *filename);
 extern "C" void __fastcall FUN_00419860(CMainFrame *self);
@@ -607,42 +607,52 @@ void CMainFrame::FUN_004115b0()
 // Q3Radiant ShowMenuItemKeyBindings: appends the bound key to each menu item text
 void __stdcall FUN_00411de0(HMENU hMenu)
 {
-  char text[0x400];
-  MENUITEMINFO mii;
-  for (int i = 0; i < g_nCommandCount; i++)
+  int i, j;
+  char key[1024], *ptr;
+  MENUITEMINFO MenuItemInfo;
+
+  for (i = 0; i < g_nCommandCount; i++)
   {
-    memset(&mii, 0, sizeof(mii));
-    mii.cbSize = sizeof(mii);
-    mii.fMask = MIIM_TYPE;
-    mii.dwTypeData = text;
-    mii.cch = sizeof(text);
-    if (GetMenuItemInfo(hMenu, g_Commands[i].m_nCommand, FALSE, &mii) && mii.fType == MFT_STRING)
+    memset(&MenuItemInfo, 0, sizeof(MENUITEMINFO));
+    MenuItemInfo.cbSize = sizeof(MENUITEMINFO);
+    MenuItemInfo.fMask = MIIM_TYPE;
+    MenuItemInfo.dwTypeData = key;
+    MenuItemInfo.cch = sizeof(key);
+    if (!GetMenuItemInfo(hMenu, g_Commands[i].m_nCommand, FALSE, &MenuItemInfo))
+      continue;
+    if (MenuItemInfo.fType != MFT_STRING)
+      continue;
+    ptr = strchr(key, '\t');
+    if (ptr) *ptr = '\0';
+    strcat(key, "\t");
+    if (g_Commands[i].m_nModifiers)
     {
-      char *tab = strchr(text, '\t');
-      if (tab)
-        *tab = 0;
-      strcat(text, "\t");
       if (g_Commands[i].m_nModifiers & RAD_SHIFT)
-        strcat(text, "Shift-");
+        strcat(key, "Shift-");
       if (g_Commands[i].m_nModifiers & RAD_ALT)
-        strcat(text, "Alt-");
+        strcat(key, "Alt-");
       if (g_Commands[i].m_nModifiers & RAD_CONTROL)
-        strcat(text, "Ctrl-");
-      int k;
-      for (k = 0; k < g_nKeyCount; k++)
-        if (g_Keys[k].m_nVKKey == g_Commands[i].m_nKey)
-          break;
-      if (k < g_nKeyCount)
-        strcat(text, g_Keys[k].m_strName);
-      else
-        sprintf(&text[strlen(text)], "%c", g_Commands[i].m_nKey);
-      memset(&mii, 0, sizeof(mii));
-      mii.cbSize = sizeof(mii);
-      mii.fMask = MIIM_TYPE;
-      mii.dwTypeData = text;
-      mii.cch = strlen(text);
-      SetMenuItemInfo(hMenu, g_Commands[i].m_nCommand, FALSE, &mii);
+        strcat(key, "Ctrl-");
     }
+    for (j = 0; j < g_nKeyCount; j++)
+    {
+      if (g_Commands[i].m_nKey == g_Keys[j].m_nVKKey)
+      {
+        strcat(key, g_Keys[j].m_strName);
+        break;
+      }
+    }
+    if (j >= g_nKeyCount)
+    {
+      sprintf(&key[strlen(key)], "%c", g_Commands[i].m_nKey);
+    }
+    memset(&MenuItemInfo, 0, sizeof(MENUITEMINFO));
+    MenuItemInfo.cbSize = sizeof(MENUITEMINFO);
+    MenuItemInfo.fMask = MIIM_TYPE;
+    MenuItemInfo.fType = MFT_STRING;
+    MenuItemInfo.dwTypeData = key;
+    MenuItemInfo.cch = strlen(key);
+    SetMenuItemInfo(hMenu, g_Commands[i].m_nCommand, FALSE, &MenuItemInfo);
   }
 }
 
@@ -1480,55 +1490,66 @@ BOOL CMainFrame::OnCreateClient(LPCREATESTRUCT lpcs, CCreateContext *pContext)
 void CMainFrame::OnSize(UINT nType, int cx, int cy)
 {
   CFrameWnd::OnSize(nType, cx, cy);
+
   CRect rctParent;
   GetClientRect(rctParent);
+
+  UINT nID;
+  UINT nStyle;
+  int nWidth;
   if (m_wndStatusBar.GetSafeHwnd())
   {
-    int nWidth;
-    UINT nID, nStyle;
     m_wndStatusBar.GetPaneInfo(0, nID, nStyle, nWidth);
-    m_wndStatusBar.SetPaneInfo(0, nID, nStyle, (int)(rctParent.Width() * 0.19));
+    m_wndStatusBar.SetPaneInfo(0, nID, nStyle, rctParent.Width() * .19);
     m_wndStatusBar.GetPaneInfo(1, nID, nStyle, nWidth);
-    m_wndStatusBar.SetPaneInfo(1, nID, nStyle, (int)(rctParent.Width() * 0.19));
+    m_wndStatusBar.SetPaneInfo(1, nID, nStyle, rctParent.Width() * .19);
     m_wndStatusBar.GetPaneInfo(2, nID, nStyle, nWidth);
-    m_wndStatusBar.SetPaneInfo(2, nID, nStyle, (int)(rctParent.Width() * 0.19));
+    m_wndStatusBar.SetPaneInfo(2, nID, nStyle, rctParent.Width() * .19);
     m_wndStatusBar.GetPaneInfo(3, nID, nStyle, nWidth);
-    m_wndStatusBar.SetPaneInfo(3, nID, nStyle, (int)(rctParent.Width() * 0.19));
+    m_wndStatusBar.SetPaneInfo(3, nID, nStyle, rctParent.Width() * .19);
     m_wndStatusBar.GetPaneInfo(4, nID, nStyle, nWidth);
-    m_wndStatusBar.SetPaneInfo(4, nID, nStyle, (int)(rctParent.Width() * 0.13));
+    m_wndStatusBar.SetPaneInfo(4, nID, nStyle, rctParent.Width() * .13);
     m_wndStatusBar.GetPaneInfo(5, nID, nStyle, nWidth);
-    m_wndStatusBar.SetPaneInfo(5, nID, nStyle, (int)(rctParent.Width() * 0.01));
+    m_wndStatusBar.SetPaneInfo(5, nID, nStyle, rctParent.Width() * .01);
   }
-  if (nType == SIZE_RESTORED && field_07e6 && DAT_01234668.right - DAT_01234668.left > 0
-    && (field_07a0 == 0 || field_07a0 == 3))
+
+  if (nType == SIZE_RESTORED && field_07e6 && DAT_01234668.Width() > 0)
   {
-    int nCur, nMin;
-    int width = DAT_01234668.right - DAT_01234668.left;
-    int height = DAT_01234668.bottom - DAT_01234668.top;
-    m_wndSplit1.GetRowInfo(0, nCur, nMin);
-    float fRow0 = (float)nCur / height;
-    m_wndSplit1.GetRowInfo(1, nCur, nMin);
-    float fRow1 = (float)nCur / height;
-    m_wndSplit2.GetColumnInfo(0, nCur, nMin);
-    float fCol0 = (float)nCur / width;
-    m_wndSplit2.GetColumnInfo(1, nCur, nMin);
-    float fCol1 = (float)nCur / width;
-    m_wndSplit2.GetColumnInfo(2, nCur, nMin);
-    float fCol2 = (float)nCur / width;
-    m_wndSplit3.GetRowInfo(0, nCur, nMin);
-    float fRow2 = (float)nCur / height;
-    m_wndSplit3.GetRowInfo(1, nCur, nMin);
-    float fRow3 = (float)nCur / height;
-    m_wndSplit1.SetRowInfo(0, (int)(rctParent.Height() * fRow0), 100);
-    m_wndSplit1.SetRowInfo(1, (int)(rctParent.Height() * fRow1), 25);
-    m_wndSplit2.SetColumnInfo(0, (int)(rctParent.Width() * fCol0), field_07a0 == 0 ? 10 : 25);
-    m_wndSplit2.SetColumnInfo(1, (int)(rctParent.Width() * fCol1), 100);
-    m_wndSplit2.SetColumnInfo(2, (int)(rctParent.Width() * fCol2), field_07a0 == 0 ? 25 : 10);
-    m_wndSplit3.SetRowInfo(0, (int)(rctParent.Height() * fRow2), 50);
-    m_wndSplit3.SetRowInfo(1, (int)(rctParent.Height() * fRow3), 50);
-    m_wndSplit1.RecalcLayout();
-    m_wndSplit2.RecalcLayout();
-    m_wndSplit3.RecalcLayout();
+    if (field_07a0 == 0 || field_07a0 == 3)
+    {
+      SplitInfo spinfo;
+      m_wndSplit1.GetRowInfo(0, spinfo.m_nCur, spinfo.m_nMin);
+      float fpc1 = (float)spinfo.m_nCur / DAT_01234668.Height();
+      m_wndSplit1.GetRowInfo(1, spinfo.m_nCur, spinfo.m_nMin);
+      float fpc2 = (float)spinfo.m_nCur / DAT_01234668.Height();
+      m_wndSplit2.GetColumnInfo(0, spinfo.m_nCur, spinfo.m_nMin);
+      float fpc3 = (float)spinfo.m_nCur / DAT_01234668.Width();
+      m_wndSplit2.GetColumnInfo(1, spinfo.m_nCur, spinfo.m_nMin);
+      float fpc4 = (float)spinfo.m_nCur / DAT_01234668.Width();
+      m_wndSplit2.GetColumnInfo(2, spinfo.m_nCur, spinfo.m_nMin);
+      float fpc5 = (float)spinfo.m_nCur / DAT_01234668.Width();
+      m_wndSplit3.GetRowInfo(0, spinfo.m_nCur, spinfo.m_nMin);
+      float fpc6 = (float)spinfo.m_nCur / DAT_01234668.Height();
+      m_wndSplit3.GetRowInfo(1, spinfo.m_nCur, spinfo.m_nMin);
+      float fpc7 = (float)spinfo.m_nCur / DAT_01234668.Height();
+
+      m_wndSplit1.SetRowInfo(0, rctParent.Height() * fpc1, 100);
+      m_wndSplit1.SetRowInfo(1, rctParent.Height() * fpc2, 25);
+
+      int nMin1 = (field_07a0 == 0) ? 10 : 25;
+      int nMin2 = (nMin1 == 10) ? 25 : 10;
+
+      m_wndSplit2.SetColumnInfo(0, rctParent.Width() * fpc3, nMin1);
+      m_wndSplit2.SetColumnInfo(1, rctParent.Width() * fpc4, 100);
+      m_wndSplit2.SetColumnInfo(2, rctParent.Width() * fpc5, nMin2);
+
+      m_wndSplit3.SetRowInfo(0, rctParent.Height() * fpc6, 50);
+      m_wndSplit3.SetRowInfo(1, rctParent.Height() * fpc7, 50);
+
+      m_wndSplit1.RecalcLayout();
+      m_wndSplit2.RecalcLayout();
+      m_wndSplit3.RecalcLayout();
+    }
   }
 }
 
@@ -1888,7 +1909,7 @@ void CMainFrame::FUN_00415a10(UINT nID)
   ::CheckMenuItem(hMenu, 0x811c, MF_BYCOMMAND | MF_UNCHECKED);
   ::CheckMenuItem(hMenu, 0x811d, MF_BYCOMMAND | MF_UNCHECKED);
   ::CheckMenuItem(hMenu, 0x811e, MF_BYCOMMAND | MF_UNCHECKED);
-  int shift = DAT_010bcd2c;
+  int shift;
   switch (nID)
   {
   case 0x8116: shift = 0; break;
@@ -1900,6 +1921,7 @@ void CMainFrame::FUN_00415a10(UINT nID)
   case 0x811c: shift = 6; break;
   case 0x811d: shift = 7; break;
   case 0x811e: shift = 8; break;
+  default: shift = DAT_010bcd2c; break;
   }
   DAT_010bcd2c = 1 << shift;
   if (PF(0x228))
@@ -4669,7 +4691,25 @@ void CMainFrame::FUN_0041be80()
   DAT_00597154->buildCamera();
 }
 // 0x0041bed0
-void CMainFrame::OnSplineTest() { long start = GetTickCount(); DAT_00597154->startCamera(start); float cycle = DAT_00597154->getTotalTime(); long msecs = cycle * 1000; long current = start; float lookat[3]; lookat[0] = lookat[1] = lookat[2] = 0; float dir[3]; while (current < start + msecs) { float fov; DAT_00597154->getCameraInfo(current, &g_pParentWnd->field_078c->m_Camera.origin[0], &dir[0], &fov); g_pParentWnd->field_078c->m_Camera.angles[1] = atan2(dir[1], dir[0]) * 180 / 3.14159; g_pParentWnd->field_078c->m_Camera.angles[0] = asin(dir[2]) * 180 / 3.14159; g_pParentWnd->UpdateWindows(3); current = GetTickCount(); } DAT_00597154->setRunning(false); }
+void CMainFrame::OnSplineTest()
+{
+  long start = GetTickCount();
+  DAT_00597154->startCamera(start);
+  float cycle = DAT_00597154->getTotalTime();
+  long msecs = cycle * 1000;
+  long current = start;
+  float dir[3] = {0};
+  while (current < start + msecs)
+  {
+    float fov;
+    DAT_00597154->getCameraInfo(current, g_pParentWnd->field_078c->m_Camera.origin, dir, &fov);
+    g_pParentWnd->field_078c->m_Camera.angles[1] = atan2(dir[1], dir[0]) * 180 / 3.14159;
+    g_pParentWnd->field_078c->m_Camera.angles[0] = asin(dir[2]) * 180 / 3.14159;
+    g_pParentWnd->UpdateWindows(3);
+    current = GetTickCount();
+  }
+  DAT_00597154->setRunning(false);
+}
 #line 4643
 // 0x0041bea0
 extern "C" void FUN_0041bea0() { DAT_00597154->save("maps/test.camera"); }

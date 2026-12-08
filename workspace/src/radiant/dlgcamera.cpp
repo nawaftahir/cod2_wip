@@ -250,12 +250,11 @@ void CDlgCamera::OnHScroll(UINT nSBCode, UINT nPos, CScrollBar *pScrollBar)
 		p *= g_splineList->getTotalTime() * 1000;
 		g_splineList->startCamera(0);
 		g_splineList->buildCamera();
-		float dir[3];
+		float dir[3] = {0};
 		float fov;
-		CamWndCameraView *cam = ((MainFrameCamView *)dword_01233488)->camWnd;
-		g_splineList->getCameraInfo(p, cam->origin, dir, &fov);
-		cam->angles[1] = atan2(dir[1], dir[0]) * 180 / 3.14159;
-		cam->angles[0] = asin(dir[2]) * 180 / 3.14159;
+		g_splineList->getCameraInfo(p, ((MainFrameCamView *)dword_01233488)->camWnd->origin, dir, &fov);
+		((MainFrameCamView *)dword_01233488)->camWnd->angles[1] = atan2(dir[1], dir[0]) * 180 / 3.14159;
+		((MainFrameCamView *)dword_01233488)->camWnd->angles[0] = asin(dir[2]) * 180 / 3.14159;
 	}
 	UpdateData(FALSE);
 	g_nUpdateBits |= 3;

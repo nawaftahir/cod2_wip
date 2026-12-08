@@ -363,6 +363,63 @@ void __stdcall FUN_0043d400(CSurfaceDlg *dlg)
     surfDlgGlob.field_40 = (float)atof(buf);
 }
 
+// Retail 0x0043d630: apply the control values to the selected texdef (Q3 CSurfaceDlg::GetTexMods).
+void * __stdcall FUN_0043d630(CSurfaceDlg *dlg)
+{
+    char buf[128];
+    texdef_t *td;
+
+    if (OnlyPatchesSelected())
+    {
+        td = &surfDlgGlob.patchTexdef;
+        dlg->pad70 = 1;
+    }
+    else
+    {
+        if (surfDlgGlob.field_00 && g_SelectedFaces.GetSize() > 0)
+        {
+            SelFace selFace = g_SelectedFaces[0];
+#line 367
+            assert( selFace.face == &selFace.brush->faces[selFace.index] );
+            assert( selFace.brush->version == selFace.brush->def->version );
+            td = &selFace.brush->def->faces[selFace.index].texdef[DAT_01128d94];
+        }
+        else
+            td = &DAT_01128da8;
+        dlg->pad70 = 0;
+    }
+    GetWindowText(dlg->GetDlgItem(0x4dd)->GetSafeHwnd(), buf, 127);
+    if (buf[0] <= ' ')
+    {
+        td->radMat = (radMat_t *)FUN_00440840("$default");
+        FUN_0043cb00(dlg->GetDlgItem(0x4dd)->GetSafeHwnd(), td->radMat->name);
+    }
+    else
+        td->radMat = (radMat_t *)FUN_00440840(buf);
+    GetWindowText(dlg->GetDlgItem(0x4ab)->GetSafeHwnd(), buf, 127);
+    td->shift[0] = (float)atof(buf);
+    GetWindowText(dlg->GetDlgItem(0x4ac)->GetSafeHwnd(), buf, 127);
+    td->shift[1] = (float)atof(buf);
+    GetWindowText(dlg->GetDlgItem(0x4bb)->GetSafeHwnd(), buf, 127);
+    td->scale[0] = (float)atof(buf);
+    if (!dlg->pad70)
+        td->scale[0] = (float)td->radMat->size[0] * td->scale[0];
+    FUN_0043cf20(buf, td->scale[0]);
+    FUN_0043cb00(dlg->GetDlgItem(0x618)->GetSafeHwnd(), buf);
+    GetWindowText(dlg->GetDlgItem(0x4bd)->GetSafeHwnd(), buf, 127);
+    td->scale[1] = (float)atof(buf);
+    if (!dlg->pad70)
+        td->scale[1] = (float)td->radMat->size[1] * td->scale[1];
+    FUN_0043cf20(buf, td->scale[1]);
+    FUN_0043cb00(dlg->GetDlgItem(0x61a)->GetSafeHwnd(), buf);
+    GetWindowText(dlg->GetDlgItem(0x4c1)->GetSafeHwnd(), buf, 127);
+    td->rotate = (float)atof(buf);
+    GetWindowText(dlg->GetDlgItem(0x40b)->GetSafeHwnd(), buf, 127);
+    surfDlgGlob.field_40 = (float)atof(buf);
+    surfDlgGlob.pending = true;
+    return td;
+}
+
 void * __stdcall FUN_0043d630(CSurfaceDlg *dlg);
 void FUN_0046ff10(const texdef_t *td, bool flags);
 extern int g_nUpdateBits;
