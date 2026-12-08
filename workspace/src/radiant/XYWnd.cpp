@@ -217,7 +217,7 @@ struct XYVert
 extern float region_mins[3];
 extern float region_maxs[3];
 extern float g_colors[32][4];
-extern signed char byte_01129890;
+extern int dword_01129890;
 extern int dword_011298c4;
 extern void *dword_011298c8;
 bool FUN_00453410(const float *a, const float *b);
@@ -780,8 +780,7 @@ void CXYWnd::OnMouseMove(UINT nFlags, CPoint point)
         {
             m_nTimerID = SetTimer(100, 50, NULL);
             m_ptDrag = point;
-            m_ptDragTotal.x = 0;
-            m_ptDragTotal.y = 0;
+            m_ptDragTotal = 0;
         }
         return;
     }
@@ -794,25 +793,41 @@ void CXYWnd::OnMouseMove(UINT nFlags, CPoint point)
     }
 
     bool bCrossHair = false;
-    if (m_bRButtonDown)
+    if (!m_bRButtonDown)
     {
-        XY_MouseMoved(point.x, m_nHeight - 1 - point.y, nFlags);
-    }
-    else
-    {
-        tdp[0] = tdp[1] = tdp[2] = 0;
+        tdp[0] = tdp[1] = tdp[2] = 0.0f;
         SnapToPoint(point.x, m_nHeight - 1 - point.y, tdp);
 
         g_strStatus.Format("x:: %.1f  y:: %.1f  z:: %.1f", tdp[0], tdp[1], tdp[2]);
         g_pParentWnd->SetStatusText(1, g_strStatus);
 
-        if (!PointMode())
+        if (PointMode())
         {
-            if (!ClipMode())
+            if (g_pMovingPoint && GetCapture() == this)
             {
-                XY_MouseMoved(point.x, m_nHeight - 1 - point.y, nFlags);
+                bCrossHair = true;
+                SnapToPoint(point.x, m_nHeight - 1 - point.y, g_pMovingPoint->m_ptClip);
+                g_pMovingPoint->UpdatePointPtr();
+                g_nUpdateBits |= 0x102;
             }
-            else if (g_pMovingClip && GetCapture() == this)
+            else
+            {
+                g_pMovingPoint = NULL;
+                int nDim1 = (m_nViewType == YZ) ? 1 : 0;
+                int nDim2 = (m_nViewType == XY) ? 1 : 2;
+                for (int n = 0; n < g_nPointCount; n++)
+                {
+                    if (fDiff(g_PointPoints[n].m_ptClip[nDim1], tdp[nDim1]) < 3 && fDiff(g_PointPoints[n].m_ptClip[nDim2], tdp[nDim2]) < 3)
+                    {
+                        bCrossHair = true;
+                        g_pMovingPoint = &g_PointPoints[n];
+                    }
+                }
+            }
+        }
+        else if (ClipMode())
+        {
+            if (g_pMovingClip && GetCapture() == this)
             {
                 bCrossHair = true;
                 SnapToPoint(point.x, m_nHeight - 1 - point.y, g_pMovingClip->m_ptClip);
@@ -843,38 +858,27 @@ void CXYWnd::OnMouseMove(UINT nFlags, CPoint point)
                 {
                     if (fDiff(g_Clip3.m_ptClip[nDim1], tdp[nDim1]) < 3 && fDiff(g_Clip3.m_ptClip[nDim2], tdp[nDim2]) < 3)
                     {
+                        bCrossHair = true;
                         g_pMovingClip = &g_Clip3;
-                        SetCursor(LoadCursor(NULL, IDC_CROSS));
-                        return;
                     }
                 }
-                if (!bCrossHair)
-                    XY_MouseMoved(point.x, m_nHeight - 1 - point.y, nFlags);
             }
-        }
-        else if (g_pMovingPoint && GetCapture() == this)
-        {
-            bCrossHair = true;
-            SnapToPoint(point.x, m_nHeight - 1 - point.y, g_pMovingPoint->m_ptClip);
-            g_pMovingPoint->UpdatePointPtr();
-            g_nUpdateBits |= 0x102;
+            if (bCrossHair == false)
+                XY_MouseMoved(point.x, m_nHeight - 1 - point.y, nFlags);
         }
         else
         {
-            g_pMovingPoint = NULL;
-            int nDim1 = (m_nViewType == YZ) ? 1 : 0;
-            int nDim2 = (m_nViewType == XY) ? 1 : 2;
-            for (int n = 0; n < g_nPointCount; n++)
-            {
-                if (fDiff(g_PointPoints[n].m_ptClip[nDim1], tdp[nDim1]) < 3 && fDiff(g_PointPoints[n].m_ptClip[nDim2], tdp[nDim2]) < 3)
-                {
-                    bCrossHair = true;
-                    g_pMovingPoint = &g_PointPoints[n];
-                }
-            }
+            XY_MouseMoved(point.x, m_nHeight - 1 - point.y, nFlags);
         }
     }
-    SetCursor(LoadCursor(NULL, bCrossHair ? IDC_CROSS : IDC_ARROW));
+    else
+    {
+        XY_MouseMoved(point.x, m_nHeight - 1 - point.y, nFlags);
+    }
+    if (bCrossHair)
+        SetCursor(::LoadCursor(NULL, IDC_CROSS));
+    else
+        SetCursor(::LoadCursor(NULL, IDC_ARROW));
 }
 
 // 0x0044abc0 / 0x0044abf0: Q3Radiant CXYWnd::RetainClipMode / SetClipMode.
@@ -1539,20 +1543,11 @@ struct CMainFrameCamProjection
 };
 
 // 0x0044c620: drag-select volume callback, four side planes from the rectangle corners.
-static void PlaneFromEdge(XYPlane *pl, const float *dir, const float *a, const float *b)
-{
-    vec3_t edge;
-    VectorSubtract(a, b, edge);
-    Vec3Cross(edge, dir, pl->normal);
-    pl->dist = DotProduct(a, pl->normal);
-    pl->type = -1;
-}
-
 void FUN_0044c620(int left, int top, int right, int bottom, float *out)
 {
     XYPlane *planes = (XYPlane *)out;
     vec3_t origin[4];
-    vec3_t dir;
+    vec3_t dir, edge;
     int x0 = (left < right) ? left : right;
     int x1 = left - x0 + right;
     int y0 = (top < bottom) ? top : bottom;
@@ -1573,10 +1568,22 @@ void FUN_0044c620(int left, int top, int right, int bottom, float *out)
         xy->FUN_0044c5c0(x1, y1, origin[2], dir);
         xy->FUN_0044c5c0(x1, y0, origin[3], dir);
     }
-    PlaneFromEdge(&planes[0], dir, origin[0], origin[3]);
-    PlaneFromEdge(&planes[1], dir, origin[1], origin[0]);
-    PlaneFromEdge(&planes[2], dir, origin[2], origin[1]);
-    PlaneFromEdge(&planes[3], dir, origin[3], origin[2]);
+    VectorSubtract(origin[0], origin[3], edge);
+    Vec3Cross(edge, dir, planes[0].normal);
+    planes[0].dist = DotProduct(origin[0], planes[0].normal);
+    planes[0].type = -1;
+    VectorSubtract(origin[1], origin[0], edge);
+    Vec3Cross(edge, dir, planes[1].normal);
+    planes[1].dist = DotProduct(origin[1], planes[1].normal);
+    planes[1].type = -1;
+    VectorSubtract(origin[2], origin[1], edge);
+    Vec3Cross(edge, dir, planes[2].normal);
+    planes[2].dist = DotProduct(origin[2], planes[2].normal);
+    planes[2].type = -1;
+    VectorSubtract(origin[3], origin[2], edge);
+    Vec3Cross(edge, dir, planes[3].normal);
+    planes[3].dist = DotProduct(origin[3], planes[3].normal);
+    planes[3].type = -1;
 }
 
 // 0x0044c8a0: Q3Radiant CXYWnd::XY_MouseDown plus the CoD2 alt-click move/clone paths.
@@ -2078,7 +2085,7 @@ void CXYWnd::XY_DrawGrid()
     if (g_qeglobals.d_showgrid)
     {
         int n = 0;
-        if (m_fScale > 0.1f && (float)g_qeglobals.d_gridsize * m_fScale >= 4.0f && !Vector4Compare(g_colors[1], g_colors[2]))
+        if (m_fScale > 0.1f && (float)g_qeglobals.d_gridsize * m_fScale >= 4.0f && !Vector4Compare(g_colors[2], g_colors[1]))
         {
             re.ColorToBytes(g_colors[2], &color);
             for (x = xb; x < xe; x += (float)g_qeglobals.d_gridsize)
@@ -2096,7 +2103,7 @@ void CXYWnd::XY_DrawGrid()
         re.AddLines(n / 2, 1, verts);
     }
 
-    if (byte_01129890 < 0)
+    if (dword_01129890 & 0x80)
         return;
 
     VectorClear(right);
@@ -2148,7 +2155,7 @@ void CXYWnd::XY_DrawBlockGrid()
     char text[32];
     unsigned color;
     float x, y;
-    vec3_t p2, p1, right, up, pos2;
+    vec3_t p1, p2, right, up, pos2;
 
     float scale = 0.5f / m_fScale;
     int w = (int)(m_nWidth * scale);
