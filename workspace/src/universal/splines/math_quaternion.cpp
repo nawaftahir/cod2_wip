@@ -47,7 +47,7 @@ void toQuat( mat3_t &src, quat_t &dst ) {
 
 	trace = src[ 0 ][ 0 ] + src[ 1 ][ 1 ] + src[ 2 ][ 2 ];
 	if ( trace > 0.0f ) {
-		s = ( float )sqrt( trace + 1.0f );
+		s = sqrtf( trace + 1.0f );
 		dst.w = s * 0.5f;
 		s = 0.5f / s;
     

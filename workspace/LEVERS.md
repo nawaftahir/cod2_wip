@@ -71,3 +71,4 @@ Added 12-09 (lane-c, Pmesh):
 - Two scalars as `int x[2], y[2]` fix slot order (406610). Q3 text verbatim works for message handlers (OnSize, OnDestroy). Inline class members declared without a body in a local class view let LTCG inline them (41bde0).
 - Shared engine code: take the text from the finished client first, `dev/cod2engine/archive/mp-1.0/src` (read only). Keep line counts, asserts carry line numbers (DB_EnumXAssets).
 - Globals next to a table belong to the table: the clean gate checks the AdvCurveDlg bindings (4015a0 = `g_curveControls[i].maximum`).
+- `sqrtf(x)` instead of `(float)sqrt(x)` fixes a load that sits after the call (4992b0); `fabs(float)` from math.h gives `call _fabs` with a float store on each side (499890).

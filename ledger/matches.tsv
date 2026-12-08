@@ -2964,6 +2964,7 @@ addr	size	source	symbol	name	tag
 0x00499210	88	src/universal/splines/math_matrix.cpp	??Aquat_t@@QAEAAMH@Z	quat_t::operator[]	SUPPORTED
 0x00499270	24	src/universal/splines/math_quaternion.cpp	?toQuat@@YAXAAVidVec3_t@@AAVquat_t@@@Z	toQuat	SUPPORTED
 0x00499290	32	src/universal/splines/math_quaternion.cpp	?toQuat@@YAXAAVangles_t@@AAVquat_t@@@Z	toQuat	SUPPORTED
+0x004992b0	482	src/universal/splines/math_quaternion.cpp	?toQuat@@YAXAAVmat3_t@@AAVquat_t@@@Z	toQuat	SUPPORTED
 0x004994a0	1	src/universal/splines/math_quaternion.cpp	_FUN_004994a0	FUN_004994a0	UNNAMED
 0x004994b0	146	src/universal/splines/math_vector.cpp	?toYaw@idVec3_t@@QAEMXZ	idVec3_t::toYaw	SUPPORTED
 0x00499550	222	src/universal/splines/math_vector.cpp	?toPitch@idVec3_t@@QAEMXZ	idVec3_t::toPitch	SUPPORTED
@@ -2974,6 +2975,7 @@ addr	size	source	symbol	name	tag
 0x00499850	12	src/universal/splines/math_vector.cpp	?length@idStr@@QBEHXZ	idStr::length	SUPPORTED
 0x00499860	1	src/universal/splines/math_vector.cpp	??0Bounds@@QAE@XZ	Bounds::Bounds	SUPPORTED
 0x00499870	32	src/universal/splines/math_vector.cpp	??XidVec3_t@@QAEAAV0@M@Z	?XidVec3_t	SUPPORTED
+0x00499890	152	src/universal/splines/math_vector.cpp	??8idVec3_t@@QBEHABV0@@Z	??8idVec3_t@@QBEHABV0@@Z	SUPPORTED
 0x00499930	74	src/universal/splines/math_vector.cpp	?Normalize@idVec3_t@@QAEMXZ	idVec3_t::Normalize	SUPPORTED
 0x00499980	57	src/universal/splines/math_vector.cpp	?Snap@idVec3_t@@QAEXXZ	idVec3_t::Snap	SUPPORTED
 0x004999c0	100	src/universal/splines/math_vector.cpp	?getSegmentPoint@idSplineList@@QAEPAVidVec3_t@@H@Z	idSplineList::getSegmentPoint	SUPPORTED

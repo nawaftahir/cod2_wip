@@ -264,15 +264,15 @@ ID_INLINE idVec3_t &idVec3_t::operator*=( const float a ) {
 }
 
 ID_INLINE int idVec3_t::operator==( const idVec3_t &a ) const {
-	if ( Q_fabs( x - a.x ) > EQUAL_EPSILON ) {
+	if ( fabs( x - a.x ) > ( float )EQUAL_EPSILON ) {
 		return false;
 	}
 			
-	if ( Q_fabs( y - a.y ) > EQUAL_EPSILON ) {
+	if ( fabs( y - a.y ) > ( float )EQUAL_EPSILON ) {
 		return false;
 	}
 
-	if ( Q_fabs( z - a.z ) > EQUAL_EPSILON ) {
+	if ( fabs( z - a.z ) > ( float )EQUAL_EPSILON ) {
 		return false;
 	}
 
