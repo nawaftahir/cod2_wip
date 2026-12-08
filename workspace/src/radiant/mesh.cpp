@@ -227,11 +227,13 @@ void FUN_00421150(mesh_t *in)
             }
 
             VectorClear(sum);
-            for (k = 0; k < 8; k++)
+            for (int k = 0; k < 8; k++)
             {
                 if (!good[k] || !good[(k + 1) & 7])
                     continue;
-                CrossProduct(around[(k + 1) & 7], around[k], normal);
+                const float *v2 = around[k];
+                const float *v1 = around[(k + 1) & 7];
+                CrossProduct(v1, v2, normal);
                 if (Vec3Normalize(normal) == 0.0f)
                     continue;
                 VectorAdd(normal, sum, sum);
