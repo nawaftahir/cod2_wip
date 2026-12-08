@@ -56,11 +56,14 @@ struct entityInst_t
 	entityInst_t *prev;
 	entityInst_t *next;
 	entity_t *def;
-	unsigned char pad0c[0xc];
+	struct brush_t *brushPrev; // 0x0c
+	struct brush_t *brushNext; // 0x10
+	unsigned char pad14[4];
 	inst18_t *field18;
 	unsigned char pad1c[0x18];
 	void *modelInst; // 0x34
 	entityInst_t *children; // 0x38
+	short version; // 0x3c
 };
 
 // RTTI .?AVAbstractFileWrapper@@; the slot 0 name is unknown, it is named after its first body 0x00467df0
@@ -97,7 +100,8 @@ struct brushDef_t
 	float maxs[3];
 	int faceCount; // 0x38
 	void *faces; // 0x3c
-	unsigned char pad40[2];
+	unsigned char field40;
+	unsigned char pad41;
 	short version; // 0x42
 };
 
@@ -138,6 +142,19 @@ struct brush_t
 	entityInst_t *owner; // 0x08
 	unsigned char pad0c[8];
 	brushDef_t *def; // 0x14
+	unsigned char pad18[8];
+	struct patchInst_t *patch; // 0x20
+	short version; // 0x24
+};
+struct patchMeshDef_t
+{
+	unsigned char pad00[0x382c];
+	short version;
+};
+struct patchInst_t
+{
+	patchMeshDef_t *def;
+	short version;
 };
 
 extern entity_t entities;
@@ -159,6 +176,8 @@ struct XYViewProj
 	float scale;
 	unsigned char pad64[0xc];
 	float origin[3];
+	unsigned char pad7c[0xf4 - 0x7c];
+	int viewType; // 0xf4
 	float *GetOrigin() { return origin; }
 	int Width() { return width; }
 	int Height() { return height; }
@@ -504,6 +523,20 @@ void FUN_0041e160(const char *msg);
 void Map_New(void);
 void ConvertDOSToUnixName(char *dst, const char *src);
 #define map_assert1_txt(expr, text)  { static bool s_assertDisable; if (!(expr) && !s_assertDisable) { switch (FUN_0047d980(text, __FILE__, __LINE__, 0, 1)) { case 0: DebugBreak(); break; case 2: s_assertDisable = true; break; } } }
+static inline void Map_VectorCopy(const float *a, float *b)
+{
+	b[0] = a[0];
+	b[1] = a[1];
+	b[2] = a[2];
+}
+
+static inline void Map_VectorClear(float *v)
+{
+	v[0] = 0.0f;
+	v[1] = 0.0f;
+	v[2] = 0.0f;
+}
+
 void Map_LoadFile(const char *filename)
 {
 	char temp[1024];
@@ -513,6 +546,7 @@ void Map_LoadFile(const char *filename)
 	FUN_0046fbe0(true);
 	ConvertDOSToUnixName(temp, filename);
 	Sys_Printf("Map_LoadFile: %s\n", temp);
+#line 278
 	map_assert1_txt(!FUN_0046b550(), "!Map_EditingPrefab()");
 	FUN_00468100();
 	for (mapTex_t *p = dword_01244d70; p; p = p->next)
@@ -520,8 +554,7 @@ void Map_LoadFile(const char *filename)
 	dword_011298d4 = 0;
 	strcpy(currentmap, filename);
 	DAT_010bcd30 = FUN_00468260(filename, &entities);
-
-
+#line 287
 	map_assert2(DAT_012334ec == NULL);
 	entity_t *next;
 	for (entity_t *e = entities.next; e != &entities; e = next)
@@ -543,7 +576,7 @@ void Map_LoadFile(const char *filename)
 		else if (e->eclass->nShowFlags & ECLASS_PREFAB)
 		{
 			brush_t *first = (brush_t *)inst->field18;
-			if (first != (brush_t *)inst->pad0c)
+			if (first != (brush_t *)&inst->brushPrev)
 				FUN_0045b420(first);
 		}
 	}
@@ -553,8 +586,7 @@ void Map_LoadFile(const char *filename)
 		Map_New();
 		return;
 	}
-
-
+#line 319
 	map_assert2(DAT_010a43d0.next == DAT_012334ec);
 	Sys_Printf("--- LoadMapFile ---\n");
 	Sys_Printf("%s\n", temp);
@@ -568,24 +600,16 @@ void Map_LoadFile(const char *filename)
 	{
 		sscanf(ValueForKey(ent->epairs, "origin"), "%f %f %f", &origin[0], &origin[1], &origin[2]);
 		origin[2] += 60.0f;
-		dword_01233488->cam->origin[0] = origin[0];
-		dword_01233488->cam->origin[1] = origin[1];
-		dword_01233488->cam->origin[2] = origin[2];
-		dword_01233488->xy->origin[0] = origin[0];
-		dword_01233488->xy->origin[1] = origin[1];
-		dword_01233488->xy->origin[2] = origin[2];
+		Map_VectorCopy(origin, dword_01233488->cam->origin);
+		Map_VectorCopy(origin, dword_01233488->xy->origin);
 		float *angles = dword_01233488->cam->angles;
 		sscanf(ValueForKey(ent->epairs, "angles"), "%f %f %f", &angles[0], &angles[1], &angles[2]);
 	}
 	else
 	{
 		dword_01233488->cam->angles[1] = 0;
-		dword_01233488->cam->origin[0] = 0;
-		dword_01233488->cam->origin[1] = 0;
-		dword_01233488->cam->origin[2] = 0;
-		dword_01233488->xy->origin[0] = 0;
-		dword_01233488->xy->origin[1] = 0;
-		dword_01233488->xy->origin[2] = 0;
+		Map_VectorClear(dword_01233488->cam->origin);
+		Map_VectorClear(dword_01233488->xy->origin);
 	}
 	Map_RemoveRegion();
 	FUN_00441600();
@@ -699,18 +723,10 @@ void FUN_00467e60();
 void FUN_00468100();
 extern int DAT_0123348c;
 
-static inline void Map_VectorClear(float *v)
-{
-	v[0] = 0;
-	v[1] = 0;
-	v[2] = 0;
-}
-
-static inline void Map_VectorCopy(const float *a, float *b)
+static inline void Map_Vector2Copy(const float *a, float *b)
 {
 	b[0] = a[0];
 	b[1] = a[1];
-	b[2] = a[2];
 }
 
 void Map_New(void)
@@ -1085,18 +1101,20 @@ void FUN_004699b0(const char **data, int version)
 	linkTotal = 0;
 	for (brush_t *b = active_brushes.next; b != &active_brushes; b = b->next)
 	{
-		entity_t *ent = b->owner->def;
-
-		str = ValueForKey(ent->epairs, "script_linkName");
+		str = ValueForKey(b->owner->def->epairs, "script_linkName");
 		if (str.GetLength() > 0)
 		{
 			int id = atol(str);
+			bool found = false;
 			for (j = 0; j < linkTotal; j++)
 			{
-				if (linkIds[j] == id)
+				if (id == linkIds[j])
+				{
+					found = true;
 					break;
+				}
 			}
-			if (j >= linkTotal)
+			if (!found)
 			{
 				linkIds[linkTotal] = id;
 				linkTotal++;
@@ -1104,7 +1122,7 @@ void FUN_004699b0(const char **data, int version)
 				map_assert1(linkTotal < MAX_LINKS);
 			}
 		}
-		str = ValueForKey(ent->epairs, "script_linkTo");
+		str = ValueForKey(b->owner->def->epairs, "script_linkTo");
 		if (str.GetLength() > 0)
 		{
 			FUN_0046d710(tokens.id, str);
@@ -1114,12 +1132,16 @@ void FUN_004699b0(const char **data, int version)
 			{
 				int id = tokens.id[i];
 
+				bool found = false;
 				for (j = 0; j < linkTotal; j++)
 				{
-					if (linkIds[j] == id)
+					if (id == linkIds[j])
+					{
+						found = true;
 						break;
+					}
 				}
-				if (j >= linkTotal)
+				if (!found)
 				{
 					linkIds[linkTotal] = id;
 					linkTotal++;
@@ -1135,9 +1157,8 @@ void FUN_004699b0(const char **data, int version)
 
 		for (;;)
 		{
-			bool found = false;
-
 			newNum++;
+			bool found = false;
 			for (j = 0; j < linkTotal; j++)
 			{
 				if (newNum == linkIds[j])
@@ -1225,15 +1246,15 @@ void FUN_004699b0(const char **data, int version)
 							UniqueTargetName(strUnique);
 							map.SetAt(str, strUnique);
 						}
-						if (strncmp(str, "auto", 4))
-						{
-							FUN_00465bf0(ent, "targetname", str);
-							strTargetName = str;
-						}
-						else
+						if (!strncmp(str, "auto", 4))
 						{
 							FUN_00465bf0(ent, "targetname", strUnique);
 							strTargetName = strUnique;
+						}
+						else
+						{
+							FUN_00465bf0(ent, "targetname", str);
+							strTargetName = str;
 						}
 					}
 				}
@@ -1335,39 +1356,34 @@ void FUN_0046ab20(const char *filename)
 	void *buf;
 
 	DAT_01129e28 = SetCursor(LoadCursor(NULL, IDC_WAIT));
-	char *p = temp;
-	for (const char *s = filename; *s; s++)
-		*p++ = (*s == '\\') ? '/' : *s;
-	*p = 0;
-	if (LoadFile(temp, &buf) == -1)
-	{
-		g_nUpdateBits = -1;
-		DAT_010a4908 = 1;
-	}
-	else
+	ConvertDOSToUnixName(temp, filename);
+	if (LoadFile(filename, &buf) != -1)
 	{
 		Com_BeginParseSession(filename);
 		Com_SetSpaceDelimited(0);
 		Com_SetParseNegativeNumbers(1);
 		const char *data = (const char *)buf;
 		int version = FUN_004681d0(&data);
-		if (version >= 0)
-		{
-			if (version < 4)
-				Com_SetSpaceDelimited(1);
-			FUN_004699b0(&data, version);
-			Com_EndParseSession();
-			free(buf);
-			FUN_00467f00();
-			g_nUpdateBits = -1;
-			DAT_010a4908 = 1;
-		}
-		else
+		if (version < 0)
 		{
 			Com_EndParseSession();
 			free(buf);
+			if (DAT_01129e28)
+			{
+				SetCursor(DAT_01129e28);
+				DAT_01129e28 = NULL;
+			}
+			return;
 		}
+		if (version < 4)
+			Com_SetSpaceDelimited(1);
+		FUN_004699b0(&data, version);
+		Com_EndParseSession();
+		free(buf);
+		FUN_00467f00();
 	}
+	g_nUpdateBits = -1;
+	DAT_010a4908 = 1;
 	if (DAT_01129e28)
 	{
 		SetCursor(DAT_01129e28);
@@ -1498,20 +1514,18 @@ void AnglesToAxis(const float angles[3], float axis[3][3]);
 void AxisToAngles(float axis[3][3], float angles[3]);
 float AngleNormalize180Accurate(float angle);
 char *va(const char *format, ...);
-extern char *DAT_010bcd34;
+extern entity_t *dword_010bcd34;
 extern int DAT_0123348c;
 
-void FUN_0046b070(int arg)
+void FUN_0046b070(brush_t *brush)
 {
-	brush_t *brush = (brush_t *)arg;
 	orientation_t orient;
 	float axis[3][3];
 	float local[3][3];
 
 	if (!brush)
 	{
-		brush = selected_brushes.next;
-		if (brush == &selected_brushes || brush->next != &selected_brushes || !(brush->owner->def->eclass->nShowFlags & ECLASS_PREFAB))
+		if (selected_brushes.next == &selected_brushes || selected_brushes.next->next != &selected_brushes || !(selected_brushes.next->owner->def->eclass->nShowFlags & ECLASS_PREFAB))
 		{
 			Sys_Printf("Must have a single prefab selected.\n");
 			return;
@@ -1523,101 +1537,96 @@ void FUN_0046b070(int arg)
 		return;
 	}
 	FUN_0041e160("before entering prefab");
-	entityInst_t *prefabInst = brush->owner;
-	entityInst_t *children = prefabInst->children;
+	brush_t *prefabBrush = brush ? brush : selected_brushes.next;
+	entityInst_t *children = prefabBrush->owner->children;
 	if (!children)
 	{
 		Sys_Printf("Prefab not loaded.\n");
 		return;
 	}
-	eclass_t *model = prefabInst->def->modelClass;
+	eclass_t *model = prefabBrush->owner->def->modelClass;
 	entity_t *entNext = model->prefab->entNext;
 	entity_t *entPrev = model->prefab->entPrev;
-	FUN_0046afc0(prefabInst, model);
-	if (brush == selected_brushes.next)
+	FUN_0046afc0(prefabBrush->owner, model);
+	if (!brush)
 		FUN_0046fbe0(true);
 	FUN_00463560(model);
 	prefabLevel_t *lv = &prefabStack[DAT_012334f0++];
 	strcpy(lv->name, currentmap);
 	lv->dirty = DAT_010a4908;
-	lv->activePrev = active_brushes.prev;
-	lv->entPrev = entities.prev;
 	lv->activeNext = active_brushes.next;
-	lv->instPrev = DAT_010a43d0.prev;
+	lv->activePrev = active_brushes.prev;
 	lv->entNext = entities.next;
+	lv->entPrev = entities.prev;
 	lv->instNext = DAT_010a43d0.next;
-	lv->prefabInst = brush;
-	CamViewProj *cam = dword_01233488->cam;
-	XYViewProj *xy = dword_01233488->xy;
-	lv->xyOrigin[0] = xy->origin[0];
-	lv->xyOrigin[1] = xy->origin[1];
-	lv->xyScale = xy->scale;
-	lv->xyViewType = ((int *)xy)[61];
-	lv->camAngles[0] = cam->angles[0];
-	lv->camAngles[1] = cam->angles[1];
-	lv->camAngles[2] = cam->angles[2];
-	lv->camOrigin[0] = cam->origin[0];
-	lv->camOrigin[1] = cam->origin[1];
-	lv->camOrigin[2] = cam->origin[2];
-	FUN_004650b0(brush->owner->def, &orient);
-	OrientationPosToLocal(&orient, cam->origin, lv->camOrigin);
+	lv->instPrev = DAT_010a43d0.prev;
+	lv->prefabInst = prefabBrush;
+	if (brush)
+	{
+		lv->selNext = selected_brushes.next;
+		lv->selPrev = selected_brushes.prev;
+	}
+	else
+	{
+		lv->selNext = NULL;
+		lv->selPrev = NULL;
+	}
+	float *camAngles = dword_01233488->cam->angles;
+	float *camOrigin = dword_01233488->cam->origin;
+	Map_Vector2Copy(dword_01233488->xy->origin, lv->xyOrigin);
+	lv->xyScale = dword_01233488->xy->scale;
+	lv->xyViewType = dword_01233488->xy->viewType;
+	Map_VectorCopy(camAngles, lv->camAngles);
+	Map_VectorCopy(camOrigin, lv->camOrigin);
+	FUN_004650b0(prefabBrush->owner->def, &orient);
+	OrientationPosToLocal(&orient, lv->camOrigin, camOrigin);
 	AnglesToAxis(lv->camAngles, axis);
 	OrientationDirToLocal(&orient, axis[0], local[0]);
 	OrientationDirToLocal(&orient, axis[1], local[1]);
 	OrientationDirToLocal(&orient, axis[2], local[2]);
-	AxisToAngles(local, cam->angles);
-	cam->angles[0] = AngleNormalize180Accurate(cam->angles[0]);
-	cam->angles[2] = 0;
-	int viewType = ((int *)dword_01233488->xy)[61];
-	dword_01233488->xy->origin[viewType == 0] = 0;
-	dword_01233488->xy->origin[(viewType != 2) + 1] = 0;
+	AxisToAngles(local, camAngles);
+	camAngles[0] = AngleNormalize180Accurate(camAngles[0]);
+	camAngles[2] = 0;
+	XYViewProj *xy = dword_01233488->xy;
+	int nDim1 = (xy->viewType == 0) ? 1 : 0;
+	int nDim2 = (xy->viewType == 2) ? 1 : 2;
+	xy->origin[nDim1] = 0;
+	xy->origin[nDim2] = 0;
 	entities.next = entNext;
 	entities.prev = entPrev;
 	entities.next->prev = &entities;
 	entities.prev->next = &entities;
-	DAT_010a43d0.prev = children->prev;
 	DAT_010a43d0.next = children->next;
+	DAT_010a43d0.prev = children->prev;
 	DAT_010a43d0.next->prev = &DAT_010a43d0;
 	DAT_010a43d0.prev->next = &DAT_010a43d0;
-	brush_t *childBrushes = (brush_t *)((char *)children + 0xc);
-	active_brushes.next = childBrushes->next;
-	active_brushes.prev = childBrushes->prev;
+	active_brushes.next = children->brushNext;
+	active_brushes.prev = children->brushPrev;
 	active_brushes.next->prev = &active_brushes;
 	active_brushes.prev->next = &active_brushes;
 	DAT_012334ec = DAT_010a43d0.next;
-	if (brush == selected_brushes.next)
+	if (brush)
 		selected_brushes.prev = selected_brushes.next = &selected_brushes;
 	for (brush_t *b = active_brushes.next; b != &active_brushes; b = b->next)
 	{
-		((int *)b)[9] = ((short *)b->def)[33] - 1;
-		int *patch = ((int **)b)[8];
-		if (patch)
-			patch[1] = ((short *)patch[0])[7190] - 1;
+		b->version = b->def->version - 1;
+		if (b->patch)
+			b->patch->version = b->patch->def->version - 1;
 	}
 	for (entityInst_t *e = DAT_010a43d0.next; e != &DAT_010a43d0; e = e->next)
-		((int *)e)[15] = e->def->field68 - 1;
+		e->version = e->def->field68 - 1;
 	DAT_010a4908 = 0;
-	char *dst = currentmap;
-	for (const char *src = ValueForKey(*(epair_t **)(DAT_010bcd34 + 0x64), "mapspath"); (*dst++ = *src++) != 0; )
-		;
-	int len = (int)strlen(currentmap);
+	strcpy(currentmap, ValueForKey(dword_010bcd34->epairs, "mapspath"));
+	int len = strlen(currentmap);
 	if (len && currentmap[len - 1] != '\\')
 		currentmap[len++] = '\\';
-	for (const char *src = ValueForKey(brush->owner->def->epairs, "model"), *d2 = currentmap + len; ; )
-	{
-		if (!(*(char *)d2 = *src))
-			break;
-		src++;
-		d2++;
-	}
-	for (char *c = currentmap; *c; c++)
-		if (*c == '\\')
-			*c = '/';
-	delete[] (char *)prefabInst->children;
-	prefabInst->children = NULL;
-	prefabInst->def->modelClass = NULL;
-	prefabInst->def->field68++;
-	((char *)brush->def)[0x40] = 0;
+	strcpy(currentmap + len, ValueForKey(prefabBrush->owner->def->epairs, "model"));
+	ConvertDOSToUnixName(currentmap, currentmap);
+	delete prefabBrush->owner->children;
+	prefabBrush->owner->children = NULL;
+	prefabBrush->owner->def->modelClass = NULL;
+	prefabBrush->owner->def->field68++;
+	prefabBrush->def->field40 = 0;
 	FUN_00443590();
 	DAT_0123348c = -1;
 	SetWindowText(dword_010bcd54, currentmap);

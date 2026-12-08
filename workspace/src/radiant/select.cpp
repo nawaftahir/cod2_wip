@@ -247,7 +247,7 @@ bool FUN_0046e520(const float *org, const float *dir, brush_t *brush, float *dis
     unsigned short indices[0x10000];
     orientation_t orient;
     float angles[3];
-    float lorg[3], ldir[3], tmp[3];
+    float lorg[3], ldir[3];
     float plane[4];
     float t;
 
@@ -267,13 +267,11 @@ bool FUN_0046e520(const float *org, const float *dir, brush_t *brush, float *dis
         angles[1] = 0;
         angles[2] = 0;
     }
-    AngleVectors(angles, orient.axis[0], tmp, orient.axis[2]);
-    orient.origin[0] = ((float *)ent)[22];
-    orient.origin[1] = ((float *)ent)[23];
-    orient.origin[2] = ((float *)ent)[24];
-    orient.axis[1][0] = 0.0f - tmp[0];
-    orient.axis[1][1] = 0.0f - tmp[1];
-    orient.axis[1][2] = 0.0f - tmp[2];
+    AngleVectors(angles, orient.axis[0], lorg, orient.axis[2]);
+    orient.axis[1][0] = 0.0f - lorg[0];
+    orient.axis[1][1] = 0.0f - lorg[1];
+    orient.axis[1][2] = 0.0f - lorg[2];
+    VectorCopy((float *)brush->owner->def + 22, orient.origin);
     OrientationPosToLocal(&orient, org, lorg);
     char *scaleStr = ValueForKey(brush->owner->def->epairs, "modelscale");
     if (scaleStr)
@@ -281,25 +279,22 @@ bool FUN_0046e520(const float *org, const float *dir, brush_t *brush, float *dis
         float scale = (float)atof(scaleStr);
         if (scale > 0.0f)
         {
-            float inv = 1.0f / scale;
-            lorg[0] *= inv;
-            lorg[1] *= inv;
-            lorg[2] *= inv;
+            scale = 1.0f / scale;
+            lorg[0] *= scale;
+            lorg[1] *= scale;
+            lorg[2] *= scale;
         }
     }
     OrientationDirToLocal(&orient, dir, ldir);
     float best = 3.402823466e+38F;
     for (int i = 0; i < count; i += 3)
     {
-        unsigned short *tri = &indices[i];
-        if (FUN_00436bc0(lorg, ldir, verts[tri[0]], verts[tri[1]], verts[tri[2]], 0, &t, 0, 0) && !(best <= t))
+        if (FUN_00436bc0(lorg, ldir, verts[indices[i]], verts[indices[i + 1]], verts[indices[i + 2]], 0, &t, 0, 0) && !(best <= t))
         {
             if (normal)
             {
-                PlaneFromPoints(plane, verts[tri[0]], verts[tri[2]], verts[tri[1]]);
-                normal[0] = plane[0];
-                normal[1] = plane[1];
-                normal[2] = plane[2];
+                PlaneFromPoints(plane, verts[indices[i]], verts[indices[i + 2]], verts[indices[i + 1]]);
+                VectorCopy(plane, normal);
             }
             best = t;
         }
@@ -1966,7 +1961,7 @@ void FUN_004325d0(patchMesh_t *p, int c);
 void FUN_00432430(patchMesh_t *p, float angle);
 void FUN_00432800(patchMesh_t *p, float shiftS, float shiftT);
 void FUN_004326b0(patchMesh_t *p, float scaleS, float scaleT);
-void FUN_0046b070(int);
+void FUN_0046b070(brush_t *brush);
 void FUN_00468910(const char *name, bool use_region);
 void FUN_0046b5b0();
 bool FUN_00435760(brushdef_t *b, const char *oldName, char *newName, bool bForce);
@@ -2228,7 +2223,7 @@ bool FindReplaceTexture_Brush(brush_t *b, bool usePrefab, const char *find, cons
     bool found;
     if (b->owner->prefab && usePrefab)
     {
-        FUN_0046b070((int)b);
+        FUN_0046b070(b);
         found = FindReplaceTextures(find, replace, false, force, usePrefab);
         if (found)
             FUN_00468910((const char *)&dword_010a4508, 0);
@@ -2239,22 +2234,23 @@ bool FindReplaceTexture_Brush(brush_t *b, bool usePrefab, const char *find, cons
         found = false;
         if (b->patch && FUN_00435760(b->def, find, (char *)replace, force))
             found = true;
-        for (int i = 0; i < b->faceCount; i++)
+        face_t *f = b->def->faces;
+        for (int i = 0; i < b->faceCount; i++, f++)
         {
-            face_t *f = &b->def->faces[i];
-            if (force || _stricmp(find, f->texdef[DAT_01128d90].mat->name) == 0)
+            if (force || _stricmp(f->texdef[DAT_01128d90].mat->name, find) == 0)
             {
                 FUN_00459430(b->def, f, (radmat_t *)FUN_00440840((char *)replace));
                 found = true;
             }
         }
     }
-    FUN_0045a220(b->def, true);
+    brushdef_t *d = b->def;
+    FUN_0045a220(d, true);
     if (DAT_011298b0 == 1 || DAT_011298b0 == 2)
         SetupVertexSelection();
     Sys_MarkMapModified();
+    d->version++;
     dword_0123348c |= 1;
-    b->def->version++;
     return found;
 }
 

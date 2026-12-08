@@ -1990,6 +1990,7 @@ addr	size	source	symbol	name	tag
 0x00469570	284	src/radiant/map.cpp	?UniqueTargetName@@YAXAAV?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z	UniqueTargetName	SUPPORTED
 0x00469690	165	src/radiant/map.cpp	?FUN_00469690@@YAXAAV?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z	FUN_00469690	UNNAMED
 0x00469740	519	src/radiant/map.cpp	?FUN_00469740@@YA_NPAUentity_t@@@Z	FUN_00469740	UNNAMED
+0x0046ab20	385	src/radiant/map.cpp	?FUN_0046ab20@@YAXPBD@Z	FUN_0046ab20	UNNAMED
 0x0046acb0	216	src/radiant/map.cpp	?FUN_0046acb0@@YAXPAVAbstractFileWrapper@@@Z	FUN_0046acb0	UNNAMED
 0x0046ad90	93	src/radiant/map.cpp	?FUN_0046ad90@@YAXPBD@Z	FUN_0046ad90	UNNAMED
 0x0046adf0	30	src/radiant/map.cpp	?FUN_0046adf0@@YAXPAVCFile@@@Z	FUN_0046adf0	UNNAMED
