@@ -289,8 +289,12 @@ extern float dword_1128DC4;
 // 0x00411001
 // view of splines.h idCameraDef (splines.h does not build next to com_math.h)
 class idVec3_t { public: float x, y, z; };
+class idCameraPosition;
 class idCameraDef {
 public:
+  void clear();
+  void startEdit(bool camera);
+  idCameraPosition *getPositionObj();
   bool load(const char *filename);
   void save(const char *filename);
   void buildCamera();
@@ -460,7 +464,7 @@ BEGIN_MESSAGE_MAP(CMainFrame, CFrameWnd)
   ON_COMMAND(0x8092, FUN_0041ba10)
   ON_COMMAND(0x8094, FUN_0041ba40)
   ON_COMMAND(0x8150, FUN_0041c1d0)
-  ON_COMMAND(0x80ad, FUN_0041be80) ON_COMMAND(0x80b0, OnSplineTest)
+  ON_COMMAND(0x80ac, OnSplinesMode) ON_COMMAND(0x80ad, FUN_0041be80) ON_COMMAND(0x80b0, OnSplineTest)
   ON_WM_MOUSEWHEEL()
   ON_COMMAND(0x81d6, FUN_00415240)
   ON_COMMAND(0x81d0, FUN_00415260)
@@ -4662,6 +4666,22 @@ extern "C" void __fastcall FUN_0041bd40(CMainFrame *self)
       FUN_00477580(0x800);
     }
   }
+}
+
+// 0x0041bde0
+void CMainFrame::OnSplinesMode()
+{
+  int previous = DAT_011298b0;
+  DAT_011298b0 = 8;
+  if (previous == 11)
+    FUN_0041b190(g_pParentWnd);
+  else if (previous == 10)
+    FUN_0042beb0();
+  DAT_011298b4 = (int)DAT_00597154->getPositionObj();
+  DAT_00597154->clear();
+  DAT_00597154->startEdit(true);
+  FUN_00409930();
+  dword_0123348c = -1;
 }
 
 // 0x0041be80

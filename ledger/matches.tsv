@@ -866,6 +866,7 @@ addr	size	source	symbol	name	tag
 0x0041bd20	5	src/radiant/MainFrm.cpp	_FUN_0041bd20	FUN_0041bd20	UNNAMED
 0x0041bd30	13	src/radiant/MainFrm.cpp	_FUN_0041bd30	FUN_0041bd30	UNNAMED
 0x0041bd40	149	src/radiant/MainFrm.cpp	@FUN_0041bd40@4	FUN_0041bd40	UNNAMED
+0x0041bde0	154	src/radiant/MainFrm.cpp	?OnSplinesMode@CMainFrame@@QAEXXZ	CMainFrame::OnSplinesMode	SUPPORTED
 0x0041be80	29	src/radiant/MainFrm.cpp	?FUN_0041be80@CMainFrame@@QAEXXZ	CMainFrame::FUN_0041be80	UNNAMED
 0x0041bea0	17	src/radiant/MainFrm.cpp	_FUN_0041bea0	FUN_0041bea0	UNNAMED
 0x0041bec0	16	src/radiant/MainFrm.cpp	_FUN_0041bec0	FUN_0041bec0	UNNAMED
