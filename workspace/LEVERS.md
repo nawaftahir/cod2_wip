@@ -93,3 +93,4 @@ Added 12-09 (lane-c, Pmesh):
 - Stack slots: do not guess, log the packer. From the worktree after a build: `SLOTS=1 bash ~/radtools/lane-e-ow/run.sh '?Name@Class'`, output `build/ow/ow.txt` (13 s). `NAMES=1 GAIN=1` shows the register priorities (use a short name prefix).
 - Operand order: `bash ~/radtools/lane-e-ph/run.sh '?FUN_...'`, read with `~/radtools/lane-e-ph/phk.py build/ow/ph.txt 107d6ca8`.
 - A reload pair in swapped order on a join (4520d0) follows colour node ids, which follow the whole link: leave it until the rest is done.
+- Stack alignment levels of our own link in 20 s: run `~/radtools/aln.sh` in a built worktree, then grep `build/aln/levels.txt` (level, flags, callees with call-site counts). fl 0x600 = and esp,-8; 0x800 = entered aligned; 0x400 = frame padding. Rule in docs/knowledge/compiler/msvc71-c2.md.
