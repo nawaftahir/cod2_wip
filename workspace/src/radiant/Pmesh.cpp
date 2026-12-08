@@ -362,7 +362,7 @@ protected:
 
 void FUN_00428e20(bool bCone, bool bBevel, bool bEndcap, bool bSquare);
 
-bool FUN_00436bc0(const float *tri0, const float *org, const float *tri1, int mode, const float *pt, const float *nrm, float *outT, float *outU, float *outV);
+bool FUN_00436bc0(const float *pt, const float *nrm, const float *tri0, const float *org, const float *tri1, int mode, float *outT, float *outU, float *outV);
 void FUN_00436690();
 void TextureAxisFromPlane(const vec3_t normal, vec3_t xv, vec3_t yv);
 bool FUN_004379f0(patchMesh_t *p, float *out);
@@ -4489,7 +4489,7 @@ static float PatchStepLen(const PatchControl *a, const PatchControl *b, int ax, 
 bool AnyPatchesSelected();
 void FUN_00432f60(float scaleS, float scaleT, int mode)
 {
-    int x, y, axis0, axis1;
+    int x, y;
     float total, scale;
     vec3_t delta;
 
@@ -4554,18 +4554,21 @@ void FUN_00432f60(float scaleS, float scaleT, int mode)
             {
                 VectorSubtract(b->def->maxs, b->def->mins, delta);
                 delta[2] *= 0.5f;
+                int axis0, axis1;
                 if (delta[2] < delta[0] && delta[2] < delta[1])
                 {
                     axis0 = 0;
                     axis1 = 1;
                 }
+                else if (delta[1] < delta[0])
+                {
+                    axis0 = 0;
+                    axis1 = 2;
+                }
                 else
                 {
+                    axis0 = 1;
                     axis1 = 2;
-                    if (delta[1] < delta[0])
-                        axis0 = 0;
-                    else
-                        axis0 = 1;
                 }
                 for (y = 0; y < p->height; y++)
                 {
@@ -5546,16 +5549,14 @@ void FUN_004364b0()
     }
     Vector2Copy((float *)g_qeglobals.d_move_points[0], mins);
     Vector2Copy((float *)g_qeglobals.d_move_points[0], maxs);
-    for (i = g_qeglobals.d_num_move_points - 1; i > 0; i--)
+    i = g_qeglobals.d_num_move_points - 1;
+    if (i > 0)
     {
-        if (((float *)g_qeglobals.d_move_points[i])[0] < mins[0])
-            mins[0] = ((float *)g_qeglobals.d_move_points[i])[0];
-        if (((float *)g_qeglobals.d_move_points[i])[0] > maxs[0])
-            maxs[0] = ((float *)g_qeglobals.d_move_points[i])[0];
-        if (((float *)g_qeglobals.d_move_points[i])[1] < mins[1])
-            mins[1] = ((float *)g_qeglobals.d_move_points[i])[1];
-        if (((float *)g_qeglobals.d_move_points[i])[1] > maxs[1])
-            maxs[1] = ((float *)g_qeglobals.d_move_points[i])[1];
+        do
+        {
+            AddPointToBounds2D((float *)g_qeglobals.d_move_points[i], mins, maxs);
+            i--;
+        } while (i > 0);
     }
     center[0] = (mins[0] + maxs[0]) * 0.5f;
     center[1] = (mins[1] + maxs[1]) * 0.5f;
@@ -5701,26 +5702,25 @@ void FUN_004369b0()
 }
 
 // Retail 0x00436bc0: ray/triangle test against a plane normal; mode 1 flips the triangle winding.
-bool FUN_00436bc0(const float *tri0, const float *org, const float *tri1, int mode, const float *pt, const float *nrm, float *outT, float *outU, float *outV)
+bool FUN_00436bc0(const float *pt, const float *nrm, const float *tri0, const float *org, const float *tri1, int mode, float *outT, float *outU, float *outV)
 {
-    const float *base, *v2;
-    vec3_t tvec, edge1, edge2, cross;
+    const float *base;
+    vec3_t tvec, edge1, edge2, pvec, qvec;
     float det, sign, u, v;
 
     if (mode == 1)
     {
         base = tri0;
-        v2 = tri1;
+        tri0 = tri1;
     }
     else
     {
         base = tri1;
-        v2 = tri0;
     }
     VectorSubtract(org, base, edge1);
-    VectorSubtract(v2, base, edge2);
-    Vec3Cross(nrm, edge2, cross);
-    det = DotProduct(edge1, cross);
+    VectorSubtract(tri0, base, edge2);
+    Vec3Cross(nrm, edge2, pvec);
+    det = DotProduct(edge1, pvec);
     if (det < 0.0001)
     {
         if (mode != 0 || det > -0.0001)
@@ -5733,14 +5733,14 @@ bool FUN_00436bc0(const float *tri0, const float *org, const float *tri1, int mo
         sign = 1.0f;
     }
     VectorSubtract(pt, base, tvec);
-    u = DotProduct(tvec, cross) * sign;
+    u = DotProduct(tvec, pvec) * sign;
     if (u < 0.0f || u > det)
         return false;
-    Vec3Cross(tvec, edge1, cross);
-    v = DotProduct(nrm, cross) * sign;
+    Vec3Cross(tvec, edge1, qvec);
+    v = DotProduct(nrm, qvec) * sign;
     if (v < 0.0f || v + u > det)
         return false;
-    *outT = DotProduct(edge2, cross) * sign / det;
+    *outT = DotProduct(edge2, qvec) * sign / det;
     if (outU)
         *outU = u / det;
     if (outV)
@@ -5865,8 +5865,8 @@ bool FUN_00436dc0(const float *origin, const float *dir, patch_t *pm, float *dis
                 a = &mesh->verts[idx + mesh->width];
                 d = &mesh->verts[idx + mesh->width + 1];
             }
-            if ((FUN_00436bc0(c->xyz, b->xyz, a->xyz, 0, origin, dir, &t, &u, &v)
-                 || FUN_00436bc0(b->xyz, c->xyz, a->xyz, 0, origin, dir, &t, &v, &u))
+            if ((FUN_00436bc0(origin, dir, c->xyz, b->xyz, a->xyz, 0, &t, &u, &v)
+                 || FUN_00436bc0(origin, dir, b->xyz, c->xyz, a->xyz, 0, &t, &v, &u))
                 && t > 2.0f)
             {
                 hit = true;
@@ -5889,8 +5889,8 @@ bool FUN_00436dc0(const float *origin, const float *dir, patch_t *pm, float *dis
                     color[3] = a->color[3] * w + b->color[3] * u + c->color[3] * v;
                 }
             }
-            if ((FUN_00436bc0(d->xyz, c->xyz, a->xyz, 0, origin, dir, &t, &u, &v)
-                 || FUN_00436bc0(c->xyz, d->xyz, a->xyz, 0, origin, dir, &t, &v, &u))
+            if ((FUN_00436bc0(origin, dir, d->xyz, c->xyz, a->xyz, 0, &t, &u, &v)
+                 || FUN_00436bc0(origin, dir, c->xyz, d->xyz, a->xyz, 0, &t, &v, &u))
                 && t > 2.0f)
             {
                 hit = true;

@@ -281,11 +281,11 @@ int FUN_00421500(mesh_t *m, vec4_t plane)
 
     dist = DotProduct(sum, pt) / count;
 
-    for (i = 0; i < m->width - 1; i++)
+    for (j = 0; j < m->width - 1; j++)
     {
-        for (j = 0; j < m->height - 1; j++)
+        for (i = 0; i < m->height - 1; i++)
         {
-            d = DotProduct(m->verts[j * m->width + i].xyz, sum) - dist;
+            d = DotProduct(m->verts[i * m->width + j].xyz, sum) - dist;
             if (d > 1.0f || d < -1.0f)
                 return 0;
         }
