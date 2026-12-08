@@ -3128,7 +3128,7 @@ addr	size	lib	member	symbol
 0x00505105	64	nafxcw.lib	INTEL\$NW\wingdi.obj	?SelectClipRgn@CDC@@QAEHPAVCRgn@@@Z
 0x00505145	76	nafxcw.lib	INTEL\$NW\wingdi.obj	?SetViewportOrg@CDC@@UAE?AVCPoint@@HH@Z
 0x00505191	60	nafxcw.lib	INTEL\$NW\wingdi.obj	?ScreenToClient@CWnd@@QBEXPAUtagRECT@@@Z
-0x005051cd	60	nafxcw.lib	INTEL\$NW\wingdi.obj	?ClientToScreen@CWnd@@QBEXPAUtagRECT@@@Z
+0x005051cd	60	nafxcw.lib	INTEL\$NW\wingdi.obj	?ScreenToClient@CWnd@@QBEXPAUtagRECT@@@Z
 0x00505209	88	nafxcw.lib	INTEL\$NW\wingdi.obj	?ArcTo@CDC@@QAEHHHHHHHHH@Z
 0x00505261	73	nafxcw.lib	INTEL\$NW\wingdi.obj	?PolyDraw@CDC@@QAEHPBUtagPOINT@@PBEH@Z
 0x005052aa	70	nafxcw.lib	INTEL\$NW\wingdi.obj	?PolylineTo@CDC@@QAEHPBUtagPOINT@@H@Z

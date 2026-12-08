@@ -290,3 +290,5 @@
 0x00403fa0	lane-e	2026-12-09	54%, raw 92, 3529/3534, slot packing only. Select_RotateAxis as switch, if-chain or bool bSnap does not move it (bool bSnap drops it to 49% and costs 8 rows).
 0x00470ef0	lane-e	2026-12-09	switch + stores in matrix order 66% (250/248); wrapping the body in if (deg != 0) or an angle local: no change. bool bSnap on 0x470ce0: 38% and 8 rows lost.
 0x0041a010	lane-e	2026-12-09	matches (MATCH in lane-e variant) as soon as 0x470ef0 in select.cpp uses switch (axis) with the stores in matrix order; MainFrm.cpp side is in place (GetViewType getter).
+0x005051cd	lane-e	2026-12-09	PROPOSAL (owner review): library name ScreenToClient(LPRECT) should be ClientToScreen(LPRECT); it loads import slot 0x528870 = USER32 ClientToScreen, 0x505191 is the ScreenToClient twin.
+0x0041c270	lane-e	2026-12-09	OnMouseWheel (451): code equals retail; row parked until the 0x5051cd library name is reviewed.

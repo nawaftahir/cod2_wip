@@ -878,7 +878,6 @@ addr	size	source	symbol	name	tag
 0x0041c130	79	src/radiant/MainFrm.cpp	_FUN_0041c130	FUN_0041c130	UNNAMED
 0x0041c180	76	src/radiant/MainFrm.cpp	_FUN_0041c180	FUN_0041c180	UNNAMED
 0x0041c1d0	149	src/radiant/MainFrm.cpp	?FUN_0041c1d0@CMainFrame@@QAEXXZ	CMainFrame::FUN_0041c1d0	UNNAMED
-0x0041c270	451	src/radiant/MainFrm.cpp	?OnMouseWheel@CMainFrame@@QAEHIFVCPoint@@@Z	CMainFrame::OnMouseWheel	SUPPORTED
 0x0041c440	82	src/radiant/MainFrm.cpp	@FUN_0041c440@4	FUN_0041c440	UNNAMED
 0x0041c4a0	82	src/radiant/MainFrm.cpp	@FUN_0041c4a0@4	FUN_0041c4a0	UNNAMED
 0x0041c500	84	src/radiant/MainFrm.cpp	@FUN_0041c500@4	FUN_0041c500	UNNAMED
