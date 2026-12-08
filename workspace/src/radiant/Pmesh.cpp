@@ -124,7 +124,7 @@ void FUN_00426f20(patchMesh_t *p, int layer, float scale);
 struct patch_eclass_t { unsigned char pad[4]; const char *name; int fixedsize; };
 struct entity_brushes_proj;
 struct epair_t;
-struct entity_t { unsigned char pad[8]; entity_t *def; unsigned char pad0[0x2c]; entity_brushes_proj *field_38; unsigned char pad1[0x14]; patch_eclass_t *eclass; unsigned char pad2[4]; float origin[3]; unsigned char pad3[4]; epair_t *epairs; };
+struct entity_t { unsigned char pad[8]; entity_t *def; unsigned char pad0[0x2c]; entity_brushes_proj *field_38; unsigned char pad1[0x14]; patch_eclass_t *eclass; unsigned char pad2[4]; float origin[3]; epair_t *epairs; };
 struct patch_t
 {
     patchMesh_t *def;
@@ -297,7 +297,7 @@ extern const char *DAT_00590a1c[];
 void FUN_00434040();
 void FUN_0042ae30(patchMesh_t *p, float delta);
 bool FUN_0042bde0(brush_t *list);
-bool FUN_00437890(const float *a, float *out, const float *s, const float *t, const float *b);
+bool FUN_00437890(const float *b, const float *a, const float *t, const float *s, float *out);
 extern int DAT_012485bc; void FUN_004364b0();
 void FUN_00438de0(patchMesh_t *p, int x, int y, entity_t *owner);
 void FUN_00438ff0();
@@ -3196,6 +3196,8 @@ void FUN_0042e7b0(patch_t *pm, const unsigned int *color, int width)
 // Retail 0x0042eaf0: transform the selected controls of a patch about an origin by a 3x3 matrix.
 void FUN_0042eaf0(patchMesh_t *p, const float *origin, const float *matrix, bool bSnap)
 {
+    vec3_t temp;
+
     DAT_0109c538.width = p->width;
     DAT_0109c538.height = p->height;
     DAT_0109c538.type_10 = p->type_10;
@@ -3204,20 +3206,14 @@ void FUN_0042eaf0(patchMesh_t *p, const float *origin, const float *matrix, bool
     {
         for (int j = 0; j < p->height; j++)
         {
-            if (g_qeglobals.d_select_mode == 4 || DAT_012334ba)
-            {
-                if (FUN_00429df0(0, (int)&p->ctrl[i][j]) == -1)
-                    continue;
-            }
-            PatchControl *c = &p->ctrl[i][j];
-            float dx = c->xyz[0] - origin[0];
-            float dy = c->xyz[1] - origin[1];
-            float dz = c->xyz[2] - origin[2];
+            if ((g_qeglobals.d_select_mode == 4 || DAT_012334ba) && FUN_00429df0(0, (int)&p->ctrl[i][j]) == -1)
+                continue;
+            VectorSubtract(p->ctrl[i][j].xyz, origin, temp);
             for (int k = 0; k < 3; k++)
             {
-                c->xyz[k] = dz * matrix[k * 3 + 2] + dx * matrix[k * 3] + origin[k] + dy * matrix[k * 3 + 1];
+                p->ctrl[i][j].xyz[k] = DotProduct(temp, &matrix[k * 3]) + origin[k];
                 if (bSnap)
-                    c->xyz[k] = (float)floor(c->xyz[k] + 0.5);
+                    p->ctrl[i][j].xyz[k] = (float)floor(p->ctrl[i][j].xyz[k] + 0.5);
             }
         }
     }
@@ -3267,7 +3263,18 @@ void FUN_0042edc0()
     g_qeglobals.field_6c078 = 0;
     for (brush_t *b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
     {
-        if (b->patch)
+        if (!b->patch)
+        {
+            if (g_qeglobals.field_3c074 >= 0x4000)
+                continue;
+            if (b->owner->field_38)
+                FUN_0042efb0(b);
+            else if (FUN_0045b420(b) && !strcmp(b->owner->def->eclass->name, "misc_model") && PREFS_INT(0x270))
+                FUN_0042f2c0(b);
+            else if (!b->owner->def->eclass->fixedsize && PREFS_INT(0x274))
+                FUN_0042f4f0(b);
+        }
+        else
         {
 #line 3668
             assert( b->patch->def == b->def->patch );
@@ -3282,20 +3289,6 @@ void FUN_0042edc0()
                 }
             }
         }
-        else if (g_qeglobals.field_3c074 < 0x4000)
-        {
-            if (b->owner->field_38)
-                FUN_0042efb0(b);
-            else if (FUN_0045b420(b))
-            {
-                if (!memcmp(b->owner->def->eclass->name, "misc_model", 11) && PREFS_INT(0x274))
-                    FUN_0042f2c0(b);
-                else if (!b->owner->def->eclass->fixedsize && PREFS_INT(0x274))
-                    FUN_0042f4f0(b);
-            }
-            else if (!b->owner->def->eclass->fixedsize && PREFS_INT(0x274))
-                FUN_0042f4f0(b);
-        }
     }
     int mode = g_qeglobals.d_select_mode;
     g_qeglobals.d_select_mode = 4;
@@ -3309,8 +3302,7 @@ void FUN_0042edc0()
 int FUN_0042efb0(brush_t *b)
 {
     int added = 0;
-    brush_t *head = &b->owner->field_38->head;
-    for (brush_t *c = head->next; c != head; c = c->next)
+    for (brush_t *c = b->owner->field_38->head.next; c != &b->owner->field_38->head; c = c->next)
     {
         if (g_qeglobals.field_3c074 >= 0x4000)
             continue;
@@ -3318,13 +3310,8 @@ int FUN_0042efb0(brush_t *b)
             added += FUN_0042efb0(c);
         else if (c->patch)
             added += FUN_0042f1b0(c);
-        else if (FUN_0045b420(c))
-        {
-            if (!memcmp(c->owner->def->eclass->name, "misc_model", 11) && PREFS_INT(0x270))
-                added += FUN_0042f2c0(c);
-            else if (!c->owner->def->eclass->fixedsize && PREFS_INT(0x274))
-                added += FUN_0042f4f0(c);
-        }
+        else if (FUN_0045b420(c) && !strcmp(c->owner->def->eclass->name, "misc_model") && PREFS_INT(0x270))
+            added += FUN_0042f2c0(c);
         else if (!c->owner->def->eclass->fixedsize && PREFS_INT(0x274))
             added += FUN_0042f4f0(c);
     }
@@ -3334,18 +3321,15 @@ int FUN_0042efb0(brush_t *b)
         sscanf(ValueForKey(e->epairs, "angles"), "%f %f %f", &angles[0], &angles[1], &angles[2]);
     else
         angles[0] = angles[1] = angles[2] = 0;
-    vec3_t mat[3], right;
+    vec3_t mat[3], right, out;
     AngleVectors(angles, mat[0], right, mat[2]);
     mat[1][0] = 0.0f - right[0];
     mat[1][1] = 0.0f - right[1];
     mat[1][2] = 0.0f - right[2];
     for (int i = g_qeglobals.field_3c074 - added; i < g_qeglobals.field_3c074; i++)
     {
-        vec3_t out;
         MatrixTransformVectorCols(g_qeglobals.field_c074[i], mat, out);
-        out[0] += e->origin[0];
-        out[1] += e->origin[1];
-        out[2] += e->origin[2];
+        VectorAdd(out, b->owner->def->origin, out);
         VectorCopy(out, g_qeglobals.field_c074[i]);
     }
     return added;
@@ -3377,17 +3361,17 @@ int FUN_0042f1b0(brush_t *b)
 int FUN_0042f2c0(brush_t *b)
 {
     float verts[0x4000][3];
-    unsigned short indices[0x8000];
-    entity_t *e = b->owner->def;
-    int count = FUN_0059c4a0(*(void **)(*(char **)(*(char **)((char *)e + 0x54) + 0x154) + 4), verts, 0x4000, indices, 0x10000);
+    unsigned short indices[0x10000];
+    int count = FUN_0059c4a0(*(void **)(*(char **)(*(char **)((char *)b->owner->def + 0x54) + 0x154) + 4), verts, 0x4000, indices, 0x10000);
     if (!count)
         return 0;
+    entity_t *e = b->owner->def;
     vec3_t angles;
     if (FUN_00465d80(e, "angles"))
         sscanf(ValueForKey(e->epairs, "angles"), "%f %f %f", &angles[0], &angles[1], &angles[2]);
     else
         angles[0] = angles[1] = angles[2] = 0;
-    vec3_t mat[3], right;
+    vec3_t mat[3], right, out;
     AngleVectors(angles, mat[0], right, mat[2]);
     mat[1][0] = 0.0f - right[0];
     mat[1][1] = 0.0f - right[1];
@@ -3395,11 +3379,8 @@ int FUN_0042f2c0(brush_t *b)
     int added = 0;
     for (int i = 0; i < count; i++)
     {
-        vec3_t out;
         MatrixTransformVectorCols(verts[indices[i]], mat, out);
-        out[0] += e->origin[0];
-        out[1] += e->origin[1];
-        out[2] += e->origin[2];
+        VectorAdd(out, b->owner->def->origin, out);
         if (FUN_00429e90(out) < 0 && g_qeglobals.field_3c074 < 0x4000)
         {
             VectorCopy(out, g_qeglobals.field_c074[g_qeglobals.field_3c074]);
@@ -3772,28 +3753,28 @@ void FUN_0042fda0(patchMesh_t *p, int index)
 // 0x00430010 (526 B): add one extrapolated control row at the nearer end
 void FUN_00430010(patchMesh_t *p, int index)
 {
+    int i, j;
     int w = p->height;
     if (w + 1 >= 16)
         return;
     float half = (float)w * 0.5f;
     if (!((float)index > half) && index != w - 1)
     {
-        for (int i = w; i > 0; i--)
+        for (i = w; i > 0; i--)
         {
-            for (int j = 0; j < p->width; j++)
+            for (j = 0; j < p->width; j++)
             {
                 p->ctrl[j][i] = p->ctrl[j][i - 1];
                 for (int k = 0; k < 3; k++)
                     p->ctrl[j][i].xyz[k] = p->ctrl[j][i - 1].xyz[k];
             }
         }
-        for (int j = 0; j < p->width; j++)
+        for (j = 0; j < p->width; j++)
         {
             p->ctrl[j][0] = p->ctrl[j][1];
             for (int k = 0; k < 3; k++)
                 p->ctrl[j][0].xyz[k] = p->ctrl[j][1].xyz[k] - p->ctrl[j][2].xyz[k] + p->ctrl[j][1].xyz[k];
-            for (int k = 0; k < 3; k++)
-                g_qeglobals.d_points[g_qeglobals.d_numpoints][k] = p->ctrl[j][0].xyz[k];
+            VectorCopy(p->ctrl[j][0].xyz, g_qeglobals.d_points[g_qeglobals.d_numpoints]);
             if (g_qeglobals.d_numpoints < 0x7ff)
                 g_qeglobals.d_numpoints++;
         }
@@ -3801,13 +3782,12 @@ void FUN_00430010(patchMesh_t *p, int index)
     }
     else
     {
-        for (int j = 0; j < p->width; j++)
+        for (j = 0; j < p->width; j++)
         {
             p->ctrl[j][w] = p->ctrl[j][w - 1];
             for (int k = 0; k < 3; k++)
                 p->ctrl[j][w].xyz[k] = p->ctrl[j][w - 1].xyz[k] - p->ctrl[j][w - 2].xyz[k] + p->ctrl[j][w - 1].xyz[k];
-            for (int k = 0; k < 3; k++)
-                g_qeglobals.d_points[g_qeglobals.d_numpoints][k] = p->ctrl[j][w].xyz[k];
+            VectorCopy(p->ctrl[j][w].xyz, g_qeglobals.d_points[g_qeglobals.d_numpoints]);
             if (g_qeglobals.d_numpoints < 0x7ff)
                 g_qeglobals.d_numpoints++;
         }
@@ -4946,37 +4926,30 @@ int FUN_00434690(const hitplane_t *pl, bool bRemove)
         return false;
     for (int i = 0; i < g_qeglobals.field_3c074; i++)
     {
-        const float *pt = g_qeglobals.field_c074[i];
         int k;
         for (k = 0; k < 4; k++)
-            if (!(pl[k].n[0] * pt[0] + pl[k].n[2] * pt[2] + pl[k].n[1] * pt[1] < pl[k].d))
+            if (DotProduct(g_qeglobals.field_c074[i], pl[k].n) >= pl[k].d)
                 break;
         if (k != 4)
             continue;
-        if (!bRemove)
-        {
-            if (FUN_00429e20(pt) < 0)
-            {
-                float *dst = g_qeglobals.field_3c078[g_qeglobals.field_6c078];
-                dst[0] = pt[0];
-                dst[1] = pt[1];
-                dst[2] = pt[2];
-                g_qeglobals.field_6c078++;
-                bChanged = true;
-            }
-        }
-        else
+        if (bRemove)
         {
 #line 5891
             assert( !DAT_0112993e && !DAT_0112993f );
-            int idx = FUN_00429e20(pt);
+            int idx = FUN_00429e20(g_qeglobals.field_c074[i]);
             if (idx >= 0)
             {
                 int n = g_qeglobals.field_6c078 - idx;
                 if (n - 1 > 0)
-                    memmove(g_qeglobals.field_3c078[idx], g_qeglobals.field_3c078[idx + 1], (n - 1) * 12);
+                    memmove(g_qeglobals.field_3c078[idx], g_qeglobals.field_3c078[idx + 1], (n - 1) * sizeof(vec3_t));
                 g_qeglobals.field_6c078--;
             }
+        }
+        else if (FUN_00429e20(g_qeglobals.field_c074[i]) < 0)
+        {
+            VectorCopy(g_qeglobals.field_c074[i], g_qeglobals.field_3c078[g_qeglobals.field_6c078]);
+            g_qeglobals.field_6c078++;
+            bChanged = true;
         }
     }
     return bChanged;
@@ -5387,53 +5360,45 @@ void FUN_00435d20()
 // Retail 0x00435e40: weld the selected control points onto the nearest unique point within the tolerance.
 void FUN_00435e40()
 {
-    float oldPos[0x1001][3];
+    vec3_t oldPos[0x1000];
+
     if (g_qeglobals.d_num_move_points < 1)
     {
         Sys_Printf("can only connect patch vertices if at least 1 vertices are selected\n");
         return;
     }
-    if ((unsigned)g_qeglobals.d_num_move_points > 0x1001)
+    if (g_qeglobals.d_num_move_points > sizeof(oldPos) / sizeof(oldPos[0]) + 1)
     {
-        Sys_Printf("can only connect patch vertices if at most %i vertices are selected\n", 0x1001);
+        Sys_Printf("can only connect patch vertices if at most %i vertices are selected\n", sizeof(oldPos) / sizeof(oldPos[0]) + 1);
         return;
     }
-    int tol = PREFS_INT(0x28c);
-    float tol2 = (float)(tol * tol);
+    float tolSq = (float)(PREFS_INT(0x28c) * PREFS_INT(0x28c));
     int nMerged = 0;
-    if (g_qeglobals.d_num_move_points > 0)
+    for (int i = 0; i < g_qeglobals.d_num_move_points; i++)
     {
-        for (int i = 0; i < g_qeglobals.d_num_move_points; i++)
+        float best = tolSq + 1.0f;
+        int idx = -1;
+        for (int k = 0; k < g_qeglobals.field_6c078; k++)
         {
-            float best = tol2 + 1.0f;
-            int idx = -1;
-            for (int k = 0; k < g_qeglobals.field_6c078; k++)
-            {
-                float *sel = (float *)g_qeglobals.d_move_points[i];
-                float dx = g_qeglobals.field_3c078[k][0] - sel[0];
-                float dy = g_qeglobals.field_3c078[k][1] - sel[1];
-                float d = dy * dy + dx * dx;
-                if (!(d > tol2) && d < best)
-                {
-                    best = d;
-                    idx = k;
-                }
-            }
-            if (!(best > tol2))
-            {
-                float *sel = (float *)g_qeglobals.d_move_points[i];
-                oldPos[nMerged][0] = sel[0];
-                oldPos[nMerged][1] = sel[1];
-                oldPos[nMerged][2] = sel[2];
-                sel[0] = g_qeglobals.field_3c078[idx][0];
-                sel[1] = g_qeglobals.field_3c078[idx][1];
-                sel[2] = g_qeglobals.field_3c078[idx][2];
-                nMerged++;
-            }
+            vec2_t delta;
+            Vector2Subtract(g_qeglobals.field_3c078[k], (float *)g_qeglobals.d_move_points[i], delta);
+            float distSq = Vec2Multiply(delta);
+            if (distSq > tolSq)
+                continue;
+            if (distSq >= best)
+                continue;
+            best = distSq;
+            idx = k;
         }
-        if (nMerged == 0)
-            Sys_Printf("No vertices are close enough to do Tolerant Weld\n");
-        else if (nMerged == 1)
+        if (best > tolSq)
+            continue;
+        VectorCopy((float *)g_qeglobals.d_move_points[i], oldPos[i]);
+        VectorCopy(g_qeglobals.field_3c078[idx], (float *)g_qeglobals.d_move_points[i]);
+        nMerged++;
+    }
+    if (nMerged)
+    {
+        if (nMerged == 1)
             Sys_Printf("Merged 1 vertex\n");
         else
             Sys_Printf("Merged %i vertices\n", nMerged);
@@ -5450,44 +5415,45 @@ void FUN_00435e40()
 // Retail 0x00436000: snap the selected control points onto the first unique point, per unlocked axis.
 void FUN_00436000()
 {
-    float oldPos[0x401][3];
+    vec3_t oldPos[0x400];
+
     if (g_qeglobals.d_num_move_points < 1)
     {
         Sys_Printf("can only connect patch vertices if at least 1 patch vertices are selected\n");
         return;
     }
-    if ((unsigned)g_qeglobals.d_num_move_points > 0x401)
+    if (g_qeglobals.d_num_move_points > sizeof(oldPos) / sizeof(oldPos[0]) + 1)
     {
-        Sys_Printf("can only connect patch vertices if at most %i vertices are selected\n", 0x401);
+        Sys_Printf("can only connect patch vertices if at most %i vertices are selected\n", sizeof(oldPos) / sizeof(oldPos[0]) + 1);
         return;
     }
-    int mask = DAT_0109fe60;
-    int i = 0;
-    do
+    for (int i = 0; i < g_qeglobals.d_num_move_points; i++)
     {
-        float *c = (float *)g_qeglobals.d_move_points[i];
-        if (!(mask & 1) && !(mask & 2) && !(mask & 4))
+        if (!(DAT_0109fe60 & 1) && !(DAT_0109fe60 & 2) && !(DAT_0109fe60 & 4))
         {
-            oldPos[i][0] = c[0];
-            oldPos[i][1] = c[1];
-            oldPos[i][2] = c[2];
-            c[0] = g_qeglobals.field_3c078[0][0];
-            c[1] = g_qeglobals.field_3c078[0][1];
-            c[2] = g_qeglobals.field_3c078[0][2];
+            VectorCopy((float *)g_qeglobals.d_move_points[i], oldPos[i]);
+            VectorCopy(g_qeglobals.field_3c078[0], (float *)g_qeglobals.d_move_points[i]);
         }
         else
         {
-            oldPos[i][0] = c[0];
-            oldPos[i][1] = c[1];
-            oldPos[i][2] = c[2];
-            if (!(mask & 1))
-                c[0] = g_qeglobals.field_3c078[0][0];
-            if (!(mask & 2))
-                c[1] = g_qeglobals.field_3c078[0][1];
-            if (!(mask & 4))
-                c[2] = g_qeglobals.field_3c078[0][2];
+            VectorCopy((float *)g_qeglobals.d_move_points[i], oldPos[i]);
+            if (!(DAT_0109fe60 & 1))
+            {
+                oldPos[i][0] = ((float *)g_qeglobals.d_move_points[i])[0];
+                ((float *)g_qeglobals.d_move_points[i])[0] = g_qeglobals.field_3c078[0][0];
+            }
+            if (!(DAT_0109fe60 & 2))
+            {
+                oldPos[i][1] = ((float *)g_qeglobals.d_move_points[i])[1];
+                ((float *)g_qeglobals.d_move_points[i])[1] = g_qeglobals.field_3c078[0][1];
+            }
+            if (!(DAT_0109fe60 & 4))
+            {
+                oldPos[i][2] = ((float *)g_qeglobals.d_move_points[i])[2];
+                ((float *)g_qeglobals.d_move_points[i])[2] = g_qeglobals.field_3c078[0][2];
+            }
         }
-    } while (++i < g_qeglobals.d_num_move_points);
+    }
     g_qeglobals.d_num_move_points = 0;
     g_qeglobals.field_6c078 = 0;
     for (brush_t *b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
@@ -6077,10 +6043,11 @@ void FUN_00437730(const float *origin, const float *dir)
 }
 
 // Retail 0x00437890: build a 2x3 inverse basis matrix from two vectors and two axes (false when degenerate).
-bool FUN_00437890(const float *a, float *out, const float *s, const float *t, const float *b)
+bool FUN_00437890(const float *b, const float *a, const float *t, const float *s, float *out)
 {
     float det = (a[1] - a[2]) * b[0] + (b[2] - b[1]) * a[0] + a[2] * b[1] - b[2] * a[1];
-    if (det <= -0.001f || det >= 0.001f)
+    if (det > -0.001f && det < 0.001f)
+        return false;
     {
         det = 1.0f / det;
         out[0] = ((a[1] - a[2]) * t[0] + (a[2] - a[0]) * t[1] + (a[0] - a[1]) * t[2]) * det;
@@ -6091,7 +6058,6 @@ bool FUN_00437890(const float *a, float *out, const float *s, const float *t, co
         out[5] = ((b[0] * a[1] - a[0] * b[1]) * s[2] + (a[2] * b[1] - b[2] * a[1]) * s[0] + (b[2] * a[0] - b[0] * a[2]) * s[1]) * det;
         return true;
     }
-    return false;
 }
 
 // Retail 0x004379f0: derive scale, shift and rotation of a terrain patch texture mapping (false if not uniform).
@@ -6100,37 +6066,37 @@ bool FUN_004379f0(patchMesh_t *p, float *out)
     plane_t plane;
     int ix[3], iy[3];
     float xv[3], yv[3];
+    float pa[3], pb[3], ps[3], pt[3];
+    float m[2][3];
+    float len[2];
+
     if (!FUN_00425f40(p, &plane))
         return false;
     if (!FUN_00425d10(p, iy, ix))
         return false;
     TextureAxisFromPlane(plane.normal, xv, yv);
-    float pa[3], pb[3], ps[3], pt[3];
     for (int k = 0; k < 3; k++)
     {
-        PatchControl *c = &p->ctrl[ix[k]][iy[k]];
-        pb[k] = yv[1] * c->xyz[1] + yv[2] * c->xyz[2] + yv[0] * c->xyz[0];
-        pa[k] = xv[1] * c->xyz[1] + xv[2] * c->xyz[2] + xv[0] * c->xyz[0];
-        pt[k] = c->st[DAT_01128d94][0];
-        ps[k] = c->st[DAT_01128d94][1];
+        pb[k] = DotProduct(p->ctrl[ix[k]][iy[k]].xyz, xv);
+        pa[k] = DotProduct(p->ctrl[ix[k]][iy[k]].xyz, yv);
+        pt[k] = p->ctrl[ix[k]][iy[k]].st[DAT_01128d94][0];
+        ps[k] = p->ctrl[ix[k]][iy[k]].st[DAT_01128d94][1];
     }
-    float m[6];
-    if (!FUN_00437890(pa, m, ps, pt, pb))
+    if (!FUN_00437890(pb, pa, pt, ps, m[0]))
         return false;
-    if (m[0] == 0.0f && m[1] == 0.0f)
+    if (m[0][0] == 0.0f && m[0][1] == 0.0f)
         return false;
-    if (m[3] == 0.0f && m[4] == 0.0f)
+    if (m[1][0] == 0.0f && m[1][1] == 0.0f)
         return false;
     const int *image = (const int *)(&p->image_18)[DAT_01128d90];
     for (int x = 0; x < p->width; x++)
     {
         for (int y = 0; y < p->height; y++)
         {
-            PatchControl *c = &p->ctrl[x][y];
-            float v1 = yv[1] * c->xyz[1] + yv[2] * c->xyz[2] + yv[0] * c->xyz[0];
-            float v2 = xv[1] * c->xyz[1] + xv[2] * c->xyz[2] + xv[0] * c->xyz[0];
-            float ds = (float)fabs(v2 * m[1] + v1 * m[0] + m[2] - c->st[DAT_01128d94][0]);
-            float dt = (float)fabs(v2 * m[4] + v1 * m[3] + m[5] - c->st[DAT_01128d94][1]);
+            float v1 = DotProduct(p->ctrl[x][y].xyz, xv);
+            float v2 = DotProduct(p->ctrl[x][y].xyz, yv);
+            float ds = fabs(v1 * m[0][0] + v2 * m[0][1] + m[0][2] - p->ctrl[x][y].st[DAT_01128d94][0]);
+            float dt = fabs(v1 * m[1][0] + v2 * m[1][1] + m[1][2] - p->ctrl[x][y].st[DAT_01128d94][1]);
             if ((float)image[5] * ds > 0.001f)
                 return false;
             if ((float)image[6] * dt > 0.001f)
@@ -6139,23 +6105,19 @@ bool FUN_004379f0(patchMesh_t *p, float *out)
     }
     for (int i = 0; i < 2; i++)
     {
-        float *row = &m[i * 3];
-        out[3 + i] = row[2];
-        float len = (float)fabs(sqrt(row[1] * row[1] + row[0] * row[0]));
-        out[1 + i] = len;
-        if (len == 0.0f)
+        out[3 + i] = m[i][2];
+        len[i] = Vec2Length(m[i]);
+        if (len[i] == 0.0f)
             return false;
-        row[0] = row[0] / len;
-        row[1] = row[1] / len;
-        (void)(1.0f / len);
+        m[i][0] /= len[i];
+        m[i][1] /= len[i];
+        out[1 + i] = 1.0f / len[i];
     }
-    float angle = (float)atan2(m[3], m[4]) * 57.29578f;
-    out[5] = angle;
-    float rounded = (float)floor(angle + 0.5f);
-    if ((float)fabs(rounded - angle) >= 0.001f)
-        return false;
-    out[5] = rounded;
-    return true;
+    out[5] = atan2(m[1][0], m[1][1]) * 57.29578f;
+    float rounded = floor(out[5] + 0.5f);
+    if (fabs(rounded - out[5]) < 0.001f)
+        out[5] = rounded;
+    return false;
 }
 
 // Retail 0x00437e50: insert a row or column in a terrain patch between two adjacent selected points.
@@ -6564,9 +6526,9 @@ bool FUN_004388b0(brush_t *pb0, brush_t *pb1)
 // Retail 0x00438ca0: weld the selected patches that share an entity, as one undo step.
 bool FUN_00438ca0()
 {
+    entity_t *prev = NULL;
     bool bWorld = false;
     bool bOther = false;
-    entity_t *prev = NULL;
     for (brush_t *b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
     {
         if (!b->patch)
@@ -6591,22 +6553,14 @@ bool FUN_00438ca0()
     FUN_004433b0();
     Undo_GeneralStart("weld meshes");
     Undo_AddBrushList((selbrush_t *)&DAT_010a44b4);
-    for (;;)
+restart:
+    for (brush_t *a = DAT_010a44b4.next; a != &DAT_010a44b4; a = a->next)
     {
-        brush_t *a = DAT_010a44b4.next;
-        for (; a != &DAT_010a44b4; a = a->next)
+        for (brush_t *b = a->next; b != &DAT_010a44b4; b = b->next)
         {
-            brush_t *b;
-            for (b = a->next; b != &DAT_010a44b4; b = b->next)
-            {
-                if (!((b->def->patch->type_10 ^ a->def->patch->type_10) & 0x40) && FUN_004388b0(b, a))
-                    break;
-            }
-            if (b != &DAT_010a44b4)
-                break;
+            if (!((b->def->patch->type_10 ^ a->def->patch->type_10) & 0x40) && FUN_004388b0(b, a))
+                goto restart;
         }
-        if (a == &DAT_010a44b4)
-            break;
     }
     FUN_00443f80((selbrush_t *)&DAT_010a44b4);
     Undo_End();

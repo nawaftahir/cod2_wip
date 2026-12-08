@@ -98,47 +98,33 @@ void FUN_0043fbc0(vec2_t outSize, vec4_t texMat[2], const vec3_t normal, float p
     if (texMat[0][r] != 0.0f)
     {
         float ratio = texMat[0][r] / planeNormal[r];
-        float negRatio = -ratio;
-        texMat[0][0] += negRatio * planeNormal[0];
-        texMat[0][1] += negRatio * planeNormal[1];
-        texMat[0][2] += negRatio * planeNormal[2];
+        VectorMA(texMat[0], -ratio, planeNormal, texMat[0]);
         texMat[0][3] += ratio * planeDist;
     }
     if (texMat[1][r] != 0.0f)
     {
         float ratio = texMat[0][r] / planeNormal[r];
-        float negRatio = -ratio;
-        texMat[0][0] += negRatio * planeNormal[0];
-        texMat[0][1] += negRatio * planeNormal[1];
-        texMat[0][2] += negRatio * planeNormal[2];
+        VectorMA(texMat[0], -ratio, planeNormal, texMat[0]);
         texMat[0][3] += ratio * planeDist;
     }
-    float crossRaw = (texMat[0][2] * texMat[1][2] + texMat[0][1] * texMat[1][1] + texMat[0][0] * texMat[1][0]) /
-                     (texMat[1][0] * texMat[1][0] + texMat[1][1] * texMat[1][1] + texMat[1][2] * texMat[1][2]);
-    *outCrossterm = crossRaw;
-    float crossterm = SnapFloatToGrid(crossRaw, 1000.0f, 1e-5f);
-    *outCrossterm = crossterm;
-    float negCross = -crossterm;
-    texMat[0][0] += negCross * texMat[1][0];
-    texMat[0][1] += negCross * texMat[1][1];
-    texMat[0][2] += negCross * texMat[1][2];
-    float lenSq0 = texMat[0][0] * texMat[0][0] + texMat[0][1] * texMat[0][1] + texMat[0][2] * texMat[0][2];
-    outSize[0] = 1.0f / (float)sqrt((double)lenSq0);
-    float lenSq1 = texMat[1][0] * texMat[1][0] + texMat[1][1] * texMat[1][1] + texMat[1][2] * texMat[1][2];
-    outSize[1] = 1.0f / (float)sqrt((double)lenSq1);
+    *outCrossterm = DotProduct(texMat[0], texMat[1]) / VectorLengthSquared(texMat[1]);
+    *outCrossterm = SnapFloatToGrid(*outCrossterm, 1000.0f, 1e-5f);
+    VectorMA(texMat[0], -*outCrossterm, texMat[1], texMat[0]);
+    outSize[0] = 1.0f / I_sqrt(VectorLengthSquared(texMat[0]));
+    outSize[1] = 1.0f / I_sqrt(VectorLengthSquared(texMat[1]));
     if (texMat[1][t] * texMat[0][s] * pvecs[0][s] * pvecs[1][t] < 0.0f)
         outSize[1] = -outSize[1];
     outSize[0] = SnapFloatToGrid(outSize[0], 8.0f, 0.001f);
     outSize[1] = SnapFloatToGrid(outSize[1], 8.0f, 0.001f);
-    float angle = (float)(atan2((double)(texMat[0][t] * pvecs[0][s]), (double)(texMat[0][s] * pvecs[0][s])) * 57.29578f);
-    *outRotate = angle;
-    *outRotate = SnapFloatToGrid(angle, 4.0f, 0.005f);
+    *outRotate = atan2(texMat[0][t] * pvecs[0][s], texMat[0][s] * pvecs[0][s]) * 57.29578f;
+    *outRotate = SnapFloatToGrid(*outRotate, 4.0f, 0.005f);
     outShift[0] = -texMat[0][3] * outSize[0];
     outShift[1] = -texMat[1][3] * outSize[1];
     outShift[0] = SnapFloatToGrid(outShift[0], 8.0f, 0.001f);
     outShift[1] = SnapFloatToGrid(outShift[1], 8.0f, 0.001f);
 }
 
+#line 142
 void BuildTextureVecs(const vec3_t normal, const vec2_t scale, const vec2_t shift,
                       float rotate, float skew, vec4_t texVecs[2])
 {

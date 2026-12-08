@@ -275,7 +275,7 @@ void CModelDlg::FUN_00423ba0()
             entity_t *e = b->owner->def;
             for (int i = 0; i < g_ModelOptions.GetSize(); ++i)
             {
-                if (memcmp(e->eclass->name, "misc_model", 11) == 0 && FUN_00465e10(e, "model", g_ModelOptions[i]))
+                if (strcmp(e->eclass->name, "misc_model") == 0 && FUN_00465e10(e, "model", g_ModelOptions[i]))
                     FUN_00465bf0(e, "model", g_ModelSelected[rand() % g_ModelSelected.GetSize()]);
             }
         }

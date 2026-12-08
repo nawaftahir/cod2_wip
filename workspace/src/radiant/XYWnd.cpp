@@ -3635,9 +3635,9 @@ void CXYWnd::XY_Draw()
         else
         {
             const char *name = ValueForKey((epair_t *&)e->epairs, "targetname");
-            if (!memcmp(name, "badplace", 9))
+            if (!strcmp(name, "badplace"))
                 DrawLight_Color(brush, (dword_01233b64->m_bThickLines != 0) + 1);
-            if (!memcmp(name, "heading", 8))
+            if (!strcmp(name, "heading"))
                 DrawLight_Color(brush, (dword_01233b64->m_bThickLines != 0) + 1);
         }
     }
