@@ -1052,6 +1052,7 @@ addr	size	source	symbol	name	tag
 0x004239c0	186	src/radiant/ModelDlg.cpp	?FUN_004239c0@CModelDlg@@IAEXXZ	CModelDlg::FUN_004239c0	SUPPORTED
 0x00423a80	87	src/radiant/ModelDlg.cpp	?FUN_00423a80@CModelDlg@@IAEXXZ	CModelDlg::FUN_00423a80	SUPPORTED
 0x00423ae0	186	src/radiant/ModelDlg.cpp	?FUN_00423ae0@CModelDlg@@IAEXXZ	CModelDlg::FUN_00423ae0	SUPPORTED
+0x00423ba0	378	src/radiant/ModelDlg.cpp	?FUN_00423ba0@CModelDlg@@IAEXXZ	CModelDlg::FUN_00423ba0	UNNAMED
 0x00423d20	387	src/radiant/ModelDlg.cpp	?FUN_00423d20@CModelDlg@@IAEXXZ	CModelDlg::FUN_00423d20	SUPPORTED
 0x00423eb0	16	src/radiant/ModelDlg.cpp	?OnClose@CModelDlg@@IAEXXZ	CModelDlg::OnClose	SUPPORTED
 0x00423ef0	78	src/radiant/ModelDlg.cpp	?MakeLower@?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@QAEAAV12@XZ	ATL::CStringT::MakeLower	SUPPORTED
@@ -2109,6 +2110,8 @@ addr	size	source	symbol	name	tag
 0x00475250	104	src/radiant/vertsel.cpp	?FindEdge@@YAHHHPAUface_t@@@Z	FindEdge	SUPPORTED
 0x004752c0	141	src/radiant/vertsel.cpp	?MakeFace@@YAXPAUbrushdef_t@@PAUface_t@@@Z	MakeFace	SUPPORTED
 0x00475350	94	src/radiant/vertsel.cpp	?SetupVertexSelection@@YAXXZ	SetupVertexSelection	SUPPORTED
+0x004753b0	509	src/radiant/vertsel.cpp	?SelectFaceEdge@@YAXPAUbrushdef_t@@PAUface_t@@HH@Z	SelectFaceEdge	SUPPORTED
+0x004755b0	474	src/radiant/vertsel.cpp	?SelectEdgeByRay@@YAXQAM0@Z	SelectEdgeByRay	SUPPORTED
 0x00475790	335	src/radiant/vertsel.cpp	?SelectVertexByRay@@YAXQAM0@Z	SelectVertexByRay	SUPPORTED
 0x004758e0	435	src/radiant/vertsel.cpp	?FUN_004758e0@@YAXPBM0I@Z	FUN_004758e0	UNNAMED
 0x00475aa0	509	src/radiant/win_dlg.cpp	?ProjectDlgProc@@YGHPAUHWND__@@IIJ@Z	ProjectDlgProc	SUPPORTED
