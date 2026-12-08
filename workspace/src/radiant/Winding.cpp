@@ -7,7 +7,7 @@
 #include "../universal/assertive.h"
 #include "../universal/com_math.h"
 struct facePlane_t { vec3_t normal; int type; double dist; };
-struct winding_t { int pointCount; vec3_t points[4]; };
+struct winding_t { int pointCount; vec3_t points[8]; };
 extern void FUN_0047a760(const char *fmt, ...);
 extern float SnapFloatToGrid(float value, float granularity, float epsilon);
 
@@ -365,15 +365,15 @@ int FUN_00448550(const winding_t *in, const vec3_t normal, double dist, float ep
 bool FUN_00448940(const winding_t *w1, const winding_t *w2, int *outI, int *outJ)
 {
     int i, j;
-    const float *p1, *p2, *p3, *p4;
+    const float *p[4];
 
     for (i = 0; i < w1->pointCount; i++) {
-        p1 = w1->points[i];
-        p2 = w1->points[(i + 1) % w1->pointCount];
+        p[0] = w1->points[i];
+        p[1] = w1->points[(i + 1) % w1->pointCount];
         for (j = 0; j < w2->pointCount; j++) {
-            p3 = w2->points[j];
-            p4 = w2->points[(j + 1) % w2->pointCount];
-            if (Point_Equal(p1, p4, 0.1f) && Point_Equal(p2, p3, 0.1f)) {
+            p[2] = w2->points[j];
+            p[3] = w2->points[(j + 1) % w2->pointCount];
+            if (Point_Equal(p[0], p[3], 0.1f) && Point_Equal(p[1], p[2], 0.1f)) {
                 *outI = i;
                 *outJ = j;
                 return true;

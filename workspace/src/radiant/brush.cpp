@@ -11,7 +11,7 @@
 struct radmat_t { void *handle; const char *name; int pad_08; int flags; int pad_10; int size[2]; };
 struct texdef_t { radmat_t *radMat; float scale[2]; float shift[2]; float rotate; float crossterm; };
 struct facePlane_t { vec3_t normal; double dist; int type; };
-struct winding_t { int pointCount; vec3_t points[4]; }; struct brushVertex_t { vec3_t xyz; int faceIndex[3]; };
+struct winding_t { int pointCount; vec3_t points[8]; }; struct brushVertex_t { vec3_t xyz; int faceIndex[3]; };
 struct face_t { vec3_t planepts[3]; texdef_t texdef[2]; texdef_t lmTexdef; int contents; int toolFlags; facePlane_t plane; winding_t *w; unsigned char color[4]; };
 struct entity_t; struct epair_t; struct brushdef_t; struct entityList_t { entityList_t *prev; entityList_t *next; brushdef_t *oprev; brushdef_t *onext; }; struct entModel_t { unsigned char pad_00[8]; entityList_t entities; }; struct patchMesh_t; struct patch_t; struct faceRender_t { void *matHandle; int vertCount; void *vertHandle; };
 struct brushdef_t { brushdef_t *oprev; brushdef_t *onext; entity_t *owner; int pad_0c[4]; int refCount; vec3_t mins; vec3_t maxs; int faceCount; face_t *faces; bool modelFailed; char pad_41; short version; patchMesh_t *patch; };
@@ -847,17 +847,19 @@ void FUN_00455cf0(brushdef_t *in, const face_t *f, brushdef_t **front, brushdef_
 
 bool FUN_00455e20(const brushdef_t *b)
 {
-    int faceCount = b->faceCount;
-    for (int i = 0; i < faceCount; ++i)
+    for (int i = 0; i < b->faceCount; i++)
     {
-        winding_t *w1 = b->faces[i].w;
-        if (!w1)
+        face_t *face1 = &b->faces[i];
+        if (!face1->w)
             continue;
-        for (int j = 0; j < faceCount; ++j)
+        for (int j = 0; j < b->faceCount; j++)
         {
-            if (i == j || !b->faces[j].w)
+            if (i == j)
                 continue;
-            if (FUN_004481e0(w1, b->faces[j].w, b->faces[i].plane.normal, b->faces[j].plane.normal, (float)b->faces[i].plane.dist, (float)b->faces[j].plane.dist))
+            face_t *face2 = &b->faces[j];
+            if (!face2->w)
+                continue;
+            if (FUN_004481e0(face1->w, face2->w, face1->plane.normal, face2->plane.normal, (float)face1->plane.dist, (float)face2->plane.dist))
                 return false;
         }
     }
@@ -889,15 +891,15 @@ int FUN_00455ee0(brushdef_t *b, const vec3_t vertex, const vec3_t delta, vec3_t 
     }
     if (Point_Equal(start, end, 0.3f))
         return false;
-    for (i = 0; i < b->faceCount; i++)
+    for (faceIndex = 0; faceIndex < b->faceCount; faceIndex++)
     {
-        originalFaceIndex[i] = i;
-        w = b->faces[i].w;
+        w = b->faces[faceIndex].w;
+        originalFaceIndex[faceIndex] = faceIndex;
         if (!w)
             continue;
-        for (k = 0; k < w->pointCount; k++)
+        for (i = 0; i < w->pointCount; i++)
         {
-            if (Point_Equal(w->points[k], end, 0.3f))
+            if (Point_Equal(w->points[i], end, 0.3f))
             {
                 VectorCopy(vertex, end);
                 return false;
@@ -914,78 +916,81 @@ int FUN_00455ee0(brushdef_t *b, const vec3_t vertex, const vec3_t delta, vec3_t 
             w = face->w;
             if (!w)
                 continue;
+            // pad
+            // pad
+            // pad
             for (i = 0; i < w->pointCount; i++)
             {
                 if (Point_Equal(w->points[i], start, 0.2f))
-                    break;
-            }
-            if (i == w->pointCount)
-                continue;
-            if (face->w->pointCount <= 3)
-            {
-                movefacepoints[nummovefaces] = i;
-                movefaces[nummovefaces++] = faceIndex;
-                continue;
-            }
-            dot = DotProduct(end, face->plane.normal) - face->plane.dist;
-            if (dot > 0.1)
-            {
-                for (k = i; k < i + w->pointCount - 3; k++)
                 {
-                    VectorCopy(w->points[i], tmpw.points[0]);
-                    VectorCopy(w->points[(k + 1) % w->pointCount], tmpw.points[1]);
-                    VectorCopy(w->points[(k + 2) % w->pointCount], tmpw.points[2]);
-                    newface = Face_Alloc(b, face);
-                    face = &b->faces[faceIndex];
-                    brush_assert1(newface == &b->faces[b->faceCount - 1]);
-                    originalFaceIndex[b->faceCount - 1] = originalFaceIndex[faceIndex];
-                    Face_FreeWinding(newface);
-                    newface->w = Winding_Clone(&tmpw);
-                    // pad
-                    // pad
-                    brush_assert1(newface == &b->faces[b->faceCount - 1]);
-                    movefaces[nummovefaces] = b->faceCount - 1;
-                    movefacepoints[nummovefaces++] = 0;
-                    brush_assert1(Point_Equal( start, b->faces[movefaces[nummovefaces - 1]].w->points[movefacepoints[nummovefaces - 1]], 0.2f ));
+                    if (face->w->pointCount <= 3)
+                    {
+                        movefacepoints[nummovefaces] = i;
+                        movefaces[nummovefaces++] = faceIndex;
+                        break;
+                    }
+                    dot = DotProduct(end, face->plane.normal) - face->plane.dist;
+                    if (dot > 0.1)
+                    {
+                        for (k = i; k < i + w->pointCount - 3; k++)
+                        {
+                            VectorCopy(w->points[i], tmpw.points[0]);
+                            VectorCopy(w->points[(k + 1) % w->pointCount], tmpw.points[1]);
+                            VectorCopy(w->points[(k + 2) % w->pointCount], tmpw.points[2]);
+                            newface = Face_Alloc(b, face);
+                            face = &b->faces[faceIndex];
+                            brush_assert1(newface == &b->faces[b->faceCount - 1]);
+                            originalFaceIndex[b->faceCount - 1] = originalFaceIndex[faceIndex];
+                            Face_FreeWinding(newface);
+                            newface->w = Winding_Clone(&tmpw);
+                            // pad
+                            // pad
+                            brush_assert1(newface == &b->faces[b->faceCount - 1]);
+                            movefacepoints[nummovefaces] = 0;
+                            movefaces[nummovefaces++] = b->faceCount - 1;
+                            brush_assert1(Point_Equal( start, b->faces[movefaces[nummovefaces - 1]].w->points[movefacepoints[nummovefaces - 1]], 0.2f ));
+                        }
+                        VectorCopy(w->points[(w->pointCount + i - 2) % w->pointCount], tmpw.points[0]);
+                        VectorCopy(w->points[(w->pointCount + i - 1) % w->pointCount], tmpw.points[1]);
+                        VectorCopy(w->points[i], tmpw.points[2]);
+                        Face_FreeWinding(face);
+                        face->w = Winding_Clone(&tmpw);
+                        movefacepoints[nummovefaces] = 2;
+                        movefaces[nummovefaces++] = faceIndex;
+                        // pad
+                        // pad
+                        brush_assert1(Point_Equal( start, b->faces[movefaces[nummovefaces - 1]].w->points[movefacepoints[nummovefaces - 1]], 0.2f ));
+                    }
+                    else
+                    {
+                        VectorCopy(w->points[(w->pointCount + i - 1) % w->pointCount], tmpw.points[0]);
+                        VectorCopy(w->points[i], tmpw.points[1]);
+                        VectorCopy(w->points[(i + 1) % w->pointCount], tmpw.points[2]);
+                        Winding_RemovePoint(w, i);
+                        newface = Face_Alloc(b, face);
+                        // pad
+                        // pad
+                        // pad
+                        // pad
+                        // pad
+                        brush_assert1(newface == &b->faces[b->faceCount - 1]);
+                        originalFaceIndex[b->faceCount - 1] = originalFaceIndex[faceIndex];
+                        Face_FreeWinding(newface);
+                        newface->w = Winding_Clone(&tmpw);
+                        // pad
+                        // pad
+                        brush_assert1(newface == &b->faces[b->faceCount - 1]);
+                        movefacepoints[nummovefaces] = 1;
+                        movefaces[nummovefaces++] = b->faceCount - 1;
+                        brush_assert1(Point_Equal( start, b->faces[movefaces[nummovefaces - 1]].w->points[movefacepoints[nummovefaces - 1]], 0.2f ));
+                    }
+                    break;
                 }
-                VectorCopy(w->points[(w->pointCount + i - 2) % w->pointCount], tmpw.points[0]);
-                VectorCopy(w->points[(w->pointCount + i - 1) % w->pointCount], tmpw.points[1]);
-                VectorCopy(w->points[i], tmpw.points[2]);
-                Face_FreeWinding(face);
-                face->w = Winding_Clone(&tmpw);
-                movefaces[nummovefaces] = faceIndex;
-                movefacepoints[nummovefaces++] = 2;
-                // pad
-                // pad
-                brush_assert1(Point_Equal( start, b->faces[movefaces[nummovefaces - 1]].w->points[movefacepoints[nummovefaces - 1]], 0.2f ));
-            }
-            else
-            {
-                VectorCopy(w->points[(w->pointCount + i - 1) % w->pointCount], tmpw.points[0]);
-                VectorCopy(w->points[i], tmpw.points[1]);
-                VectorCopy(w->points[(i + 1) % w->pointCount], tmpw.points[2]);
-                Winding_RemovePoint(w, i);
-                newface = Face_Alloc(b, face);
-                // pad
-                // pad
-                // pad
-                // pad
-                // pad
-                brush_assert1(newface == &b->faces[b->faceCount - 1]);
-                originalFaceIndex[b->faceCount - 1] = originalFaceIndex[faceIndex];
-                Face_FreeWinding(newface);
-                newface->w = Winding_Clone(&tmpw);
-                // pad
-                // pad
-                brush_assert1(newface == &b->faces[b->faceCount - 1]);
-                movefaces[nummovefaces] = b->faceCount - 1;
-                movefacepoints[nummovefaces++] = 1;
-                brush_assert1(Point_Equal( start, b->faces[movefaces[nummovefaces - 1]].w->points[movefacepoints[nummovefaces - 1]], 0.2f ));
             }
         }
+        done = true;
         VectorCopy(end, mid);
         smallestfrac = 1;
-        done = true;
         for (faceIndex = 0; faceIndex < b->faceCount; faceIndex++)
         {
             for (i = 0; i < nummovefaces; i++)
@@ -1026,10 +1031,10 @@ int FUN_00455ee0(brushdef_t *b, const vec3_t vertex, const vec3_t delta, vec3_t 
                 continue;
             if (front > -0.01f && back > -0.01f)
                 continue;
-            back = front - back;
-            if (fabs(back) < 0.001f)
+            // pad
+            if (fabs(front - back) < 0.001f)
                 continue;
-            frac = front / back;
+            frac = front / (front - back);
             if (frac < smallestfrac)
             {
                 mid[0] = start[0] + (end[0] - start[0]) * frac;
@@ -1055,13 +1060,10 @@ int FUN_00455ee0(brushdef_t *b, const vec3_t vertex, const vec3_t delta, vec3_t 
             // pad
             // pad
             // pad
-            // pad
-            // pad
-            // pad
             assert(Point_Equal( w->points[movefacepoints[i]], start, 0.2f ));
             VectorCopy(mid, w->points[movefacepoints[i]]);
-            for (j = 0; j < 3; j++)
-                VectorCopy(w->points[j], face->planepts[j]);
+            j = 0;
+            do { VectorCopy(w->points[j], face->planepts[j]); } while (++j < 3);
             Face_MakePlane(face);
             if (VectorLength(face->plane.normal) < 0.1f)
                 result = false;
@@ -1077,8 +1079,8 @@ int FUN_00455ee0(brushdef_t *b, const vec3_t vertex, const vec3_t delta, vec3_t 
                 face = &b->faces[movefaces[i]];
                 w = face->w;
                 VectorCopy(start, w->points[movefacepoints[i]]);
-                for (j = 0; j < 3; j++)
-                    VectorCopy(w->points[j], face->planepts[j]);
+            j = 0;
+            do { VectorCopy(w->points[j], face->planepts[j]); } while (++j < 3);
                 Face_MakePlane(face);
             }
             result = false;
@@ -1102,23 +1104,25 @@ int FUN_00455ee0(brushdef_t *b, const vec3_t vertex, const vec3_t delta, vec3_t 
                 faceIndex++;
                 continue;
             }
-            if (!FUN_00447a50(&b->faces[faceIndex].plane, &b->faces[j].plane, false))
+            newface = &b->faces[j];
+            face = &b->faces[faceIndex];
+            if (!FUN_00447a50(&face->plane, &newface->plane, false))
             {
                 faceIndex++;
                 continue;
             }
-            w = FUN_00448a10(b->faces[faceIndex].w, b->faces[j].w, b->faces[faceIndex].plane.normal, true);
+            w = FUN_00448a10(face->w, newface->w, face->plane.normal, true);
             if (!w)
             {
                 faceIndex++;
                 continue;
             }
-            if (b->faces[j].w)
+            if (newface->w)
             {
-                delete b->faces[j].w;
-                b->faces[j].w = NULL;
+                delete newface->w;
+                newface->w = NULL;
             }
-            b->faces[j].w = w;
+            newface->w = w;
             Brush_RemoveFace(b, faceIndex);
             for (i = faceIndex; i < b->faceCount; i++)
             {

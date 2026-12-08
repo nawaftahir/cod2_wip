@@ -89,7 +89,7 @@ struct vsBrush
     int faceCount;
 };
 extern vsBrush selected_brushes;
-struct winding_t { int pointCount; vec3_t points[4]; };
+struct winding_t { int pointCount; vec3_t points[8]; };
 struct brushdef_t;
 winding_t *FUN_00455800(const brushdef_t *b, const face_t *face);
 
