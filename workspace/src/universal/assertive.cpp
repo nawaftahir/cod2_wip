@@ -473,11 +473,12 @@ void FUN_0047d270(const char *directory)
     HANDLE find = FindFirstFileA(pattern, &found);
     if (find == INVALID_HANDLE_VALUE)
         return;
+    BOOL more;
     do
     {
         HMODULE module = FUN_0047d1b0(found.cFileName);
         if (!module)
-            continue;
+            goto next;
         strcpy(mapName, found.cFileName);
         mapName[strlen(mapName) - 4] = 0;
         StrTable *loaded;
@@ -487,14 +488,14 @@ void FUN_0047d270(const char *directory)
                 break;
         }
         if (loaded)
-            continue;
+            goto next;
         if (*directory)
             sprintf(path, "%s\\%s", directory, found.cFileName);
         else
             strcpy(path, found.cFileName);
         FILE *file = fopen(path, "rb");
         if (!file)
-            continue;
+            goto next;
 #line 717
         StrTable *table = new StrTable;
         if (!table)
@@ -511,8 +512,11 @@ void FUN_0047d270(const char *directory)
             delete table;
         }
         fclose(file);
-    } while (FindNextFileA(find, &found));
-    FindClose(find);
+next:
+        more = FindNextFileA(find, &found);
+        if (!more)
+            FindClose(find);
+    } while (more);
 }
 
 void FUN_0047d4b0()

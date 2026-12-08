@@ -5873,9 +5873,9 @@ bool FUN_00436dc0(const float *origin, const float *dir, patch_t *pm, float *dis
     assertText(pm, "pm");
     assertText(pm->def, "pm->def");
     mesh = (mesh_t *)pm->def->cache_3824;
+    bestRow = 0;
     if (!mesh)
         return false;
-    bestRow = 0;
     bestCol = 0;
     for (j = 0; j < mesh->height - 1; j++)
     {

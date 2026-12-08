@@ -75,3 +75,11 @@ Added 12-09 (lane-c, Pmesh):
 - **Per-loop or shared loop variable** (`for (int n` against one function-scope `int n`) flips SIB base/index and x87 operand order (4354b0 to exact, 4348e0 88% to 97%).
 - Nest a call used once as an argument instead of naming its result: one local less flips fadd orders and stack slots (4348e0 88% to 99%).
 - A flag byte in the g_qeglobals range as a `bool` member, not an extern: 42a890 54% to exact, 434690 78% to 99%.
+
+Added 12-09 evening (lane-c):
+- **Client text first, declarations included**: SL_FreeString needed its `const char *str` local and the store inside the search loop; DObjCreateDuplicateParts its `while` + `goto next; next: ++n; sum += ...`.
+- **Loop step order**: `++i` before or after the last `sum += ...` decides the slots of equal-weight spilled variables; skipping to the step with `continue` / `goto next` instead of nesting the body in an `if` gave the outer variable its register (4a19a0 64% to exact).
+- **`for (int i` in one loop of several** shifts the symbol ids behind it and flips fadd orders in a later loop (4abb70).
+- **Missing `add esp` between two calls** = a block ended there: write separate tests of the same condition (`if (v < 4) A(); if (v >= 4) B(); else C();`), the compiler joins the jumps (431890).
+- `sqrtf(x)` for `(float)sqrt(x)` also moves `add esp, 8` behind the store (437400). Two spilled pointers on swapped slots = two members of one local struct (47d510).
+- A folded `0 < n - 1` loop entry test counts as a use of the constant 0 and can keep 0 in a register (436dc0).
