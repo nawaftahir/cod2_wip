@@ -359,7 +359,7 @@ protected:
 };
 
 void FUN_00428e20(bool bCone, bool bBevel, bool bEndcap, bool bSquare);
-float FUN_00439600(float f);
+
 bool FUN_00436bc0(const float *tri0, const float *org, int mode, const float *tri1, const float *pt, const float *nrm, float *outT, float *outU, float *outV);
 void FUN_00436690();
 void TextureAxisFromPlane(const vec3_t normal, vec3_t xv, vec3_t yv);
@@ -3834,17 +3834,10 @@ void FUN_00430220(patchMesh_t *p, int index)
     {
         for (int w = p->width - 1; w >= index; w--)
             p->ctrl[w + 1][h] = p->ctrl[w][h];
-        PatchControl *c = &p->ctrl[index][h];
-        const PatchControl *prev = &p->ctrl[index - 1][h];
-        for (int k = 0; k < 3; k++)
-            c->xyz[k] = (prev->xyz[k] + c->xyz[k]) * 0.5f;
-        float *s = &c->st[0][0];
-        const float *ps = &prev->st[0][0];
+        Vec3Avg(p->ctrl[index - 1][h].xyz, p->ctrl[index][h].xyz, p->ctrl[index][h].xyz);
         for (int k = 0; k < 4; k++)
-            s[k] = (ps[k] + s[k]) * 0.5f;
-        g_qeglobals.d_points[g_qeglobals.d_numpoints][0] = c->xyz[0];
-        g_qeglobals.d_points[g_qeglobals.d_numpoints][1] = c->xyz[1];
-        g_qeglobals.d_points[g_qeglobals.d_numpoints][2] = c->xyz[2];
+            (&p->ctrl[index][h].st[0][0])[k] = ((&p->ctrl[index - 1][h].st[0][0])[k] + (&p->ctrl[index][h].st[0][0])[k]) * 0.5f;
+        VectorCopy(p->ctrl[index][h].xyz, g_qeglobals.d_points[g_qeglobals.d_numpoints]);
         if (g_qeglobals.d_numpoints < 0x7ff)
             g_qeglobals.d_numpoints++;
     }
@@ -3854,48 +3847,53 @@ void FUN_00430220(patchMesh_t *p, int index)
 // Retail 0x00430370: insert two control columns at the start (bAdd false) or end (bAdd true) of a patch.
 void FUN_00430370(patchMesh_t *p, bool bAdd)
 {
-    if (!(p->type_10 & 0x40))
+    vec3_t d;
+
+    if (p->type_10 & 0x40)
+    {
+        if (bAdd)
+            FUN_00430220(p, p->width - 1);
+        else
+            FUN_00430220(p, 1);
+    }
+    else
     {
         if (p->width + 2 >= 16)
             return;
-        if (!bAdd)
+        if (bAdd)
+        {
+            int w = p->width - 1;
+            for (int h = 0; h < p->height; h++)
+            {
+                VectorSubtract(p->ctrl[w][h].xyz, p->ctrl[w - 1][h].xyz, d);
+                d[0] *= 0.33333334f;
+                d[1] *= 0.33333334f;
+                d[2] *= 0.33333334f;
+                p->ctrl[w + 2][h] = p->ctrl[w][h];
+                p->ctrl[w][h] = p->ctrl[w - 1][h];
+                VectorAdd(d, p->ctrl[w][h].xyz, p->ctrl[w][h].xyz);
+                p->ctrl[w + 1][h] = p->ctrl[w][h];
+                VectorAdd(d, p->ctrl[w + 1][h].xyz, p->ctrl[w + 1][h].xyz);
+            }
+        }
+        else
         {
             for (int h = 0; h < p->height; h++)
             {
                 for (int w = p->width - 1; w >= 0; w--)
                     p->ctrl[w + 2][h] = p->ctrl[w][h];
-                vec3_t d;
                 VectorSubtract(p->ctrl[1][h].xyz, p->ctrl[0][h].xyz, d);
-                for (int k = 0; k < 3; k++)
-                    d[k] *= 0.33333334f;
+                d[0] *= 0.33333334f;
+                d[1] *= 0.33333334f;
+                d[2] *= 0.33333334f;
                 VectorCopy(p->ctrl[0][h].xyz, p->ctrl[1][h].xyz);
-                VectorAdd(p->ctrl[1][h].xyz, d, p->ctrl[1][h].xyz);
+                VectorAdd(d, p->ctrl[1][h].xyz, p->ctrl[1][h].xyz);
                 VectorCopy(p->ctrl[1][h].xyz, p->ctrl[2][h].xyz);
-                VectorAdd(p->ctrl[2][h].xyz, d, p->ctrl[2][h].xyz);
-            }
-        }
-        else
-        {
-            int w = p->width - 1;
-            for (int h = 0; h < p->height; h++)
-            {
-                vec3_t d;
-                VectorSubtract(p->ctrl[w][h].xyz, p->ctrl[w - 1][h].xyz, d);
-                for (int k = 0; k < 3; k++)
-                    d[k] *= 0.33333334f;
-                p->ctrl[w + 2][h] = p->ctrl[w][h];
-                p->ctrl[w][h] = p->ctrl[w - 1][h];
-                VectorAdd(p->ctrl[w][h].xyz, d, p->ctrl[w][h].xyz);
-                p->ctrl[w + 1][h] = p->ctrl[w][h];
-                VectorAdd(p->ctrl[w + 1][h].xyz, d, p->ctrl[w + 1][h].xyz);
+                VectorAdd(d, p->ctrl[2][h].xyz, p->ctrl[2][h].xyz);
             }
         }
         p->width += 2;
     }
-    else if (!bAdd)
-        FUN_00430220(p, 1);
-    else
-        FUN_00430220(p, p->width - 1);
     if (g_PatchDialog.GetSafeHwnd())
         g_PatchDialog.GetPatchInfo();
 }
@@ -3909,17 +3907,10 @@ void FUN_00430610(patchMesh_t *p, int index)
     {
         for (int h = p->height - 1; h >= index; h--)
             p->ctrl[w][h + 1] = p->ctrl[w][h];
-        PatchControl *c = &p->ctrl[w][index];
-        const PatchControl *prev = &p->ctrl[w][index - 1];
-        for (int k = 0; k < 3; k++)
-            c->xyz[k] = (prev->xyz[k] + c->xyz[k]) * 0.5f;
-        float *s = &c->st[0][0];
-        const float *ps = &prev->st[0][0];
+        Vec3Avg(p->ctrl[w][index - 1].xyz, p->ctrl[w][index].xyz, p->ctrl[w][index].xyz);
         for (int k = 0; k < 4; k++)
-            s[k] = (ps[k] + s[k]) * 0.5f;
-        g_qeglobals.d_points[g_qeglobals.d_numpoints][0] = c->xyz[0];
-        g_qeglobals.d_points[g_qeglobals.d_numpoints][1] = c->xyz[1];
-        g_qeglobals.d_points[g_qeglobals.d_numpoints][2] = c->xyz[2];
+            (&p->ctrl[w][index].st[0][0])[k] = ((&p->ctrl[w][index - 1].st[0][0])[k] + (&p->ctrl[w][index].st[0][0])[k]) * 0.5f;
+        VectorCopy(p->ctrl[w][index].xyz, g_qeglobals.d_points[g_qeglobals.d_numpoints]);
         if (g_qeglobals.d_numpoints < 0x7ff)
             g_qeglobals.d_numpoints++;
     }
@@ -3929,48 +3920,54 @@ void FUN_00430610(patchMesh_t *p, int index)
 // Retail 0x00430760: insert two control rows at the start (bAdd false) or end (bAdd true) of a patch.
 void FUN_00430760(patchMesh_t *p, bool bAdd)
 {
-    if (!(p->type_10 & 0x40))
+    vec3_t d;
+    int w;
+
+    if (p->type_10 & 0x40)
+    {
+        if (p->height + 1 >= 16)
+            return;
+        if (bAdd)
+            FUN_00430610(p, p->height - 1);
+        else
+            FUN_00430610(p, 1);
+    }
+    else
     {
         if (p->height + 2 >= 16)
             return;
-        if (!bAdd)
+        if (bAdd)
         {
-            for (int w = 0; w < p->width; w++)
+            for (w = 0; w < p->width; w++)
             {
-                for (int h = p->height - 1; h >= 0; h--)
-                    p->ctrl[w][h + 2] = p->ctrl[w][h];
-                vec3_t d;
-                VectorSubtract(p->ctrl[w][1].xyz, p->ctrl[w][0].xyz, d);
+                int h = p->height - 1;
+                VectorSubtract(p->ctrl[w][h].xyz, p->ctrl[w][h - 1].xyz, d);
                 for (int k = 0; k < 3; k++)
-                    d[k] *= 0.33333334f;
-                VectorCopy(p->ctrl[w][0].xyz, p->ctrl[w][1].xyz);
-                VectorAdd(p->ctrl[w][1].xyz, d, p->ctrl[w][1].xyz);
-                VectorCopy(p->ctrl[w][1].xyz, p->ctrl[w][2].xyz);
-                VectorAdd(p->ctrl[w][2].xyz, d, p->ctrl[w][2].xyz);
+                    d[k] /= 3.0f;
+                p->ctrl[w][h + 2] = p->ctrl[w][h];
+                p->ctrl[w][h] = p->ctrl[w][h - 1];
+                VectorAdd(d, p->ctrl[w][h].xyz, p->ctrl[w][h].xyz);
+                p->ctrl[w][h + 1] = p->ctrl[w][h];
+                VectorAdd(d, p->ctrl[w][h + 1].xyz, p->ctrl[w][h + 1].xyz);
             }
         }
         else
         {
-            int h = p->height - 1;
-            for (int w = 0; w < p->width; w++)
+            for (w = 0; w < p->width; w++)
             {
-                vec3_t d;
-                VectorSubtract(p->ctrl[w][h].xyz, p->ctrl[w][h - 1].xyz, d);
+                for (int h = p->height - 1; h >= 0; h--)
+                    p->ctrl[w][h + 2] = p->ctrl[w][h];
+                VectorSubtract(p->ctrl[w][1].xyz, p->ctrl[w][0].xyz, d);
                 for (int k = 0; k < 3; k++)
-                    d[k] *= 0.33333334f;
-                p->ctrl[w][h + 2] = p->ctrl[w][h];
-                p->ctrl[w][h] = p->ctrl[w][h - 1];
-                VectorAdd(p->ctrl[w][h].xyz, d, p->ctrl[w][h].xyz);
-                p->ctrl[w][h + 1] = p->ctrl[w][h];
-                VectorAdd(p->ctrl[w][h + 1].xyz, d, p->ctrl[w][h + 1].xyz);
+                    d[k] /= 3.0f;
+                VectorCopy(p->ctrl[w][0].xyz, p->ctrl[w][1].xyz);
+                VectorAdd(d, p->ctrl[w][1].xyz, p->ctrl[w][1].xyz);
+                VectorCopy(p->ctrl[w][1].xyz, p->ctrl[w][2].xyz);
+                VectorAdd(d, p->ctrl[w][2].xyz, p->ctrl[w][2].xyz);
             }
         }
         p->height += 2;
     }
-    else if (!bAdd)
-        FUN_00430610(p, 1);
-    else
-        FUN_00430610(p, p->height - 1);
     if (g_PatchDialog.GetSafeHwnd())
         g_PatchDialog.GetPatchInfo();
 }
@@ -7345,30 +7342,6 @@ void FUN_00439500(const vec2_t a, const vec2_t b, vec2_t out)
     out[1] = (a[1] + b[1]) * 0.5f;
 }
 
-// Retail 0x00439520: float wrapper over the CRT cos().
-float FUN_00439520(float x)
-{
-    return (float)cos(x);
-}
-
-// Retail 0x00439540: second copy of the float cos() wrapper.
-float FUN_00439540(float x)
-{
-    return (float)cos(x);
-}
-
-// Retail 0x00439560: float wrapper over the CRT sin().
-float FUN_00439560(float x)
-{
-    return (float)sin(x);
-}
-
-// Retail 0x00439580: second copy of the float sin() wrapper.
-float FUN_00439580(float x)
-{
-    return (float)sin(x);
-}
-
 // Retail 0x004395a0: per-component lerp of two 4-vectors, a + (b - a) * t.
 void FUN_004395a0(const float *a, const float *b, float *out, float t)
 {
@@ -7383,12 +7356,6 @@ int FUN_004395e0(float x)
 {
     double bias = 9.313225746154785e-10;
     return (int)(x + bias);
-}
-
-// Retail 0x00439600: float wrapper around fabs.
-float FUN_00439600(float f)
-{
-    return (float)fabs(f);
 }
 
 // 0x00439620 (69 B), v1 in eax, v2 in ecx

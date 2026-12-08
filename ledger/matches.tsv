@@ -959,7 +959,7 @@ addr	size	source	symbol	name	tag
 0x0041ef70	96	src/radiant/MainFrm.cpp	?getPoint@idInterpolatedPosition@@UAEPAVidVec3_t@@H@Z	idInterpolatedPosition::getPoint	SUPPORTED
 0x0041f080	25	src/radiant/MainFrm.cpp	??ZidVec3_t@@QAEAAV0@ABV0@@Z	idVec3_t::operator-=	SUPPORTED
 0x0041f0a0	75	src/radiant/MainFrm.cpp	?Length@idVec3_t@@QBEMXZ	idVec3_t::Length	SUPPORTED
-0x0041f0f0	28	src/radiant/MainFrm.cpp	_floorf	_floorf	SUPPORTED
+0x0041f0f0	28	src/radiant/MainFrm.cpp	?idSqrt@@YAMM@Z	idSqrt	SUPPORTED
 0x0041f150	3	src/radiant/MainFrm.cpp	?draw@idInterpolatedPosition@@UAEX_N@Z	idInterpolatedPosition::draw	SUPPORTED
 0x0041f160	32	src/radiant/MainFrm.cpp	?init@idInterpolatedPosition@@QAEXXZ	idInterpolatedPosition::init	SUPPORTED
 0x0041f190	11	src/radiant/MainFrm.cpp	?VectorClear@@YAXQAM@Z	VectorClear	SUPPORTED
@@ -1179,7 +1179,12 @@ addr	size	source	symbol	name	tag
 0x0042f790	169	src/radiant/Pmesh.cpp	?FUN_0042f790@@YAXPAUpatch_t@@@Z	FUN_0042f790	UNNAMED
 0x0042f950	21	src/radiant/Pmesh.cpp	?FUN_0042f950@@YAXH@Z	FUN_0042f950	UNNAMED
 0x0042f970	337	src/radiant/Pmesh.cpp	?FUN_0042f970@@YAXPAUpatchMesh_t@@PBUtexdef_t@@_N2@Z	FUN_0042f970	UNNAMED
+0x00430370	666	src/radiant/Pmesh.cpp	?FUN_00430370@@YAXPAUpatchMesh_t@@_N@Z	FUN_00430370	UNNAMED
+0x00430760	640	src/radiant/Pmesh.cpp	?FUN_00430760@@YAXPAUpatchMesh_t@@_N@Z	FUN_00430760	UNNAMED
 0x004309e0	121	src/radiant/Pmesh.cpp	?FUN_004309e0@@YAXPAUpatchMesh_t@@H@Z	FUN_004309e0	UNNAMED
+0x00430a60	170	src/radiant/Pmesh.cpp	?FUN_00430a60@@YAXPAUpatchMesh_t@@_N@Z	FUN_00430a60	UNNAMED
+0x00430b10	121	src/radiant/Pmesh.cpp	?FUN_00430b10@@YAXPAUpatchMesh_t@@H@Z	FUN_00430b10	UNNAMED
+0x00430b90	172	src/radiant/Pmesh.cpp	?FUN_00430b90@@YAXPAUpatchMesh_t@@_N@Z	FUN_00430b90	UNNAMED
 0x00430c40	470	src/radiant/Pmesh.cpp	?FUN_00430c40@@YAXPAUpatchMesh_t@@H@Z	FUN_00430c40	SUPPORTED
 0x00430e20	454	src/radiant/Pmesh.cpp	?FUN_00430e20@@YAXPAUpatchMesh_t@@H@Z	FUN_00430e20	SUPPORTED
 0x00430ff0	425	src/radiant/Pmesh.cpp	?FUN_00430ff0@@YAXXZ	FUN_00430ff0	PINNED
@@ -1229,8 +1234,13 @@ addr	size	source	symbol	name	tag
 0x00439450	147	src/radiant/Pmesh.cpp	?FUN_00439450@@YAXPAUpatchMesh_t@@@Z	FUN_00439450	UNNAMED
 0x004394f0	16	src/radiant/Pmesh.cpp	?FUN_004394f0@@YAXQBM0QAM@Z	FUN_004394f0	UNNAMED
 0x00439500	28	src/radiant/Pmesh.cpp	?FUN_00439500@@YAXQBM0QAM@Z	FUN_00439500	UNNAMED
+0x00439520	27	src/radiant/Pmesh.cpp	_cosf	_cosf	SUPPORTED
+0x00439540	27	src/radiant/Pmesh.cpp	?cos@@YAMM@Z	cos	SUPPORTED
+0x00439560	27	src/radiant/Pmesh.cpp	_sinf	_sinf	SUPPORTED
+0x00439580	27	src/radiant/Pmesh.cpp	?sin@@YAMM@Z	sin	SUPPORTED
 0x004395a0	61	src/radiant/Pmesh.cpp	?FUN_004395a0@@YAXPBM0PAMM@Z	FUN_004395a0	UNNAMED
 0x004395e0	31	src/radiant/Pmesh.cpp	?I_fround@@YAHM@Z	I_fround	SUPPORTED
+0x00439600	27	src/radiant/Pmesh.cpp	?fabs@@YAMM@Z	fabs	SUPPORTED
 0x00439670	14	src/radiant/Pmesh.cpp	?FUN_00439670@@YAXQAM@Z	FUN_00439670	UNNAMED
 0x00439680	11	src/radiant/Pmesh.cpp	?FUN_00439680@@YAXQBMQAM@Z	FUN_00439680	UNNAMED
 0x00439690	49	src/radiant/Pmesh.cpp	?FUN_00439690@@YAMQBM@Z	FUN_00439690	UNNAMED
@@ -1804,6 +1814,7 @@ addr	size	source	symbol	name	tag
 0x00464b00	4	src/radiant/eclass.cpp	?GetCount@CStringList@@QBEHXZ	CStringList::GetCount	SUPPORTED
 0x00464bb0	88	src/radiant/entity.cpp	?ValueForKey@@YAPADAAPAUepair_t@@PBD@Z	ValueForKey	SUPPORTED
 0x00464c10	8	src/radiant/entity.cpp	?ValueForKey@@YAPADPAUentity_t@@PBD@Z	ValueForKey	SUPPORTED
+0x00464c20	60	src/radiant/entity.cpp	?FUN_00464c20@@YAXPAUentityInst_t@@@Z	FUN_00464c20	UNNAMED
 0x00464c60	25	src/radiant/entity.cpp	?FUN_00464c60@@YAXPAUentityInst_t@@@Z	FUN_00464c60	UNNAMED
 0x00464c80	1070	src/radiant/entity.cpp	?FUN_00464c80@@YAXPAUentityInst_t@@PAM1@Z	FUN_00464c80	PINNED
 0x004650b0	290	src/radiant/entity.cpp	?FUN_004650b0@@YAXPAUentity_t@@PAUorientation_t@@@Z	FUN_004650b0	UNNAMED
@@ -1856,6 +1867,7 @@ addr	size	source	symbol	name	tag
 0x00467640	59	src/radiant/entity.cpp	?FUN_00467640@@YAXPAUentity_t@@PAM@Z	FUN_00467640	UNNAMED
 0x00467680	237	src/radiant/entity.cpp	?FUN_00467680@@YAXPAUentity_t@@H@Z	FUN_00467680	UNNAMED
 0x00467770	333	src/radiant/entity.cpp	?FUN_00467770@@YAPAUentityInst_t@@PAUentity_t@@PAU1@PAUbrush_t@@@Z	FUN_00467770	UNNAMED
+0x004678c0	432	src/radiant/entity.cpp	?FUN_004678c0@@YAXPAUentityInst_t@@@Z	FUN_004678c0	UNNAMED
 0x00467d00	204	src/radiant/entity.cpp	?FUN_00467d00@@YAXPAUentity_t@@PBM@Z	FUN_00467d00	UNNAMED
 0x00467dd0	10	src/radiant/entity.cpp	??0NormalFileWrapper@@QAE@PAU_iobuf@@@Z	NormalFileWrapper::NormalFileWrapper	SUPPORTED
 0x00467de0	7	src/radiant/entity.cpp	??0AbstractFileWrapper@@QAE@XZ	AbstractFileWrapper::AbstractFileWrapper	SUPPORTED
@@ -1866,6 +1878,7 @@ addr	size	source	symbol	name	tag
 0x00467ec0	57	src/radiant/map.cpp	?CheckForTinyBrush@@YA_NPAUbrushDef_t@@HM@Z	CheckForTinyBrush	SUPPORTED
 0x00467f00	225	src/radiant/map.cpp	_FUN_00467f00	FUN_00467f00	UNNAMED
 0x00467ff0	55	src/radiant/map.cpp	?Map_FindClass@@YAPAUentity_t@@PBD@Z	Map_FindClass	SUPPORTED
+0x00468030	203	src/radiant/map.cpp	?FUN_00468030@@YAXXZ	FUN_00468030	UNNAMED
 0x00468100	175	src/radiant/map.cpp	?FUN_00468100@@YAXXZ	FUN_00468100	UNNAMED
 0x004681b0	27	src/radiant/map.cpp	?FUN_004681b0@@YAPAUentity_t@@XZ	FUN_004681b0	UNNAMED
 0x004681d0	134	src/radiant/map.cpp	?FUN_004681d0@@YAHPAPBD@Z	FUN_004681d0	UNNAMED
@@ -1954,6 +1967,7 @@ addr	size	source	symbol	name	tag
 0x0046f2c0	367	src/radiant/select.cpp	?FUN_0046f2c0@@YAXPAUbrush_t@@@Z	FUN_0046f2c0	SUPPORTED
 0x0046f430	188	src/radiant/select.cpp	?FUN_0046f430@@YAXPAUbrush_t@@@Z	FUN_0046f430	SUPPORTED
 0x0046f4f0	438	src/radiant/select.cpp	?FUN_0046f4f0@@YAXXZ	FUN_0046f4f0	PINNED
+0x0046fb30	172	src/radiant/select.cpp	?FUN_0046fb30@@YAXXZ	FUN_0046fb30	UNNAMED
 0x0046fbe0	355	src/radiant/select.cpp	?FUN_0046fbe0@@YAX_N@Z	FUN_0046fbe0	SUPPORTED
 0x0046fe50	183	src/radiant/select.cpp	?FUN_0046fe50@@YAXXZ	FUN_0046fe50	UNNAMED
 0x0046ff10	953	src/radiant/select.cpp	?FUN_0046ff10@@YAXPBUtexdef_t@@_N@Z	FUN_0046ff10	PINNED
@@ -1968,6 +1982,7 @@ addr	size	source	symbol	name	tag
 0x00471270	358	src/radiant/select.cpp	?FUN_00471270@@YAXXZ	FUN_00471270	SUPPORTED
 0x004713e0	327	src/radiant/select.cpp	?FUN_004713e0@@YAXXZ	FUN_004713e0	SUPPORTED
 0x00471530	315	src/radiant/select.cpp	?FUN_00471530@@YAXXZ	FUN_00471530	SUPPORTED
+0x00471670	574	src/radiant/select.cpp	?FUN_00471670@@YAXXZ	FUN_00471670	UNNAMED
 0x00471a70	12	src/radiant/select.cpp	?FUN_00471a70@@YAXXZ	FUN_00471a70	SUPPORTED
 0x00471a80	12	src/radiant/select.cpp	?FUN_00471a80@@YAXXZ	FUN_00471a80	SUPPORTED
 0x00471a90	818	src/radiant/select.cpp	?FUN_00471a90@@YAXXZ	FUN_00471a90	UNNAMED
