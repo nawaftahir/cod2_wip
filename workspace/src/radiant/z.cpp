@@ -105,44 +105,7 @@ void FUN_0047aed0(int y, float *origin, float *dir)
 	VectorSet(dir, 0, 1, 0);
 }
 
-// 0x0047af50
-void Z_MouseDown(int x, int y, int buttons)
-{
-	int cx, cy;
-	float vup[3], vright[3], org[3], dir[3];
-
-	Sys_GetCursorPos(&cx, &cy);
-	z.cursorx = cx;
-	z.cursory = cy;
-	vup[0] = 0;
-	vup[1] = 0;
-	vup[2] = 1.0f / z.scale;
-	FUN_0047aed0(y, org, dir);
-	vright[0] = 0;
-	vright[1] = 0;
-	vright[2] = 0;
-
-	int nMouseButton = g_PrefsDlg->m_nMouseButtons == 2 ? MK_RBUTTON : MK_MBUTTON;
-	if (buttons == MK_LBUTTON || buttons == (MK_LBUTTON | MK_SHIFT) || buttons == MK_MBUTTON
-		|| buttons == (nMouseButton | MK_SHIFT | MK_CONTROL))
-	{
-		Drag_Begin(x, y, buttons, vright, vup, org, dir, 0);
-		return;
-	}
-	if (buttons == (MK_CONTROL | nMouseButton) || buttons == (MK_CONTROL | MK_LBUTTON))
-	{
-		g_pParentWnd->m_pCamWnd->field_68 = org[2];
-		g_nUpdateBits |= 0xd;
-	}
-}
-
-// 0x0047b030 (8 B)
-void Z_MouseUp(int x, int y, int buttons)
-{
-	Drag_MouseUp(buttons);
-}
-
-// 0x0047b040
+// 0x0047b040, above Z_MouseDown: the order decides how the SetKeyValue call cycle compiles
 void Z_MouseMoved(int x, int y, int buttons)
 {
 	if (!buttons)
@@ -179,6 +142,43 @@ void Z_MouseMoved(int x, int y, int buttons)
 		g_pParentWnd->m_pCamWnd->field_68 = (float)(y - z.height / 2) / z.scale;
 		g_nUpdateBits |= 0xd;
 	}
+}
+
+// 0x0047af50
+void Z_MouseDown(int x, int y, int buttons)
+{
+	int cx, cy;
+	float vup[3], vright[3], org[3], dir[3];
+
+	Sys_GetCursorPos(&cx, &cy);
+	z.cursorx = cx;
+	z.cursory = cy;
+	vup[0] = 0;
+	vup[1] = 0;
+	vup[2] = 1.0f / z.scale;
+	FUN_0047aed0(y, org, dir);
+	vright[0] = 0;
+	vright[1] = 0;
+	vright[2] = 0;
+
+	int nMouseButton = g_PrefsDlg->m_nMouseButtons == 2 ? MK_RBUTTON : MK_MBUTTON;
+	if (buttons == MK_LBUTTON || buttons == (MK_LBUTTON | MK_SHIFT) || buttons == MK_MBUTTON
+		|| buttons == (nMouseButton | MK_SHIFT | MK_CONTROL))
+	{
+		Drag_Begin(x, y, buttons, vright, vup, org, dir, 0);
+		return;
+	}
+	if (buttons == (MK_CONTROL | nMouseButton) || buttons == (MK_CONTROL | MK_LBUTTON))
+	{
+		g_pParentWnd->m_pCamWnd->field_68 = org[2];
+		g_nUpdateBits |= 0xd;
+	}
+}
+
+// 0x0047b030 (8 B)
+void Z_MouseUp(int x, int y, int buttons)
+{
+	Drag_MouseUp(buttons);
 }
 
 // 0x0047b180

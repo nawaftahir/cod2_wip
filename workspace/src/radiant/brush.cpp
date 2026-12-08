@@ -23,7 +23,7 @@ extern qeglobals_t g_qeglobals;
 extern void * (*R_AllocStaticSurface)(void *matHandle, int vertCount, const vec3_t *xyz, const vec3_t *sTangent, const vec3_t *tTangent, const vec3_t *normals, const vec2_t *st, const unsigned int *colors);
 extern void (*R_FreeStaticSurface)(void *matHandle, int vertCount, void *vertHandle);
 extern int FUN_00439620(const vec3_t v1, const vec3_t v2);
-extern void FUN_0043fbc0(vec2_t outSize, vec4_t texMat[2], const vec3_t normal, float planeDist, vec2_t outShift, float *outRotate, float *outCrossterm);
+extern void FUN_0043fbc0(vec4_t texMat[2], const vec3_t normal, float planeDist, vec2_t outSize, vec2_t outShift, float *outRotate, float *outCrossterm);
 extern winding_t *Winding_BaseForPlane(const facePlane_t *p);
 extern winding_t * Winding_Clone(const winding_t *w);
 extern winding_t * Winding_Reverse(winding_t *w);
@@ -97,7 +97,7 @@ int VecNCompareCustomEpsilon(const float *v0, const float *v1, float epsilon, in
 extern void FUN_0045a220(brushdef_t *b, bool snap);
 extern winding_t *FUN_00455660(int faceIndex, const brushVertex_t *verts, int count, const brushdef_t *b);
 extern void SetupVertexSelection();
-class CPrefsDlg { public: unsigned char pad_00[0x1b8]; int field_1b8; int field_1bc; unsigned char pad_1c0[0x18]; int field_1d8; unsigned char pad_1dc[0x6c]; BOOL m_bNoClamp; unsigned char pad_24c[0x60]; float field_2ac; unsigned char pad_2b0[0x1c]; int field_2cc; unsigned char pad_2d0[0x1c]; char *field_2ec; }; extern CPrefsDlg *dword_01233b64;
+class CPrefsDlg { public: unsigned char pad_00[0x1b8]; int field_1b8; int field_1bc; unsigned char pad_1c0[0x18]; int field_1d8; unsigned char pad_1dc[0x68]; int field_244; BOOL m_bNoClamp; unsigned char pad_24c[0x60]; float field_2ac; unsigned char pad_2b0[0x1c]; int field_2cc; unsigned char pad_2d0[0x1c]; char *field_2ec; }; extern CPrefsDlg *dword_01233b64;
 extern winding_t * Winding_Alloc(int points);
 extern void Sys_MarkMapModified();
 extern void (*FUN_0059c468)(const float *inColor, unsigned int *outColor);
@@ -173,7 +173,7 @@ void SinCosDegrees(float degrees, float *pSin, float *pCos);
 void AxisClear(vec3_t axis[3]);
 void Vec3Rotate(const vec3_t in, const vec3_t mat[3], vec3_t out);
 void FUN_0045f240(brush_t *b, int axis, float angle, bool markDirty, bool useCached);
-void FUN_0045f340(brush_t *b, float *matrix, bool a, int axis, float angle, bool flip, float *origin);
+void FUN_0045f340(brush_t *b, vec3_t matrix[3], bool a, int axis, float angle, bool flip, float *origin);
 void FUN_0045e070(entityList_t *head);
 // snaps float values within 4 of a 0x1000 boundary of the low mantissa bits (texture scale cleanup)
 static inline float SnapFloatLowBits(float v)
@@ -446,7 +446,7 @@ void FUN_00454c80(face_t *f, float st[2][3][2], const bool *lock)
         vec4_t texMat[2];
         FUN_00494400(&solver, texMat[0], st[i][0][0], st[i][1][0], st[i][2][0]);
         FUN_00494400(&solver, texMat[1], st[i][0][1], st[i][1][1], st[i][2][1]);
-        FUN_0043fbc0(td->scale, texMat, f->plane.normal, (float)f->plane.dist, td->shift, &td->rotate, &td->crossterm);
+        FUN_0043fbc0(texMat, f->plane.normal, (float)f->plane.dist, td->scale, td->shift, &td->rotate, &td->crossterm);
     }
 }
 
@@ -3770,10 +3770,81 @@ void FUN_0045f240(brush_t *b, int axis, float angle, bool markDirty, bool useCac
         m[1][1] = cosv;
         break;
     }
-    FUN_0045f340(b, &m[0][0], !useCached, axis, angle, false, origin);
+    FUN_0045f340(b, m, !useCached, axis, angle, false, origin);
     if (markDirty)
         g_nUpdateBits = -1;
 }
+
+// 0x0045f340 (855 B): rotate a brush by a matrix about origin; fixed-size entities turn their angles key
+void FUN_0045f340(brush_t *b, vec3_t matrix[3], bool bSnap, int axis, float angle, bool flip, float *origin)
+{
+    int i, j, k;
+    if (b->patch)
+    {
+#line 4268
+        assert(b->def->patch == b->patch->def);
+        FUN_0042eaf0(b->def->patch, origin, matrix[0], bSnap);
+        return;
+    }
+    bool lock[2];
+    lock[0] = dword_01233b64->field_244 != 0;
+    lock[1] = dword_01233b64->field_1bc != 0;
+#line 4277
+    assert(b->owner->def == b->def->owner);
+    entity_t *e = (entity_t *)b->owner->def;
+    if (e->eclass->fixedsize)
+    {
+        if (angle == 0.0f)
+            return;
+        vec3_t angles, delta;
+        delta[0] = e->origin[0] - origin[0];
+        VectorClear(angles);
+        angles[axis] = angle;
+        delta[1] = e->origin[1] - origin[1];
+        delta[2] = e->origin[2] - origin[2];
+        if (VectorLengthSquared(delta) != 0.0f)
+        {
+            vec3_t rotated;
+            VectorRotate(delta, angles, rotated);
+            VectorSubtract(rotated, delta, delta);
+            FUN_0045e1a0(b->def, delta, true);
+        }
+        vec3_t axis1[3], axis2[3];
+        FUN_00467640(e, angles);
+        AnglesToAxis(angles, axis1);
+        for (i = 0; i < 3; i++)
+            Vec3Rotate(axis1[i], matrix, axis2[i]);
+        AxisToAngles(axis2, angles);
+        FUN_00465bf0(e, "angles", va("%g %g %g", angles[0], angles[1], angles[2]));
+        FUN_004559f0(b->def, true, true);
+    }
+    else
+    {
+        face_t *f = b->def->faces;
+        for (i = 0; i < b->faceCount; i++, f++)
+        {
+            if (flip)
+            {
+                vec3_t temp;
+                VectorCopy(f->planepts[0], temp);
+                VectorCopy(f->planepts[2], f->planepts[0]);
+                VectorCopy(temp, f->planepts[2]);
+            }
+            float st[2][3][2];
+            FUN_00454b70(f, st);
+            for (j = 0; j < 3; j++)
+            {
+                vec3_t d;
+                VectorSubtract(f->planepts[j], origin, d);
+                for (k = 0; k < 3; k++)
+                    f->planepts[j][k] = DotProduct(d, matrix[k]) + origin[k];
+            }
+            FUN_00454c80(f, st, lock);
+        }
+        FUN_004559f0(b->def, bSnap, true);
+    }
+}
+
 
 void FUN_0045f6a0(brush_t *b, float *out)
 {
