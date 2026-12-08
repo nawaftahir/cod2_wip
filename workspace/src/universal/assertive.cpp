@@ -221,7 +221,7 @@ int HashString(const char *str)
     return hash;
 }
 
-#line 330
+#line 331
 char *InternString(StrTable *table, const char *str)
 {
     int hash = HashString(str);
