@@ -1075,7 +1075,7 @@ void FUN_00442300()
 #line 1045
         assert(iter.radMat);
         int y = iter.field_0c - dword_01128da0;
-        if (y >= -(iter.field_24 + iter.field_1c) && y < dword_01128d9c)
+        if (y >= -(iter.field_1c + iter.field_24) && y < dword_01128d9c)
         {
             if (!iter.radMat->handle)
             {
@@ -1085,14 +1085,14 @@ void FUN_00442300()
 #line 1056
                 assert(iter.radMat->handle);
             }
-            y += iter.field_24;
-            re.field_98((float)iter.field_08, (float)y, (float)iter.field_18, (float)iter.field_1c, 0.0f, 0.0f, 1.0f, 1.0f,
+            int top = y + iter.field_24;
+            re.field_98((float)iter.field_08, (float)top, (float)iter.field_18, (float)iter.field_1c, 0.0f, 0.0f, 1.0f, 1.0f,
                         colorWhite, iter.radMat->handle);
             if (!_stricmp(dword_01128da8.radMat->name, iter.radMat->name))
             {
                 int x0 = iter.field_08 - 1;
-                int y0 = y - 1;
                 int x1 = x0 + iter.field_18 + 2;
+                int y0 = top - 1;
                 int y1 = y0 + iter.field_1c + 2;
                 unsigned char color[4];
                 re.ColorToBytes(dword_011297a8, color);
@@ -1107,7 +1107,7 @@ void FUN_00442300()
                 v[7] = v[0];
                 re.AddLines(4, 1, v);
             }
-            re.field_118(iter.radMat->name, 0x7fffffff, ctx, (float)iter.field_08, (float)y, 1.0f, 1.0f, dword_01129788, 0);
+            re.field_118(iter.radMat->name, 0x7fffffff, ctx, (float)iter.field_08, (float)top, 1.0f, 1.0f, dword_01129788, 0);
         }
     }
     dword_01128da4 = iter.field_20 + iter.field_0c;

@@ -1001,6 +1001,8 @@ void DObjCreate(DObjModel_s *dobjModels, unsigned int numModels, XAnimTree_s *tr
 
 	newNumModels = 0;
 	boneIndex = 0;
+	if ( (unsigned int)newNumModels < numModels )
+	{
 	matOffset = obj->matOffset;
 	modelParents = obj->modelParents;
 
@@ -1037,7 +1039,7 @@ void DObjCreate(DObjModel_s *dobjModels, unsigned int numModels, XAnimTree_s *tr
 
 						if ( index >= 0 )
 						{
-							modelParents[newNumModels] = matOffset[j] + index;
+							modelParents[newNumModels] = index + matOffset[j];
 							goto setmodel;
 						}
 					}
@@ -1061,6 +1063,7 @@ setmodel:
 
 			boneIndex = totalBones;
 		}
+	}
 	}
 
 #line 1103
