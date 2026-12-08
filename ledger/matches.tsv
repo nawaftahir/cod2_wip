@@ -1320,6 +1320,7 @@ addr	size	source	symbol	name	tag
 0x004369b0	513	src/radiant/Pmesh.cpp	?FUN_004369b0@@YAXXZ	FUN_004369b0	UNNAMED
 0x00436bc0	499	src/radiant/Pmesh.cpp	?FUN_00436bc0@@YA_NPBM0000HPAM11@Z	FUN_00436bc0	UNNAMED
 0x00437390	99	src/radiant/Pmesh.cpp	?FUN_00437390@@YAMUPatchControl@@0@Z	FUN_00437390	UNNAMED
+0x00437400	806	src/radiant/Pmesh.cpp	?FUN_00437400@@YAXXZ	FUN_00437400	UNNAMED
 0x00437730	345	src/radiant/Pmesh.cpp	?FUN_00437730@@YAXPBM0@Z	FUN_00437730	UNNAMED
 0x00437890	342	src/radiant/Pmesh.cpp	?FUN_00437890@@YA_NPBM000PAM@Z	FUN_00437890	UNNAMED
 0x004379f0	1110	src/radiant/Pmesh.cpp	?FUN_004379f0@@YA_NPAUpatchMesh_t@@PAM@Z	FUN_004379f0	UNNAMED
@@ -2342,6 +2343,7 @@ addr	size	source	symbol	name	tag
 0x0047ca40	1897	src/universal/assertive.cpp	?FUN_0047ca40@@YA_NPAUStrTable@@PAU_iobuf@@H@Z	FUN_0047ca40	UNNAMED
 0x0047d1b0	190	src/universal/assertive.cpp	?FUN_0047d1b0@@YAPAUHINSTANCE__@@PBD@Z	FUN_0047d1b0	SUPPORTED
 0x0047d4b0	81	src/universal/assertive.cpp	?FUN_0047d4b0@@YAXXZ	FUN_0047d4b0	SUPPORTED
+0x0047d510	521	src/universal/assertive.cpp	?FUN_0047d510@@YAHIPAD0@Z	FUN_0047d510	UNNAMED
 0x0047d790	1	src/universal/assertive.cpp	_FUN_0047d790	FUN_0047d790	UNNAMED
 0x0047d7a0	6	src/universal/assertive.cpp	_FUN_0047d7a0	FUN_0047d7a0	UNNAMED
 0x0047d7b0	114	src/universal/assertive.cpp	_CopyMessageToClipboard	CopyMessageToClipboard	SUPPORTED
