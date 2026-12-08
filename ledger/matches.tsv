@@ -1455,6 +1455,7 @@ addr	size	source	symbol	name	tag
 0x00443820	6	src/radiant/Undo.cpp	?Undo_GetMaxSize@@YAHXZ	Undo_GetMaxSize	SUPPORTED
 0x00443830	30	src/radiant/Undo.cpp	?Undo_SetMaxMemorySize@@YAXH@Z	Undo_SetMaxMemorySize	SUPPORTED
 0x00443850	6	src/radiant/Undo.cpp	?Undo_GetMaxMemorySize@@YAHXZ	Undo_GetMaxMemorySize	SUPPORTED
+0x00443860	553	src/radiant/Undo.cpp	?FUN_00443860@@YAXXZ	FUN_00443860	UNNAMED
 0x00443a90	411	src/radiant/Undo.cpp	?Undo_GeneralStart@@YAXPAD@Z	Undo_GeneralStart	SUPPORTED
 0x00443c30	159	src/radiant/Undo.cpp	?FUN_00443c30@@YA_NPAUundo_s@@PAUbrushdef_t@@@Z	FUN_00443c30	UNNAMED
 0x00443cd0	150	src/radiant/Undo.cpp	?FUN_00443cd0@@YA_NPAUundo_s@@PAUentity_t@@@Z	FUN_00443cd0	UNNAMED
@@ -1469,6 +1470,8 @@ addr	size	source	symbol	name	tag
 0x004440c0	70	src/radiant/Undo.cpp	?Undo_AddEntity@@YAXPAUentity_t@@@Z	Undo_AddEntity	SUPPORTED
 0x00444110	63	src/radiant/Undo.cpp	?FUN_00444110@@YAXPAUentity_t@@@Z	FUN_00444110	UNNAMED
 0x00444150	96	src/radiant/Undo.cpp	?Undo_End@@YAXXZ	Undo_End	SUPPORTED
+0x004441b0	2119	src/radiant/Undo.cpp	?Undo_Undo@@YAXXZ	Undo_Undo	SUPPORTED
+0x00444a00	1564	src/radiant/Undo.cpp	?Undo_Redo@@YAXXZ	Undo_Redo	SUPPORTED
 0x00445020	14	src/radiant/Undo.cpp	?FUN_00445020@@YA_NXZ	FUN_00445020	UNNAMED
 0x00445030	25	src/radiant/Undo.cpp	?Undo_UndoAvailable@@YAHXZ	Undo_UndoAvailable	SUPPORTED
 0x00445050	6	src/radiant/VehicleDlg.cpp	?GetRuntimeClass@CVehicleDlg@@UBEPAUCRuntimeClass@@XZ	CVehicleDlg::GetRuntimeClass	SUPPORTED
@@ -1744,6 +1747,7 @@ addr	size	source	symbol	name	tag
 0x00455cb0	57	src/radiant/brush.cpp	?Brush_RemoveEmptyFaces@@YAXPAUbrushdef_t@@@Z	Brush_RemoveEmptyFaces	SUPPORTED
 0x00455cf0	298	src/radiant/brush.cpp	?FUN_00455cf0@@YAXPAUbrushdef_t@@PBUface_t@@PAPAU1@2@Z	FUN_00455cf0	UNNAMED
 0x00456fb0	56	src/radiant/brush.cpp	?Brush_SetDefaultTexdefs@@YAXPAUbrushdef_t@@HM@Z	Brush_SetDefaultTexdefs	SUPPORTED
+0x004579e0	488	src/radiant/brush.cpp	?FUN_004579e0@@YAXPAUbrushdef_t@@PAVAbstractFileWrapper@@@Z	FUN_004579e0	UNNAMED
 0x00457ce0	236	src/radiant/brush.cpp	?Brush_CreateFromTexdef@@YAPAUbrushdef_t@@PAUeclass_t@@PBUtexdef_t@@@Z	Brush_CreateFromTexdef	SUPPORTED
 0x00457dd0	1040	src/radiant/brush.cpp	?Brush_InitSolid@@YAXPAUbrushdef_t@@QBM1PAUeclass_t@@@Z	Brush_InitSolid	SUPPORTED
 0x004581e0	602	src/radiant/brush.cpp	?Brush_RemoveFromEntity@@YAXPAUbrush_t@@PAUentity_t@@@Z	Brush_RemoveFromEntity	PINNED
@@ -1838,12 +1842,13 @@ addr	size	source	symbol	name	tag
 0x00463860	907	src/radiant/eclass.cpp	?FUN_00463860@@YAPAUeclass_t@@PAD@Z	Eclass_InitFromText	SUPPORTED
 0x00463bf0	357	src/radiant/eclass.cpp	?FUN_00463bf0@@YAXPAUeclass_t@@@Z	FUN_00463bf0	UNNAMED
 0x00463d60	221	src/radiant/eclass.cpp	?FUN_00463d60@@YA_NPAUeclass_t@@@Z	FUN_00463d60	UNNAMED
-0x00463e40	75	src/radiant/eclass.cpp	?FUN_00463e40@@YAXPAUeclass_t@@PAPAU1@@Z	FUN_00463e40	SUPPORTED
+0x00463e40	75	src/radiant/eclass.cpp	?FUN_00463e40@@YAXPAPAUeclass_t@@PAU1@@Z	FUN_00463e40	SUPPORTED
 0x00463e90	13	src/radiant/eclass.cpp	?FUN_00463e90@@YAXPAUeclass_t@@@Z	FUN_00463e90	SUPPORTED
 0x00463ea0	712	src/radiant/eclass.cpp	?FUN_00463ea0@@YAXPBDH@Z	FUN_00463ea0	SUPPORTED
 0x00464170	1526	src/radiant/eclass.cpp	?FUN_00464170@@YAXPAD@Z	FUN_00464170	SUPPORTED
 0x00464770	188	src/radiant/eclass.cpp	?FUN_00464770@@YAPAUeclass_t@@PBDH@Z	FUN_00464770	UNNAMED
 0x00464830	251	src/radiant/eclass.cpp	?FUN_00464830@@YA_NPBD@Z	FUN_00464830	UNNAMED
+0x00464930	436	src/radiant/eclass.cpp	?FUN_00464930@@YAPAUeclass_t@@PBDPAUentity_t@@@Z	FUN_00464930	UNNAMED
 0x00464af0	13	src/radiant/eclass.cpp	?GetAt@CStringList@@QAEAAV?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@PAU__POSITION@@@Z	CStringList::GetAt	SUPPORTED
 0x00464b00	4	src/radiant/eclass.cpp	?GetCount@CStringList@@QBEHXZ	CStringList::GetCount	SUPPORTED
 0x00464bb0	88	src/radiant/entity.cpp	?ValueForKey@@YAPADAAPAUepair_t@@PBD@Z	ValueForKey	SUPPORTED
@@ -2039,6 +2044,8 @@ addr	size	source	symbol	name	tag
 0x00472ff0	1012	src/radiant/select.cpp	?FUN_00472ff0@@YAXHH@Z	FUN_00472ff0	SUPPORTED
 0x004733f0	1054	src/radiant/select.cpp	?FUN_004733f0@@YAXH@Z	FUN_004733f0	UNNAMED
 0x00473940	136	src/radiant/select.cpp	?FindReplaceTextures@@YA_NPBD0_N11@Z	FindReplaceTextures	SUPPORTED
+0x004739d0	658	src/radiant/select.cpp	?FUN_004739d0@@YAHPAUbrush_t@@PBD@Z	FUN_004739d0	UNNAMED
+0x00473c70	725	src/radiant/select.cpp	?FUN_00473c70@@YAXH@Z	FUN_00473c70	UNNAMED
 0x00473f50	649	src/radiant/select.cpp	?FUN_00473f50@@YAXXZ	FUN_00473f50	SUPPORTED
 0x004741e0	65	src/radiant/select.cpp	?FUN_004741e0@@YAXH@Z	FUN_004741e0	SUPPORTED
 0x00474540	1	src/radiant/select.cpp	_FUN_00474540	FUN_00474540	UNNAMED
