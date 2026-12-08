@@ -9,6 +9,7 @@ addr	size	source	symbol	name	tag
 0x00401550	6	src/radiant/AdvCurveDlg.cpp	?GetMessageMap@CAdvCurveEditDlg@@MBEPBUAFX_MSGMAP@@XZ	CAdvCurveEditDlg::GetMessageMap	SUPPORTED
 0x00401560	28	src/radiant/AdvCurveDlg.cpp	?FUN_00401560@@YAHXZ	FUN_00401560	UNNAMED
 0x00401580	28	src/radiant/AdvCurveDlg.cpp	?OnCancel@CAdvCurveEditDlg@@MAEXXZ	CAdvCurveEditDlg::OnCancel	PINNED
+0x004015a0	453	src/radiant/AdvCurveDlg.cpp	?FUN_004015a0@CAdvCurveEditDlg@@QAEXXZ	CAdvCurveEditDlg::FUN_004015a0	UNNAMED
 0x00401770	5	src/radiant/AdvCurveDlg.cpp	?OnOK@CAdvCurveEditDlg@@MAEXXZ	CAdvCurveEditDlg::OnOK	SUPPORTED
 0x00401780	67	src/radiant/AdvCurveDlg.cpp	?OnDestroy@CAdvCurveEditDlg@@QAEXXZ	CAdvCurveEditDlg::OnDestroy	PINNED
 0x004017d0	138	src/radiant/AdvCurveDlg.cpp	?OnCreate@CAdvCurveEditDlg@@QAEHPAUtagCREATESTRUCTA@@@Z	CAdvCurveEditDlg::OnCreate	SUPPORTED
@@ -869,6 +870,7 @@ addr	size	source	symbol	name	tag
 0x0041bd20	5	src/radiant/MainFrm.cpp	_FUN_0041bd20	FUN_0041bd20	UNNAMED
 0x0041bd30	13	src/radiant/MainFrm.cpp	_FUN_0041bd30	FUN_0041bd30	UNNAMED
 0x0041bd40	149	src/radiant/MainFrm.cpp	@FUN_0041bd40@4	FUN_0041bd40	UNNAMED
+0x0041bde0	154	src/radiant/MainFrm.cpp	?OnSplinesMode@CMainFrame@@QAEXXZ	CMainFrame::OnSplinesMode	SUPPORTED
 0x0041be80	29	src/radiant/MainFrm.cpp	?FUN_0041be80@CMainFrame@@QAEXXZ	CMainFrame::FUN_0041be80	UNNAMED
 0x0041bea0	17	src/radiant/MainFrm.cpp	_FUN_0041bea0	FUN_0041bea0	UNNAMED
 0x0041bec0	16	src/radiant/MainFrm.cpp	_FUN_0041bec0	FUN_0041bec0	UNNAMED
@@ -960,6 +962,7 @@ addr	size	source	symbol	name	tag
 0x0041e750	3	src/radiant/MainFrm.cpp	@FUN_0041e750@4	FUN_0041e750	UNNAMED
 0x0041e760	20	src/radiant/MainFrm.cpp	?addPoint@idSplinePosition@@UAEXABVidVec3_t@@@Z	idSplinePosition::addPoint	SUPPORTED
 0x0041e780	94	src/radiant/MainFrm.cpp	?addPoint@idSplineList@@QAEXABVidVec3_t@@@Z	idSplineList::addPoint	SUPPORTED
+0x0041e7e0	66	src/radiant/MainFrm.cpp	?Append@?$idList@PAVidVec3_t@@@@QAEHABQAVidVec3_t@@@Z	?Append@?$idList@PAVidVec3_t@@@@QAEHABQAVidVec3_t@@@Z	SUPPORTED
 0x0041e830	29	src/radiant/MainFrm.cpp	?addPoint@idSplinePosition@@UAEXMMM@Z	idSplinePosition::addPoint	SUPPORTED
 0x0041e8c0	18	src/radiant/MainFrm.cpp	?getPoint@idSplinePosition@@UAEPAVidVec3_t@@H@Z	idSplinePosition::getPoint	SUPPORTED
 0x0041e8e0	100	src/radiant/MainFrm.cpp	?getPoint@idSplineList@@QAEPAVidVec3_t@@H@Z	idSplineList::getPoint	SUPPORTED
