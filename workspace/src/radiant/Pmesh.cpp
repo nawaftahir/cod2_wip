@@ -2570,7 +2570,9 @@ int FUN_0042bf50(const float *a, const float *b, const float *c, vec3_t *ring, i
     float edge[3][3];
     float dist[2][3];
     float offset[3];
-    float plane[3];
+    float planeX;
+    float planeY;
+    float planeDist;
     float pts[2][3];
     bool first;
     float t;
@@ -2580,38 +2582,34 @@ int FUN_0042bf50(const float *a, const float *b, const float *c, vec3_t *ring, i
     int j;
     int k;
 
+    j = ringCount - 1;
     edge[0][0] = b[1] - a[1];
     edge[0][1] = a[0] - b[0];
-    edge[0][2] = edge[0][0] * a[0] + edge[0][1] * a[1];
+    edge[0][2] = edge[0][1] * a[1] + edge[0][0] * a[0];
     edge[1][0] = c[1] - b[1];
     edge[1][1] = b[0] - c[0];
-    edge[1][2] = edge[1][0] * b[0] + edge[1][1] * b[1];
+    edge[1][2] = edge[1][1] * b[1] + edge[1][0] * b[0];
     edge[2][0] = a[1] - c[1];
     edge[2][1] = c[0] - a[0];
-    edge[2][2] = edge[2][1] * c[1] + edge[2][0] * c[0];
-    plane[0] = 0;
-    plane[1] = 0;
-    plane[2] = 0;
-    first = true;
-    j = ringCount - 1;
+    edge[2][2] = edge[2][0] * c[0] + edge[2][1] * c[1];
     for (k = 0; k < 3; k++)
         dist[1][k] = edge[k][1] * ring[j][1] + edge[k][0] * ring[j][0] - edge[k][2];
+    first = true;
+    planeX = 0;
+    planeY = 0;
+    planeDist = 0;
     for (i = 0; i < ringCount; j = i++)
     {
         for (k = 0; k < 3; k++)
-            dist[i & 1][k] = edge[k][0] * ring[i][0] + edge[k][1] * ring[i][1] - edge[k][2];
+            dist[i & 1][k] = edge[k][1] * ring[i][1] + edge[k][0] * ring[i][0] - edge[k][2];
         if (dist[0][0] > 0 && dist[1][0] > 0)
             continue;
         if (dist[0][1] > 0 && dist[1][1] > 0)
             continue;
         if (dist[0][2] > 0 && dist[1][2] > 0)
             continue;
-        pts[0][0] = ring[j][0];
-        pts[0][1] = ring[j][1];
-        pts[0][2] = ring[j][2];
-        pts[1][0] = ring[i][0];
-        pts[1][1] = ring[i][1];
-        pts[1][2] = ring[i][2];
+        VectorCopy(ring[j], pts[0]);
+        VectorCopy(ring[i], pts[1]);
         for (k = 0; k < 3; k++)
         {
             d1 = edge[k][1] * pts[0][1] + edge[k][0] * pts[0][0] - edge[k][2];
@@ -2620,19 +2618,18 @@ int FUN_0042bf50(const float *a, const float *b, const float *c, vec3_t *ring, i
                 goto next;
             if (d1 <= 0)
             {
-                if (d2 > 0)
-                {
-                    t = d2 - d1;
-                    pts[1][0] = (d2 * pts[0][0] - pts[1][0] * d1) / t;
-                    pts[1][1] = (d2 * pts[0][1] - pts[1][1] * d1) / t;
-                    pts[1][2] = (pts[0][2] * d2 - pts[1][2] * d1) / t;
-                }
+                if (d2 <= 0)
+                    continue;
+                t = d2 - d1;
+                pts[1][0] = (pts[0][0] * d2 - pts[1][0] * d1) / t;
+                pts[1][1] = (pts[0][1] * d2 - pts[1][1] * d1) / t;
+                pts[1][2] = (pts[0][2] * d2 - pts[1][2] * d1) / t;
             }
             else
             {
                 t = d2 - d1;
-                pts[0][0] = (d2 * pts[0][0] - pts[1][0] * d1) / t;
-                pts[0][1] = (d2 * pts[0][1] - pts[1][1] * d1) / t;
+                pts[0][0] = (pts[0][0] * d2 - pts[1][0] * d1) / t;
+                pts[0][1] = (pts[0][1] * d2 - pts[1][1] * d1) / t;
                 pts[0][2] = (pts[0][2] * d2 - pts[1][2] * d1) / t;
             }
         }
@@ -2646,21 +2643,15 @@ int FUN_0042bf50(const float *a, const float *b, const float *c, vec3_t *ring, i
             const float *vpn = reinterpret_cast<CMainFrameCamView *>(dword_01233488)->m_pCamWnd->vpn;
             float nx = (c[2] - b[2]) * a[1] + (b[1] - c[1]) * a[2] + c[1] * b[2] - c[2] * b[1];
             float ny = (b[2] - c[2]) * a[0] + dx * a[2] + b[0] * c[2] - c[0] * b[2];
-            plane[0] = nx / denom;
-            plane[1] = ny / denom;
-            plane[2] = a[2] - plane[0] * a[0] - plane[1] * a[1];
-            offset[0] = vpn[0] * -0.125f;
-            offset[1] = vpn[1] * -0.125f;
-            offset[2] = vpn[2] * -0.125f;
+            planeX = nx / denom;
+            planeY = ny / denom;
+            planeDist = a[2] - planeX * a[0] - planeY * a[1];
+            VectorScale(vpn, -0.125f, offset);
         }
-        pts[0][2] = plane[0] * pts[0][0] + plane[1] * pts[0][1] + plane[2];
-        pts[1][2] = plane[0] * pts[1][0] + plane[1] * pts[1][1] + plane[2];
-        pts[0][0] += offset[0];
-        pts[0][1] += offset[1];
-        pts[0][2] += offset[2];
-        pts[1][0] += offset[0];
-        pts[1][1] += offset[1];
-        pts[1][2] += offset[2];
+        pts[0][2] = planeX * pts[0][0] + planeY * pts[0][1] + planeDist;
+        pts[1][2] = planeX * pts[1][0] + planeY * pts[1][1] + planeDist;
+        VectorAdd(pts[0], offset, pts[0]);
+        VectorAdd(pts[1], offset, pts[1]);
         vertCount = R_Add3DLine(verts, pts[0], pts[1], color, 1, vertCount, maxVerts);
 next:;
     }
