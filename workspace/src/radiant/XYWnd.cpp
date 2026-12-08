@@ -1146,16 +1146,12 @@ void CreateEntityFromName(const char *name)
     entityInst_t *petNew = (entityInst_t *)FUN_00466d80(pecNew);
     if (!petNew)
     {
-        brush_t *b = selected_brushes.next;
-        if (b == &selected_brushes || b->next != &selected_brushes)
-            MessageBox(dword_010bcd54, "Failed to create entity.", "info", 0);
-        else
+        if (selected_brushes.next != &selected_brushes && selected_brushes.next->next == &selected_brushes)
         {
+            brush_t *b = selected_brushes.next;
 #line 999
-            xy_assert1(b->owner->def == b->def->owner);
-            if ((void *)b->owner == (void *)dword_012334ec || b->owner->def->eclass->field_08 == 0 || ec->field_08 == 0)
-                MessageBox(dword_010bcd54, "Failed to create entity.", "info", 0);
-            else
+            assert(b->owner->def == b->def->owner);
+            if ((void *)b->owner != (void *)dword_012334ec && b->owner->def->eclass->field_08 && ec->field_08)
             {
                 Undo_AddEntity((entity_t *)b->owner->def);
                 vec3_t origin, mins, maxs;
@@ -1187,8 +1183,11 @@ void CreateEntityFromName(const char *name)
                 FUN_004675e0(pecNew, nb);
 #line 1029
                 assert(selected_brushes.next->def == nb && selected_brushes.prev->def == nb);
+                FUN_00443f80((selbrush_t *)&selected_brushes);
+                return;
             }
         }
+        MessageBox(dword_010bcd54, "Failed to create entity.", "info", 0);
     }
     else
     {
