@@ -95,17 +95,14 @@ void FUN_0043fbc0(vec4_t texMat[2], const vec3_t normal, float planeDist,
 
     const float *planeNormal = normal;
     iassert(planeNormal[r] != 0);
-    if (texMat[0][r] != 0.0f)
+    for (int i = 0; i < 2; i++)
     {
-        float ratio = texMat[0][r] / planeNormal[r];
-        VectorMA(texMat[0], -ratio, planeNormal, texMat[0]);
-        texMat[0][3] += ratio * planeDist;
-    }
-    if (texMat[1][r] != 0.0f)
-    {
-        float ratio = texMat[0][r] / planeNormal[r];
-        VectorMA(texMat[0], -ratio, planeNormal, texMat[0]);
-        texMat[0][3] += ratio * planeDist;
+        if (texMat[i][r] != 0.0f)
+        {
+            float ratio = texMat[0][r] / planeNormal[r];
+            VectorMA(texMat[0], -ratio, planeNormal, texMat[0]);
+            texMat[0][3] += ratio * planeDist;
+        }
     }
     *outCrossterm = DotProduct(texMat[0], texMat[1]) / VectorLengthSquared(texMat[1]);
     *outCrossterm = SnapFloatToGrid(*outCrossterm, 1000.0f, 1e-5f);
