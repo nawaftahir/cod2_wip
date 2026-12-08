@@ -752,15 +752,16 @@ void FUN_00492f80(const vp_pos_t *start)
 	cur = *start;
 	DAT_0059273c = 1;
 
-	do
+	while ( !done )
 	{
 		if ( ++steps > 50000 )
 		{
 			Com_Printf("WARNING: Invalid vehicle path.  Possible infinite loop\n");
 			return;
 		}
-		if ( prev.nodeIdx != start->nodeIdx )
-			stopNode = start->nodeIdx;
+		int node = start->nodeIdx;
+		if ( prev.nodeIdx != (short)node )
+			stopNode = node;
 
 		prev = cur;
 		int hitStop = FUN_004939a0(&cur, stopNode);
@@ -778,7 +779,7 @@ void FUN_00492f80(const vp_pos_t *start)
 			elapsed += 50;
 		}
 	}
-	while ( !done );
+
 }
 
 void FUN_004930b0()
