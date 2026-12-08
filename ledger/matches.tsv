@@ -110,6 +110,7 @@ addr	size	source	symbol	name	tag
 0x00405220	348	src/radiant/CamWnd.cpp	?InitCull@CCamWnd@@QAEXXZ	InitCull	SUPPORTED
 0x00405380	207	src/radiant/CamWnd.cpp	?FUN_00405380@@YGXPAVCCamWnd@@@Z	FUN_00405380	UNNAMED
 0x00405450	483	src/radiant/CamWnd.cpp	?FUN_00405450@@YA_NPAVCCamWnd@@PAUbrush_t@@@Z	FUN_00405450	UNNAMED
+0x00405640	1389	src/radiant/CamWnd.cpp	?FUN_00405640@@YGXPBMM0H@Z	FUN_00405640	UNNAMED
 0x004061f0	448	src/radiant/CamWnd.cpp	?FUN_004061f0@@YGXPAUbrush_t@@PAVCCamWnd@@@Z	FUN_004061f0	UNNAMED
 0x004064f0	283	src/radiant/CamWnd.cpp	?FUN_004064f0@@YGXPAUbrush_t@@PAVCCamWnd@@@Z	FUN_004064f0	UNNAMED
 0x004074f0	84	src/radiant/CamWnd.cpp	?OnSize@CCamWnd@@IAEXIHH@Z	CCamWnd::OnSize	SUPPORTED

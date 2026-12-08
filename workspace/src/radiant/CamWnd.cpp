@@ -924,20 +924,21 @@ void __stdcall FUN_00405640(const float *origin, float radius, const float *colo
     float st[64 * 30 + 2][2];
     float cosTable[64];
     float sinTable[64];
-    GfxColor colors[64 * 30 + 2];
+    unsigned char colors[64 * 30 + 2][4];
     unsigned short indices[64 * 30 * 6];
     GfxColor packed;
     int vertCount;
     int indexCount;
     int row, col;
+    int i;
 
     if (sideCount > 64)
         sideCount = 64;
     sideCount &= ~1;
     float scale = 1.0f / sideCount;
     float angle = scale * 6.2831855f;
-    for (col = 0; col < sideCount; col++)
-        FastSinCos(col * angle, &sinTable[col], &cosTable[col]);
+    for (i = 0; i < sideCount; i++)
+        FastSinCos(i * angle, &sinTable[i], &cosTable[i]);
     re.ColorToBytes(color, &packed);
 
     vertCount = 0;
@@ -950,7 +951,7 @@ void __stdcall FUN_00405640(const float *origin, float radius, const float *colo
             VectorSet(normal[vertCount], cosTable[col] * sinTable[row], sinTable[col] * sinTable[row], cosTable[row]);
             VectorMA(origin, radius, normal[vertCount], xyzw[vertCount]);
             xyzw[vertCount][3] = 1.0f;
-            colors[vertCount] = packed;
+            Byte4Copy(packed.array, colors[vertCount]);
             st[vertCount][0] = row * scale;
             st[vertCount][1] = col * scale;
             vertCount++;
@@ -962,7 +963,7 @@ void __stdcall FUN_00405640(const float *origin, float radius, const float *colo
     VectorSet(normal[vertCount], 0, 0, 1.0f);
     VectorMA(origin, radius, normal[vertCount], xyzw[vertCount]);
     xyzw[vertCount][3] = 1.0f;
-    colors[vertCount] = packed;
+    Byte4Copy(packed.array, colors[vertCount]);
     st[vertCount][0] = 0;
     st[vertCount][1] = 1.0f;
     vertCount++;
@@ -970,7 +971,7 @@ void __stdcall FUN_00405640(const float *origin, float radius, const float *colo
     VectorSet(normal[vertCount], 0, 0, -1.0f);
     VectorMA(origin, radius, normal[vertCount], xyzw[vertCount]);
     xyzw[vertCount][3] = 1.0f;
-    colors[vertCount] = packed;
+    Byte4Copy(packed.array, colors[vertCount]);
     st[vertCount][0] = 0;
     st[vertCount][1] = 0;
     vertCount++;
@@ -982,9 +983,9 @@ void __stdcall FUN_00405640(const float *origin, float radius, const float *colo
         {
             int quad[2][2];
             quad[0][0] = (row - 1) * sideCount + col;
-            quad[0][1] = (row - 1) * sideCount + col + 1;
-            quad[1][0] = row * sideCount + col;
-            quad[1][1] = row * sideCount + col + 1;
+            quad[0][1] = quad[0][0] + 1;
+            quad[1][0] = quad[0][0] + sideCount;
+            quad[1][1] = quad[0][0] + sideCount + 1;
             if (col == sideCount - 1)
             {
                 quad[0][1] -= sideCount;
@@ -1014,7 +1015,7 @@ void __stdcall FUN_00405640(const float *origin, float radius, const float *colo
         }
         indexCount += 6;
     }
-    re.DrawTris(DAT_011298d0, 3, indexCount, indices, vertCount, xyzw, normal, &colors->packed, st);
+    re.DrawTris(DAT_011298d0, 3, indexCount, indices, vertCount, xyzw, normal, (unsigned int *)colors, st);
 }
 
 void __stdcall FUN_00405bb0(const float *origin, float radius, float top, float bottom, const GfxColor *color, int sideCount)
@@ -1022,65 +1023,70 @@ void __stdcall FUN_00405bb0(const float *origin, float radius, float top, float 
     float xyzw[1024][4];
     float normal[1024][3];
     float st[1024][2];
+    int ring[4];
     int indexCount;
     int i;
-    float c, s;
-    GfxColor colors[1024];
     unsigned short indices[3060];
+    unsigned char colors[1024][4];
 
     if (sideCount > 256)
         sideCount = 256;
     else if (sideCount < 3)
         sideCount = 3;
+    ring[0] = 0;
+    ring[1] = sideCount;
+    ring[2] = sideCount * 2;
+    ring[3] = sideCount * 3;
     for (i = 0; i < sideCount; i++)
     {
+        float c, s;
         FastSinCos((float)i * (6.2831855f / (float)sideCount), &s, &c);
         xyzw[i][0] = c * radius + origin[0];
         xyzw[i][1] = s * radius + origin[1];
         xyzw[i][2] = top + origin[2];
         xyzw[i][3] = 1.0f;
-        VectorCopy4(xyzw[i], xyzw[sideCount * 2 + i]);
-        VectorCopy4(xyzw[i], xyzw[sideCount + i]);
-        xyzw[sideCount + i][2] = bottom + origin[2];
-        VectorCopy4(xyzw[sideCount + i], xyzw[sideCount * 3 + i]);
+        VectorCopy4(xyzw[i], xyzw[ring[2] + i]);
+        VectorCopy4(xyzw[i], xyzw[ring[1] + i]);
+        xyzw[ring[1] + i][2] = bottom + origin[2];
+        VectorCopy4(xyzw[ring[1] + i], xyzw[ring[3] + i]);
         VectorSet(normal[i], 0, 0, -1.0f);
-        VectorSet(normal[sideCount + i], 0, 0, 1.0f);
-        VectorSet(normal[sideCount * 2 + i], c, s, 0);
-        VectorSet(normal[sideCount * 3 + i], c, s, 0);
-        colors[i] = *color;
-        colors[sideCount + i] = *color;
-        colors[sideCount * 2 + i] = *color;
-        colors[sideCount * 3 + i] = *color;
+        VectorSet(normal[ring[1] + i], 0, 0, 1.0f);
+        VectorSet(normal[ring[2] + i], c, s, 0);
+        VectorSet(normal[ring[3] + i], c, s, 0);
+        Byte4Copy(color->array, colors[i]);
+        Byte4Copy(color->array, colors[ring[1] + i]);
+        Byte4Copy(color->array, colors[ring[2] + i]);
+        Byte4Copy(color->array, colors[ring[3] + i]);
         Vector2Set(st[i], 0, 0);
-        Vector2Set(st[sideCount + i], 0, 0);
-        Vector2Set(st[sideCount * 2 + i], 0, 0);
-        Vector2Set(st[sideCount * 3 + i], 0, 0);
+        Vector2Set(st[ring[1] + i], 0, 0);
+        Vector2Set(st[ring[2] + i], 0, 0);
+        Vector2Set(st[ring[3] + i], 0, 0);
     }
     indexCount = 0;
     for (i = 2; i < sideCount; i++)
     {
-        indices[indexCount + 0] = 0;
+        indices[indexCount + 0] = ring[0];
         indices[indexCount + 1] = i - 1;
         indices[indexCount + 2] = i;
-        indices[indexCount + 3] = sideCount;
-        indices[indexCount + 4] = sideCount + i;
-        indices[indexCount + 5] = sideCount + i - 1;
+        indices[indexCount + 3] = ring[1];
+        indices[indexCount + 4] = ring[1] + i;
+        indices[indexCount + 5] = ring[1] + i - 1;
         indexCount += 6;
     }
     for (i = 0; i < sideCount; i++)
     {
         int next = (i + 1) % sideCount;
-        indices[indexCount + 0] = sideCount * 2 + i;
-        indices[indexCount + 1] = sideCount * 3 + i;
-        indices[indexCount + 2] = sideCount * 3 + next;
-        indices[indexCount + 3] = sideCount * 3 + next;
-        indices[indexCount + 4] = sideCount * 2 + next;
-        indices[indexCount + 5] = sideCount * 2 + i;
+        indices[indexCount + 0] = ring[2] + i;
+        indices[indexCount + 1] = ring[3] + i;
+        indices[indexCount + 2] = ring[3] + next;
+        indices[indexCount + 3] = ring[3] + next;
+        indices[indexCount + 4] = ring[2] + next;
+        indices[indexCount + 5] = ring[2] + i;
         indexCount += 6;
     }
 #line 1371
     assert1(indexCount == (sideCount * 2 + (sideCount - 2) * 2) * 3);
-    re.DrawTris(dword_011298c8, 3, indexCount, indices, sideCount * 4, xyzw, normal, &colors->packed, st);
+    re.DrawTris(dword_011298c8, 3, indexCount, indices, sideCount * 4, xyzw, normal, (unsigned int *)colors, st);
 }
 
 void __stdcall FUN_004061f0(brush_t *brush, CCamWnd *camera);
@@ -1218,9 +1224,9 @@ void __stdcall FUN_00406610(CCamWnd *camera)
     brush_t *list;
     int i;
     int count;
-    unsigned short indices[2043];
     GfxPointVertex lineVerts[1362];
-    GfxColor vertColors[1362];
+    unsigned short indices[2043];
+    unsigned char vertColors[1362][4];
     float vertSt[1362][2];
     float vertXyzw[1362][4];
     float vertNormal[1362][3];
@@ -1357,10 +1363,10 @@ void __stdcall FUN_00406610(CCamWnd *camera)
 #line 1685
                 assert(selFace.face == &selFace.brush->faces[selFace.index]);
                 FUN_0045def0(&vertCount, &selFace.brush->def->faces[selFace.index], &color.packed, &indexCount, 2043, indices, 1362,
-                             vertXyzw, vertNormal, &vertColors->packed, vertSt);
+                             vertXyzw, vertNormal, (unsigned int *)vertColors, vertSt);
             }
             if (indexCount && vertCount)
-                re.DrawTris(dword_011298c8, 3, indexCount, indices, vertCount, vertXyzw, vertNormal, &vertColors->packed, vertSt);
+                re.DrawTris(dword_011298c8, 3, indexCount, indices, vertCount, vertXyzw, vertNormal, (unsigned int *)vertColors, vertSt);
         }
     }
 
