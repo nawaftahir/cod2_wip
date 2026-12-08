@@ -329,8 +329,8 @@ void FUN_004651e0(entityInst_t *ent, float *mins, float *maxs)
 	ent->prefab->prev = ent->prefab;
 	ent->prefab->brushes.next = &ent->prefab->brushes;
 	ent->prefab->brushes.prev = &ent->prefab->brushes;
-	modelDef_t *model = ent->def->modelClass->model;
-	for (entity_t *def = model->entities.next; def != (entity_t *)&model->entities; def = def->next)
+	entity_t *head = (entity_t *)&ent->def->modelClass->model->entities;
+	for (entity_t *def = head->next; def != head; def = def->next)
 	{
 		entityInst_t *inst = FUN_00467770(def, ent->prefab, &ent->prefab->brushes);
 		if (inst->def->eclass->flags & ECLASS_PREFAB)

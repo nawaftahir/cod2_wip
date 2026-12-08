@@ -255,7 +255,7 @@ bool Face_WriteMaya(const faceRender_t *face, const face_t *def, const orientati
         normals[i][1] = normal[1];
         normals[i][2] = normal[2];
         st[i][0] = texVecs[0][0] * w->points[i][0] + texVecs[0][1] * w->points[i][1] + texVecs[0][2] * w->points[i][2] + texVecs[0][3];
-        Byte4Copy(def->color, colors[i]);
+        *(unsigned int *)colors[i] = *(unsigned int *)def->color;
         st[i][1] = texVecs[1][0] * w->points[i][0] + texVecs[1][1] * w->points[i][1] + texVecs[1][2] * w->points[i][2] + texVecs[1][3];
         fprintf(file, " -p %f %f %f", w->points[i][0] * scale, w->points[i][1] * scale, w->points[i][2] * scale);
     }
@@ -1322,8 +1322,10 @@ brushdef_t *FUN_00457270(const char **data, int version)
             brush_assert1(f->texdef[0].radMat);
             brush_assert1(f->texdef[0].radMat->size[0]);
             brush_assert1(f->texdef[0].radMat->size[1]);
-            f->texdef[0].shift[0] = -f->texdef[0].shift[0] * f->texdef[0].scale[0];
-            f->texdef[0].shift[1] = -f->texdef[0].shift[1] * f->texdef[0].scale[1];
+            const float *scaleS = &f->texdef[0].scale[0];
+            f->texdef[0].shift[0] = -(f->texdef[0].shift[0] * *scaleS);
+            const float *scaleT = &f->texdef[0].scale[1];
+            f->texdef[0].shift[1] = -(f->texdef[0].shift[1] * *scaleT);
             f->texdef[0].scale[0] = (float)f->texdef[0].radMat->size[0] * f->texdef[0].scale[0];
             f->texdef[0].scale[1] = (float)f->texdef[0].radMat->size[1] * f->texdef[0].scale[1];
         }
