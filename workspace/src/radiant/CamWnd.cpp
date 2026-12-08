@@ -692,6 +692,7 @@ extern qeglobals_t g_qeglobals;
 void CCamWnd::Cam_MouseDown(int x, int y, int buttons)
 {
     brush_t *b;
+    vec3_t dir;
 
     dword_01233b64->LoadPrefs();
     GetCursorPos(&m_ptCursor);
@@ -702,7 +703,6 @@ void CCamWnd::Cam_MouseDown(int x, int y, int buttons)
 
     if (buttons == (nMouseButton | MK_CONTROL) && AltDown() && DAT_011298b0 != 4)
     {
-        vec3_t dir;
         if (selected_brushes.next == &selected_brushes)
             return;
         FUN_0046e4a0();
@@ -776,7 +776,6 @@ void CCamWnd::Cam_MouseDown(int x, int y, int buttons)
 
     if (AltDown() && (buttons == (MK_LBUTTON | MK_CONTROL) || buttons == (nMouseButton | MK_SHIFT)) && DAT_011298b0 != 4)
     {
-        vec3_t dir;
         if (selected_brushes.next == &selected_brushes)
             return;
         FUN_0046e4a0();
@@ -882,7 +881,6 @@ void CCamWnd::Cam_MouseDown(int x, int y, int buttons)
             return;
         }
         FUN_0042f950(1);
-        vec3_t dir;
         FUN_00403ce0(x, y, dir);
         Drag_Begin(x, y, buttons, m_Camera.vright, m_Camera.vup, m_Camera.origin, dir,
                    (void (*)(int, int, int, int, float *))FUN_00403dc0);
