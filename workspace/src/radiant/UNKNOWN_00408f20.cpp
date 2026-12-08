@@ -7,7 +7,7 @@
 /* Experimental two-body reconstruction, based on retail decomp and byte spans. */
 #include <stdarg.h>
 #include <stdio.h>
-void Com_Printf(const char *format, ...)
+extern "C" void Com_Printf(const char *format, ...)
 {
     va_list args;
     va_start(args, format);

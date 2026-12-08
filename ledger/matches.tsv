@@ -202,7 +202,7 @@ addr	size	source	symbol	name	tag
 0x00408e80	44	src/libs/cmdlib/cmdlib.cpp	?copystring@@YAPADPBD@Z	copystring	SUPPORTED
 0x00408eb0	31	src/libs/cmdlib/cmdlib.cpp	?I_FloatTime@@YANXZ	I_FloatTime	SUPPORTED
 0x00408ed0	65	src/libs/cmdlib/cmdlib.cpp	?Q_getwd@@YAXPAD@Z	Q_getwd	SUPPORTED
-0x00408f20	21	src/radiant/UNKNOWN_00408f20.cpp	?Com_Printf@@YAXPBDZZ	Com_Printf	SUPPORTED
+0x00408f20	21	src/radiant/UNKNOWN_00408f20.cpp	_Com_Printf	Com_Printf	SUPPORTED
 0x00408f40	1	src/radiant/UNKNOWN_00408f20.cpp	_FUN_00408f40	FUN_00408f40	HYPOTHESIS
 0x00408f50	121	src/radiant/UNKNOWN_00408f20.cpp	?FUN_00408f50@@YAXPBD00@Z	FUN_00408f50	UNNAMED
 0x00408fd0	10	src/radiant/UNKNOWN_00408f20.cpp	_FUN_00408fd0	FUN_00408fd0	HYPOTHESIS
@@ -268,6 +268,8 @@ addr	size	source	symbol	name	tag
 0x0040ae70	25	src/radiant/dlgcamera.cpp	?SetScrollPos@CScrollBar@@QAEHHH@Z	CScrollBar::SetScrollPos	SUPPORTED
 0x0040ae90	5	src/radiant/dlgcamera.cpp	?setName@idCameraDef@@QAEXPBD@Z	idCameraDef::setName	SUPPORTED
 0x0040aea0	13	src/radiant/dlgcamera.cpp	?setBaseTime@idCameraDef@@QAEXM@Z	idCameraDef::setBaseTime	SUPPORTED
+0x0040aeb0	62	src/radiant/dlgcamera.cpp	?stopEdit@idCameraDef@@QAEXXZ	idCameraDef::stopEdit	SUPPORTED
+0x0040aef0	38	src/radiant/dlgcamera.cpp	?getActiveTarget@idCameraDef@@QAEPAVidCameraPosition@@XZ	idCameraDef::getActiveTarget	SUPPORTED
 0x0040af20	5	src/radiant/dlgcamera.cpp	??BidStr@@QAEPBDXZ	??BidStr@@QAEPBDXZ	SUPPORTED
 0x0040af30	76	src/radiant/dlgcamera.cpp	?c_str@idStr@@QBEPBDXZ	idStr::c_str	SUPPORTED
 0x0040af90	100	src/radiant/dlgcamera.cpp	?getEvent@idCameraDef@@QAEPAVidCameraEvent@@H@Z	idCameraDef::getEvent	SUPPORTED
@@ -329,6 +331,8 @@ addr	size	source	symbol	name	tag
 0x0040bad0	6	src/radiant/dlgcamera.cpp	?getPoint@idFixedPosition@@UAEPAVidVec3_t@@H@Z	idFixedPosition::getPoint	SUPPORTED
 0x0040bae0	3	src/radiant/dlgcamera.cpp	?draw@idFixedPosition@@UAEX_N@Z	idFixedPosition::draw	SUPPORTED
 0x0040baf0	15	src/radiant/dlgcamera.cpp	?init@idFixedPosition@@QAEXXZ	idFixedPosition::init	SUPPORTED
+0x0040bb00	109	src/radiant/dlgcamera.cpp	?startEdit@idCameraDef@@QAEX_N@Z	idCameraDef::startEdit	SUPPORTED
+0x0040bb70	107	src/radiant/dlgcamera.cpp	?getActiveTarget@idCameraDef@@QAEPAVidCameraPosition@@H@Z	idCameraDef::getActiveTarget	SUPPORTED
 0x0040bbe0	76	src/radiant/dlgcamera.cpp	?setActiveTarget@idCameraDef@@QAEXH@Z	idCameraDef::setActiveTarget	SUPPORTED
 0x0040bc50	4	src/radiant/dlgcamera.cpp	@FUN_0040bc50@4	FUN_0040bc50	UNNAMED
 0x0040bc60	19	src/radiant/dlgcamera.cpp	?SetCurSel@CComboBox@@QAEHH@Z	CComboBox::SetCurSel	SUPPORTED
@@ -1019,6 +1023,7 @@ addr	size	source	symbol	name	tag
 0x00420690	71	src/radiant/MapInfo.cpp	?lstrcmpiWThunk@ATL@@YGHPBG0@Z	ATL::lstrcmpiWThunk	SUPPORTED
 0x004207a0	71	src/radiant/MapInfo.cpp	?CharLowerWThunk@ATL@@YGPAGPAG@Z	ATL::CharLowerWThunk	SUPPORTED
 0x004208b0	71	src/radiant/MapInfo.cpp	?CharUpperWThunk@ATL@@YGPAGPAG@Z	ATL::CharUpperWThunk	SUPPORTED
+0x00420930	108	src/radiant/UNKNOWN_00420930.cpp	?FUN_00420930@@YAXPAVAbstractFileWrapper@@PBDPBUContentFlag_t@@H@Z	FUN_00420930	UNNAMED
 0x004209a0	385	src/radiant/UNKNOWN_00420930.cpp	?FUN_004209a0@@YAHPAPBDPBDPBUContentFlag_t@@@Z	FUN_004209a0	HYPOTHESIS
 0x00420b70	20	src/radiant/UNKNOWN_00420930.cpp	?FUN_00420b70@@YAHPAPBD@Z	FUN_00420b70	HYPOTHESIS
 0x00420b90	20	src/radiant/UNKNOWN_00420930.cpp	?FUN_00420b90@@YAHPAPBD@Z	FUN_00420b90	HYPOTHESIS
@@ -1471,6 +1476,7 @@ addr	size	source	symbol	name	tag
 0x00442200	135	src/radiant/TexWnd.cpp	?FUN_00442200@@YAXHHH@Z	FUN_00442200	UNNAMED
 0x00442290	1	src/radiant/TexWnd.cpp	_FUN_00442290	FUN_00442290	UNNAMED
 0x004422a0	92	src/radiant/TexWnd.cpp	?FUN_004422a0@@YAXH@Z	FUN_004422a0	UNNAMED
+0x00442300	942	src/radiant/TexWnd.cpp	?FUN_00442300@@YAXXZ	FUN_00442300	UNNAMED
 0x004426b0	47	src/radiant/TexWnd.cpp	?FUN_004426b0@@YAXXZ	FUN_004426b0	UNNAMED
 0x004426e0	372	src/radiant/TexWnd.cpp	?FUN_004426e0@@YAXXZ	FUN_004426e0	UNNAMED
 0x00442860	88	src/radiant/TexWnd.cpp	?CreateObject@CTexWnd@@SGPAVCObject@@XZ	CTexWnd::CreateObject	SUPPORTED
@@ -1605,6 +1611,8 @@ addr	size	source	symbol	name	tag
 0x00446aa0	7	src/radiant/VertEditDlg.cpp	?FUN_00446aa0@CVertEditDlg@@IAEXXZ	FUN_00446aa0	UNNAMED
 0x00446ab0	264	src/radiant/VertEditDlg.cpp	?FUN_00446ab0@CVertEditDlg@@IAEXXZ	FUN_00446ab0	UNNAMED
 0x00446bc0	84	src/radiant/VertEditDlg.cpp	?OnDrawItem@CVertEditDlg@@IAEXHPAUtagDRAWITEMSTRUCT@@@Z	CVertEditDlg::OnDrawItem	SUPPORTED
+0x00446f50	346	src/radiant/VertEditDlg.cpp	?FUN_00446f50@CVertEditDlg@@IAEXPAUtagNMHDR@@PAJ@Z	CVertEditDlg::FUN_00446f50	UNNAMED
+0x004470b0	341	src/radiant/VertEditDlg.cpp	?FUN_004470b0@CVertEditDlg@@IAEXPAVCDC@@VCRect@@KK@Z	CVertEditDlg::FUN_004470b0	UNNAMED
 0x00447210	28	src/radiant/VertEditDlg.cpp	?FUN_00447210@@YAXXZ	FUN_00447210	UNNAMED
 0x00447230	468	src/radiant/VertEditDlg.cpp	?FUN_00447230@@YA?AUVertEditHsl@@UVertEditRgb@@@Z	FUN_00447230	UNNAMED
 0x00447410	635	src/radiant/VertEditDlg.cpp	?FUN_00447410@@YA?AUVertEditRgb@@UVertEditHsl@@@Z	FUN_00447410	UNNAMED
@@ -2238,7 +2246,7 @@ addr	size	source	symbol	name	tag
 0x0047ab50	408	src/radiant/win_qe3.cpp	?SaveAsDialog@@YAX_N@Z	SaveAsDialog	SUPPORTED
 0x0047acf0	46	src/radiant/win_qe3.cpp	?AddSlash@@YAXAAV?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z	AddSlash	SUPPORTED
 0x0047ad20	296	src/radiant/win_qe3.cpp	?FUN_0047ad20@@YA_NPBDAAV?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@1@Z	FUN_0047ad20	UNNAMED
-0x0047ae50	80	src/radiant/win_qe3.cpp	?Com_Error@@YAXW4errorParm_t@@PBDZZ	Com_Error	SUPPORTED
+0x0047ae50	80	src/radiant/win_qe3.cpp	_Com_Error	Com_Error	SUPPORTED
 0x0047aea0	41	src/radiant/z.cpp	?Z_Init@@YAXXZ	Z_Init	SUPPORTED
 0x0047aed0	128	src/radiant/z.cpp	?FUN_0047aed0@@YAXHPAM0@Z	FUN_0047aed0	UNNAMED
 0x0047b030	8	src/radiant/z.cpp	?Z_MouseUp@@YAXHHH@Z	Z_MouseUp	SUPPORTED
@@ -2261,6 +2269,7 @@ addr	size	source	symbol	name	tag
 0x0047c760	182	src/universal/assertive.cpp	?freeAll@StrTable@@QAEXXZ	freeAll	UNNAMED
 0x0047c820	31	src/universal/assertive.cpp	?destroy@StrTable@@QAEPAU1@H@Z	destroy	UNNAMED
 0x0047c840	36	src/universal/assertive.cpp	?HashString@@YAHPBD@Z	HashString	UNNAMED
+0x0047c870	276	src/universal/assertive.cpp	?InternString@@YAPADPAUStrTable@@PBD@Z	InternString	SUPPORTED
 0x0047c990	17	src/universal/assertive.cpp	?MapParseError@@YAXPBD@Z	MapParseError	UNNAMED
 0x0047c9b0	53	src/universal/assertive.cpp	?ReadMapLine@@YA_NPAU_iobuf@@PADH_N@Z	ReadMapLine	UNNAMED
 0x0047c9f0	72	src/universal/assertive.cpp	?SkipMapLines@@YA_NPADHPAU_iobuf@@H@Z	SkipMapLines	UNNAMED
@@ -2272,7 +2281,7 @@ addr	size	source	symbol	name	tag
 0x0047d7b0	114	src/universal/assertive.cpp	_CopyMessageToClipboard	CopyMessageToClipboard	SUPPORTED
 0x0047d830	121	src/universal/assertive.cpp	?FUN_0047d830@@YAHHH@Z	FUN_0047d830	SUPPORTED
 0x0047d8b0	208	src/universal/assertive.cpp	?FUN_0047d8b0@@YAXPBD0PADHH@Z	FUN_0047d8b0	SUPPORTED
-0x0047d980	192	src/universal/assertive.cpp	?FUN_0047d980@@YAHPBD0HHH@Z	FUN_0047d980	SUPPORTED
+0x0047d980	192	src/universal/assertive.cpp	_FUN_0047d980	FUN_0047d980	SUPPORTED
 0x0047da40	8	src/universal/assertive.cpp	_FUN_0047da40	FUN_0047da40	UNNAMED
 0x0047da50	10	src/universal/assertive.cpp	_FUN_0047da50	FUN_0047da50	UNNAMED
 0x0047da60	22	src/universal/assertive.cpp	_FUN_0047da60	FUN_0047da60	UNNAMED
@@ -2346,6 +2355,7 @@ addr	size	source	symbol	name	tag
 0x004818f0	28	src/universal/com_files.cpp	?FS_AddGameDirectory@@YAXPBD0@Z	FUN_004818f0	SUPPORTED
 0x00481910	126	src/universal/com_files.cpp	?FS_ShutdownSearchPaths@@YAXPAUsearchpath_t@@@Z	FS_ShutdownSearchPaths	SUPPORTED
 0x00481990	68	src/universal/com_files.cpp	?FS_Shutdown@@YAXH@Z	FS_Shutdown	SUPPORTED
+0x004819e0	273	src/universal/com_files.cpp	?FS_RegisterDvars@@YA_NXZ	FS_RegisterDvars	SUPPORTED
 0x00481b00	1184	src/universal/com_files.cpp	?FS_Startup@@YAXPBD@Z	FS_Startup	SUPPORTED
 0x00481fa0	36	src/universal/com_files.cpp	?FS_ClearIwdReferences@@YAXXZ	FS_ClearIwdReferences	SUPPORTED
 0x00481fd0	186	src/universal/com_files.cpp	?FS_HasDefaultConfig@@YAPBDXZ	FS_HasDefaultConfig	SUPPORTED
@@ -2722,6 +2732,7 @@ addr	size	source	symbol	name	tag
 0x00492d00	534	src/universal/g_vehicle_path.cpp	?FUN_00492d00@@YAHPAUvp_pos_t@@PBMF@Z	FUN_00492d00	UNNAMED
 0x00492f20	48	src/universal/g_vehicle_path.cpp	?FUN_00492f20@@YAXPAUvp_pos_t@@@Z	FUN_00492f20	UNNAMED
 0x00492f50	44	src/universal/g_vehicle_path.cpp	?FUN_00492f50@@YAXPAUvp_pos_t@@@Z	FUN_00492f50	UNNAMED
+0x00492f80	292	src/universal/g_vehicle_path.cpp	?FUN_00492f80@@YAXPBUvp_pos_t@@@Z	FUN_00492f80	UNNAMED
 0x004930b0	10	src/universal/g_vehicle_path.cpp	?FUN_004930b0@@YAXXZ	FUN_004930b0	UNNAMED
 0x004930c0	10	src/universal/g_vehicle_path.cpp	?FUN_004930c0@@YAXXZ	FUN_004930c0	UNNAMED
 0x004930d0	701	src/universal/g_vehicle_path.cpp	?FUN_004930d0@@YAXXZ	FUN_004930d0	UNNAMED
@@ -2948,9 +2959,11 @@ addr	size	source	symbol	name	tag
 0x0049ab90	1001	src/universal/splines/splines.cpp	?parse@idSplineList@@QAEXPAPBD@Z	idSplineList::parse	SUPPORTED
 0x0049af80	645	src/universal/splines/splines.cpp	?write@idSplineList@@QAEXHPBD@Z	idSplineList::write	SUPPORTED
 0x0049b210	1	src/universal/splines/splines.cpp	_FUN_0049b210	FUN_0049b210	SUPPORTED
+0x0049b220	1385	src/universal/splines/splines.cpp	?getCameraInfo@idCameraDef@@QAE_NJAAVidVec3_t@@0PAM@Z	idCameraDef::getCameraInfo	SUPPORTED
 0x0049b790	3	src/universal/splines/splines.cpp	_FUN_0049b790	FUN_0049b790	SUPPORTED
 0x0049b7a0	1771	src/universal/splines/splines.cpp	?buildCamera@idCameraDef@@QAEXXZ	idCameraDef::buildCamera	SUPPORTED
 0x0049be90	60	src/universal/splines/splines.cpp	?startCamera@idCameraDef@@QAEXJ@Z	idCameraDef::startCamera	SUPPORTED
+0x0049bed0	988	src/universal/splines/splines.cpp	?parse@idCameraDef@@QAEXPAPBD@Z	idCameraDef::parse	SUPPORTED
 0x0049c2b0	138	src/universal/splines/splines.cpp	?load@idCameraDef@@QAE_NPBD@Z	idCameraDef::load	SUPPORTED
 0x0049c340	536	src/universal/splines/splines.cpp	?save@idCameraDef@@QAEXPBD@Z	idCameraDef::save	SUPPORTED
 0x0049c560	24	src/universal/splines/splines.cpp	?sortEvents@idCameraDef@@SAHPBX0@Z	idCameraDef::sortEvents	SUPPORTED
@@ -2959,6 +2972,7 @@ addr	size	source	symbol	name	tag
 0x0049c660	928	src/universal/splines/splines.cpp	?parse@idCameraEvent@@QAEXPAPBD@Z	idCameraEvent::parse	SUPPORTED
 0x0049ca00	664	src/universal/splines/splines.cpp	?write@idCameraEvent@@QAEXHPBD@Z	idCameraEvent::write	SUPPORTED
 0x0049cca0	452	src/universal/splines/splines.cpp	?getPosition@idInterpolatedPosition@@UAEPBVidVec3_t@@J@Z	idInterpolatedPosition::getPosition	SUPPORTED
+0x0049ce70	997	src/universal/splines/splines.cpp	?parse@idCameraFOV@@QAEXPAPBD@Z	idCameraFOV::parse	SUPPORTED
 0x0049d260	378	src/universal/splines/splines.cpp	?parseToken@idCameraPosition@@UAE_NPBDPAPBD@Z	idCameraPosition::parseToken	SUPPORTED
 0x0049d3e0	900	src/universal/splines/splines.cpp	?parse@idFixedPosition@@UAEXPAPBD@Z	idFixedPosition::parse	SUPPORTED
 0x0049d770	1091	src/universal/splines/splines.cpp	?parse@idInterpolatedPosition@@UAEXPAPBD@Z	idInterpolatedPosition::parse	SUPPORTED
@@ -3043,11 +3057,13 @@ addr	size	source	symbol	name	tag
 0x004a17f0	151	src/xanim/dobj.cpp	?QuatMultiplyEquals@@YAXPBMPAM@Z	QuatMultiplyEquals	SUPPORTED
 0x004a1890	265	src/xanim/dobj.cpp	?FUN_004a1890@@YAHPBUDObj_s@@I@Z	FUN_004a1890	PINNED
 0x004a1f00	837	src/xanim/dobj.cpp	?DObjGetHierarchyBits@@YAXPAUDObj_s@@HPAH@Z	DObjGetHierarchyBits	PINNED
+0x004a2250	818	src/xanim/dobj.cpp	?DObjCompleteHierarchyBits@@YAXPAUDObj_s@@PAH@Z	DObjCompleteHierarchyBits	SUPPORTED
 0x004a2590	165	src/xanim/dobj.cpp	?DObjSkelIsBoneUpToDate@@YAHPAUDObj_s@@H@Z	DObjSkelIsBoneUpToDate	PINNED
 0x004a2640	177	src/xanim/dobj.cpp	?DObjSkelAreBonesUpToDate@@YAHPBUDObj_s@@PAH@Z	DObjSkelAreBonesUpToDate	PINNED
 0x004a2700	6700	src/xanim/dobj.cpp	?DObjCalcSkel@@YAXPAUDObj_s@@PAH@Z	DObjCalcSkel	SUPPORTED
 0x004a4130	151	src/xanim/dobj.cpp	?DObjSetTree@@YAXPAUDObj_s@@PAUXAnimTree_s@@@Z	DObjSetTree	PINNED
 0x004a41d0	688	src/xanim/dobj.cpp	?DObjSetBounds@@YAXPAUDObj_s@@@Z	DObjSetBounds	PINNED
+0x004a4480	1109	src/xanim/dobj.cpp	?DObjCreate@@YAXPAUDObjModel_s@@IPAUXAnimTree_s@@PAUDObj_s@@I@Z	DObjCreate	SUPPORTED
 0x004a48e0	131	src/xanim/dobj.cpp	?DObjClone@@YAXPBUDObj_s@@PAUXAnimTree_s@@PAU1@@Z	DObjClone	PINNED
 0x004a4970	384	src/xanim/dobj.cpp	?DObjFree@@YAXPAUDObj_s@@@Z	DObjFree	PINNED
 0x004a4af0	679	src/xanim/dobj.cpp	?DObjGetCreateParms@@YAXPBUDObj_s@@PAUDObjModel_s@@PAGPAPAUXAnimTree_s@@2@Z	DObjGetCreateParms	PINNED

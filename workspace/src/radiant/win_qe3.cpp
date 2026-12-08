@@ -376,7 +376,7 @@ bool FUN_0047ad20(const char *path, CString &dir, CString &file)
 }
 
 // 0x0047ae50
-void Com_Error(errorParm_t code, const char *fmt, ...)
+extern "C" void Com_Error(errorParm_t code, const char *fmt, ...)
 {
     char text[0x8000];
     va_list argptr;

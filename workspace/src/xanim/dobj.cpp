@@ -257,7 +257,7 @@ void DObjCreateDuplicateParts(DObj_s *obj)
 
 					index = boneIndex + localBoneIndex;
 					duplicateParts[len] = index + 1;
-					duplicatePartBits[index >> 5] |= 1 << (index & 0x1F);
+					duplicatePartBits[index >> 5] |= 1u << (index & 0x1F);
 #line 306
 					assert(duplicateParts[len]);
 					duplicateParts[++len] = parentIndex + 1;
@@ -458,67 +458,64 @@ void DObjCompleteHierarchyBits(DObj_s *obj, int *partBits)
 #line 507
 		assert(j != numModels);
 	}
-	model = &obj->models[j];
 	parentList = parts->hierarchy->parentList;
 
 	while ( 1 )
 	{
-		while ( 1 )
+		localBoneIndex = boneIndex - startIndex[j];
+
+		if ( localBoneIndex < 0 )
 		{
-			localBoneIndex = boneIndex - startIndex[j];
+			if ( --j < 0 )
+				return;
 
-			if ( localBoneIndex < 0 )
-				break;
-
-			if ( partBits[boneIndex >> 5] & (1 << (boneIndex & 0x1F)) )
-			{
-				if ( !(duplicatePartBits[boneIndex >> 5] & (1 << (boneIndex & 0x1F))) )
-				{
-					newBoneIndex = localBoneIndex - parts->numRootBones;
-
-					if ( newBoneIndex < 0 )
-					{
-						newBoneIndex = obj->modelParents[j];
-
-						if ( newBoneIndex == 255 )
-						{
-							--boneIndex;
-							continue;
-						}
-					}
-					else
-					{
-						newBoneIndex = boneIndex - parentList[newBoneIndex];
-					}
-				}
-				else
-				{
-					for ( pos = duplicateParts; ; pos += 2 )
-					{
-#line 558
-						assert(*pos);
-
-						if ( boneIndex == *pos - 1 )
-							break;
-					}
-
-					newBoneIndex = pos[1] - 1;
-				}
-
-#line 568
-				assert((unsigned)newBoneIndex < obj->numBones);
-				partBits[newBoneIndex >> 5] |= 1 << (newBoneIndex & 0x1F);
-			}
-
-			--boneIndex;
+			parts = obj->models[j]->parts;
+			parentList = parts->hierarchy->parentList;
+			continue;
 		}
 
-		if ( --j < 0 )
-			return;
+		if ( !(partBits[boneIndex >> 5] & (1 << (boneIndex & 0x1F))) )
+		{
+			--boneIndex;
+			continue;
+		}
 
-		--model;
-		parts = (*model)->parts;
-		parentList = parts->hierarchy->parentList;
+		if ( !(duplicatePartBits[boneIndex >> 5] & (1 << (boneIndex & 0x1F))) )
+		{
+			newBoneIndex = localBoneIndex - parts->numRootBones;
+
+			if ( newBoneIndex >= 0 )
+			{
+				newBoneIndex = boneIndex - parentList[newBoneIndex];
+			}
+			else
+			{
+				newBoneIndex = obj->modelParents[j];
+
+				if ( newBoneIndex == 255 )
+				{
+					--boneIndex;
+					continue;
+				}
+			}
+		}
+		else
+		{
+			for ( pos = duplicateParts; ; pos += 2 )
+			{
+#line 558
+				assert(*pos);
+				if ( boneIndex == *pos - 1 )
+					break;
+			}
+
+			newBoneIndex = pos[1] - 1;
+		}
+
+#line 568
+		assert((unsigned)newBoneIndex < obj->numBones);
+		partBits[newBoneIndex >> 5] |= 1 << (newBoneIndex & 0x1F);
+		--boneIndex;
 	}
 }
 
@@ -977,6 +974,8 @@ void DObjCreate(DObjModel_s *dobjModels, unsigned int numModels, XAnimTree_s *tr
 	unsigned int name;
 	const char *parentName;
 	XModel *model;
+	byte *modelParents;
+	byte *matOffset;
 
 #line 1025
 	assert(dobjModels);
@@ -999,17 +998,21 @@ void DObjCreate(DObjModel_s *dobjModels, unsigned int numModels, XAnimTree_s *tr
 
 	newNumModels = 0;
 	boneIndex = 0;
-
-	for ( newNumModels = 0; (unsigned int)newNumModels < numModels; ++newNumModels, ++dobjModels )
+	if ( (unsigned int)newNumModels < numModels )
 	{
-		model = dobjModels->model;
+	matOffset = obj->matOffset;
+	modelParents = obj->modelParents;
+
+	for ( ; (unsigned int)newNumModels < numModels; ++newNumModels )
+	{
+		model = dobjModels[newNumModels].model;
 
 		obj->models[newNumModels] = model;
-		obj->matOffset[newNumModels] = boneIndex;
-		obj->modelParents[newNumModels] = UNDEFINED_PART;
+		matOffset[newNumModels] = boneIndex;
+		modelParents[newNumModels] = UNDEFINED_PART;
 
-		if ( dobjModels->ignoreCollision )
-			obj->ignoreCollision |= 1 << newNumModels;
+		if ( dobjModels[newNumModels].ignoreCollision )
+			obj->ignoreCollision |= (byte)(1 << newNumModels);
 
 		if ( newNumModels )
 		{
@@ -1019,7 +1022,7 @@ void DObjCreate(DObjModel_s *dobjModels, unsigned int numModels, XAnimTree_s *tr
 #line 1065
 			assert(numBones < DOBJ_MAX_PARTS);
 
-			parentName = dobjModels->boneName;
+			parentName = dobjModels[newNumModels].boneName;
 
 			if ( parentName && parentName[0] )
 			{
@@ -1033,7 +1036,7 @@ void DObjCreate(DObjModel_s *dobjModels, unsigned int numModels, XAnimTree_s *tr
 
 						if ( index >= 0 )
 						{
-							obj->modelParents[newNumModels] = obj->matOffset[j] + index;
+							modelParents[newNumModels] = obj->matOffset[j] + index;
 							goto setmodel;
 						}
 					}
@@ -1041,7 +1044,7 @@ void DObjCreate(DObjModel_s *dobjModels, unsigned int numModels, XAnimTree_s *tr
 
 				Com_Printf("WARNING: Part '%s' not found in model '%s' or any of its descendants\n", parentName, obj->models[0]->name);
 #line 1086
-				assert(obj->modelParents[newNumModels] == UNDEFINED_PART);
+				assertText(modelParents[newNumModels] == UNDEFINED_PART, "obj->modelParents[newNumModels] == UNDEFINED_PART");
 			}
 		}
 setmodel:
@@ -1057,6 +1060,7 @@ setmodel:
 
 			boneIndex = totalBones;
 		}
+	}
 	}
 
 #line 1103

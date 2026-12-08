@@ -103,7 +103,7 @@ struct brushDef_t
 
 // from entity.cpp
 char *ValueForKey(epair_t *&e, const char *key);
-int FUN_0047d980(const char *expr, const char *file, int line, int type, int skip);
+extern "C" int FUN_0047d980(const char *expr, const char *file, int line, int type, int skip);
 #define map_assert2(expr)  { static bool s_assertDisable; if (!(expr) && !s_assertDisable) { switch (FUN_0047d980(#expr, __FILE__, __LINE__, 1, 1)) { case 0: DebugBreak(); break; case 2: s_assertDisable = true; break; } } }
 #define ECLASS_PREFAB 0x10
 void FUN_00464c20(entityInst_t *inst);

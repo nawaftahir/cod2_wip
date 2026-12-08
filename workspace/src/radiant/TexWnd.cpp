@@ -71,7 +71,7 @@ struct RadMtlInfo {
 };
 
 struct qtexture_s {
-    void *mtl;                  // +0x00
+    void *handle;               // +0x00
     const char *name;           // +0x04
     unsigned char inuse;        // +0x08
     char field_09;
@@ -194,7 +194,7 @@ qtexture_s *FUN_004406c0(char *name, void *handle, RadMtlInfo *mtlInfo)
 #line 154
     assert(newRadMat);
     memset(newRadMat, 0, sizeof(*newRadMat));
-    newRadMat->mtl = handle;
+    newRadMat->handle = handle;
     newRadMat->name = FUN_0046cb10(name);
     newRadMat->inuse = 1;
     newRadMat->field_0a = mtlInfo->field_15;
@@ -237,8 +237,8 @@ qtexture_s *__fastcall FUN_00440840(char *name)
         if (!_stricmp(lowercaseName, q->name))
         {
             q->inuse = 1;
-            if (!q->mtl)
-                q->mtl = re.field_10(lowercaseName, 3, 0);
+            if (!q->handle)
+                q->handle = re.field_10(lowercaseName, 3, 0);
             return q;
         }
     }
@@ -825,8 +825,8 @@ void FUN_00442140(int pos);
 // 0x00441a40 (517 B), extra in eax, tex on the stack
 void FUN_00441a40(TexExtra *extra, TexDef *tex)
 {
-    if (!tex->radMat->mtl)
-        tex->radMat->mtl = re.field_10(tex->radMat->name, 3, 0);
+    if (!tex->radMat->handle)
+        tex->radMat->handle = re.field_10(tex->radMat->name, 3, 0);
     dword_01128da8 = *tex;
     if (extra)
     {
@@ -1090,45 +1090,39 @@ void FUN_00442300()
 #line 1045
         assert(iter.radMat);
         int y = iter.field_0c - dword_01128da0;
-        if (y >= -(iter.field_24 + iter.field_1c) && y < dword_01128d9c)
+        if (y >= -(iter.field_1c + iter.field_24) && y < dword_01128d9c)
         {
-            if (!iter.radMat->mtl)
+            if (!iter.radMat->handle)
             {
                 qtexture_s *rv = FUN_00440840((char *)iter.radMat->name);
 #line 1055
                 assert(rv == iter.radMat);
 #line 1056
-                assert(iter.radMat->mtl);
+                assert(iter.radMat->handle);
             }
-            float drawX = (float)iter.field_08;
-            float drawY = (float)(y + iter.field_24);
-            re.field_98(drawX, drawY, (float)iter.field_18, (float)iter.field_1c, 0.0f, 0.0f, 1.0f, 1.0f,
-                        colorWhite, iter.radMat->mtl);
+            int top = y + iter.field_24;
+            re.field_98((float)iter.field_08, (float)top, (float)iter.field_18, (float)iter.field_1c, 0.0f, 0.0f, 1.0f, 1.0f,
+                        colorWhite, iter.radMat->handle);
             if (!_stricmp(dword_01128da8.radMat->name, iter.radMat->name))
             {
                 int x0 = iter.field_08 - 1;
-                int y0 = y + iter.field_24 - 1;
                 int x1 = x0 + iter.field_18 + 2;
+                int y0 = top - 1;
                 int y1 = y0 + iter.field_1c + 2;
                 unsigned char color[4];
                 re.ColorToBytes(dword_011297a8, color);
                 TexLineVert v[8];
-                v[0].x = (float)x0; v[0].y = (float)y0;
-                v[1].x = (float)x1; v[1].y = (float)y0;
-                v[2].x = (float)x1; v[2].y = (float)y0;
-                v[3].x = (float)x1; v[3].y = (float)y1;
-                v[4].x = (float)x1; v[4].y = (float)y1;
-                v[5].x = (float)x0; v[5].y = (float)y1;
-                v[6].x = (float)x0; v[6].y = (float)y1;
-                v[7].x = (float)x0; v[7].y = (float)y0;
-                for (int i = 0; i < 8; i++)
-                {
-                    v[i].z = 0.0f;
-                    *(unsigned *)v[i].color = *(unsigned *)color;
-                }
+                v[0].x = (float)x0; v[0].y = (float)y0; v[0].z = 0.0f; *(unsigned *)v[0].color = *(unsigned *)color;
+                v[2].x = (float)x1; v[2].y = (float)y0; v[2].z = 0.0f; *(unsigned *)v[2].color = *(unsigned *)color;
+                v[4].x = (float)x1; v[4].y = (float)y1; v[4].z = 0.0f; *(unsigned *)v[4].color = *(unsigned *)color;
+                v[6].x = (float)x0; v[6].y = (float)y1; v[6].z = 0.0f; *(unsigned *)v[6].color = *(unsigned *)color;
+                v[1] = v[2];
+                v[3] = v[4];
+                v[5] = v[6];
+                v[7] = v[0];
                 re.AddLines(4, 1, v);
             }
-            re.field_118(iter.radMat->name, 0x7fffffff, ctx, drawX, drawY, 1.0f, 1.0f, dword_01129788, 0);
+            re.field_118(iter.radMat->name, 0x7fffffff, ctx, (float)iter.field_08, (float)top, 1.0f, 1.0f, dword_01129788, 0);
         }
     }
     dword_01128da4 = iter.field_20 + iter.field_0c;

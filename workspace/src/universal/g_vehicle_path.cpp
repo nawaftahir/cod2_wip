@@ -120,7 +120,7 @@ float DAT_0124b648[3];
 int R_Add3DLine(GfxPointVertex *verts, const float *p1, const float *p2, const void *color, int width, int vertCount, int maxVertCount);
 int FUN_004939a0(vp_pos_t *pos, int stopNode);
 vp_pos_t *FUN_00493850(vp_pos_t *pos, short nodeIdx);
-void Com_Printf(const char *fmt, ...);
+extern "C" void Com_Printf(const char *fmt, ...);
 float LerpAngle(float from, float to, float frac);
 
 #define vp_assert0(expr)  { static bool s_assertDisable; if (!(expr) && !s_assertDisable) { switch (FUN_0047d980(#expr, __FILE__, __LINE__, 0, 1)) { case 0: DebugBreak(); break; case 2: s_assertDisable = true; break; } } }
@@ -752,15 +752,16 @@ void FUN_00492f80(const vp_pos_t *start)
 	cur = *start;
 	DAT_0059273c = 1;
 
-	do
+	while ( !done )
 	{
 		if ( ++steps > 50000 )
 		{
 			Com_Printf("WARNING: Invalid vehicle path.  Possible infinite loop\n");
 			return;
 		}
-		if ( prev.nodeIdx != start->nodeIdx )
-			stopNode = start->nodeIdx;
+		int node = start->nodeIdx;
+		if ( prev.nodeIdx != (short)node )
+			stopNode = node;
 
 		prev = cur;
 		int hitStop = FUN_004939a0(&cur, stopNode);
@@ -778,7 +779,7 @@ void FUN_00492f80(const vp_pos_t *start)
 			elapsed += 50;
 		}
 	}
-	while ( !done );
+
 }
 
 void FUN_004930b0()
