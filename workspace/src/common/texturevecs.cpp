@@ -76,8 +76,8 @@ void SinCosDegrees(float angle, float *s, float *c);
 
 
 
-void FUN_0043fbc0(vec2_t outSize, vec4_t texMat[2], const vec3_t normal, float planeDist,
-                  vec2_t outShift, float *outRotate, float *outCrossterm)
+void FUN_0043fbc0(vec4_t texMat[2], const vec3_t normal, float planeDist,
+                  vec2_t outSize, vec2_t outShift, float *outRotate, float *outCrossterm)
 {
     vec3_t pvecs[2];
     int s, t;

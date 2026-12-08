@@ -1900,6 +1900,7 @@ addr	size	source	symbol	name	tag
 0x0045f010	96	src/radiant/brush.cpp	?FUN_0045f010@@YAXPAUface_t@@PAUbrushdef_t@@@Z	FUN_0045f010	SUPPORTED
 0x0045f070	219	src/radiant/brush.cpp	?FUN_0045f070@@YAXPAUbrushdef_t@@@Z	FUN_0045f070	SUPPORTED
 0x0045f150	229	src/radiant/brush.cpp	?FUN_0045f150@@YAXPAUbrushdef_t@@@Z	FUN_0045f150	UNNAMED
+0x0045f340	855	src/radiant/brush.cpp	?FUN_0045f340@@YAXPAUbrush_t@@QAY02M_NHM2PAM@Z	FUN_0045f340	UNNAMED
 0x0045f6a0	116	src/radiant/brush.cpp	?FUN_0045f6a0@@YAXPAUbrush_t@@PAM@Z	FUN_0045f6a0	UNNAMED
 0x0045f720	132	src/radiant/brush.cpp	?FUN_0045f720@@YAXPAUbrush_t@@@Z	FUN_0045f720	UNNAMED
 0x0045f7b0	34	src/radiant/brush.cpp	?FUN_0045f7b0@@YAXXZ	FUN_0045f7b0	HYPOTHESIS
@@ -2117,6 +2118,7 @@ addr	size	source	symbol	name	tag
 0x0046e930	346	src/radiant/select.cpp	?FUN_0046e930@@YAPAUfaceInst_t@@PBM0HPAUbrush_t@@PAM2@Z	FUN_0046e930	UNNAMED
 0x0046ea90	513	src/radiant/select.cpp	?FUN_0046ea90@@YAXPBM0HPAUtrace_t@@PAUbrush_t@@@Z	FUN_0046ea90	UNNAMED
 0x0046eca0	609	src/radiant/select.cpp	?FUN_0046eca0@@YA?AUtrace_t@@PBM0H@Z	FUN_0046eca0	UNNAMED
+0x0046ef10	414	src/radiant/select.cpp	?FUN_0046ef10@@YA?AUtrace_t@@PBM0H@Z	FUN_0046ef10	UNNAMED
 0x0046f0b0	522	src/radiant/select.cpp	?FUN_0046f0b0@@YAXPAUbrush_t@@_N11@Z	Select_Brush	SUPPORTED
 0x0046f2c0	367	src/radiant/select.cpp	?FUN_0046f2c0@@YAXPAUbrush_t@@@Z	FUN_0046f2c0	SUPPORTED
 0x0046f430	188	src/radiant/select.cpp	?FUN_0046f430@@YAXPAUbrush_t@@@Z	FUN_0046f430	SUPPORTED
@@ -2131,6 +2133,7 @@ addr	size	source	symbol	name	tag
 0x00470ab0	328	src/radiant/select.cpp	?FUN_00470ab0@@YAXQAM0@Z	FUN_00470ab0	UNNAMED
 0x00470c00	69	src/radiant/select.cpp	?FUN_00470c00@@YAXQAM@Z	FUN_00470c00	SUPPORTED
 0x00470c50	140	src/radiant/select.cpp	?FUN_00470c50@@YAXPAM@Z	FUN_00470c50	SUPPORTED
+0x00470ce0	65	src/radiant/select.cpp	?FUN_00470ce0@@YAXPAM0_NHM1@Z	FUN_00470ce0	UNNAMED
 0x00470d30	78	src/radiant/select.cpp	?FUN_00470d30@@YAXH@Z	FUN_00470d30	SUPPORTED
 0x00470d80	359	src/radiant/select.cpp	?FUN_00470d80@@YAXMMM@Z	FUN_00470d80	UNNAMED
 0x00470ff0	358	src/radiant/select.cpp	?FUN_00470ff0@@YAXXZ	FUN_00470ff0	SUPPORTED

@@ -1016,7 +1016,7 @@ void FUN_0046fb30()
     g_nUpdateBits = -1;
 }
 void FUN_00470c00(float mid[3]);
-void FUN_0045f340(brush_t *b, float *matrix, bool a, int c, float d, bool flip, float *origin);
+void FUN_0045f340(brush_t *b, vec3_t matrix[3], bool a, int c, float d, bool flip, float *origin);
 void FUN_00470c50(float *mid);
 struct patchMesh_t; void FUN_0042f840(patchMesh_t *p, const float *center, const float *scale, bool bRebuild);
 void SetupVertexSelection();
@@ -1077,7 +1077,7 @@ void FUN_00470c50(float *mid)
 void FUN_00470ce0(float *origin, float *matrix, bool bSnap, int nAxis, float fDeg, bool bFlip)
 {
     for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
-        FUN_0045f340(b, matrix, bSnap, nAxis, fDeg, bFlip, origin);
+        FUN_0045f340(b, (vec3_t *)matrix, bSnap, nAxis, fDeg, bFlip, origin);
 }
 
 // mirror the selection about one axis through its middle
