@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include <math.h>
+#include "../universal/com_math.h"
 #include <stdio.h>
 #include "../universal/assertive.h"
 
@@ -18,14 +19,14 @@ extern z_t z;
 struct GfxPointVertex
 {
 	float xyz[3];
-	unsigned color;
+	unsigned char color[4];
 };
 
 struct ZEclass { unsigned char pad_00[0x24]; float color[4]; };
 struct ZEntityDef { unsigned char pad_00[0x08]; void *owner; unsigned char pad_0c[0x44]; ZEclass *eclass; };
 struct ZEntity { unsigned char pad_00[0x08]; ZEntityDef *def; };
 struct brushdef_t { unsigned char pad_00[0x08]; void *owner; unsigned char pad_0c[0x14]; float mins[3]; float maxs[3]; };
-struct brush_t { brush_t *prev; brush_t *next; ZEntity *owner; unsigned char pad_0c[0x0c]; brushdef_t *def; };
+struct brush_t { brush_t *prev; brush_t *next; ZEntity *owner; unsigned char pad_0c[0x08]; brushdef_t *def; };
 class CPrefsDlg { public: unsigned char pad_00[0x2b0]; int m_nMouseButtons; };
 class CCamWnd { public: unsigned char pad_00[0x68]; float field_68; };
 class CMainFrame { public: unsigned char pad_00[0x78c]; CCamWnd *m_pCamWnd; };
@@ -69,6 +70,8 @@ extern qeglobals_t g_qeglobals;
 #define QE_ORIENT (*(orientation_t *)((char *)&g_qeglobals + 0x6cc3c))
 extern int g_zAxisInit;
 
+#define assert1(expr)  { static bool s_assertDisable; if (!(expr) && !s_assertDisable) { switch (FUN_0047d980(#expr, __FILE__, __LINE__, 1, 1)) { case 0: DebugBreak(); break; case 2: s_assertDisable = true; break; } } }
+#define ARRAY_COUNT(a) (sizeof(a) / sizeof(a[0]))
 void Sys_GetCursorPos(int *x, int *y);
 void Drag_Begin(int x, int y, int buttons, const float *xaxis, const float *yaxis, const float *origin, const float *dir,
                 void (*pfnDragRect)(int, int, int, int, float *));
@@ -93,17 +96,13 @@ void Z_Init(void)
 // 0x0047aed0: pick ray for a z view drag at window row y
 void FUN_0047aed0(int y, float *origin, float *dir)
 {
-	origin[0] = z.origin[0];
-	origin[1] = z.origin[1];
-	origin[2] = z.origin[2];
-	origin[2] = (float)(y - z.height / 2) / z.scale + origin[2];
+	VectorCopy(z.origin, origin);
+	origin[2] += (y - z.height / 2) / z.scale;
 	origin[1] = -262144.0f;
 	brush_t *b = selected_brushes.next;
 	if (b != &selected_brushes)
-		origin[0] = (b->def->maxs[0] + b->def->mins[0]) * 0.5f;
-	dir[0] = 0;
-	dir[1] = 1;
-	dir[2] = 0;
+		origin[0] = (b->def->mins[0] + b->def->maxs[0]) * 0.5f;
+	VectorSet(dir, 0, 1, 0);
 }
 
 // 0x0047af50
@@ -188,69 +187,59 @@ void Z_DrawGrid(void)
 	GfxPointVertex verts[0x552];
 	char text[32];
 	unsigned color;
+	vec3_t start, end;
+	float zz;
 
-	int w = (int)((float)z.width * 0.5f / z.scale);
-	int h = (int)((float)z.height * 0.5f / z.scale);
-	float zb = z.origin[2] - (float)h;
-	if (!(zb >= region_mins[2]))
+	int w = (int)(z.width * 0.5f / z.scale);
+	int h = (int)(z.height * 0.5f / z.scale);
+	float zb = z.origin[2] - h;
+	if (zb < region_mins[2])
 		zb = region_mins[2];
-	zb = (float)floor(zb / 64.0f) * 64.0f;
-	float zt = (float)h + z.origin[2];
-	if (!(zt <= region_maxs[2]))
+	zb = floorf(zb / 64) * 64;
+	float zt = z.origin[2] + h;
+	if (zt > region_maxs[2])
 		zt = region_maxs[2];
-	zt = (float)ceil(zt / 64.0f) * 64.0f;
+	zt = ceilf(zt / 64) * 64;
 
 	re.ColorToBytes(g_colorGridMajor, &color);
-	float p0[3] = {0, zb, 0};
-	float p1[3] = {0, zt, 0};
-	OrientationPosToWorld(&QE_ORIENT, p0, verts[0].xyz);
-	OrientationPosToWorld(&QE_ORIENT, p1, verts[1].xyz);
-	verts[0].color = color;
-	verts[1].color = color;
-	int count = 2;
-	for (float zg = zb; zg < zt; zg += 64.0f)
+	VectorSet(start, 0, zb, 0);
+	VectorSet(end, 0, zt, 0);
+	OrientationPosToWorld(&QE_ORIENT, start, verts[0].xyz);
+	OrientationPosToWorld(&QE_ORIENT, end, verts[1].xyz);
+	*(unsigned *)verts[0].color = color;
+	*(unsigned *)verts[1].color = color;
+	int vertCount = 2;
+	for (zz = zb; zz < zt; zz += 64)
 	{
-		p0[0] = (float)-w;
-		p0[1] = zg;
-		p0[2] = 0;
-		p1[0] = (float)w;
-		p1[1] = zg;
-		p1[2] = 0;
-		count = R_Add3DLine(verts, p0, p1, &color, 1, count, 0x552);
+		VectorSet(start, -w, zz, 0);
+		VectorSet(end, w, zz, 0);
+		vertCount = R_Add3DLine(verts, start, end, &color, 1, vertCount, 0x552);
 	}
 
-	if (d_showgrid)
+	if (d_showgrid && d_gridsize * z.scale >= 4 && !Vector4Compare(g_colorGridMinor, g_colorGridBack))
 	{
-		if (!((float)d_gridsize * z.scale < 4.0f)
-			&& (g_colorGridMinor[0] != g_colorGridBack[0] || g_colorGridMinor[1] != g_colorGridBack[1]
-				|| g_colorGridMinor[2] != g_colorGridBack[2]))
+		re.ColorToBytes(g_colorGridMinor, &color);
+		for (zz = zb; zz < zt; zz += d_gridsize)
 		{
-			re.ColorToBytes(g_colorGridMinor, &color);
-			for (float zg = zb; zg < zt; zg += (float)d_gridsize)
+			if ((int)zz & 63)
 			{
-				if (((int)zg & 63) != 0)
-				{
-					p0[0] = (float)-w;
-					p0[1] = zg;
-					p0[2] = 0;
-					p1[0] = (float)w;
-					p1[1] = zg;
-					p1[2] = 0;
-					count = R_Add3DLine(verts, p0, p1, &color, 1, count, 0x552);
-				}
+				VectorSet(start, -w, zz, 0);
+				VectorSet(end, w, zz, 0);
+				vertCount = R_Add3DLine(verts, start, end, &color, 1, vertCount, 0x552);
 			}
 		}
 	}
-	if (count)
-		re.AddLines(count / 2, 1, verts);
+	if (vertCount)
+		re.AddLines(vertCount / 2, 1, verts);
 
-	float pos[3] = {(float)(1 - w), 0, 0};
-	float right[3] = {1.0f / z.scale, 0, 0};
-	float up[3] = {0, -1.0f / z.scale, 0};
-	for (float zg = zb; zg < zt; zg += 64.0f)
+	vec3_t pos, right, up;
+	VectorSet(pos, 1 - w, 0, 0);
+	VectorSet(right, 1.0f / z.scale, 0, 0);
+	VectorSet(up, 0, -1.0f / z.scale, 0);
+	for (zz = zb; zz < zt; zz += 64)
 	{
-		sprintf(text, "%i", (int)zg);
-		pos[1] = zg;
+		sprintf(text, "%i", (int)zz);
+		pos[1] = zz;
 		re.DrawText(text, g_font, pos, right, up, g_colorGridText);
 	}
 }
@@ -260,153 +249,133 @@ void ZDrawCameraIcon(void)
 {
 	GfxPointVertex verts[16];
 	unsigned color;
-	float p0[3], p1[3];
+	float x = 0.0f;
 	int xCam = z.width / 4;
 	float y = g_pParentWnd->m_pCamWnd->field_68;
-	float xc = (float)xCam;
-	float nx = -xc;
 
 	re.ColorToBytes(g_colorCamera, &color);
-	p0[2] = 0;
-	p1[2] = 0;
-	p0[0] = nx; p0[1] = y; p1[0] = 0; p1[1] = y + 8.0f;
-	int n = 0;
-	n = R_Add3DLine(verts, p0, p1, &color, 1, n, 16);
-	p0[0] = xc; p0[1] = y; p1[0] = 0; p1[1] = y + 8.0f;
-	n = R_Add3DLine(verts, p0, p1, &color, 1, n, 16);
-	p0[0] = xc; p0[1] = y; p1[0] = 0; p1[1] = y - 8.0f;
-	n = R_Add3DLine(verts, p0, p1, &color, 1, n, 16);
-	p0[0] = nx; p0[1] = y; p1[0] = 0; p1[1] = y - 8.0f;
-	n = R_Add3DLine(verts, p0, p1, &color, 1, n, 16);
-	p0[0] = nx; p0[1] = y; p1[0] = xc; p1[1] = y;
-	n = R_Add3DLine(verts, p0, p1, &color, 1, n, 16);
-	p0[0] = xc; p0[1] = y; p1[0] = xc; p1[1] = y - 48.0f;
-	n = R_Add3DLine(verts, p0, p1, &color, 1, n, 16);
-	p0[0] = nx; p0[1] = y - 48.0f; p1[0] = xc; p1[1] = y - 48.0f;
-	n = R_Add3DLine(verts, p0, p1, &color, 1, n, 16);
-	p0[0] = nx; p0[1] = y - 48.0f; p1[0] = nx; p1[1] = y;
-	n = R_Add3DLine(verts, p0, p1, &color, 1, n, 16);
-	assert(n == 16);
-	if (n)
-		re.AddLines(n / 2, 1, verts);
+	int vertCount = 0;
+	vertCount = FUN_0040bf80(x - xCam, y, x, y + 8, &color, 1, vertCount, 16, verts);
+	vertCount = FUN_0040bf80(x + xCam, y, x, y + 8, &color, 1, vertCount, 16, verts);
+	vertCount = FUN_0040bf80(x + xCam, y, x, y - 8, &color, 1, vertCount, 16, verts);
+	vertCount = FUN_0040bf80(x - xCam, y, x, y - 8, &color, 1, vertCount, 16, verts);
+	vertCount = FUN_0040bf80(x - xCam, y, x + xCam, y, &color, 1, vertCount, 16, verts);
+	vertCount = FUN_0040bf80(x + xCam, y, x + xCam, y - 48, &color, 1, vertCount, 16, verts);
+	vertCount = FUN_0040bf80(x - xCam, y - 48, x + xCam, y - 48, &color, 1, vertCount, 16, verts);
+	vertCount = FUN_0040bf80(x - xCam, y - 48, x - xCam, y, &color, 1, vertCount, 16, verts);
+#line 278
+	assert1( vertCount == ARRAY_COUNT( verts ) );
+	if (vertCount)
+		re.AddLines(vertCount / 2, 1, verts);
 }
 
 // 0x0047ba90
 void Z_Draw(void)
 {
-	GfxPointVertex verts[0x552];
-	GfxPointVertex boxVerts[0x552];
-	unsigned color;
-	unsigned cameraColor;
-	float origin[3];
-	float axis[9];
-	float lo[3], hi[3], dirUp[3], dirDown[3];
-	float tTop, tBottom;
-	float lightColor[4];
-	int xCam = z.height / 3;
-	int linesCount = 0;
-	int boxCount = 0;
+	GfxPointVertex lineVerts[681];
+	GfxPointVertex boxVerts[681];
+	brush_t *brush;
+	unsigned color, lineColor;
+	float top, bottom;
+	vec4_t brushColor;
+	vec3_t orgTop, orgBottom, dirDown, dirUp;
+	vec3_t origin;
+	float axis[3][3];
 
-	if (!active_brushes.prev)
+	int w = z.width / 3;
+	if (!active_brushes.next)
 		return;
-	origin[0] = 0;
-	origin[1] = 0;
-	origin[2] = z.origin[2];
-	axis[0] = 0; axis[1] = 0; axis[2] = 1.0f;
-	axis[3] = -1.0f; axis[4] = 0; axis[5] = 0;
-	axis[6] = 0; axis[7] = 1.0f; axis[8] = 0;
-	re.SetupZ(origin, axis, z.scale);
+
+	VectorSet(origin, 0, z.origin[2], 0);
+	VectorSet(axis[0], 0, 0, 1);
+	VectorSet(axis[1], -1, 0, 0);
+	VectorSet(axis[2], 0, 1, 0);
+	re.SetupZ(origin, axis[0], z.scale);
 	Z_DrawGrid();
 
-	dirUp[0] = 0; dirUp[1] = 0; dirUp[2] = 1.0f;
-	dirDown[0] = 0; dirDown[1] = 0; dirDown[2] = -1.0f;
-	lo[0] = z.origin[0]; lo[1] = z.origin[1]; lo[2] = -131072.0f;
-	hi[0] = z.origin[0]; hi[1] = z.origin[1]; hi[2] = 131072.0f;
-	re.ColorToBytes(g_colorBrushes, &color);
-	int width = (int)((float)(xCam * 2) * z.scale);
+	VectorSet(dirUp, 0, 0, 1);
+	VectorSet(dirDown, 0, 0, -1);
+	VectorCopy(z.origin, orgTop);
+	orgTop[2] = 131072.0f;
+	VectorCopy(z.origin, orgBottom);
+	orgBottom[2] = -131072.0f;
 
-	for (brush_t *b = active_brushes.prev; b != &active_brushes; b = b->next)
+	re.ColorToBytes(g_colorBrushes, &color);
+	int boxCount = 0;
+	int width = (int)(w * 2 * z.scale);
+	int lineCount = 0;
+	for (brush = active_brushes.next; brush != &active_brushes; brush = brush->next)
 	{
-		brushdef_t *def = b->def;
-		if (def->mins[0] < z.origin[0] && def->maxs[0] > z.origin[0]
-			&& def->mins[1] < z.origin[1] && def->maxs[1] > z.origin[1])
-		{
-			if (FUN_00458fa0(hi, dirDown, b, &tTop, NULL))
-			{
-				tTop = 131072.0f - tTop;
-				if (FUN_00458fa0(lo, dirUp, b, &tBottom, NULL))
-				{
-					tBottom = tBottom - 131072.0f;
-					assert(b->owner);
-					assert(b->owner->def);
-					assert(b->owner->def == b->def->owner);
-					assert(b->owner->def->eclass);
-					lightColor[0] = b->owner->def->eclass->color[0];
-					lightColor[1] = b->owner->def->eclass->color[1];
-					lightColor[2] = b->owner->def->eclass->color[2];
-					lightColor[3] = b->owner->def->eclass->color[3];
-					FUN_0045d090(b->def, lightColor, lightColor);
-					re.ColorToBytes(lightColor, &color);
-					linesCount = FUN_0040bf80(0, tBottom, 0, tTop, &color, width, linesCount, 0x552, verts);
-					float fx = (float)xCam;
-					float nx = (float)-xCam;
-					boxCount = FUN_0040bf80(nx, tBottom, fx, tBottom, &color, 1, boxCount, 0x552, boxVerts);
-					boxCount = FUN_0040bf80(fx, tBottom, fx, tTop, &color, 1, boxCount, 0x552, boxVerts);
-					boxCount = FUN_0040bf80(fx, tTop, nx, tTop, &color, 1, boxCount, 0x552, boxVerts);
-					boxCount = FUN_0040bf80(nx, tTop, nx, tBottom, &color, 1, boxCount, 0x552, boxVerts);
-				}
-			}
-		}
+		if (brush->def->mins[0] >= z.origin[0] || brush->def->maxs[0] <= z.origin[0]
+			|| brush->def->mins[1] >= z.origin[1] || brush->def->maxs[1] <= z.origin[1])
+			continue;
+		if (!FUN_00458fa0(orgTop, dirDown, brush, &top, NULL))
+			continue;
+		top = 131072.0f - top;
+		if (!FUN_00458fa0(orgBottom, dirUp, brush, &bottom, NULL))
+			continue;
+		bottom = bottom - 131072.0f;
+#line 350
+		assert( brush->owner );
+		assert( brush->owner->def );
+		assert( brush->owner->def == brush->def->owner );
+		assert( brush->owner->def->eclass );
+		brushColor[0] = brush->owner->def->eclass->color[0];
+		brushColor[1] = brush->owner->def->eclass->color[1];
+		brushColor[2] = brush->owner->def->eclass->color[2];
+		brushColor[3] = brush->owner->def->eclass->color[3];
+		FUN_0045d090(brush->def, brushColor, brushColor);
+		re.ColorToBytes(brushColor, &lineColor);
+		lineCount = FUN_0040bf80(0, bottom, 0, top, &lineColor, width, lineCount, 681, lineVerts);
+		boxCount = FUN_0040bf80(-w, bottom, w, bottom, &color, 1, boxCount, 681, boxVerts);
+		boxCount = FUN_0040bf80(w, bottom, w, top, &color, 1, boxCount, 681, boxVerts);
+		boxCount = FUN_0040bf80(w, top, -w, top, &color, 1, boxCount, 681, boxVerts);
+		boxCount = FUN_0040bf80(-w, top, -w, bottom, &color, 1, boxCount, 681, boxVerts);
 	}
-	if (linesCount)
-		re.AddLines(linesCount / 2, width, verts);
+	if (lineCount)
+		re.AddLines(lineCount / 2, width, lineVerts);
+	lineCount = 0;
 	if (boxCount)
 		re.AddLines(boxCount / 2, 1, boxVerts);
-
-	linesCount = 0;
 	boxCount = 0;
-	re.ColorToBytes(g_colorSelected, &cameraColor);
-	if (selected_brushes.prev != &selected_brushes)
+
+	re.ColorToBytes(g_colorSelected, &color);
+	for (brush = selected_brushes.next; brush != &selected_brushes; brush = brush->next)
 	{
-		for (brush_t *b = selected_brushes.prev; b != &selected_brushes; b = b->next)
+		if (brush->def->mins[0] < z.origin[0] && brush->def->maxs[0] > z.origin[0]
+			&& brush->def->mins[1] < z.origin[1] && brush->def->maxs[1] > z.origin[1])
 		{
-			brushdef_t *def = b->def;
-			if (def->mins[0] < z.origin[0] && def->maxs[0] > z.origin[0]
-				&& def->mins[1] < z.origin[1] && def->maxs[1] > z.origin[1])
+			if (FUN_00458fa0(orgTop, dirDown, brush, &top, NULL))
 			{
-				if (FUN_00458fa0(hi, dirDown, b, &tTop, NULL))
+				top = 131072.0f - top;
+				if (FUN_00458fa0(orgBottom, dirUp, brush, &bottom, NULL))
 				{
-					tTop = 131072.0f - tTop;
-					if (FUN_00458fa0(lo, dirUp, b, &tBottom, NULL))
-					{
-						tBottom = tBottom - 131072.0f;
-						assert(b->owner);
-						assert(b->owner->def);
-						assert(b->owner->def == b->def->owner);
-						assert(b->owner->def->eclass);
-						lightColor[0] = b->owner->def->eclass->color[0];
-						lightColor[1] = b->owner->def->eclass->color[1];
-						lightColor[2] = b->owner->def->eclass->color[2];
-						lightColor[3] = b->owner->def->eclass->color[3];
-						FUN_0045d090(b->def, lightColor, lightColor);
-						re.ColorToBytes(lightColor, &color);
-						linesCount = R_Add3DLine(verts, lo, hi, &color, width, linesCount, 0x552);
-					}
+				bottom -= 131072.0f;
+#line 382
+				assert( brush->owner );
+				assert( brush->owner->def );
+				assert( brush->owner->def == brush->def->owner );
+				assert( brush->owner->def->eclass );
+				brushColor[0] = brush->owner->def->eclass->color[0];
+				brushColor[1] = brush->owner->def->eclass->color[1];
+				brushColor[2] = brush->owner->def->eclass->color[2];
+				brushColor[3] = brush->owner->def->eclass->color[3];
+				FUN_0045d090(brush->def, brushColor, brushColor);
+				re.ColorToBytes(brushColor, &lineColor);
+				lineCount = FUN_0040bf80(0, bottom, 0, top, &lineColor, width, lineCount, 681, lineVerts);
 				}
 			}
-			float zLo = b->def->mins[2];
-			float zHi = b->def->maxs[2];
-			float fx = (float)xCam;
-			float nx = (float)-xCam;
-			boxCount = FUN_0040bf80(nx, zLo, fx, zLo, &cameraColor, 1, boxCount, 0x552, boxVerts);
-			boxCount = FUN_0040bf80(fx, zLo, fx, zHi, &cameraColor, 1, boxCount, 0x552, boxVerts);
-			boxCount = FUN_0040bf80(fx, zHi, nx, zHi, &cameraColor, 1, boxCount, 0x552, boxVerts);
-			boxCount = FUN_0040bf80(nx, zHi, nx, zLo, &cameraColor, 1, boxCount, 0x552, boxVerts);
 		}
-		if (linesCount)
-			re.AddLines(linesCount / 2, width, verts);
-		if (boxCount)
-			re.AddLines(boxCount / 2, 1, boxVerts);
+		top = brush->def->maxs[2];
+		bottom = brush->def->mins[2];
+		boxCount = FUN_0040bf80(-w, bottom, w, bottom, &color, 1, boxCount, 681, boxVerts);
+		boxCount = FUN_0040bf80(w, bottom, w, top, &color, 1, boxCount, 681, boxVerts);
+		boxCount = FUN_0040bf80(w, top, -w, top, &color, 1, boxCount, 681, boxVerts);
+		boxCount = FUN_0040bf80(-w, top, -w, bottom, &color, 1, boxCount, 681, boxVerts);
 	}
+	if (lineCount)
+		re.AddLines(lineCount / 2, width, lineVerts);
+	if (boxCount)
+		re.AddLines(boxCount / 2, 1, boxVerts);
 	ZDrawCameraIcon();
 }

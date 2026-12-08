@@ -2140,7 +2140,10 @@ addr	size	source	symbol	name	tag
 0x0047ad20	296	src/radiant/win_qe3.cpp	?FUN_0047ad20@@YA_NPBDAAV?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@1@Z	FUN_0047ad20	UNNAMED
 0x0047ae50	80	src/radiant/win_qe3.cpp	?Com_Error@@YAXW4errorParm_t@@PBDZZ	Com_Error	SUPPORTED
 0x0047aea0	41	src/radiant/z.cpp	?Z_Init@@YAXXZ	Z_Init	SUPPORTED
+0x0047aed0	128	src/radiant/z.cpp	?FUN_0047aed0@@YAXHPAM0@Z	FUN_0047aed0	UNNAMED
 0x0047b030	8	src/radiant/z.cpp	?Z_MouseUp@@YAXHHH@Z	Z_MouseUp	SUPPORTED
+0x0047b6c0	964	src/radiant/z.cpp	?ZDrawCameraIcon@@YAXXZ	ZDrawCameraIcon	SUPPORTED
+0x0047ba90	2626	src/radiant/z.cpp	?Z_Draw@@YAXXZ	Z_Draw	SUPPORTED
 0x0047c4e0	128	src/universal/assertive.cpp	_FixWindowsDesktop	FixWindowsDesktop	SUPPORTED
 0x0047c560	19	src/universal/assertive.cpp	_FUN_0047c560	FUN_0047c560	UNNAMED
 0x0047c580	12	src/universal/assertive.cpp	_FUN_0047c580	FUN_0047c580	UNNAMED
