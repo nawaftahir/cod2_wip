@@ -52,3 +52,14 @@ Added 12-09 (lane-c, Pmesh):
 - **Real arrays plus vector helpers** (`dir[2]` + VectorMA2, Vec3Avg) instead of scalars: 405bb0 42% to 83%, 4061f0 53% to exact. Holes in the frame = a small local index array (`ring[4]`, `quad[2][2]`).
 - `map->SetAt(k, v)` instead of `(*map)[k] = v` (41f910). Declare the pointer inside each branch, not before the `if` (418ec0). `memset` on int arrays instead of `= {0}` (41fb20 33% to 99%).
 - **Name every point**: `const float *a = ..., *b = ..., *c = ...;` then subtract (421500: 33% to 98%); naming only one of them gave 45%.
+- Small fixed loops: `do { } while (i < N)` stays rolled where a counted `for` unrolls (0x470d80). Closing brush lines (45a220, SetupVertexSelection, Sys_MarkMapModified, version++) are one inlined `FUN_004559f0(def, snap, markMap)`; with it the plain `for` in 0x426480 stays rolled too (32% to exact).
+- Inliner budget: each source loop in the caller makes later call sites hotter, loops inside an inlined callee do not. Call the real helper instead of writing its loop (0x4683e0, Texture_ClearInUse).
+- A caller that sets two register arguments in the wrong order: swap the callee's parameters (0x4379f0, 0x46e520).
+- Name the float: `float d = DotProduct(a, n); VectorMA(a, -d, n, a);` gives retail's store and reload (0x467be0).
+- Do not cache `b->owner->def` in a local, repeat the expression (0x4699b0).
+- **Exception frame in ours, none in retail** (or an extra `mov [ebp-4], -1`): a callee is non-throwing in retail because it has C linkage. `extern "C"` on the assert function 47d980, Com_Error and Com_Printf fixed 49ce70 and 49bed0. Look for more of these before fighting registers.
+- **Scratch register rotation** eax/ecx/edx follows source order: a shifted rotation = a statement in the wrong place (451230, 450d90).
+- **Vector pairs as arrays** (`vec3_t pts[2]`, `axis[2]`) fix swapped stack slots (44e4b0, 47b180, 450d90, 451230). `Vector4Set(out, p[0], p[1], p[2], 1)` instead of VectorCopy plus `[3] = 1` (44eb10 26% to 99%).
+- `push eax` after a call can be the out pointer still in eax, not a return value. `static_cast<qboolean>(a || b)` gives `mov eax, 1` (40c210).
+- **Globals as members of one `g_qeglobals` struct** fix load order (Drag_Begin). `unsigned char colors[4][4]` + Byte4Copy sits beside the /GS cookie (45bfc0). `winding_t` is `points[8]`.
+- Take the element into a local once (`const winding_t *w = f->w`), but re-read `b->def`, `e->eclass`, `radMat` each time (45afc0, 45d450, 45c420). VectorSet plus local mins/maxs copies (45b840 29% to exact).

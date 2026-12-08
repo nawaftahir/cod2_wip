@@ -298,3 +298,7 @@
 0x0042a890	lane-c	2026-12-09	54%, also tried: PointCompare args swapped, nested if, x/y at top, index local, pb->patch->def repeated (35%), PatchControl pointer. Left: flags pointer in esi, retail ecx.
 0x00470ef0	lane-c	2026-12-09	79%, 248/248 with the switch and bool bSnap in 0x470ce0/0x45f340 (applied). Left: esi/edi pushes sunk past the early return. Tried if/else wrap, !deg, declaration order, VectorCopy, return forms.
 0x0046f6b0	lane-c	2026-12-09	Face loops as for(;;)+break: 65-82%; inline helper for the whole-entity test: no change; list loops as helpers: 54%.
+0x00474230	lane-c	2026-12-09	98 raw 99 shape, 784/782: faces pointer goes through ebx. Tried FUN_004559f0, inline argument, no guard. No gain.
+0x0046ef10	lane-c	2026-12-09	98%, 414/414: only frame size left, 0x44 vs 0x4c (looks like the 0x46ff10 caller padding).
+0x0045e1a0	lane-c	2026-12-09	Not applied (brush.cpp is lane-a): do {} while (j < 3) with VectorSubtract/VectorAdd on planepts[j] gives 95%, 275/275. Left: 0x454b70 argument in ecx, retail eax, and VectorAdd operand order.
+0x00436dc0	lane-c	2026-12-09	96 raw 99 shape, 1470/1480: mesh in esi, retail edx. Tried inline index math (1492 B), verts base local (1474 B), late mesh assignment, for(;;) loops. No gain.
