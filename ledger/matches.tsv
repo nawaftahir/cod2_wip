@@ -3274,6 +3274,7 @@ addr	size	source	symbol	name	tag
 0x004ab610	251	src/xanim/xmodel_load_obj.cpp	?XModelLoadConfigFile@@YA_NPBDPAPBEPAUXModelConfig@@@Z	XModelLoadConfigFile	SUPPORTED
 0x004ab710	998	src/xanim/xmodel_load_obj.cpp	?XModelLoadCollData@@YAXPAPBEPAUXModel@@P6APAXH@ZPBD@Z	XModelLoadCollData	SUPPORTED
 0x004abb00	103	src/xanim/xmodel_load_obj.cpp	?XModelPartsPrecache@@YAPAUXModelParts_s@@PAUXModel@@PBDP6APAXH@Z@Z	FUN_004abb00	SUPPORTED
+0x004abb70	2156	src/xanim/xmodel_load_obj.cpp	?XModelLoadFile@@YAPAUXModel@@PBDP6APAXH@Z1@Z	XModelLoadFile	SUPPORTED
 0x004ac3e0	80	src/xanim/xmodel_load_obj.cpp	?FUN_004ac3e0@@YAPAXPAUXModel@@PAHPAPBEP6APAXH@Z@Z	FUN_004ac3e0	PINNED
 0x004ac430	80	src/xanim/xmodel_load_obj.cpp	?FUN_004ac430@@YAPAUMaterial@@PAUXModel@@@Z	FUN_004ac430	PINNED
 0x004ac480	14	src/xanim/xmodel_load_obj.cpp	?FUN_004ac480@@YA_NXZ	FUN_004ac480	SUPPORTED

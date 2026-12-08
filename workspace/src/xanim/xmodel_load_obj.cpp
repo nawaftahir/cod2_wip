@@ -417,7 +417,7 @@ XModel *XModelLoadFile(const char *name, void *(*Alloc)(int), void *(*AllocColl)
 
 	nameLenTotal = 0;
 
-	for (i = 0; i < 4; i++)
+	for (int i = 0; i < 4; i++)
 	{
 		lodStringLens[i] = strlen(config.entries[i].filename) + 1;
 		nameLenTotal += lodStringLens[i];
