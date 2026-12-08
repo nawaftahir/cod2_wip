@@ -465,6 +465,7 @@ addr	size	source	symbol	name	tag
 0x004100b0	8	src/radiant/FindTextureDlg.cpp	?OnSetfocusEditReplace@CFindTextureDlg@@IAEXXZ	CFindTextureDlg::OnSetfocusEditReplace	SUPPORTED
 0x004100c0	73	src/radiant/GfxWrapper.cpp	_FUN_004100c0	FUN_004100c0	SUPPORTED
 0x00410110	6	src/radiant/GfxWrapper.cpp	_FUN_00410110	FUN_00410110	UNNAMED
+0x00410120	147	src/radiant/GfxWrapper.cpp	_FUN_00410120	_FUN_00410120	SUPPORTED
 0x004101c0	1	src/radiant/GfxWrapper.cpp	_FUN_004101c0	FUN_004101c0	SUPPORTED
 0x004101d0	1	src/radiant/GfxWrapper.cpp	_FUN_004101d0	FUN_004101d0	SUPPORTED
 0x004101e0	1	src/radiant/GfxWrapper.cpp	_FUN_004101e0	FUN_004101e0	SUPPORTED
@@ -2578,6 +2579,7 @@ addr	size	source	symbol	name	tag
 0x0048a390	31	src/universal/com_memory.cpp	?Hunk_ClearDataFor@@YAXPAPAUfileData_s@@PAE1@Z	Hunk_ClearDataFor	SUPPORTED
 0x0048a3b0	129	src/universal/com_memory.cpp	?Hunk_ClearData@@YAXXZ	Hunk_ClearData	SUPPORTED
 0x0048a440	52	src/universal/com_memory.cpp	?DB_EnumXAssetsFor@@YAXPAUfileData_s@@HP6AXTXAssetHeader@@PAX@Z2@Z	DB_EnumXAssetsFor	SUPPORTED
+0x0048a480	72	src/universal/com_memory.cpp	?DB_EnumXAssets@@YAXW4XAssetType@@P6AXTXAssetHeader@@PAX@Z2_N@Z	DB_EnumXAssets	SUPPORTED
 0x0048a4d0	11	src/universal/com_memory.cpp	?Hunk_SetMark@@YAHXZ	Hunk_SetMark	SUPPORTED
 0x0048a4e0	22	src/universal/com_memory.cpp	?Hunk_ClearHigh@@YAXH@Z	Hunk_ClearHigh	SUPPORTED
 0x0048a500	11	src/universal/com_memory.cpp	?Hunk_GetLowPermanent@@YAHXZ	Hunk_GetLowPermanent	SUPPORTED

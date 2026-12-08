@@ -32,12 +32,14 @@ extern "C" int FUN_00410110() { return timeGetTime(); }
 
 
 
-extern "C" void FUN_00410120(char **text)
+extern "C" int FUN_00410120(char **text)
 {
     assert(text);
     assert(*text);
-    if (**text)
+    int letter = **text;
+    if (letter)
         ++*text;
+    return letter;
 }
 
 extern "C" void FUN_004101c0() {}
@@ -127,7 +129,9 @@ HMODULE dword_0059c4fc;
 void FUN_0047a760(const char *fmt, ...);
 
 void FUN_00410580();
-extern "C" void FUN_0048a480();
+enum XAssetType;
+union XAssetHeader;
+void DB_EnumXAssets(XAssetType type, void (*func)(XAssetHeader, void *), void *inData, bool includeOverride);
 extern "C" void FUN_004a5a60();
 extern "C" bool FUN_00498660();
 extern "C" bool FUN_00498670();
@@ -386,7 +390,7 @@ extern "C" void FUN_004105f0()
 	ri.fn[103] = (void *)XModelGetBasePose;
 	ri.fn[104] = (void *)XModelGetBasePoseOffset;
 	ri.fn[105] = (void *)FUN_004a5a60;
-	ri.fn[106] = (void *)FUN_0048a480;
+	ri.fn[106] = (void *)DB_EnumXAssets;
 	ri.fn[107] = (void *)FUN_00498690;
 	ri.fn[108] = (void *)FUN_00498670;
 	ri.fn[109] = (void *)FUN_00498660;
