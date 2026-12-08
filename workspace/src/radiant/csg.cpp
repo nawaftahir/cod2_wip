@@ -375,7 +375,9 @@ bool FUN_00460440(brushdef_t *skip, brushdef_t *b)
         return true;
     if (Brush_IsFixedOrPatch(b))
         return true;
-    return !Brush_IsFiltered(b);
+    if (Brush_IsFiltered(b))
+        return false;
+    return true;
 }
 
 bool FUN_00460470(winding_t *w, const plane_t *plane, brushdef_t *skip, brush_t *node, int faceIndex)

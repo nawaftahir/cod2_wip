@@ -3423,7 +3423,8 @@ void FUN_0045e1a0(brushdef_t *b, const vec3_t move, bool bSnap)
         j = 0;
         do
         {
-            VectorAdd(move, f->planepts[j], f->planepts[j]);
+            float *pt = f->planepts[j];
+            VectorAdd(move, pt, pt);
         } while (++j < 3);
         FUN_00454c80(f, st, lock);
     }
