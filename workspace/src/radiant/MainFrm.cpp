@@ -1078,78 +1078,67 @@ void FUN_00413210(HWND hwnd, const char *pszName)
 }
 
 // 0x00413250 (1336 B)
+struct SplitInfo { int m_nMin; int m_nCur; };
+
 void CMainFrame::OnDestroy()
 {
-  WINDOWPLACEMENT wp;
-  CSplitterWnd *split1 = &m_wndSplit1;
-  CSplitterWnd *split2 = &m_wndSplit2;
-  CSplitterWnd *split3 = &m_wndSplit3;
-
   KillTimer(1);
   FUN_0046fbe0(1);
   SaveBarState("RadiantToolBars2");
   SaveMruInReg(g_qeglobals.d_lpMruMenu, "Software\\iw\\CoD2Radiant\\MRU");
   DeleteMruMenu(g_qeglobals.d_lpMruMenu);
-  wp.length = sizeof(WINDOWPLACEMENT);
-  if (::GetWindowPlacement(m_hWnd, &wp))
-    SaveRegistryInfo("Radiant::MainWindowPlace", &wp, sizeof(wp));
+  FUN_00413210(GetSafeHwnd(), "Radiant::MainWindowPlace");
   if (field_07a0 != 0 && field_07a0 != 3)
   {
-    wp.length = sizeof(WINDOWPLACEMENT);
-    if (::GetWindowPlacement(field_0788->GetSafeHwnd(), &wp))
-      SaveRegistryInfo("xywindow", &wp, sizeof(wp));
-    wp.length = sizeof(WINDOWPLACEMENT);
-    if (::GetWindowPlacement(field_078c->GetSafeHwnd(), &wp))
-      SaveRegistryInfo("camerawindow", &wp, sizeof(wp));
-    wp.length = sizeof(WINDOWPLACEMENT);
-    if (::GetWindowPlacement(field_0794->GetSafeHwnd(), &wp))
-      SaveRegistryInfo("zwindow", &wp, sizeof(wp));
+    FUN_00413210(field_0788->GetSafeHwnd(), "xywindow");
+    FUN_00413210(field_078c->GetSafeHwnd(), "camerawindow");
+    FUN_00413210(field_0794->GetSafeHwnd(), "zwindow");
     FUN_0047a250(field_0790->GetSafeHwnd(), "texwindow");
     FUN_0047a250(field_079c->GetSafeHwnd(), "editwindow");
   }
   else
   {
-    int info[2];
-    FUN_0047a250(split1->GetSafeHwnd(), "Radiant::Split");
-    FUN_0047a250(split2->GetSafeHwnd(), "Radiant::Split2");
-    FUN_0047a250(split3->GetSafeHwnd(), "Radiant::Split3");
-    split1->GetRowInfo(0, info[1], info[0]);
-    SaveRegistryInfo("Radiant::Split::Row_0", info, 8);
-    split1->GetRowInfo(1, info[1], info[0]);
-    SaveRegistryInfo("Radiant::Split::Row_1", info, 8);
-    split2->GetColumnInfo(0, info[1], info[0]);
-    SaveRegistryInfo("Radiant::Split2::Col_0", info, 8);
-    split2->GetColumnInfo(1, info[1], info[0]);
-    SaveRegistryInfo("Radiant::Split2::Col_1", info, 8);
-    split2->GetColumnInfo(2, info[1], info[0]);
-    SaveRegistryInfo("Radiant::Split2::Col_2", info, 8);
-    split3->GetRowInfo(0, info[1], info[0]);
-    SaveRegistryInfo("Radiant::Split3::Row_0", info, 8);
-    split3->GetRowInfo(1, info[1], info[0]);
-    SaveRegistryInfo("Radiant::Split3::Row_1", info, 8);
+    FUN_0047a250(m_wndSplit1.GetSafeHwnd(), "Radiant::Split");
+    FUN_0047a250(m_wndSplit2.GetSafeHwnd(), "Radiant::Split2");
+    FUN_0047a250(m_wndSplit3.GetSafeHwnd(), "Radiant::Split3");
+    SplitInfo spinfo;
+    m_wndSplit1.GetRowInfo(0, spinfo.m_nCur, spinfo.m_nMin);
+    SaveRegistryInfo("Radiant::Split::Row_0", &spinfo, sizeof(spinfo));
+    m_wndSplit1.GetRowInfo(1, spinfo.m_nCur, spinfo.m_nMin);
+    SaveRegistryInfo("Radiant::Split::Row_1", &spinfo, sizeof(spinfo));
+    m_wndSplit2.GetColumnInfo(0, spinfo.m_nCur, spinfo.m_nMin);
+    SaveRegistryInfo("Radiant::Split2::Col_0", &spinfo, sizeof(spinfo));
+    m_wndSplit2.GetColumnInfo(1, spinfo.m_nCur, spinfo.m_nMin);
+    SaveRegistryInfo("Radiant::Split2::Col_1", &spinfo, sizeof(spinfo));
+    m_wndSplit2.GetColumnInfo(2, spinfo.m_nCur, spinfo.m_nMin);
+    SaveRegistryInfo("Radiant::Split2::Col_2", &spinfo, sizeof(spinfo));
+    m_wndSplit3.GetRowInfo(0, spinfo.m_nCur, spinfo.m_nMin);
+    SaveRegistryInfo("Radiant::Split3::Row_0", &spinfo, sizeof(spinfo));
+    m_wndSplit3.GetRowInfo(1, spinfo.m_nCur, spinfo.m_nMin);
+    SaveRegistryInfo("Radiant::Split3::Row_1", &spinfo, sizeof(spinfo));
   }
-  if (field_0788 && field_0788->m_hWnd)
-    ::SendMessage(field_0788->m_hWnd, WM_DESTROY, 0, 0);
+  if (field_0788->GetSafeHwnd())
+    field_0788->SendMessage(WM_DESTROY, 0, 0);
   delete field_0788;
   field_0788 = NULL;
-  if (field_0794 && field_0794->m_hWnd)
-    ::SendMessage(field_0794->m_hWnd, WM_DESTROY, 0, 0);
+  if (field_0794->GetSafeHwnd())
+    field_0794->SendMessage(WM_DESTROY, 0, 0);
   delete field_0794;
   field_0794 = NULL;
-  if (field_0790 && field_0790->m_hWnd)
-    ::SendMessage(field_0790->m_hWnd, WM_DESTROY, 0, 0);
+  if (field_0790->GetSafeHwnd())
+    field_0790->SendMessage(WM_DESTROY, 0, 0);
   delete field_0790;
   field_0790 = NULL;
-  if (field_079c && field_079c->m_hWnd)
-    ::SendMessage(field_079c->m_hWnd, WM_DESTROY, 0, 0);
+  if (field_079c->GetSafeHwnd())
+    field_079c->SendMessage(WM_DESTROY, 0, 0);
   delete field_079c;
   field_079c = NULL;
-  if (field_078c && field_078c->m_hWnd)
-    ::SendMessage(field_078c->m_hWnd, WM_DESTROY, 0, 0);
+  if (field_078c->GetSafeHwnd())
+    field_078c->SendMessage(WM_DESTROY, 0, 0);
   delete field_078c;
   field_078c = NULL;
-  if (field_0798 && field_0798->m_hWnd)
-    ::SendMessage(field_0798->m_hWnd, WM_DESTROY, 0, 0);
+  if (field_0798->GetSafeHwnd())
+    field_0798->SendMessage(WM_DESTROY, 0, 0);
   delete field_0798;
   field_0798 = NULL;
   if (DAT_01233484)
@@ -1165,8 +1154,11 @@ void CMainFrame::OnDestroy()
     dword_01233b64->m_strLastMap = (const char *)&dword_010a4508;
     dword_01233b64->SavePrefs();
   }
-  while (DAT_010a43d0.next && DAT_010a43d0.next != &DAT_010a43d0)
-    FUN_004678c0(DAT_010a43d0.next);
+  if (DAT_010a43d0.next)
+  {
+    while (DAT_010a43d0.next != &DAT_010a43d0)
+      FUN_004678c0(DAT_010a43d0.next);
+  }
   DAT_012334ec = 0;
   for (entity_t *e = g_qeglobals.field_20->next; e && e != g_qeglobals.field_20; )
   {
@@ -1288,7 +1280,6 @@ extern CWnd DAT_01233b68;
 extern CWnd DAT_01234040;
 extern CWnd DAT_01234300;
 extern CWnd DAT_01234550;
-struct SplitInfo { int m_nMin; int m_nCur; };
 
 // Q3Radiant CMainFrame::OnCreateClient: three layouts (3 splitters, QE4 floating, 4 pane)
 BOOL CMainFrame::OnCreateClient(LPCREATESTRUCT lpcs, CCreateContext *pContext)
@@ -1841,33 +1832,20 @@ done:
 void CMainFrame::FUN_004157f0(float step)
 {
   float angles[3];
-  float forward[3];
-  float sy, cy, sp, cp;
 
   if (::GetKeyState(VK_SHIFT) & 0x8000)
-    step = (float)((double)((float)PF(0x2b8) * 0.7f) * (double)step * (double)0.1f);
+    step = (PF(0x2b8) * 0.7f) * step * 0.1f;
   else if (::GetKeyState(VK_MENU) & 0x8000)
-    step = (float)((double)((float)PF(0x2b8) * 0.7f) * (double)step * (double)1.6f);
+    step = (PF(0x2b8) * 0.7f) * step * 1.6f;
   else
-    step = (float)((double)((float)PF(0x2b8) * 0.7f) * (double)step * (double)0.4f);
-  float *camAngles = field_078c->m_Camera.angles;
-  angles[0] = camAngles[0];
-  angles[1] = camAngles[1];
-  angles[2] = camAngles[2];
+    step = (PF(0x2b8) * 0.7f) * step * 0.4f;
+  VectorCopy(field_078c->m_Camera.angles, angles);
   if (::GetKeyState(VK_CONTROL) & 0x8000)
     angles[0] = 0.0f;
   else
     angles[0] = -angles[0];
-  FastSinCos(angles[1] * 0.017453292f, &sy, &cy);
-  FastSinCos(angles[0] * 0.017453292f, &sp, &cp);
-  forward[0] = cp * cy;
-  forward[1] = cp * sy;
-  forward[2] = -sp;
-  step = -step;
-  CCamWnd *cam = field_078c;
-  cam->m_Camera.origin[0] = cam->m_Camera.origin[0] + step * forward[0];
-  cam->m_Camera.origin[1] = cam->m_Camera.origin[1] + forward[1] * step;
-  cam->m_Camera.origin[2] = cam->m_Camera.origin[2] + forward[2] * step;
+  AngleVectors(angles, angles, NULL, NULL);
+  VectorMA(field_078c->m_Camera.origin, -step, angles, field_078c->m_Camera.origin);
   dword_0123348c |= 1;
 }
 
@@ -4702,9 +4680,9 @@ void CMainFrame::OnSplineTest()
   while (current < start + msecs)
   {
     float fov;
-    DAT_00597154->getCameraInfo(current, g_pParentWnd->field_078c->m_Camera.origin, dir, &fov);
-    g_pParentWnd->field_078c->m_Camera.angles[1] = atan2(dir[1], dir[0]) * 180 / 3.14159;
-    g_pParentWnd->field_078c->m_Camera.angles[0] = asin(dir[2]) * 180 / 3.14159;
+    DAT_00597154->getCameraInfo(current, g_pParentWnd->GetCamera()->Camera().origin, dir, &fov);
+    g_pParentWnd->GetCamera()->Camera().angles[1] = atan2(dir[1], dir[0]) * 180 / 3.14159;
+    g_pParentWnd->GetCamera()->Camera().angles[0] = asin(dir[2]) * 180 / 3.14159;
     g_pParentWnd->UpdateWindows(3);
     current = GetTickCount();
   }
@@ -4865,10 +4843,11 @@ BOOL CMainFrame::OnMouseWheel(UINT nFlags, short zDelta, CPoint pt)
   {
     if (PF(0x1b4) != 1 || field_078c == CWnd::WindowFromPoint(pt))
     {
+      CPoint cam;
       field_078c->GetClientRect(&r);
       field_078c->ClientToScreen(&r);
-      ::GetCursorPos(&pt);
-      if (pt.x >= r.left && pt.x <= r.right && pt.y >= r.top && pt.y <= r.bottom)
+      ::GetCursorPos(&cam);
+      if (cam.x >= r.left && cam.x <= r.right && cam.y >= r.top && cam.y <= r.bottom)
         overCam = TRUE;
     }
   }

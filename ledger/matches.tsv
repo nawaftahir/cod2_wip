@@ -567,6 +567,7 @@ addr	size	source	symbol	name	tag
 0x00415690	1	src/radiant/MainFrm.cpp	_FUN_00415690	FUN_00415690	UNNAMED
 0x004156a0	166	src/radiant/MainFrm.cpp	?FUN_004156a0@CMainFrame@@QAEXXZ	CMainFrame::FUN_004156a0	UNNAMED
 0x00415750	157	src/radiant/MainFrm.cpp	?FUN_00415750@CMainFrame@@QAEXXZ	CMainFrame::FUN_00415750	UNNAMED
+0x004157f0	362	src/radiant/MainFrm.cpp	?FUN_004157f0@CMainFrame@@QAEXM@Z	CMainFrame::FUN_004157f0	UNNAMED
 0x00415960	61	src/radiant/MainFrm.cpp	_FUN_00415960	FUN_00415960	UNNAMED
 0x004159a0	61	src/radiant/MainFrm.cpp	_FUN_004159a0	FUN_004159a0	UNNAMED
 0x004159e0	47	src/radiant/MainFrm.cpp	?FUN_004159e0@CMainFrame@@QAEXXZ	FUN_004159e0	UNNAMED
@@ -861,6 +862,7 @@ addr	size	source	symbol	name	tag
 0x0041bd40	149	src/radiant/MainFrm.cpp	@FUN_0041bd40@4	FUN_0041bd40	UNNAMED
 0x0041bea0	17	src/radiant/MainFrm.cpp	_FUN_0041bea0	FUN_0041bea0	UNNAMED
 0x0041bec0	16	src/radiant/MainFrm.cpp	_FUN_0041bec0	FUN_0041bec0	UNNAMED
+0x0041bed0	466	src/radiant/MainFrm.cpp	?OnSplineTest@CMainFrame@@QAEXXZ	CMainFrame::OnSplineTest	SUPPORTED
 0x0041c0b0	1	src/radiant/MainFrm.cpp	_FUN_0041c0b0	FUN_0041c0b0	UNNAMED
 0x0041c0c0	1	src/radiant/MainFrm.cpp	_FUN_0041c0c0	FUN_0041c0c0	UNNAMED
 0x0041c0d0	1	src/radiant/MainFrm.cpp	_FUN_0041c0d0	FUN_0041c0d0	UNNAMED
@@ -868,6 +870,7 @@ addr	size	source	symbol	name	tag
 0x0041c130	79	src/radiant/MainFrm.cpp	_FUN_0041c130	FUN_0041c130	UNNAMED
 0x0041c180	76	src/radiant/MainFrm.cpp	_FUN_0041c180	FUN_0041c180	UNNAMED
 0x0041c1d0	149	src/radiant/MainFrm.cpp	?FUN_0041c1d0@CMainFrame@@QAEXXZ	CMainFrame::FUN_0041c1d0	UNNAMED
+0x0041c270	451	src/radiant/MainFrm.cpp	?OnMouseWheel@CMainFrame@@QAEHIFVCPoint@@@Z	CMainFrame::OnMouseWheel	SUPPORTED
 0x0041c440	82	src/radiant/MainFrm.cpp	@FUN_0041c440@4	FUN_0041c440	UNNAMED
 0x0041c4a0	82	src/radiant/MainFrm.cpp	@FUN_0041c4a0@4	FUN_0041c4a0	UNNAMED
 0x0041c500	84	src/radiant/MainFrm.cpp	@FUN_0041c500@4	FUN_0041c500	UNNAMED

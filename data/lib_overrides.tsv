@@ -38,3 +38,4 @@ addr	member	symbol	evidence
 0x004f8a74	INTEL\$NW\array_p.obj	??1CPtrArray@@UAE@XZ	PINNED: writes vtable 0x531fa8; RTTI type .?AVCPtrArray@@
 0x004f877c	INTEL\$NW\array_p.obj	?SetSize@CPtrArray@@QAEXHH@Z	PINNED: 0x2e1 bytes before the CPtrArray constructor (0x4f8a5d), same spacing as array_p.obj in the linked map
 0x004f8950	INTEL\$NW\array_p.obj	?SetAtGrow@CPtrArray@@QAEXHPAX@Z	PINNED: 0x10d bytes before the CPtrArray constructor (0x4f8a5d), same spacing as array_p.obj in the linked map; called by 0x46eca0 on that array
+0x005051cd	INTEL\$NW\wingdi.obj	?ClientToScreen@CWnd@@QBEXPAUtagRECT@@@Z	PINNED: loads import slot 0x528870 = USER32 ClientToScreen; 0x505191 is the ScreenToClient twin

@@ -40,6 +40,7 @@ public:
     void InitCull();
     CXYWnd *m_pXYFriend;
     CameraState m_Camera;
+    CameraState &Camera() { return m_Camera; }
     int m_nCambuttonstate;
     CPoint m_ptButton;
     CPoint m_ptCursor;

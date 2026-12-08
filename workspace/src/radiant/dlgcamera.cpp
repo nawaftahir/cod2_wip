@@ -207,11 +207,14 @@ struct CamWndCameraView
 	unsigned char pad_00[0x60];
 	float origin[3];
 	float angles[3];
+	float *Origin() { return origin; }
+	float *Angles() { return angles; }
 };
 struct MainFrameCamView
 {
 	unsigned char pad_00[0x78c];
 	CamWndCameraView *camWnd;
+	CamWndCameraView *GetCamera() { return camWnd; }
 };
 
 void CDlgCamera::OnHScroll(UINT nSBCode, UINT nPos, CScrollBar *pScrollBar)
@@ -252,9 +255,9 @@ void CDlgCamera::OnHScroll(UINT nSBCode, UINT nPos, CScrollBar *pScrollBar)
 		g_splineList->buildCamera();
 		float dir[3] = {0};
 		float fov;
-		g_splineList->getCameraInfo(p, ((MainFrameCamView *)dword_01233488)->camWnd->origin, dir, &fov);
-		((MainFrameCamView *)dword_01233488)->camWnd->angles[1] = atan2(dir[1], dir[0]) * 180 / 3.14159;
-		((MainFrameCamView *)dword_01233488)->camWnd->angles[0] = asin(dir[2]) * 180 / 3.14159;
+		g_splineList->getCameraInfo(p, ((MainFrameCamView *)dword_01233488)->GetCamera()->Origin(), dir, &fov);
+		((MainFrameCamView *)dword_01233488)->GetCamera()->Angles()[1] = atan2(dir[1], dir[0]) * 180 / 3.14159;
+		((MainFrameCamView *)dword_01233488)->GetCamera()->Angles()[0] = asin(dir[2]) * 180 / 3.14159;
 	}
 	UpdateData(FALSE);
 	g_nUpdateBits |= 3;
