@@ -63,3 +63,5 @@ Added 12-09 (lane-c, Pmesh):
 - `push eax` after a call can be the out pointer still in eax, not a return value. `static_cast<qboolean>(a || b)` gives `mov eax, 1` (40c210).
 - **Globals as members of one `g_qeglobals` struct** fix load order (Drag_Begin). `unsigned char colors[4][4]` + Byte4Copy sits beside the /GS cookie (45bfc0). `winding_t` is `points[8]`.
 - Take the element into a local once (`const winding_t *w = f->w`), but re-read `b->def`, `e->eclass`, `radMat` each time (45afc0, 45d450, 45c420). VectorSet plus local mins/maxs copies (45b840 29% to exact).
+- `~/radtools/l/free.py` after a build lists unclaimed functions whose bytes already sit in our exe; confirm each with `sc`.
+- One flat `while (1)` with `continue` instead of nested loops (4a2250 46% to exact); `if (n) { p = obj->arr; for (...) }` with local array pointers (DObjCreate); flat index `lu[i*3+j]` for unrolled-by-4 loops (494000); `CRect part = rc;` edited per call (446f50).
