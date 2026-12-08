@@ -280,8 +280,11 @@ bool FUN_0047ca40(StrTable *table, FILE *file, int base)
             return false;
     } while (sscanf(mapLine, " Preferred load address is %x\r\n", &loadAddress) != 1);
     table->base = base;
-    if (!SkipMapLines(mapLine, 0x7fff, file, 2))
-        return false;
+    for (int skip = 0; skip < 2; ++skip)
+    {
+        if (!ReadMapLine(file, mapLine, 0x7fff, true))
+            return false;
+    }
     for (;;)
     {
         if (!ReadMapLine(file, mapLine, 0x7fff, true))
@@ -305,8 +308,11 @@ bool FUN_0047ca40(StrTable *table, FILE *file, int base)
         if (!ReadMapLine(file, mapLine, 0x7fff, true))
             return false;
     } while (!strstr(mapLine, "Publics by Value"));
-    if (!SkipMapLines(mapLine, 0x7fff, file, 1))
-        return false;
+    for (int skip = 0; skip < 1; ++skip)
+    {
+        if (!ReadMapLine(file, mapLine, 0x7fff, true))
+            return false;
+    }
     for (;;)
     {
         if (!ReadMapLine(file, mapLine, 0x7fff, true))
@@ -332,16 +338,26 @@ bool FUN_0047ca40(StrTable *table, FILE *file, int base)
         table->noLines->address = value - loadAddress + base;
         table->noLines->symbol = InternString(table, symbol);
     }
-    if (!SkipMapLines(mapLine, 0x7fff, file, 2))
-        return false;
+    for (int skip = 0; skip < 2; ++skip)
+    {
+        if (!ReadMapLine(file, mapLine, 0x7fff, true))
+            return false;
+    }
     if (!ReadMapLine(file, mapLine, 0x7fff, true))
         return false;
     if (!strcmp(mapLine, " Static symbols\r\n"))
     {
-        if (!SkipMapLines(mapLine, 0x7fff, file, 1))
-            return false;
-        while (fgets(mapLine, 0x7fff, file) && mapLine[0] && strcmp(mapLine, "\r\n"))
+        for (int skip = 0; skip < 1; ++skip)
         {
+            if (!ReadMapLine(file, mapLine, 0x7fff, true))
+                return false;
+        }
+        for (;;)
+        {
+            if (!ReadMapLine(file, mapLine, 0x7fff, false))
+                break;
+            if (!mapLine[0] || !strcmp(mapLine, "\r\n"))
+                break;
             if (sscanf(mapLine, "%x:%x %s %x", &segment, &offset, symbol, &value) != 4)
             {
                 MapParseError("Unknown line format in the static symbols section");
@@ -362,8 +378,10 @@ bool FUN_0047ca40(StrTable *table, FILE *file, int base)
             table->noLines->symbol = InternString(table, symbol);
         }
     }
-    while (fgets(mapLine, 0x7fff, file))
+    for (;;)
     {
+        if (!ReadMapLine(file, mapLine, 0x7fff, false))
+            return true;
         if (strncmp(mapLine, "Line numbers for ", 17))
         {
             MapParseError("Expected line number section");
@@ -381,14 +399,20 @@ bool FUN_0047ca40(StrTable *table, FILE *file, int base)
             MapParseError("Couldn't find ')' for the name of the source file in line number section");
             return false;
         }
-        int length = close - open;
-        strncpy(name, open + 1, length - 1);
-        name[length - 1] = 0;
+        strncpy(name, open + 1, close - open - 1);
+        name[close - open - 1] = 0;
         fileName = (int)InternString(table, name);
-        if (!SkipMapLines(mapLine, 0x7fff, file, 1))
-            return false;
-        while (fgets(mapLine, 0x7fff, file) && mapLine[0] && strcmp(mapLine, "\r\n"))
+        for (int skip = 0; skip < 1; ++skip)
         {
+            if (!ReadMapLine(file, mapLine, 0x7fff, true))
+                return false;
+        }
+        for (;;)
+        {
+            if (!ReadMapLine(file, mapLine, 0x7fff, false))
+                break;
+            if (!mapLine[0] || !strcmp(mapLine, "\r\n"))
+                break;
             int segs[4], offs[4], lines[4];
             count = sscanf(mapLine, "%i %x:%x %i %x:%x %i %x:%x %i %x:%x\r\n", &lines[0], &segs[0], &offs[0], &lines[1], &segs[1], &offs[1], &lines[2], &segs[2], &offs[2], &lines[3], &segs[3], &offs[3]);
             if (count % 3 || count / 3 <= 0)
@@ -396,7 +420,7 @@ bool FUN_0047ca40(StrTable *table, FILE *file, int base)
                 MapParseError("unknown line format in the line number section");
                 return false;
             }
-            for (int i = 0, j = 0; j < count; j += 3, ++i)
+            for (int i = 0; i * 3 < count; ++i)
             {
                 table->withLines = new LineNode(table->withLines);
 #line 596
@@ -408,7 +432,6 @@ bool FUN_0047ca40(StrTable *table, FILE *file, int base)
             }
         }
     }
-    return true;
 }
 
 // module handle of the .exe or .dll that a .map file name belongs to
