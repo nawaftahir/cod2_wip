@@ -302,3 +302,4 @@
 0x0046ef10	lane-c	2026-12-09	98%, 414/414: only frame size left, 0x44 vs 0x4c (looks like the 0x46ff10 caller padding).
 0x0045e1a0	lane-c	2026-12-09	Not applied (brush.cpp is lane-a): do {} while (j < 3) with VectorSubtract/VectorAdd on planepts[j] gives 95%, 275/275. Left: 0x454b70 argument in ecx, retail eax, and VectorAdd operand order.
 0x00436dc0	lane-c	2026-12-09	96 raw 99 shape, 1470/1480: mesh in esi, retail edx. Tried inline index math (1492 B), verts base local (1474 B), late mesh assignment, for(;;) loops. No gain.
+0x0041c270	m52	2026-12-09	CMainFrame::OnMouseWheel (451): code matches, no row. PROPOSAL (owner review): data/lib_funcs.tsv names 0x5051cd ScreenToClient; it loads import slot 0x528870 = USER32 ClientToScreen, 0x505191 is the twin.
