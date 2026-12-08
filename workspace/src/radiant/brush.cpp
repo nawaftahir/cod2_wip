@@ -2550,43 +2550,49 @@ void FUN_0045b660(entityInst_t *e, brush_t *head, int viewType, int a3, int a4, 
     orientation_t local;
     FUN_004650b0((entity_t *)e, &local);
     OrientationConcatenate(&local, &saved, &QE_ORIENT);
-    CXYWnd *xy = NULL;
-    CCamWnd *cam = NULL;
+    CXYWnd *xyWnd;
+    CCamWnd *cam;
     unsigned int color;
-    if (viewType >= 0)
-    {
-        xy = ((MainFrameXY *)g_pParentWnd)->m_pActiveXY;
-        xy->FUN_00451eb0();
-        if (fixedColor)
-            FUN_0059c468(dword_011297a8, &color);
-    }
-    else
+    if (viewType < 0)
     {
         cam = ((MainFrameXY *)g_pParentWnd)->m_pCam;
+        xyWnd = NULL;
         FUN_00405380(cam);
         color = *defaultColor;
     }
+    else
+    {
+        cam = NULL;
+        xyWnd = ((MainFrameXY *)g_pParentWnd)->m_pActiveXY;
+        xyWnd->FUN_00451eb0();
+        if (fixedColor)
+            FUN_0059c468(dword_011297a8, &color);
+    }
     for (brush_t *b = head->next; b != head; b = b->next)
     {
-        if (cam == NULL)
+        if (cam)
+        {
+            if (FUN_00405450(cam, b))
+                continue;
+        }
+        else
         {
 #line 2826
-            brush_assert1(xy);
-            if (xy->FUN_00451fe0(b))
+            brush_assert1(xyWnd);
+            if (xyWnd->FUN_00451fe0(b))
                 continue;
             if (!fixedColor)
                 FUN_00451c00(b, &color);
         }
-        else if (FUN_00405450(cam, b))
+        if (FUN_0044f5d0(b))
             continue;
-        if (!FUN_0044f5d0(b))
-            FUN_0045d7f0(b, viewType, 0, a3, 0, a4, &color, 1, fixedColor);
+        FUN_0045d7f0(b, viewType, 0, a3, 0, a4, &color, 1, fixedColor);
     }
     QE_ORIENT = saved;
-    if (cam == NULL)
-        xy->FUN_00451eb0();
-    else
+    if (cam)
         FUN_00405380(cam);
+    else
+        xyWnd->FUN_00451eb0();
 }
 
 void FUN_0045b840(brush_t *b, const vec3_t origin, const vec3_t mins, const vec3_t maxs, int width)

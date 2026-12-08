@@ -1486,9 +1486,9 @@ void FUN_004718b0(const char *key)
     brush_t *brush, *next;
     const char *val;
 
-    brush_t *first = selected_brushes.next;
-    if (first == &selected_brushes || first->next != &selected_brushes)
+    if (selected_brushes.next == &selected_brushes || selected_brushes.next->next != &selected_brushes)
         return;
+    brush_t *first = selected_brushes.next;
     if (first->owner == DAT_012334ec)
         return;
 #line 1410
