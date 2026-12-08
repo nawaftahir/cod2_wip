@@ -65,3 +65,11 @@ Added 12-09 (lane-c, Pmesh):
 - Take the element into a local once (`const winding_t *w = f->w`), but re-read `b->def`, `e->eclass`, `radMat` each time (45afc0, 45d450, 45c420). VectorSet plus local mins/maxs copies (45b840 29% to exact).
 - `~/radtools/l/free.py` after a build lists unclaimed functions whose bytes already sit in our exe; confirm each with `sc`.
 - One flat `while (1)` with `continue` instead of nested loops (4a2250 46% to exact); `if (n) { p = obj->arr; for (...) }` with local array pointers (DObjCreate); flat index `lu[i*3+j]` for unrolled-by-4 loops (494000); `CRect part = rc;` edited per call (446f50).
+- **Explicit `(float)` cast around a finished float expression** (`pos[i] = (float)(a + b - c);`, `(int)((float)(w / 6.0f) + 0.5)`) moves stores and loads around it with no other change: 44d7e0 (two store/fld swaps), 44eea0, 446c20 (a push/store swap 60 instructions later).
+- **Body inside the `case`** (locals in `case X: { ... break; }`, not after the switch) stops temporaries sharing one stack slot: frame 0x2c to 0x44, 446e00. Use when only `sub esp` and slots differ and ours is smaller.
+- **Stack slots as pairs**: a scalar with an unused dword beside it was an 8-byte array in the source (`int x[2], y[2];`, all slots of 4520d0).
+- **Global that a pointer store may not cross**: make it a member of the real struct whose address is taken (`g_qeglobals.d_texturewin.width`, 4417f0).
+- **Loop head reloads a field just stored**: `for (int i = it->n + 1; it->n = i, it->n != count; i = it->n + 1)` (4417f0).
+- **Operand order of `a ^ b`, `a + b` follows first reference of the variable**: `unsigned int prev = 0;` (dead init) flipped it in SL_FreeString. `const float *normal = planes[i].normal;` taken after the cross fixed the dot order in 44c620.
+- **`push imm` instead of a kept zero register after an inlined-helper call**: the helper is plain `inline`, not `static inline` (Vector4Compare, 44d7e0).
+- **Fast tries**: compile one file from `build/src` with plain `cl /O2 /Oy- /Op /GS /DV=n` (no /GL) and 20 `#if V==n` bodies, read the /Fa listing. 2 to 30 s for the lot. Confirm in a real build: spills and x87 order can differ under /LTCG.
