@@ -17,34 +17,28 @@ struct ContentFlag_t
 extern ContentFlag_t DAT_0053d944[];
 extern ContentFlag_t DAT_0053d964[];
 
-class CFile;
-// vtable at 0x0054ebb0
-class UNKNOWN_0054ebb0
+// RTTI .?AVAbstractFileWrapper@@; the slot 0 name is unknown, it is named after its first body 0x00467df0
+class AbstractFileWrapper
 {
 public:
-    virtual void FUN_0046bbf0(const char *fmt, ...);
-    CFile *m_file;
+    virtual void FUN_00467df0(const char *fmt, ...) = 0;
 };
 
 // writes "  key flag flag ...;" for the set bits of flags
-void FUN_00420930(UNKNOWN_0054ebb0 *f, const ContentFlag_t *table, const char *key, int flags)
+void FUN_00420930(AbstractFileWrapper *f, const char *key, const ContentFlag_t *table, int flags)
 {
     if (flags)
     {
-        f->FUN_0046bbf0("  %s", key);
-        if (table->name)
+        f->FUN_00467df0("  %s", key);
+        for (int i = 0; table[i].name; i++)
         {
-            do
+            if ((table[i].flags & flags) == table[i].flags)
             {
-                if ((table->flags & flags) == table->flags)
-                {
-                    f->FUN_0046bbf0(" %s", table->name);
-                    flags &= ~table->flags;
-                }
-                table++;
-            } while (table->name);
+                f->FUN_00467df0(" %s", table[i].name);
+                flags &= ~table[i].flags;
+            }
         }
-        f->FUN_0046bbf0(";\n");
+        f->FUN_00467df0(";\n");
     }
 }
 
@@ -79,14 +73,14 @@ int FUN_004209a0(const char **parsePtr, const char *keyword, const ContentFlag_t
     return flags;
 }
 
-void FUN_00420b30(UNKNOWN_0054ebb0 *f, int flags)
+void FUN_00420b30(AbstractFileWrapper *f, int flags)
 {
-    FUN_00420930(f, DAT_0053d944, "contents", flags);
+    FUN_00420930(f, "contents", DAT_0053d944, flags);
 }
 
-void FUN_00420b50(UNKNOWN_0054ebb0 *f, int flags)
+void FUN_00420b50(AbstractFileWrapper *f, int flags)
 {
-    FUN_00420930(f, DAT_0053d964, "toolFlags", flags);
+    FUN_00420930(f, "toolFlags", DAT_0053d964, flags);
 }
 
 int FUN_00420b70(const char **parsePtr)

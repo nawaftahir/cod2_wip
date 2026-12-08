@@ -174,7 +174,7 @@ int __fastcall FUN_00429df0(void *, int value);
 void FUN_0042a0a0(patchMesh_t *p, PatchControl *c, bool weld);
 void FUN_0042a3a0(patchMesh_t *p, int row, bool bMulti);
 void FUN_0042a3f0(patchMesh_t *p, int col, bool bMulti);
-void FUN_0042a440(patchMesh_t *p, int dx, int dy, bool bMulti, int x, int y);
+void FUN_0042a440(patchMesh_t *p, bool bMulti, int x, int y, int dx, int dy);
 void FUN_00429f40(const float *v);
 void FUN_004269d0(patchMesh_t *p, bool bRebuildBrush);
 float FUN_00401c20();
@@ -920,6 +920,18 @@ float Patch_HeightDistanceTo(patchMesh_t *patch, int count)
     return length;
 }
 
+// rounds off the last bits of a texture coordinate
+static inline float SnapTexCoord(float f)
+{
+    int bits = *(int *)&f;
+    int frac = bits & 0xfff;
+    if (frac <= 4)
+        bits -= frac;
+    else if (0x1000 - frac <= 4)
+        bits += 0x1000 - frac;
+    return *(float *)&bits;
+}
+
 void FUN_00426c90(patchMesh_t *p, const vec3_t normal, int layer, const texdef_t *td)
 {
     vec4_t texVecs[2];
@@ -929,22 +941,11 @@ void FUN_00426c90(patchMesh_t *p, const vec3_t normal, int layer, const texdef_t
     {
         for (int j = 0; j < p->height; j++)
         {
-            float s = DotProduct(p->ctrl[i][j].xyz, texVecs[0]) + texVecs[0][3];
-            float t = DotProduct(p->ctrl[i][j].xyz, texVecs[1]) + texVecs[1][3];
-
-            unsigned int sBits = *(unsigned int *)&s;
-            if ((sBits & 0xfff) <= 4)
-                sBits -= (sBits & 0xfff);
-            else if (0x1000 - (sBits & 0xfff) <= 4)
-                sBits += 0x1000 - (sBits & 0xfff);
-            *(unsigned int *)&p->ctrl[i][j].st[layer][0] = sBits;
-
-            unsigned int tBits = *(unsigned int *)&t;
-            if ((tBits & 0xfff) <= 4)
-                tBits -= (tBits & 0xfff);
-            else if (0x1000 - (tBits & 0xfff) <= 4)
-                tBits += 0x1000 - (tBits & 0xfff);
-            *(unsigned int *)&p->ctrl[i][j].st[layer][1] = tBits;
+            vec2_t st;
+            st[0] = DotProduct(p->ctrl[i][j].xyz, texVecs[0]) + texVecs[0][3];
+            st[1] = DotProduct(p->ctrl[i][j].xyz, texVecs[1]) + texVecs[1][3];
+            p->ctrl[i][j].st[layer][0] = SnapTexCoord(st[0]);
+            p->ctrl[i][j].st[layer][1] = SnapTexCoord(st[1]);
         }
     }
 }
@@ -1965,13 +1966,11 @@ void FUN_0042a3f0(patchMesh_t *p, int col, bool bMulti)
 }
 
 // Retail 0x0042a440: select control (x, y) when its neighbour (x + dx, y + dy) is selected.
-void FUN_0042a440(patchMesh_t *p, int dx, int dy, bool bMulti, int x, int y)
+void FUN_0042a440(patchMesh_t *p, bool bMulti, int x, int y, int dx, int dy)
 {
-    int nx = x + dx;
-    int ny = y + dy;
-    if (nx >= 0 && nx < p->width && ny >= 0 && ny < p->height)
+    if (x + dx >= 0 && x + dx < p->width && y + dy >= 0 && y + dy < p->height)
     {
-        PatchControl *n = &p->ctrl[nx][ny];
+        PatchControl *n = &p->ctrl[x + dx][y + dy];
         if (FUN_00429df0(0, (int)n) != -1 && !(p->ctrl[x][y].flags_34 & 2))
         {
             if (!bMulti)
@@ -1988,19 +1987,19 @@ void FUN_0042a4b0(patchMesh_t *p, int dx, int dy, bool bMulti)
     {
         for (int x = p->width - 1; x >= 0; x--)
             for (int y = 0; y < p->height; y++)
-                FUN_0042a440(p, dx, dy, bMulti, x, y);
+                FUN_0042a440(p, bMulti, x, y, dx, dy);
     }
     else if (dy < 0)
     {
         for (int x = 0; x < p->width; x++)
             for (int y = p->height - 1; y >= 0; y--)
-                FUN_0042a440(p, dx, dy, bMulti, x, y);
+                FUN_0042a440(p, bMulti, x, y, dx, dy);
     }
     else
     {
         for (int x = 0; x < p->width; x++)
             for (int y = 0; y < p->height; y++)
-                FUN_0042a440(p, dx, dy, bMulti, x, y);
+                FUN_0042a440(p, bMulti, x, y, dx, dy);
     }
     DAT_0123348c = -1;
 }
@@ -2107,27 +2106,20 @@ float FUN_0042ab00(const vec2_t p0, const vec2_t p1, const vec2_t p2)
 void FUN_0042ab20(const float *delta)
 {
     for (int i = 0; i < g_qeglobals.d_num_move_points; i++)
+        VectorAdd((float *)g_qeglobals.d_move_points[i], delta, (float *)g_qeglobals.d_move_points[i]);
+    for (brush_t *pb = DAT_010a44b4.next; pb != &DAT_010a44b4; pb = pb->next)
     {
-        float *p = (float *)g_qeglobals.d_move_points[i];
-        p[0] += delta[0];
-        p[1] += delta[1];
-        p[2] += delta[2];
-    }
-    for (brush_t *b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
-    {
-        if (!b->patch)
+        if (!pb->patch)
             continue;
 #line 2153
-        assert( b->patch->def == b->def->patch );
-        patchMesh_t *p = b->patch->def;
+        assert(pb->patch->def == pb->def->patch);
+        patchMesh_t *p = pb->patch->def;
         g_qeglobals.d_numpoints = 0;
         for (int x = 0; x < p->width; x++)
         {
             for (int y = 0; y < p->height; y++)
             {
-                g_qeglobals.d_points[g_qeglobals.d_numpoints][0] = p->ctrl[x][y].xyz[0];
-                g_qeglobals.d_points[g_qeglobals.d_numpoints][1] = p->ctrl[x][y].xyz[1];
-                g_qeglobals.d_points[g_qeglobals.d_numpoints][2] = p->ctrl[x][y].xyz[2];
+                VectorCopy(p->ctrl[x][y].xyz, g_qeglobals.d_points[g_qeglobals.d_numpoints]);
                 if (g_qeglobals.d_numpoints < 0x7ff)
                     g_qeglobals.d_numpoints++;
             }
@@ -2143,26 +2135,26 @@ float FUN_0042ac60(const float *xyz)
     if (weight == 0.0f)
         return 0.0f;
     float inner = FUN_00401b80();
+    float innerSq = inner * inner;
     float outer = FUN_00401bd0();
+    float outerSq = outer * outer;
     float best = 3.4028235e38f;
     for (int i = 0; i < g_qeglobals.d_num_move_points; i++)
     {
-        const float *p = (const float *)g_qeglobals.d_move_points[i];
-        float dx = xyz[0] - p[0];
-        float dy = xyz[1] - p[1];
-        float d = dy * dy + dx * dx;
-        if (d <= inner * inner)
+        const float *pt = (const float *)g_qeglobals.d_move_points[i];
+        float dx = xyz[0] - pt[0];
+        float dy = xyz[1] - pt[1];
+        float distSq = dy * dy + dx * dx;
+        if (distSq <= innerSq)
             return weight;
-        if (!(best <= d))
-            best = d;
+        if (best > distSq)
+            best = distSq;
     }
-    if (best < outer * outer)
-    {
-        float t = (I_sqrt(best) - inner) / (outer - inner);
-        t = 1.0f - (3.0f - (t + t)) * t * t;
-        return t * weight;
-    }
-    return 0.0f;
+    if (best >= outerSq)
+        return 0.0f;
+    float t = (I_sqrt(best) - inner) / (outer - inner);
+    t = 1.0f - (3.0f - (t + t)) * t * t;
+    return t * weight;
 }
 
 // Retail 0x0042ad80: soft-selection weight of a control at xy distance from point.
@@ -2192,12 +2184,11 @@ void FUN_0042ae30(patchMesh_t *p, float delta)
     {
         for (int h = 0; h < p->height; h++)
         {
-            PatchControl *c = &p->ctrl[w][h];
-            if (c->flags_34 & 2)
+            if (p->ctrl[w][h].flags_34 & 2)
                 continue;
-            float weight = FUN_0042ac60(c->xyz);
+            float weight = FUN_0042ac60(p->ctrl[w][h].xyz);
             if (weight != 0.0f)
-                c->xyz[2] = weight * delta + c->xyz[2];
+                p->ctrl[w][h].xyz[2] += weight * delta;
         }
     }
     FUN_004269d0(p, true);
@@ -3425,10 +3416,9 @@ int FUN_0042f4f0(brush_t *b)
     int added = 0;
     for (int f = 0; f < b->faceCount; f++)
     {
-        const brushface_proj *face = &(*(brushface_proj **)((char *)b->def + 0x3c))[f];
-        for (int i = 0; i < face->winding->numpoints; i++)
+        for (int i = 0; i < (*(brushface_proj **)((char *)b->def + 0x3c))[f].winding->numpoints; i++)
         {
-            const float *pt = face->winding->points[i];
+            const float *pt = (*(brushface_proj **)((char *)b->def + 0x3c))[f].winding->points[i];
             if (FUN_00429e90(pt) < 0 && g_qeglobals.field_3c074 < 0x4000)
             {
                 VectorCopy(pt, g_qeglobals.field_c074[g_qeglobals.field_3c074]);
@@ -3564,7 +3554,7 @@ void FUN_0042f840(patchMesh_t *p, const float *center, const float *scale, bool 
     {
         for (int h = 0; h < p->height; h++)
         {
-            if (g_qeglobals.d_select_mode == 4 && (g_qeglobals.d_num_move_points <= 0 || FUN_00429df0(0, (int)&p->ctrl[w][h]) == -1))
+            if (g_qeglobals.d_select_mode == 4 && FUN_00429df0(0, (int)&p->ctrl[w][h]) == -1)
                 continue;
             for (int k = 0; k < 3; k++)
             {
@@ -4210,21 +4200,24 @@ void FUN_00431360(bool bInsert, bool bColumn, bool bFirst)
 #line 4605
         assert( b->patch->def == b->def->patch );
         patchMesh_t *p = b->patch->def;
-        if (!bInsert)
+        if (bInsert)
         {
-            if (!bColumn)
-                FUN_00430a60(p, bFirst);
+            if (bColumn)
+                FUN_00430370(p, bFirst);
             else
-                FUN_00430b90(p, bFirst);
+                FUN_00430760(p, bFirst);
         }
-        else if (!bColumn)
-            FUN_00430760(p, false);
         else
-            FUN_00430370(p, false);
+        {
+            if (bColumn)
+                FUN_00430b90(p, bFirst);
+            else
+                FUN_00430a60(p, bFirst);
+        }
+        bUpdate = true;
 #line 4622
         assert( p == b->patch->def );
         FUN_004269d0(p, true);
-        bUpdate = true;
     }
     if (bUpdate)
         DAT_0123348c = -1;
@@ -5242,16 +5235,15 @@ bool FUN_00435760(brushdef_t *b, const char *oldName, char *newName, bool bForce
     assert( b );
 #line 6257
     assert( b->patch );
+    bool bReplaced = false;
     patchMesh_t *p = b->patch;
-    if (!bForce)
+    if (bForce || !_stricmp(((material_t *)(&p->image_18)[DAT_01128d90])->name, oldName))
     {
-        material_t *mat = (material_t *)(&p->image_18)[DAT_01128d90];
-        if (_stricmp(mat->name, oldName))
-            return false;
+        (&p->image_18)[DAT_01128d90] = FUN_00440840(newName);
+        p->version++;
+        bReplaced = true;
     }
-    (&p->image_18)[DAT_01128d90] = FUN_00440840(newName);
-    p->version++;
-    return true;
+    return bReplaced;
 }
 
 // Retail 0x00435900: spread the selected control points of one row evenly between the first two selected points.
@@ -5866,14 +5858,12 @@ bool FUN_00436bc0(const float *tri0, const float *org, int mode, const float *tr
 float FUN_00437390(PatchControl a, PatchControl b)
 {
     vec3_t v;
-    v[0] = a.xyz[0] - b.xyz[0];
-    v[0] = v[0] * v[0];
-    v[1] = a.xyz[1] - b.xyz[1];
-    v[1] = v[1] * v[1];
-    v[2] = a.xyz[2] - b.xyz[2];
-    v[2] = v[2] * v[2];
-    float len = v[2] + v[1] + v[0];
-    return (float)sqrt(len);
+    for (int i = 0; i < 3; i++)
+    {
+        v[i] = a.xyz[i] - b.xyz[i];
+        v[i] *= v[i];
+    }
+    return (float)sqrt(v[0] + v[1] + v[2]);
 }
 
 // Retail 0x00437400: flip every terrain quad diagonal that is longer than the other one.
@@ -6359,7 +6349,7 @@ void FUN_00438120()
 }
 
 // Retail 0x00438430: start index and step of a walk over the control grid (regs: eax, edx, ecx, edi).
-void FUN_00438430(int *startW, const patchMesh_t *p, int *stepW, int *startH, int a, int b, int c, int *stepH)
+void FUN_00438430(int a, int b, int c, const patchMesh_t *p, int *startW, int *startH, int *stepW, int *stepH)
 {
     if (!a)
     {
@@ -6514,13 +6504,13 @@ bool FUN_004388b0(brush_t *pb0, brush_t *pb1)
             for (int f0 = 0; f0 < 2; f0++)
             {
                 int startCol0, stepCol0, startRow0, stepRow0;
-                FUN_00438430(&startCol0, pm0, &stepCol0, &startRow0, e0, f0, 0, &stepRow0);
+                FUN_00438430(e0, f0, 0, pm0, &startCol0, &startRow0, &stepCol0, &stepRow0);
                 for (int f1 = 0; f1 < 2; f1++)
                 {
                     for (int rev = 0; rev < 2; rev++)
                     {
                         int startCol1, stepCol1, startRow1, stepRow1;
-                        FUN_00438430(&startCol1, pm1, &stepCol1, &startRow1, e1, f1, rev, &stepRow1);
+                        FUN_00438430(e1, f1, rev, pm1, &startCol1, &startRow1, &stepCol1, &stepRow1);
                         int c0 = startCol0, r0 = startRow0;
                         int c1 = startCol1, r1 = startRow1;
                         int n = 0;
@@ -6662,49 +6652,52 @@ void FUN_00438de0(patchMesh_t *p, int col, int row, entity_t *owner)
 // Retail 0x00438ff0: split each selected patch at the selected control row or column.
 void FUN_00438ff0()
 {
+    int x, y;
+
     FUN_004433b0();
     Undo_GeneralStart("split patches");
     Undo_AddBrushList((selbrush_t *)&DAT_010a44b4);
     bool bSplit = false;
     for (;;)
     {
-        brush_t *b;
-        for (b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
-        {
-            if (!b->patch)
-                continue;
+    for (brush_t *pb = DAT_010a44b4.next; pb != &DAT_010a44b4; pb = pb->next)
+    {
+        if (!pb->patch)
+            continue;
 #line 7995
-            assert( b->patch->def == b->def->patch );
-            patchMesh_t *p = b->patch->def;
-            int x, y;
-            if (!FUN_00429bc0(p, &x, &y))
+        assert(pb->patch->def == pb->def->patch);
+        patchMesh_t *p = pb->patch->def;
+        if (!FUN_00429bc0(p, &x, &y))
+            continue;
+        if (x >= 0)
+        {
+            if (x == 0 || x == p->width - 1)
                 continue;
-            if (x < 0)
+            if (!(p->type_10 & 0x40) && (x & 1))
             {
-                if (y != 0 && y != p->height - 1)
-                {
-                    if ((p->type_10 & 0x40) || !(y & 1))
-                    {
-                        FUN_00438de0(p, 0, y, b->owner);
-                        bSplit = true;
-                        break;
-                    }
-                    Sys_Printf("can only split curves on odd rows and columns");
-                }
-            }
-            else if (x != 0 && x != p->width - 1)
-            {
-                if ((p->type_10 & 0x40) || !(x & 1))
-                {
-                    FUN_00438de0(p, x, 0, b->owner);
-                    bSplit = true;
-                    break;
-                }
                 Sys_Printf("can only split curves on odd rows and columns");
+                continue;
             }
+            FUN_00438de0(p, x, 0, pb->owner);
+            bSplit = true;
+            goto next;
         }
-        if (b == &DAT_010a44b4)
-            break;
+        else
+        {
+            if (y == 0 || y == p->height - 1)
+                continue;
+            if (!(p->type_10 & 0x40) && (y & 1))
+            {
+                Sys_Printf("can only split curves on odd rows and columns");
+                continue;
+            }
+            FUN_00438de0(p, 0, y, pb->owner);
+            bSplit = true;
+            goto next;
+        }
+    }
+    break;
+next:;
     }
     FUN_00443f80((selbrush_t *)&DAT_010a44b4);
     Undo_End();
@@ -6776,10 +6769,8 @@ class AbstractFileWrapper
 public:
     virtual void FUN_00467df0(const char *fmt, ...) = 0;
 };
-// defined as UNKNOWN_0054ebb0 in UNKNOWN_00420930.cpp
-class UNKNOWN_0054ebb0;
-void FUN_00420b30(UNKNOWN_0054ebb0 *f, int contents);
-void FUN_00420b50(UNKNOWN_0054ebb0 *f, int toolFlags);
+void FUN_00420b30(AbstractFileWrapper *f, int contents);
+void FUN_00420b50(AbstractFileWrapper *f, int toolFlags);
 
 // 0x004321c0 (282 B), vert in eax, stream in esi
 void FUN_004321c0(PatchControl *patchVert, AbstractFileWrapper *f, int stCount)
@@ -6804,8 +6795,8 @@ void FUN_004322e0(patchMesh_t *p, AbstractFileWrapper *f)
         f->FUN_00467df0(" {\n  mesh\n  {\n");
     else
         f->FUN_00467df0(" {\n  curve\n  {\n");
-    FUN_00420b30((UNKNOWN_0054ebb0 *)f, p->field_08);
-    FUN_00420b50((UNKNOWN_0054ebb0 *)f, p->field_0c);
+    FUN_00420b30(f, p->field_08);
+    FUN_00420b50(f, p->field_0c);
     f->FUN_00467df0("   %s\n", ((material_t *)p->image_18)->name);
     f->FUN_00467df0("   %s\n", ((material_t *)p->lightmap_1c)->name);
     f->FUN_00467df0("   %i %i %g %i\n", p->width, p->height, p->flag_382f ? p->value_3834 : 0.0f, p->style_14);
