@@ -153,13 +153,13 @@ extern int DAT_011298b4;
 
 void FUN_0046e4a0()
 {
-    int mode = DAT_011298b0;
-    DAT_011298b0 = 0;
+    int mode = g_qeglobals.d_select_mode;
+    g_qeglobals.d_select_mode = 0;
     if (mode == 0xb)
         FUN_0041b190(dword_01233488);
     else if (mode == 0xa)
         FUN_0042beb0();
-    DAT_011298b4 = 0;
+    g_qeglobals.selectObject = 0;
 }
 
 

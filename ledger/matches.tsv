@@ -628,6 +628,7 @@ addr	size	source	symbol	name	tag
 0x00416720	108	src/radiant/MainFrm.cpp	_FUN_00416720	FUN_00416720	UNNAMED
 0x00416790	216	src/radiant/MainFrm.cpp	_FUN_00416790	FUN_00416790	UNNAMED
 0x00416870	71	src/radiant/MainFrm.cpp	@FUN_00416870@4	FUN_00416870	UNNAMED
+0x004168c0	1481	src/radiant/MainFrm.cpp	?FUN_004168c0@CMainFrame@@QAEXXZ	CMainFrame::FUN_004168c0	UNNAMED
 0x00416e90	61	src/radiant/MainFrm.cpp	?FUN_00416e90@CMainFrame@@QAEXXZ	FUN_00416e90	UNNAMED
 0x00416ed0	58	src/radiant/MainFrm.cpp	?FUN_00416ed0@CMainFrame@@QAEXXZ	FUN_00416ed0	UNNAMED
 0x00416f10	58	src/radiant/MainFrm.cpp	?FUN_00416f10@CMainFrame@@QAEXXZ	FUN_00416f10	UNNAMED
@@ -2553,6 +2554,7 @@ addr	size	source	symbol	name	tag
 0x00489060	313	src/universal/com_math.cpp	?BoxDistSqrdExceeds@@YAHQBM00M@Z	BoxDistSqrdExceeds	SUPPORTED
 0x004891a0	34	src/universal/com_math.cpp	?Q_round@@YAMM@Z	Q_round	SUPPORTED
 0x004891d0	134	src/universal/com_math.cpp	?Vec3ScaleToUnitMax@@YAMQBMQAM@Z	Vec3ScaleToUnitMax	SUPPORTED
+0x00489260	236	src/universal/com_math.cpp	?VectorRotate@@YAXQBM0QAM@Z	VectorRotate	SUPPORTED
 0x00489350	75	src/universal/com_math.cpp	?VectorRotateAroundOrigin@@YAXQBM00QAM@Z	VectorRotateAroundOrigin	SUPPORTED
 0x004893a0	104	src/universal/com_math.cpp	?SphericalToCartesian@@YAXQAMMM@Z	SphericalToCartesian	SUPPORTED
 0x00489410	212	src/universal/com_math.cpp	?PitchForYawOnNormal@@YAMMQBM@Z	PitchForYawOnNormal	PINNED

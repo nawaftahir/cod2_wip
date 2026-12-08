@@ -265,8 +265,6 @@ void CAdvCurveEditDlg::OnCancel()
     ::PostMessageA(g_curveParent->m_hWnd, WM_COMMAND, 0x816a, 0);
 }
 
-extern float DAT_0058fb90, DAT_0058fb94, DAT_0058fbb0, DAT_0058fbb4;
-
 void CAdvCurveEditDlg::FUN_004015a0()
 {
     CString text;
@@ -277,8 +275,8 @@ void CAdvCurveEditDlg::FUN_004015a0()
         value = 1024.0f;
         GetDlgItem(0x5ca)->SetWindowText("1024");
     }
-    DAT_0058fb90 = value;
-    DAT_0058fb94 = value / 64.0f;
+    g_curveControls[0].maximum = value;
+    g_curveControls[0].step = value / 64.0f;
     control_05cb.GetWindowText(text);
     value = (float)atof(text);
     if (value == 0.0f)
@@ -286,8 +284,8 @@ void CAdvCurveEditDlg::FUN_004015a0()
         value = 1024.0f;
         GetDlgItem(0x5cb)->SetWindowText("1024");
     }
-    DAT_0058fbb0 = value;
-    DAT_0058fbb4 = value / 64.0f;
+    g_curveControls[1].maximum = value;
+    g_curveControls[1].step = value / 64.0f;
     control_0594.GetWindowText(text);
     FUN_00401c90((float)atof(text));
     control_0595.GetWindowText(text);

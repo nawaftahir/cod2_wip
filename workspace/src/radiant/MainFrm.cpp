@@ -332,6 +332,7 @@ void FUN_00438020();
 extern idCameraDef *DAT_00597154;
 void FUN_00409930();
 int __fastcall FUN_0041e540(int type, idCameraDef *cam);
+void FUN_0046e4a0();
 extern int DAT_011298b4;
 bool FUN_0046b550();
 void FUN_0046b5b0();
@@ -399,6 +400,7 @@ BEGIN_MESSAGE_MAP(CMainFrame, CFrameWnd)
   ON_COMMAND(0x80be, FUN_00416070)
   ON_COMMAND(0x8109, FUN_004162c0)
   ON_COMMAND(0x80ea, FUN_00416680)
+  ON_COMMAND(0x819f, FUN_004168c0)
   ON_COMMAND(0x8112, FUN_00416e90)
   ON_COMMAND(0x8113, FUN_00416ed0)
   ON_COMMAND(0xc4, FUN_00416f10)
@@ -2314,6 +2316,64 @@ extern "C" void __fastcall FUN_00416870(CMainFrame *self)
   dword_01233b64->SavePrefs();
   dword_0123348c |= 0xffffffff;
 }
+struct trace_t { brush_t *brush; void *face; float dist; bool selected; float normal[3]; };
+trace_t FUN_0046ef10(const float *origin, const float *dir, int flags);
+void FUN_00467d00(entity_t *e, const float *normal);
+void FUN_0045e1a0(brushdef_t *b, const float move[3], bool bSnap);
+void FUN_0045f240(brush_t *b, int axis, float angle, bool markDirty, bool useCached);
+extern int DAT_011298b4;
+
+// 0x004168c0: drops the selected brushes to the floor, with random turns and scale for models
+void CMainFrame::FUN_004168c0()
+{
+  CString str;
+  vec3_t dir, start, end, delta;
+
+  FUN_004433b0();
+  Undo_GeneralStart("drop selection");
+  Undo_AddBrushList((selbrush_t *)&selected_brushes);
+  dword_01233b64->LoadPrefs();
+  for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
+  {
+    FUN_0046e4a0();
+
+    if (b->owner->def->eclass->fixedsize && dword_01233b64->m_bDropModel)
+    {
+      FUN_00465bf0(b->owner->def, "angles", "0 0 0");
+      FUN_0045f240(b, 0, rand() / 32768.0f * 5.0f - 2.5f, true, false);
+      FUN_0045f240(b, 1, rand() / 32768.0f * 5.0f - 2.5f, true, false);
+      FUN_0045f240(b, 2, rand() / 32768.0f * 360.0f, true, false);
+      float base = dword_01233b64->m_nScaleBase / 100.0f;
+      float range = dword_01233b64->m_nScaleRange / 100.0f;
+      str.Format("%f", rand() / 32768.0f * (range + range) + base - range);
+      FUN_00465bf0(b->owner->def, "modelscale", str);
+    }
+
+    VectorSet(dir, 0, 0, -1);
+    VectorCopy(b->owner->def->origin, start);
+    if (b->owner->def->eclass->fixedsize)
+      start[2] += 16.0f;
+    trace_t trace = FUN_0046ef10(start, dir, 0x200);
+    if (!trace.brush)
+      continue;
+    if (b->owner->def->eclass->fixedsize && dword_01233b64->m_bOrientModel)
+      FUN_00467d00(b->owner->def, trace.normal);
+    VectorMA(start, trace.dist, dir, end);
+    if (!dword_01233b64->field_2a8)
+      end[2] += dword_01233b64->m_nDropHeight;
+    if (!b->owner->def->eclass->fixedsize && !dword_01233b64->m_bNoClamp)
+    {
+      for (int i = 0; i < 3; i++)
+        end[i] = floor(end[i] / g_qeglobals.d_gridsize + 0.5) * g_qeglobals.d_gridsize;
+    }
+    VectorSubtract(end, b->owner->def->origin, delta);
+    FUN_0045e1a0(b->def, delta, false);
+  }
+  dword_0123348c = -1;
+  FUN_00443f80((selbrush_t *)&selected_brushes);
+  Undo_End();
+}
+
 // 0x00416e90
 void CMainFrame::FUN_00416e90()
 {

@@ -67,6 +67,7 @@ public:
   void FUN_00416050();
   void FUN_00416070();
   void FUN_00416680();
+  void FUN_004168c0();
   void FUN_00416e90();
   void FUN_00416ed0();
   void FUN_00416f10();

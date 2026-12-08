@@ -119,7 +119,7 @@ void FUN_0045e1a0(brushdef_t *b, const vec3_t move, bool bSnap);
 void FUN_0045d7f0(brush_t *b, int viewType, int a3, int a4, int a5, int a6, const unsigned int *color, int a8, bool a9);
 void VectorRotate(const vec3_t vIn, const vec3_t vRotation, vec3_t out);
 int dword_011298d4;
-extern int DAT_011298b4;
+void FUN_0046e4a0();
 struct ContentFlag_t;
 extern ContentFlag_t DAT_0053d944[], DAT_0053d964[];
 extern char *Com_ParseOnLine(const char **data_p);
@@ -2941,13 +2941,7 @@ void FUN_0045ca10()
     CString value;
     if (selected_brushes.next == &selected_brushes)
         return;
-    int mode = g_qeglobals.d_select_mode;
-    g_qeglobals.d_select_mode = 0;
-    if (mode == 11)
-        FUN_0041b190(g_pParentWnd);
-    else if (mode == 10)
-        FUN_0042beb0();
-    DAT_011298b4 = 0;
+    FUN_0046e4a0();
     bool found;
     do
     {
@@ -3752,20 +3746,20 @@ void FUN_0045f240(brush_t *b, int axis, float angle, bool markDirty, bool useCac
     switch (axis)
     {
     case 0:
+        m[1][1] = cosv;
         m[1][2] = -sinv;
         m[2][1] = sinv;
         m[2][2] = cosv;
-        m[1][1] = cosv;
         break;
     case 1:
-        m[2][0] = -sinv;
         m[0][0] = cosv;
         m[0][2] = sinv;
+        m[2][0] = -sinv;
         m[2][2] = cosv;
         break;
     case 2:
-        m[0][1] = -sinv;
         m[0][0] = cosv;
+        m[0][1] = -sinv;
         m[1][0] = sinv;
         m[1][1] = cosv;
         break;
