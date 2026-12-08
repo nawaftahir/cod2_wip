@@ -279,3 +279,15 @@ PINNED (matched rows, plain C source, no annotation): LTCG does give edx args to
 - 13 `auto_inline(off)` pragmas were not needed any more; with them gone TestStringClass 0x4a0550 (2967 B) matches.
   Still needed: the ones in dvar.cpp, csg.cpp, XYWnd.cpp, splines.cpp.
 - 0x41e850 matches only while unclaimed. SL_FreeString 0x4a9ba0 is 99%, left: one xor operand order (5 forms tried).
+
+### 12-08 late: what paid in Pmesh.cpp (67.74% to 69.18%)
+- Write `p->ctrl[x][y].field` at every use. A cached `PatchControl *c` / `face *` pointer is the usual reason for a 60-85% shape.
+- Use the com_math.h helpers (VectorCopy, VectorAdd, Vec3Avg, DotProduct, AnglesToAxis, Vec2Length) instead of written-out components.
+- Read the retail branch order and write the fall-through case first. `a > b` then `continue` is not the same as `a <= b`.
+- Parameter order picks registers: for register params in order the compiler hands out ecx, edx, eax; the first param tends to go on the stack.
+- A slot swap between two loop counters: declare `int i, j;` at the top of the function.
+- `strcmp(x, "literal")` is the `repe cmpsb` form; never memcmp with a length.
+- math.h is included inside the frame-omitted block of stdafx.h, so cosf/sinf/fabs have no frame.
+- brush.cpp and Pmesh.cpp must declare shared functions with the same signature; compare build/unresolved.txt with the map names.
+- Q3Radiant pmesh.cpp bodies still fit: Patch_DragScale = 0x42fb50 (all but the 0x439620 SIB order).
+- Parked: 0x42efb0 / 0x42f2c0 (retail gives `out` its own slot), 0x439620 `[ecx+esi]` (header inline and I_square forms tried too).

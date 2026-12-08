@@ -1893,7 +1893,6 @@ void FUN_0042a040(patchMesh_t *p, PatchControl *c)
 // Retail 0x0042a0a0: add a control point to the move list, plus every coincident point of the selected patches.
 void FUN_0042a0a0(patchMesh_t *p, PatchControl *pt, bool bWeld)
 {
-    const float *v = pt->xyz;
     int viewType = *(int *)(*(char **)((char *)dword_01233488 + 0x7e0) + 0xf4);
     int axis0 = viewType == 0;
     int axis1 = (viewType != 2) + 1;
@@ -1911,30 +1910,17 @@ void FUN_0042a0a0(patchMesh_t *p, PatchControl *pt, bool bWeld)
         {
             for (int h = 0; h < pm->height; h++)
             {
-                PatchControl *c = &pm->ctrl[w][h];
-                bool bDone = false;
-                if (PREFS_BYTE(0x2e4))
+                if (PREFS_BYTE(0x2e4) && FUN_00439620(pt->xyz, pm->ctrl[w][h].xyz) && FUN_00429df0(0, (int)&pm->ctrl[w][h]) == -1)
                 {
-                    int k;
-                    for (k = 0; k < 3; k++)
-                    {
-                        float d = v[k] - c->xyz[k];
-                        if (d * d > 1.0000001e-06f)
-                            break;
-                    }
-                    if (k == 3 && FUN_00429df0(0, (int)c) == -1)
-                    {
-                        FUN_0042a040(pm, c);
-                        bDone = true;
-                    }
+                    FUN_0042a040(pm, &pm->ctrl[w][h]);
+                    continue;
                 }
-                if (!bDone && PREFS_BYTE(0x2e5) && DAT_005909f8 != 1)
+                if (PREFS_BYTE(0x2e5) && DAT_005909f8 != 1)
                 {
-                    float d = (float)fabs(v[axis0] - c->xyz[axis0]);
-                    if (!(d > 0.001f))
-                        d = (float)fabs(v[axis1] - c->xyz[axis1]);
-                    if (!(d > 0.001f) && FUN_00429df0(0, (int)c) == -1)
-                        FUN_0042a040(pm, c);
+                    if (fabs(pt->xyz[axis0] - pm->ctrl[w][h].xyz[axis0]) <= 0.001f
+                        && fabs(pt->xyz[axis1] - pm->ctrl[w][h].xyz[axis1]) <= 0.001f
+                        && FUN_00429df0(0, (int)&pm->ctrl[w][h]) == -1)
+                        FUN_0042a040(pm, &pm->ctrl[w][h]);
                 }
             }
         }
@@ -2031,38 +2017,30 @@ void FUN_0042a890(const float *point, bool bMulti, bool bColumn)
         DAT_012334b8 = 1;
         return;
     }
-    for (brush_t *b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
+    for (brush_t *pb = DAT_010a44b4.next; pb != &DAT_010a44b4; pb = pb->next)
     {
-        if (!b->patch)
+        if (!pb->patch)
             continue;
 #line 2068
-        assert( b->patch->def == b->def->patch );
-        patchMesh_t *p = b->patch->def;
+        assert(pb->patch->def == pb->def->patch);
+        patchMesh_t *p = pb->patch->def;
         for (int x = 0; x < p->width; x++)
         {
             for (int y = 0; y < p->height; y++)
             {
-                PatchControl *c = &p->ctrl[x][y];
-                int k;
-                for (k = 0; k < 3; k++)
-                {
-                    float d = point[k] - c->xyz[k];
-                    if (d * d > 1.0000001e-06f)
-                        break;
-                }
-                if (k < 3)
+                if (!FUN_00439620(point, p->ctrl[x][y].xyz))
                     continue;
                 if (DAT_0112993e)
                 {
                     g_qeglobals.d_num_move_points = 0;
-                    c->flags_34 |= 2;
+                    p->ctrl[x][y].flags_34 |= 2;
                 }
                 else if (DAT_0112993f)
                 {
                     g_qeglobals.d_num_move_points = 0;
-                    c->flags_34 &= ~2;
+                    p->ctrl[x][y].flags_34 &= ~2;
                 }
-                else if (FUN_00429df0(0, (int)c) == -1)
+                else if (FUN_00429df0(0, (int)&p->ctrl[x][y]) == -1)
                 {
                     if (bColumn)
                     {
@@ -2071,25 +2049,22 @@ void FUN_0042a890(const float *point, bool bMulti, bool bColumn)
                     }
                     if (!bMulti)
                         g_qeglobals.d_num_move_points = 0;
-                    if (!(c->flags_34 & 2))
-                        FUN_0042a0a0(p, c, 1);
+                    if (!(p->ctrl[x][y].flags_34 & 2))
+                        FUN_0042a0a0(p, &p->ctrl[x][y], 1);
                     return;
                 }
-                else
+                else if (bColumn)
                 {
-                    if (bColumn)
-                    {
-                        if (FUN_00429fe0(p, x))
-                            FUN_0042a3a0(p, y, bMulti);
-                        else
-                            FUN_0042a3f0(p, x, bMulti);
-                        return;
-                    }
-                    if (DAT_012334b8)
-                    {
-                        FUN_00429f40(point);
-                        return;
-                    }
+                    if (FUN_00429fe0(p, x))
+                        FUN_0042a3a0(p, y, bMulti);
+                    else
+                        FUN_0042a3f0(p, x, bMulti);
+                    return;
+                }
+                else if (DAT_012334b8)
+                {
+                    FUN_00429f40(point);
+                    return;
                 }
             }
         }
@@ -3321,11 +3296,8 @@ int FUN_0042efb0(brush_t *b)
         sscanf(ValueForKey(e->epairs, "angles"), "%f %f %f", &angles[0], &angles[1], &angles[2]);
     else
         angles[0] = angles[1] = angles[2] = 0;
-    vec3_t mat[3], right, out;
-    AngleVectors(angles, mat[0], right, mat[2]);
-    mat[1][0] = 0.0f - right[0];
-    mat[1][1] = 0.0f - right[1];
-    mat[1][2] = 0.0f - right[2];
+    vec3_t mat[3], out;
+    AnglesToAxis(angles, mat);
     for (int i = g_qeglobals.field_3c074 - added; i < g_qeglobals.field_3c074; i++)
     {
         MatrixTransformVectorCols(g_qeglobals.field_c074[i], mat, out);
@@ -3371,11 +3343,8 @@ int FUN_0042f2c0(brush_t *b)
         sscanf(ValueForKey(e->epairs, "angles"), "%f %f %f", &angles[0], &angles[1], &angles[2]);
     else
         angles[0] = angles[1] = angles[2] = 0;
-    vec3_t mat[3], right, out;
-    AngleVectors(angles, mat[0], right, mat[2]);
-    mat[1][0] = 0.0f - right[0];
-    mat[1][1] = 0.0f - right[1];
-    mat[1][2] = 0.0f - right[2];
+    vec3_t mat[3], out;
+    AnglesToAxis(angles, mat);
     int added = 0;
     for (int i = 0; i < count; i++)
     {
@@ -3660,75 +3629,71 @@ void FUN_0042f970(patchMesh_t *p, const texdef_t *td, bool bApply, bool bKeepLay
 }
 
 // Retail 0x0042fb50: scale a patch by a drag delta, then shift it so the opposite corner stays put.
-bool FUN_0042fb50(const float *delta, patchMesh_t *p, const float *anchor)
+bool FUN_0042fb50(const float *vAmt, patchMesh_t *p, const float *vMove)
 {
-    vec3_t mins, maxs;
-    float oldExt[3], newExt[3], center[3], scale[3], shift[3];
-    Patch_CalcBounds(p, mins, maxs, false);
-    oldExt[0] = maxs[0] - mins[0];
-    oldExt[1] = maxs[1] - mins[1];
-    oldExt[2] = maxs[2] - mins[2];
-    for (int i = 0; i < 3; i++)
-    {
-        if (oldExt[i] == 0.0f && anchor[i] != 0.0f)
+    vec3_t vMin, vMax, vScale, vTemp, vMid;
+    int i;
+
+    Patch_CalcBounds(p, vMin, vMax, false);
+    VectorSubtract(vMax, vMin, vTemp);
+
+    // no depth along the scaled axis
+    for (i = 0; i < 3; i++)
+        if (vTemp[i] == 0 && vMove[i] != 0)
             return false;
-    }
-    center[0] = oldExt[0] / 2.0f + mins[0];
-    center[1] = oldExt[1] / 2.0f + mins[1];
-    center[2] = oldExt[2] / 2.0f + mins[2];
-    for (int i = 0; i < 3; i++)
-        scale[i] = delta[i] == 0.0f ? 1.0f : (float)(delta[i] / oldExt[i] + 1.0);
-    FUN_0042f840(p, center, scale, false);
-    Patch_CalcBounds(p, mins, maxs, false);
-    newExt[0] = maxs[0] - mins[0];
-    newExt[1] = maxs[1] - mins[1];
-    newExt[2] = maxs[2] - mins[2];
-    shift[0] = (newExt[0] - oldExt[0]) * 0.5f;
-    shift[1] = (newExt[1] - oldExt[1]) * 0.5f;
-    shift[2] = (newExt[2] - oldExt[2]) * 0.5f;
-    for (int i = 0; i < 3; i++)
+
+    for (i = 0; i < 3; i++)
+        vMid[i] = vMin[i] + (vMax[i] - vMin[i]) / 2;
+
+    for (i = 0; i < 3; i++)
     {
-        float d = anchor[i] - delta[i];
-        if (d * d > 1.0000001e-06f)
-        {
-            if (delta[0] != anchor[0])
-                shift[0] = -shift[0];
-            if (delta[1] != anchor[1])
-                shift[1] = -shift[1];
-            if (delta[2] != anchor[2])
-                shift[2] = -shift[2];
-            break;
-        }
+        if (vAmt[i] != 0)
+            vScale[i] = 1.0 + vAmt[i] / vTemp[i];
+        else
+            vScale[i] = 1.0;
     }
-    FUN_0042ea50(p, shift);
+
+    FUN_0042f840(p, vMid, vScale, false);
+    VectorSubtract(vMax, vMin, vTemp);
+    Patch_CalcBounds(p, vMin, vMax, false);
+    VectorSubtract(vMax, vMin, vMid);
+    VectorSubtract(vMid, vTemp, vTemp);
+    VectorScale(vTemp, 0.5f, vTemp);
+
+    if (!FUN_00439620(vMove, vAmt))
+        for (i = 0; i < 3; i++)
+            if (vMove[i] != vAmt[i])
+                vTemp[i] = -vTemp[i];
+
+    FUN_0042ea50(p, vTemp);
     return true;
 }
 
 // 0x0042fda0 (609 B): add one extrapolated control column at the nearer end
 void FUN_0042fda0(patchMesh_t *p, int index)
 {
+    int i, j;
     int w = p->width;
     if (w + 1 >= 16)
         return;
     float half = (float)w * 0.5f;
     if (!((float)index > half) && index != w - 1)
     {
-        for (int i = w; i > 0; i--)
+        for (i = w; i > 0; i--)
         {
-            for (int j = 0; j < p->height; j++)
+            for (j = 0; j < p->height; j++)
             {
                 p->ctrl[i][j] = p->ctrl[i - 1][j];
                 for (int k = 0; k < 3; k++)
                     p->ctrl[i][j].xyz[k] = p->ctrl[i - 1][j].xyz[k];
             }
         }
-        for (int j = 0; j < p->height; j++)
+        for (j = 0; j < p->height; j++)
         {
             p->ctrl[0][j] = p->ctrl[1][j];
             for (int k = 0; k < 3; k++)
                 p->ctrl[0][j].xyz[k] = p->ctrl[1][j].xyz[k] - p->ctrl[2][j].xyz[k] + p->ctrl[1][j].xyz[k];
-            for (int k = 0; k < 3; k++)
-                g_qeglobals.d_points[g_qeglobals.d_numpoints][k] = p->ctrl[0][j].xyz[k];
+            VectorCopy(p->ctrl[0][j].xyz, g_qeglobals.d_points[g_qeglobals.d_numpoints]);
             if (g_qeglobals.d_numpoints < 0x7ff)
                 g_qeglobals.d_numpoints++;
         }
@@ -3736,13 +3701,12 @@ void FUN_0042fda0(patchMesh_t *p, int index)
     }
     else
     {
-        for (int j = 0; j < p->height; j++)
+        for (j = 0; j < p->height; j++)
         {
             p->ctrl[w][j] = p->ctrl[w - 1][j];
             for (int k = 0; k < 3; k++)
                 p->ctrl[w][j].xyz[k] = p->ctrl[w - 1][j].xyz[k] - p->ctrl[w - 2][j].xyz[k] + p->ctrl[w - 1][j].xyz[k];
-            for (int k = 0; k < 3; k++)
-                g_qeglobals.d_points[g_qeglobals.d_numpoints][k] = p->ctrl[w][j].xyz[k];
+            VectorCopy(p->ctrl[w][j].xyz, g_qeglobals.d_points[g_qeglobals.d_numpoints]);
             if (g_qeglobals.d_numpoints < 0x7ff)
                 g_qeglobals.d_numpoints++;
         }
