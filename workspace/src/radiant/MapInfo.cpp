@@ -161,6 +161,8 @@ void CMapInfo::FUN_0041fa90(int id, int value)
 	item->SetWindowText(buf);
 }
 
+static inline int EntTotal(const int *s) { return s[3] + s[4] + s[5] + s[6]; }
+
 BOOL CMapInfo::OnInitDialog()
 {
 	CDialog::OnInitDialog();
@@ -172,8 +174,8 @@ BOOL CMapInfo::OnInitDialog()
 	FUN_0041f710(w, p, &active_brushes, &entities);
 	int wBrushes = w[0] + w[1] + w[2];
 	int pBrushes = p[0] + p[1] + p[2];
-	int wEnts = w[3] + w[4] + w[5] + w[6];
-	int pEnts = p[3] + p[4] + p[5] + p[6];
+	int wEnts = EntTotal(w);
+	int pEnts = EntTotal(p);
 	FUN_0041fa90(0x5d2, w[0]);
 	FUN_0041fa90(0x5d5, w[1]);
 	FUN_0041fa90(0x5d8, w[2]);

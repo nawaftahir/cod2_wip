@@ -86,3 +86,10 @@ Added 12-09 (lane-c, Pmesh):
 - **Operand order of `a ^ b`, `a + b` follows first reference of the variable**: `unsigned int prev = 0;` (dead init) flipped it in SL_FreeString; `const float *b = NULL;` fixed the fld order in 40c210. `const float *normal = planes[i].normal;` taken after the cross fixed the dot order in 44c620.
 - **`push imm` instead of a kept zero register after an inlined-helper call**: the helper is plain `inline`, not `static inline` (Vector4Compare, 44d7e0).
 - **Fast tries**: compile one file from `build/src` with plain `cl /O2 /Oy- /Op /GS /DV=n` (no /GL) and 20 `#if V==n` bodies, read the /Fa listing. 2 to 30 s for the lot. Confirm in a real build: spills and x87 order can differ under /LTCG.
+
+## 2026-12-09 late: from lanes a and e, plus MapInfo
+- Sum load order on equal shapes: the same sum through a small inline helper (`EntTotal(w)`, `EntTotal(p)`) gives the retail order (41fb20).
+- Inline mode predicate, two calls instead of a `flags` local, one shared `dir` (462760). c2 walks callees in prototype order.
+- Stack slots: do not guess, log the packer. From the worktree after a build: `SLOTS=1 bash ~/radtools/lane-e-ow/run.sh '?Name@Class'`, output `build/ow/ow.txt` (13 s). `NAMES=1 GAIN=1` shows the register priorities (use a short name prefix).
+- Operand order: `bash ~/radtools/lane-e-ph/run.sh '?FUN_...'`, read with `~/radtools/lane-e-ph/phk.py build/ow/ph.txt 107d6ca8`.
+- A reload pair in swapped order on a join (4520d0) follows colour node ids, which follow the whole link: leave it until the rest is done.
