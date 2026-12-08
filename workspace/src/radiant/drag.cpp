@@ -778,16 +778,20 @@ void MoveSelection(vec3_t move)
             return;
         }
         for (i = 0; i < g_qeglobals.d_num_move_points; i++)
-            VectorAdd(g_qeglobals.d_move_points[i], move, g_qeglobals.d_move_points[i]);
+            VectorAdd(move, g_qeglobals.d_move_points[i], g_qeglobals.d_move_points[i]);
         for (b = selected_brushes.next; b != &selected_brushes; b = b->next)
         {
             VectorCopy(b->def->maxs, vTemp);
             VectorSubtract(vTemp, b->def->mins, vTemp);
             FUN_004559f0(b->def, true, true);
             for (i = 0; i < 3; i++)
-                if (b->def->mins[i] >= b->def->maxs[i]
-                || b->def->maxs[i] - b->def->mins[i] > MAX_BRUSH_SIZE)
+            {
+                if (b->def->mins[i] >= b->def->maxs[i])
                     break;
+                const brushdef_t *def = b->def;
+                if (def->maxs[i] - def->mins[i] > MAX_BRUSH_SIZE)
+                    break;
+            }
             if (i != 3)
                 break;
             if (b->patch)
