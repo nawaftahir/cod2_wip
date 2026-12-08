@@ -18,7 +18,7 @@ Do not read the big TRIED / KNOWLEDGE files whole.
 | How was the original source tree laid out? | `compiler/iw-source-tree-layout.md` |
 | Which tricks are still in the source? | `gfx/STANDINS.md` |
 | How do I start a new binary? | `../RECON_PLAYBOOK.md` |
-| What do we know about singleplayer? | `sp/RESEARCH.md` |
+| What do we know about singleplayer? | `sp/RESEARCH.md`, plan in `sp/PLAN.md` |
 
 ## Toolchains
 
