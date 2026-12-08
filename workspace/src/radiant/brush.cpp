@@ -675,31 +675,31 @@ float FUN_004554e0(const winding_t *w, const float *normal, int *i0, int *i1, in
 winding_t *FUN_00455660(int faceIndex, const brushVertex_t *verts, int count, const brushdef_t *b)
 {
     vec3_t pts[MAX_POINTS_ON_WINDING];
+    vec4_t plane;
+    int axis0, axis1;
+    int i0, i1, i2;
+
     int n = FUN_00454f70(pts, verts, count, faceIndex, MAX_POINTS_ON_WINDING);
     if (n < 3)
         return NULL;
-    int axis0, axis1;
-    const float *facePlane = b->faces[faceIndex].plane.normal;
-    Winding_BestAxes(facePlane, &axis0, &axis1);
+    Winding_BestAxes(b->faces[faceIndex].plane.normal, &axis0, &axis1);
     winding_t *w = Winding_Alloc(n);
     VectorCopy(pts[0], w->points[0]);
     VectorCopy(pts[1], w->points[1]);
     w->pointCount = 2;
     for (int i = 2; i < n; ++i)
         Winding_AddPointOrdered(w, pts[i], axis0, axis1);
-    int t0, t1, t2;
-    vec3_t normal;
-    if (!(FUN_004554e0(w, facePlane, &t1, &t0, &t2) >= 0.001f))
+    if (FUN_004554e0(w, b->faces[faceIndex].plane.normal, &i0, &i1, &i2) < 0.001f)
     {
         delete w;
         return NULL;
     }
-    PlaneFromPoints(normal, w->points[t2], w->points[t0], w->points[t1]);
-    if (DotProduct(normal, facePlane) < 0.0f)
+    PlaneFromPoints(plane, w->points[i0], w->points[i1], w->points[i2]);
+    if (DotProduct(plane, b->faces[faceIndex].plane.normal) < 0.0f)
     {
         winding_t *r = Winding_Reverse(w);
         delete w;
-        return r;
+        w = r;
     }
     return w;
 }
@@ -2222,8 +2222,7 @@ void FUN_0045a220(brushdef_t *b, bool snap)
         assert(f->w == NULL);
         f->w = FUN_00455660(i, verts, count, b);
     }
-    b->mins[0] = b->mins[1] = b->mins[2] = 131072.0f;
-    b->maxs[0] = b->maxs[1] = b->maxs[2] = -131072.0f;
+    ClearBounds(b->mins, b->maxs);
     for (int i = 0; i < count; ++i)
         AddPointToBounds(verts[i].xyz, b->mins, b->maxs);
 }

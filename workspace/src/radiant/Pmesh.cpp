@@ -100,11 +100,12 @@ static int g_nFaceCycle = 0;
 
 void BuildTextureVecs(const vec3_t normal, const vec2_t scale, const vec2_t shift, float rotate, float skew, vec4_t texVecs[2]);
 void FUN_00421150(mesh_t *m);
+mesh_t *CopyMesh(mesh_t *mesh);
 int FUN_00421500(mesh_t *m, vec3_t normal);
 void PutMeshOnCurve(mesh_t m);
-mesh_t *FUN_00421980(mesh_t m, float style, float maxError, int *x, int *y);
-mesh_t *FUN_00422370(mesh_t *m, int *x, int *y);
-mesh_t *FUN_00422900(mesh_t *m, float scale, int maxSize, int *x2, int *y2, int *x1, int *y1);
+mesh_t *SubdivideMesh(mesh_t m, float style, float maxError, int *x, int *y);
+mesh_t *RemoveLinearMeshColumnsRows(mesh_t *m, int *x, int *y);
+mesh_t *SubdivideMeshQuads(mesh_t *in, float minLength, int maxsize, int widthtable[], int heighttable[], int originalWidths[], int originalHeights[]);
 void Face_FreeArray(face_t *faces, int faceCount);
 struct eclass_t;
 struct brush_t;
@@ -325,6 +326,7 @@ void FUN_004657a0(entity_t *e, const char *key);
 void FUN_00443fd0(entity_t *e);
 void FUN_00443d90(brushdef_t *b);
 extern entity_t *DAT_012334ec;
+void Undo_AddEntity(entity_t *ent);
 void FUN_00438120();
 void FUN_00437400();
 extern int DAT_010bcd2c;
@@ -805,21 +807,15 @@ mesh_t *FUN_004267d0(patchMesh_t *p, int layer, int *x, int *y)
     mesh_t *result;
     if (p->type_10 & 0x40)
     {
-        int size = inMesh.width * inMesh.height * sizeof(drawVert_t);
-        result = (mesh_t *)malloc(sizeof(mesh_t) + size);
-        result->width = inMesh.width;
-        result->height = inMesh.height;
-        result->verts = (drawVert_t *)(result + 1);
-        memcpy(result->verts, inMesh.verts, size);
+        result = CopyMesh(&inMesh);
         FUN_00421150(result);
     }
     else
     {
-        // retail calls SubdivideMesh/RemoveLinearMeshColumnsRows/SubdivideMeshQuads; linking any of them stack-aligns 15-90 fns (open)
-        mesh_t *sub = FUN_00421980(inMesh, (float)p->style_14, 999.0f, x, y);
+        mesh_t *sub = SubdivideMesh(inMesh, (float)p->style_14, 999.0f, x, y);
         PutMeshOnCurve(*sub);
         FUN_00421150(sub);
-        result = FUN_00422370(sub, x, y);
+        result = RemoveLinearMeshColumnsRows(sub, x, y);
         free(sub);
     }
     delete[] inMesh.verts;
@@ -1000,7 +996,7 @@ void FUN_00426f20(patchMesh_t *p, int layer, float scale)
     float normal[4];
 
     mesh_t *m = FUN_004267d0(p, layer, x1, y1);
-    mesh_t *m2 = FUN_00422900(m, scale, 512, x2, y2, x1, y1);
+    mesh_t *m2 = SubdivideMeshQuads(m, scale, 512, x2, y2, x1, y1);
     free(m);
     if (FUN_00421500(m2, normal))
     {
@@ -2321,10 +2317,15 @@ static float g_patchAccumWeights[5];
 static float g_patchAccumVals[5];
 
 // Retail 0x0042b6e0: blend a component toward its accumulated value.
+static inline float FloatMin(float a, float b)
+{
+    return a < b ? a : b;
+}
+
 float FUN_0042b6e0(int unused1, int index, float value, float delta, float weight)
 {
     float f = delta * weight;
-    float t = max(0.0f, min(1.0f, f));
+    float t = max(0.0f, FloatMin(1.0f, f));
     return (1.0f - t) * value + t * g_patchAccumVals[index];
 }
 
@@ -2341,7 +2342,7 @@ float FUN_0042b760(int unused1, int index, float value, int unused2, float weigh
 float FUN_0042b790(int unused1, int index, float value, float delta, float weight)
 {
     float f = delta * weight;
-    float t = max(0.0f, min(1.0f, f));
+    float t = max(0.0f, FloatMin(1.0f, f));
     return (1.0f - t) * value + t * g_patchAccumVals[index];
 }
 
@@ -3213,9 +3214,7 @@ void FUN_0042ec60()
         {
             for (int h = 0; h < p->height; h++)
             {
-                g_qeglobals.d_points[g_qeglobals.d_numpoints][0] = p->ctrl[w][h].xyz[0];
-                g_qeglobals.d_points[g_qeglobals.d_numpoints][1] = p->ctrl[w][h].xyz[1];
-                g_qeglobals.d_points[g_qeglobals.d_numpoints][2] = p->ctrl[w][h].xyz[2];
+                VectorCopy(p->ctrl[w][h].xyz, g_qeglobals.d_points[g_qeglobals.d_numpoints]);
                 if (g_qeglobals.d_numpoints < 0x7ff)
                     g_qeglobals.d_numpoints++;
             }
@@ -4763,17 +4762,16 @@ void FUN_00434040()
 }
 
 // Retail 0x00434190: natural or cap texturing on every selected patch, as one undo step.
+bool AnyPatchesSelected();
 void FUN_00434190(bool bCap, bool bCycle, float fScaleS, float fScaleT)
 {
-    brush_t *b = DAT_010a44b4.next;
-    while (b != &DAT_010a44b4 && !b->patch)
-        b = b->next;
-    if (b == &DAT_010a44b4)
+    if (!AnyPatchesSelected())
         return;
+    char *operation = bCycle ? "Patch cap texturing" : "Patch natural texturing";
     FUN_004433b0();
-    Undo_GeneralStart(bCycle ? "Patch cap texturing" : "Patch natural texturing");
+    Undo_GeneralStart(operation);
     Undo_AddBrushList((selbrush_t *)&DAT_010a44b4);
-    for (b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
+    for (brush_t *b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
     {
         if (!b->patch)
             continue;
@@ -6172,106 +6170,95 @@ void FUN_00438020()
    invented code. 42fda0/430010 then sit at 39%/30%: p in ebx vs retail esi + reload from [ebp+8]. */
 
 // Retail 0x00438120: delete the selection; patch rows/columns first, else the brush with its entity links.
+void Undo_AddEntity(entity_t *ent);
+static inline bool SelectByTargetname(const char *name)
+{
+    for (brush_t *b = DAT_010a44dc.next; b != &DAT_010a44dc; b = b->next)
+    {
+        if (FUN_00465e10(b->owner->def, "targetname", name))
+        {
+            FUN_0046f0b0(b, 1, 1, 0);
+            return true;
+        }
+    }
+    return false;
+}
+
 void FUN_00438120()
 {
     int x, y;
     bool bRemoved = false;
-    brush_t *b;
-    for (b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
+
+    for (brush_t *b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
     {
         if (!b->patch && DAT_010a44b4.next->next == &DAT_010a44b4 && FUN_00465d80(b->owner->def, "targetname"))
-            break;
+        {
+            entity_t *e = b->owner->def;
+            const char *name = ValueForKey(e->epairs, "targetname");
+            const char *newTarget;
+            brush_t *n;
+
+            if (FUN_00465d80(e, "target"))
+            {
+                newTarget = ValueForKey(e->epairs, "target");
+                for (n = DAT_010a44dc.next; n != &DAT_010a44dc; n = n->next)
+                {
+                    entity_t *o = n->owner->def;
+                    if (FUN_00465e10(o, "target", name))
+                        FUN_00465bf0(o, "target", newTarget);
+                }
+            }
+            else
+            {
+                for (n = DAT_010a44dc.next; n != &DAT_010a44dc; n = n->next)
+                {
+                    entity_t *o = n->owner->def;
+                    if (FUN_00465e10(o, "target", name))
+                    {
+                        DeleteKey(o->epairs, "target");
+                        FUN_004655f0(o, "target");
+                        FUN_004657a0(o, "target");
+                    }
+                }
+                newTarget = NULL;
+            }
+
+            FUN_004433b0();
+            Undo_GeneralStart("delete");
+            Undo_AddBrushList((selbrush_t *)&DAT_010a44b4);
+            for (n = DAT_010a44b4.next; n != &DAT_010a44b4; n = n->next)
+                Undo_AddEntity(n->owner->def);
+            FUN_0046fb30();
+            FUN_00443f80((selbrush_t *)&DAT_010a44b4);
+            Undo_End();
+            if (g_PatchDialog.GetSafeHwnd())
+                g_PatchDialog.GetPatchInfo();
+
+            if (newTarget)
+                while (SelectByTargetname(newTarget))
+                    ;
+            DAT_0123348c = -1;
+            return;
+        }
 #line 7604
         assert( b->patch->def == b->def->patch );
         patchMesh_t *p = b->patch->def;
         if ((p->type_10 & 0x40) && FUN_00429bc0(p, &x, &y))
         {
-            if (x < 0)
-                FUN_004309e0(p, y);
-            else
+            if (x >= 0)
                 FUN_00430b10(p, x);
+            else
+                FUN_004309e0(p, y);
             bRemoved = true;
             FUN_004269d0(p, bRemoved);
         }
     }
-    if (b == &DAT_010a44b4)
+    if (bRemoved)
     {
-        if (!bRemoved)
-            return;
         if (g_PatchDialog.GetSafeHwnd())
             g_PatchDialog.GetPatchInfo();
         DAT_0123348c = -1;
-        return;
     }
-    entity_t *e = b->owner->def;
-    const char *name = ValueForKey(*(epair_t **)((char *)e + 0x64), "targetname");
-    const char *newTarget = NULL;
-    if (FUN_00465d80(e, "target"))
-    {
-        newTarget = ValueForKey(*(epair_t **)((char *)e + 0x64), "target");
-        for (brush_t *n = DAT_010a44dc.next; n != &DAT_010a44dc; n = n->next)
-        {
-            entity_t *o = n->owner->def;
-            if (FUN_00465e10(o, "target", name))
-                FUN_00465bf0(o, "target", newTarget);
-        }
-    }
-    else
-    {
-        for (brush_t *n = DAT_010a44dc.next; n != &DAT_010a44dc; n = n->next)
-        {
-            entity_t *o = n->owner->def;
-            if (FUN_00465e10(o, "target", name))
-            {
-                DeleteKey(*(epair_t **)((char *)o + 0x64), "target");
-                FUN_004655f0(o, "target");
-                FUN_004657a0(o, "target");
-            }
-        }
-        newTarget = NULL;
-    }
-    FUN_004433b0();
-    Undo_GeneralStart("delete");
-    Undo_AddBrushList((selbrush_t *)&DAT_010a44b4);
-    for (b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
-    {
-        entity_t *o = b->owner->def;
-        if (DAT_0109fdcc)
-        {
-            FUN_00443fd0(o);
-            if (o != DAT_012334ec->def)
-            {
-                brush_t *head = &((entity_brushes_proj *)o->field_38)->head;
-                for (brush_t *eb = head->next; eb != head; eb = eb->next)
-                    FUN_00443d90((brushdef_t *)eb);
-            }
-        }
-        else
-            Sys_Printf("Undo_AddEntity: no last undo.\n");
-    }
-    FUN_0046fb30();
-    FUN_00443f80((selbrush_t *)&DAT_010a44b4);
-    Undo_End();
-    if (g_PatchDialog.GetSafeHwnd())
-        g_PatchDialog.GetPatchInfo();
-    if (newTarget)
-    {
-        brush_t *n;
-        while ((n = DAT_010a44dc.next) != &DAT_010a44dc)
-        {
-            while (!FUN_00465e10(n->owner->def, "targetname", newTarget))
-            {
-                n = n->next;
-                if (n == &DAT_010a44dc)
-                {
-                    DAT_0123348c = -1;
-                    return;
-                }
-            }
-            FUN_0046f0b0(n, 1, 1, 0);
-        }
-    }
-    DAT_0123348c = -1;
 }
 
 // Retail 0x00438430: start index and step of a walk over the control grid (regs: eax, edx, ecx, edi).
@@ -6361,9 +6348,8 @@ void FUN_00438510(brush_t *pb1, brush_t *pb0, const int *a3, const int *a4, cons
     }
     for (int j = 0; j < pm0->height; j++)
     {
-        PatchControl *edge = &pm1->ctrl[pm1->width - 1][j];
-        edge->flags_34 &= ~1;
-        edge->flags_34 |= pm0->ctrl[0][j].flags_34 & 1;
+        pm1->ctrl[pm1->width - 1][j].flags_34 &= ~1;
+        pm1->ctrl[pm1->width - 1][j].flags_34 |= pm0->ctrl[0][j].flags_34 & 1;
         for (int i = 1; i < pm0->width; i++)
             memcpy(&pm1->ctrl[pm1->width - 1 + i][j], &pm0->ctrl[i][j], sizeof(PatchControl));
     }
@@ -6385,20 +6371,7 @@ void FUN_00438510(brush_t *pb1, brush_t *pb0, const int *a3, const int *a4, cons
         Brush_Free(pb0);
         return;
     }
-    entity_t *def = owner->def;
-    if (!DAT_0109fdcc)
-    {
-        Sys_Printf("Undo_AddEntity: no last undo.\n");
-        FUN_004678c0((entityInst_t *)pb0->owner);
-        return;
-    }
-    FUN_00443fd0(def);
-    if (def != DAT_012334ec->def)
-    {
-        brush_t *head = (brush_t *)((char *)def + 8);
-        for (brush_t *eb = ((brush_t **)((char *)def + 0xc))[0]; eb != head; eb = eb->next)
-            FUN_00443d90((brushdef_t *)eb);
-    }
+    Undo_AddEntity(owner->def);
     FUN_004678c0((entityInst_t *)pb0->owner);
 }
 
@@ -7164,11 +7137,11 @@ void FUN_00439160(int amount)
     {
         if (!b->patch)
             continue;
-        patchMesh_t *p = b->patch->def;
-        if (p->type_10 & 0x40)
+        if (b->patch->def->type_10 & 0x40)
             continue;
 #line 8062
-        assert( p == b->def->patch );
+        assert( b->patch->def == b->def->patch );
+        patchMesh_t *p = b->patch->def;
         if (amount < 0 && p->style_14 == 1)
             continue;
         if (amount > 0)

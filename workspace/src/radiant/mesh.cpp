@@ -49,12 +49,18 @@ static inline void CrossProduct(const vec3_t v1, const vec3_t v2, vec3_t cross)
     cross[2] = v2[1] * v1[0] - v1[1] * v2[0];
 }
 
-static inline float VectorLength(const vec3_s &p)
+float FUN_00420e90(const vec3_s &p);
+static inline float Length(const vec3_s &p)
 {
     float x = p.v[0];
     float y = p.v[1];
     float z = p.v[2];
     return I_sqrt_d(z * z + y * y + x * x);
+}
+
+static inline float VectorLength(const vec3_s &p)
+{
+    return Length(p);
 }
 
 float FUN_00420e90(const vec3_s &p)

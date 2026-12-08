@@ -576,7 +576,7 @@ void Drag_Begin(int x, int y, int buttons, const float *xaxis, const float *yaxi
             FUN_004379f0(t.brush->def->patch, (float *)(f + DAT_01128d90 * 28 + 36));
 #line 430
         assert((t.brush->patch == NULL && t.brush->def->patch == NULL) || (t.brush->patch->def == t.brush->def->patch));
-        FUN_00441a40((TexExtra *)(f + DAT_01128d90 * 28 + 36), 0);
+        FUN_00441a40(t.brush->patch ? (TexExtra *)t.brush->patch->def : NULL, (TexDef *)(f + DAT_01128d90 * 28 + 36));
         FUN_0043e400();
         UpdatePatchInspector();
         return;

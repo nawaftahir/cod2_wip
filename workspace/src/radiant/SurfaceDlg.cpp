@@ -390,14 +390,10 @@ void CSurfaceDlg::FUN_0043da00(int nID, bool bUp)
 			if (bUp)
 			{
 				td.rotate = surfDlgGlob.patchTexdef.rotate;
-				FUN_00433910(&td);
-				pdef = &DAT_01128da8;
 			}
 			else
 			{
 				td.rotate = -surfDlgGlob.patchTexdef.rotate;
-				FUN_00433910(&td);
-				pdef = &DAT_01128da8;
 			}
 		}
 		else if (nID == 1257)
@@ -405,14 +401,10 @@ void CSurfaceDlg::FUN_0043da00(int nID, bool bUp)
 			if (bUp)
 			{
 				td.scale[0] = 1.0f - surfDlgGlob.patchTexdef.scale[0];
-				FUN_00433910(&td);
-				pdef = &DAT_01128da8;
 			}
 			else
 			{
 				td.scale[0] = surfDlgGlob.patchTexdef.scale[0] + 1.0f;
-				FUN_00433910(&td);
-				pdef = &DAT_01128da8;
 			}
 		}
 		else if (nID == 1254)
@@ -420,14 +412,10 @@ void CSurfaceDlg::FUN_0043da00(int nID, bool bUp)
 			if (bUp)
 			{
 				td.scale[1] = 1.0f - surfDlgGlob.patchTexdef.scale[1];
-				FUN_00433910(&td);
-				pdef = &DAT_01128da8;
 			}
 			else
 			{
 				td.scale[1] = surfDlgGlob.patchTexdef.scale[1] + 1.0f;
-				FUN_00433910(&td);
-				pdef = &DAT_01128da8;
 			}
 		}
 		else if (nID == 1248)
@@ -435,14 +423,10 @@ void CSurfaceDlg::FUN_0043da00(int nID, bool bUp)
 			if (bUp)
 			{
 				td.shift[0] = surfDlgGlob.patchTexdef.shift[0];
-				FUN_00433910(&td);
-				pdef = &DAT_01128da8;
 			}
 			else
 			{
 				td.shift[0] = -surfDlgGlob.patchTexdef.shift[0];
-				FUN_00433910(&td);
-				pdef = &DAT_01128da8;
 			}
 		}
 		else if (nID == 1251)
@@ -450,14 +434,10 @@ void CSurfaceDlg::FUN_0043da00(int nID, bool bUp)
 			if (bUp)
 			{
 				td.shift[1] = surfDlgGlob.patchTexdef.shift[1];
-				FUN_00433910(&td);
-				pdef = &DAT_01128da8;
 			}
 			else
 			{
 				td.shift[1] = -surfDlgGlob.patchTexdef.shift[1];
-				FUN_00433910(&td);
-				pdef = &DAT_01128da8;
 			}
 		}
 		else if (nID == 1260 && surfDlgGlob.field_40 != 0.0f)
@@ -477,11 +457,8 @@ void CSurfaceDlg::FUN_0043da00(int nID, bool bUp)
 			field_72 = false;
 			return;
 		}
-		else
-		{
-			FUN_00433910(&td);
-			pdef = &DAT_01128da8;
-		}
+		pdef = &DAT_01128da8;
+		FUN_00433910(&td);
 	}
 	else
 	{

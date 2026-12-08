@@ -590,7 +590,8 @@ struct InuseBrush
     unsigned char pad[8];
     InuseBrushDef *def;
 };
-struct qeglobals_t { unsigned char pad0[0x18]; int d_gridsize; unsigned char pad1[0x6c060]; int activeMaterial; };
+struct TexCell { float st[2]; };
+struct qeglobals_t { unsigned char pad0[0x18]; int d_gridsize; unsigned char pad1[0x6c060]; int activeMaterial; unsigned char pad2[0x30]; int patchCopied; int patchWidth; int patchHeight; TexCell patchSt[16][16]; };
 extern qeglobals_t g_qeglobals;
 
 // 0x004414a0 (351 B)
@@ -789,20 +790,16 @@ struct TexDef
     float field_14;
     float field_18;
 };
-struct TexCell { int a; int b; };
-// Optional extra record: counts at +0 and +4, 8-byte cells from +0x30.
+// view of patchMesh_t
+struct TexControl { float xyz[3]; TexCell st[2]; unsigned char pad1c[0x1c]; };
 struct TexExtra
 {
     int count;
     int rowCount;
-    int pad08[10];
-    TexCell cell[1];
+    int pad08[7];
+    TexControl ctrl[16][16];
 };
 extern TexDef dword_01128da8;
-extern int dword_01128dc8;
-extern int dword_01128dcc;
-extern int dword_01128dd0;
-extern TexCell dword_01128dd4[][16];
 extern unsigned dword_0123348c;
 struct texdef_t;
 void FUN_0046ff10(const texdef_t *td, bool flags);
@@ -816,19 +813,20 @@ void FUN_00441a40(TexExtra *extra, TexDef *tex)
     dword_01128da8 = *tex;
     if (extra)
     {
-        dword_01128dc8 = 1;
-        dword_01128dcc = extra->count;
-        dword_01128dd0 = extra->rowCount;
+        g_qeglobals.patchCopied = 1;
+        g_qeglobals.patchWidth = extra->count;
+        g_qeglobals.patchHeight = extra->rowCount;
         for (int i = 0; i < extra->count; i++)
         {
             for (int j = 0; j < extra->rowCount; j++)
-                dword_01128dd4[i][j] = extra->cell[g_qeglobals.activeMaterial + i * 0x70 + j * 7];
+                Vector2Copy(extra->ctrl[i][j].st[g_qeglobals.activeMaterial].st, g_qeglobals.patchSt[i][j].st);
         }
     }
     else
-        dword_01128dc8 = 0;
+        g_qeglobals.patchCopied = 0;
     dword_0123348c |= 0x10;
-    CFindTextureDlg::updateTextures(tex->radMat->name);
+    const char *name = tex->radMat->name;
+    CFindTextureDlg::updateTextures(name);
     if (!CFindTextureDlg::isOpen())
         FUN_0046ff10((const texdef_t *)tex, 1);
     TexIter iter;
@@ -837,7 +835,7 @@ void FUN_00441a40(TexExtra *extra, TexDef *tex)
     {
 #line 808
         assert(iter.radMat);
-        if (!_stricmp(tex->radMat->name, iter.radMat->name))
+        if (!_stricmp(name, iter.radMat->name))
         {
             int pos = dword_01128da0;
             if (iter.field_0c + iter.field_1c + iter.field_24 + 8 > dword_01128d9c + pos)
