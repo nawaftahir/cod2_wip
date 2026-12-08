@@ -130,8 +130,7 @@ void FUN_0041f910(CMapStringToPtr *map, entity_t *entList)
 		nValue = 0;
 		map->Lookup(e->def->eclass->name, reinterpret_cast<void *&>(nValue));
 		nValue++;
-		void *v = reinterpret_cast<void *>(nValue);
-		(*map)[e->def->eclass->name] = v;
+		map->SetAt(e->def->eclass->name, reinterpret_cast<void *>(nValue));
 		if ((e->def->eclass->flags & 0x10) && e->prefab)
 			FUN_0041f910(map, (entity_t *)e->prefab);
 	}

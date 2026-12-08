@@ -3308,9 +3308,9 @@ void CMainFrame::FUN_00418ec0()
   {
     if (DAT_0109fe5e)
       FUN_004171b0();
-    CXYWnd *xy = (CXYWnd *)this->field_07e0;
     if (DAT_0109fe5f)
     {
+      CXYWnd *xy = (CXYWnd *)this->field_07e0;
       xy->SetRotateMode(false);
       this->m_wndToolBar.SendMessage(0x402, 0x802a, 0);
       for (selbrush_t *b = selected_selbrushes.next; b != &selected_selbrushes; b = b->next)
@@ -3324,6 +3324,7 @@ void CMainFrame::FUN_00418ec0()
     }
     else
     {
+      CXYWnd *xy = (CXYWnd *)this->field_07e0;
       if (xy->SetRotateMode(true))
       {
         this->m_wndToolBar.SendMessage(0x402, 0x802a, 1);

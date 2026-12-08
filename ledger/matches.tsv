@@ -699,6 +699,7 @@ addr	size	source	symbol	name	tag
 0x00418cf0	79	src/radiant/MainFrm.cpp	@FUN_00418cf0@4	FUN_00418cf0	UNNAMED
 0x00418d40	364	src/radiant/MainFrm.cpp	?FUN_00418d40@CMainFrame@@QAEXXZ	CMainFrame::FUN_00418d40	UNNAMED
 0x00418eb0	5	src/radiant/MainFrm.cpp	??1CScaleDialog@@UAE@XZ	CScaleDialog::~CScaleDialog	SUPPORTED
+0x00418ec0	203	src/radiant/MainFrm.cpp	?FUN_00418ec0@CMainFrame@@QAEXXZ	CMainFrame::FUN_00418ec0	UNNAMED
 0x00418f90	62	src/radiant/MainFrm.cpp	@FUN_00418f90@4	FUN_00418f90	UNNAMED
 0x00418fd0	42	src/radiant/MainFrm.cpp	_FUN_00418fd0	FUN_00418fd0	UNNAMED
 0x00419000	17	src/radiant/MainFrm.cpp	?FUN_00419000@CMainFrame@@QAEXXZ	CMainFrame::FUN_00419000	UNNAMED
@@ -995,6 +996,7 @@ addr	size	source	symbol	name	tag
 0x0041f660	9	src/radiant/MainFrm.cpp	?AfxGetResourceHandle@@YGPAUHINSTANCE__@@XZ	AfxGetResourceHandle	SUPPORTED
 0x0041f670	146	src/radiant/MapInfo.cpp	?FUN_0041f670@@YAXPAUbrush_t@@PAH@Z	FUN_0041f670	UNNAMED
 0x0041f710	509	src/radiant/MapInfo.cpp	?FUN_0041f710@@YAXPAH0PAUbrush_t@@PAUentity_t@@@Z	FUN_0041f710	UNNAMED
+0x0041f910	183	src/radiant/MapInfo.cpp	?FUN_0041f910@@YAXPAVCMapStringToPtr@@PAUentity_t@@@Z	FUN_0041f910	UNNAMED
 0x0041f9d0	94	src/radiant/MapInfo.cpp	??0CMapInfo@@QAE@PAVCWnd@@@Z	CMapInfo::CMapInfo	SUPPORTED
 0x0041fa30	34	src/radiant/MapInfo.cpp	??_GCMapInfo@@UAEPAXI@Z	CMapInfo::scalar_deleting_dtor	SUPPORTED
 0x0041fa60	25	src/radiant/MapInfo.cpp	?DoDataExchange@CMapInfo@@MAEXPAVCDataExchange@@@Z	CMapInfo::DoDataExchange	SUPPORTED
