@@ -1808,6 +1808,7 @@ addr	size	source	symbol	name	tag
 0x0045a830	226	src/radiant/brush.cpp	?FUN_0045a830@@YAXPAUbrush_t@@@Z	FUN_0045a830	UNNAMED
 0x0045a920	1502	src/radiant/brush.cpp	?FUN_0045a920@@YAXPAUbrush_t@@PAU_iobuf@@_N22M@Z	FUN_0045a920	UNNAMED
 0x0045af00	192	src/radiant/brush.cpp	?FUN_0045af00@@YAXPAUbrush_t@@@Z	FUN_0045af00	UNNAMED
+0x0045afc0	664	src/radiant/brush.cpp	?Brush_SnapToGrid@@YAXPAUbrushdef_t@@@Z	Brush_SnapToGrid	SUPPORTED
 0x0045b260	164	src/radiant/brush.cpp	?FUN_0045b260@@YAXPAUbrushdef_t@@PBM1@Z	FUN_0045b260	UNNAMED
 0x0045b310	260	src/radiant/brush.cpp	?FUN_0045b310@@YAXPAUbrushdef_t@@QBM1@Z	FUN_0045b310	UNNAMED
 0x0045b420	517	src/radiant/brush.cpp	?FUN_0045b420@@YA_NPAUbrush_t@@@Z	FUN_0045b420	UNNAMED

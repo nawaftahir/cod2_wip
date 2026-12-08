@@ -2426,11 +2426,12 @@ void Brush_SnapToGrid(brushdef_t *b)
     for (i = 0; i < b->faceCount; i++)
     {
         face_t *f = &b->faces[i];
+        const winding_t *w = f->w;
         for (j = 0; j < 3; j++)
         {
-            f->planepts[j][0] = floor(f->w->points[j][0] / g_qeglobals.d_gridsize + 0.5f) * g_qeglobals.d_gridsize;
-            f->planepts[j][1] = floor(f->w->points[j][1] / g_qeglobals.d_gridsize + 0.5f) * g_qeglobals.d_gridsize;
-            f->planepts[j][2] = floor(f->w->points[j][2] / g_qeglobals.d_gridsize + 0.5f) * g_qeglobals.d_gridsize;
+            f->planepts[j][0] = floor(w->points[j][0] / g_qeglobals.d_gridsize + 0.5f) * g_qeglobals.d_gridsize;
+            f->planepts[j][1] = floor(w->points[j][1] / g_qeglobals.d_gridsize + 0.5f) * g_qeglobals.d_gridsize;
+            f->planepts[j][2] = floor(w->points[j][2] / g_qeglobals.d_gridsize + 0.5f) * g_qeglobals.d_gridsize;
         }
     }
     FUN_0045a220(b, true);
@@ -3407,16 +3408,21 @@ void FUN_0045e0b0(brushdef_t *b)
 
 void FUN_0045e1a0(brushdef_t *b, const vec3_t move, bool bSnap)
 {
+    int i, j;
+    face_t *f;
     bool lock[2];
+    float st[2][3][2];
     lock[0] = dword_01233b64->field_1b8 != 0;
     lock[1] = dword_01233b64->field_1bc != 0;
-    for (int i = 0; i < b->faceCount; i++)
+    for (i = 0; i < b->faceCount; i++)
     {
-        face_t *f = &b->faces[i];
-        float st[2][3][2];
+        f = &b->faces[i];
         FUN_00454b70(st, f);
-        for (int j = 0; j < 3; j++)
-            VectorAdd(f->planepts[j], move, f->planepts[j]);
+        j = 0;
+        do
+        {
+            VectorAdd(move, f->planepts[j], f->planepts[j]);
+        } while (++j < 3);
         FUN_00454c80(f, st, lock);
     }
     FUN_0045a220(b, bSnap);
