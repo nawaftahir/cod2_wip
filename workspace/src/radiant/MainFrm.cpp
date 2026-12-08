@@ -3752,11 +3752,11 @@ void CMainFrame::FUN_0041a010(int nDirection, int nAmount)
   if (DAT_0109fe5f)
   {
     int nAxis = 0;
-    if (((CXYWnd *)field_07e0)->m_nViewType == 2)
+    if (ActiveXY()->GetViewType() == 2)
     {
       nAxis = 2;
     }
-    else if (((CXYWnd *)g_pParentWnd->field_07e0)->m_nViewType == 1)
+    else if (g_pParentWnd->ActiveXY()->GetViewType() == 1)
     {
       nAxis = 1;
       nAmount = -nAmount;

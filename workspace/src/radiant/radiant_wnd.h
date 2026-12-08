@@ -166,6 +166,7 @@ public:
     CMenu m_mnuDrop;
     XYWndNode field_e8;
     int m_nViewType;
+    int GetViewType() { return m_nViewType; }
     int m_nTimerID;
     int m_nScrollFlags;
     CPoint m_ptDrag;
