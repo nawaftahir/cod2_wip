@@ -2810,6 +2810,7 @@ addr	size	source	symbol	name	tag
 0x00499b60	8	src/universal/splines/math_vector.cpp	?setName@idCameraPosition@@QAEXPBD@Z	idCameraPosition::setName	SUPPORTED
 0x00499b70	15	src/universal/splines/math_vector.cpp	??0idCameraFOV@@QAE@XZ	??0idCameraFOV@@QAE@XZ	SUPPORTED
 0x00499b80	1	src/universal/splines/math_vector.cpp	_FUN_00499b80	FUN_00499b80	UNNAMED
+0x00499b90	150	src/universal/splines/math_vector.cpp	?getFOV@idCameraFOV@@QAEMJ@Z	idCameraFOV::getFOV	SUPPORTED
 0x00499c30	37	src/universal/splines/math_vector.cpp	?reset@idCameraFOV@@QAEXMMHM@Z	idCameraFOV::reset	SUPPORTED
 0x00499c60	109	src/universal/splines/math_vector.cpp	??0idCameraEvent@@QAE@XZ	?0idCameraEvent	SUPPORTED
 0x00499cd0	105	src/universal/splines/math_vector.cpp	??0idCameraEvent@@QAE@W4eventType@0@PBDJ@Z	?0idCameraEvent	SUPPORTED
