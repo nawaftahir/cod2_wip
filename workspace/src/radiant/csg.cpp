@@ -367,7 +367,7 @@ extern void FUN_00459430(brushdef_t *b, face_t *f, radmat_t *mat);
 struct qtexture_s;
 extern qtexture_s *__fastcall FUN_00440840(char *name);
 void Sys_Printf(const char *fmt, ...);
-bool FUN_00460470(winding_t *w, const plane_t *plane, brushdef_t *skip, brush_t *node, int faceIndex);
+bool FUN_00460470(winding_t *w, const plane_t *plane, brushdef_t *skip, brush_t *b, int faceIndex);
 
 bool FUN_00460440(brushdef_t *skip, brushdef_t *b)
 {
@@ -380,61 +380,56 @@ bool FUN_00460440(brushdef_t *skip, brushdef_t *b)
     return true;
 }
 
-bool FUN_00460470(winding_t *w, const plane_t *plane, brushdef_t *skip, brush_t *node, int faceIndex)
+static inline float DotProduct(const float *a, const float *b)
+{
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+}
+
+bool FUN_00460470(winding_t *w, const plane_t *plane, brushdef_t *skip, brush_t *b, int faceIndex)
 {
     if (!w)
         return false;
+    for (; b != &selected_brushes; b = b->next)
+    {
+        brushdef_t *def = b->def;
+        if (def == skip || Brush_IsFixedOrPatch(def))
+            continue;
+        int anySurface, allSurface, allCompile;
+        Brush_GetFaceFlags(def, &anySurface, &allSurface, NULL, &allCompile);
+        if (!(anySurface & 0x20000000) && (allSurface & 1))
+            break;
+    }
+    if (b == &selected_brushes)
+    {
+        free(w);
+        return true;
+    }
     for (;;)
     {
-        for (;; node = node->next)
-        {
-            if (node == &selected_brushes)
-            {
-                free(w);
-                return true;
-            }
-            brushdef_t *b = node->def;
-            if (b == skip || Brush_IsFixedOrPatch(b))
-                continue;
-            int anySurface, allSurface, allCompile;
-            Brush_GetFaceFlags(b, &anySurface, &allSurface, NULL, &allCompile);
-            if (!(anySurface & 0x20000000) && (allSurface & 1))
-                break;
-        }
-        for (;;)
-        {
 #line 407
-            assert(faceIndex >= 0 && faceIndex < node->def->faceCount);
-            face_t *f = &node->def->faces[faceIndex];
-            winding_t *front, *back;
-            int side = FUN_00448550(w, f->plane.normal, f->plane.dist, 0.01f, &front, &back);
-            free(w);
-            w = back;
-            if (FUN_00460470(front, plane, skip, node->next, 0))
-            {
-                if (w)
-                    free(w);
-                return true;
-            }
-            if (side == 2)
-            {
-                float d = f->plane.normal[0] * plane->normal[0] + f->plane.normal[1] * plane->normal[1] + f->plane.normal[2] * plane->normal[2];
-                if (d > 0.0f)
-                    break;
-            }
-            faceIndex++;
-            if (!w)
-                return false;
-            if (faceIndex == node->def->faceCount)
-            {
+        assert(faceIndex >= 0 && faceIndex < b->faceCount);
+        const face_t *f = &b->def->faces[faceIndex];
+        winding_t *front, *back;
+        const float *normal = f->plane.normal;
+        int side = FUN_00448550(w, normal, f->plane.dist, 0.01f, &front, &back);
+        free(w);
+        w = back;
+        if (FUN_00460470(front, plane, skip, b->next, 0))
+        {
+            if (w)
                 free(w);
-                return false;
-            }
+            return true;
         }
-        faceIndex = 0;
+        if (side == 2 && DotProduct(normal, plane->normal) > 0.0f)
+            return FUN_00460470(w, plane, skip, b->next, 0);
+        faceIndex++;
         if (!w)
             return false;
-        node = node->next;
+        if (faceIndex == b->faceCount)
+        {
+            free(w);
+            return false;
+        }
     }
 }
 
