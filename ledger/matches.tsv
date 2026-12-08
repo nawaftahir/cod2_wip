@@ -336,6 +336,8 @@ addr	size	source	symbol	name	tag
 0x0040be50	295	src/radiant/draw.cpp	?R_Add3DLine@@YAHPAUGfxPointVertex@@PBM1PBXHHH@Z	R_Add3DLine	PINNED
 0x0040bf80	77	src/radiant/draw.cpp	?FUN_0040bf80@@YAHMMMMPBXHHHPAUGfxPointVertex@@@Z	FUN_0040bf80	UNNAMED
 0x0040bfd0	24	src/radiant/draw.cpp	?FUN_0040bfd0@@YAHHHPAUGfxPointVertex@@@Z	FUN_0040bfd0	UNNAMED
+0x0040bff0	259	src/radiant/draw.cpp	?FUN_0040bff0@@YAXXZ	FUN_0040bff0	UNNAMED
+0x0040c100	259	src/radiant/draw.cpp	?FUN_0040c100@@YAXXZ	FUN_0040c100	UNNAMED
 0x0040c4a0	226	src/radiant/draw.cpp	?FUN_0040c4a0@@YAXPAY03M@Z	FUN_0040c4a0	UNNAMED
 0x0040c600	28	src/radiant/draw.cpp	?Vector4Set@@YAXQAMMMMM@Z	Vector4Set	SUPPORTED
 0x0040c6b0	80	src/radiant/EditWnd.cpp	?CreateObject@CEditWnd@@SGPAVCObject@@XZ	CEditWnd::CreateObject	SUPPORTED
@@ -1566,6 +1568,7 @@ addr	size	source	symbol	name	tag
 0x00447f60	77	src/radiant/Winding.cpp	?Winding_Clone@@YAPAUwinding_t@@PBU1@@Z	Winding_Clone	SUPPORTED
 0x00447fb0	104	src/radiant/Winding.cpp	?Winding_Reverse@@YAPAUwinding_t@@PAU1@@Z	Winding_Reverse	SUPPORTED
 0x00448020	64	src/radiant/Winding.cpp	?Winding_RemovePoint@@YAXPAUwinding_t@@H@Z	Winding_RemovePoint	SUPPORTED
+0x00448060	153	src/radiant/Winding.cpp	?Winding_InsertPoint@@YAPAUwinding_t@@PAU1@QBMH@Z	Winding_InsertPoint	SUPPORTED
 0x00448190	79	src/radiant/Winding.cpp	?FUN_00448190@@YA_NPBUwinding_t@@@Z	FUN_00448190	UNNAMED
 0x004481e0	148	src/radiant/Winding.cpp	?FUN_004481e0@@YA_NPBUwinding_t@@0QBM1MM@Z	FUN_004481e0	UNNAMED
 0x00448280	714	src/radiant/Winding.cpp	?FUN_00448280@@YAPAUwinding_t@@PAU1@PBUfacePlane_t@@H@Z	FUN_00448280	SUPPORTED
