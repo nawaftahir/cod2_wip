@@ -3183,6 +3183,7 @@ addr	size	source	symbol	name	tag
 0x004a9a40	190	src/script/scr_stringlist.cpp	?SL_ConvertToLowercase@@YAIIIH@Z	SL_ConvertToLowercase	SUPPORTED
 0x004a9b00	139	src/script/scr_stringlist.cpp	?SL_TransferRefToUser@@YAXII@Z	SL_TransferRefToUser	SUPPORTED
 0x004a9b90	10	src/script/scr_stringlist.cpp	?SL_AddRefToString@@YAXI@Z	SL_AddRefToString	SUPPORTED
+0x004a9ba0	815	src/script/scr_stringlist.cpp	?SL_FreeString@@YAXIPAURefString@@I@Z	SL_FreeString	SUPPORTED
 0x004a9ed0	83	src/script/scr_stringlist.cpp	?SL_RemoveRefToString@@YAXI@Z	SL_RemoveRefToString	SUPPORTED
 0x004a9f30	92	src/script/scr_stringlist.cpp	?SL_RemoveAllRefToString@@YAXI@Z	SL_RemoveAllRefToString	SUPPORTED
 0x004a9f90	37	src/script/scr_stringlist.cpp	?SL_RemoveRefToStringOfLen@@YAXII@Z	SL_RemoveRefToStringOfLen	SUPPORTED

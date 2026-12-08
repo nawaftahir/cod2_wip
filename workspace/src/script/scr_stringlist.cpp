@@ -546,7 +546,7 @@ void SL_FreeString(unsigned int stringValue, RefString *refStr, unsigned int len
 {
 	unsigned int index;
 	unsigned int newIndex;
-	unsigned int prev;
+	unsigned int prev = 0;
 	unsigned int newNext;
 	HashEntry *entry;
 	HashEntry *newEntry;
