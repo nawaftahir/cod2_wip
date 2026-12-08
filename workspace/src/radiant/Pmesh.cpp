@@ -4239,6 +4239,8 @@ bool FUN_00431570(const char **data_p, PatchControl *v, int nTexPairs)
 // Retail 0x00431890: parse a patch brush ("{ material ... }") from the map text.
 brushdef_t *FUN_00431890(const char **data_p, int version, bool bTerrain)
 {
+    int x, y;
+
     if (Com_Parse(data_p)[0] != '{')
         return NULL;
     patchMesh_t *p = MakeNewPatch();
@@ -4249,16 +4251,16 @@ brushdef_t *FUN_00431890(const char **data_p, int version, bool bTerrain)
     }
     DAT_00592788[DAT_00596d48 * 0x45c + 0x405] = 1;
     p->image_18 = FUN_00440c10(Com_Parse(data_p), version);
-    if (version < 4)
-    {
-        Com_MatchToken(data_p, "(", 0);
-        p->width = atol(Com_ParseOnLine(data_p));
-    }
-    else
+    if (version >= 4)
     {
         p->lightmap_1c = FUN_00440c10(Com_Parse(data_p), version);
         DAT_00592788[DAT_00596d48 * 0x45c + 0x405] = 0;
         p->width = Com_ParseInt(data_p);
+    }
+    else
+    {
+        Com_MatchToken(data_p, "(", 0);
+        p->width = atol(Com_ParseOnLine(data_p));
     }
     p->height = atol(Com_ParseOnLine(data_p));
     if (version <= 3)
@@ -4267,50 +4269,35 @@ brushdef_t *FUN_00431890(const char **data_p, int version, bool bTerrain)
         if (version == 3)
             p->field_0c = atol(Com_ParseOnLine(data_p));
     }
-    if (version != 3)
-    {
-        if (version <= 1)
-            Com_ParseOnLine(data_p);
-    }
+    if (version <= 1)
+        Com_ParseOnLine(data_p);
     if (version == 0)
         Com_ParseOnLine(data_p);
     if (bTerrain)
         p->type_10 = 0x40;
-    const char *tok = Com_ParseOnLine(data_p);
-    if (version > 3)
+    if (version <= 3)
     {
-        float v = (float)atof(tok);
-        p->value_3834 = v;
-        p->flag_382f = v != 0.0f;
+        p->value_3834 = (float)atol(Com_ParseOnLine(data_p));
+        if (p->value_3834 <= 0.0f)
+            p->value_3834 = 16.0f;
+        p->flag_382f = 1;
     }
     else
     {
-        p->value_3834 = (float)atol(tok);
-        if (!(p->value_3834 > 0.0f))
-            p->value_3834 = 16.0f;
-        p->flag_382f = 1;
+        p->value_3834 = (float)atof(Com_ParseOnLine(data_p));
+        p->flag_382f = p->value_3834 != 0.0f ? 1 : 0;
     }
     p->style_14 = atol(Com_ParseOnLine(data_p));
     if (p->style_14 < 1)
         p->style_14 = 1;
-    if (version >= 4)
-    {
-        for (int x = 0; x < p->width; x++)
-        {
-            Com_MatchToken(data_p, "(", 0);
-            for (int y = 0; y < p->height; y++)
-                FUN_00431570(data_p, &p->ctrl[x][y], 2);
-            Com_MatchToken(data_p, ")", 0);
-        }
-    }
-    else
+    if (version < 4)
     {
         Com_MatchToken(data_p, ")", 0);
         Com_MatchToken(data_p, "(", 0);
-        for (int x = 0; x < p->width; x++)
+        for (x = 0; x < p->width; x++)
         {
             Com_MatchToken(data_p, "(", 0);
-            for (int y = 0; y < p->height; y++)
+            for (y = 0; y < p->height; y++)
             {
                 Com_MatchToken(data_p, "(", 0);
                 p->ctrl[x][y].xyz[0] = (float)atof(Com_ParseOnLine(data_p));
@@ -4338,6 +4325,16 @@ brushdef_t *FUN_00431890(const char **data_p, int version, bool bTerrain)
             FUN_00426f20(p, 1, scale);
         p->flag_382f = 1;
         p->value_3834 = scale;
+    }
+    else
+    {
+        for (x = 0; x < p->width; x++)
+        {
+            Com_MatchToken(data_p, "(", 0);
+            for (y = 0; y < p->height; y++)
+                FUN_00431570(data_p, &p->ctrl[x][y], 2);
+            Com_MatchToken(data_p, ")", 0);
+        }
     }
     Com_MatchToken(data_p, "}", 0);
     if (p->cache_3824)
@@ -4987,12 +4984,12 @@ void FUN_004348e0(int thickness, bool bSeam)
             assert( b->patch->def == b->def->patch );
             pSeam = b->patch->def;
             pSeam->type_10 |= 0x2000;
-            for (i = 0; i < p->height; i++)
+            for (j = 0; j < p->height; j++)
             {
-                VectorCopy(p->ctrl[0][i].xyz, pSeam->ctrl[0][i].xyz);
-                VectorCopy(dup->ctrl[0][i].xyz, pSeam->ctrl[2][i].xyz);
-                VectorAdd(pSeam->ctrl[0][i].xyz, pSeam->ctrl[2][i].xyz, pSeam->ctrl[1][i].xyz);
-                VectorScale(pSeam->ctrl[1][i].xyz, 0.5f, pSeam->ctrl[1][i].xyz);
+                VectorCopy(p->ctrl[0][j].xyz, pSeam->ctrl[0][j].xyz);
+                VectorCopy(dup->ctrl[0][j].xyz, pSeam->ctrl[2][j].xyz);
+                VectorAdd(pSeam->ctrl[0][j].xyz, pSeam->ctrl[2][j].xyz, pSeam->ctrl[1][j].xyz);
+                VectorScale(pSeam->ctrl[1][j].xyz, 0.5f, pSeam->ctrl[1][j].xyz);
             }
             Patch_CalcBounds(pSeam, vMin, vMax, true);
             Brush_RebuildBrush((brushdef_t *)pSeam->cache_3828, vMin, vMax);
@@ -5010,12 +5007,12 @@ void FUN_004348e0(int thickness, bool bSeam)
             assert( b->patch->def == b->def->patch );
             pSeam = b->patch->def;
             pSeam->type_10 |= 0x2000;
-            for (i = 0; i < p->height; i++)
+            for (j = 0; j < p->height; j++)
             {
-                VectorCopy(p->ctrl[w][i].xyz, pSeam->ctrl[0][i].xyz);
-                VectorCopy(dup->ctrl[w][i].xyz, pSeam->ctrl[2][i].xyz);
-                VectorAdd(pSeam->ctrl[0][i].xyz, pSeam->ctrl[2][i].xyz, pSeam->ctrl[1][i].xyz);
-                VectorScale(pSeam->ctrl[1][i].xyz, 0.5f, pSeam->ctrl[1][i].xyz);
+                VectorCopy(p->ctrl[w][j].xyz, pSeam->ctrl[0][j].xyz);
+                VectorCopy(dup->ctrl[w][j].xyz, pSeam->ctrl[2][j].xyz);
+                VectorAdd(pSeam->ctrl[0][j].xyz, pSeam->ctrl[2][j].xyz, pSeam->ctrl[1][j].xyz);
+                VectorScale(pSeam->ctrl[1][j].xyz, 0.5f, pSeam->ctrl[1][j].xyz);
             }
             Patch_CalcBounds(pSeam, vMin, vMax, true);
             Brush_RebuildBrush((brushdef_t *)pSeam->cache_3828, vMin, vMax);
@@ -5095,72 +5092,70 @@ void FUN_004353d0()
 }
 
 // Retail 0x004354b0: snap the selected control points, or the whole selection, to the grid.
+static inline bool PatchBrushesOnly()
+{
+    brush_t *b = selected_brushes.next;
+    if (b == &selected_brushes)
+        return false;
+    for (; b != &selected_brushes; b = b->next)
+    {
+        if (!b->patch)
+            return false;
+    }
+    return true;
+}
+
 void FUN_004354b0()
 {
-    float saved[1025][3];
-    bool bWholeBrushes = false;
-    brush_t *b = DAT_010a44b4.next;
-    if (g_qeglobals.d_num_move_points > 0 && b != &DAT_010a44b4)
+    vec3_t oldPos[0x400];
+    brush_t *b;
+    int i, j, k;
+
+    if (g_qeglobals.d_num_move_points > 0 && PatchBrushesOnly())
     {
-        brush_t *c = b;
-        while (c->patch)
+        if (g_qeglobals.d_num_move_points > sizeof(oldPos) / sizeof(oldPos[0]) + 1)
         {
-            c = c->next;
-            if (c == &DAT_010a44b4)
-            {
-                bWholeBrushes = true;
-                break;
-            }
+            Sys_Printf("Can only grid snap selected vertices if less than %i selected\n", sizeof(oldPos) / sizeof(oldPos[0]) + 1);
+            return;
         }
-    }
-    if (!bWholeBrushes)
-    {
-        for (; b != &DAT_010a44b4; b = b->next)
+        for (i = 0; i < g_qeglobals.d_num_move_points; i++)
+        {
+            VectorCopy((float *)g_qeglobals.d_move_points[i], oldPos[i]);
+            for (k = 0; k < 3; k++)
+                ((float *)g_qeglobals.d_move_points[i])[k] = floor(((float *)g_qeglobals.d_move_points[i])[k] / DAT_010bcd2c + 0.5) * DAT_010bcd2c;
+        }
+        for (b = selected_brushes.next; b != &selected_brushes; b = b->next)
         {
             if (b->patch)
             {
-#line 6232
-                assert( b->patch->def == b->def->patch );
-                patchMesh_t *p = b->patch->def;
-                for (int i = 0; i < p->width; i++)
-                {
-                    for (int j = 0; j < p->height; j++)
-                    {
-                        for (int k = 0; k < 3; k++)
-                            p->ctrl[i][j].xyz[k] = floor(p->ctrl[i][j].xyz[k] / (float)DAT_010bcd2c + 0.5) * (double)DAT_010bcd2c;
-                    }
-                }
-                FUN_004269d0(p, true);
-            }
-            else
-                Brush_SnapToGrid(b->def);
-        }
-        return;
-    }
-    if (g_qeglobals.d_num_move_points > 1025)
-    {
-        Sys_Printf("Can only grid snap selected vertices if less than %i selected\n", 1025);
-        return;
-    }
-    for (int i = 0; i < g_qeglobals.d_num_move_points; i++)
-    {
-        float *pt = (float *)g_qeglobals.d_move_points[i];
-        saved[i][0] = pt[0];
-        saved[i][1] = pt[1];
-        saved[i][2] = pt[2];
-        for (int k = 0; k < 3; k++)
-            pt[k] = (float)(floor(pt[k] / (float)DAT_010bcd2c + 0.5) * (double)DAT_010bcd2c);
-    }
-    for (b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
-    {
-        if (b->patch)
-        {
 #line 6215
-            assert( b->patch->def == b->def->patch );
-            FUN_004269d0(b->patch->def, true);
+                assert( b->patch->def == b->def->patch );
+                FUN_004269d0(b->patch->def, true);
+            }
         }
+        DAT_0123348c = -1;
+        return;
     }
-    DAT_0123348c = -1;
+    for (b = selected_brushes.next; b != &selected_brushes; b = b->next)
+    {
+        if (!b->patch)
+        {
+            Brush_SnapToGrid(b->def);
+            continue;
+        }
+#line 6232
+        assert( b->patch->def == b->def->patch );
+        patchMesh_t *p = b->patch->def;
+        for (i = 0; i < p->width; i++)
+        {
+            for (j = 0; j < p->height; j++)
+            {
+                for (k = 0; k < 3; k++)
+                    p->ctrl[i][j].xyz[k] = floor(p->ctrl[i][j].xyz[k] / DAT_010bcd2c + 0.5) * DAT_010bcd2c;
+            }
+        }
+        FUN_004269d0(p, true);
+    }
 }
 
 // Retail 0x00435760: swap the current layer material on a patch brush when its name matches (or when forced).
@@ -5184,74 +5179,82 @@ bool FUN_00435760(brushdef_t *b, const char *oldName, char *newName, bool bForce
 // Retail 0x00435900: spread the selected control points of one row evenly between the first two selected points.
 void FUN_00435900(patchMesh_t *p, int row)
 {
-    bool bFirst = false, bSecond = false;
-    int iFirst = 0, iSecond = 0;
     vec3_t first, second;
-    for (int j = 0; j < p->height; j++)
+    int iFirst = 0, iSecond = 0;
+    bool bFirst = false, bSecond = false;
+    int i;
+
+    for (i = 0; i < p->height; i++)
     {
-        if (IndexOfMovePoint(&p->ctrl[row][j]) == -1)
+        if (IndexOfMovePoint(&p->ctrl[row][i]) == -1)
             continue;
         if (!bFirst)
         {
-            VectorCopy(p->ctrl[row][j].xyz, first);
+            VectorCopy(p->ctrl[row][i].xyz, first);
             bFirst = true;
-            iFirst = j;
+            iFirst = i;
         }
         else
         {
-            VectorCopy(p->ctrl[row][j].xyz, second);
+            VectorCopy(p->ctrl[row][i].xyz, second);
             bSecond = true;
-            iSecond = j;
+            iSecond = i;
         }
     }
     if (!bFirst || !bSecond)
         return;
-    for (int j = 0; j < p->height; j++)
+    for (i = 0; i < p->height; i++)
     {
-        if (IndexOfMovePoint(&p->ctrl[row][j]) == -1 || (p->ctrl[row][j].flags_34 & 2))
+        if (IndexOfMovePoint(&p->ctrl[row][i]) == -1)
             continue;
-        float t = (float)(j - iFirst) / (float)(iSecond - iFirst);
-        p->ctrl[row][j].xyz[0] = (1.0f - t) * first[0] + second[0] * t;
-        p->ctrl[row][j].xyz[1] = (1.0f - t) * first[1] + second[1] * t;
-        p->ctrl[row][j].xyz[2] = (1.0f - t) * first[2] + second[2] * t;
+        if (p->ctrl[row][i].flags_34 & 2)
+            continue;
+        float t = (float)(i - iFirst) / (float)(iSecond - iFirst);
+        float f = 1.0f - t;
+        p->ctrl[row][i].xyz[0] = f * first[0] + t * second[0];
+        p->ctrl[row][i].xyz[1] = f * first[1] + t * second[1];
+        p->ctrl[row][i].xyz[2] = f * first[2] + t * second[2];
     }
 }
 
 // Retail 0x00435a80: spread the selected control points of one column evenly between the first two selected points.
 void FUN_00435a80(patchMesh_t *p, int col)
 {
-    bool bFirst = false, bSecond = false;
-    int iFirst = 0, iSecond = 0;
     vec3_t first, second;
-    for (int i = 0; i < p->width; i++)
+    int iFirst = 0, iSecond = 0;
+    bool bFirst = false, bSecond = false;
+    int i;
+
+    for (i = 0; i < p->width; i++)
     {
-        PatchControl *c = &p->ctrl[i][col];
-        if (IndexOfMovePoint(c) == -1)
+        if (IndexOfMovePoint(&p->ctrl[i][col]) == -1)
             continue;
-        if (bFirst)
+        if (!bFirst)
         {
-            VectorCopy(c->xyz, second);
-            bSecond = true;
-            iSecond = i;
+            VectorCopy(p->ctrl[i][col].xyz, first);
+            bFirst = true;
+            iFirst = i;
         }
         else
         {
-            VectorCopy(c->xyz, first);
-            bFirst = true;
-            iFirst = i;
+            VectorCopy(p->ctrl[i][col].xyz, second);
+            bSecond = true;
+            iSecond = i;
         }
     }
     if (!bFirst || !bSecond)
         return;
-    for (int i = 0; i < p->width; i++)
+    for (i = 0; i < p->width; i++)
     {
-        PatchControl *c = &p->ctrl[i][col];
-        if (IndexOfMovePoint(c) == -1 || (c->flags_34 & 2))
+        if (IndexOfMovePoint(&p->ctrl[i][col]) == -1)
+            continue;
+        if (p->ctrl[i][col].flags_34 & 2)
             continue;
         float t = (float)(i - iFirst) / (float)(iSecond - iFirst);
-        c->xyz[0] = (1.0f - t) * first[0] + second[0] * t;
-        c->xyz[1] = (1.0f - t) * first[1] + second[1] * t;
-        c->xyz[2] = (1.0f - t) * first[2] + second[2] * t;
+        float f = 1.0f - t;
+        p->ctrl[i][col].xyz[0] = f * first[0] + t * second[0];
+        p->ctrl[i][col].xyz[1] = f * first[1] + t * second[1];
+        p->ctrl[i][col].xyz[2] = f * first[2] + t * second[2];
     }
 }
 
@@ -5266,20 +5269,16 @@ void FUN_00435c00()
         Sys_Printf("must have a single patch selected to redistribute");
         return;
     }
-    float dir[3] = {0.0f, 0.0f, -1.0f};
+    vec3_t dir = {0.0f, 0.0f, -1.0f};
     for (int i = 0; i < g_qeglobals.d_num_move_points; i++)
     {
-        float *pt = (float *)g_qeglobals.d_move_points[i];
-        float org[3] = {pt[0], pt[1], pt[2]};
+        vec3_t org, end;
+        VectorCopy((float *)g_qeglobals.d_move_points[i], org);
         trace_t tr = FUN_0046ef10(org, dir, 0x200);
         if (tr.brush)
         {
-            float end[3];
             VectorMA(org, tr.dist, dir, end);
-            pt = (float *)g_qeglobals.d_move_points[i];
-            pt[0] = end[0];
-            pt[1] = end[1];
-            pt[2] = end[2];
+            VectorCopy(end, (float *)g_qeglobals.d_move_points[i]);
         }
     }
     FUN_004269d0(p, true);
@@ -5425,70 +5424,46 @@ void FUN_00436000()
 }
 
 // Retail 0x00436170: tolerant weld of the selected control points onto each other.
+bool OnlyPatchesSelected();
 void FUN_00436170()
 {
-    float oldPos[0x1000][3];
-    if (DAT_012485bc > 0)
+    vec3_t oldPos[0x1000];
+
+    if (!OnlyPatchesSelected())
     {
         Sys_Printf("can only connect patch vertices if only patches are selected\n");
         return;
-    }
-    if (DAT_010a44b4.next == &DAT_010a44b4)
-    {
-        Sys_Printf("can only connect patch vertices if only patches are selected\n");
-        return;
-    }
-    for (brush_t *b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
-    {
-        if (!b->patch)
-        {
-            Sys_Printf("can only connect patch vertices if only patches are selected\n");
-            return;
-        }
     }
     if (g_qeglobals.d_num_move_points < 2)
     {
         Sys_Printf("can only connect patch vertices if at least 2 vertices are selected\n");
         return;
     }
-    if ((unsigned)g_qeglobals.d_num_move_points > 0x1001)
+    if (g_qeglobals.d_num_move_points > sizeof(oldPos) / sizeof(oldPos[0]) + 1)
     {
-        Sys_Printf("can only connect patch vertices if at most %i vertices are selected\n", 0x1001);
+        Sys_Printf("can only connect patch vertices if at most %i vertices are selected\n", sizeof(oldPos) / sizeof(oldPos[0]) + 1);
         return;
     }
-    int tol = PREFS_INT(0x28c);
-    float tol2 = (float)(tol * tol);
+    float tolSq = (float)(PREFS_INT(0x28c) * PREFS_INT(0x28c));
     int nMerged = 0;
-    float delta[2], d;
-    if (g_qeglobals.d_num_move_points - 1 > 0)
+    for (int i = g_qeglobals.d_num_move_points - 1; i > 0; i--)
     {
-        for (int i = g_qeglobals.d_num_move_points - 1; i > 0; i--)
+        for (int k = i - 1; k >= 0; k--)
         {
-            int k = i - 1;
-            while (k >= 0)
+            vec2_t delta;
+            Vector2Subtract((float *)g_qeglobals.d_move_points[k], (float *)g_qeglobals.d_move_points[i], delta);
+            float distSq = Vec2Multiply(delta);
+            if (distSq <= tolSq)
             {
-                float *a = (float *)g_qeglobals.d_move_points[k];
-                float *c = (float *)g_qeglobals.d_move_points[i];
-                delta[0] = a[0] - c[0];
-                delta[1] = a[1] - c[1];
-                d = delta[1] * delta[1] + delta[0] * delta[0];
-                if (d <= tol2)
-                {
-                    float *o = oldPos[i - 1];
-                    o[0] = c[0];
-                    o[1] = c[1];
-                    o[2] = c[2];
-                    c[0] = a[0];
-                    c[1] = a[1];
-                    c[2] = a[2];
-                    nMerged++;
-                }
-                k--;
+                VectorCopy((float *)g_qeglobals.d_move_points[i], oldPos[i - 1]);
+                VectorCopy((float *)g_qeglobals.d_move_points[k], (float *)g_qeglobals.d_move_points[i]);
+                nMerged++;
             }
         }
-        if (nMerged == 0)
-            Sys_Printf("No vertices are close enough to do Tolerant Weld\n");
-        else if (nMerged == 1)
+    }
+    if (nMerged)
+    {
+        if (nMerged == 1)
             Sys_Printf("Merged 1 vertex\n");
         else
             Sys_Printf("Merged %i vertices\n", nMerged);
@@ -5496,78 +5471,61 @@ void FUN_00436170()
     else
         Sys_Printf("No vertices are close enough to do Tolerant Weld\n");
     g_qeglobals.d_num_move_points = 0;
-    for (brush_t *q = DAT_010a44b4.next; q != &DAT_010a44b4; q = q->next)
-        if (q->patch)
-            FUN_004269d0(q->patch->def, true);
+    for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
+        if (b->patch)
+            FUN_004269d0(b->patch->def, true);
     DAT_0123348c = -1;
 }
 
 // Retail 0x004364b0: push the selected patch points out to a circle around their centre.
+bool OnlyPatchesSelected();
+bool AnyPatchesSelected();
 void FUN_004364b0()
 {
-    float oldPos[0x401][3];
-    if (DAT_012485bc > 0)
+    vec3_t oldPos[0x400];
+    vec2_t center, mins, maxs;
+    int i;
+
+    if (!OnlyPatchesSelected())
     {
         Sys_Printf("can only connect patch vertices if only patches are selected\n");
         return;
     }
-    if (DAT_010a44b4.next == &DAT_010a44b4)
-    {
-        Sys_Printf("can only connect patch vertices if only patches are selected\n");
-        return;
-    }
-    for (brush_t *b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
-    {
-        if (!b->patch)
-        {
-            Sys_Printf("can only connect patch vertices if only patches are selected\n");
-            return;
-        }
-    }
-    int n = g_qeglobals.d_num_move_points;
-    if (n < 2)
+    if (g_qeglobals.d_num_move_points < 2)
     {
         Sys_Printf("can only splay patch vertices if at least 2 vertices are selected\n");
         return;
     }
-    if ((unsigned)n > 0x401)
+    if (g_qeglobals.d_num_move_points > sizeof(oldPos) / sizeof(oldPos[0]) + 1)
     {
-        Sys_Printf("can only splay patch vertices if at most %i vertices are selected\n", 0x401);
+        Sys_Printf("can only splay patch vertices if at most %i vertices are selected\n", sizeof(oldPos) / sizeof(oldPos[0]) + 1);
         return;
     }
-    float *first = (float *)g_qeglobals.d_move_points[0];
-    float minX = first[0], minY = first[1];
-    float maxX = first[0], maxY = first[1];
-    for (int i = n - 1; i > 0; i--)
+    Vector2Copy((float *)g_qeglobals.d_move_points[0], mins);
+    Vector2Copy((float *)g_qeglobals.d_move_points[0], maxs);
+    for (i = g_qeglobals.d_num_move_points - 1; i > 0; i--)
     {
-        float *pt = (float *)g_qeglobals.d_move_points[i];
-        if (!(pt[0] >= minX))
-            minX = pt[0];
-        if (!(pt[0] <= maxX))
-            maxX = pt[0];
-        if (!(pt[1] >= minY))
-            minY = pt[1];
-        if (!(pt[1] <= maxY))
-            maxY = pt[1];
+        if (((float *)g_qeglobals.d_move_points[i])[0] < mins[0])
+            mins[0] = ((float *)g_qeglobals.d_move_points[i])[0];
+        if (((float *)g_qeglobals.d_move_points[i])[0] > maxs[0])
+            maxs[0] = ((float *)g_qeglobals.d_move_points[i])[0];
+        if (((float *)g_qeglobals.d_move_points[i])[1] < mins[1])
+            mins[1] = ((float *)g_qeglobals.d_move_points[i])[1];
+        if (((float *)g_qeglobals.d_move_points[i])[1] > maxs[1])
+            maxs[1] = ((float *)g_qeglobals.d_move_points[i])[1];
     }
-    float cx = (maxX + minX) * 0.5f;
-    float cy = (maxY + minY) * 0.5f;
+    center[0] = (mins[0] + maxs[0]) * 0.5f;
+    center[1] = (mins[1] + maxs[1]) * 0.5f;
     float radius = (float)PREFS_INT(0x298);
-    for (int i = 0; i < n; i++)
+    for (i = 0; i < g_qeglobals.d_num_move_points; i++)
     {
-        float *pt = (float *)g_qeglobals.d_move_points[i];
-        float v[2];
-        oldPos[i][0] = pt[0];
-        v[0] = pt[0] - cx;
-        oldPos[i][1] = pt[1];
-        oldPos[i][2] = pt[2];
-        v[1] = pt[1] - cy;
-        Vec2Normalize(v);
-        pt = (float *)g_qeglobals.d_move_points[i];
-        pt[0] = v[0] * radius + cx;
-        pt[1] = v[1] * radius + cy;
+        vec2_t delta;
+        VectorCopy((float *)g_qeglobals.d_move_points[i], oldPos[i]);
+        Vector2Subtract((float *)g_qeglobals.d_move_points[i], center, delta);
+        Vec2Normalize(delta);
+        VectorMA2(center, radius, delta, (float *)g_qeglobals.d_move_points[i]);
     }
-    for (b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
+    for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
         if (b->patch)
             FUN_004269d0(b->patch->def, true);
     DAT_0123348c = -1;
@@ -5577,57 +5535,46 @@ void FUN_004364b0()
 void FUN_00436690()
 {
     GfxPointVertex verts[1362];
+    vec4_t color = {0.3f, 0.8f, 0.6f, 1.0f};
     unsigned int packed;
-    float color[4] = {0.3f, 0.8f, 0.6f, 1.0f};
-    if (DAT_012485bc > 0)
+    brush_t *b;
+    int i, j;
+
+    if (!OnlyPatchesSelected())
         return;
-    brush_t *b = DAT_010a44b4.next;
-    if (b == &DAT_010a44b4)
-        return;
-    for (; b != &DAT_010a44b4; b = b->next)
-    {
-        if (!b->patch)
-            return;
-    }
     if (g_qeglobals.d_numpoints < 2)
         return;
     g_qeglobals.d_numpoints = 0;
-    for (b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
+    for (b = selected_brushes.next; b != &selected_brushes; b = b->next)
     {
         if (!b->patch)
             continue;
 #line 6859
         assert( b->patch->def == b->def->patch );
         patchMesh_t *p = b->patch->def;
-        for (int x = 0; x < p->width; x++)
+        for (i = 0; i < p->width; i++)
         {
-            for (int y = 0; y < p->height; y++)
+            for (j = 0; j < p->height; j++)
             {
-                g_qeglobals.d_points[g_qeglobals.d_numpoints][0] = p->ctrl[x][y].xyz[0];
-                g_qeglobals.d_points[g_qeglobals.d_numpoints][1] = p->ctrl[x][y].xyz[1];
-                g_qeglobals.d_points[g_qeglobals.d_numpoints][2] = p->ctrl[x][y].xyz[2];
+                VectorCopy(p->ctrl[i][j].xyz, g_qeglobals.d_points[g_qeglobals.d_numpoints]);
                 if (g_qeglobals.d_numpoints < 0x7ff)
                     g_qeglobals.d_numpoints++;
             }
         }
     }
-    int tol = PREFS_INT(0x28c);
-    float radiusSq = (float)(tol * tol);
+    float radiusSq = (float)(PREFS_INT(0x28c) * PREFS_INT(0x28c));
     (*FUN_0059c468)(color, &packed);
-    int n = g_qeglobals.d_numpoints - 1;
-    bool bAny = false;
-    if (n <= 0)
-        return;
-    int count = 0;
     int lines = 0;
-    for (int i = n; i > 0; i--)
+    bool bAny = false;
+    int count = 0;
+    for (i = g_qeglobals.d_numpoints - 1; i > 0; i--)
     {
-        for (int j = i - 1; j >= 0; j--)
+        for (j = i - 1; j >= 0; j--)
         {
-            float dx = g_qeglobals.d_points[j][0] - g_qeglobals.d_points[i][0];
-            float dy = g_qeglobals.d_points[j][1] - g_qeglobals.d_points[i][1];
-            float d = dy * dy + dx * dx;
-            if (!(d > radiusSq) && !(d <= 0.1f))
+            vec2_t delta;
+            Vector2Subtract(g_qeglobals.d_points[j], g_qeglobals.d_points[i], delta);
+            float d = Vec2Multiply(delta);
+            if (d <= radiusSq && d > 0.1f)
             {
                 count = R_Add3DLine(verts, g_qeglobals.d_points[j], g_qeglobals.d_points[i], &packed, 1, count, 1362);
                 lines++;
@@ -5646,135 +5593,111 @@ void FUN_00436690()
 // Retail 0x004369b0: connect the selected patch points or vertices depending on the selection.
 void FUN_004369b0()
 {
-    float oldPos[0x401][3];
-    if (PREFS_INT(0x26c) != 1)
+    vec3_t oldPos[0x400];
+
+    if (PREFS_INT(0x26c) == 1)
     {
-        brush_t *b = DAT_010a44b4.next;
-        for (;;)
-        {
-            if (b == &DAT_010a44b4)
-            {
-                Sys_Printf("can only connect patch vertices if a patch selected\n");
-                return;
-            }
-            if (b->patch)
-                break;
-            b = b->next;
-        }
-        if (g_qeglobals.field_6c078 > 0)
-        {
-            FUN_00436000();
-            return;
-        }
-        int n = g_qeglobals.d_num_move_points;
-        if (n < 2)
-        {
-            Sys_Printf("can only connect patch vertices if at least 2 vertices are selected\n");
-            return;
-        }
-        if ((unsigned)n > 0x401)
-        {
-            Sys_Printf("can only connect patch vertices if at most %i vertices are selected\n", 0x401);
-            return;
-        }
-        int mask = DAT_0109fe60;
-        int i = 1;
-        for (;;)
-        {
-            float *c = (float *)g_qeglobals.d_move_points[i];
-            float *first = (float *)g_qeglobals.d_move_points[0];
-            if (!(mask & 1) && !(mask & 2) && !(mask & 4))
-            {
-                oldPos[i - 1][0] = c[0];
-                oldPos[i - 1][1] = c[1];
-                oldPos[i - 1][2] = c[2];
-                c[0] = first[0];
-                c[1] = first[1];
-                c[2] = first[2];
-            }
-            else
-            {
-                oldPos[i - 1][0] = c[0];
-                oldPos[i - 1][1] = c[1];
-                oldPos[i - 1][2] = c[2];
-                if (!(mask & 1))
-                    c[0] = first[0];
-                if (!(mask & 2))
-                    c[1] = first[1];
-                if (!(mask & 4))
-                    c[2] = first[2];
-            }
-            if (++i >= g_qeglobals.d_num_move_points)
-                break;
-        }
-        b = DAT_010a44b4.next;
-        g_qeglobals.d_num_move_points = 0;
-        for (; b != &DAT_010a44b4; b = b->next)
-            if (b->patch)
-                FUN_004269d0(b->patch->def, true);
-        DAT_0123348c = -1;
+        if (OnlyPatchesSelected())
+            FUN_00436170();
+        else
+            FUN_00435e40();
         return;
     }
-    if (DAT_012485bc > 0)
+    if (!AnyPatchesSelected())
     {
-        FUN_00435e40();
+        Sys_Printf("can only connect patch vertices if a patch selected\n");
         return;
     }
-    brush_t *b = DAT_010a44b4.next;
-    if (b != &DAT_010a44b4)
+    if (g_qeglobals.field_6c078 > 0)
     {
-        while (b->patch)
+        FUN_00436000();
+        return;
+    }
+    if (g_qeglobals.d_num_move_points < 2)
+    {
+        Sys_Printf("can only connect patch vertices if at least 2 vertices are selected\n");
+        return;
+    }
+    if (g_qeglobals.d_num_move_points > sizeof(oldPos) / sizeof(oldPos[0]) + 1)
+    {
+        Sys_Printf("can only connect patch vertices if at most %i vertices are selected\n", sizeof(oldPos) / sizeof(oldPos[0]) + 1);
+        return;
+    }
+    for (int i = 1; i < g_qeglobals.d_num_move_points; i++)
+    {
+        if (!(DAT_0109fe60 & 1) && !(DAT_0109fe60 & 2) && !(DAT_0109fe60 & 4))
         {
-            b = b->next;
-            if (b == &DAT_010a44b4)
+            VectorCopy((float *)g_qeglobals.d_move_points[i], oldPos[i - 1]);
+            VectorCopy((float *)g_qeglobals.d_move_points[0], (float *)g_qeglobals.d_move_points[i]);
+        }
+        else
+        {
+            VectorCopy((float *)g_qeglobals.d_move_points[i], oldPos[i - 1]);
+            if (!(DAT_0109fe60 & 1))
             {
-                FUN_00436170();
-                return;
+                oldPos[i - 1][0] = ((float *)g_qeglobals.d_move_points[i])[0];
+                ((float *)g_qeglobals.d_move_points[i])[0] = ((float *)g_qeglobals.d_move_points[0])[0];
+            }
+            if (!(DAT_0109fe60 & 2))
+            {
+                oldPos[i - 1][1] = ((float *)g_qeglobals.d_move_points[i])[1];
+                ((float *)g_qeglobals.d_move_points[i])[1] = ((float *)g_qeglobals.d_move_points[0])[1];
+            }
+            if (!(DAT_0109fe60 & 4))
+            {
+                oldPos[i - 1][2] = ((float *)g_qeglobals.d_move_points[i])[2];
+                ((float *)g_qeglobals.d_move_points[i])[2] = ((float *)g_qeglobals.d_move_points[0])[2];
             }
         }
     }
-    FUN_00435e40();
+    g_qeglobals.d_num_move_points = 0;
+    for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
+        if (b->patch)
+            FUN_004269d0(b->patch->def, true);
+    DAT_0123348c = -1;
 }
 
 // Retail 0x00436bc0: ray/triangle test against a plane normal; mode 1 flips the triangle winding.
 bool FUN_00436bc0(const float *tri0, const float *org, int mode, const float *tri1, const float *pt, const float *nrm, float *outT, float *outU, float *outV)
 {
-    const float *a = tri1;
-    const float *b = tri0;
+    const float *base, *v2;
+    vec3_t tvec, edge1, edge2, cross;
+    float det, sign, u, v;
+
     if (mode == 1)
     {
-        a = tri0;
-        b = tri1;
+        base = tri0;
+        v2 = tri1;
     }
-    float e0[3] = {org[0] - a[0], org[1] - a[1], org[2] - a[2]};
-    float e1[3] = {b[0] - a[0], b[1] - a[1], b[2] - a[2]};
-    float c[3];
-    c[0] = e1[2] * nrm[1] - e1[1] * nrm[2];
-    c[1] = e1[0] * nrm[2] - e1[2] * nrm[0];
-    c[2] = e1[1] * nrm[0] - e1[0] * nrm[1];
-    float det = c[2] * e0[2] + c[1] * e0[1] + c[0] * e0[0];
-    float sign;
-    if (det >= 0.0001)
-        sign = 1.0f;
-    else if (mode == 0 && det <= -0.0001)
+    else
     {
+        base = tri1;
+        v2 = tri0;
+    }
+    VectorSubtract(org, base, edge1);
+    VectorSubtract(v2, base, edge2);
+    Vec3Cross(nrm, edge2, cross);
+    det = DotProduct(edge1, cross);
+    if (det < 0.0001)
+    {
+        if (mode != 0 || det > -0.0001)
+            return false;
         sign = -1.0f;
         det = -det;
     }
     else
-        return false;
-    float d[3] = {pt[0] - a[0], pt[1] - a[1], pt[2] - a[2]};
-    float u = (d[2] * c[2] + d[1] * c[1] + d[0] * c[0]) * sign;
+    {
+        sign = 1.0f;
+    }
+    VectorSubtract(pt, base, tvec);
+    u = DotProduct(tvec, cross) * sign;
     if (u < 0.0f || u > det)
         return false;
-    float q[3];
-    q[0] = d[1] * e0[2] - d[2] * e0[1];
-    q[1] = d[2] * e0[0] - e0[2] * d[0];
-    q[2] = d[0] * e0[1] - d[1] * e0[0];
-    float v = (q[0] * nrm[0] + q[2] * nrm[2] + q[1] * nrm[1]) * sign;
-    if (v < 0.0f || v + u > det)
+    Vec3Cross(tvec, edge1, cross);
+    v = DotProduct(nrm, cross) * sign;
+    if (v < 0.0f || u + v > det)
         return false;
-    *outT = (q[2] * e1[0] + q[1] * e1[1] + q[0] * e1[2]) * sign / det;
+    *outT = DotProduct(edge2, cross) * sign / det;
     if (outU)
         *outU = u / det;
     if (outV)
@@ -5795,6 +5718,19 @@ float FUN_00437390(PatchControl a, PatchControl b)
 }
 
 // Retail 0x00437400: flip every terrain quad diagonal that is longer than the other one.
+void FUN_00443f50(brushdef_t *brush);
+static float PatchControl_Distance(PatchControl a, PatchControl b)
+{
+    vec3_t d;
+    d[0] = a.xyz[0] - b.xyz[0];
+    d[0] *= d[0];
+    d[1] = a.xyz[1] - b.xyz[1];
+    d[1] *= d[1];
+    d[2] = a.xyz[2] - b.xyz[2];
+    d[2] *= d[2];
+    return I_sqrt(d[0] + d[1] + d[2]);
+}
+
 void FUN_00437400()
 {
     int nFaces = 0;
@@ -5803,21 +5739,18 @@ void FUN_00437400()
     {
         if (!b->patch || b->patch->def->type_10 != 0x40)
             continue;
-        patchMesh_t *p = b->patch->def;
+        int width = b->patch->def->width;
+        int height = b->patch->def->height;
         bool bFlipped = false;
-        for (int x = 0; x < p->width - 1; x++)
+        for (int x = 0; x < width - 1; x++)
         {
-            for (int y = 0; y < p->height - 1; y++)
+            for (int y = 0; y < height - 1; y++)
             {
-                PatchControl a = p->ctrl[x + 1][y + 1];
-                PatchControl a0 = p->ctrl[x][y];
-                float d1 = sqrt((a0.xyz[0] - a.xyz[0]) * (a0.xyz[0] - a.xyz[0]) + (a0.xyz[1] - a.xyz[1]) * (a0.xyz[1] - a.xyz[1]) + (a0.xyz[2] - a.xyz[2]) * (a0.xyz[2] - a.xyz[2]));
-                PatchControl c = p->ctrl[x][y + 1];
-                PatchControl c0 = p->ctrl[x + 1][y];
-                float d2 = sqrt((c0.xyz[0] - c.xyz[0]) * (c0.xyz[0] - c.xyz[0]) + (c0.xyz[1] - c.xyz[1]) * (c0.xyz[1] - c.xyz[1]) + (c0.xyz[2] - c.xyz[2]) * (c0.xyz[2] - c.xyz[2]));
+                float d1 = PatchControl_Distance(b->patch->def->ctrl[x][y], b->patch->def->ctrl[x + 1][y + 1]);
+                float d2 = PatchControl_Distance(b->patch->def->ctrl[x + 1][y], b->patch->def->ctrl[x][y + 1]);
                 if (d1 == d2)
                     continue;
-                if (p->ctrl[x][y].flags_34 & 1)
+                if (b->patch->def->ctrl[x][y].flags_34 & 1)
                 {
                     if (d1 < d2)
                         continue;
@@ -5828,9 +5761,9 @@ void FUN_00437400()
                 {
                     FUN_004433b0();
                     Undo_GeneralStart("Turn terrain edge");
-                    Undo_AddBrush((brushdef_t *)p->cache_3828);
+                    Undo_AddBrush((brushdef_t *)b->patch->def->cache_3828);
                 }
-                p->ctrl[x][y].flags_34 ^= 1;
+                b->patch->def->ctrl[x][y].flags_34 ^= 1;
                 bFlipped = true;
                 nFaces++;
             }
@@ -5838,17 +5771,9 @@ void FUN_00437400()
         if (bFlipped)
         {
             nBrushes++;
-            FUN_004269d0(p, true);
+            FUN_004269d0(b->patch->def, true);
         }
-        undo_proj *u = DAT_0109fdcc;
-        if (u && u->field_0c == 0)
-        {
-            brushdef_t *def = (brushdef_t *)p->cache_3828;
-            *(int *)((char *)def + 0x10) = u->field_08;
-            entity_t *e = *(entity_t **)((char *)def + 8);
-            if (e->eclass->fixedsize)
-                *(int *)((char *)e + 0x6c) = u->field_08;
-        }
+        FUN_00443f50((brushdef_t *)b->patch->def->cache_3828);
         Undo_End();
     }
     Sys_Printf("Autofliped %i faces in %i brushes.\n", nFaces, nBrushes);
@@ -5991,16 +5916,8 @@ void FUN_00437730(const float *origin, const float *dir)
     Undo_AddBrush((brushdef_t *)best->cache_3828);
     best->ctrl[bestX][bestY].flags_34 ^= 1;
     FUN_004269d0(best, true);
-    brushdef_t *def = (brushdef_t *)best->cache_3828;
     DAT_0123348c = -1;
-    undo_proj *u = DAT_0109fdcc;
-    if (u && u->field_0c == 0)
-    {
-        *(int *)((char *)def + 0x10) = u->field_08;
-        entity_t *e = *(entity_t **)((char *)def + 8);
-        if (e->eclass->fixedsize)
-            *(int *)((char *)e + 0x6c) = u->field_08;
-    }
+    FUN_00443f50((brushdef_t *)best->cache_3828);
     Undo_End();
 }
 
@@ -6262,44 +6179,43 @@ void FUN_00438120()
 }
 
 // Retail 0x00438430: start index and step of a walk over the control grid (regs: eax, edx, ecx, edi).
-void FUN_00438430(int a, int b, int c, const patchMesh_t *p, int *startW, int *startH, int *stepW, int *stepH)
+void FUN_00438430(const patchMesh_t *p, int edge, int side, int reverse, int *col, int *row, int *colStep, int *rowStep)
 {
-    if (!a)
+    if (edge == 0)
     {
-        if (!c)
+        if (reverse == 0)
         {
-            *startW = c;
-            *stepW = 1;
+            *col = 0;
+            *colStep = 1;
         }
         else
         {
-            *startW = p->width - 1;
-            *stepW = -1;
+            *col = p->width - 1;
+            *colStep = -1;
         }
-        if (!b)
-        {
-            *startH = b;
-            *stepH = b;
-            return;
-        }
-        *startH = p->height - 1;
-        *stepH = 0;
+        if (side == 0)
+            *row = 0;
+        else
+            *row = p->height - 1;
+        *rowStep = 0;
     }
     else
     {
-        if (!b)
-            *startW = b;
+        if (side == 0)
+            *col = 0;
         else
-            *startW = p->width - 1;
-        *stepW = 0;
-        if (!c)
+            *col = p->width - 1;
+        *colStep = 0;
+        if (reverse == 0)
         {
-            *startH = c;
-            *stepH = 1;
-            return;
+            *row = 0;
+            *rowStep = 1;
         }
-        *startH = p->height - 1;
-        *stepH = -1;
+        else
+        {
+            *row = p->height - 1;
+            *rowStep = -1;
+        }
     }
 }
 
@@ -6388,75 +6304,74 @@ bool FUN_004388b0(brush_t *pb0, brush_t *pb1)
     assert( pb0->patch->def == pb0->def->patch );
 #line 7798
     assert( pb1->patch->def == pb1->def->patch );
-    patchMesh_t *pm0 = pb0->patch->def;
-    patchMesh_t *pm1 = pb1->patch->def;
-    bool bFound = false;
-    int m0[2], m1[2], m2[2];
-    for (int e0 = 0; e0 < 2; e0++)
+    int side[2], edge[2];
+    patchMesh_t *pm[2];
+    int startRow[2], startCol[2], colStep[2], rowStep[2], reverse[2], row[2], col[2];
+    int matchReverse[2], matchSide[2], matchEdge[2];
+    int size, i;
+    bool found;
+
+    pm[0] = pb0->patch->def;
+    pm[1] = pb1->patch->def;
+    found = false;
+    reverse[0] = 0;
+    for (edge[0] = 0; edge[0] < 2; edge[0]++)
     {
-        int len0 = e0 ? pm0->height : pm0->width;
-        for (int e1 = 0; e1 < 2; e1++)
+        size = edge[0] ? pm[0]->height : pm[0]->width;
+        for (edge[1] = 0; edge[1] < 2; edge[1]++)
         {
-            int len1 = e1 ? pm1->height : pm1->width;
-            if (len0 != len1)
+            if (size != (edge[1] ? pm[1]->height : pm[1]->width))
                 continue;
-            for (int f0 = 0; f0 < 2; f0++)
+            for (side[0] = 0; side[0] < 2; side[0]++)
             {
-                int startCol0, stepCol0, startRow0, stepRow0;
-                FUN_00438430(e0, f0, 0, pm0, &startCol0, &startRow0, &stepCol0, &stepRow0);
-                for (int f1 = 0; f1 < 2; f1++)
+                FUN_00438430(pm[0], edge[0], side[0], reverse[0], &startCol[0], &startRow[0], &colStep[0], &rowStep[0]);
+                for (side[1] = 0; side[1] < 2; side[1]++)
                 {
-                    for (int rev = 0; rev < 2; rev++)
+                    for (reverse[1] = 0; reverse[1] < 2; reverse[1]++)
                     {
-                        int startCol1, stepCol1, startRow1, stepRow1;
-                        FUN_00438430(e1, f1, rev, pm1, &startCol1, &startRow1, &stepCol1, &stepRow1);
-                        int c0 = startCol0, r0 = startRow0;
-                        int c1 = startCol1, r1 = startRow1;
-                        int n = 0;
-                        for (; n < len0; n++)
+                        FUN_00438430(pm[1], edge[1], side[1], reverse[1], &startCol[1], &startRow[1], &colStep[1], &rowStep[1]);
+                        col[0] = startCol[0];
+                        row[0] = startRow[0];
+                        col[1] = startCol[1];
+                        row[1] = startRow[1];
+                        for (i = 0; i < size; i++)
                         {
-                            int k = 0;
-                            for (; k < 3; k++)
-                            {
-                                float d = pm1->ctrl[c1][r1].xyz[k] - pm0->ctrl[c0][r0].xyz[k];
-                                if (d * d > 1.0000001e-06f)
-                                    break;
-                            }
-                            if (k < 3)
-                                break;
-                            c0 += stepCol0;
-                            r0 += stepRow0;
-                            c1 += stepCol1;
-                            r1 += stepRow1;
+                            if (!FUN_00439620(pm[0]->ctrl[col[0]][row[0]].xyz, pm[1]->ctrl[col[1]][row[1]].xyz))
+                                goto nextEdge;
+                            col[0] += colStep[0];
+                            row[0] += rowStep[0];
+                            col[1] += colStep[1];
+                            row[1] += rowStep[1];
                         }
-                        if (n != len0)
-                            continue;
-                        if (bFound)
+                        if (found)
                         {
                             Sys_Printf("Cannot weld patches; more than one edge matches\n");
                             return false;
                         }
-                        int newEdge = pm1->height + pm1->width + pm0->width + pm0->height - len0 * 2 - 1;
-                        if (newEdge > 16)
                         {
-                            Sys_Printf("Cannot weld patches; new edge size of %i is bigger than %i\n", newEdge, 16);
-                            return false;
+                            int newSize = pm[0]->width + pm[0]->height + pm[1]->width + pm[1]->height - size * 2 - 1;
+                            if (newSize > 16)
+                            {
+                                Sys_Printf("Cannot weld patches; new edge size of %i is bigger than %i\n", newSize, 16);
+                                return false;
+                            }
                         }
-                        m0[0] = e0;
-                        m0[1] = e1;
-                        m1[0] = f0;
-                        m1[1] = f1;
-                        m2[0] = 0;
-                        m2[1] = rev;
-                        bFound = true;
+                        found = true;
+                        matchEdge[0] = edge[0];
+                        matchEdge[1] = edge[1];
+                        matchSide[0] = side[0];
+                        matchSide[1] = side[1];
+                        matchReverse[0] = reverse[0];
+                        matchReverse[1] = reverse[1];
+nextEdge:;
                     }
                 }
             }
         }
     }
-    if (!bFound)
+    if (!found)
         return false;
-    FUN_00438510(pb1, pb0, m0, m1, m2);
+    FUN_00438510(pb1, pb0, matchEdge, matchSide, matchReverse);
     return true;
 }
 
