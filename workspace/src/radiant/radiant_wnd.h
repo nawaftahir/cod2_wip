@@ -40,6 +40,7 @@ public:
     void InitCull();
     CXYWnd *m_pXYFriend;
     CameraState m_Camera;
+    CameraState &Camera() { return m_Camera; }
     int m_nCambuttonstate;
     CPoint m_ptButton;
     CPoint m_ptCursor;
@@ -165,6 +166,7 @@ public:
     CMenu m_mnuDrop;
     XYWndNode field_e8;
     int m_nViewType;
+    int GetViewType() { return m_nViewType; }
     int m_nTimerID;
     int m_nScrollFlags;
     CPoint m_ptDrag;

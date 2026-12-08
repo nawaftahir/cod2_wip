@@ -140,6 +140,7 @@ public:
   CSplitterWnd m_wndSplit3;
   CXYWnd *field_0788;
   CCamWnd *field_078c;
+  CCamWnd *GetCamera() { return field_078c; }
   CTexWnd *field_0790;
   CZWnd *field_0794;
   CWnd *field_0798;

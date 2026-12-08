@@ -10,7 +10,9 @@
 
 struct qeglobals_t
 {
-	unsigned char pad_00[0x8070];
+	unsigned char pad_00[0x6068];
+	int d_numpoints;
+	unsigned char pad_606c[0x8070 - 0x606c];
 	int d_num_move_points;
 	unsigned char pad_8074[0x6cba0 - 0x8074];
 	idPointListInterface *selectObject;
@@ -134,7 +136,7 @@ void CDlgCamera::OnSelchangeComboSplines()
 		FUN_0041b190(dword_01233488);
 	if (mode != 0xa && old == 0xa)
 		FUN_0042beb0();
-	DAT_010c2d7c = 0;
+	g_qeglobals.d_numpoints = 0;
 	g_qeglobals.d_num_move_points = 0;
 	int i = m_wndSplines.GetCurSel();
 	if (i > 0)
@@ -207,11 +209,14 @@ struct CamWndCameraView
 	unsigned char pad_00[0x60];
 	float origin[3];
 	float angles[3];
+	float *Origin() { return origin; }
+	float *Angles() { return angles; }
 };
 struct MainFrameCamView
 {
 	unsigned char pad_00[0x78c];
 	CamWndCameraView *camWnd;
+	CamWndCameraView *GetCamera() { return camWnd; }
 };
 
 void CDlgCamera::OnHScroll(UINT nSBCode, UINT nPos, CScrollBar *pScrollBar)
@@ -250,12 +255,11 @@ void CDlgCamera::OnHScroll(UINT nSBCode, UINT nPos, CScrollBar *pScrollBar)
 		p *= g_splineList->getTotalTime() * 1000;
 		g_splineList->startCamera(0);
 		g_splineList->buildCamera();
-		float dir[3];
+		float dir[3] = {0};
 		float fov;
-		CamWndCameraView *cam = ((MainFrameCamView *)dword_01233488)->camWnd;
-		g_splineList->getCameraInfo(p, cam->origin, dir, &fov);
-		cam->angles[1] = atan2(dir[1], dir[0]) * 180 / 3.14159;
-		cam->angles[0] = asin(dir[2]) * 180 / 3.14159;
+		g_splineList->getCameraInfo(p, ((MainFrameCamView *)dword_01233488)->GetCamera()->Origin(), dir, &fov);
+		((MainFrameCamView *)dword_01233488)->GetCamera()->Angles()[1] = atan2(dir[1], dir[0]) * 180 / 3.14159;
+		((MainFrameCamView *)dword_01233488)->GetCamera()->Angles()[0] = asin(dir[2]) * 180 / 3.14159;
 	}
 	UpdateData(FALSE);
 	g_nUpdateBits |= 3;
@@ -309,7 +313,7 @@ void FUN_0040a3d0()
 		FUN_0041b190(dword_01233488);
 	else if (old == 0xa)
 		FUN_0042beb0();
-	DAT_011298b4 = 0;
+	g_qeglobals.selectObject = NULL;
 	g_splineList->stopEdit();
 	g_nUpdateBits = -1;
 }

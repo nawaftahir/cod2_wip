@@ -235,13 +235,16 @@ addr	size	source	symbol	name	tag
 0x00409bd0	6	src/radiant/dlgcamera.cpp	?GetMessageMap@CDlgCamera@@MBEPBUAFX_MSGMAP@@XZ	CDlgCamera::GetMessageMap	SUPPORTED
 0x00409be0	195	src/radiant/dlgcamera.cpp	?OnBtnAddevent@CDlgCamera@@IAEXXZ	CDlgCamera::OnBtnAddevent	SUPPORTED
 0x00409cb0	36	src/radiant/dlgcamera.cpp	??1CDlgEvent@@UAE@XZ	CDlgEvent::~CDlgEvent	SUPPORTED
+0x00409ce0	248	src/radiant/dlgcamera.cpp	?OnBtnAddtarget@CDlgCamera@@IAEXXZ	CDlgCamera::OnBtnAddtarget	SUPPORTED
 0x00409de0	1	src/radiant/dlgcamera.cpp	?FUN_00409de0@CDlgCamera@@IAEXXZ	FUN_00409de0	UNNAMED
 0x00409df0	1	src/radiant/dlgcamera.cpp	_FUN_00409df0	FUN_00409df0	UNNAMED
 0x00409e00	1	src/radiant/dlgcamera.cpp	?FUN_00409e00@CDlgCamera@@IAEXXZ	FUN_00409e00	UNNAMED
+0x00409e10	345	src/radiant/dlgcamera.cpp	?OnSelchangeComboSplines@CDlgCamera@@IAEXXZ	CDlgCamera::OnSelchangeComboSplines	SUPPORTED
 0x00409f70	1	src/radiant/dlgcamera.cpp	?FUN_00409f70@CDlgCamera@@IAEXXZ	FUN_00409f70	UNNAMED
 0x00409f80	1	src/radiant/dlgcamera.cpp	?FUN_00409f80@CDlgCamera@@IAEXXZ	FUN_00409f80	UNNAMED
 0x00409f90	1044	src/radiant/dlgcamera.cpp	?setupFromCamera@CDlgCamera@@QAEXXZ	CDlgCamera::setupFromCamera	SUPPORTED
 0x0040a3b0	21	src/radiant/dlgcamera.cpp	?OnInitDialog@CDlgCamera@@MAEHXZ	CDlgCamera::OnInitDialog	SUPPORTED
+0x0040a3d0	152	src/radiant/dlgcamera.cpp	?FUN_0040a3d0@@YAXXZ	FUN_0040a3d0	UNNAMED
 0x0040a470	72	src/radiant/dlgcamera.cpp	?OnDestroy@CDlgCamera@@IAEXXZ	CDlgCamera::OnDestroy	SUPPORTED
 0x0040a4c0	102	src/radiant/dlgcamera.cpp	?OnApply@CDlgCamera@@IAEXXZ	CDlgCamera::OnApply	SUPPORTED
 0x0040a790	250	src/radiant/dlgcamera.cpp	?OnFileOpen@CDlgCamera@@IAEXXZ	CDlgCamera::OnFileOpen	SUPPORTED
@@ -508,6 +511,7 @@ addr	size	source	symbol	name	tag
 0x004114f0	176	src/radiant/MainFrm.cpp	?FUN_004114f0@@YAXPAVCWnd@@I@Z	FUN_004114f0	SUPPORTED
 0x004115a0	3	src/radiant/MainFrm.cpp	_FUN_004115a0@8	FUN_004115a0	UNNAMED
 0x004115b0	2091	src/radiant/MainFrm.cpp	?FUN_004115b0@CMainFrame@@QAEXXZ	CMainFrame::FUN_004115b0	UNNAMED
+0x00411de0	635	src/radiant/MainFrm.cpp	?FUN_00411de0@@YGXPAUHMENU__@@@Z	FUN_00411de0	UNNAMED
 0x00412060	123	src/radiant/MainFrm.cpp	?FUN_00412060@@YAHPAPAD@Z	FUN_00412060	UNNAMED
 0x004121e0	2215	src/radiant/MainFrm.cpp	?OnCreate@CMainFrame@@QAEHPAUtagCREATESTRUCTA@@@Z	CMainFrame::OnCreate	SUPPORTED
 0x00412a90	861	src/radiant/MainFrm.cpp	?FUN_00412a90@@YAXXZ	LoadCommandMap	SUPPORTED
@@ -521,12 +525,14 @@ addr	size	source	symbol	name	tag
 0x004131a0	48	src/radiant/MainFrm.cpp	?OnTimer@CMainFrame@@QAEXI@Z	CMainFrame::OnTimer	SUPPORTED
 0x004131d0	63	src/radiant/MainFrm.cpp	?FUN_004131d0@@YA_NPBDPAUHWND__@@@Z	FUN_004131d0	UNNAMED
 0x00413210	50	src/radiant/MainFrm.cpp	?FUN_00413210@@YAXPAUHWND__@@PBD@Z	FUN_00413210	UNNAMED
+0x00413250	1336	src/radiant/MainFrm.cpp	?OnDestroy@CMainFrame@@QAEXXZ	CMainFrame::OnDestroy	SUPPORTED
 0x00413790	56	src/radiant/MainFrm.cpp	?OnClose@CMainFrame@@QAEXXZ	CMainFrame::OnClose	SUPPORTED
 0x004137d0	228	src/radiant/MainFrm.cpp	?FUN_004137d0@@YGXPAVCMainFrame@@I@Z	FUN_004137d0	UNNAMED
 0x004138c0	37	src/radiant/MainFrm.cpp	?FUN_004138c0@@YA_NH@Z	FUN_004138c0	UNNAMED
 0x004138f0	9	src/radiant/MainFrm.cpp	?OnSysKeyDown@CMainFrame@@QAEXIII@Z	CMainFrame::OnSysKeyDown	SUPPORTED
 0x00413900	221	src/radiant/MainFrm.cpp	?OnKeyDown@CMainFrame@@QAEXIII@Z	CMainFrame::OnKeyDown	SUPPORTED
 0x004139e0	3395	src/radiant/MainFrm.cpp	?OnCreateClient@CMainFrame@@UAEHPAUtagCREATESTRUCTA@@PAUCCreateContext@@@Z	CMainFrame::OnCreateClient	SUPPORTED
+0x00414730	1303	src/radiant/MainFrm.cpp	?OnSize@CMainFrame@@QAEXIHH@Z	CMainFrame::OnSize	SUPPORTED
 0x00414c50	18	src/radiant/MainFrm.cpp	@FUN_00414c50@4	FUN_00414c50	UNNAMED
 0x00414c70	1	src/radiant/MainFrm.cpp	_FUN_00414c70	FUN_00414c70	UNNAMED
 0x00414c80	17	src/radiant/MainFrm.cpp	?OnFileExit@CMainFrame@@QAEXXZ	CMainFrame::OnFileExit	SUPPORTED
@@ -570,6 +576,7 @@ addr	size	source	symbol	name	tag
 0x00415690	1	src/radiant/MainFrm.cpp	_FUN_00415690	FUN_00415690	UNNAMED
 0x004156a0	166	src/radiant/MainFrm.cpp	?FUN_004156a0@CMainFrame@@QAEXXZ	CMainFrame::FUN_004156a0	UNNAMED
 0x00415750	157	src/radiant/MainFrm.cpp	?FUN_00415750@CMainFrame@@QAEXXZ	CMainFrame::FUN_00415750	UNNAMED
+0x004157f0	362	src/radiant/MainFrm.cpp	?FUN_004157f0@CMainFrame@@QAEXM@Z	CMainFrame::FUN_004157f0	UNNAMED
 0x00415960	61	src/radiant/MainFrm.cpp	_FUN_00415960	FUN_00415960	UNNAMED
 0x004159a0	61	src/radiant/MainFrm.cpp	_FUN_004159a0	FUN_004159a0	UNNAMED
 0x004159e0	47	src/radiant/MainFrm.cpp	?FUN_004159e0@CMainFrame@@QAEXXZ	FUN_004159e0	UNNAMED
@@ -862,8 +869,10 @@ addr	size	source	symbol	name	tag
 0x0041bd20	5	src/radiant/MainFrm.cpp	_FUN_0041bd20	FUN_0041bd20	UNNAMED
 0x0041bd30	13	src/radiant/MainFrm.cpp	_FUN_0041bd30	FUN_0041bd30	UNNAMED
 0x0041bd40	149	src/radiant/MainFrm.cpp	@FUN_0041bd40@4	FUN_0041bd40	UNNAMED
+0x0041be80	29	src/radiant/MainFrm.cpp	?FUN_0041be80@CMainFrame@@QAEXXZ	CMainFrame::FUN_0041be80	UNNAMED
 0x0041bea0	17	src/radiant/MainFrm.cpp	_FUN_0041bea0	FUN_0041bea0	UNNAMED
 0x0041bec0	16	src/radiant/MainFrm.cpp	_FUN_0041bec0	FUN_0041bec0	UNNAMED
+0x0041bed0	466	src/radiant/MainFrm.cpp	?OnSplineTest@CMainFrame@@QAEXXZ	CMainFrame::OnSplineTest	SUPPORTED
 0x0041c0b0	1	src/radiant/MainFrm.cpp	_FUN_0041c0b0	FUN_0041c0b0	UNNAMED
 0x0041c0c0	1	src/radiant/MainFrm.cpp	_FUN_0041c0c0	FUN_0041c0c0	UNNAMED
 0x0041c0d0	1	src/radiant/MainFrm.cpp	_FUN_0041c0d0	FUN_0041c0d0	UNNAMED
@@ -871,6 +880,7 @@ addr	size	source	symbol	name	tag
 0x0041c130	79	src/radiant/MainFrm.cpp	_FUN_0041c130	FUN_0041c130	UNNAMED
 0x0041c180	76	src/radiant/MainFrm.cpp	_FUN_0041c180	FUN_0041c180	UNNAMED
 0x0041c1d0	149	src/radiant/MainFrm.cpp	?FUN_0041c1d0@CMainFrame@@QAEXXZ	CMainFrame::FUN_0041c1d0	UNNAMED
+0x0041c270	451	src/radiant/MainFrm.cpp	?OnMouseWheel@CMainFrame@@QAEHIFVCPoint@@@Z	CMainFrame::OnMouseWheel	SUPPORTED
 0x0041c440	82	src/radiant/MainFrm.cpp	@FUN_0041c440@4	FUN_0041c440	UNNAMED
 0x0041c4a0	82	src/radiant/MainFrm.cpp	@FUN_0041c4a0@4	FUN_0041c4a0	UNNAMED
 0x0041c500	84	src/radiant/MainFrm.cpp	@FUN_0041c500@4	FUN_0041c500	UNNAMED
@@ -1378,6 +1388,7 @@ addr	size	source	symbol	name	tag
 0x0043cf20	89	src/radiant/SurfaceDlg.cpp	?FUN_0043cf20@@YGXPADM@Z	FUN_0043cf20	SUPPORTED
 0x0043cf80	1140	src/radiant/SurfaceDlg.cpp	?FUN_0043cf80@@YGXPAX@Z	FUN_0043cf80	UNNAMED
 0x0043d400	557	src/radiant/SurfaceDlg.cpp	?FUN_0043d400@@YGXPAVCSurfaceDlg@@@Z	FUN_0043d400	SUPPORTED
+0x0043d630	974	src/radiant/SurfaceDlg.cpp	?FUN_0043d630@@YGPAXPAVCSurfaceDlg@@@Z	FUN_0043d630	UNNAMED
 0x0043da00	1007	src/radiant/SurfaceDlg.cpp	?FUN_0043da00@CSurfaceDlg@@IAEXH_N@Z	CSurfaceDlg::FUN_0043da00	UNNAMED
 0x0043ddf0	501	src/radiant/SurfaceDlg.cpp	?FUN_0043ddf0@CSurfaceDlg@@IAEXIPAVCScrollBar@@@Z	CSurfaceDlg::FUN_0043ddf0	UNNAMED
 0x0043dff0	509	src/radiant/SurfaceDlg.cpp	?FUN_0043dff0@@YAXXZ	FUN_0043dff0	SUPPORTED
