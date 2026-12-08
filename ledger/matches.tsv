@@ -1936,7 +1936,9 @@ addr	size	source	symbol	name	tag
 0x004603d0	37	src/radiant/csg.cpp	?Brush_FaceFlags_Check80@@YADPAUbrushdef_t@@@Z	Brush_FaceFlags_Check80	SUPPORTED
 0x00460400	53	src/radiant/csg.cpp	?Brush_IsFiltered@@YA_NPAUbrushdef_t@@@Z	Brush_IsFiltered	SUPPORTED
 0x00460440	33	src/radiant/csg.cpp	?FUN_00460440@@YA_NPAUbrushdef_t@@0@Z	FUN_00460440	UNNAMED
+0x00460470	477	src/radiant/csg.cpp	?FUN_00460470@@YA_NPAUwinding_t@@PBUplane_t@@PAUbrushdef_t@@PAUbrush_t@@H@Z	FUN_00460470	UNNAMED
 0x00460650	63	src/radiant/csg.cpp	?FUN_00460650@@YA_NPAUbrushdef_t@@PAUface_t@@@Z	FUN_00460650	UNNAMED
+0x00460690	97	src/radiant/csg.cpp	?FUN_00460690@@YA_NPAUbrushdef_t@@PAUface_t@@@Z	FUN_00460690	UNNAMED
 0x00460700	411	src/radiant/csg.cpp	?FUN_00460700@@YAXXZ	FUN_00460700	UNNAMED
 0x004608a0	309	src/radiant/drag.cpp	?AxializeVector@@YAXPAM@Z	AxializeVector	SUPPORTED
 0x004609e0	1523	src/radiant/drag.cpp	?Drag_Setup@@YAXHHHPBM000@Z	Drag_Setup	SUPPORTED
@@ -2145,6 +2147,7 @@ addr	size	source	symbol	name	tag
 0x0046f2c0	367	src/radiant/select.cpp	?FUN_0046f2c0@@YAXPAUbrush_t@@@Z	FUN_0046f2c0	SUPPORTED
 0x0046f430	188	src/radiant/select.cpp	?FUN_0046f430@@YAXPAUbrush_t@@@Z	FUN_0046f430	SUPPORTED
 0x0046f4f0	438	src/radiant/select.cpp	?FUN_0046f4f0@@YAXXZ	FUN_0046f4f0	PINNED
+0x0046f6b0	1146	src/radiant/select.cpp	?FUN_0046f6b0@@YAXPBM0H@Z	FUN_0046f6b0	UNNAMED
 0x0046fb30	172	src/radiant/select.cpp	?FUN_0046fb30@@YAXXZ	FUN_0046fb30	UNNAMED
 0x0046fbe0	355	src/radiant/select.cpp	?FUN_0046fbe0@@YAX_N@Z	FUN_0046fbe0	SUPPORTED
 0x0046fd50	252	src/radiant/select.cpp	?FUN_0046fd50@@YAXPAM_N@Z	FUN_0046fd50	UNNAMED

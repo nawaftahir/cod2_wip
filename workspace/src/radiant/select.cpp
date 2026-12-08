@@ -682,27 +682,33 @@ void FUN_0046f6b0(const float *origin, const float *dir, int flags)
     else if (g_SelectedFaces.GetSize() != 0 && t.brush->patch == NULL)
     {
         e = t.brush->owner;
+        bool found = false;
         for (i = 0; i < g_SelectedFaces.GetSize(); i++)
         {
             if (t.face == g_SelectedFaces[i].face)
             {
-                if (DAT_0112993c)
-                    return;
-                if (e && e != DAT_012334ec && AltDown())
-                {
-                    for (b = active_brushes.next; b != &active_brushes; b = next)
-                    {
-                        next = b->next;
-                        if (b->owner == e)
-                            FUN_0046f430(b);
-                    }
-                }
-                else
-                    FUN_0046f430(t.brush);
-                DAT_0112993d = true;
-                g_nUpdateBits = -1;
-                return;
+                found = true;
+                break;
             }
+        }
+        if (found)
+        {
+            if (DAT_0112993c)
+                return;
+            if (e && e != DAT_012334ec && AltDown())
+            {
+                for (b = active_brushes.next; b != &active_brushes; b = next)
+                {
+                    next = b->next;
+                    if (b->owner == e)
+                        FUN_0046f430(b);
+                }
+            }
+            else
+                FUN_0046f430(t.brush);
+            DAT_0112993d = true;
+            g_nUpdateBits = -1;
+            return;
         }
         if (DAT_0112993d)
             return;
