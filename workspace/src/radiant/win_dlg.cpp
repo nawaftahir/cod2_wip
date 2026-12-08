@@ -390,7 +390,6 @@ BOOL CALLBACK FUN_00476840(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 {
     char sz[256];
     CString str;
-    const char *k;
 
     switch (uMsg)
     {
@@ -416,35 +415,41 @@ BOOL CALLBACK FUN_00476840(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
                 g_nUpdateBits = -1;
             }
             EndDialog(hwndDlg, 1);
-            return FALSE;
+            break;
 
         case IDCANCEL:
             EndDialog(hwndDlg, 0);
-            return FALSE;
+            break;
 
         case 0x5a2:
-            k = "script_health"; goto apply_k;
+            dword_01233b64->field_2ec = "script_health";
+            goto apply;
         case 0x5a7:
-            k = "script_killspawner"; goto apply_k;
+            dword_01233b64->field_2ec = "script_killspawner";
+            goto apply;
         case 0x5a9:
-            k = "script_mg42"; goto apply_k;
+            dword_01233b64->field_2ec = "script_mg42";
+            goto apply;
         case 0x5ab:
-            k = "script_moveoverride"; goto apply_k;
+            dword_01233b64->field_2ec = "script_moveoverride";
+            goto apply;
         case 0x5ac:
-            k = "script_emptyspawner"; goto apply_k;
-        case 0x5ad:
-            k = "script_sharetarget"; goto apply_k;
+            dword_01233b64->field_2ec = "script_emptyspawner";
+            goto apply;
         case 0x5ae:
-            k = "script_flanker"; goto apply_k;
+            dword_01233b64->field_2ec = "script_flanker";
+            goto apply;
+        case 0x5ad:
+            dword_01233b64->field_2ec = "script_sharetarget";
+            goto apply;
         case 0x5b0:
-            k = "script_escape";
-        apply_k:
-            dword_01233b64->field_2ec = k;
+            dword_01233b64->field_2ec = "script_escape";
+        apply:
             dword_01233b64->SavePrefs();
             FUN_0045c6b0();
             g_nUpdateBits = -1;
             EndDialog(hwndDlg, 1);
-            return FALSE;
+            break;
         }
     }
     return FALSE;
