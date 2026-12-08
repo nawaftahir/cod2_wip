@@ -92,6 +92,7 @@ protected:
     afx_msg void FUN_00446aa0();
     afx_msg void FUN_00446ab0();
     afx_msg void OnDrawItem(int nIDCtl, LPDRAWITEMSTRUCT lpDrawItemStruct);
+    void FUN_004470b0(CDC *dc, CRect rect, COLORREF from, COLORREF to);
     afx_msg void FUN_00446c20(NMHDR *pNMHDR, LRESULT *pResult);
     afx_msg void FUN_00446e00(NMHDR *pNMHDR, LRESULT *pResult);
     afx_msg void FUN_00446f50(NMHDR *pNMHDR, LRESULT *pResult);
@@ -332,8 +333,6 @@ void CVertEditDlg::OnDrawItem(int nIDCtl, LPDRAWITEMSTRUCT lpDrawItemStruct)
     CDialog::OnDrawItem(nIDCtl, lpDrawItemStruct);
 }
 
-static void FUN_004470b0(COLORREF from, COLORREF to, CDC *dc, CRect rect);
-
 // hue slider channel: six gradient segments
 void CVertEditDlg::FUN_00446c20(NMHDR *pNMHDR, LRESULT *pResult)
 {
@@ -356,13 +355,25 @@ void CVertEditDlg::FUN_00446c20(NMHDR *pNMHDR, LRESULT *pResult)
     }
     CRect rc;
     m_wndHue.GetChannelRect(&rc);
+    CRect part = rc;
     int step = (int)(rc.Width() / 6.0f + 0.5);
-    FUN_004470b0(RGB(255, 0, 0), RGB(255, 255, 0), CDC::FromHandle(cd->hdc), CRect(rc.left, rc.top, step, rc.bottom));
-    FUN_004470b0(RGB(255, 255, 0), RGB(0, 255, 0), CDC::FromHandle(cd->hdc), CRect(step, rc.top, step * 2, rc.bottom));
-    FUN_004470b0(RGB(0, 255, 0), RGB(0, 255, 255), CDC::FromHandle(cd->hdc), CRect(step * 2, rc.top, step * 3, rc.bottom));
-    FUN_004470b0(RGB(0, 255, 255), RGB(0, 0, 255), CDC::FromHandle(cd->hdc), CRect(step * 3, rc.top, step * 4, rc.bottom));
-    FUN_004470b0(RGB(0, 0, 255), RGB(255, 0, 255), CDC::FromHandle(cd->hdc), CRect(step * 4, rc.top, step * 5, rc.bottom));
-    FUN_004470b0(RGB(255, 0, 255), RGB(255, 0, 0), CDC::FromHandle(cd->hdc), CRect(step * 5, rc.top, rc.right, rc.bottom));
+    part.right = step;
+    FUN_004470b0(CDC::FromHandle(cd->hdc), part, RGB(255, 0, 0), RGB(255, 255, 0));
+    part.left = step;
+    part.right = step * 2;
+    FUN_004470b0(CDC::FromHandle(cd->hdc), part, RGB(255, 255, 0), RGB(0, 255, 0));
+    part.left = step * 2;
+    part.right = step * 3;
+    FUN_004470b0(CDC::FromHandle(cd->hdc), part, RGB(0, 255, 0), RGB(0, 255, 255));
+    part.left = step * 3;
+    part.right = step * 4;
+    FUN_004470b0(CDC::FromHandle(cd->hdc), part, RGB(0, 255, 255), RGB(0, 0, 255));
+    part.left = step * 4;
+    part.right = step * 5;
+    FUN_004470b0(CDC::FromHandle(cd->hdc), part, RGB(0, 0, 255), RGB(255, 0, 255));
+    part.left = step * 5;
+    part.right = rc.right;
+    FUN_004470b0(CDC::FromHandle(cd->hdc), part, RGB(255, 0, 255), RGB(255, 0, 0));
     *pResult = CDRF_SKIPDEFAULT;
 }
 
@@ -396,7 +407,7 @@ void CVertEditDlg::FUN_00446e00(NMHDR *pNMHDR, LRESULT *pResult)
     hi = FUN_00447410(hsl);
     CRect rc;
     m_wndSaturation.GetChannelRect(&rc);
-    FUN_004470b0(RGB(lo.r, lo.g, lo.b), RGB(hi.r, hi.g, hi.b), CDC::FromHandle(cd->hdc), rc);
+    FUN_004470b0(CDC::FromHandle(cd->hdc), rc, RGB(lo.r, lo.g, lo.b), RGB(hi.r, hi.g, hi.b));
     *pResult = CDRF_SKIPDEFAULT;
 }
 
@@ -423,32 +434,31 @@ void CVertEditDlg::FUN_00446f50(NMHDR *pNMHDR, LRESULT *pResult)
     VertEditHsl hsl = m_hsl;
     CRect rc;
     m_wndLuminance.GetChannelRect(&rc);
+    CRect part = rc;
     int half = (int)(rc.Width() / 2.0f + 0.5);
     hsl.l = 120;
     VertEditRgb mid = FUN_00447410(hsl);
     COLORREF color = RGB(mid.r, mid.g, mid.b);
-    CRect lower = rc;
-    lower.right = half;
-    FUN_004470b0(RGB(0, 0, 0), color, CDC::FromHandle(cd->hdc), lower);
-    CRect upper = rc;
-    upper.left = half;
-    FUN_004470b0(color, RGB(255, 255, 255), CDC::FromHandle(cd->hdc), upper);
+    part.right = half;
+    FUN_004470b0(CDC::FromHandle(cd->hdc), part, RGB(0, 0, 0), color);
+    part.left = half;
+    part.right = rc.right;
+    FUN_004470b0(CDC::FromHandle(cd->hdc), part, color, RGB(255, 255, 255));
     *pResult = CDRF_SKIPDEFAULT;
 }
 
 // fills rect with a left to right gradient
 inline float LerpChannel(float from, float to, float frac) { return (1.0f - frac) * from + to * frac; }
-static void FUN_004470b0(COLORREF from, COLORREF to, CDC *dc, CRect rect)
+void CVertEditDlg::FUN_004470b0(CDC *dc, CRect rect, COLORREF from, COLORREF to)
 {
     int width = rect.right - rect.left;
     for (int i = 0; i < width; i++)
     {
         CRect r;
         r.SetRect(rect.left + i, rect.top, rect.left + i + 1, rect.bottom);
-        float frac = (float)i / (float)width;
-        int blue = (int)LerpChannel(GetBValue(from), GetBValue(to), frac);
-        int green = (int)LerpChannel(GetGValue(from), GetGValue(to), frac);
-        int red = (int)LerpChannel(GetRValue(from), GetRValue(to), frac);
+        int blue = (int)LerpChannel(GetBValue(from), GetBValue(to), (float)i / (float)width);
+        int green = (int)LerpChannel(GetGValue(from), GetGValue(to), (float)i / (float)width);
+        int red = (int)LerpChannel(GetRValue(from), GetRValue(to), (float)i / (float)width);
         dc->FillSolidRect(&r, RGB(red, green, blue));
     }
 }
