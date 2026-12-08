@@ -934,6 +934,11 @@ void Drag_MouseMoved(int x, int y, int buttons, float *origin, float *dir)
 }
 
 // 0x00462760
+static inline bool IsRectSelectMode(int mode)
+{
+    return mode == 0xe || mode == 0xf;
+}
+
 void Drag_MouseUp(int buttons)
 {
     hitplane_t planes[4];
@@ -961,37 +966,36 @@ void Drag_MouseUp(int buttons)
 
     if (DAT_005909f8 != 1)
     {
+        vec3_t dir;
         if (g_qeglobals.d_select_mode == 0xf && FUN_004396d0(pressdelta) < 1.0f)
         {
-            vec3_t origin, dir;
+            vec3_t origin;
             VectorClear(dir);
             g_pParentWnd->ActiveXY()->FUN_0044c5c0(g_qeglobals.field_6cbc8, g_qeglobals.field_6cbd0, origin, dir);
-            int flags;
             if (buttons == 4 && AltDown() && g_qeglobals.d_select_mode != 4
                 && g_qeglobals.d_select_mode != 6 && g_qeglobals.d_select_mode != 7)
-                flags = 4;
+                FUN_0046f6b0(origin, dir, 4);
             else
-                flags = 0x40;
-            FUN_0046f6b0(origin, dir, flags);
+                FUN_0046f6b0(origin, dir, 0x40);
             g_qeglobals.d_select_mode = 0;
             g_nUpdateBits = -1;
             return;
         }
-        else if (g_qeglobals.d_select_mode == 0xe || g_qeglobals.d_select_mode == 0xf)
+        else if (IsRectSelectMode(g_qeglobals.d_select_mode))
         {
-            vec3_t p1, p2, dir, mins, maxs;
+            vec3_t p1, p2, maxs;
             g_pParentWnd->ActiveXY()->FUN_0044c5c0(g_qeglobals.field_6cbc8, g_qeglobals.field_6cbd0, p1, dir);
             g_pParentWnd->ActiveXY()->FUN_0044c5c0(g_qeglobals.field_6cbcc, g_qeglobals.field_6cbd4, p2, dir);
-            mins[0] = p1[0] < p2[0] ? p1[0] : p2[0];
+            dir[0] = p1[0] < p2[0] ? p1[0] : p2[0];
             maxs[0] = p1[0] > p2[0] ? p1[0] : p2[0];
-            mins[1] = p1[1] < p2[1] ? p1[1] : p2[1];
+            dir[1] = p1[1] < p2[1] ? p1[1] : p2[1];
             maxs[1] = p1[1] > p2[1] ? p1[1] : p2[1];
-            mins[2] = p1[2] < p2[2] ? p1[2] : p2[2];
+            dir[2] = p1[2] < p2[2] ? p1[2] : p2[2];
             maxs[2] = p1[2] > p2[2] ? p1[2] : p2[2];
             if (g_qeglobals.d_select_mode == 0xf)
-                FUN_00471160(mins, maxs, false);
+                FUN_00471160(dir, maxs, false);
             else
-                FUN_00471160(mins, maxs, true);
+                FUN_00471160(dir, maxs, true);
             g_qeglobals.d_select_mode = 0;
             g_nUpdateBits = -1;
         }

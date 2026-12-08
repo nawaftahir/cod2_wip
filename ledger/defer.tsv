@@ -246,7 +246,6 @@
 0x0044eea0	lane-d	2026-12-09	DrawCameraIcon 93%: fadd/fmul one slot early in retail before the origin copy, and fld cs one slot. Tried constant order, 45 + angle, shared cam load, common-code multiply, FastSinCos before org[d3].
 0x004520d0	lane-d	2026-12-09	XY_Draw: code equal, stack slots differ (frame 0xdc, ours 0xd0). Retail keeps mins in its own slot and lays p2 over the x1/x2/eclass scalars; ours shares p2 with mins. Tried p1/p2/quad scope, mins[2], bounds[2][3], four floats, pts[2], inline helpers.
 0x0040c210	lane-d	2026-12-09	96% with idCameraDef::draw enabled and static_cast<qboolean>(mode == 9 || mode == 8), pointers declared to then from; left: fadd order of [1] and [2], color/index slot swap. Including splines.h in draw.cpp flips DrawClipPoints 44ae60 (1086 B), so reverted.
-0x00462760	lane-a	2026-12-09	Drag_MouseUp 74%: retail keeps g_pParentWnd in ebx and reloads +0x7e0 per call, 0xe/0xf body falls through. No gain: no else before the 0xe/0xf test, local CMainFrame *wnd (73), direct m_pActiveXY, switch (55), locals reordered.
 0x00459ae0	lane-a	2026-12-09	99%, first diff +0x324: Q3 top declarations in 6 combinations give 98-99.
 0x00458440	lane-a	2026-12-09	99%: 6 variants (declaration hoists, def/owner locals, swapped dot arguments), no gain.
 0x0045ca10	lane-a	2026-12-09	97%: 6 variants (declaration hoists, def/owner locals, swapped dot arguments), no gain.
@@ -278,3 +277,4 @@
 0x00436dc0	lane-c	2026-12-09	96 raw 99 shape, 1470/1480: mesh in esi, retail edx. Tried inline index math (1492 B), verts base local (1474 B), late mesh assignment, for(;;) loops. No gain.
 0x0041c270	m52	2026-12-09	CMainFrame::OnMouseWheel (451): code matches, no row. PROPOSAL (owner review): data/lib_funcs.tsv names 0x5051cd ScreenToClient; it loads import slot 0x528870 = USER32 ClientToScreen, 0x505191 is the twin.
 0x00464930	lane-a	2026-12-09	PROPOSAL (tools/link.py): add 0x00464930 to ignored_raw_hits. Code matches, but its row makes link.py pass /INCLUDE (only raw hit is file offset 0x19b81c, icon pixels in .rsrc) and that loses 0x464930, 0x466440, 0x45b420. Row left out until then.
+0x00462760	lane-a	2026-12-09	Drag_MouseUp 98%, 943/943: only left: retail loads [g_pParentWnd+0x7e0] before the three VectorClear(dir) stores at 0x462883, ours after. Paid: inline mode predicate (block layout), two Select_Ray calls instead of a flags local (lea order), one dir shared by both blocks (member reload). No gain: xy/wnd local, wrapper, memset, separate stores, clear as argument.
