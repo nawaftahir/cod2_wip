@@ -935,7 +935,6 @@ addr	size	source	symbol	name	tag
 0x0041e760	20	src/radiant/MainFrm.cpp	?addPoint@idSplinePosition@@UAEXABVidVec3_t@@@Z	idSplinePosition::addPoint	SUPPORTED
 0x0041e780	94	src/radiant/MainFrm.cpp	?addPoint@idSplineList@@QAEXABVidVec3_t@@@Z	idSplineList::addPoint	SUPPORTED
 0x0041e830	29	src/radiant/MainFrm.cpp	?addPoint@idSplinePosition@@UAEXMMM@Z	idSplinePosition::addPoint	SUPPORTED
-0x0041e850	97	src/radiant/MainFrm.cpp	?addPoint@idSplineList@@QAEXMMM@Z	idSplineList::addPoint	SUPPORTED
 0x0041e8c0	18	src/radiant/MainFrm.cpp	?getPoint@idSplinePosition@@UAEPAVidVec3_t@@H@Z	idSplinePosition::getPoint	SUPPORTED
 0x0041e8e0	100	src/radiant/MainFrm.cpp	?getPoint@idSplineList@@QAEPAVidVec3_t@@H@Z	idSplineList::getPoint	SUPPORTED
 0x0041e950	142	src/radiant/MainFrm.cpp	??A?$idList@PAVidVec3_t@@@@QAEAAPAVidVec3_t@@H@Z	idList<idVec3_t *>::operator[]	SUPPORTED

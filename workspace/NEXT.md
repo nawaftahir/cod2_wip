@@ -270,3 +270,12 @@ PINNED (matched rows, plain C source, no annotation): LTCG does give edx args to
   linked symbol of the same size and runs the referee. 12-04: 24 rows (NewBrushDrag 607 B, FS_AddIwdFilesFor
   GameDirectory 963 B, FS_AddGameDirectoryInternal 773 B, Winding_RemovePoint, dialog ??_E/??_G, ATL). Skip
   3-5 B generic getters and second retail copies of one COMDAT (one symbol, one address). Rerun after big edits.
+
+## 2026-12-08 l34f: assert macro is a plain block (PINNED)
+- `do { ... } while (0)` counts as a loop for the inliner (x10 site count). Retail assert macros are plain `{ ... }` blocks:
+  with them MT_NodeInfoString / SL_DebugConvertToString are called or inlined per site exactly as retail, with no
+  pragma, and no matched row is lost. Do not wrap macros in do/while(0) in this target.
+- Cost 74 gives a call here (SL_TransferRefToUser, `~/radtools/inl.sh`).
+- 13 `auto_inline(off)` pragmas were not needed any more; with them gone TestStringClass 0x4a0550 (2967 B) matches.
+  Still needed: the ones in dvar.cpp, csg.cpp, XYWnd.cpp, splines.cpp.
+- 0x41e850 matches only while unclaimed. SL_FreeString 0x4a9ba0 is 99%, left: one xor operand order (5 forms tried).
