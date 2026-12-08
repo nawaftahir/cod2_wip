@@ -291,3 +291,4 @@
 0x005051cd	lane-e	2026-12-09	PROPOSAL (owner review): library name ScreenToClient(LPRECT) should be ClientToScreen(LPRECT); it loads import slot 0x528870 = USER32 ClientToScreen, 0x505191 is the ScreenToClient twin.
 0x0041c270	lane-e	2026-12-09	OnMouseWheel (451): code equals retail; row parked until the 0x5051cd library name is reviewed.
 0x0041efd0	lane-e	2026-12-09	PROPOSAL (splines.h, not this lane): idCameraPosition::calcVelocity body inside if (time) { ... } makes idInterpolatedPosition::start 0x41efd0 (167) and idSplinePosition::start 0x41ea00 (102) match as already linked; tested in a copy, no row lost. 0x41ea70 (47) is calcVelocity itself.
+0x00403fa0	lane-e	2026-12-09	dir at function scope (51%, 3578 B), end reused for delta (54%, raw 89), both (50%), mid reused for delta (raw 87): all worse than the tree.
