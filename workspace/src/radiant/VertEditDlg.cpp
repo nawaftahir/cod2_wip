@@ -246,6 +246,7 @@ static int FindMovePoint(PatchControl *c)
     return -1;
 }
 
+int FUN_00429df0(PatchControl *v);
 static void BracketPatch(patchMesh_t *p)
 {
     if (!p->field_382e)
@@ -343,37 +344,39 @@ void CVertEditDlg::FUN_00446c20(NMHDR *pNMHDR, LRESULT *pResult)
         *pResult = CDRF_NOTIFYITEMDRAW;
         return;
     case CDDS_ITEMPREPAINT:
+    {
+        if (cd->dwItemSpec != TBCD_CHANNEL)
+        {
+            *pResult = CDRF_DODEFAULT;
+            return;
+        }
+        CRect rc;
+        m_wndHue.GetChannelRect(&rc);
+        CRect part = rc;
+        int step = (int)((float)(rc.Width() / 6.0f) + 0.5);
+        part.right = step;
+        FUN_004470b0(CDC::FromHandle(cd->hdc), part, RGB(255, 0, 0), RGB(255, 255, 0));
+        part.left = step;
+        part.right = step * 2;
+        FUN_004470b0(CDC::FromHandle(cd->hdc), part, RGB(255, 255, 0), RGB(0, 255, 0));
+        part.left = step * 2;
+        part.right = step * 3;
+        FUN_004470b0(CDC::FromHandle(cd->hdc), part, RGB(0, 255, 0), RGB(0, 255, 255));
+        part.left = step * 3;
+        part.right = step * 4;
+        FUN_004470b0(CDC::FromHandle(cd->hdc), part, RGB(0, 255, 255), RGB(0, 0, 255));
+        part.left = step * 4;
+        part.right = step * 5;
+        FUN_004470b0(CDC::FromHandle(cd->hdc), part, RGB(0, 0, 255), RGB(255, 0, 255));
+        part.left = step * 5;
+        part.right = rc.right;
+        FUN_004470b0(CDC::FromHandle(cd->hdc), part, RGB(255, 0, 255), RGB(255, 0, 0));
         break;
+    }
     default:
         *pResult = CDRF_DODEFAULT;
         return;
     }
-    if (cd->dwItemSpec != TBCD_CHANNEL)
-    {
-        *pResult = CDRF_DODEFAULT;
-        return;
-    }
-    CRect rc;
-    m_wndHue.GetChannelRect(&rc);
-    CRect part = rc;
-    int step = (int)(rc.Width() / 6.0f + 0.5);
-    part.right = step;
-    FUN_004470b0(CDC::FromHandle(cd->hdc), part, RGB(255, 0, 0), RGB(255, 255, 0));
-    part.left = step;
-    part.right = step * 2;
-    FUN_004470b0(CDC::FromHandle(cd->hdc), part, RGB(255, 255, 0), RGB(0, 255, 0));
-    part.left = step * 2;
-    part.right = step * 3;
-    FUN_004470b0(CDC::FromHandle(cd->hdc), part, RGB(0, 255, 0), RGB(0, 255, 255));
-    part.left = step * 3;
-    part.right = step * 4;
-    FUN_004470b0(CDC::FromHandle(cd->hdc), part, RGB(0, 255, 255), RGB(0, 0, 255));
-    part.left = step * 4;
-    part.right = step * 5;
-    FUN_004470b0(CDC::FromHandle(cd->hdc), part, RGB(0, 0, 255), RGB(255, 0, 255));
-    part.left = step * 5;
-    part.right = rc.right;
-    FUN_004470b0(CDC::FromHandle(cd->hdc), part, RGB(255, 0, 255), RGB(255, 0, 0));
     *pResult = CDRF_SKIPDEFAULT;
 }
 
@@ -387,27 +390,29 @@ void CVertEditDlg::FUN_00446e00(NMHDR *pNMHDR, LRESULT *pResult)
         *pResult = CDRF_NOTIFYITEMDRAW;
         return;
     case CDDS_ITEMPREPAINT:
+    {
+        if (cd->dwItemSpec != TBCD_CHANNEL)
+        {
+            *pResult = CDRF_DODEFAULT;
+            return;
+        }
+        VertEditHsl hsl = m_hsl;
+        VertEditRgb lo;
+        VertEditRgb hi;
+        hsl.s = 0;
+        hsl.l = 128;
+        lo = FUN_00447410(hsl);
+        hsl.s = 240;
+        hi = FUN_00447410(hsl);
+        CRect rc;
+        m_wndSaturation.GetChannelRect(&rc);
+        FUN_004470b0(CDC::FromHandle(cd->hdc), rc, RGB(lo.r, lo.g, lo.b), RGB(hi.r, hi.g, hi.b));
         break;
+    }
     default:
         *pResult = CDRF_DODEFAULT;
         return;
     }
-    if (cd->dwItemSpec != TBCD_CHANNEL)
-    {
-        *pResult = CDRF_DODEFAULT;
-        return;
-    }
-    VertEditHsl hsl = m_hsl;
-    VertEditRgb lo;
-    VertEditRgb hi;
-    hsl.s = 0;
-    hsl.l = 128;
-    lo = FUN_00447410(hsl);
-    hsl.s = 240;
-    hi = FUN_00447410(hsl);
-    CRect rc;
-    m_wndSaturation.GetChannelRect(&rc);
-    FUN_004470b0(CDC::FromHandle(cd->hdc), rc, RGB(lo.r, lo.g, lo.b), RGB(hi.r, hi.g, hi.b));
     *pResult = CDRF_SKIPDEFAULT;
 }
 
@@ -421,29 +426,31 @@ void CVertEditDlg::FUN_00446f50(NMHDR *pNMHDR, LRESULT *pResult)
         *pResult = CDRF_NOTIFYITEMDRAW;
         return;
     case CDDS_ITEMPREPAINT:
+    {
+        if (cd->dwItemSpec != TBCD_CHANNEL)
+        {
+            *pResult = CDRF_DODEFAULT;
+            return;
+        }
+        VertEditHsl hsl = m_hsl;
+        CRect rc;
+        m_wndLuminance.GetChannelRect(&rc);
+        CRect part = rc;
+        int half = (int)(rc.Width() / 2.0f + 0.5);
+        hsl.l = 120;
+        VertEditRgb mid = FUN_00447410(hsl);
+        COLORREF color = RGB(mid.r, mid.g, mid.b);
+        part.right = half;
+        FUN_004470b0(CDC::FromHandle(cd->hdc), part, RGB(0, 0, 0), color);
+        part.left = half;
+        part.right = rc.right;
+        FUN_004470b0(CDC::FromHandle(cd->hdc), part, color, RGB(255, 255, 255));
         break;
+    }
     default:
         *pResult = CDRF_DODEFAULT;
         return;
     }
-    if (cd->dwItemSpec != TBCD_CHANNEL)
-    {
-        *pResult = CDRF_DODEFAULT;
-        return;
-    }
-    VertEditHsl hsl = m_hsl;
-    CRect rc;
-    m_wndLuminance.GetChannelRect(&rc);
-    CRect part = rc;
-    int half = (int)(rc.Width() / 2.0f + 0.5);
-    hsl.l = 120;
-    VertEditRgb mid = FUN_00447410(hsl);
-    COLORREF color = RGB(mid.r, mid.g, mid.b);
-    part.right = half;
-    FUN_004470b0(CDC::FromHandle(cd->hdc), part, RGB(0, 0, 0), color);
-    part.left = half;
-    part.right = rc.right;
-    FUN_004470b0(CDC::FromHandle(cd->hdc), part, color, RGB(255, 255, 255));
     *pResult = CDRF_SKIPDEFAULT;
 }
 
@@ -572,7 +579,7 @@ void CVertEditDlg::FUN_00447690()
                 PatchControl *c = &p->ctrl[col][row];
                 if (c->flags_34 & 2)
                     continue;
-                if (FindMovePoint(c) < 0)
+                if (FUN_00429df0(c) < 0)
                     continue;
                 m_rgb.r = p->ctrl[col][row].color_28[2];
                 m_rgb.g = p->ctrl[col][row].color_28[1];

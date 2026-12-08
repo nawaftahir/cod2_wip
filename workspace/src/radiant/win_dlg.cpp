@@ -65,72 +65,72 @@ void DoProjectSettings(void)
 
 
 
-
+static void Sys_Status(const char *psz, int part) { SendMessage(dword_010bcd70, WM_USER + 1, part, (LPARAM)psz); }
 
 
 static void SelectBrush(int entitynum, int brushnum)
 {
     assert(entityInsts.next == world_entity);
-    entityInst_t *selectedEntityInst = entityInsts.next;
-    for (; selectedEntityInst != &entityInsts; selectedEntityInst = selectedEntityInst->next)
+    entityInst_t *selectedEntityInst;
+    for (selectedEntityInst = entityInsts.next; ; selectedEntityInst = selectedEntityInst->next)
     {
+        if (selectedEntityInst == &entityInsts)
+        {
+            Sys_Printf("Couldn't select brush by number: no such entity.\n");
+            Sys_Status("No such entity.", 0);
+            return;
+        }
         if (!entitynum)
-            goto found_ent;
+            break;
         entitynum--;
     }
-    Sys_Printf("Couldn't select brush by number: no such entity.\n");
+    brushdef_t *bdef;
+    for (bdef = selectedEntityInst->def->brushes.onext; ; bdef = bdef->onext)
     {
-        const char *status = "No such entity.";
-        goto set_status;
-    found_ent:
-        brushdef_t *bdef = selectedEntityInst->def->brushes.onext;
-        for (; bdef != &selectedEntityInst->def->brushes; bdef = bdef->onext)
+        if (bdef == &selectedEntityInst->def->brushes)
         {
-            if (!brushnum)
-                goto found_brush;
-            brushnum--;
+            Sys_Printf("Couldn't select brush by number: no such brush in entity.\n");
+            Sys_Status("No such brush.", 0);
+            return;
         }
-        Sys_Printf("Couldn't select brush by number: no such brush in entity.\n");
-        SendMessage(dword_010bcd70, WM_USER + 1, 0, (LPARAM)"No such brush.");
-        return;
-
-    found_brush:
-        brush_t *selectedBrushInst = selectedEntityInst->brushes.onext;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        for (; ; selectedBrushInst = selectedBrushInst->onext)
-        {
-            assert(selectedBrushInst != &(selectedEntityInst->brushes));
-            if (selectedBrushInst->def == bdef)
-                break;
-        }
-
-        FUN_0046f0b0(selectedBrushInst, false, true, false);
-        g_nUpdateBits = -1;
-        if (dword_01233488->m_pXYWnd)
-        {
-            for (int i = 0; i < 3; i++)
-                dword_01233488->m_pXYWnd->m_vOrigin[i] = (bdef->mins[i] + bdef->maxs[i]) * 0.5f;
-        }
-        status = "Selected.";
-    set_status:
-        SendMessage(dword_010bcd70, WM_USER + 1, 0, (LPARAM)status);
+        if (!brushnum)
+            break;
+        brushnum--;
     }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    brush_t *selectedBrushInst = selectedEntityInst->brushes.onext;
+    while (1)
+    {
+        assert(selectedBrushInst != &(selectedEntityInst->brushes));
+        if (selectedBrushInst->def == bdef)
+            break;
+        selectedBrushInst = selectedBrushInst->onext;
+    }
+    FUN_0046f0b0(selectedBrushInst, false, true, false);
+    g_nUpdateBits = -1;
+    if (dword_01233488->m_pXYWnd)
+        Vec3Avg(bdef->mins, bdef->maxs, dword_01233488->m_pXYWnd->m_vOrigin);
+    Sys_Status("Selected.", 0);
 }
+
+
+
+
+
+
 
 
 
