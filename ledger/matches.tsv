@@ -969,6 +969,8 @@ addr	size	source	symbol	name	tag
 0x0041e8e0	100	src/radiant/MainFrm.cpp	?getPoint@idSplineList@@QAEPAVidVec3_t@@H@Z	idSplineList::getPoint	SUPPORTED
 0x0041e950	142	src/radiant/MainFrm.cpp	??A?$idList@PAVidVec3_t@@@@QAEAAPAVidVec3_t@@H@Z	idList<idVec3_t *>::operator[]	SUPPORTED
 0x0041e9e0	29	src/radiant/MainFrm.cpp	?updateSelection@idSplinePosition@@UAEXABVidVec3_t@@@Z	idSplinePosition::updateSelection	SUPPORTED
+0x0041ea00	102	src/radiant/MainFrm.cpp	?start@idSplinePosition@@UAEXJ@Z	idSplinePosition::start	SUPPORTED
+0x0041ea70	47	src/radiant/MainFrm.cpp	?calcVelocity@idCameraPosition@@QAEXM@Z	idCameraPosition::calcVelocity	SUPPORTED
 0x0041eaa0	3	src/radiant/MainFrm.cpp	?draw@idSplinePosition@@UAEX_N@Z	idSplinePosition::draw	SUPPORTED
 0x0041eab0	124	src/radiant/MainFrm.cpp	??0idSplineList@@QAE@XZ	idSplineList::idSplineList	SUPPORTED
 0x0041eb30	88	src/radiant/MainFrm.cpp	??0?$idList@PAVidCameraEvent@@@@QAE@H@Z	??0?$idList@PAVidCameraEvent@@@@QAE@H@Z	SUPPORTED
@@ -987,6 +989,7 @@ addr	size	source	symbol	name	tag
 0x0041eef0	61	src/radiant/MainFrm.cpp	?addPoint@idInterpolatedPosition@@UAEXABVidVec3_t@@@Z	idInterpolatedPosition::addPoint	SUPPORTED
 0x0041ef30	62	src/radiant/MainFrm.cpp	?addPoint@idInterpolatedPosition@@UAEXMMM@Z	idInterpolatedPosition::addPoint	SUPPORTED
 0x0041ef70	96	src/radiant/MainFrm.cpp	?getPoint@idInterpolatedPosition@@UAEPAVidVec3_t@@H@Z	idInterpolatedPosition::getPoint	SUPPORTED
+0x0041efd0	167	src/radiant/MainFrm.cpp	?start@idInterpolatedPosition@@UAEXJ@Z	idInterpolatedPosition::start	SUPPORTED
 0x0041f080	25	src/radiant/MainFrm.cpp	??ZidVec3_t@@QAEAAV0@ABV0@@Z	idVec3_t::operator-=	SUPPORTED
 0x0041f0a0	75	src/radiant/MainFrm.cpp	?Length@idVec3_t@@QBEMXZ	idVec3_t::Length	SUPPORTED
 0x0041f0f0	28	src/radiant/MainFrm.cpp	?idSqrt@@YAMM@Z	idSqrt	SUPPORTED

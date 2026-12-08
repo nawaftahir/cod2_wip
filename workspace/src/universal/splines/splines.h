@@ -464,8 +464,10 @@ public:
 	}
 
 	void calcVelocity(float distance) {
-		float secs = (float)time / 1000;
-		baseVelocity = distance / secs;
+		if (time) {
+			float secs = (float)time / 1000;
+			baseVelocity = distance / secs;
+		}
 	}
 
 protected:
