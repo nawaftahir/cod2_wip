@@ -1058,8 +1058,8 @@ void RotatePointAroundVector( vec3_t dst, const vec3_t dir, const vec3_t point, 
 	im[2][1] = m[1][2];
 
 	memset( zrot, 0, sizeof( zrot ) );
-	rad = degrees * 0.017453292519943295f;
 	zrot[0][0] = zrot[1][1] = zrot[2][2] = 1.0F;
+	rad = ( degrees * 0.017453292519943295f );
 
 #line 1026
 	assert(!IS_NAN(rad));
@@ -1074,9 +1074,10 @@ void RotatePointAroundVector( vec3_t dst, const vec3_t dir, const vec3_t point, 
 	MatrixMultiply( m, zrot, tmpmat );
 	MatrixMultiply( tmpmat, im, rot );
 
-	dst[0] = DotProduct( rot[0], point );
-	dst[1] = DotProduct( rot[1], point );
-	dst[2] = DotProduct( rot[2], point );
+	for ( i = 0; i < 3; i++ )
+	{
+		dst[i] = rot[i][0] * point[0] + rot[i][1] * point[1] + rot[i][2] * point[2];
+	}
 }
 
 /*
