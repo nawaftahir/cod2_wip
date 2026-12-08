@@ -5714,15 +5714,8 @@ bool FUN_00436bc0(const float *pt, const float *nrm, const float *tri0, const fl
     float det, sign, u, v;
     const float *base;
 
-    if (mode == 1)
-    {
-        base = tri0;
-        tri0 = tri1;
-    }
-    else
-    {
-        base = tri1;
-    }
+    base = mode == 1 ? tri0 : tri1;
+    tri0 = mode == 1 ? tri1 : tri0;
     VectorSubtract(org, base, edge1);
     VectorSubtract(tri0, base, edge2);
     Vec3Cross(nrm, edge2, pvec);
@@ -5743,7 +5736,7 @@ bool FUN_00436bc0(const float *pt, const float *nrm, const float *tri0, const fl
     if (u < 0.0f || u > det)
         return false;
     Vec3Cross(tvec, edge1, qvec);
-    v = DotProduct(qvec, nrm) * sign;
+    v = sign * DotProduct(nrm, qvec);
     if (v < 0.0f || v + u > det)
         return false;
     *outT = DotProduct(edge2, qvec) * sign / det;
@@ -5856,7 +5849,7 @@ bool FUN_00436dc0(const float *origin, const float *dir, patch_t *pm, float *dis
     {
         for (i = 0; i < mesh->width - 1; i++)
         {
-            int idx = mesh->width * j + i;
+            int idx = j * mesh->width + i;
             if ((pm->def->type_10 & 0x40) && (pm->def->ctrl[i][j].flags_34 & 1))
             {
                 a = &mesh->verts[idx];
