@@ -544,14 +544,14 @@ void SL_AddRefToString(unsigned int stringValue)
 #line 861
 void SL_FreeString(unsigned int stringValue, RefString *refStr, unsigned int len)
 {
-	unsigned int index;
-	unsigned int newIndex;
-	unsigned int prev;
-	unsigned int newNext;
-	HashEntry *entry;
-	HashEntry *newEntry;
+	HashEntry *entry, *newEntry;
+	unsigned int index, newIndex, newNext, prev;
+	const char *str;
 
-	index = GetHashCode(refStr->str, len);
+
+	str = refStr->str;
+
+	index = GetHashCode(str, len);
 
 	assert(!refStr->refCount);
 
@@ -586,15 +586,15 @@ void SL_FreeString(unsigned int stringValue, RefString *refStr, unsigned int len
 			assert(newEntry != entry);
 			assert((newEntry->status_next & HASH_STAT_MASK) == HASH_STAT_MOVABLE);
 			if (newEntry->str == stringValue)
+			{
+				scrStringGlob.hashTable[prev].status_next = scrStringGlob.hashTable[prev].status_next & HASH_STAT_MASK | newEntry->status_next & HASH_NEXT_MASK;
 				break;
+			}
 			prev = newIndex;
 			newIndex = newEntry->status_next & HASH_NEXT_MASK;
 			newEntry = &scrStringGlob.hashTable[newIndex];
 		}
-
-		scrStringGlob.hashTable[prev].status_next = (newEntry->status_next & HASH_NEXT_MASK) | (scrStringGlob.hashTable[prev].status_next & HASH_STAT_MASK);
 	}
-
 
 
 
