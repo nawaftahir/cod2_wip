@@ -1953,11 +1953,10 @@ void FUN_0042a440(patchMesh_t *p, bool bMulti, int x, int y, int dx, int dy)
 {
     if (x + dx >= 0 && x + dx < p->width && y + dy >= 0 && y + dy < p->height)
     {
-        PatchControl *n = &p->ctrl[x + dx][y + dy];
-        if (FUN_00429df0(n) != -1 && !(p->ctrl[x][y].flags_34 & 2))
+        if (FUN_00429df0(&p->ctrl[x + dx][y + dy]) != -1 && !(p->ctrl[x][y].flags_34 & 2))
         {
             if (!bMulti)
-                FUN_00429f40(n->xyz);
+                FUN_00429f40(p->ctrl[x + dx][y + dy].xyz);
             FUN_0042a0a0(p, &p->ctrl[x][y], 0);
         }
     }
@@ -3105,20 +3104,21 @@ void FUN_0042e7b0(patch_t *pm, const unsigned int *color, int width)
     {
         for (int c = 0; c < mesh->width - 1; c++)
         {
-            const float *a = mesh->verts[r * mesh->width + c].xyz;
-            const float *b = a + 11;
-            const float *cc = mesh->verts[(r + 1) * mesh->width + c].xyz;
-            const float *d = cc + 11;
+            const float *q[2][2];
+            q[0][0] = mesh->verts[r * mesh->width + c].xyz;
+            q[0][1] = mesh->verts[r * mesh->width + c + 1].xyz;
+            q[1][0] = mesh->verts[(r + 1) * mesh->width + c].xyz;
+            q[1][1] = mesh->verts[(r + 1) * mesh->width + c + 1].xyz;
             if (c == 0)
-                count = R_Add3DLine(verts, a, cc, color, width, count, 1362);
+                count = R_Add3DLine(verts, q[0][0], q[1][0], color, width, count, 1362);
             if (r == 0)
-                count = R_Add3DLine(verts, a, b, color, width, count, 1362);
-            count = R_Add3DLine(verts, d, b, color, width, count, 1362);
-            count = R_Add3DLine(verts, d, cc, color, width, count, 1362);
+                count = R_Add3DLine(verts, q[0][0], q[0][1], color, width, count, 1362);
+            count = R_Add3DLine(verts, q[1][1], q[0][1], color, width, count, 1362);
+            count = R_Add3DLine(verts, q[1][1], q[1][0], color, width, count, 1362);
             if (pm->def->type_10 == 0x40 && (pm->def->ctrl[c][r].flags_34 & 1))
-                count = R_Add3DLine(verts, a, d, color, width, count, 1362);
+                count = R_Add3DLine(verts, q[0][0], q[1][1], color, width, count, 1362);
             else
-                count = R_Add3DLine(verts, cc, b, color, width, count, 1362);
+                count = R_Add3DLine(verts, q[1][0], q[0][1], color, width, count, 1362);
         }
     }
     if (count)

@@ -96,11 +96,8 @@
 0x00489260	lane-d-r41	2026-11-19	VectorRotate verbatim lnxded-1.0 source: 21%, 237/236, first diff +0x5; kept in workspace com_math as the callee of matched VectorRotateAroundOrigin 0x489350.
 0x00418ec0	lane-d10	2026-11-24	bulk draft: 49%, sizes 201/203, first diff +0xb [r2: member+msgmap, 49%, sizes 201/203]
 0x004493c0	bulk-d	2026-11-19	FUN_004493c0 (returns its 2nd stack arg): bulk draft: 0%, sizes 1/5; LTCG drops the unused result in ours
-0x0042a4b0	claude-e	2026-11-19	bulk draft: 20%, sizes 763/825, first difference at +0x5. Prior: bulk draft: 20%, sizes 763/825, first difference at +0x5
 0x0042a890	claude-e	2026-11-19	bulk draft: 38%, sizes 788/615, first difference at +0x5. Prior: bulk draft: 38%, sizes 788/615, first difference at +0x5
 0x0042ce10	claude-e	2026-11-19	bulk draft: 19%, sizes 896/1120, first difference at +0x5. Prior: bulk draft: 19%, sizes 896/1120, first difference at +0x5
-0x0042e550	claude-e	2026-11-19	bulk draft: 51%, sizes 364/360, first difference at +0x3. Prior: bulk draft: 51%, sizes 364/360, first difference at +0x3 || 12-04: 93% 361/360: bool bDrawn computed first (Kisak DrawPatches drawFront), (pm, mat, mode, bFlag) order, real 0x42d5d0 call for the back face, local color (reuses the bFlag slot like retail). Only diff: the 0x42e7b0 call (retail color ebx, width edi, pm stack; ours all stack).
-0x0042e7b0	claude-e	2026-11-19	bulk draft: 27%, sizes 641/658, first difference at +0x4. Prior: bulk draft: 27%, sizes 641/658, first difference at +0x4 || 12-04: all diffs come from its convention: retail passes color in ebx and width in edi (not saved), pm on stack; ours takes all three on the stack (no cycle in either graph, 2 callers). Tried param orders (color,width,pm) and (pm,color,width): no change.
 0x0042efb0	claude-e	2026-11-19	bulk draft: 40%, sizes 505/501, first difference at +0x5. Prior: bulk draft: 40%, sizes 505/501, first difference at +0x5
 0x0042f2c0	claude-e	2026-11-19	bulk draft: 40%, sizes 517/550, first difference at +0x4. Prior: bulk draft: 40%, sizes 517/550, first difference at +0x4
 0x00430220	claude-e	2026-11-19	bulk draft: 29%, sizes 339/336, first difference at +0x6. Prior: bulk draft: 29%, sizes 339/336, first difference at +0x6
