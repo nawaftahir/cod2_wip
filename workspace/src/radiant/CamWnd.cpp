@@ -1363,7 +1363,8 @@ void __stdcall FUN_004063b0(brush_t *brush, CCamWnd *camera)
 {
     assert(brush->owner->def == brush->def->owner);
     CCamWnd **keep = &camera;
-    float radius = (float)atof(ValueForKey(brush->owner->def->epairs, "radius"));
+    const char *value = ValueForKey(brush->owner->def->epairs, "radius");
+    float radius = (float)atof(value);
     if (!(radius <= 0))
     {
         float height;
