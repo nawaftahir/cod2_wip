@@ -529,13 +529,16 @@ int FUN_0047d510(unsigned int addr, char *dest, char *isTop)
 {
     char symbol[1024];
     const char *name;
-    LineNode *lineNode;
-    SymNode *function;
+    struct
+    {
+        LineNode *lineNode;
+        SymNode *function;
+    } found;
 
     *isTop = 0;
-    function = 0;
+    found.function = 0;
     name = "<unknown module>";
-    lineNode = 0;
+    found.lineNode = 0;
     StrTable *module = g_mapModules;
     while (module && (addr < module->base || addr >= module->end))
         module = module->next;
@@ -544,19 +547,19 @@ int FUN_0047d510(unsigned int addr, char *dest, char *isTop)
         name = module->moduleName;
         for (SymNode *node = module->noLines; node; node = node->next)
         {
-            if (node->address <= addr && (!function || function->address < node->address))
-                function = node;
+            if (node->address <= addr && (!found.function || found.function->address < node->address))
+                found.function = node;
         }
         for (LineNode *node = module->withLines; node; node = node->next)
         {
-            if (node->address <= addr && (!lineNode || lineNode->address < node->address))
-                lineNode = node;
+            if (node->address <= addr && (!found.lineNode || found.lineNode->address < node->address))
+                found.lineNode = node;
         }
     }
     char *text = dest + sprintf(dest, "%s:\t", name);
-    if (function)
+    if (found.function)
     {
-        const char *raw = function->symbol;
+        const char *raw = found.function->symbol;
         if (*raw == '_' || *raw == '?')
             ++raw;
         strcpy(symbol, raw);
@@ -572,15 +575,15 @@ int FUN_0047d510(unsigned int addr, char *dest, char *isTop)
         name = "<unknown function>";
         *isTop = 1;
     }
-    if (lineNode)
+    if (found.lineNode)
     {
-        char *file = strrchr(lineNode->name, '\\');
-        text += sprintf(text, "%s\t\t...%s, line %i", name, file ? file + 1 : lineNode->name, lineNode->line);
+        char *file = strrchr(found.lineNode->name, '\\');
+        text += sprintf(text, "%s\t\t...%s, line %i", name, file ? file + 1 : found.lineNode->name, found.lineNode->line);
     }
-    else if (function)
+    else if (found.function)
     {
-        char *file = strrchr(function->name, '\\');
-        text += sprintf(text, "%s\t\t...%s", name, file ? file + 1 : function->name);
+        char *file = strrchr(found.function->name, '\\');
+        text += sprintf(text, "%s\t\t...%s", name, file ? file + 1 : found.function->name);
     }
     else
         text += sprintf(text, "%s", name);

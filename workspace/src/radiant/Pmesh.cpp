@@ -5802,7 +5802,7 @@ float FUN_00437390(PatchControl a, PatchControl b)
         v[i] = a.xyz[i] - b.xyz[i];
         v[i] *= v[i];
     }
-    return (float)sqrt(v[0] + v[1] + v[2]);
+    return sqrtf(v[0] + v[1] + v[2]);
 }
 
 // Retail 0x00437400: flip every terrain quad diagonal that is longer than the other one.
