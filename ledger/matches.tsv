@@ -260,6 +260,8 @@ addr	size	source	symbol	name	tag
 0x0040ae70	25	src/radiant/dlgcamera.cpp	?SetScrollPos@CScrollBar@@QAEHHH@Z	CScrollBar::SetScrollPos	SUPPORTED
 0x0040ae90	5	src/radiant/dlgcamera.cpp	?setName@idCameraDef@@QAEXPBD@Z	idCameraDef::setName	SUPPORTED
 0x0040aea0	13	src/radiant/dlgcamera.cpp	?setBaseTime@idCameraDef@@QAEXM@Z	idCameraDef::setBaseTime	SUPPORTED
+0x0040aeb0	62	src/radiant/dlgcamera.cpp	?stopEdit@idCameraDef@@QAEXXZ	idCameraDef::stopEdit	SUPPORTED
+0x0040aef0	38	src/radiant/dlgcamera.cpp	?getActiveTarget@idCameraDef@@QAEPAVidCameraPosition@@XZ	idCameraDef::getActiveTarget	SUPPORTED
 0x0040af20	5	src/radiant/dlgcamera.cpp	??BidStr@@QAEPBDXZ	??BidStr@@QAEPBDXZ	SUPPORTED
 0x0040af30	76	src/radiant/dlgcamera.cpp	?c_str@idStr@@QBEPBDXZ	idStr::c_str	SUPPORTED
 0x0040af90	100	src/radiant/dlgcamera.cpp	?getEvent@idCameraDef@@QAEPAVidCameraEvent@@H@Z	idCameraDef::getEvent	SUPPORTED
@@ -321,6 +323,8 @@ addr	size	source	symbol	name	tag
 0x0040bad0	6	src/radiant/dlgcamera.cpp	?getPoint@idFixedPosition@@UAEPAVidVec3_t@@H@Z	idFixedPosition::getPoint	SUPPORTED
 0x0040bae0	3	src/radiant/dlgcamera.cpp	?draw@idFixedPosition@@UAEX_N@Z	idFixedPosition::draw	SUPPORTED
 0x0040baf0	15	src/radiant/dlgcamera.cpp	?init@idFixedPosition@@QAEXXZ	idFixedPosition::init	SUPPORTED
+0x0040bb00	109	src/radiant/dlgcamera.cpp	?startEdit@idCameraDef@@QAEX_N@Z	idCameraDef::startEdit	SUPPORTED
+0x0040bb70	107	src/radiant/dlgcamera.cpp	?getActiveTarget@idCameraDef@@QAEPAVidCameraPosition@@H@Z	idCameraDef::getActiveTarget	SUPPORTED
 0x0040bbe0	76	src/radiant/dlgcamera.cpp	?setActiveTarget@idCameraDef@@QAEXH@Z	idCameraDef::setActiveTarget	SUPPORTED
 0x0040bc50	4	src/radiant/dlgcamera.cpp	@FUN_0040bc50@4	FUN_0040bc50	UNNAMED
 0x0040bc60	19	src/radiant/dlgcamera.cpp	?SetCurSel@CComboBox@@QAEHH@Z	CComboBox::SetCurSel	SUPPORTED
@@ -1006,6 +1010,7 @@ addr	size	source	symbol	name	tag
 0x00420690	71	src/radiant/MapInfo.cpp	?lstrcmpiWThunk@ATL@@YGHPBG0@Z	ATL::lstrcmpiWThunk	SUPPORTED
 0x004207a0	71	src/radiant/MapInfo.cpp	?CharLowerWThunk@ATL@@YGPAGPAG@Z	ATL::CharLowerWThunk	SUPPORTED
 0x004208b0	71	src/radiant/MapInfo.cpp	?CharUpperWThunk@ATL@@YGPAGPAG@Z	ATL::CharUpperWThunk	SUPPORTED
+0x00420930	108	src/radiant/UNKNOWN_00420930.cpp	?FUN_00420930@@YAXPAVAbstractFileWrapper@@PBDPBUContentFlag_t@@H@Z	FUN_00420930	UNNAMED
 0x004209a0	385	src/radiant/UNKNOWN_00420930.cpp	?FUN_004209a0@@YAHPAPBDPBDPBUContentFlag_t@@@Z	FUN_004209a0	HYPOTHESIS
 0x00420b70	20	src/radiant/UNKNOWN_00420930.cpp	?FUN_00420b70@@YAHPAPBD@Z	FUN_00420b70	HYPOTHESIS
 0x00420b90	20	src/radiant/UNKNOWN_00420930.cpp	?FUN_00420b90@@YAHPAPBD@Z	FUN_00420b90	HYPOTHESIS
@@ -1150,6 +1155,7 @@ addr	size	source	symbol	name	tag
 0x0042a040	88	src/radiant/Pmesh.cpp	?FUN_0042a040@@YAXPAUpatchMesh_t@@PAUPatchControl@@@Z	FUN_0042a040	UNNAMED
 0x0042a3a0	67	src/radiant/Pmesh.cpp	?FUN_0042a3a0@@YAXPAUpatchMesh_t@@H_N@Z	FUN_0042a3a0	SUPPORTED
 0x0042a3f0	69	src/radiant/Pmesh.cpp	?FUN_0042a3f0@@YAXPAUpatchMesh_t@@H_N@Z	FUN_0042a3f0	SUPPORTED
+0x0042a440	103	src/radiant/Pmesh.cpp	?FUN_0042a440@@YAXPAUpatchMesh_t@@_NHHHH@Z	FUN_0042a440	UNNAMED
 0x0042a7f0	157	src/radiant/Pmesh.cpp	?FUN_0042a7f0@@YA_NHH_N@Z	FUN_0042a7f0	UNNAMED
 0x0042ab00	29	src/radiant/Pmesh.cpp	?FUN_0042ab00@@YAMQBM00@Z	FUN_0042ab00	UNNAMED
 0x0042ab20	319	src/radiant/Pmesh.cpp	?FUN_0042ab20@@YAXPBM@Z	FUN_0042ab20	UNNAMED
@@ -1245,6 +1251,7 @@ addr	size	source	symbol	name	tag
 0x00435e40	445	src/radiant/Pmesh.cpp	?FUN_00435e40@@YAXXZ	FUN_00435e40	UNNAMED
 0x00436000	363	src/radiant/Pmesh.cpp	?FUN_00436000@@YAXXZ	FUN_00436000	UNNAMED
 0x00437390	99	src/radiant/Pmesh.cpp	?FUN_00437390@@YAMUPatchControl@@0@Z	FUN_00437390	UNNAMED
+0x00437890	342	src/radiant/Pmesh.cpp	?FUN_00437890@@YA_NPBM000PAM@Z	FUN_00437890	UNNAMED
 0x00437e50	458	src/radiant/Pmesh.cpp	?FUN_00437e50@@YAXXZ	FUN_00437e50	UNNAMED
 0x00438020	241	src/radiant/Pmesh.cpp	?FUN_00438020@@YAXXZ	FUN_00438020	UNNAMED
 0x004384c0	75	src/radiant/Pmesh.cpp	?FUN_004384c0@@YAXPAUpatchMesh_t@@PA_N1HHH@Z	FUN_004384c0	UNNAMED
@@ -2857,6 +2864,7 @@ addr	size	source	symbol	name	tag
 0x0049ab90	1001	src/universal/splines/splines.cpp	?parse@idSplineList@@QAEXPAPBD@Z	idSplineList::parse	SUPPORTED
 0x0049af80	645	src/universal/splines/splines.cpp	?write@idSplineList@@QAEXHPBD@Z	idSplineList::write	SUPPORTED
 0x0049b210	1	src/universal/splines/splines.cpp	_FUN_0049b210	FUN_0049b210	SUPPORTED
+0x0049b220	1385	src/universal/splines/splines.cpp	?getCameraInfo@idCameraDef@@QAE_NJAAVidVec3_t@@0PAM@Z	idCameraDef::getCameraInfo	SUPPORTED
 0x0049b790	3	src/universal/splines/splines.cpp	_FUN_0049b790	FUN_0049b790	SUPPORTED
 0x0049b7a0	1771	src/universal/splines/splines.cpp	?buildCamera@idCameraDef@@QAEXXZ	idCameraDef::buildCamera	SUPPORTED
 0x0049be90	60	src/universal/splines/splines.cpp	?startCamera@idCameraDef@@QAEXJ@Z	idCameraDef::startCamera	SUPPORTED
