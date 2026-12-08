@@ -378,7 +378,10 @@ void Drag_Setup(int x, int y, int buttons, const float *xaxis, const float *yaxi
     g_qeglobals.d_num_move_points = 0;
     if (DAT_005909f8 != 1 && (char)g_pParentWnd->ActiveXY()->AreaSelectOK() && buttons == 5 && AltDown() || buttons == 6 && AltDown())
     {
-            g_qeglobals.d_select_mode = (buttons & MK_RBUTTON) ? 0xf : 0xe;
+            if (buttons & MK_RBUTTON)
+                g_qeglobals.d_select_mode = 0xf;
+            else
+                g_qeglobals.d_select_mode = 0xe;
             g_qeglobals.field_6cbc8 = x;
             g_qeglobals.field_6cbd0 = y;
             g_qeglobals.field_6cbcc = x;

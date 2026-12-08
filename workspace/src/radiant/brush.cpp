@@ -3565,11 +3565,11 @@ void Brush_MakeSidedCone(int sides)
 }
 
 // 0x0045e670 (1360 B): Q3 Brush_MakeSidedSphere shape, in place on the selected brush def
-static void SpherePoint(float *out, float radius, float theta, float phi)
+static void SpherePoint(float *out, float radius, float theta)
 {
     float st, ct, sp, cp;
     FastSinCos(theta, &st, &ct);
-    FastSinCos(phi, &sp, &cp);
+    FastSinCos(theta, &sp, &cp);
     out[0] = cp * ct * radius;
     out[1] = cp * st * radius;
     out[2] = sp * radius;
@@ -3577,6 +3577,12 @@ static void SpherePoint(float *out, float radius, float theta, float phi)
 
 void Brush_MakeSidedSphere(int sides)
 {
+    int i, j, k;
+    vec3_t mins, maxs;
+    brush_t *b;
+    brushdef_t *def;
+    face_t *f;
+    vec3_t mid;
     if (sides < 4)
     {
         SendMessageA(STATUS_HWND, 0x401, 0, (LPARAM)"Bad sideCount number");
@@ -3587,14 +3593,13 @@ void Brush_MakeSidedSphere(int sides)
         SendMessageA(STATUS_HWND, 0x401, 0, (LPARAM)"Must have a single brush selected");
         return;
     }
-    brush_t *b = selected_brushes.next;
-    brushdef_t *def = b->def;
-    vec3_t mins, maxs, mid;
+    b = selected_brushes.next;
+    def = b->def;
     VectorCopy(def->mins, mins);
     VectorCopy(def->maxs, maxs);
     float radius = 8;
     // retail centres only x and y; mid[2] stays unset like the original
-    for (int i = 0; i < 2; i++)
+    for (i = 0; i < 2; i++)
     {
         mid[i] = (maxs[i] + mins[i]) * 0.5;
         if (maxs[i] - mins[i] > radius)
@@ -3604,38 +3609,35 @@ void Brush_MakeSidedSphere(int sides)
     Face_FreeArray(def->faces, def->faceCount);
     def->faceCount = sides * sides;
     def->faces = Face_AllocArray(def->faceCount);
-    face_t *f = def->faces;
-    float t, t2;
+    f = def->faces;
+    float t;
     float dt = 6.2831855f / (float)sides;
-    for (int i = 0; i <= sides - 1; i++)
+    for (i = 0; i <= sides - 1; i++)
     {
-        for (int j = 0; j <= sides - 2; j++)
+        for (j = 0; j <= sides - 2; j++)
         {
             t = (float)i * dt;
-            t2 = t + dt;
             f->texdef[0] = QE_TEXDEF;
-            SpherePoint(f->planepts[0], radius, t, t);
-            SpherePoint(f->planepts[1], radius, t, t);
-            SpherePoint(f->planepts[2], radius, t2, t2);
-            for (int k = 0; k < 3; k++)
+            SpherePoint(f->planepts[0], radius, t);
+            SpherePoint(f->planepts[1], radius, t);
+            SpherePoint(f->planepts[2], radius, t + dt);
+            for (k = 0; k < 3; k++)
                 VectorAdd(f->planepts[k], mid, f->planepts[k]);
             f++;
         }
     }
-    for (int i = 0; i <= sides - 1; i++)
+    for (i = 0; i <= sides - 1; i++)
     {
         t = (float)i * dt;
         f->texdef[0] = QE_TEXDEF;
-        SpherePoint(f->planepts[0], radius, t, t);
-        t += dt;
-        t2 = t;
-        SpherePoint(f->planepts[1], radius, t, t);
-        SpherePoint(f->planepts[2], radius, t2, t2);
-        for (int k = 0; k < 3; k++)
+        SpherePoint(f->planepts[0], radius, t);
+        SpherePoint(f->planepts[1], radius, t + dt);
+        SpherePoint(f->planepts[2], radius, t + dt);
+        for (k = 0; k < 3; k++)
             VectorAdd(f->planepts[k], mid, f->planepts[k]);
         f++;
     }
-    for (int i = 0; i < def->faceCount; i++)
+    for (i = 0; i < def->faceCount; i++)
         Face_SetDefaultTexdefs(&def->faces[i], 0, 16.0f);
     FUN_0045a220(def, true);
     if (g_qeglobals.d_select_mode == 1 || g_qeglobals.d_select_mode == 2)
