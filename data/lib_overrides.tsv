@@ -30,3 +30,11 @@ addr	member	symbol	evidence
 0x00500718	INTEL\$NW\winmenu.obj	?FromHandle@CMenu@@SGPAV1@PAUHMENU__@@@Z	PINNED: retail calls afxMapHMENU at 0x50071a; matching winmenu.obj export
 0x004d335c	INTEL\$NW\filefind.obj	?GetRoot@CFileFind@@UBE?AV?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@XZ	PINNED: sits at filefind.obj between ~CFileFind (0x4d3324) and FindFile (0x4d3393); called by CRadiantApp::InitInstance (0x43b710) on CFileFind; equal-bytes twin of CInternetConnection::GetServerName
 0x004f3bf0	INTEL\$NW\dlgfile.obj	?GetOFN@CFileDialog@@QAEAAUtagOFNA@@XZ	PINNED: sits 4 bytes before CFileDialog::DoModal (0x4f3bf4) in dlgfile.obj (same layout as linked map); called by FUN_004786c0 on CFileDialog; equal-bytes 4B twin of CPropertyPage::GetPSP
+0x004f8201	INTEL\$NW\list_s.obj	??0CStringList@@QAE@H@Z	PINNED: writes vtable 0x531f4c; RTTI type .?AVCStringList@@
+0x004f82ff	INTEL\$NW\list_s.obj	??1CStringList@@UAE@XZ	PINNED: writes vtable 0x531f4c; RTTI type .?AVCStringList@@
+0x004f81e3	INTEL\$NW\list_s.obj	?FindIndex@CStringList@@QBEPAU__POSITION@@H@Z	PINNED: sits right before the CStringList constructor (0x4f8201) as in list_s.obj; called by 0x463bf0 on that list
+0x004f861f	INTEL\$NW\list_s.obj	?AddTail@CStringList@@QAEPAU__POSITION@@PBD@Z	PINNED: calls AddTail(const CString &) at 0x4f84a3; the AddHead twin is 0x4f85dd
+0x004f8a5d	INTEL\$NW\array_p.obj	??0CPtrArray@@QAE@XZ	PINNED: writes vtable 0x531fa8; RTTI type .?AVCPtrArray@@
+0x004f8a74	INTEL\$NW\array_p.obj	??1CPtrArray@@UAE@XZ	PINNED: writes vtable 0x531fa8; RTTI type .?AVCPtrArray@@
+0x004f877c	INTEL\$NW\array_p.obj	?SetSize@CPtrArray@@QAEXHH@Z	PINNED: 0x2e1 bytes before the CPtrArray constructor (0x4f8a5d), same spacing as array_p.obj in the linked map
+0x004f8950	INTEL\$NW\array_p.obj	?SetAtGrow@CPtrArray@@QAEXHPAX@Z	PINNED: 0x10d bytes before the CPtrArray constructor (0x4f8a5d), same spacing as array_p.obj in the linked map; called by 0x46eca0 on that array

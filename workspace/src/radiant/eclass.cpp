@@ -427,7 +427,7 @@ void FUN_00463bf0(eclass_t *e)
 	}
 	char *copy = FUN_0046cb10(e->modelpath);
 	for (char *tok = strtok(copy, ";"); tok; tok = strtok(0, ";"))
-		list.AddHead(tok);
+		list.AddTail(tok);
 	entitymodel_t *model = e->model;
 	for (int i = 0; i < list.GetCount(); i++)
 	{

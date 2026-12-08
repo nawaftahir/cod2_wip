@@ -194,7 +194,6 @@
 0x004651e0	bulk-d3	2026-11-20	bulk draft: 53%, sizes 876/876, first diff +0x9
 0x00465580	bulk-d3	2026-11-20	bulk draft: written, not linked as its own symbol (inlined into its caller)
 0x004633d0	bulk-d3	2026-11-20	bulk draft: written, not linked as its own symbol (inlined into its caller)
-0x00463bf0	bulk-d3	2026-11-20	bulk draft: 63%, sizes 367/357, first diff +0x1a
 0x00464930	bulk-d3	2026-11-20	bulk draft: 99%, sizes 436/436, first diff +0xfd Re-sweep 11-22: eclass_t **head = &g_modelClasses before FUN_00463e40 (ebx/edi mov order) -> 46%, 428/436, worse; reverted.
 0x0046d0b0	bulk-d3	2026-11-20	bulk draft: written, not linked as its own symbol (inlined into its caller)
 0x00489580	claude-d	2026-11-22	not drafted: 8-byte wrapper (push eax; call FUN_00482910; pop ecx; ret). FUN_00482910 is a 105 B usercall vector transform (ebx/edi/esi regs) emitted in the com_files range, second caller 0x4a60d2; needs the cross-TU callers first (header-inline)
@@ -287,7 +286,6 @@
 0x0046ab20	bulk-e9	2026-11-24	bulk draft: 54%, sizes 391/385, first diff +0x5
 0x0046b070	bulk-e9	2026-11-24	bulk draft: 53%, sizes 1197/1245, first diff +0x5
 0x0046e520	bulk-e9	2026-11-24	bulk draft: 57%, sizes 980/1032, first diff +0x4
-0x0046eca0	l34c	2026-12-01	FUN_0046eca0 (Q3 Test_Ray): cycle block now in Q3 shape (nSize/bFound, store order dist,brush,face) so the body matches through +0xfb except: call to 0x46e930 (retail passes dir in eax and 5 stack args; ours registers brush in eax and dir in ecx, a 0x46e930 convention issue) and frame 0x58 vs 0x4c (retail recursive temp at ebp-0x60 does not overlap t). Needs 0x46e930 matched first.
 0x00467be0	bulk-e9	2026-11-24	bulk draft DROPPED: 85%, sizes 286/286, first diff +0x5 (retail frame 0x48 vs our 0x40); only called by 467d00; draft in workspace/drafts/entity_master.cpp
 0x004753b0	bulk-e9	2026-11-24	bulk draft: 30%, sizes 581/509, first diff +0x5
 0x0041be80	lane-d10	2026-11-24	FUN_0041be80: 89%, sizes 28/29, first diff +0x10. Now calls the real idCameraDef::load (retail eax=this, edi=name, matches) and idCameraDef::buildCamera; retail pushes this for buildCamera (usercall, stack this) and ours tail-jumps with ecx. Blocked on splines.cpp idCameraDef::buildCamera 0x49b7a0 (deferred, 41%).

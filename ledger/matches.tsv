@@ -1832,6 +1832,7 @@ addr	size	source	symbol	name	tag
 0x00463560	429	src/radiant/eclass.cpp	?FUN_00463560@@YAXPAUeclass_t@@@Z	FUN_00463560	PINNED
 0x00463710	326	src/radiant/eclass.cpp	?setSpecialLoad@@YAXPAUeclass_t@@PBDAAPAD@Z	setSpecialLoad	SUPPORTED
 0x00463860	907	src/radiant/eclass.cpp	?FUN_00463860@@YAPAUeclass_t@@PAD@Z	Eclass_InitFromText	SUPPORTED
+0x00463bf0	357	src/radiant/eclass.cpp	?FUN_00463bf0@@YAXPAUeclass_t@@@Z	FUN_00463bf0	UNNAMED
 0x00463d60	221	src/radiant/eclass.cpp	?FUN_00463d60@@YA_NPAUeclass_t@@@Z	FUN_00463d60	UNNAMED
 0x00463e40	75	src/radiant/eclass.cpp	?FUN_00463e40@@YAXPAUeclass_t@@PAPAU1@@Z	FUN_00463e40	SUPPORTED
 0x00463e90	13	src/radiant/eclass.cpp	?FUN_00463e90@@YAXPAUeclass_t@@@Z	FUN_00463e90	SUPPORTED
@@ -1992,6 +1993,7 @@ addr	size	source	symbol	name	tag
 0x0046e4a0	55	src/radiant/select.cpp	?FUN_0046e4a0@@YAXXZ	FUN_0046e4a0	SUPPORTED
 0x0046e4e0	51	src/radiant/select.cpp	?FUN_0046e4e0@@YAXH@Z	FUN_0046e4e0	SUPPORTED
 0x0046e930	346	src/radiant/select.cpp	?FUN_0046e930@@YAPAUfaceInst_t@@PBM0HPAUbrush_t@@PAM2@Z	FUN_0046e930	UNNAMED
+0x0046eca0	609	src/radiant/select.cpp	?FUN_0046eca0@@YA?AUtrace_t@@PBM0H@Z	FUN_0046eca0	UNNAMED
 0x0046f0b0	522	src/radiant/select.cpp	?FUN_0046f0b0@@YAXPAUbrush_t@@_N11@Z	Select_Brush	SUPPORTED
 0x0046f2c0	367	src/radiant/select.cpp	?FUN_0046f2c0@@YAXPAUbrush_t@@@Z	FUN_0046f2c0	SUPPORTED
 0x0046f430	188	src/radiant/select.cpp	?FUN_0046f430@@YAXPAUbrush_t@@@Z	FUN_0046f430	SUPPORTED
