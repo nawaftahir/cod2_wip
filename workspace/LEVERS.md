@@ -26,3 +26,8 @@ Added 12-08 late:
 - **Stack cookie / array at the top of the frame**: /GS only guards arrays that hold chars. Retail has the cookie and ours does not = a struct member is really `unsigned char color[4]`, not `unsigned`. One type fix took the z window from 17-32% to exact.
 - **Reloaded chain per element** (`edi+8 -> +8 -> +0x50` four times) = four written-out assignments, not VectorCopy4. This also fixed all registers of a 2.6 KB function.
 - **Stack slot order** of same-size locals: arrays follow declaration order downward in the frame when declared in one scope; two floats can swap by the order of their last plain assignments.
+
+Added 12-09 (lane-c, Pmesh):
+- **Repeat the expression instead of a temp**: `p->ctrl[x + dx][y + dy]` or `(a - b) * (a - b)` written twice gives retail's reloads and base/index order (0x42a4b0, 0x42a440, 0x42c790, 0x439620). Same for `max(0.0f, min(1.0f, delta * weight))` with the windef macros and no local (0x42b6e0, 0x42b790).
+- **Two vec3 locals that retail keeps apart and ours shares** = members of one struct. `orientation_t orient` (origin + axis) instead of `vec3_t mat[3], out` fixed 0x42efb0 and 0x42f2c0.
+- **Inline limit**: a call is inlined when cost <= 70, cost = u * (2/3 + 1/(3f)) for f >= 1, u * (6 + 1/f) / 7 below; f = block frequency (an `if` halves it, a loop is x5), u = callee size minus 3 per constant or address argument. `color = &colorSelected` in a variable instead of the argument keeps one call out of line in 0x42d720; `VecNCompareCustomEpsilon(a, b, 0.001f, 3)` in Vec3CompareEpsilon lets 0x42d720 inline it.
