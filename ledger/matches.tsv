@@ -3014,6 +3014,7 @@ addr	size	source	symbol	name	tag
 0x004a8fc0	123	src/script/scr_stringlist.cpp	?SL_IsLowercaseString@@YAHI@Z	SL_IsLowercaseString	PINNED
 0x004a9040	24	src/script/scr_stringlist.cpp	?SL_AddUserInternal@@YAXPAURefString@@I@Z	SL_AddUserInternal	SUPPORTED
 0x004a9060	31	src/script/scr_stringlist.cpp	?SL_AddUser@@YAXII@Z	SL_AddUser	SUPPORTED
+0x004a9080	2104	src/script/scr_stringlist.cpp	?SL_GetStringOfLen@@YAIPBDIIH@Z	SL_GetStringOfLen	SUPPORTED
 0x004a98c0	47	src/script/scr_stringlist.cpp	?SL_GetString_@@YAIPBDIH@Z	SL_GetString_	SUPPORTED
 0x004a98f0	45	src/script/scr_stringlist.cpp	?SL_GetString@@YAIPBDI@Z	SL_GetString	SUPPORTED
 0x004a9920	161	src/script/scr_stringlist.cpp	?SL_GetLowercaseStringOfLen@@YAIPBDIIH@Z	SL_GetLowercaseStringOfLen	SUPPORTED
@@ -3031,7 +3032,10 @@ addr	size	source	symbol	name	tag
 0x004aa090	97	src/script/scr_stringlist.cpp	?SL_GetStringForFloat@@YAIM@Z	SL_GetStringForFloat	SUPPORTED
 0x004aa100	92	src/script/scr_stringlist.cpp	?SL_GetStringForInt@@YAIH@Z	SL_GetStringForInt	SUPPORTED
 0x004aa160	113	src/script/scr_stringlist.cpp	?SL_GetStringForVector@@YAIPBM@Z	SL_GetStringForVector	SUPPORTED
+0x004aa1e0	275	src/script/scr_stringlist.cpp	?SL_ShutdownSystem@@YAXI@Z	SL_ShutdownSystem	SUPPORTED
+0x004aa300	13	src/script/scr_stringlist.cpp	?Scr_ShutdownGameStrings@@YAXXZ	Scr_ShutdownGameStrings	SUPPORTED
 0x004aa310	201	src/script/scr_stringlist.cpp	?SL_TransferSystem@@YAXII@Z	SL_TransferSystem	PINNED
+0x004aa3e0	369	src/script/scr_stringlist.cpp	?SL_Clear@@YAXXZ	SL_Clear	SUPPORTED
 0x004aa560	176	src/script/scr_stringlist.cpp	?SL_CreateCanonicalFilename@@YAXPADPBDH@Z	SL_CreateCanonicalFilename	PINNED
 0x004aa610	90	src/script/scr_stringlist.cpp	?Scr_CreateCanonicalFilename@@YAIPBD@Z	Scr_CreateCanonicalFilename	SUPPORTED
 0x004aa670	85	src/xanim/xmodel.cpp	?XModelBad@@YAHPAUXModel@@@Z	XModelBad	PINNED

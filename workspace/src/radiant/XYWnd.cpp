@@ -1153,27 +1153,19 @@ void CreateEntityFromName(const char *name)
         {
 #line 999
             xy_assert1(b->owner->def == b->def->owner);
-            entityInst_t *owner = b->owner;
-            if ((void *)owner == (void *)dword_012334ec || owner->def->eclass->field_08 == 0 || ec->field_08 == 0)
+            if ((void *)b->owner == (void *)dword_012334ec || b->owner->def->eclass->field_08 == 0 || ec->field_08 == 0)
                 MessageBox(dword_010bcd54, "Failed to create entity.", "info", 0);
             else
             {
-                Undo_AddEntity((entity_t *)owner->def);
-                const float *bmins = (const float *)((char *)b->def + 0x20);
-                float origin[3], mins[3], maxs[3];
-                origin[0] = bmins[0] - ec->mins[0];
-                origin[1] = bmins[1] - ec->mins[1];
-                origin[2] = bmins[2] - ec->mins[2];
-                mins[0] = origin[0] + ec->mins[0];
-                mins[1] = origin[1] + ec->mins[1];
-                mins[2] = origin[2] + ec->mins[2];
-                maxs[0] = origin[0] + ec->maxs[0];
-                maxs[1] = origin[1] + ec->maxs[1];
-                maxs[2] = origin[2] + ec->maxs[2];
-                owner->def->eclass = ec;
-                FUN_00465bf0((entity_t *)owner->def, "classname", name);
+                Undo_AddEntity((entity_t *)b->owner->def);
+                vec3_t origin, mins, maxs;
+                VectorSubtract(b->def->mins, ec->mins, origin);
+                VectorAdd(origin, ec->mins, mins);
+                VectorAdd(origin, ec->maxs, maxs);
+                b->owner->def->eclass = ec;
+                FUN_00465bf0((entity_t *)b->owner->def, "classname", name);
                 brushdef_t *nb = BrushDef_Create(mins, maxs, pecNew, (const texdef_t *)((char *)ec + 0x34));
-                FUN_004671b0((entity_t *)owner, nb);
+                FUN_004671b0((entity_t *)b->owner->def, nb);
                 if (FUN_00469740((entity_t *)b->owner->def))
                 {
                     CString strExport;
@@ -1187,11 +1179,11 @@ void CreateEntityFromName(const char *name)
                 ((short *)nb)[0x42 / 2]++;
                 entity_t *own = (entity_t *)b->owner;
                 Brush_Free(b);
-                brush_t *nbi = FUN_00458440(nb, own);
+                b = FUN_00458440(nb, own);
 #line 1025
-                xy_assert1(nbi->owner->def == nbi->def->owner);
-                FUN_00459210(nbi, &active_brushes);
-                FUN_0046f0b0(nbi, 1, 1, 0);
+                xy_assert1(b->owner->def == b->def->owner);
+                FUN_00459210(b, &active_brushes);
+                FUN_0046f0b0(b, 1, 1, 0);
                 FUN_004675e0(pecNew, nb);
 #line 1029
                 assert(selected_brushes.next->def == nb && selected_brushes.prev->def == nb);
