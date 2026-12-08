@@ -1039,20 +1039,28 @@ void __stdcall FUN_00405bb0(const float *origin, float radius, float top, float 
     ring[3] = sideCount * 3;
     for (i = 0; i < sideCount; i++)
     {
-        float c, s;
-        FastSinCos((float)i * (6.2831855f / (float)sideCount), &s, &c);
-        xyzw[i][0] = c * radius + origin[0];
-        xyzw[i][1] = s * radius + origin[1];
+        float dir[2];
+        FastSinCos((float)i * (6.2831855f / (float)sideCount), &dir[1], &dir[0]);
+        VectorMA2(origin, radius, dir, xyzw[i]);
         xyzw[i][2] = top + origin[2];
         xyzw[i][3] = 1.0f;
-        VectorCopy4(xyzw[i], xyzw[ring[2] + i]);
-        VectorCopy4(xyzw[i], xyzw[ring[1] + i]);
+        xyzw[ring[2] + i][0] = xyzw[i][0];
+        xyzw[ring[2] + i][1] = xyzw[i][1];
+        xyzw[ring[2] + i][2] = xyzw[i][2];
+        xyzw[ring[2] + i][3] = xyzw[i][3];
+        xyzw[ring[1] + i][0] = xyzw[i][0];
+        xyzw[ring[1] + i][1] = xyzw[i][1];
+        xyzw[ring[1] + i][2] = xyzw[i][2];
+        xyzw[ring[1] + i][3] = xyzw[i][3];
         xyzw[ring[1] + i][2] = bottom + origin[2];
-        VectorCopy4(xyzw[ring[1] + i], xyzw[ring[3] + i]);
+        xyzw[ring[3] + i][0] = xyzw[ring[1] + i][0];
+        xyzw[ring[3] + i][1] = xyzw[ring[1] + i][1];
+        xyzw[ring[3] + i][2] = xyzw[ring[1] + i][2];
+        xyzw[ring[3] + i][3] = xyzw[ring[1] + i][3];
         VectorSet(normal[i], 0, 0, -1.0f);
         VectorSet(normal[ring[1] + i], 0, 0, 1.0f);
-        VectorSet(normal[ring[2] + i], c, s, 0);
-        VectorSet(normal[ring[3] + i], c, s, 0);
+        VectorSet(normal[ring[2] + i], dir[0], dir[1], 0);
+        VectorSet(normal[ring[3] + i], dir[0], dir[1], 0);
         Byte4Copy(color->array, colors[i]);
         Byte4Copy(color->array, colors[ring[1] + i]);
         Byte4Copy(color->array, colors[ring[2] + i]);
@@ -1075,9 +1083,9 @@ void __stdcall FUN_00405bb0(const float *origin, float radius, float top, float 
     }
     for (i = 0; i < sideCount; i++)
     {
-        int next = (i + 1) % sideCount;
         indices[indexCount + 0] = ring[2] + i;
         indices[indexCount + 1] = ring[3] + i;
+        int next = (i + 1) % sideCount;
         indices[indexCount + 2] = ring[3] + next;
         indices[indexCount + 3] = ring[3] + next;
         indices[indexCount + 4] = ring[2] + next;
@@ -1103,10 +1111,9 @@ void __stdcall FUN_00406050(const float *origin, float radius, float height, int
     int i;
     for (i = 0; i < segments; i++)
     {
-        float c, s;
-        FastSinCos((float)i * (6.2831855f / (float)segments), &s, &c);
-        ring[i][0] = c * radius + origin[0];
-        ring[i][1] = s * radius + origin[1];
+        float dir[2];
+        FastSinCos((float)i * (6.2831855f / (float)segments), &dir[1], &dir[0]);
+        VectorMA2(origin, radius, dir, ring[i]);
         ring[i][2] = height + origin[2];
     }
     unsigned int color;
