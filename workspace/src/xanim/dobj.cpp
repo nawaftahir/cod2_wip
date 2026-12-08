@@ -220,63 +220,67 @@ void DObjCreateDuplicateParts(DObj_s *obj)
 	len = 0;
 	boneIndex = obj->models[0]->parts->numBones;
 
-	for ( boneCount = 1; boneCount < obj->numModels; ++boneCount )
+	boneCount = 1;
+
+	while ( boneCount < obj->numModels )
 	{
 		model = obj->models[boneCount];
 
-		if ( obj->modelParents[boneCount] == 0xFF )
-		{
-			numBones = model->parts->numBones;
-			hierarchy = model->parts->hierarchy;
-			name = hierarchy->names;
+		if ( obj->modelParents[boneCount] != 0xFF )
+			goto next;
+
+		numBones = model->parts->numBones;
+		hierarchy = model->parts->hierarchy;
+		name = hierarchy->names;
 
 #line 282
-			assert(numBones);
+		assert(numBones);
 #line 283
-			assert(numBones < DOBJ_MAX_PARTS);
+		assert(numBones < DOBJ_MAX_PARTS);
 
-			bRootMeld = 0;
+		bRootMeld = 0;
 
-			for ( localBoneIndex = 0; localBoneIndex < numBones; ++localBoneIndex )
-			{
-				parentIndex = FUN_004a1890(obj, name[localBoneIndex]);
+		for ( localBoneIndex = 0; localBoneIndex < numBones; ++localBoneIndex )
+		{
+			parentIndex = FUN_004a1890(obj, name[localBoneIndex]);
 #line 291
-				assertMsg((parentIndex >= 0), "(parentIndex) = %i", parentIndex);
+			assertMsg((parentIndex >= 0), "(parentIndex) = %i", parentIndex);
 
-				if ( parentIndex != boneIndex + localBoneIndex )
-				{
-					if ( !localBoneIndex )
-						bRootMeld = 1;
+			if ( parentIndex != boneIndex + localBoneIndex )
+			{
+				if ( !localBoneIndex )
+					bRootMeld = 1;
 
 #line 299
-					assert(boneIndex + localBoneIndex + 1 < 256);
+				assert(boneIndex + localBoneIndex + 1 < 256);
 #line 300
-					assert(parentIndex + 1 < 256);
+				assert(parentIndex + 1 < 256);
 #line 301
-					assert(parentIndex < boneIndex + localBoneIndex);
+				assert(parentIndex < boneIndex + localBoneIndex);
 
-					index = boneIndex + localBoneIndex;
-					duplicateParts[len] = index + 1;
-					duplicatePartBits[index >> 5] |= 1u << (index & 0x1F);
+				index = boneIndex + localBoneIndex;
+				duplicateParts[len] = index + 1;
+				duplicatePartBits[index >> 5] |= 1u << (index & 0x1F);
 #line 306
-					assert(duplicateParts[len]);
-					duplicateParts[++len] = parentIndex + 1;
+				assert(duplicateParts[len]);
+				duplicateParts[++len] = parentIndex + 1;
 #line 309
-					assert(duplicateParts[len]);
-					++len;
-				}
-			}
-
-			if ( !bRootMeld )
-			{
-				Com_Printf(
-				    "WARNING: Attempting to meld model, but root part '%s' of model '%s' not found in model '%s' or any of its descendants\n",
-				    SL_ConvertToString(name[0]),
-				    model->name,
-				    obj->models[0]->name);
+				assert(duplicateParts[len]);
+				++len;
 			}
 		}
 
+		if ( !bRootMeld )
+		{
+			Com_Printf(
+			    "WARNING: Attempting to meld model, but root part '%s' of model '%s' not found in model '%s' or any of its descendants\n",
+			    SL_ConvertToString(name[0]),
+			    model->name,
+			    obj->models[0]->name);
+		}
+
+next:
+		++boneCount;
 		boneIndex += model->parts->numBones;
 	}
 
