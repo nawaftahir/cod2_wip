@@ -1632,6 +1632,7 @@ addr	size	source	symbol	name	tag
 0x00449450	6	src/radiant/XYWnd.cpp	?GetRuntimeClass@CXYWnd@@UBEPAUCRuntimeClass@@XZ	CXYWnd::GetRuntimeClass	SUPPORTED
 0x00449460	227	src/radiant/XYWnd.cpp	??0CXYWnd@@QAE@XZ	CXYWnd::CXYWnd	SUPPORTED
 0x00449580	8	src/radiant/XYWnd.cpp	??1XYWndNode@@QAE@XZ	XYWndNode::~XYWndNode	SUPPORTED
+0x00449590	227	src/radiant/XYWnd.cpp	??1CXYWnd@@UAE@XZ	??1CXYWnd@@UAE@XZ	SUPPORTED
 0x00449680	31	src/radiant/XYWnd.cpp	??_GXYWndNode@@QAEPAXI@Z	XYWndNode::scalar_deleting_dtor	SUPPORTED
 0x004496a0	6	src/radiant/XYWnd.cpp	?GetMessageMap@CXYWnd@@MBEPBUAFX_MSGMAP@@XZ	CXYWnd::GetMessageMap	SUPPORTED
 0x004496b0	168	src/radiant/XYWnd.cpp	?PreCreateWindow@CXYWnd@@MAEHAAUtagCREATESTRUCTA@@@Z	CXYWnd::PreCreateWindow	SUPPORTED
@@ -1681,6 +1682,8 @@ addr	size	source	symbol	name	tag
 0x0044cf70	330	src/radiant/XYWnd.cpp	?DragDelta@CXYWnd@@QAEHHHQAM@Z	CXYWnd::DragDelta	SUPPORTED
 0x0044d0c0	607	src/radiant/XYWnd.cpp	?NewBrushDrag@CXYWnd@@IAEXHH@Z	CXYWnd::NewBrushDrag	SUPPORTED
 0x0044d320	1210	src/radiant/XYWnd.cpp	?XY_MouseMoved@CXYWnd@@IAEXHHH@Z	CXYWnd::XY_MouseMoved	SUPPORTED
+0x0044e4b0	1632	src/radiant/XYWnd.cpp	?XY_DrawBlockGrid@CXYWnd@@IAEXXZ	CXYWnd::XY_DrawBlockGrid	SUPPORTED
+0x0044eb10	903	src/radiant/XYWnd.cpp	?DrawRotateIcon@CXYWnd@@IAEXXZ	CXYWnd::DrawRotateIcon	SUPPORTED
 0x0044f1a0	906	src/radiant/XYWnd.cpp	?DrawZIcon@CXYWnd@@IAEXXZ	CXYWnd::DrawZIcon	SUPPORTED
 0x0044f530	42	src/radiant/XYWnd.cpp	?FUN_0044f530@brushdef_t@@QAE_NH@Z	brushdef_t::FUN_0044f530	UNNAMED
 0x0044f560	42	src/radiant/XYWnd.cpp	?FUN_0044f560@brushdef_t@@QAE_NH@Z	brushdef_t::FUN_0044f560	UNNAMED
@@ -1688,6 +1691,8 @@ addr	size	source	symbol	name	tag
 0x0044f5d0	86	src/radiant/XYWnd.cpp	?FUN_0044f5d0@@YA_NPAUbrush_t@@@Z	FUN_0044f5d0	UNNAMED
 0x004501f0	1958	src/radiant/XYWnd.cpp	?ConnectEntitiesByTargetname@@YAXXZ	ConnectEntitiesByTargetname	SUPPORTED
 0x004509a0	994	src/radiant/XYWnd.cpp	?ConnectEntitiesByScriptLinkName@@YAXXZ	ConnectEntitiesByScriptLinkName	SUPPORTED
+0x00450d90	1176	src/radiant/XYWnd.cpp	?PaintSizeInfo@CXYWnd@@IAEXHHQAM0@Z	CXYWnd::PaintSizeInfo	SUPPORTED
+0x00451230	563	src/radiant/XYWnd.cpp	?DrawLightRadiusIcon@CXYWnd@@QAEXPBMHMHPAI@Z	CXYWnd::DrawLightRadiusIcon	SUPPORTED
 0x00451470	219	src/radiant/XYWnd.cpp	?DrawLight_Radius@CXYWnd@@QAEXPAUbrush_t@@HPAI@Z	CXYWnd::DrawLight_Radius	SUPPORTED
 0x00451550	391	src/radiant/XYWnd.cpp	?DrawLight_Color@CXYWnd@@QAEXPAUbrush_t@@H@Z	CXYWnd::DrawLight_Color	SUPPORTED
 0x004516e0	561	src/radiant/XYWnd.cpp	?DrawLight_Box@CXYWnd@@QAEXPBMPAIHMMMH@Z	CXYWnd::DrawLight_Box	SUPPORTED
@@ -1695,6 +1700,7 @@ addr	size	source	symbol	name	tag
 0x00451a40	440	src/radiant/XYWnd.cpp	?DrawLight_Classname@@YAXPAUbrush_t@@HMPBM@Z	DrawLight_Classname	SUPPORTED
 0x00451c00	509	src/radiant/XYWnd.cpp	?FUN_00451c00@@YAXPAUbrush_t@@PAI@Z	FUN_00451c00	UNNAMED
 0x00451e00	161	src/radiant/XYWnd.cpp	?FUN_00451e00@CXYWnd@@IAEXXZ	FUN_00451e00	SUPPORTED
+0x00451eb0	300	src/radiant/XYWnd.cpp	?FUN_00451eb0@CXYWnd@@QAEXXZ	CXYWnd::FUN_00451eb0	UNNAMED
 0x00451fe0	240	src/radiant/XYWnd.cpp	?FUN_00451fe0@CXYWnd@@QAE_NPAUbrush_t@@@Z	CXYWnd::FUN_00451fe0	UNNAMED
 0x00452900	4	src/radiant/XYWnd.cpp	?GetOrigin@CXYWnd@@QAEAAY02MXZ	CXYWnd::GetOrigin	SUPPORTED
 0x00452910	18	src/radiant/XYWnd.cpp	?SetOrigin@CXYWnd@@QAEXQAM@Z	CXYWnd::SetOrigin	SUPPORTED
@@ -1705,6 +1711,7 @@ addr	size	source	symbol	name	tag
 0x00452b00	294	src/radiant/XYWnd.cpp	?PositionView@CXYWnd@@IAEXXZ	CXYWnd::PositionView	SUPPORTED
 0x00452c30	43	src/radiant/XYWnd.cpp	?FUN_00452c30@CXYWnd@@QAEXXZ	CXYWnd::FUN_00452c30	UNNAMED
 0x00452c60	51	src/radiant/XYWnd.cpp	?VectorCopyXY@CXYWnd@@QAEXQAM0@Z	CXYWnd::VectorCopyXY	SUPPORTED
+0x00452ca0	169	src/radiant/XYWnd.cpp	?SetViewType@CXYWnd@@QAEXH@Z	CXYWnd::SetViewType	SUPPORTED
 0x00452d50	30	src/radiant/XYWnd.cpp	?Redraw@CXYWnd@@QAEXI@Z	CXYWnd::Redraw	SUPPORTED
 0x00452d70	6	src/radiant/XYWnd.cpp	?RotateMode@CXYWnd@@QAE_NXZ	CXYWnd::RotateMode	SUPPORTED
 0x00452d80	6	src/radiant/XYWnd.cpp	?ScaleMode@CXYWnd@@QAE_NXZ	CXYWnd::ScaleMode	SUPPORTED
@@ -2218,6 +2225,7 @@ addr	size	source	symbol	name	tag
 0x0047aea0	41	src/radiant/z.cpp	?Z_Init@@YAXXZ	Z_Init	SUPPORTED
 0x0047aed0	128	src/radiant/z.cpp	?FUN_0047aed0@@YAXHPAM0@Z	FUN_0047aed0	UNNAMED
 0x0047b030	8	src/radiant/z.cpp	?Z_MouseUp@@YAXHHH@Z	Z_MouseUp	SUPPORTED
+0x0047b180	1334	src/radiant/z.cpp	?Z_DrawGrid@@YAXXZ	Z_DrawGrid	SUPPORTED
 0x0047b6c0	964	src/radiant/z.cpp	?ZDrawCameraIcon@@YAXXZ	ZDrawCameraIcon	SUPPORTED
 0x0047ba90	2626	src/radiant/z.cpp	?Z_Draw@@YAXXZ	Z_Draw	SUPPORTED
 0x0047c4e0	128	src/universal/assertive.cpp	_FixWindowsDesktop	FixWindowsDesktop	SUPPORTED
