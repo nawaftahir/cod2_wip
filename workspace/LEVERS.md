@@ -26,3 +26,16 @@ Added 12-08 late:
 - **Stack cookie / array at the top of the frame**: /GS only guards arrays that hold chars. Retail has the cookie and ours does not = a struct member is really `unsigned char color[4]`, not `unsigned`. One type fix took the z window from 17-32% to exact.
 - **Reloaded chain per element** (`edi+8 -> +8 -> +0x50` four times) = four written-out assignments, not VectorCopy4. This also fixed all registers of a 2.6 KB function.
 - **Stack slot order** of same-size locals: arrays follow declaration order downward in the frame when declared in one scope; two floats can swap by the order of their last plain assignments.
+- **Loop form fixes registers**: `while (i) { ...; --i; ++p; }` instead of `for (; i; --i)` (DObjCalcSkel, 6.7 KB, raw 91 to 100). `do {} while (i < 3)` stops the unroll. `while (1)` with breaks = countdown loop. `i * 3 < count` with one counter = two-counter loop without an early init.
+- **File order** of root functions decides which member of a call cycle compiles first: move them to their retail position (5 functions at once).
+- **Cold sites**: c2 will not inline a small callee with a loop there; write the loop out by hand.
+- **Callee first**: fix its argument order and registers before its caller.
+- **Append and flush when full** repeated in several loops = an inlined helper returning the new count, with one return at the end.
+- **String-argument switch cases** that push and jump to one tail = each case assigns, then `goto apply`.
+- **Parameter order**: the order in which a call site sets its register arguments shows the prototype's parameter order.
+- **Loop step in the header** (`for (...; b = next)`) against `while` changes what gets inlined after the loop (Undo_Redo 55 to 97%).
+- **Const pointer alias per operand or per line** flips a multiply's operand order (466d80, 457270). `Dot2Product` does the same.
+- Keep a `head` pointer in list loops when retail holds the list head in a register.
+- `lost` and the row count in `s`/`par` now take under a second. Never edit data/tu_map.tsv, data/functions_cod2radiant.json or tools/: write a PROPOSAL line in defer.tsv.
+- **Accessors**: `g_pParentWnd->GetCamera()->Camera().origin[0]` (inline getters, as in Q3) against direct members changes every register around it (476110: raw 82 to 99).
+- **`or [mem], imm` in ours, load / or / store in retail**: the statement starts a new block in retail, so it sits outside the `if` before it (476110).

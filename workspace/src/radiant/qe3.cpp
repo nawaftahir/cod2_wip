@@ -299,7 +299,7 @@ int FS_ReadFile(const char *qpath, void **buffer);
 void FS_FreeFile(void *buffer);
 int Com_sprintf(char *dest, unsigned int size, const char *fmt, ...);
 const char *Info_ValueForKey(const char *s, const char *key);
-void FUN_00463e40(eclass_t *e, eclass_t **head);
+void FUN_00463e40(eclass_t **head, eclass_t *e);
 eclass_t *FUN_00463860(char *text);
 extern eclass_t *dword_012334dc;
 struct qeglobals_t { unsigned char pad[0x20]; entity_t *d_project_entity; };
@@ -355,7 +355,7 @@ void FUN_0046d190(const char *folder)
 				sprintf(def, "/*QUAKED %s (.3 .3 1) (-16 -16 -16) (16 16 16) SUSPENDED SPIN - RESPAWN\ndefaultmdl=\"%s\"\n%s\nInternal(script) name:%s\n\"count\" - Specifies a specific amount of ammo to include with the weapon. Amount is capped to ammo max.", name, model, displayName, path);
 				eclass_t *e = FUN_00463860(def);
 				if (e)
-					FUN_00463e40(e, &dword_012334dc);
+					FUN_00463e40(&dword_012334dc, e);
 			}
 		}
 		FS_FreeFile(buf);

@@ -799,11 +799,12 @@ void AddRegionBrushes()
 	{
 		FUN_00459210(region_sides[i], &selected_brushes);
 		FUN_004671b0(world_entity->def, (brushdef_t *)region_sides[i]->def);
-		FUN_0045a220((brushdef_t *)region_sides[i]->def, true);
+		brushdef_t *rdef = (brushdef_t *)region_sides[i]->def;
+		FUN_0045a220(rdef, true);
 		if (DAT_011298b0 == 1 || DAT_011298b0 == 2)
 			SetupVertexSelection();
 		Sys_MarkMapModified();
-		((short *)region_sides[i]->def)[0x21]++;
+		((short *)rdef)[0x21]++;
 #line 574
 		map_assert1(region_sides[i]->def->owner == world_entity->def);
 		map_assert1(region_sides[i]->owner != world_entity);
@@ -906,16 +907,19 @@ extern "C" void FUN_004692a0()
 // 0x00469740 (519 B), e in esi
 bool FUN_00469740(entity_t *e)
 {
-	if (e && e->eclass->fixedsize)
+	if (!e)
+		return false;
+	if (!e->eclass->fixedsize)
+		return false;
+
+	CString cn;
+	cn = ValueForKey(e->epairs, "classname");
+	if (cn && cn[0])
 	{
-		CString cn(ValueForKey(e->epairs, "classname"));
-		if (cn[0])
-		{
-			if (cn[0] == 'a' && cn[1] == 'c' && cn[2] == 't' && cn[3] == 'o' && cn[4] == 'r')
-				return true;
-			if (cn[0] == 'm' && cn[1] == 'i' && cn[2] == 's' && cn[3] == 'c' && cn[4] == '_' && cn[5] == 'm' && cn[6] == 'g' && cn[7] == '4' && cn[8] == '2')
-				return true;
-		}
+		if (cn[0] == 'a' && cn[1] == 'c' && cn[2] == 't' && cn[3] == 'o' && cn[4] == 'r')
+			return true;
+		if (cn[0] == 'm' && cn[1] == 'i' && cn[2] == 's' && cn[3] == 'c' && cn[4] == '_' && cn[5] == 'm' && cn[6] == 'g' && cn[7] == '4' && cn[8] == '2')
+			return true;
 	}
 	return false;
 }

@@ -25,7 +25,7 @@ public:
 };
 
 // writes "  key flag flag ...;" for the set bits of flags
-void FUN_00420930(AbstractFileWrapper *f, const char *key, const ContentFlag_t *table, int flags)
+void FUN_00420930(const char *key, const ContentFlag_t *table, AbstractFileWrapper *f, int flags)
 {
     if (flags)
     {
@@ -75,12 +75,12 @@ int FUN_004209a0(const char **parsePtr, const char *keyword, const ContentFlag_t
 
 void FUN_00420b30(AbstractFileWrapper *f, int flags)
 {
-    FUN_00420930(f, "contents", DAT_0053d944, flags);
+    FUN_00420930("contents", DAT_0053d944, f, flags);
 }
 
 void FUN_00420b50(AbstractFileWrapper *f, int flags)
 {
-    FUN_00420930(f, "toolFlags", DAT_0053d964, flags);
+    FUN_00420930("toolFlags", DAT_0053d964, f, flags);
 }
 
 int FUN_00420b70(const char **parsePtr)

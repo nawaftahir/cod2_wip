@@ -300,45 +300,50 @@ void SL_AddUser(unsigned int stringValue, unsigned int user)
 
 unsigned int SL_GetStringOfLen(const char *str, unsigned int user, unsigned int len, int type)
 {
-	unsigned int hash, next, prev, newIndex, stringValue;
-	HashEntry *entry, *newEntry;
+	HashEntry *entry;
+	unsigned int prev;
+	unsigned int next;
+	unsigned int nextFree;
+	HashEntry *newEntry;
 	RefString *refStr;
+	unsigned int hash;
+	unsigned int newIndex;
+	unsigned int byteLen;
+	unsigned int stringValue;
 
 #line 506
 	assert(str);
 	hash = GetHashCode(str, len);
 	entry = &scrStringGlob.hashTable[hash];
+	byteLen = (unsigned char)len;
 
 	if ((entry->status_next & HASH_STAT_MASK) == HASH_STAT_HEAD)
 	{
 		refStr = GetRefString(entry->str);
 
-		if (refStr->byteLen == (unsigned char)len && !memcmp(refStr->str, str, len))
+		if (refStr->byteLen == byteLen && !memcmp(refStr->str, str, len))
 		{
 			SL_AddUserInternal(refStr, user);
 
 #line 525
 			assert((entry->status_next & HASH_STAT_MASK) != HASH_STAT_FREE);
+			stringValue = entry->str;
 #line 528
-			assert(refStr->str == SL_ConvertToString(entry->str));
-
-			return entry->str;
+			assert(refStr->str == SL_ConvertToString(stringValue));
+			return stringValue;
 		}
 
 		prev = hash;
 		newIndex = entry->status_next & HASH_NEXT_MASK;
 		newEntry = &scrStringGlob.hashTable[newIndex];
 
-		while (1)
+		while (newEntry != entry)
 		{
-			if (newEntry == entry)
-				break;
-
 #line 542
 			assert((newEntry->status_next & HASH_STAT_MASK) == HASH_STAT_MOVABLE);
 			refStr = GetRefString(newEntry->prev);
 
-			if (refStr->byteLen == (unsigned char)len && !memcmp(refStr->str, str, len))
+			if (refStr->byteLen == byteLen && !memcmp(refStr->str, str, len))
 			{
 				scrStringGlob.hashTable[prev].status_next = scrStringGlob.hashTable[prev].status_next & HASH_STAT_MASK | newEntry->status_next & HASH_NEXT_MASK;
 
@@ -376,16 +381,27 @@ unsigned int SL_GetStringOfLen(const char *str, unsigned int user, unsigned int 
 #line 587
 		assert((newEntry->status_next & HASH_STAT_MASK) == HASH_STAT_FREE);
 
-		scrStringGlob.hashTable[0].status_next = newEntry->status_next & HASH_NEXT_MASK;
-		scrStringGlob.hashTable[scrStringGlob.hashTable[0].status_next].prev = 0;
+		nextFree = newEntry->status_next & HASH_NEXT_MASK;
+			scrStringGlob.hashTable[0].status_next = nextFree;
+		scrStringGlob.hashTable[nextFree].prev = 0;
 
 		newEntry->status_next = entry->status_next & HASH_NEXT_MASK | HASH_STAT_MOVABLE;
-		entry->status_next = entry->status_next & HASH_STAT_MASK | newIndex;
+		entry->status_next = entry->status_next & HASH_STAT_MASK | newIndex & HASH_NEXT_MASK;
 		newEntry->prev = entry->prev;
 	}
 	else
 	{
-		if (entry->status_next & HASH_STAT_MASK)
+		if (!(entry->status_next & HASH_STAT_MASK))
+		{
+			stringValue = MT_AllocIndex(len + REFSTRING_STRING_OFFSET, type);
+
+			prev = entry->prev;
+			next = entry->status_next & HASH_NEXT_MASK;
+
+			scrStringGlob.hashTable[prev].status_next = scrStringGlob.hashTable[prev].status_next & HASH_STAT_MASK | next;
+			scrStringGlob.hashTable[next].prev = prev;
+		}
+		else
 		{
 #line 613
 			assert((entry->status_next & HASH_STAT_MASK) == HASH_STAT_MOVABLE);
@@ -408,22 +424,13 @@ unsigned int SL_GetStringOfLen(const char *str, unsigned int user, unsigned int 
 #line 635
 			assert((newEntry->status_next & HASH_STAT_MASK) == HASH_STAT_FREE);
 
-			scrStringGlob.hashTable[0].status_next = newEntry->status_next & HASH_NEXT_MASK;
-			scrStringGlob.hashTable[scrStringGlob.hashTable[0].status_next].prev = 0;
+			nextFree = newEntry->status_next & HASH_NEXT_MASK;
+			scrStringGlob.hashTable[0].status_next = nextFree;
+			scrStringGlob.hashTable[nextFree].prev = 0;
 			scrStringGlob.hashTable[prev].status_next = scrStringGlob.hashTable[prev].status_next & HASH_STAT_MASK | newIndex;
 
 			newEntry->status_next = next | HASH_STAT_MOVABLE;
 			newEntry->prev = entry->prev;
-		}
-		else
-		{
-			stringValue = MT_AllocIndex(len + REFSTRING_STRING_OFFSET, type);
-
-			next = entry->status_next & HASH_NEXT_MASK;
-			prev = entry->prev;
-
-			scrStringGlob.hashTable[prev].status_next = scrStringGlob.hashTable[prev].status_next & HASH_STAT_MASK | next;
-			scrStringGlob.hashTable[next].prev = prev;
 		}
 
 #line 647
@@ -443,7 +450,7 @@ unsigned int SL_GetStringOfLen(const char *str, unsigned int user, unsigned int 
 	assert(refStr->user == user);
 
 	refStr->refCount = 1;
-	refStr->byteLen = len;
+	refStr->byteLen = byteLen;
 
 #line 673
 	assert((entry->status_next & HASH_STAT_MASK) != HASH_STAT_FREE);
@@ -695,7 +702,7 @@ void SL_ShutdownSystem(unsigned int user)
 
 	for (hash = 1; hash < HASH_TABLE_SIZE; hash++)
 	{
-		do
+		while (1)
 		{
 			entry = &scrStringGlob.hashTable[hash];
 
@@ -710,7 +717,10 @@ void SL_ShutdownSystem(unsigned int user)
 			refStr->user &= ~user;
 			scrStringGlob.nextFreeEntry = 0;
 			SL_RemoveRefToString(entry->str);
-		} while (scrStringGlob.nextFreeEntry);
+
+			if (!scrStringGlob.nextFreeEntry)
+				break;
+		}
 	}
 }
 
@@ -761,7 +771,7 @@ void SL_Clear()
 
 	for (hash = 1; hash < HASH_TABLE_SIZE; hash++)
 	{
-		do
+		while (1)
 		{
 			entry = &scrStringGlob.hashTable[hash];
 
@@ -770,7 +780,10 @@ void SL_Clear()
 
 			scrStringGlob.nextFreeEntry = 0;
 			SL_RemoveAllRefToString(entry->str);
-		} while (scrStringGlob.nextFreeEntry);
+
+			if (!scrStringGlob.nextFreeEntry)
+				break;
+		}
 	}
 
 	allocBits = MT_InitForceAlloc();

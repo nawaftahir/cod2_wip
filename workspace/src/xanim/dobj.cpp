@@ -198,11 +198,9 @@ void DObjCreateDuplicateParts(DObj_s *obj)
 	int boneCount;
 	int boneIndex;
 	int localBoneIndex;
-	int boneIter;
 	XBoneHierarchy *hierarchy;
 	byte *duplicateParts;
 	int index;
-	XModelParts *modelParts;
 	int len;
 	int parentIndex;
 	bool bRootMeld;
@@ -220,7 +218,7 @@ void DObjCreateDuplicateParts(DObj_s *obj)
 	duplicateParts = (byte *)&duplicatePartBits[4];
 	memset(duplicatePartBits, 0, 16);
 	len = 0;
-	numBones = obj->models[0]->parts->numBones;
+	boneIndex = obj->models[0]->parts->numBones;
 
 	for ( boneCount = 1; boneCount < obj->numModels; ++boneCount )
 	{
@@ -228,25 +226,24 @@ void DObjCreateDuplicateParts(DObj_s *obj)
 
 		if ( obj->modelParents[boneCount] == 0xFF )
 		{
-			modelParts = model->parts;
-			boneIter = modelParts->numBones;
-			hierarchy = modelParts->hierarchy;
+			numBones = model->parts->numBones;
+			hierarchy = model->parts->hierarchy;
 			name = hierarchy->names;
-			bRootMeld = 0;
-			boneIndex = -1;
 
 #line 282
 			assert(numBones);
 #line 283
 			assert(numBones < DOBJ_MAX_PARTS);
 
-			for ( localBoneIndex = 0; localBoneIndex < boneIter; ++localBoneIndex )
+			bRootMeld = 0;
+
+			for ( localBoneIndex = 0; localBoneIndex < numBones; ++localBoneIndex )
 			{
 				parentIndex = FUN_004a1890(obj, name[localBoneIndex]);
 #line 291
 				assertMsg((parentIndex >= 0), "(parentIndex) = %i", parentIndex);
 
-				if ( parentIndex != numBones + localBoneIndex )
+				if ( parentIndex != boneIndex + localBoneIndex )
 				{
 					if ( !localBoneIndex )
 						bRootMeld = 1;
@@ -258,7 +255,7 @@ void DObjCreateDuplicateParts(DObj_s *obj)
 #line 301
 					assert(parentIndex < boneIndex + localBoneIndex);
 
-					index = numBones + localBoneIndex;
+					index = boneIndex + localBoneIndex;
 					duplicateParts[len] = index + 1;
 					duplicatePartBits[index >> 5] |= 1 << (index & 0x1F);
 #line 306
@@ -280,7 +277,7 @@ void DObjCreateDuplicateParts(DObj_s *obj)
 			}
 		}
 
-		numBones += model->parts->numBones;
+		boneIndex += model->parts->numBones;
 	}
 
 	if ( !g_empty )
@@ -592,6 +589,7 @@ void DObjCalcSkel(DObj_s *obj, int *partBits)
 	int ignorePartBits[4];
 	int calcPartBits[4];
 	const int *duplicatePartBits;
+	const unsigned char *duplicateParts;
 	const unsigned char *pos;
 	int i;
 	int j;
@@ -599,14 +597,13 @@ void DObjCalcSkel(DObj_s *obj, int *partBits)
 	int boneIndex;
 	int boneIndexHigh;
 	int boneIndexLow;
-	int modelParent;
+	unsigned char modelParent;
 	int parentIndex;
 	XModelParts_s *parts;
 	short *quats;
 	float *trans;
 	byte *parentList;
 	char bFinished;
-
 
 
 
@@ -645,7 +642,7 @@ void DObjCalcSkel(DObj_s *obj, int *partBits)
 
 	assert(obj->duplicateParts);
 	duplicatePartBits = (const int *)SL_ConvertToString(obj->duplicateParts);
-	pos = (const unsigned char *)(duplicatePartBits + 4);
+	duplicateParts = (const unsigned char *)(duplicatePartBits + 4);
 
 	for ( i = 0; i < 4; ++i )
 	{
@@ -659,12 +656,12 @@ void DObjCalcSkel(DObj_s *obj, int *partBits)
 
 			for ( boneIndex = 0; boneIndex < obj->numBones; ++boneIndex )
 			{
-				if ( (controlPartBits[boneIndex >> 5] & (1 << (boneIndex & 31))) && (duplicatePartBits[boneIndex >> 5] & (1 << (boneIndex & 31))) )
+				int high = boneIndex >> 5;
+				int bit = 1 << (boneIndex & 31);
+
+				if ( (controlPartBits[high] & bit) && (duplicatePartBits[high] & bit) )
 					break;
 			}
-
-
-
 
 
 			assertFailMsg(0, va("control/meld conflict on bone %d - see the console log for details", boneIndex));
@@ -678,6 +675,7 @@ void DObjCalcSkel(DObj_s *obj, int *partBits)
 	sourceMat = &skel->Mat;
 	childMat = sourceMat;
 	boneIndex = 0;
+	pos = duplicateParts;
 
 	for ( j = 0; j < numModels; ++j )
 	{
@@ -686,16 +684,15 @@ void DObjCalcSkel(DObj_s *obj, int *partBits)
 
 		if ( modelParent == UNDEFINED_PART )
 		{
-			for ( i = parts->numRootBones; i; --i )
+			i = parts->numRootBones;
+
+			while ( i )
 			{
 				boneIndexHigh = boneIndex >> 5;
 				boneIndexLow = 1 << (boneIndex & 31);
 
 				if ( controlPartBits[boneIndexHigh] & boneIndexLow )
 				{
-
-
-
 
 
 
@@ -753,12 +750,15 @@ void DObjCalcSkel(DObj_s *obj, int *partBits)
 						ASSERT_CHILD_TRANS_OK();
 					}
 				}
+				--i;
 				++childMat;
 				++boneIndex;
 			}
 		}
 		else
 		{
+			DObjAnimMat *parentMat = &sourceMat[modelParent];
+#line 793
 			for ( i = parts->numRootBones; i; --i )
 			{
 				boneIndexHigh = boneIndex >> 5;
@@ -777,15 +777,15 @@ void DObjCalcSkel(DObj_s *obj, int *partBits)
 					assertText(skel->partBits.anim[modelParent >> 5] & (1 << (modelParent & 31)), "skel->animPartBits[modelParent >> 5] & (1 << (modelParent & 31))");
 
 					if ( !(calcPartBits[boneIndexHigh] & boneIndexLow) )
-						QuatMultiplyReverseEquals(childMat->quat, sourceMat[modelParent].quat);
+						QuatMultiplyReverseEquals(childMat->quat, parentMat->quat);
 					else
-						QuatMultiplyEquals(sourceMat[modelParent].quat, childMat->quat);
+						QuatMultiplyEquals(parentMat->quat, childMat->quat);
 
 					ASSERT_CHILD_QUAT_OK();
 					ASSERT_CHILD_TRANS_OK();
 
 					DObjCalcTransWeight(childMat);
-					MatrixTransformVectorQuatTransEquals(childMat->trans, &sourceMat[modelParent]);
+					MatrixTransformVectorQuatTransEquals(childMat->trans, parentMat);
 
 					ASSERT_CHILD_TRANS_OK();
 				}
