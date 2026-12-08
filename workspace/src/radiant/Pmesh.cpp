@@ -2317,15 +2317,9 @@ static float g_patchAccumWeights[5];
 static float g_patchAccumVals[5];
 
 // Retail 0x0042b6e0: blend a component toward its accumulated value.
-static inline float FloatMin(float a, float b)
-{
-    return a < b ? a : b;
-}
-
 float FUN_0042b6e0(int unused1, int index, float value, float delta, float weight)
 {
-    float f = delta * weight;
-    float t = max(0.0f, FloatMin(1.0f, f));
+    float t = max(0.0f, min(1.0f, delta * weight));
     return (1.0f - t) * value + t * g_patchAccumVals[index];
 }
 
@@ -2341,8 +2335,7 @@ float FUN_0042b760(int unused1, int index, float value, int unused2, float weigh
 // Retail 0x0042b790: twin of 0x0042b6e0.
 float FUN_0042b790(int unused1, int index, float value, float delta, float weight)
 {
-    float f = delta * weight;
-    float t = max(0.0f, FloatMin(1.0f, f));
+    float t = max(0.0f, min(1.0f, delta * weight));
     return (1.0f - t) * value + t * g_patchAccumVals[index];
 }
 
@@ -2568,6 +2561,112 @@ struct patchCache_t { int width; int height; int pad08; patchCacheVert_t *verts;
 int FUN_0042bf50(const float *a, const float *b, const float *c, vec3_t *ring, int ringCount, const unsigned int *color,
                  int vertCount, int maxVerts, GfxPointVertex *verts);
 
+struct CCamWndVpnView { unsigned char pad_00[0xb8]; vec3_t vpn; };
+struct CMainFrameCamView { unsigned char pad_00[0x78c]; CCamWndVpnView *m_pCamWnd; };
+// Draws the part of each ring segment inside triangle a,b,c, lifted onto its plane.
+int FUN_0042bf50(const float *a, const float *b, const float *c, vec3_t *ring, int ringCount, const unsigned int *color,
+                 int vertCount, int maxVerts, GfxPointVertex *verts)
+{
+    float edge[3][3];
+    float dist[2][3];
+    float offset[3];
+    float plane[3];
+    float pts[2][3];
+    bool first;
+    float t;
+    float d1;
+    float d2;
+    int i;
+    int j;
+    int k;
+
+    edge[0][0] = b[1] - a[1];
+    edge[0][1] = a[0] - b[0];
+    edge[0][2] = edge[0][0] * a[0] + edge[0][1] * a[1];
+    edge[1][0] = c[1] - b[1];
+    edge[1][1] = b[0] - c[0];
+    edge[1][2] = edge[1][0] * b[0] + edge[1][1] * b[1];
+    edge[2][0] = a[1] - c[1];
+    edge[2][1] = c[0] - a[0];
+    edge[2][2] = edge[2][1] * c[1] + edge[2][0] * c[0];
+    plane[0] = 0;
+    plane[1] = 0;
+    plane[2] = 0;
+    first = true;
+    j = ringCount - 1;
+    for (k = 0; k < 3; k++)
+        dist[1][k] = edge[k][1] * ring[j][1] + edge[k][0] * ring[j][0] - edge[k][2];
+    for (i = 0; i < ringCount; j = i++)
+    {
+        for (k = 0; k < 3; k++)
+            dist[i & 1][k] = edge[k][0] * ring[i][0] + edge[k][1] * ring[i][1] - edge[k][2];
+        if (dist[0][0] > 0 && dist[1][0] > 0)
+            continue;
+        if (dist[0][1] > 0 && dist[1][1] > 0)
+            continue;
+        if (dist[0][2] > 0 && dist[1][2] > 0)
+            continue;
+        pts[0][0] = ring[j][0];
+        pts[0][1] = ring[j][1];
+        pts[0][2] = ring[j][2];
+        pts[1][0] = ring[i][0];
+        pts[1][1] = ring[i][1];
+        pts[1][2] = ring[i][2];
+        for (k = 0; k < 3; k++)
+        {
+            d1 = edge[k][1] * pts[0][1] + edge[k][0] * pts[0][0] - edge[k][2];
+            d2 = edge[k][1] * pts[1][1] + edge[k][0] * pts[1][0] - edge[k][2];
+            if (d1 > 0 && d2 > 0)
+                goto next;
+            if (d1 <= 0)
+            {
+                if (d2 > 0)
+                {
+                    t = d2 - d1;
+                    pts[1][0] = (d2 * pts[0][0] - pts[1][0] * d1) / t;
+                    pts[1][1] = (d2 * pts[0][1] - pts[1][1] * d1) / t;
+                    pts[1][2] = (pts[0][2] * d2 - pts[1][2] * d1) / t;
+                }
+            }
+            else
+            {
+                t = d2 - d1;
+                pts[0][0] = (d2 * pts[0][0] - pts[1][0] * d1) / t;
+                pts[0][1] = (d2 * pts[0][1] - pts[1][1] * d1) / t;
+                pts[0][2] = (pts[0][2] * d2 - pts[1][2] * d1) / t;
+            }
+        }
+        if (first)
+        {
+            first = false;
+            float dx = c[0] - b[0];
+            float denom = (b[1] - c[1]) * a[0] + dx * a[1] + c[1] * b[0] - c[0] * b[1];
+            if (denom == 0)
+                continue;
+            const float *vpn = reinterpret_cast<CMainFrameCamView *>(dword_01233488)->m_pCamWnd->vpn;
+            float nx = (c[2] - b[2]) * a[1] + (b[1] - c[1]) * a[2] + c[1] * b[2] - c[2] * b[1];
+            float ny = (b[2] - c[2]) * a[0] + dx * a[2] + b[0] * c[2] - c[0] * b[2];
+            plane[0] = nx / denom;
+            plane[1] = ny / denom;
+            plane[2] = a[2] - plane[0] * a[0] - plane[1] * a[1];
+            offset[0] = vpn[0] * -0.125f;
+            offset[1] = vpn[1] * -0.125f;
+            offset[2] = vpn[2] * -0.125f;
+        }
+        pts[0][2] = plane[0] * pts[0][0] + plane[1] * pts[0][1] + plane[2];
+        pts[1][2] = plane[0] * pts[1][0] + plane[1] * pts[1][1] + plane[2];
+        pts[0][0] += offset[0];
+        pts[0][1] += offset[1];
+        pts[0][2] += offset[2];
+        pts[1][0] += offset[0];
+        pts[1][1] += offset[1];
+        pts[1][2] += offset[2];
+        vertCount = R_Add3DLine(verts, pts[0], pts[1], color, 1, vertCount, maxVerts);
+next:;
+    }
+    return vertCount;
+}
+
 int FUN_0042c3f0(patchMesh_t *p, const float *center, float radius1, float radius2, vec3_t *inner, int innerCount,
                  vec3_t *outer, int outerCount, const unsigned int *color, int vertCount, int maxVerts, GfxPointVertex *verts)
 {
@@ -2600,21 +2699,20 @@ int FUN_0042c3f0(patchMesh_t *p, const float *center, float radius1, float radiu
         for (int j = 0; j < cache->width - 1; j++)
         {
             int idx = cache->width * i + j;
-            int idx2 = idx + cache->width;
             const float *q[4];
             if (p->ctrl[j][i].flags_34 & 1)
             {
                 q[0] = cache->verts[idx + 1].xyz;
-                q[1] = cache->verts[idx2 + 1].xyz;
-                q[2] = cache->verts[idx2].xyz;
+                q[1] = cache->verts[idx + cache->width + 1].xyz;
+                q[2] = cache->verts[idx + cache->width].xyz;
                 q[3] = cache->verts[idx].xyz;
             }
             else
             {
                 q[0] = cache->verts[idx].xyz;
                 q[1] = cache->verts[idx + 1].xyz;
-                q[2] = cache->verts[idx2 + 1].xyz;
-                q[3] = cache->verts[idx2].xyz;
+                q[2] = cache->verts[idx + cache->width + 1].xyz;
+                q[3] = cache->verts[idx + cache->width].xyz;
             }
             float distSq[4];
             float maxDist = 0;
@@ -2628,13 +2726,13 @@ int FUN_0042c3f0(patchMesh_t *p, const float *center, float radius1, float radiu
             }
             if (maxDist > radius1Sq)
             {
-                vertCount = FUN_0042bf50(q[3], q[1], q[0], inner, innerCount, color, vertCount, maxVerts, verts);
-                vertCount = FUN_0042bf50(q[3], q[2], q[1], inner, innerCount, color, vertCount, maxVerts, verts);
+                vertCount = FUN_0042bf50(q[0], q[1], q[3], inner, innerCount, color, vertCount, maxVerts, verts);
+                vertCount = FUN_0042bf50(q[1], q[2], q[3], inner, innerCount, color, vertCount, maxVerts, verts);
             }
             if (maxDist > radius2Sq)
             {
-                vertCount = FUN_0042bf50(q[3], q[1], q[0], outer, outerCount, color, vertCount, maxVerts, verts);
-                vertCount = FUN_0042bf50(q[3], q[2], q[1], outer, outerCount, color, vertCount, maxVerts, verts);
+                vertCount = FUN_0042bf50(q[0], q[1], q[3], outer, outerCount, color, vertCount, maxVerts, verts);
+                vertCount = FUN_0042bf50(q[1], q[2], q[3], outer, outerCount, color, vertCount, maxVerts, verts);
             }
         }
     }
@@ -3251,14 +3349,18 @@ int FUN_0042efb0(brush_t *b)
     if (FUN_00465d80(e, "angles"))
         sscanf(ValueForKey(e->epairs, "angles"), "%f %f %f", &angles[0], &angles[1], &angles[2]);
     else
-        angles[0] = angles[1] = angles[2] = 0;
-    vec3_t mat[3], out;
-    AnglesToAxis(angles, mat);
+    {
+        angles[0] = 0;
+        angles[1] = 0;
+        angles[2] = 0;
+    }
+    orientation_t orient;
+    AnglesToAxis(angles, orient.axis);
     for (int i = g_qeglobals.field_3c074 - added; i < g_qeglobals.field_3c074; i++)
     {
-        MatrixTransformVectorCols(g_qeglobals.field_c074[i], mat, out);
-        VectorAdd(out, b->owner->def->origin, out);
-        VectorCopy(out, g_qeglobals.field_c074[i]);
+        MatrixTransformVectorCols(g_qeglobals.field_c074[i], orient.axis, orient.origin);
+        VectorAdd(orient.origin, b->owner->def->origin, orient.origin);
+        VectorCopy(orient.origin, g_qeglobals.field_c074[i]);
     }
     return added;
 }
@@ -3298,17 +3400,21 @@ int FUN_0042f2c0(brush_t *b)
     if (FUN_00465d80(e, "angles"))
         sscanf(ValueForKey(e->epairs, "angles"), "%f %f %f", &angles[0], &angles[1], &angles[2]);
     else
-        angles[0] = angles[1] = angles[2] = 0;
-    vec3_t mat[3], out;
-    AnglesToAxis(angles, mat);
+    {
+        angles[0] = 0;
+        angles[1] = 0;
+        angles[2] = 0;
+    }
+    orientation_t orient;
+    AnglesToAxis(angles, orient.axis);
     int added = 0;
     for (int i = 0; i < count; i++)
     {
-        MatrixTransformVectorCols(verts[indices[i]], mat, out);
-        VectorAdd(out, b->owner->def->origin, out);
-        if (FUN_00429e90(out) < 0 && g_qeglobals.field_3c074 < 0x4000)
+        MatrixTransformVectorCols(verts[indices[i]], orient.axis, orient.origin);
+        VectorAdd(orient.origin, b->owner->def->origin, orient.origin);
+        if (FUN_00429e90(orient.origin) < 0 && g_qeglobals.field_3c074 < 0x4000)
         {
-            VectorCopy(out, g_qeglobals.field_c074[g_qeglobals.field_3c074]);
+            VectorCopy(orient.origin, g_qeglobals.field_c074[g_qeglobals.field_3c074]);
             g_qeglobals.field_3c074++;
             added++;
         }
