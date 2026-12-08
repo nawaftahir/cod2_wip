@@ -647,8 +647,6 @@ struct trace_t { brush_t *brush; void *face; float dist; bool selected; float no
 struct selbrush_t;
 extern selbrush_t selected_selbrushes;
 extern double DAT_01129940;
-extern int DAT_005909f8;
-extern bool DAT_012334b8;
 extern bool DAT_0109fe5f;
 extern int DAT_010bcd2c;
 extern bool DAT_0112993c;
@@ -659,7 +657,8 @@ void FUN_0046e4a0();
 trace_t FUN_0046ef10(const float *origin, const float *dir, int flags);
 void FUN_00470c50(float *mid);
 void FUN_00470a50(float mins[3], float maxs[3]);
-void FUN_00470ce0(bool flag, float *center, float (*matrix)[3], int a, int axis, float angle);
+void FUN_00470ef0(int axis, float deg, bool bUpdate, bool bMouse);
+void FUN_0042f950(int value);
 void FUN_0046fd50(float *delta, int bSnap);
 void FUN_0046fe50();
 void FUN_004433b0();
@@ -686,6 +685,213 @@ static __forceinline bool AltDown()
     return (unsigned)GetAsyncKeyState(VK_MENU) >> 15 & 1;
 }
 
+struct qeglobals_t { unsigned char pad_00[0x14]; int d_gridsize; };
+extern qeglobals_t g_qeglobals;
+
+// Alt + middle click moves the selection to the clicked point, adding Shift copies it first
+void CCamWnd::Cam_MouseDown(int x, int y, int buttons)
+{
+    brush_t *b;
+
+    dword_01233b64->LoadPrefs();
+    GetCursorPos(&m_ptCursor);
+    m_nCambuttonstate = buttons;
+    m_ptButton.x = x;
+    m_ptButton.y = y;
+    int nMouseButton = dword_01233b64->m_nMouseButtons == 2 ? MK_RBUTTON : MK_MBUTTON;
+
+    if (buttons == (nMouseButton | MK_CONTROL) && AltDown() && DAT_011298b0 != 4)
+    {
+        vec3_t dir;
+        if (selected_brushes.next == &selected_brushes)
+            return;
+        FUN_0046e4a0();
+        FUN_00403ce0(x, y, dir);
+        trace_t trace = FUN_0046ef10(m_Camera.origin, dir, 0x200);
+        if (!trace.brush)
+            return;
+
+        CString str;
+        vec3_t mid, mins, maxs;
+        FUN_00470c50(mid);
+        FUN_00470a50(mins, maxs);
+        mid[2] = mins[2];
+        bool hasBrush = false;
+        for (b = selected_brushes.next; b != &selected_brushes; b = b->next)
+        {
+#line 653
+            assert(b->owner->def == b->def->owner);
+            if (!b->owner->def->eclass->fixedsize)
+            {
+                if (dword_01233b64->m_bDropModel || dword_01233b64->m_bOrientModel)
+                {
+                    Sys_Printf("can only alt + shift + middle click if an entity is selected\n");
+                    return;
+                }
+                hasBrush = true;
+            }
+        }
+        if (dword_01233b64->m_bDropModel || dword_01233b64->m_bOrientModel)
+        {
+            if (selected_brushes.next->next != &selected_brushes)
+            {
+                Sys_Printf("can only ctrl + alt + left click with DROP MODEL if a single brush is selected\n");
+                return;
+            }
+            for (b = selected_brushes.next; b != &selected_brushes; b = b->next)
+            {
+                if (dword_01233b64->m_bDropModel)
+                {
+                    FUN_00465bf0(b->owner->def, "angles", "0 0 0");
+                    FUN_00470ef0(0, rand() / 32768.0f * 5.0f - 2.5f, true, false);
+                    FUN_00470ef0(1, rand() / 32768.0f * 5.0f - 2.5f, true, false);
+                    FUN_00470ef0(2, rand() / 32768.0f * 360.0f, true, false);
+                    dword_01233b64->LoadPrefs();
+                    float base = dword_01233b64->m_nScaleBase / 100.0f;
+                    float range = dword_01233b64->m_nScaleRange / 100.0f;
+                    str.Format("%f", rand() / 32768.0f * (range + range) + base - range);
+                    FUN_00465bf0(b->owner->def, "modelscale", str);
+                }
+                if (dword_01233b64->m_bOrientModel)
+                    FUN_00467d00(b->owner->def, trace.normal);
+                VectorCopy(b->owner->def->origin, mid);
+            }
+        }
+        vec3_t end, delta;
+        VectorMA(m_Camera.origin, trace.dist, dir, end);
+        if (!dword_01233b64->field_2a8)
+            end[2] += dword_01233b64->m_nDropHeight;
+        if (hasBrush && !dword_01233b64->m_bNoClamp)
+        {
+            for (int i = 0; i < 3; i++)
+                end[i] = floor(end[i] / g_qeglobals.d_gridsize + 0.5) * g_qeglobals.d_gridsize;
+        }
+        if (reinterpret_cast<CMainFrameCamView *>(g_pParentWnd)->field_7e0)
+            ((CXYWnd *)reinterpret_cast<CMainFrameCamView *>(g_pParentWnd)->field_7e0)->SetRotateMode(false);
+        VectorSubtract(end, mid, delta);
+        FUN_0046fd50(delta, 0);
+        dword_0123348c = -1;
+        return;
+    }
+
+    if (AltDown() && (buttons == (MK_LBUTTON | MK_CONTROL) || buttons == (nMouseButton | MK_SHIFT)) && DAT_011298b0 != 4)
+    {
+        vec3_t dir;
+        if (selected_brushes.next == &selected_brushes)
+            return;
+        FUN_0046e4a0();
+        FUN_00403ce0(x, y, dir);
+        trace_t trace = FUN_0046ef10(m_Camera.origin, dir, 0x200);
+        if (!trace.brush)
+            return;
+
+        brush_t *original = NULL;
+        if (buttons & MK_SHIFT)
+        {
+            if (selected_brushes.next->next != &selected_brushes)
+            {
+                Sys_Printf("can only alt + shift + middle click if a single brush is selected\n");
+                return;
+            }
+            original = selected_brushes.next;
+        }
+        if (dword_01233b64->m_bDropModel || dword_01233b64->m_bOrientModel)
+        {
+            if (selected_brushes.next->next != &selected_brushes)
+            {
+                Sys_Printf("can only ctrl + alt + left click with DROP MODEL if a single brush is selected\n");
+                return;
+            }
+            for (b = selected_brushes.next; b != &selected_brushes; b = b->next)
+            {
+                if (!b->owner->def->eclass->fixedsize)
+                {
+                    Sys_Printf("can only alt + shift + middle click if an entity is selected\n");
+                    return;
+                }
+            }
+        }
+        vec3_t mid, mins, maxs;
+        FUN_00470c50(mid);
+        FUN_00470a50(mins, maxs);
+        mid[2] = mins[2];
+        int gridsize = g_qeglobals.d_gridsize;
+        g_qeglobals.d_gridsize = 0;
+        FUN_0046fe50();
+        g_qeglobals.d_gridsize = gridsize;
+        FUN_004433b0();
+        Undo_GeneralStart("duplicate");
+        Undo_AddBrushList(&selected_selbrushes);
+        if (dword_01233b64->m_bDropModel || dword_01233b64->m_bOrientModel)
+        {
+            for (b = selected_brushes.next; b != &selected_brushes; b = b->next)
+            {
+                if (dword_01233b64->m_bDropModel)
+                {
+                    CString str;
+                    str.Format("0 0 0");
+                    FUN_00465bf0(b->owner->def, "angles", str.GetBuffer(0));
+                    FUN_00470ef0(0, rand() / 32768.0f * 5.0f - 2.5f, true, false);
+                    FUN_00470ef0(1, rand() / 32768.0f * 5.0f - 2.5f, true, false);
+                    FUN_00470ef0(2, rand() / 32768.0f * 360.0f, true, false);
+                    float base = dword_01233b64->m_nScaleBase / 100.0f;
+                    float range = dword_01233b64->m_nScaleRange / 100.0f;
+                    str.Format("%f", rand() / 32768.0f * (range + range) + base - range);
+                    FUN_00465bf0(b->owner->def, "modelscale", str.GetBuffer(0));
+                }
+                if (dword_01233b64->m_bOrientModel)
+                    FUN_00467d00(b->owner->def, trace.normal);
+                VectorCopy(b->owner->def->origin, mid);
+            }
+        }
+        vec3_t end, delta;
+        VectorMA(m_Camera.origin, trace.dist, dir, end);
+        if (!dword_01233b64->field_2a8)
+            end[2] += dword_01233b64->m_nDropHeight;
+        if (reinterpret_cast<CMainFrameCamView *>(g_pParentWnd)->field_7e0)
+            ((CXYWnd *)reinterpret_cast<CMainFrameCamView *>(g_pParentWnd)->field_7e0)->SetRotateMode(false);
+        VectorSubtract(end, mid, delta);
+        FUN_0046fd50(delta, 0);
+        if (original)
+        {
+            b = selected_brushes.next;
+            FUN_0046fbe0(true);
+            FUN_0046f0b0(original, true, false, false);
+            FUN_0046f0b0(b, true, false, false);
+            FUN_0046ddc0();
+        }
+        FUN_00443f80(&selected_selbrushes);
+        Undo_End();
+        dword_0123348c = -1;
+        return;
+    }
+
+    if (buttons == MK_LBUTTON
+        || buttons == (MK_LBUTTON | MK_SHIFT)
+        || buttons == (MK_LBUTTON | MK_CONTROL)
+        || buttons == (MK_LBUTTON | MK_CONTROL | MK_SHIFT)
+        || buttons == nMouseButton
+        || buttons == (nMouseButton | MK_SHIFT)
+        || buttons == (nMouseButton | MK_CONTROL)
+        || buttons == (nMouseButton | MK_SHIFT | MK_CONTROL)
+        || (buttons == MK_RBUTTON && AltDown()))
+    {
+        if (dword_01233b64->m_nMouseButtons == 2 && buttons == (MK_RBUTTON | MK_SHIFT))
+        {
+            Cam_MouseControl(DAT_01129940);
+            return;
+        }
+        FUN_0042f950(1);
+        vec3_t dir;
+        FUN_00403ce0(x, y, dir);
+        Drag_Begin(x, y, buttons, m_Camera.vright, m_Camera.vup, m_Camera.origin, dir,
+                   (void (*)(int, int, int, int, float *))FUN_00403dc0);
+        return;
+    }
+    if (buttons == MK_RBUTTON && !AltDown())
+        Cam_MouseControl(DAT_01129940);
+}
+
 void Drag_MouseUp(int buttons);
 
 void CCamWnd::Cam_MouseUp(int x, int y, int buttons)
@@ -699,8 +905,6 @@ void CCamWnd::Cam_MouseUp(int x, int y, int buttons)
         ;
 }
 
-struct qeglobals_t { unsigned char pad_00[0x14]; int d_gridsize; };
-extern qeglobals_t g_qeglobals;
 void CCamWnd::Cam_MouseMoved(int x, int y, int buttons)
 {
     m_nCambuttonstate = buttons;
@@ -1117,8 +1321,8 @@ void __stdcall FUN_00406050(const float *origin, float radius, float height, int
         ring[i][2] = height + origin[2];
     }
     unsigned int color;
-    re.ColorToBytes(colorWhite, &color);
     int count = 0;
+    re.ColorToBytes(colorWhite, &color);
     for (i = 1; i < segments; i++)
         count = R_Add3DLine(verts, ring[i - 1], ring[i], &color, 1, count, 0x2000);
     count = R_Add3DLine(verts, ring[segments - 1], ring[0], &color, 1, count, 0x2000);
@@ -1237,14 +1441,8 @@ void __stdcall FUN_00406610(CCamWnd *camera)
     float vertSt[1362][2];
     float vertXyzw[1362][4];
     float vertNormal[1362][3];
-    int indexCount;
-    int vertCount;
     float dirs[4][3];
     float quad[4][4];
-    RECT rect;
-    POINT pt;
-    float dir[3];
-    float hit[3];
 
     if (active_brushes.next == NULL)
         return;
@@ -1362,8 +1560,8 @@ void __stdcall FUN_00406610(CCamWnd *camera)
         {
             re.field_94(0);
             re.ColorToBytes(color_01129808, &color.packed);
-            indexCount = 0;
-            vertCount = 0;
+            int indexCount = 0;
+            int vertCount = 0;
             for (i = 0; i < count; i++)
             {
                 SelFace selFace = g_SelectedFaces[i];
@@ -1481,8 +1679,12 @@ void __stdcall FUN_00406610(CCamWnd *camera)
         {
             if (DAT_01233b68.FUN_00401d90() != 6)
             {
-                if (FUN_00401b80() < FUN_00401bd0())
+                if (!(FUN_00401b80() >= FUN_00401bd0()))
                 {
+                    RECT rect;
+                    POINT pt;
+                    float dir[3];
+                    float hit[3];
                     GetCursorPos(&pt);
                     ScreenToClient(camera->m_hWnd, &pt);
                     GetClientRect(camera->m_hWnd, &rect);

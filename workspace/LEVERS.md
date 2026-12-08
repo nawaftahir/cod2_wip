@@ -49,3 +49,6 @@ Added 12-09 (lane-c, Pmesh):
 - **Inliner**: a call is inlined when cost <= 70 in `inl.sh` (9658 sites, no exception within the size budget).
 - `refrences/KisakCOD/src/radiant/` (pmesh.cpp and others) is a good shape reference for editor files.
 - A constant kept in a register = one more use of it in the source. Two ternaries on one test = out-of-line else block. `if (i > 0) do { } while (i > 0)` stops unrolling.
+- **Real arrays plus vector helpers** (`dir[2]` + VectorMA2, Vec3Avg) instead of scalars: 405bb0 42% to 83%, 4061f0 53% to exact. Holes in the frame = a small local index array (`ring[4]`, `quad[2][2]`).
+- `map->SetAt(k, v)` instead of `(*map)[k] = v` (41f910). Declare the pointer inside each branch, not before the `if` (418ec0). `memset` on int arrays instead of `= {0}` (41fb20 33% to 99%).
+- **Name every point**: `const float *a = ..., *b = ..., *c = ...;` then subtract (421500: 33% to 98%); naming only one of them gave 45%.

@@ -130,8 +130,7 @@ void FUN_0041f910(CMapStringToPtr *map, entity_t *entList)
 		nValue = 0;
 		map->Lookup(e->def->eclass->name, reinterpret_cast<void *&>(nValue));
 		nValue++;
-		void *v = reinterpret_cast<void *>(nValue);
-		(*map)[e->def->eclass->name] = v;
+		map->SetAt(e->def->eclass->name, reinterpret_cast<void *>(nValue));
 		if ((e->def->eclass->flags & 0x10) && e->prefab)
 			FUN_0041f910(map, (entity_t *)e->prefab);
 	}
@@ -165,12 +164,14 @@ void CMapInfo::FUN_0041fa90(int id, int value)
 BOOL CMapInfo::OnInitDialog()
 {
 	CDialog::OnInitDialog();
-	int w[7] = {0};
-	int p[7] = {0};
+	int w[7];
+	int p[7];
+	memset(w, 0, sizeof(w));
+	memset(p, 0, sizeof(p));
 	FUN_0046fbe0(1);
 	FUN_0041f710(w, p, &active_brushes, &entities);
-	int wBrushes = w[2] + w[1] + w[0];
-	int pBrushes = p[2] + p[1] + p[0];
+	int wBrushes = w[0] + w[1] + w[2];
+	int pBrushes = p[0] + p[1] + p[2];
 	int wEnts = w[3] + w[4] + w[5] + w[6];
 	int pEnts = p[3] + p[4] + p[5] + p[6];
 	FUN_0041fa90(0x5d2, w[0]);
@@ -194,7 +195,7 @@ BOOL CMapInfo::OnInitDialog()
 	FUN_0041fa90(0x5d4, p[0] + w[0]);
 	FUN_0041fa90(0x5d7, p[1] + w[1]);
 	FUN_0041fa90(0x5da, p[2] + w[2]);
-	FUN_0041fa90(0x5dd, p[2] + p[1] + p[0] + w[2] + w[1] + w[0]);
+	FUN_0041fa90(0x5dd, w[0] + w[1] + w[2] + p[0] + p[1] + p[2]);
 	FUN_0041fa90(0x5e0, p[3] + w[3]);
 	FUN_0041fa90(0x5e3, p[4] + w[4]);
 	FUN_0041fa90(0x5e6, p[5] + w[5]);

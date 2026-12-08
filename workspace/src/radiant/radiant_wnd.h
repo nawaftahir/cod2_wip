@@ -173,6 +173,7 @@ public:
     CPoint m_ptDown;
 protected:
     friend class CMainFrame;
+    friend class CCamWnd;
     virtual BOOL PreCreateWindow(CREATESTRUCT &cs);
     afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
     afx_msg void OnNcCalcSize(BOOL bCalcValidRects, NCCALCSIZE_PARAMS *lpncsp);
