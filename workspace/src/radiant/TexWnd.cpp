@@ -276,20 +276,22 @@ void FUN_004409a0(void)
         char *token = Com_Parse(&p);
         if (!p)
             break;
-        if (token[0] != '#' && token[0] != 0)
+        if (token[0] == '#' || token[0] == 0)
         {
-            char *shaderName = FUN_0046cb10(token);
-            char *materialName = Com_ParseOnLine(&p);
-            if (!materialName)
-                Error("shader name '%s' doesn't have a matching material name in MaterialNames.csv", shaderName);
-            materialName = FUN_0046cb10(materialName);
-            _strlwr(materialName);
-            MaterialNameRemap *remap = new MaterialNameRemap;
-            remap->shaderName = shaderName;
-            remap->materialName = materialName;
-            remap->next = texWndGlobals.materialNameRemap;
-            texWndGlobals.materialNameRemap = remap;
+            Com_SkipRestOfLine(&p);
+            continue;
         }
+        char *shaderName = FUN_0046cb10(token);
+        char *materialName = Com_ParseOnLine(&p);
+        if (!materialName)
+            Error("shader name '%s' doesn't have a matching material name in MaterialNames.csv", shaderName);
+        materialName = FUN_0046cb10(materialName);
+        _strlwr(materialName);
+        MaterialNameRemap *remap = new MaterialNameRemap;
+        remap->shaderName = shaderName;
+        remap->materialName = materialName;
+        remap->next = texWndGlobals.materialNameRemap;
+        texWndGlobals.materialNameRemap = remap;
         Com_SkipRestOfLine(&p);
     }
     Com_EndParseSession();

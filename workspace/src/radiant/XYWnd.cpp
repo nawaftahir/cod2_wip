@@ -1233,11 +1233,13 @@ void CreateEntityFromName(const char *name)
 }
 
 // 0x0044b9b0: Q3Radiant CreateEntityBrush, a 32 unit placeholder brush at the click
-brush_t *CreateEntityBrush(int height, int x, CXYWnd *pWnd)
+brush_t *CreateEntityBrush(int x, int y, CXYWnd *pWnd)
 {
     float mins[3], maxs[3];
-    pWnd->SnapToPoint(x, height, mins);
-    pWnd->SnapToPoint(x + 32, height + 32, maxs);
+    pWnd->SnapToPoint(x, y, mins);
+    x += 32;
+    y += 32;
+    pWnd->SnapToPoint(x, y, maxs);
     int nDim = (pWnd->m_nViewType == XY) ? 2 : (pWnd->m_nViewType == YZ) ? 0 : 1;
     mins[nDim] = g_qeglobals.d_gridsize * ((int)(g_qeglobals.d_new_brush_bottom[nDim] / g_qeglobals.d_gridsize));
     maxs[nDim] = g_qeglobals.d_gridsize * ((int)(g_qeglobals.d_new_brush_top[nDim] / g_qeglobals.d_gridsize));
@@ -1286,7 +1288,7 @@ void FUN_0044bb80(CXYWnd *pWnd, const char *name, int x, int y)
     FUN_004433b0();
     Undo_GeneralStart("create entity");
     if (selected_brushes.next == &selected_brushes)
-        CreateEntityBrush(rect.Height() - 1 - y, x, pWnd);
+        CreateEntityBrush(x, rect.Height() - 1 - y, pWnd);
     CreateEntityFromName(name);
     Undo_End();
 }
@@ -1320,18 +1322,17 @@ void CXYWnd::FUN_0044bc50(const char *name, int id)
 // 0x0044bd30: right-click menu entry creates the entity named by the item
 void CXYWnd::OnEntityCreate(UINT nID)
 {
-    if (!m_mnuDrop.m_hMenu)
-        return;
-    CString strItem;
-    m_mnuDrop.GetMenuString(nID, strItem, MF_BYCOMMAND);
-    const char *name;
-    XYWndNode *node = FUN_0044bc30(nID);
-    if (node)
-        name = node->field_04;
-    else
-        name = strItem;
-    FUN_0044bb80(this, name, m_ptDown.x, m_ptDown.y);
-    dword_0123348c = -1;
+    if (m_mnuDrop.GetSafeHmenu())
+    {
+        CString strItem;
+        m_mnuDrop.GetMenuString(nID, strItem, MF_BYCOMMAND);
+        XYWndNode *node = FUN_0044bc30(nID);
+        if (node)
+            FUN_0044bb80(this, node->field_04, m_ptDown.x, m_ptDown.y);
+        else
+            FUN_0044bb80(this, strItem, m_ptDown.x, m_ptDown.y);
+        dword_0123348c = -1;
+    }
 }
 
 void CXYWnd::FUN_0044be20()

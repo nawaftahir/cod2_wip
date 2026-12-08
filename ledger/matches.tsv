@@ -1395,6 +1395,7 @@ addr	size	source	symbol	name	tag
 0x004407f0	77	src/radiant/TexWnd.cpp	?FUN_004407f0@@YAXPAUqtexture_s@@@Z	FUN_004407f0	UNNAMED
 0x00440840	320	src/radiant/TexWnd.cpp	?FUN_00440840@@YIPAUqtexture_s@@PAD@Z	FUN_00440840	PINNED
 0x00440980	31	src/radiant/TexWnd.cpp	?FUN_00440980@@YAXPADPAURadMtlInfo@@@Z	FUN_00440980	SUPPORTED
+0x004409a0	563	src/radiant/TexWnd.cpp	?FUN_004409a0@@YAXXZ	FUN_004409a0	UNNAMED
 0x00440be0	48	src/radiant/TexWnd.cpp	?RemapMaterialName@@YAPBDPBD@Z	RemapMaterialName	SUPPORTED
 0x00440c70	48	src/radiant/TexWnd.cpp	?Editor_DoesMaterialExist@@YAPAUqtexture_s@@PBD@Z	Editor_DoesMaterialExist	SUPPORTED
 0x00440ca0	230	src/radiant/TexWnd.cpp	?FUN_00440ca0@@YAXXZ	FUN_00440ca0	SUPPORTED
@@ -1612,8 +1613,10 @@ addr	size	source	symbol	name	tag
 0x0044b2a0	205	src/radiant/XYWnd.cpp	?OnPaint@CXYWnd@@IAEXXZ	CXYWnd::OnPaint	SUPPORTED
 0x0044b370	15	src/radiant/XYWnd.cpp	?OnKeyDown@CXYWnd@@IAEXIII@Z	CXYWnd::OnKeyDown	SUPPORTED
 0x0044b380	1581	src/radiant/XYWnd.cpp	?CreateEntityFromName@@YAXPBD@Z	CreateEntityFromName	SUPPORTED
+0x0044bb80	172	src/radiant/XYWnd.cpp	?FUN_0044bb80@@YAXPAVCXYWnd@@PBDHH@Z	FUN_0044bb80	UNNAMED
 0x0044bc30	30	src/radiant/XYWnd.cpp	?FUN_0044bc30@CXYWnd@@QAEPAUXYWndNode@@H@Z	FUN_0044bc30	UNNAMED
 0x0044bc50	216	src/radiant/XYWnd.cpp	?FUN_0044bc50@CXYWnd@@QAEXPBDH@Z	CXYWnd::FUN_0044bc50	UNNAMED
+0x0044bd30	228	src/radiant/XYWnd.cpp	?OnEntityCreate@CXYWnd@@IAEXI@Z	CXYWnd::OnEntityCreate	SUPPORTED
 0x0044be20	1107	src/radiant/XYWnd.cpp	?FUN_0044be20@CXYWnd@@QAEXXZ	CXYWnd::FUN_0044be20	UNNAMED
 0x0044c280	83	src/radiant/XYWnd.cpp	?HandleDrop@CXYWnd@@QAEXXZ	CXYWnd::HandleDrop	SUPPORTED
 0x0044c2e0	29	src/radiant/XYWnd.cpp	?XY_Init@CXYWnd@@QAEXXZ	CXYWnd::XY_Init	SUPPORTED
