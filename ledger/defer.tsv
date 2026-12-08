@@ -224,7 +224,6 @@
 0x0041f420	bulk-d6	2026-11-22	FUN_0041f420: not drafted. inline/template shim emitted in this TU (ATL CStringT, MFC inline, idCameraDef/idList/idStr instances) with register-passed arguments; not drafted: no shared header for these types.
 0x0044ad80	bulk-e6	2026-11-22	CXYWnd::DrawCrosshairs: bulk draft: 29%, sizes 211/211, first diff +0x5; retail uses an LTCG register convention (callers 0x44b2a0 OnPaint etc. unwritten)
 0x0044ae60	bulk-e6	2026-11-22	CXYWnd::DrawClipPoints: bulk draft: 42%, sizes 1223/1086, first diff +0x3; LTCG convention tied to unwritten caller OnPaint 0x44b2a0
-0x0044b9b0	bulk-e6	2026-11-22	CreateEntityBrush: bulk draft: 41%, sizes 532/450, first diff +0x8; callee 0x44d320 unwritten
 0x00451eb0	bulk-e6	2026-11-22	CXYWnd::FUN_00451eb0: bulk draft: 41%, sizes 303/300, first diff +0x6; inlines OrientationPlaneToLocal (q_shared.cpp assert 1557)
 0x00451fe0	bulk-e6	2026-11-22	CXYWnd::FUN_00451fe0: bulk draft: 7%, sizes 228/240, first diff +0x6; caller 0x45b760 unwritten
 0x0045a030	l32a	2026-12-01	FUN_0045a030 (ray vs every face): 99%, sizes 278/278, first diff +0xa5. p1 copy order 0,1,2 and hit test moved inside the k loop fixed structure; left: retail fld [ecx+eax] (origin ptr + offset), ours [eax+ecx]. Tried d=-(origin-p1) (51%) and d=p1; d-=origin (60%). | l34f: p1/p2 declared outside the i loop = no change. || l34c-m42: diff is p1[k] addressed as origin_ptr+(p1-origin) induction; tried local p1 pointer and p1/p2 at fn scope: no change.

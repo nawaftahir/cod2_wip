@@ -198,7 +198,6 @@ void DObjCreateDuplicateParts(DObj_s *obj)
 	int boneCount;
 	int boneIndex;
 	int localBoneIndex;
-	int boneIter;
 	XBoneHierarchy *hierarchy;
 	byte *duplicateParts;
 	int index;
@@ -220,7 +219,7 @@ void DObjCreateDuplicateParts(DObj_s *obj)
 	duplicateParts = (byte *)&duplicatePartBits[4];
 	memset(duplicatePartBits, 0, 16);
 	len = 0;
-	numBones = obj->models[0]->parts->numBones;
+	boneIndex = obj->models[0]->parts->numBones;
 
 	for ( boneCount = 1; boneCount < obj->numModels; ++boneCount )
 	{
@@ -229,24 +228,23 @@ void DObjCreateDuplicateParts(DObj_s *obj)
 		if ( obj->modelParents[boneCount] == 0xFF )
 		{
 			modelParts = model->parts;
-			boneIter = modelParts->numBones;
+			numBones = modelParts->numBones;
 			hierarchy = modelParts->hierarchy;
 			name = hierarchy->names;
 			bRootMeld = 0;
-			boneIndex = -1;
 
 #line 282
 			assert(numBones);
 #line 283
 			assert(numBones < DOBJ_MAX_PARTS);
 
-			for ( localBoneIndex = 0; localBoneIndex < boneIter; ++localBoneIndex )
+			for ( localBoneIndex = 0; localBoneIndex < numBones; ++localBoneIndex )
 			{
 				parentIndex = FUN_004a1890(obj, name[localBoneIndex]);
 #line 291
 				assertMsg((parentIndex >= 0), "(parentIndex) = %i", parentIndex);
 
-				if ( parentIndex != numBones + localBoneIndex )
+				if ( parentIndex != boneIndex + localBoneIndex )
 				{
 					if ( !localBoneIndex )
 						bRootMeld = 1;
@@ -258,7 +256,7 @@ void DObjCreateDuplicateParts(DObj_s *obj)
 #line 301
 					assert(parentIndex < boneIndex + localBoneIndex);
 
-					index = numBones + localBoneIndex;
+					index = boneIndex + localBoneIndex;
 					duplicateParts[len] = index + 1;
 					duplicatePartBits[index >> 5] |= 1 << (index & 0x1F);
 #line 306
@@ -280,7 +278,7 @@ void DObjCreateDuplicateParts(DObj_s *obj)
 			}
 		}
 
-		numBones += model->parts->numBones;
+		boneIndex += model->parts->numBones;
 	}
 
 	if ( !g_empty )

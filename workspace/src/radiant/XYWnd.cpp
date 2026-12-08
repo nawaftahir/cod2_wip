@@ -1245,7 +1245,8 @@ brush_t *CreateEntityBrush(int x, int y, CXYWnd *pWnd)
     maxs[nDim] = g_qeglobals.d_gridsize * ((int)(g_qeglobals.d_new_brush_top[nDim] / g_qeglobals.d_gridsize));
     if (maxs[nDim] <= mins[nDim])
         maxs[nDim] = mins[nDim] + g_qeglobals.d_gridsize;
-    for (int i = 0; i < 3; i++)
+    int i = 0;
+    do
     {
         if (mins[i] == maxs[i])
             maxs[i] += 16.0f;
@@ -1255,7 +1256,8 @@ brush_t *CreateEntityBrush(int x, int y, CXYWnd *pWnd)
             mins[i] = maxs[i];
             maxs[i] = temp;
         }
-    }
+            i++;
+    } while (i < 3);
     brushdef_t *n = Brush_CreateFromTexdef(NULL, (const texdef_t *)texdef_01128da8);
     Brush_InitSolid(n, mins, maxs, 0);
     if (!n)
