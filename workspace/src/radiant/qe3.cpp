@@ -331,8 +331,8 @@ void FUN_0046d0f0(const char *folder, const char *ext)
 void FUN_0046d190(const char *folder)
 {
 	char displayName[1024];
-	char def[1024];
 	char name[1024];
+	char def[1024];
 	char path[1024];
 	char model[64];
 	int numFiles;
@@ -342,14 +342,15 @@ void FUN_0046d190(const char *folder)
 	char **files = FS_ListFiles(folder, "", FS_LIST_PURE_ONLY, &numFiles, 10);
 	for (int i = 0; i < numFiles; i++)
 	{
-		sprintf(path, "%s\\%s", folder, files[i]);
+		const char *file = files[i];
+		sprintf(path, "%s\\%s", folder, file);
 		Sys_Printf("ScanWeapon: %s\n", path);
 		if (FS_ReadFile(path, (void **)&buf) > len && !strncmp(buf, tag, len))
 		{
 			const char *info = buf + len;
 			if (!strchr(info, '"') && !strchr(info, ';'))
 			{
-				Com_sprintf(name, sizeof(name), "weapon_%s", files[i]);
+				Com_sprintf(name, sizeof(name), "weapon_%s", file);
 				strcpy(displayName, Info_ValueForKey(info, "displayName"));
 				strcpy(model, Info_ValueForKey(info, "worldModel"));
 				sprintf(def, "/*QUAKED %s (.3 .3 1) (-16 -16 -16) (16 16 16) SUSPENDED SPIN - RESPAWN\ndefaultmdl=\"%s\"\n%s\nInternal(script) name:%s\n\"count\" - Specifies a specific amount of ammo to include with the weapon. Amount is capped to ammo max.", name, model, displayName, path);

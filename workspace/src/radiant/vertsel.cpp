@@ -14,7 +14,9 @@ struct pedge_t
 
 struct qeglobals_t
 {
-    unsigned char pad_00[0x68];
+    unsigned char pad_00[0x18];
+    int d_gridsize;
+    unsigned char pad_1c[0x4c];
     vec3_t points[2048];
     int numpoints;
     pedge_t edges[512];
@@ -89,7 +91,7 @@ struct vsBrush
     int faceCount;
 };
 extern vsBrush selected_brushes;
-struct winding_t { int pointCount; vec3_t points[4]; };
+struct winding_t { int pointCount; vec3_t points[8]; };
 struct brushdef_t;
 winding_t *FUN_00455800(const brushdef_t *b, const face_t *face);
 
@@ -121,7 +123,6 @@ void SetupVertexSelection()
 }
 
 // grid size of the editor globals
-extern int g_gridSize;
 void Sys_Printf(const char *fmt, ...);
 
 static void AddPlanept(float *f)
@@ -139,10 +140,11 @@ static void AddPlanept(float *f)
 // 0x004753b0 (509 B)
 void SelectFaceEdge(brushdef_t *def, face_t *f, int p1, int p2)
 {
-    int pnum[128];
+    winding_t *w;
     int i, j, k;
+    int pnum[128];
 
-    winding_t *w = FUN_00455800(def, f);
+    w = FUN_00455800(def, f);
     if (!w)
         return;
     for (i = 0; i < w->pointCount; i++)
@@ -151,27 +153,21 @@ void SelectFaceEdge(brushdef_t *def, face_t *f, int p1, int p2)
     {
         if (pnum[i] == p1 && pnum[(i + 1) % w->pointCount] == p2)
         {
-            f->planepts[0][0] = g_qeglobals.points[pnum[i]][0];
-            f->planepts[0][1] = g_qeglobals.points[pnum[i]][1];
-            f->planepts[0][2] = g_qeglobals.points[pnum[i]][2];
-            f->planepts[1][0] = g_qeglobals.points[pnum[(i + 1) % w->pointCount]][0];
-            f->planepts[1][1] = g_qeglobals.points[pnum[(i + 1) % w->pointCount]][1];
-            f->planepts[1][2] = g_qeglobals.points[pnum[(i + 1) % w->pointCount]][2];
-            f->planepts[2][0] = g_qeglobals.points[pnum[(i + 2) % w->pointCount]][0];
-            f->planepts[2][1] = g_qeglobals.points[pnum[(i + 2) % w->pointCount]][1];
-            f->planepts[2][2] = g_qeglobals.points[pnum[(i + 2) % w->pointCount]][2];
+            VectorCopy(g_qeglobals.points[pnum[i]], f->planepts[0]);
+            VectorCopy(g_qeglobals.points[pnum[(i + 1) % w->pointCount]], f->planepts[1]);
+            VectorCopy(g_qeglobals.points[pnum[(i + 2) % w->pointCount]], f->planepts[2]);
             for (j = 0; j < 3; j++)
             {
                 for (k = 0; k < 3; k++)
-                    f->planepts[j][k] = (float)floor(f->planepts[j][k] / g_gridSize + 0.5f) * g_gridSize;
+                    f->planepts[j][k] = (float)floor(f->planepts[j][k] / g_qeglobals.d_gridsize + 0.5f) * g_qeglobals.d_gridsize;
             }
             AddPlanept(f->planepts[0]);
             AddPlanept(f->planepts[1]);
-            break;
+            delete w;
+            return;
         }
     }
-    if (i == w->pointCount)
-        Sys_Printf("SelectFaceEdge: failed\n");
+    Sys_Printf("SelectFaceEdge: failed\n");
     delete w;
 }
 
