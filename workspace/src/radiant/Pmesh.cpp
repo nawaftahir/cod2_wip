@@ -5221,8 +5221,8 @@ void FUN_004354b0()
         for (i = 0; i < g_qeglobals.d_num_move_points; i++)
         {
             VectorCopy((float *)g_qeglobals.d_move_points[i], oldPos[i]);
-            for (k = 0; k < 3; k++)
-                ((float *)g_qeglobals.d_move_points[i])[k] = floor(((float *)g_qeglobals.d_move_points[i])[k] / g_qeglobals.d_gridsize + 0.5) * g_qeglobals.d_gridsize;
+            for (int n = 0; n < 3; n++)
+                ((float *)g_qeglobals.d_move_points[i])[n] = floor(((float *)g_qeglobals.d_move_points[i])[n] / g_qeglobals.d_gridsize + 0.5) * g_qeglobals.d_gridsize;
         }
         for (b = selected_brushes.next; b != &selected_brushes; b = b->next)
         {
