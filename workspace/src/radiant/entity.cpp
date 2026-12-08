@@ -322,7 +322,7 @@ void FUN_004651e0(entityInst_t *ent, float *mins, float *maxs)
 	assert(ent->def->modelClass->model->entities.next);
 	assert(mins);
 	assert(maxs);
-	assert1(ent->prefab == NULL);
+	assert(ent->prefab == NULL);
 	ent->prefab = new entityInst_t;
 	memset(ent->prefab, 0, sizeof(entityInst_t));
 	ent->prefab->next = ent->prefab;

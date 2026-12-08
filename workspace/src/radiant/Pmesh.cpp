@@ -3993,9 +3993,16 @@ void FUN_004309e0(patchMesh_t *p, int index)
 // Retail 0x00430a60: remove two control rows from the start (bFirst) or end of a patch.
 void FUN_00430a60(patchMesh_t *p, bool bFirst)
 {
-    if (!(p->type_10 & 0x40))
+    if (p->type_10 & 0x40)
     {
-        if (p->height < 4)
+        if (bFirst)
+            FUN_004309e0(p, 0);
+        else
+            FUN_004309e0(p, p->height - 1);
+    }
+    else
+    {
+        if (p->height <= 3)
             return;
         p->height -= 2;
         if (bFirst)
@@ -4005,10 +4012,6 @@ void FUN_00430a60(patchMesh_t *p, bool bFirst)
                     p->ctrl[w][h] = p->ctrl[w][h + 2];
         }
     }
-    else if (!bFirst)
-        FUN_004309e0(p, p->height - 1);
-    else
-        FUN_004309e0(p, 0);
     if (g_PatchDialog.GetSafeHwnd())
         g_PatchDialog.GetPatchInfo();
 }
@@ -4019,7 +4022,7 @@ void FUN_00430b10(patchMesh_t *p, int index)
     if (p->width > 2)
     {
         p->width--;
-        if (index != p->width && index < p->width)
+        if (index != p->width)
         {
             for (int w = index; w < p->width; w++)
                 for (int h = 0; h < p->height; h++)
@@ -4031,9 +4034,16 @@ void FUN_00430b10(patchMesh_t *p, int index)
 // Retail 0x00430b90: remove two control columns from the start (bFirst) or end of a patch.
 void FUN_00430b90(patchMesh_t *p, bool bFirst)
 {
-    if (!(p->type_10 & 0x40))
+    if (p->type_10 & 0x40)
     {
-        if (p->width < 4)
+        if (bFirst)
+            FUN_00430b10(p, 0);
+        else
+            FUN_00430b10(p, p->width - 1);
+    }
+    else
+    {
+        if (p->width <= 3)
             return;
         p->width -= 2;
         if (bFirst)
@@ -4043,10 +4053,6 @@ void FUN_00430b90(patchMesh_t *p, bool bFirst)
                     p->ctrl[w][h] = p->ctrl[w + 2][h];
         }
     }
-    else if (!bFirst)
-        FUN_00430b10(p, p->width - 1);
-    else
-        FUN_00430b10(p, 0);
     if (g_PatchDialog.GetSafeHwnd())
         g_PatchDialog.GetPatchInfo();
 }
