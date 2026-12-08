@@ -1047,21 +1047,7 @@ void DObjCreate(DObjModel_s *dobjModels, unsigned int numModels, XAnimTree_s *tr
 
 				Com_Printf("WARNING: Part '%s' not found in model '%s' or any of its descendants\n", parentName, obj->models[0]->name);
 #line 1086
-				{
-					static bool s_assertDisable;
-					if ( modelParents[newNumModels] != UNDEFINED_PART && !s_assertDisable )
-					{
-						switch ( FUN_0047d980("obj->modelParents[newNumModels] == UNDEFINED_PART", __FILE__, 1086, 0, 1) )
-						{
-						case 0:
-							DebugBreak();
-							break;
-						case 2:
-							s_assertDisable = true;
-							break;
-						}
-					}
-				}
+				assertText(modelParents[newNumModels] == UNDEFINED_PART, "obj->modelParents[newNumModels] == UNDEFINED_PART");
 			}
 		}
 setmodel:
