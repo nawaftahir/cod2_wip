@@ -2962,6 +2962,7 @@ void FUN_0042d720(patch_t *pm)
     int count = 0;
     patchMesh_t *p = pm->def;
     int i, j;
+    const unsigned int *color;
     if (!DAT_012334ba && !DAT_012334b9)
     {
         for (i = 0; i < p->width; i++)
@@ -2973,7 +2974,6 @@ void FUN_0042d720(patch_t *pm)
                     selected[selCount++] = p->ctrl[i][j].xyz;
                     continue;
                 }
-                const unsigned int *color;
                 if (p->ctrl[i][j].flags_34 & 2)
                     color = &colorFlagged;
                 else if ((j | i) & 1)
@@ -2986,20 +2986,22 @@ void FUN_0042d720(patch_t *pm)
     }
     else if (DAT_00590a04)
     {
+        color = &colorOdd;
         for (i = 0; i < p->width; i++)
-            count = FUN_0040bde0(p->ctrl[i][DAT_012334c0].xyz, &colorOdd, 6, count, 1362, verts);
+            count = FUN_0040bde0(p->ctrl[i][DAT_012334c0].xyz, color, 6, count, 1362, verts);
+        color = &colorSelected;
         if (DAT_012334b9)
         {
             for (i = 0; i < p->width; i++)
             {
-                count = FUN_0040bde0(p->ctrl[i][DAT_012334c0].xyz, &colorSelected, 6, count, 1362, verts);
-                count = FUN_0040bde0(p->ctrl[i][DAT_012334c0 + 1].xyz, &colorSelected, 6, count, 1362, verts);
+                count = FUN_0040bde0(p->ctrl[i][DAT_012334c0].xyz, color, 6, count, 1362, verts);
+                count = FUN_0040bde0(p->ctrl[i][DAT_012334c0 + 1].xyz, color, 6, count, 1362, verts);
             }
         }
         else if (DAT_005909fc == 2 || DAT_005909fc == 3 || DAT_005909fc == 1)
         {
             if (DAT_005909fc == 1)
-                count = FUN_0040bde0((const float *)DAT_0109c528, &colorSelected, 6, count, 1362, verts);
+                count = FUN_0040bde0((const float *)DAT_0109c528, color, 6, count, 1362, verts);
             else
             {
                 for (i = 0; i < p->width; i++)
@@ -3007,12 +3009,12 @@ void FUN_0042d720(patch_t *pm)
                     if (DAT_00590a05)
                     {
                         for (j = 0; j < DAT_012334c0; j++)
-                            count = FUN_0040bde0(p->ctrl[i][j].xyz, &colorSelected, 6, count, 1362, verts);
+                            count = FUN_0040bde0(p->ctrl[i][j].xyz, color, 6, count, 1362, verts);
                     }
                     else
                     {
                         for (j = p->height - 1; j > DAT_012334c0; j--)
-                            count = FUN_0040bde0(p->ctrl[i][j].xyz, &colorSelected, 6, count, 1362, verts);
+                            count = FUN_0040bde0(p->ctrl[i][j].xyz, color, 6, count, 1362, verts);
                     }
                 }
             }
@@ -3020,14 +3022,16 @@ void FUN_0042d720(patch_t *pm)
     }
     else
     {
+        color = &colorOdd;
         for (i = 0; i < p->height; i++)
-            count = FUN_0040bde0(p->ctrl[DAT_012334c0][i].xyz, &colorOdd, 6, count, 1362, verts);
+            count = FUN_0040bde0(p->ctrl[DAT_012334c0][i].xyz, color, 6, count, 1362, verts);
+        color = &colorSelected;
         if (DAT_012334b9)
         {
             for (i = 0; i < p->height; i++)
             {
-                count = FUN_0040bde0(p->ctrl[DAT_012334c0][i].xyz, &colorSelected, 6, count, 1362, verts);
-                count = FUN_0040bde0(p->ctrl[DAT_012334c0 + 1][i].xyz, &colorSelected, 6, count, 1362, verts);
+                count = FUN_0040bde0(p->ctrl[DAT_012334c0][i].xyz, color, 6, count, 1362, verts);
+                count = FUN_0040bde0(p->ctrl[DAT_012334c0 + 1][i].xyz, color, 6, count, 1362, verts);
             }
         }
         else if (DAT_005909fc == 2 || DAT_005909fc == 3 || DAT_005909fc == 1)
@@ -3035,16 +3039,16 @@ void FUN_0042d720(patch_t *pm)
             for (i = 0; i < p->height; i++)
             {
                 if (DAT_005909fc == 1)
-                    count = FUN_0040bde0(p->ctrl[DAT_012334bc][i].xyz, &colorSelected, 6, count, 1362, verts);
+                    count = FUN_0040bde0(p->ctrl[DAT_012334bc][i].xyz, color, 6, count, 1362, verts);
                 else if (DAT_00590a05)
                 {
                     for (j = 0; j < DAT_012334c0; j++)
-                        count = FUN_0040bde0(p->ctrl[j][i].xyz, &colorSelected, 6, count, 1362, verts);
+                        count = FUN_0040bde0(p->ctrl[j][i].xyz, color, 6, count, 1362, verts);
                 }
                 else
                 {
                     for (j = p->width - 1; j > DAT_012334c0; j--)
-                        count = FUN_0040bde0(p->ctrl[j][i].xyz, &colorSelected, 6, count, 1362, verts);
+                        count = FUN_0040bde0(p->ctrl[j][i].xyz, color, 6, count, 1362, verts);
                 }
             }
         }
@@ -7194,15 +7198,10 @@ int FUN_004395e0(float x)
 }
 
 // 0x00439620 (69 B), v1 in eax, v2 in ecx
+int VecNCompareCustomEpsilon(const float *v0, const float *v1, float epsilon, int coordCount);
 int FUN_00439620(const vec3_t v1, const vec3_t v2)
 {
-    int i;
-    for (i = 0; i < 3; i++)
-    {
-        if ((v1[i] - v2[i]) * (v1[i] - v2[i]) > 0.001f * 0.001f)
-            return 0;
-    }
-    return 1;
+    return VecNCompareCustomEpsilon(v1, v2, 0.001f, 3);
 }
 
 void FUN_00439670(vec2_t v)
