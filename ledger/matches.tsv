@@ -332,6 +332,7 @@ addr	size	source	symbol	name	tag
 0x0040bad0	6	src/radiant/dlgcamera.cpp	?getPoint@idFixedPosition@@UAEPAVidVec3_t@@H@Z	idFixedPosition::getPoint	SUPPORTED
 0x0040bae0	3	src/radiant/dlgcamera.cpp	?draw@idFixedPosition@@UAEX_N@Z	idFixedPosition::draw	SUPPORTED
 0x0040baf0	15	src/radiant/dlgcamera.cpp	?init@idFixedPosition@@QAEXXZ	idFixedPosition::init	SUPPORTED
+0x0040bb00	109	src/radiant/dlgcamera.cpp	?startEdit@idCameraDef@@QAEX_N@Z	idCameraDef::startEdit	SUPPORTED
 0x0040bb70	107	src/radiant/dlgcamera.cpp	?getActiveTarget@idCameraDef@@QAEPAVidCameraPosition@@H@Z	idCameraDef::getActiveTarget	SUPPORTED
 0x0040bbe0	76	src/radiant/dlgcamera.cpp	?setActiveTarget@idCameraDef@@QAEXH@Z	idCameraDef::setActiveTarget	SUPPORTED
 0x0040bc50	4	src/radiant/dlgcamera.cpp	@FUN_0040bc50@4	FUN_0040bc50	UNNAMED
