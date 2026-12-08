@@ -2982,6 +2982,7 @@ addr	size	source	symbol	name	tag
 0x004a1f00	837	src/xanim/dobj.cpp	?DObjGetHierarchyBits@@YAXPAUDObj_s@@HPAH@Z	DObjGetHierarchyBits	PINNED
 0x004a2590	165	src/xanim/dobj.cpp	?DObjSkelIsBoneUpToDate@@YAHPAUDObj_s@@H@Z	DObjSkelIsBoneUpToDate	PINNED
 0x004a2640	177	src/xanim/dobj.cpp	?DObjSkelAreBonesUpToDate@@YAHPBUDObj_s@@PAH@Z	DObjSkelAreBonesUpToDate	PINNED
+0x004a2700	6700	src/xanim/dobj.cpp	?DObjCalcSkel@@YAXPAUDObj_s@@PAH@Z	DObjCalcSkel	SUPPORTED
 0x004a4130	151	src/xanim/dobj.cpp	?DObjSetTree@@YAXPAUDObj_s@@PAUXAnimTree_s@@@Z	DObjSetTree	PINNED
 0x004a41d0	688	src/xanim/dobj.cpp	?DObjSetBounds@@YAXPAUDObj_s@@@Z	DObjSetBounds	PINNED
 0x004a48e0	131	src/xanim/dobj.cpp	?DObjClone@@YAXPBUDObj_s@@PAUXAnimTree_s@@PAU1@@Z	DObjClone	PINNED
