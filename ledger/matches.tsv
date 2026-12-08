@@ -1415,6 +1415,7 @@ addr	size	source	symbol	name	tag
 0x0043e400	53	src/radiant/SurfaceDlg.cpp	?FUN_0043e400@@YAXXZ	FUN_0043e400	UNNAMED
 0x0043e440	247	src/radiant/SurfaceDlg.cpp	_FUN_0043e440	FUN_0043e440	UNNAMED
 0x0043e540	31	src/radiant/SurfaceDlg.cpp	?FUN_0043e540@@YA_NXZ	FUN_0043e540	UNNAMED
+0x0043e560	473	src/radiant/SurfaceDlg.cpp	?OnInitDialog@CSurfaceDlg@@MAEHXZ	CSurfaceDlg::OnInitDialog	SUPPORTED
 0x0043e740	51	src/radiant/SurfaceDlg.cpp	?OnHScroll@CSurfaceDlg@@IAEXIIPAVCScrollBar@@@Z	CSurfaceDlg::OnHScroll	SUPPORTED
 0x0043e780	8	src/radiant/SurfaceDlg.cpp	?OnKeyDown@CSurfaceDlg@@IAEXIII@Z	CSurfaceDlg::OnKeyDown	SUPPORTED
 0x0043e790	51	src/radiant/SurfaceDlg.cpp	?OnVScroll@CSurfaceDlg@@IAEXIIPAVCScrollBar@@@Z	CSurfaceDlg::OnVScroll	SUPPORTED
