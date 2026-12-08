@@ -1626,13 +1626,8 @@ void __stdcall FUN_00406610(CCamWnd *camera)
 
     FUN_0040c210();
 
-    idPointListInterface *selectObject = dword_011298b4;
-    if (selectObject && (DAT_011298b0 == 8 || DAT_011298b0 == 9))
-    {
-        count = selectObject->selectedPoints.Num();
-        for (i = 0; i < count; i++)
-            selectObject->getPoint(selectObject->selectedPoints[i]);
-    }
+    if (dword_011298b4 && (DAT_011298b0 == 8 || DAT_011298b0 == 9))
+        dword_011298b4->drawSelection();
 
     if (dword_011298ec == (void *)FUN_00403dc0 && (DAT_011298b0 == 5 || DAT_011298b0 == 14 || DAT_011298b0 == 15
         || DAT_011298b0 == 16 || DAT_011298b0 == 17 || DAT_011298b0 == 12 || DAT_011298b0 == 13))
