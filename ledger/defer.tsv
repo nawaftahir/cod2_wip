@@ -256,3 +256,4 @@
 0x004a8b80	lane-c	2026-12-09	98%: hash edi / byteLen esi, retail the other way. byteLen set before GetHashCode puts hash in esi (77%, raw 99). Tried shared, union and struct locals, no byteLen local, loop forms, early returns, hashTable[hash] repeated.
 0x0042bf50	lane-c	2026-12-09	95%: a, b, c keep ebx, edi, esi only with b before c; 8 more parameter orders, all worse. By the sort key retail needs a higher symbol id for c than for b in c[1] * b[2].
 0x00438ff0	lane-c	2026-12-09	49%: 8 more forms (struct or array flag, |= true, TRUE, loop flag, == 1). No gain.
+0x0047ca40	lane-c	2026-12-09	LOST row, 83%, 1897/1897: only the segment == 1 end update differs (scratch registers one step off, table->end loaded instead of cmp [ebx+8], eax; the loop pads follow). 23 forms of that statement tried; max() fixes the pads (99%), table->base + offset + value gives the cmp but loads the base from the table. No gain.
