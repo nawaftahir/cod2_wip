@@ -31,7 +31,7 @@ extern winding_t *FUN_00448280(winding_t *in, const facePlane_t *split, int keep
 extern int IntersectPlanes(const float **plane, vec3_t xyz); extern int PlaneFromPoints(vec4_t plane, const vec3_t a, const vec3_t b, const vec3_t c);
 extern void OrientationPosToWorld(const orientation_t *orient, const float *pos, float *out); extern void OrientationDirToWorld(const orientation_t *orient, const float *dir, float *out);
 extern void SnapPointToIntersectingPlanes(const float **planes, float xyz[3], float snap, float epsilon);
-extern bool FUN_00494360(float out[4][4], const vec3_t p0, const vec3_t p1, const vec3_t p2, const facePlane_t *plane); extern void FUN_00494400(vec4_t out, const float sys[4][4], float a, float b, float c);
+struct linmap_t { double a[3][3]; double lu[3][3]; int pivot[3]; int axis[3]; }; bool FUN_00494360(const float *p0, const float *p1, const float *p2, const float *normal, linmap_t *solver); void FUN_00494400(linmap_t *solver, float *out, float b0, float b1, float b2);
 extern void Sys_Printf(const char *fmt, ...); extern void Error(const char *error, ...);
 extern int FUN_0045f860(const vec3_t a, const vec3_t b, float eps);
 extern void FUN_00433830(patchMesh_t *p);
@@ -434,18 +434,18 @@ void FUN_00454b70(float st[2][3][2], const face_t *f)
 
 void FUN_00454c80(face_t *f, float st[2][3][2], const bool *lock)
 {
-    float sys[4][4];
+    linmap_t solver;
 
     Face_MakePlane(f);
-    if (!FUN_00494360(sys, f->planepts[0], f->planepts[1], f->planepts[2], &f->plane))
+    if (!FUN_00494360(f->planepts[0], f->planepts[1], f->planepts[2], f->plane.normal, &solver))
         return;
     for (int i = 0; i < 2; i++)
     {
         if (!lock[i])
             continue;
         vec4_t texMat[2];
-        FUN_00494400(texMat[0], sys, st[i][0][0], st[i][1][0], st[i][2][0]);
-        FUN_00494400(texMat[1], sys, st[i][0][1], st[i][1][1], st[i][2][1]);
+        FUN_00494400(&solver, texMat[0], st[i][0][0], st[i][1][0], st[i][2][0]);
+        FUN_00494400(&solver, texMat[1], st[i][0][1], st[i][1][1], st[i][2][1]);
         FUN_0043fbc0(f->texdef[i].scale, texMat, f->plane.normal, (float)f->plane.dist, f->texdef[i].shift, &f->texdef[i].rotate, &f->texdef[i].crossterm);
     }
 }

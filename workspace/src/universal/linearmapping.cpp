@@ -90,7 +90,7 @@ static bool FUN_00493c10( double ( *a )[3], int *pivot )
 }
 
 /* solves lu * x = b in place */
-static void FUN_00494000( const double ( *lu )[3], const int *pivot, double *b )
+static void FUN_00494000( const double ( *lu )[3], double *b, const int *pivot )
 {
 	int i, j, first;
 	double sum;
@@ -102,7 +102,7 @@ static void FUN_00494000( const double ( *lu )[3], const int *pivot, double *b )
 		b[pivot[i]] = b[i];
 		if ( first >= 0 )
 		{
-			for ( j = first; j < i; j++ )
+			for ( j = first; j <= i - 1; j++ )
 				sum -= lu[i][j] * b[j];
 		}
 		else if ( sum != 0.0 )
@@ -126,32 +126,33 @@ static void FUN_004941f0( const double ( *a )[3], const double *b, double *x, co
 {
 	double r[3];
 	int i, j;
-	double sum;
 
 	for ( i = 0; i < 3; i++ )
 	{
-		sum = -b[i];
+		r[i] = -b[i];
 		for ( j = 0; j < 3; j++ )
-			sum += a[i][j] * x[j];
-		r[i] = sum;
+			r[i] += a[i][j] * x[j];
 	}
 
-	FUN_00494000( lu, pivot, r );
+	FUN_00494000( lu, r, pivot );
 
 	for ( i = 0; i < 3; i++ )
 		x[i] -= r[i];
 }
 
-static void FUN_00494260( const int *pivot, float *vec, const double ( *lu )[3], const double ( *a )[3], float b0, float b1, float b2, int ix, int iy, int iz )
+static void FUN_00494260( const double ( *a )[3], const double ( *lu )[3], const int *pivot, float *vec, float b0, float b1, float b2, int ix, int iy, int iz )
 {
 	double x[3];
 	double b[3];
 
-	x[0] = b[0] = b0;
-	x[1] = b[1] = b1;
-	x[2] = b[2] = b2;
+	x[0] = b0;
+	x[1] = b1;
+	x[2] = b2;
+	b[0] = b0;
+	b[1] = b1;
+	b[2] = b2;
 
-	FUN_00494000( lu, pivot, x );
+	FUN_00494000( lu, x, pivot );
 	FUN_004941f0( a, b, x, lu, pivot );
 
 	vec[ix] = (float)x[0];
@@ -163,30 +164,32 @@ static void FUN_00494260( const int *pivot, float *vec, const double ( *lu )[3],
 	assert(!IS_NAN((vec)[0]) && !IS_NAN((vec)[1]) && !IS_NAN((vec)[2]) && !IS_NAN((vec)[3]));
 }
 
-bool FUN_00494360( linmap_t *s, const float *normal, const float *p2, const float *p0, const float *p1 )
+bool FUN_00494360( const float *p0, const float *p1, const float *p2, const float *normal, linmap_t *solver )
 {
-	s->axis[2] = Vec3MajorAxis( normal );
-	s->axis[1] = ~s->axis[2] & 2;
-	s->axis[0] = ~s->axis[2] & 1;
+	solver->axis[2] = Vec3MajorAxis( normal );
+	solver->axis[0] = ~solver->axis[2] & 1;
+	solver->axis[1] = ~solver->axis[2] & 2;
 
-	s->a[0][0] = p0[s->axis[0]];
-	s->a[0][1] = p0[s->axis[1]];
-	s->a[0][2] = 1.0;
-	s->a[1][0] = p1[s->axis[0]];
-	s->a[1][1] = p1[s->axis[1]];
-	s->a[1][2] = 1.0;
-	s->a[2][0] = p2[s->axis[0]];
-	s->a[2][1] = p2[s->axis[1]];
-	s->a[2][2] = 1.0;
+	solver->a[0][0] = p0[solver->axis[0]];
+	solver->a[0][1] = p0[solver->axis[1]];
+	solver->a[0][2] = 1.0;
+	solver->a[1][0] = p1[solver->axis[0]];
+	solver->a[1][1] = p1[solver->axis[1]];
+	solver->a[1][2] = 1.0;
+	solver->a[2][0] = p2[solver->axis[0]];
+	solver->a[2][1] = p2[solver->axis[1]];
+	solver->a[2][2] = 1.0;
 
-	memcpy( s->lu, s->a, sizeof( s->a ) );
-	return FUN_00493c10( s->lu, s->pivot );
+	memcpy( solver->lu, solver->a, sizeof( solver->a ) );
+	if ( !FUN_00493c10( solver->lu, solver->pivot ) )
+		return false;
+	return true;
 }
 
-void FUN_00494400( linmap_t *s, float *out, float b0, float b1, float b2 )
+void FUN_00494400( linmap_t *solver, float *out, float b0, float b1, float b2 )
 {
 #line 189
-	assert( s );
+	assert( solver );
 
-	FUN_00494260( s->pivot, out, s->lu, s->a, b0, b1, b2, s->axis[0], s->axis[1], s->axis[2] );
+	FUN_00494260( solver->a, solver->lu, solver->pivot, out, b0, b1, b2, solver->axis[0], solver->axis[1], solver->axis[2] );
 }
