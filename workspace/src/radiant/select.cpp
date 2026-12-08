@@ -375,12 +375,10 @@ void FUN_0046ea90(const float *origin, const float *dir, int flags, trace_t *t, 
         faceInst_t *hit = FUN_0046e930(dir, origin, flags, brush, &dist, normal);
         if (hit && dist > 0.0f && dist < t->dist)
         {
-            t->normal[0] = normal[0];
-            t->normal[1] = normal[1];
-            t->normal[2] = normal[2];
+            VectorCopy(normal, t->normal);
+            t->face = hit;
             t->dist = dist;
             t->brush = brush;
-            t->face = hit;
             t->selected = selected;
         }
     }
@@ -1488,9 +1486,9 @@ void FUN_004718b0(const char *key)
     brush_t *brush, *next;
     const char *val;
 
-    brush_t *first = selected_brushes.next;
-    if (first == &selected_brushes || first->next != &selected_brushes)
+    if (selected_brushes.next == &selected_brushes || selected_brushes.next->next != &selected_brushes)
         return;
+    brush_t *first = selected_brushes.next;
     if (first->owner == DAT_012334ec)
         return;
 #line 1410
@@ -2282,8 +2280,7 @@ bool FindReplaceTextures(const char *find, const char *replace, bool selectedOnl
 int FUN_004739d0(brush_t *b, const char *name)
 {
     CString unusedA, unusedB;
-    brush_t *head = &b->owner->prefab->head;
-    for (brush_t *pfb = head->next; pfb != head; pfb = pfb->next)
+    for (brush_t *pfb = b->owner->prefab->head.next; pfb != &b->owner->prefab->head; pfb = pfb->next)
     {
         if (FUN_0044f5d0(pfb))
             continue;
@@ -2315,18 +2312,17 @@ int FUN_004739d0(brush_t *b, const char *name)
 void FUN_00473c70(int includePrefabs)
 {
     CString unusedA, unusedB;
-    radmat_t *mat;
+    const char *name;
     if (g_SelectedFaces.GetSize() == 0)
-        mat = DAT_01128da8;
+        name = DAT_01128da8->name;
     else
     {
         SelFace selFace = g_SelectedFaces[0];
 #line 2271
         assert(selFace.face == &selFace.brush->faces[selFace.index]);
         assert(selFace.brush->version == selFace.brush->def->version);
-        mat = selFace.brush->def->faces[selFace.index].texdef[DAT_01128d90].mat;
+        name = selFace.brush->def->faces[selFace.index].texdef[DAT_01128d90].mat->name;
     }
-    const char *name = mat->name;
     FUN_0046fbe0(true);
     brush_t *next;
     for (brush_t *b = active_brushes.next; b != &active_brushes; b = next)
@@ -2334,30 +2330,35 @@ void FUN_00473c70(int includePrefabs)
         next = b->next;
         if (b->hiddenBrush || FUN_0044f630(b->def))
             continue;
-        bool match = false;
         if (b->patch)
         {
 #line 2286
             assert(b->patch->def == b->def->patch);
-            match = _stricmp(name, b->patch->def->mat[DAT_01128d90]->name) == 0;
+            if (_stricmp(name, b->patch->def->mat[DAT_01128d90]->name) == 0)
+            {
+                FUN_004592f0(b);
+                FUN_00459210(b, &selected_brushes);
+            }
         }
         else if (b->owner->prefab && includePrefabs)
-            match = FUN_004739d0(b, name) != 0;
+        {
+            if (FUN_004739d0(b, name))
+            {
+                FUN_004592f0(b);
+                FUN_00459210(b, &selected_brushes);
+            }
+        }
         else
         {
             for (int i = 0; i < b->def->faceCount; i++)
             {
                 if (_stricmp(name, b->def->faces[i].texdef[DAT_01128d90].mat->name) == 0)
                 {
-                    match = true;
+                    FUN_004592f0(b);
+                    FUN_00459210(b, &selected_brushes);
                     break;
                 }
             }
-        }
-        if (match)
-        {
-            FUN_004592f0(b);
-            FUN_00459210(b, &selected_brushes);
         }
     }
 }

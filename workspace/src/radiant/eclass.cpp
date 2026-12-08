@@ -492,7 +492,7 @@ bool FUN_00463d60(eclass_t *e)
 
 
 // 0x00463e40
-void FUN_00463e40(eclass_t *e, eclass_t **head)
+void FUN_00463e40(eclass_t **head, eclass_t *e)
 {
 	eclass_t *s = *head;
 	if (!s)
@@ -521,7 +521,7 @@ void FUN_00463e40(eclass_t *e, eclass_t **head)
 // 0x00463e90
 void FUN_00463e90(eclass_t *e)
 {
-	FUN_00463e40(e, &eclass);
+	FUN_00463e40(&eclass, e);
 }
 
 #include <io.h>
@@ -577,7 +577,7 @@ void FUN_00463ea0(const char *filename, int fromPaks)
 			}
 			e = FUN_00463860(data + i);
 			if (e)
-				FUN_00463e40(e, &eclass);
+				FUN_00463e40(&eclass, e);
 			else
 				printf("Error parsing: %s in %s\n", debugname, filename);
 			eclass_e = e;
@@ -739,7 +739,7 @@ eclass_t *FUN_00464770(const char *name, int hasBrushes)
 		sprintf(init, "/*QUAKED %s (0 0.5 0) (-8 -8 -8) (8 8 8)\nNot found in source.\n", name);
 		e = FUN_00463860(init);
 	}
-	FUN_00463e40(e, &eclass);
+	FUN_00463e40(&eclass, e);
 	return e;
 }
 
@@ -798,7 +798,7 @@ eclass_t *FUN_00464930(const char *name, entity_t *ent)
 		e->defaultmdl = FUN_0046cb10(base->defaultmdl);
 	if (Eclass_hasModel(e))
 	{
-		FUN_00463e40(e, &g_modelClasses);
+		FUN_00463e40(&g_modelClasses, e);
 		ent->modelClass = e;
 		dword_0059c44c();
 		return e;

@@ -799,11 +799,12 @@ void AddRegionBrushes()
 	{
 		FUN_00459210(region_sides[i], &selected_brushes);
 		FUN_004671b0(world_entity->def, (brushdef_t *)region_sides[i]->def);
-		FUN_0045a220((brushdef_t *)region_sides[i]->def, true);
+		brushdef_t *rdef = (brushdef_t *)region_sides[i]->def;
+		FUN_0045a220(rdef, true);
 		if (DAT_011298b0 == 1 || DAT_011298b0 == 2)
 			SetupVertexSelection();
 		Sys_MarkMapModified();
-		((short *)region_sides[i]->def)[0x21]++;
+		((short *)rdef)[0x21]++;
 #line 574
 		map_assert1(region_sides[i]->def->owner == world_entity->def);
 		map_assert1(region_sides[i]->owner != world_entity);

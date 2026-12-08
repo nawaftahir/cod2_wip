@@ -147,7 +147,7 @@ extern int g_nUpdateBits;
 void Sys_MarkMapModified(void);
 
 // 0x004431f0 (166 B)
-void FUN_004431f0(brushdef_t *list, brushdef_t *brush)
+void FUN_004431f0(brushdef_t *brush, brushdef_t *list)
 {
 #line 85
 	assertMsg((brush->refCount >= 0), "(brush->refCount) = %i", brush->refCount);
@@ -297,10 +297,11 @@ int Undo_GetMaxMemorySize(void)
 void FUN_00443860(void)
 {
 	undo_t *undo = g_undolist;
-	g_undolist = undo->next;
+	g_undolist = g_undolist->next;
 	g_undolist->prev = NULL;
-	for (brushdef_t *brush = undo->brushlist.onext; brush != &undo->brushlist; brush = undo->brushlist.onext)
+	while (undo->brushlist.onext != &undo->brushlist)
 	{
+		brushdef_t *brush = undo->brushlist.onext;
 #line 235
 		assert(brush);
 		g_undoMemorySize -= BrushDef_MemorySize(brush);
@@ -421,7 +422,7 @@ void FUN_00443d90(brushdef_t *brush)
 		clone->ownerId = brush->owner->entityId;
 		clone->undoId = brush->undoId;
 		clone->owner = NULL;
-		FUN_004431f0(&g_lastundo->brushlist, clone);
+		FUN_004431f0(clone, &g_lastundo->brushlist);
 		brush->undoId = g_lastundo->id;
 		g_undoMemorySize += BrushDef_MemorySize(clone);
 	}
@@ -612,26 +613,27 @@ void Undo_Undo(void)
 		if (e->redoId == redo->id)
 			e->redoId = 0;
 	}
-	for (brush_t *b = active_brushes.next; b != &active_brushes; )
+	brush_t *b, *pNextBrush;
+	for (b = active_brushes.next; b != &active_brushes; b = pNextBrush)
 	{
-		brush_t *pNext = b->next;
-		brushdef_t *def = b->def;
-		if (def->undoId == undo->id)
+		pNextBrush = b->next;
+		if (b->def->undoId == undo->id)
 		{
+			brushdef_t *def = b->def;
 			def->ownerId = def->owner->entityId;
 #line 700
 			vassert((b->def->refCount >= 2), "(brushInst->def->refCount) = %i", b->def->refCount);
 			FUN_00467240(b->def);
-			FUN_004431f0(&redo->brushlist, b->def);
+			FUN_004431f0(b->def, &redo->brushlist);
 			Brush_Free(b);
 #line 705
 			assert1(def->refCount == 1);
 		}
-		b = pNext;
 	}
-	for (entityInst_t *inst = entityInsts.next; inst != &entityInsts; )
+	entityInst_t *inst, *pNextInst;
+	for (inst = entityInsts.next; inst != &entityInsts; inst = pNextInst)
 	{
-		entityInst_t *pNext = inst->next;
+		pNextInst = inst->next;
 		entity_t *entity = inst->def;
 		if (entity->undoId == undo->id)
 		{
@@ -644,16 +646,21 @@ void Undo_Undo(void)
 #line 721
 			assert1(entity->refCount == 1);
 		}
-		inst = pNext;
 	}
-	for (entity_t *entity = undo->entitylist.next; entity; entity = undo->entitylist.next)
+	for (entity_t *entity = undo->entitylist.next; entity && entity != &undo->entitylist; entity = undo->entitylist.next)
 	{
-		if (entity == &undo->entitylist)
-			break;
 #line 726
 		assert1(entity->refCount == 1);
 		g_undoMemorySize -= Entity_MemorySize(entity);
-		if (entity->entityId != world_entity->def->entityId)
+		if (entity->entityId == world_entity->def->entityId)
+		{
+			entity_t *world = world_entity->def;
+			Entity_FreeEpairs(world);
+			world_entity->def->epairs = entity->epairs;
+			entity->epairs = NULL;
+			FUN_004661f0(entity);
+		}
+		else
 		{
 			Entity_RemoveFromList(entity);
 			Entity_AddToList(entity, &entities);
@@ -669,25 +676,24 @@ void Undo_Undo(void)
 #line 749
 			assert(entity->brushes.oprev == &entity->brushes);
 		}
-		else
-		{
-			entity_t *world = world_entity->def;
-			Entity_FreeEpairs(world);
-			world_entity->def->epairs = entity->epairs;
-			entity->epairs = NULL;
-			FUN_004661f0(entity);
-		}
 	}
 	for (brushdef_t *brush = undo->brushlist.onext; brush != &undo->brushlist; brush = undo->brushlist.onext)
 	{
 		g_undoMemorySize -= BrushDef_MemorySize(brush);
 		FUN_004432a0(brush);
-		entityInst_t *inst = entityInsts.next;
-		while (inst != &entityInsts && inst->def->entityId != brush->ownerId)
-			inst = inst->next;
+		for (inst = entityInsts.next; inst != &entityInsts; inst = inst->next)
+		{
+			if (inst->def->entityId == brush->ownerId)
+			{
+				FUN_004671b0(inst->def, brush);
+				break;
+			}
+		}
 		if (inst == &entityInsts)
+		{
+			FUN_004671b0(world_entity->def, brush);
 			inst = world_entity;
-		FUN_004671b0(inst->def, brush);
+		}
 		FUN_00459210(FUN_00458440(brush, (entity_t *)inst), &selected_brushes);
 		brush->redoId = redo->id;
 	}
@@ -719,36 +725,37 @@ void Undo_Redo(void)
 		if (!g_lastundo->done)
 			Sys_Printf("WARNING: last undo not finished.\n");
 	}
+	FUN_0041e160(g_lastredo->operation);
 	undo_t *redo = g_lastredo;
-	FUN_0041e160(redo->operation);
-	if (redo->prev)
-		redo->prev->next = NULL;
+	if (g_lastredo->prev)
+		g_lastredo->prev->next = NULL;
 	else
 		g_redolist = NULL;
-	g_lastredo = redo->prev;
+	g_lastredo = g_lastredo->prev;
 	Undo_GeneralStart(redo->operation);
 	FUN_0046fbe0(1);
-	for (brush_t *b = active_brushes.next; b != &active_brushes; )
+	brush_t *b, *pNextBrush;
+	for (b = active_brushes.next; b != &active_brushes; b = pNextBrush)
 	{
-		brush_t *pNext = b->next;
+		pNextBrush = b->next;
 		brushdef_t *brushDef = b->def;
-		if (brushDef->undoId == redo->id)
+		if (brushDef->redoId == redo->id)
 		{
 #line 845
 			vassert((brushDef->refCount >= 2), "(brushDef->refCount) = %i", brushDef->refCount);
 			brushDef->ownerId = brushDef->owner->entityId;
 			FUN_00467240(brushDef);
-			FUN_004431f0(&g_lastundo->brushlist, brushDef);
+			FUN_004431f0(brushDef, &g_lastundo->brushlist);
 			g_undoMemorySize += BrushDef_MemorySize(brushDef);
 			Brush_Free(b);
 		}
-		b = pNext;
 	}
-	for (entityInst_t *inst = entityInsts.next; inst != &entityInsts; )
+	entityInst_t *inst, *pNextInst;
+	for (inst = entityInsts.next; inst != &entityInsts; inst = pNextInst)
 	{
-		entityInst_t *pNext = inst->next;
+		pNextInst = inst->next;
 		entity_t *entity = inst->def;
-		if (entity->undoId == redo->id)
+		if (entity->redoId == redo->id)
 		{
 			Entity_RemoveFromList(entity);
 			Entity_AddToList(entity, &g_lastundo->entitylist);
@@ -760,13 +767,17 @@ void Undo_Redo(void)
 			assert1(entity->refCount == 1);
 			g_undoMemorySize += Entity_MemorySize(entity);
 		}
-		inst = pNext;
 	}
-	for (entity_t *entity = redo->entitylist.next; entity; entity = redo->entitylist.next)
+	for (entity_t *entity = redo->entitylist.next; entity && entity != &redo->entitylist; entity = redo->entitylist.next)
 	{
-		if (entity == &redo->entitylist)
-			break;
-		if (entity->entityId != world_entity->def->entityId)
+		if (entity->entityId == world_entity->def->entityId)
+		{
+			entity_t *world = world_entity->def;
+			Entity_FreeEpairs(world);
+			world_entity->def->epairs = entity->epairs;
+			FUN_004661f0(entity);
+		}
+		else
 		{
 			Entity_RemoveFromList(entity);
 			Entity_AddToList(entity, &entities);
@@ -781,21 +792,20 @@ void Undo_Redo(void)
 #line 892
 			assert(entity->brushes.oprev == &entity->brushes);
 		}
-		else
-		{
-			entity_t *world = world_entity->def;
-			Entity_FreeEpairs(world);
-			world_entity->def->epairs = entity->epairs;
-			FUN_004661f0(entity);
-		}
 	}
 	for (brushdef_t *brush = redo->brushlist.onext; brush != &redo->brushlist; brush = redo->brushlist.onext)
 	{
 		FUN_004432a0(brush);
-		entityInst_t *inst = entityInsts.next;
-		while (inst != &entityInsts && inst->def->entityId != brush->ownerId)
-			inst = inst->next;
-		FUN_004671b0(inst == &entityInsts ? world_entity->def : inst->def, brush);
+		for (inst = entityInsts.next; inst != &entityInsts; inst = inst->next)
+		{
+			if (inst->def->entityId == brush->ownerId)
+			{
+				FUN_004671b0(inst->def, brush);
+				break;
+			}
+		}
+		if (inst == &entityInsts)
+			FUN_004671b0(world_entity->def, brush);
 		FUN_00459210(FUN_00458440(brush, (entity_t *)inst), &selected_brushes);
 	}
 	Undo_End();
