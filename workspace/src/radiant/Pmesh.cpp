@@ -363,7 +363,7 @@ protected:
 
 void FUN_00428e20(bool bCone, bool bBevel, bool bEndcap, bool bSquare);
 
-bool FUN_00436bc0(const float *pt, const float *nrm, const float *tri0, const float *org, const float *tri1, int mode, float *outT, float *outU, float *outV);
+bool FUN_00436bc0(const float *pt, const float *nrm, const float *tri1, const float *org, const float *tri0, int mode, float *outT, float *outU, float *outV);
 void FUN_00436690();
 void TextureAxisFromPlane(const vec3_t normal, vec3_t xv, vec3_t yv);
 bool FUN_004379f0(patchMesh_t *p, float *out);
@@ -5762,7 +5762,7 @@ void FUN_004369b0()
 }
 
 // Retail 0x00436bc0: ray/triangle test against a plane normal; mode 1 flips the triangle winding.
-bool FUN_00436bc0(const float *pt, const float *nrm, const float *tri0, const float *org, const float *tri1, int mode, float *outT, float *outU, float *outV)
+bool FUN_00436bc0(const float *pt, const float *nrm, const float *tri1, const float *org, const float *tri0, int mode, float *outT, float *outU, float *outV)
 {
     vec3_t tvec, edge1, edge2, pvec, qvec;
     float det, sign, u, v;
@@ -5918,8 +5918,8 @@ bool FUN_00436dc0(const float *origin, const float *dir, patch_t *pm, float *dis
                 a = &mesh->verts[idx + mesh->width];
                 d = &mesh->verts[idx + mesh->width + 1];
             }
-            if ((FUN_00436bc0(origin, dir, c->xyz, b->xyz, a->xyz, 0, &t, &u, &v)
-                 || FUN_00436bc0(origin, dir, b->xyz, c->xyz, a->xyz, 0, &t, &v, &u))
+            if ((FUN_00436bc0(origin, dir, a->xyz, b->xyz, c->xyz, 0, &t, &u, &v)
+                 || FUN_00436bc0(origin, dir, a->xyz, c->xyz, b->xyz, 0, &t, &v, &u))
                 && t > 2.0f)
             {
                 hit = true;
@@ -5942,8 +5942,8 @@ bool FUN_00436dc0(const float *origin, const float *dir, patch_t *pm, float *dis
                     color[3] = a->color[3] * w + b->color[3] * u + c->color[3] * v;
                 }
             }
-            if ((FUN_00436bc0(origin, dir, d->xyz, c->xyz, a->xyz, 0, &t, &u, &v)
-                 || FUN_00436bc0(origin, dir, c->xyz, d->xyz, a->xyz, 0, &t, &v, &u))
+            if ((FUN_00436bc0(origin, dir, a->xyz, c->xyz, d->xyz, 0, &t, &u, &v)
+                 || FUN_00436bc0(origin, dir, a->xyz, d->xyz, c->xyz, 0, &t, &v, &u))
                 && t > 2.0f)
             {
                 hit = true;

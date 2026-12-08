@@ -226,7 +226,7 @@ void OrientationPosToLocal(const orientation_t *or, const float *world, float *l
 void OrientationDirToLocal(const orientation_t *or, const float *world, float *local);
 bool FUN_00465d80(entity_t *ent, const char *key);
 char *ValueForKey(epair_t *&e, const char *key);
-bool FUN_00436bc0(const float *pt, const float *nrm, const float *tri0, const float *org, const float *tri1, int mode, float *outT, float *outU, float *outV);
+bool FUN_00436bc0(const float *pt, const float *nrm, const float *tri1, const float *org, const float *tri0, int mode, float *outT, float *outU, float *outV);
 bool FUN_00436dc0(const float *origin, const float *dir, patch_t *patch, float *dist, int *row, int *col, unsigned char *hitInfo, float *normal);
 faceRender_t *FUN_00458fa0(const float *origin, const float *dir, brush_t *b, float *dist, float *outNormal);
 bool FUN_0045b420(brush_t *b);
@@ -290,7 +290,7 @@ bool FUN_0046e520(const float *org, const float *dir, brush_t *brush, float *dis
     float best = 3.402823466e+38F;
     for (int i = 0; i < count; i += 3)
     {
-        if (FUN_00436bc0(lorg, ldir, verts[indices[i + 2]], verts[indices[i + 1]], verts[indices[i]], 0, &t, 0, 0) && best > t)
+        if (FUN_00436bc0(lorg, ldir, verts[indices[i]], verts[indices[i + 1]], verts[indices[i + 2]], 0, &t, 0, 0) && best > t)
         {
             if (normal)
             {
