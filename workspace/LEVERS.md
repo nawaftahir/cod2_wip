@@ -39,3 +39,6 @@ Added 12-08 late:
 - `lost` and the row count in `s`/`par` now take under a second. Never edit data/tu_map.tsv, data/functions_cod2radiant.json or tools/: write a PROPOSAL line in defer.tsv.
 - **Accessors**: `g_pParentWnd->GetCamera()->Camera().origin[0]` (inline getters, as in Q3) against direct members changes every register around it (476110: raw 82 to 99).
 - **`or [mem], imm` in ours, load / or / store in retail**: the statement starts a new block in retail, so it sits outside the `if` before it (476110).
+- **Real arrays plus vector helpers** (`dir[2]` + VectorMA2, Vec3Avg) instead of scalars: 405bb0 42% to 83%, 4061f0 53% to exact. Holes in the frame = a small local index array (`ring[4]`, `quad[2][2]`).
+- `map->SetAt(k, v)` instead of `(*map)[k] = v` (41f910). Declare the pointer inside each branch, not before the `if` (418ec0). `memset` on int arrays instead of `= {0}` (41fb20 33% to 99%).
+- **Name every point**: `const float *a = ..., *b = ..., *c = ...;` then subtract (421500: 33% to 98%); naming only one of them gave 45%.
