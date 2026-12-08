@@ -794,8 +794,7 @@ mesh_t *FUN_004267d0(patchMesh_t *p, int layer, int *x, int *y)
             drawVert_t *v = &inMesh.verts[j * p->width + i];
             const PatchControl *in = &p->ctrl[i][j];
             VectorCopy(in->xyz, v->xyz);
-            v->st[0] = in->st[layer][0];
-            v->st[1] = p->ctrl[i][j].st[layer][1];
+            Vector2Copy(in->st[layer], v->st);
             v->lightmap[0] = 0.0f;
             v->lightmap[1] = 0.0f;
             VectorCopy(in->normal, v->normal);
@@ -5373,7 +5372,8 @@ void FUN_00435c00()
         Sys_Printf("must have a single patch selected to redistribute");
         return;
     }
-    vec3_t dir = {0.0f, 0.0f, -1.0f};
+    vec3_t dir;
+    VectorSet(dir, 0.0f, 0.0f, -1.0f);
     for (int i = 0; i < g_qeglobals.d_num_move_points; i++)
     {
         vec3_t org, end;
@@ -5813,20 +5813,6 @@ float FUN_00437390(PatchControl a, PatchControl b)
 
 // Retail 0x00437400: flip every terrain quad diagonal that is longer than the other one.
 void FUN_00443f50(brushdef_t *brush);
-static float PatchControl_Distance(PatchControl a, PatchControl b)
-{
-    vec3_t d;
-    d[0] = a.xyz[0] - b.xyz[0];
-    d[0] *= d[0];
-    d[1] = a.xyz[1] - b.xyz[1];
-    d[1] *= d[1];
-    d[2] = a.xyz[2] - b.xyz[2];
-    d[2] *= d[2];
-    float lenSq = d[0] + d[1] + d[2];
-    float len = sqrt(lenSq);
-    return len;
-}
-
 void FUN_00437400()
 {
     int nFaces = 0;
@@ -5842,8 +5828,8 @@ void FUN_00437400()
         {
             for (int y = 0; y < height - 1; y++)
             {
-                float d1 = PatchControl_Distance(b->patch->def->ctrl[x][y], b->patch->def->ctrl[x + 1][y + 1]);
-                float d2 = PatchControl_Distance(b->patch->def->ctrl[x + 1][y], b->patch->def->ctrl[x][y + 1]);
+                float d1 = FUN_00437390(b->patch->def->ctrl[x][y], b->patch->def->ctrl[x + 1][y + 1]);
+                float d2 = FUN_00437390(b->patch->def->ctrl[x + 1][y], b->patch->def->ctrl[x][y + 1]);
                 if (d1 == d2)
                     continue;
                 if (b->patch->def->ctrl[x][y].flags_34 & 1)
@@ -6441,11 +6427,12 @@ bool FUN_004388b0(brush_t *pb0, brush_t *pb1)
                     for (reverse[1] = 0; reverse[1] < 2; reverse[1]++)
                     {
                         FUN_00438430(pm[1], edge[1], side[1], reverse[1], &startCol[1], &startRow[1], &colStep[1], &rowStep[1]);
+                        i = 0;
                         col[0] = startCol[0];
                         row[0] = startRow[0];
                         col[1] = startCol[1];
                         row[1] = startRow[1];
-                        for (i = 0; i < size; i++)
+                        for (; i < size; i++)
                         {
                             if (!FUN_00439620(pm[0]->ctrl[col[0]][row[0]].xyz, pm[1]->ctrl[col[1]][row[1]].xyz))
                                 goto nextEdge;
@@ -6668,13 +6655,7 @@ void FUN_00439450(patchMesh_t *p)
 
 void FUN_0042fad0(patchMesh_t *p, int amount)
 {
-    float scale = (float)amount;
-    if (p->type_10 & 0x40)
-        FUN_00426e80(p, 1, scale);
-    else
-        FUN_00426f20(p, 1, scale);
-    p->value_3834 = scale;
-    p->flag_382f = 1;
+    FUN_004270a0(p, 1, (float)amount);
     if (DAT_01128d90 == 1)
     {
         if (p->cache_3824)
