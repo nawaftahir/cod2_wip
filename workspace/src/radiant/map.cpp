@@ -508,8 +508,7 @@ int FUN_00468260(const char *filename, entity_t *entList)
 	free(buf);
 	return count;
 }
-struct mapTex_t { unsigned char pad00[8]; unsigned char field08; unsigned char pad09[0x1b]; mapTex_t *next; };
-extern mapTex_t *dword_01244d70;
+void Texture_ClearInUse(void);
 extern int dword_011298d4;
 bool FUN_0046b550(void);
 void FUN_00468100(void);
@@ -537,11 +536,15 @@ static inline void Map_VectorClear(float *v)
 	v[2] = 0.0f;
 }
 
+void Sys_BeginWait(void);
+void Sys_EndWait(void);
+void Sys_SetTitle(char *text);
+
 void Map_LoadFile(const char *filename)
 {
 	char temp[1024];
 	float origin[3];
-	DAT_01129e28 = SetCursor(LoadCursor(NULL, IDC_WAIT));
+	Sys_BeginWait();
 	FUN_00467e60();
 	FUN_0046fbe0(true);
 	ConvertDOSToUnixName(temp, filename);
@@ -549,8 +552,7 @@ void Map_LoadFile(const char *filename)
 #line 278
 	map_assert1_txt(!FUN_0046b550(), "!Map_EditingPrefab()");
 	FUN_00468100();
-	for (mapTex_t *p = dword_01244d70; p; p = p->next)
-		p->field08 = 0;
+	Texture_ClearInUse();
 	dword_011298d4 = 0;
 	strcpy(currentmap, filename);
 	DAT_010bcd30 = FUN_00468260(filename, &entities);
@@ -614,13 +616,9 @@ void Map_LoadFile(const char *filename)
 	Map_RemoveRegion();
 	FUN_00441600();
 	DAT_010a4908 = 0;
-	SetWindowText(dword_010bcd54, temp);
+	Sys_SetTitle(temp);
 	FUN_00467e30();
-	if (DAT_01129e28)
-	{
-		SetCursor(DAT_01129e28);
-		DAT_01129e28 = NULL;
-	}
+	Sys_EndWait();
 	brush_t *b;
 	for (b = selected_brushes.next; b != &selected_brushes; b = b->next)
 		FUN_0045e0b0((brushdef_t *)b->def);

@@ -44,8 +44,8 @@ void FUN_004692a0();
 void FUN_00469350();
 void FUN_0046dc40();
 void FUN_004745d0();
-void FUN_0046b070(struct brush_t *brush);
 }
+void FUN_0046b070(struct brush_t *brush);
 void FUN_0046dfc0();
 void FUN_00471dd0();
 void FUN_00471670();

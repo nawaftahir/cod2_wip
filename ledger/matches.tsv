@@ -1976,6 +1976,7 @@ addr	size	source	symbol	name	tag
 0x004681b0	27	src/radiant/map.cpp	?FUN_004681b0@@YAPAUentity_t@@XZ	FUN_004681b0	UNNAMED
 0x004681d0	134	src/radiant/map.cpp	?FUN_004681d0@@YAHPAPBD@Z	FUN_004681d0	UNNAMED
 0x00468260	373	src/radiant/map.cpp	?FUN_00468260@@YAHPBDPAUentity_t@@@Z	FUN_00468260	SUPPORTED
+0x004683e0	1320	src/radiant/map.cpp	?Map_LoadFile@@YAXPBD@Z	Map_LoadFile	SUPPORTED
 0x00468910	1022	src/radiant/map.cpp	?FUN_00468910@@YAXPBD_N@Z	FUN_00468910	UNNAMED
 0x00468d10	238	src/radiant/map.cpp	?Map_New@@YAXXZ	Map_New	SUPPORTED
 0x00468e00	705	src/radiant/map.cpp	?AddRegionBrushes@@YAXXZ	AddRegionBrushes	SUPPORTED
