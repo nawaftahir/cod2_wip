@@ -567,7 +567,7 @@ void Patch_MeshNormals(patchMesh_t *in)
     }
 }
 
-bool FUN_00425d10(patchMesh_t *p, int outY[3], int outX[3])
+bool FUN_00425d10(patchMesh_t *p, int outX[3], int outY[3])
 {
     struct CornerPt
     {
@@ -589,11 +589,12 @@ bool FUN_00425d10(patchMesh_t *p, int outY[3], int outX[3])
 
     for (unsigned int i = 0; i < 8; i++)
     {
-        for (int j = 0; j < 3; j++)
-        {
-            outX[j] = tris[i][j].x;
-            outY[j] = tris[i][j].y;
-        }
+        outX[0] = tris[i][0].x;
+        outY[0] = tris[i][0].y;
+        outX[1] = tris[i][1].x;
+        outY[1] = tris[i][1].y;
+        outX[2] = tris[i][2].x;
+        outY[2] = tris[i][2].y;
         vec3_t d1, d2, normal;
         VectorSubtract(p->ctrl[outX[0]][outY[0]].xyz, p->ctrl[outX[1]][outY[1]].xyz, d1);
         VectorSubtract(p->ctrl[outX[2]][outY[2]].xyz, p->ctrl[outX[1]][outY[1]].xyz, d2);
@@ -6046,7 +6047,7 @@ bool FUN_004379f0(patchMesh_t *p, float *out)
 
     if (!FUN_00425f40(p, &plane))
         return false;
-    if (!FUN_00425d10(p, iy, ix))
+    if (!FUN_00425d10(p, ix, iy))
         return false;
     TextureAxisFromPlane(plane.normal, xv, yv);
     for (int k = 0; k < 3; k++)
