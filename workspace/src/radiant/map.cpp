@@ -1337,14 +1337,13 @@ void FUN_004699b0(const char **data, int version)
 	for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
 	{
 		FUN_004559f0((brushdef_t *)b->def, true, true);
-		entity_t *ent = b->owner->def;
-		if (!FUN_00465e10(ent, "classname", "worldspawn"))
+		if (!FUN_00465e10(b->owner->def, "classname", "worldspawn"))
 		{
-			const char *target = ValueForKey(ent->epairs, "target");
-			const char *targetname = ValueForKey(ent->epairs, "targetname");
+			const char *target = ValueForKey(b->owner->def->epairs, "target");
+			const char *targetname = ValueForKey(b->owner->def->epairs, "targetname");
 			if (!strcmp(target, targetname))
 			{
-				FUN_00465ce0(ent, "targetname");
+				FUN_00465ce0(b->owner->def, "targetname");
 				FUN_00465ce0(b->owner->def, "target");
 			}
 		}
