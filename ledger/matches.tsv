@@ -1920,6 +1920,7 @@ addr	size	source	symbol	name	tag
 0x004608a0	309	src/radiant/drag.cpp	?AxializeVector@@YAXPAM@Z	AxializeVector	SUPPORTED
 0x004609e0	1523	src/radiant/drag.cpp	?Drag_Setup@@YAXHHHPBM000@Z	Drag_Setup	SUPPORTED
 0x00460fe0	2516	src/radiant/drag.cpp	?Drag_Begin@@YAXHHHPBM000P6AXHHHHPAM@Z@Z	Drag_Begin	SUPPORTED
+0x004619c0	2592	src/radiant/drag.cpp	?MoveSelection@@YAXQAM@Z	MoveSelection	SUPPORTED
 0x00462b10	175	src/radiant/drag.cpp	?Resize@?$idList@H@@QAEXH@Z	idList<int>::Resize	SUPPORTED
 0x00462bc0	46	src/radiant/drag.cpp	?Find@?$idList@H@@QAEPAHABHPAH@Z	idList<int>::Find	SUPPORTED
 0x00462bf0	201	src/radiant/drag.cpp	?RemoveIndex@?$idList@H@@QAE_NH@Z	idList<int>::RemoveIndex	SUPPORTED
@@ -2136,6 +2137,7 @@ addr	size	source	symbol	name	tag
 0x00470ce0	65	src/radiant/select.cpp	?FUN_00470ce0@@YAXPAM0_NHM1@Z	FUN_00470ce0	UNNAMED
 0x00470d30	78	src/radiant/select.cpp	?FUN_00470d30@@YAXH@Z	FUN_00470d30	SUPPORTED
 0x00470d80	359	src/radiant/select.cpp	?FUN_00470d80@@YAXMMM@Z	FUN_00470d80	UNNAMED
+0x00470ef0	248	src/radiant/select.cpp	?FUN_00470ef0@@YAXHM_N0@Z	FUN_00470ef0	UNNAMED
 0x00470ff0	358	src/radiant/select.cpp	?FUN_00470ff0@@YAXXZ	FUN_00470ff0	SUPPORTED
 0x00471160	263	src/radiant/select.cpp	?FUN_00471160@@YAXPAM0_N@Z	FUN_00471160	SUPPORTED
 0x00471270	358	src/radiant/select.cpp	?FUN_00471270@@YAXXZ	FUN_00471270	SUPPORTED
