@@ -1568,22 +1568,13 @@ void FUN_0044c620(int left, int top, int right, int bottom, float *out)
         xy->FUN_0044c5c0(x1, y1, origin[2], dir);
         xy->FUN_0044c5c0(x1, y0, origin[3], dir);
     }
-    VectorSubtract(origin[0], origin[3], edge);
-    Vec3Cross(edge, dir, planes[0].normal);
-    planes[0].dist = DotProduct(origin[0], planes[0].normal);
-    planes[0].type = -1;
-    VectorSubtract(origin[1], origin[0], edge);
-    Vec3Cross(edge, dir, planes[1].normal);
-    planes[1].dist = DotProduct(origin[1], planes[1].normal);
-    planes[1].type = -1;
-    VectorSubtract(origin[2], origin[1], edge);
-    Vec3Cross(edge, dir, planes[2].normal);
-    planes[2].dist = DotProduct(origin[2], planes[2].normal);
-    planes[2].type = -1;
-    VectorSubtract(origin[3], origin[2], edge);
-    Vec3Cross(edge, dir, planes[3].normal);
-    planes[3].dist = DotProduct(origin[3], planes[3].normal);
-    planes[3].type = -1;
+    for (int i = 0; i < 4; i++)
+    {
+        VectorSubtract(origin[i], origin[(i + 3) & 3], edge);
+        Vec3Cross(edge, dir, planes[i].normal);
+        planes[i].dist = DotProduct(origin[i], planes[i].normal);
+        planes[i].type = -1;
+    }
 }
 
 // 0x0044c8a0: Q3Radiant CXYWnd::XY_MouseDown plus the CoD2 alt-click move/clone paths.
@@ -2107,8 +2098,8 @@ void CXYWnd::XY_DrawGrid()
         return;
 
     VectorClear(right);
-    VectorClear(up);
     right[nDim2] = -1.0f / m_fScale;
+    VectorClear(up);
     up[nDim1] = -1.0f / m_fScale;
     pos[nDim2] = h + m_vOrigin[nDim2] - 1.0f / m_fScale;
     pos[nDim3] = 0;
@@ -2121,8 +2112,8 @@ void CXYWnd::XY_DrawGrid()
     }
 
     VectorClear(right);
-    VectorClear(up);
     right[nDim1] = 1.0f / m_fScale;
+    VectorClear(up);
     up[nDim2] = -1.0f / m_fScale;
     pos[nDim1] = m_vOrigin[nDim1] - w + 1.0f / m_fScale;
     pos[nDim3] = 0;
@@ -2134,13 +2125,13 @@ void CXYWnd::XY_DrawGrid()
         re.DrawText(text, dword_011298c4, pos2, right, up, g_colors[8]);
     }
 
-    const char *name = "XY Top";
-    if (m_nViewType != XY)
-    {
+    const char *name;
+    if (m_nViewType == XY)
+        name = "XY Top";
+    else if (m_nViewType == XZ)
         name = "XZ Front";
-        if (m_nViewType != XZ)
-            name = "YZ Side";
-    }
+    else
+        name = "YZ Side";
     pos[nDim1] = m_vOrigin[nDim1] - w + 35.0f / m_fScale;
     pos[nDim2] = h + m_vOrigin[nDim2] - 20.0f / m_fScale;
     FUN_0040c590(m_fScale, m_nWidth, m_nHeight, nDim1, nDim2, nDim3, pos, pos2);
@@ -2234,6 +2225,12 @@ void CXYWnd::DrawRotateIcon()
     float pointColor[4] = {1.0f, 0.2f, 1.0f, 1.0f};
     vec3_t c, a, b;
     unsigned color;
+    float xyzw[4][4];
+    float normal[4][3];
+    float st[4][2];
+    unsigned char colors[4][4];
+    unsigned short indices[6];
+    vec3_t p;
     GfxPointVertex point;
 
     if (m_nViewType == XY)
@@ -2261,58 +2258,45 @@ void CXYWnd::DrawRotateIcon()
         VectorSet(b, 4.0f, 0.0f, 0.0f);
     }
     re.ColorToBytes(fillColor, &color);
-    {
-        float xyzw[4][4];
-        float normal[4][3];
-        float st[4][2];
-        unsigned char colors[4][4];
-        unsigned short indices[6];
-        vec3_t p;
-
-        VectorSubtract(c, b, p);
-        VectorSubtract(p, a, p);
-        VectorCopy(p, xyzw[0]);
-        xyzw[0][3] = 1.0f;
-        VectorSet(normal[0], 0.0f, 0.0f, 1.0f);
-        st[0][0] = 0.0f;
-        st[0][1] = 0.0f;
-        *(unsigned *)colors[0] = color;
-
-        VectorAdd(c, b, p);
-        VectorSubtract(p, a, p);
-        VectorCopy(p, xyzw[1]);
-        xyzw[1][3] = 1.0f;
-        VectorSet(normal[1], 0.0f, 0.0f, 1.0f);
-        st[1][0] = 0.0f;
-        st[1][1] = 0.0f;
-        *(unsigned *)colors[1] = color;
-
-        VectorAdd(c, b, p);
-        VectorAdd(p, a, p);
-        VectorCopy(p, xyzw[2]);
-        xyzw[2][3] = 1.0f;
-        VectorSet(normal[2], 0.0f, 0.0f, 1.0f);
-        st[2][0] = 0.0f;
-        st[2][1] = 0.0f;
-        *(unsigned *)colors[2] = color;
-
-        VectorSubtract(c, b, p);
-        VectorAdd(p, a, p);
-        VectorCopy(p, xyzw[3]);
-        xyzw[3][3] = 1.0f;
-        VectorSet(normal[3], 0.0f, 0.0f, 1.0f);
-        st[3][0] = 0.0f;
-        st[3][1] = 0.0f;
-        *(unsigned *)colors[3] = color;
-
-        indices[0] = 1;
-        indices[1] = 0;
-        indices[2] = 2;
-        indices[3] = 2;
-        indices[4] = 0;
-        indices[5] = 3;
-        re.DrawTris(dword_011298c8, 3, 6, indices, 4, xyzw, normal, (const unsigned int *)colors, st);
-    }
+    VectorSubtract(c, b, p);
+    VectorSubtract(p, a, p);
+    VectorCopy(p, xyzw[0]);
+    xyzw[0][3] = 1.0f;
+    VectorSet(normal[0], 0.0f, 0.0f, 1.0f);
+    st[0][0] = 0.0f;
+    st[0][1] = 0.0f;
+    *(unsigned *)colors[0] = color;
+    VectorAdd(c, b, p);
+    VectorSubtract(p, a, p);
+    VectorCopy(p, xyzw[1]);
+    xyzw[1][3] = 1.0f;
+    VectorSet(normal[1], 0.0f, 0.0f, 1.0f);
+    st[1][0] = 0.0f;
+    st[1][1] = 0.0f;
+    *(unsigned *)colors[1] = color;
+    VectorAdd(c, b, p);
+    VectorAdd(p, a, p);
+    VectorCopy(p, xyzw[2]);
+    xyzw[2][3] = 1.0f;
+    VectorSet(normal[2], 0.0f, 0.0f, 1.0f);
+    st[2][0] = 0.0f;
+    st[2][1] = 0.0f;
+    *(unsigned *)colors[2] = color;
+    VectorSubtract(c, b, p);
+    VectorAdd(p, a, p);
+    VectorCopy(p, xyzw[3]);
+    xyzw[3][3] = 1.0f;
+    VectorSet(normal[3], 0.0f, 0.0f, 1.0f);
+    st[3][0] = 0.0f;
+    st[3][1] = 0.0f;
+    *(unsigned *)colors[3] = color;
+    indices[0] = 1;
+    indices[1] = 0;
+    indices[2] = 2;
+    indices[3] = 2;
+    indices[4] = 0;
+    indices[5] = 3;
+    re.DrawTris(dword_011298c8, 3, 6, indices, 4, xyzw, normal, (const unsigned int *)colors, st);
     VectorCopy(c, point.xyz);
     re.ColorToBytes(pointColor, point.color);
     re.DrawPoints(1, 1, &point);
@@ -2332,27 +2316,26 @@ void CXYWnd::DrawCameraIcon()
         d1 = 0;
         d2 = 1;
         cam = reinterpret_cast<CMainFrameCamProjection *>(g_pParentWnd)->m_pCamWnd;
-        a = cam->m_Camera.angles[1];
+        a = (cam->m_Camera.angles[1] + 45.0f) * 0.017453292f;
     }
     else if (m_nViewType == YZ)
     {
         d1 = 1;
         d2 = 2;
         cam = reinterpret_cast<CMainFrameCamProjection *>(g_pParentWnd)->m_pCamWnd;
-        a = cam->m_Camera.angles[0];
+        a = (cam->m_Camera.angles[0] + 45.0f) * 0.017453292f;
     }
     else
     {
         d1 = 0;
         d2 = 2;
         cam = reinterpret_cast<CMainFrameCamProjection *>(g_pParentWnd)->m_pCamWnd;
-        a = cam->m_Camera.angles[0];
+        a = (cam->m_Camera.angles[0] + 45.0f) * 0.017453292f;
     }
-    float rad = (a + 45.0f) * 0.017453292f;
     VectorCopy(cam->m_Camera.origin, org);
     org[3 - d1 - d2] = 131072.0f;
     float s, cs;
-    FastSinCos(rad, &s, &cs);
+    FastSinCos(a, &s, &cs);
 
     VectorCopy(org, verts[0].xyz);
     verts[0].xyz[d1] -= 16.0f;
@@ -2370,15 +2353,13 @@ void CXYWnd::DrawCameraIcon()
     VectorCopy(verts[7].xyz, verts[8].xyz);
     VectorCopy(verts[3].xyz, verts[9].xyz);
 
-    float cs48 = cs * 48.0f;
-    float sn48 = s * 48.0f;
     VectorCopy(org, verts[10].xyz);
-    verts[10].xyz[d1] += cs48;
-    verts[10].xyz[d2] += sn48;
+    verts[10].xyz[d1] += cs * 48.0f;
+    verts[10].xyz[d2] += s * 48.0f;
     VectorCopy(org, verts[11].xyz);
     VectorCopy(org, verts[12].xyz);
-    verts[12].xyz[d1] += sn48;
-    verts[12].xyz[d2] -= cs48;
+    verts[12].xyz[d1] += s * 48.0f;
+    verts[12].xyz[d2] -= cs * 48.0f;
     VectorCopy(org, verts[13].xyz);
 
     re.ColorToBytes(color_0053dc94, &color);
@@ -3077,6 +3058,7 @@ void CXYWnd::PaintSizeInfo(int nDim1, int nDim2, float vMinBounds[3], float vMax
 {
     GfxPointVertex verts[12];
     unsigned color;
+    const float *textPos;
     vec3_t pos, up, right, pos2, vSize;
 
     int nDim3 = 3 - nDim1 - nDim2;
@@ -3091,12 +3073,14 @@ void CXYWnd::PaintSizeInfo(int nDim1, int nDim2, float vMinBounds[3], float vMax
     verts[1].xyz[nDim2] = vMinBounds[nDim2] - 10.0f / m_fScale;
     verts[1].xyz[nDim3] = 131072.0f;
     *(unsigned *)verts[1].color = color;
-    verts[2] = verts[1];
+    VectorCopy(verts[1].xyz, verts[2].xyz);
+    *(unsigned *)verts[2].color = *(unsigned *)verts[1].color;
     verts[3].xyz[nDim1] = vMaxBounds[nDim1];
     verts[3].xyz[nDim2] = vMinBounds[nDim2] - 10.0f / m_fScale;
     verts[3].xyz[nDim3] = 131072.0f;
     *(unsigned *)verts[3].color = color;
-    verts[4] = verts[3];
+    VectorCopy(verts[3].xyz, verts[4].xyz);
+    *(unsigned *)verts[4].color = *(unsigned *)verts[3].color;
     verts[5].xyz[nDim1] = vMaxBounds[nDim1];
     verts[5].xyz[nDim2] = vMinBounds[nDim2] - 6.0f / m_fScale;
     verts[5].xyz[nDim3] = 131072.0f;
@@ -3109,12 +3093,14 @@ void CXYWnd::PaintSizeInfo(int nDim1, int nDim2, float vMinBounds[3], float vMax
     verts[7].xyz[nDim2] = vMinBounds[nDim2];
     verts[7].xyz[nDim3] = 131072.0f;
     *(unsigned *)verts[7].color = color;
-    verts[8] = verts[7];
+    VectorCopy(verts[7].xyz, verts[8].xyz);
+    *(unsigned *)verts[8].color = *(unsigned *)verts[7].color;
     verts[9].xyz[nDim1] = vMaxBounds[nDim1] + 10.0f / m_fScale;
     verts[9].xyz[nDim2] = vMaxBounds[nDim2];
     verts[9].xyz[nDim3] = 131072.0f;
     *(unsigned *)verts[9].color = color;
-    verts[10] = verts[9];
+    VectorCopy(verts[9].xyz, verts[10].xyz);
+    *(unsigned *)verts[10].color = *(unsigned *)verts[9].color;
     verts[11].xyz[nDim1] = vMaxBounds[nDim1] + 6.0f / m_fScale;
     verts[11].xyz[nDim2] = vMaxBounds[nDim2];
     verts[11].xyz[nDim3] = 131072.0f;
@@ -3132,19 +3118,22 @@ void CXYWnd::PaintSizeInfo(int nDim1, int nDim2, float vMinBounds[3], float vMax
     pos[nDim2] = vMinBounds[nDim2] - 24.0f / m_fScale;
     pos[nDim3] = 131072.0f;
     g_strDim.Format(g_pDimStrings[nDim1], vSize[nDim1]);
-    re.DrawText(g_strDim, dword_011298c4, FUN_0040c590(m_fScale, m_nWidth, m_nHeight, nDim1, nDim2, nDim3, pos, pos2), right, up, g_colors[20]);
+    textPos = FUN_0040c590(m_fScale, m_nWidth, m_nHeight, nDim1, nDim2, nDim3, pos, pos2);
+    re.DrawText(g_strDim, dword_011298c4, textPos, right, up, g_colors[20]);
 
     pos[nDim1] = vMaxBounds[nDim1] + 16.0f / m_fScale;
     pos[nDim2] = (vMinBounds[nDim2] + vMaxBounds[nDim2]) * 0.5f;
     pos[nDim3] = 131072.0f;
     g_strDim.Format(g_pDimStrings[nDim2], vSize[nDim2]);
-    re.DrawText(g_strDim, dword_011298c4, FUN_0040c590(m_fScale, m_nWidth, m_nHeight, nDim1, nDim2, nDim3, pos, pos2), right, up, g_colors[20]);
+    textPos = FUN_0040c590(m_fScale, m_nWidth, m_nHeight, nDim1, nDim2, nDim3, pos, pos2);
+    re.DrawText(g_strDim, dword_011298c4, textPos, right, up, g_colors[20]);
 
     pos[nDim1] = vMinBounds[nDim1] + 4.0f / m_fScale;
     pos[nDim2] = vMaxBounds[nDim2] + 8.0f / m_fScale;
     pos[nDim3] = 131072.0f;
     g_strDim.Format(g_pOrgStrings[0], vMinBounds[nDim1], vMaxBounds[nDim2]);
-    re.DrawText(g_strDim, dword_011298c4, FUN_0040c590(m_fScale, m_nWidth, m_nHeight, nDim1, nDim2, nDim3, pos, pos2), right, up, g_colors[20]);
+    textPos = FUN_0040c590(m_fScale, m_nWidth, m_nHeight, nDim1, nDim2, nDim3, pos, pos2);
+    re.DrawText(g_strDim, dword_011298c4, textPos, right, up, g_colors[20]);
 }
 
 // 0x00451230: circle of lines around a light, in the plane the view shows
@@ -3375,7 +3364,9 @@ void OrientationPlaneToLocal(const orientation_t *orient, const float *plane, fl
 // 0x00451eb0: the two view-axis planes in editor space, for culling brushes
 void CXYWnd::FUN_00451eb0()
 {
-    float planes[2][4] = {};
+    vec4_t planes[2];
+    Vector4Clear(planes[0]);
+    Vector4Clear(planes[1]);
     planes[0][field_a4] = 1.0f;
     planes[1][field_a8] = 1.0f;
     for (int i = 0; i < 2; i++)
