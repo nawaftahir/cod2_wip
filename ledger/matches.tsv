@@ -2104,6 +2104,7 @@ addr	size	source	symbol	name	tag
 0x00472bd0	1055	src/radiant/select.cpp	?FUN_00472bd0@@YAXH@Z	FUN_00472bd0	SUPPORTED
 0x00472ff0	1012	src/radiant/select.cpp	?FUN_00472ff0@@YAXHH@Z	FUN_00472ff0	SUPPORTED
 0x004733f0	1054	src/radiant/select.cpp	?FUN_004733f0@@YAXH@Z	FUN_004733f0	UNNAMED
+0x00473810	301	src/radiant/select.cpp	?FindReplaceTexture_Brush@@YA_NPAUbrush_t@@_NPBD21@Z	FindReplaceTexture_Brush	SUPPORTED
 0x00473940	136	src/radiant/select.cpp	?FindReplaceTextures@@YA_NPBD0_N11@Z	FindReplaceTextures	SUPPORTED
 0x004739d0	658	src/radiant/select.cpp	?FUN_004739d0@@YAHPAUbrush_t@@PBD@Z	FUN_004739d0	UNNAMED
 0x00473c70	725	src/radiant/select.cpp	?FUN_00473c70@@YAXH@Z	FUN_00473c70	UNNAMED

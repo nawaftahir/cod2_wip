@@ -221,7 +221,6 @@
 0x0045ebf0	bulk-d7	2026-11-22	FUN_45ebf0: bulk draft: 94%, sizes 877/877, first diff +0xa9 || l19 (claude-f): 94% first diff +0xa9 (fstp ang scheduled before the lea setup in ours). Also retail dot terms: x term is vecs*mins, y/z terms mins*vecs; axis alias pointers for vecs[0]/vecs[1] did not change it.
 0x0045f240	bulk-d7	2026-11-22	FUN_45f240: bulk draft: 40%, sizes 251/251, first diff +0x5
 0x0045f340	bulk-d7	2026-11-22	FUN_45f340: bulk draft: 30%, sizes 882/855, first diff +0x5. Body kept in workspace/drafts/brush_45f340.cpp: compiled in, it flips matched entity.cpp 0x004656b0, 0x00465780, 0x00467510 (LTCG).
-0x00473810	bulk-d7	2026-11-22	FUN_473810: bulk draft: 39%, sizes 314/301, first diff +0x12
 0x00474230	claude-e12	2026-11-24	FUN_00474230 (fit texture to tiles, undo): 78%, 784/782, first diff +0x23 (arg-load order of the float args). hoisted selCount and d local applied; 2 extra bytes from an ebx hoist of the faces pointer that retail does not have l34c: inline &def->faces[index] as call arg (no face_t* local): no change, ebx hoist stays.
 0x00475150	bulk-d7	2026-11-22	FUN_475150: not drafted (21 B): inline CDWordArray member, no caller identified
 0x00499890	lane-d	2026-11-24	idVec3_t::operator==: bulk draft: 26%, sizes 100/152, first diff +0x0; retail uses LTCG register args (esi/edi)
