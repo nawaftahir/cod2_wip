@@ -2244,24 +2244,23 @@ void CXYWnd::DrawRotateIcon()
         c[0] = 131072.0f;
         c[1] = g_vRotateOrigin[1];
         c[2] = g_vRotateOrigin[2];
-        VectorSet(a, 0.0f, 0.0f, 4.0f);
         VectorSet(b, 0.0f, 4.0f, 0.0f);
+        VectorSet(a, 0.0f, 0.0f, 4.0f);
     }
     else
     {
         c[0] = g_vRotateOrigin[0];
         c[1] = 131072.0f;
         c[2] = g_vRotateOrigin[2];
-        VectorSet(a, 0.0f, 0.0f, 4.0f);
         VectorSet(b, 4.0f, 0.0f, 0.0f);
+        VectorSet(a, 0.0f, 0.0f, 4.0f);
     }
     re.ColorToBytes(fillColor, &color);
     {
         vec3_t p;
         VectorSubtract(c, b, p);
         VectorSubtract(p, a, p);
-        VectorCopy(p, xyzw[0]);
-        xyzw[0][3] = 1.0f;
+        Vector4Set(xyzw[0], p[0], p[1], p[2], 1.0f);
     }
     VectorSet(normal[0], 0.0f, 0.0f, 1.0f);
     st[0][0] = 0.0f;
@@ -2271,8 +2270,7 @@ void CXYWnd::DrawRotateIcon()
         vec3_t p;
         VectorAdd(c, b, p);
         VectorSubtract(p, a, p);
-        VectorCopy(p, xyzw[1]);
-        xyzw[1][3] = 1.0f;
+        Vector4Set(xyzw[1], p[0], p[1], p[2], 1.0f);
     }
     VectorSet(normal[1], 0.0f, 0.0f, 1.0f);
     st[1][0] = 0.0f;
@@ -2282,8 +2280,7 @@ void CXYWnd::DrawRotateIcon()
         vec3_t p;
         VectorAdd(c, b, p);
         VectorAdd(p, a, p);
-        VectorCopy(p, xyzw[2]);
-        xyzw[2][3] = 1.0f;
+        Vector4Set(xyzw[2], p[0], p[1], p[2], 1.0f);
     }
     VectorSet(normal[2], 0.0f, 0.0f, 1.0f);
     st[2][0] = 0.0f;
@@ -2293,8 +2290,7 @@ void CXYWnd::DrawRotateIcon()
         vec3_t p;
         VectorSubtract(c, b, p);
         VectorAdd(p, a, p);
-        VectorCopy(p, xyzw[3]);
-        xyzw[3][3] = 1.0f;
+        Vector4Set(xyzw[3], p[0], p[1], p[2], 1.0f);
     }
     VectorSet(normal[3], 0.0f, 0.0f, 1.0f);
     st[3][0] = 0.0f;

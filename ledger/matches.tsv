@@ -1672,6 +1672,7 @@ addr	size	source	symbol	name	tag
 0x0044d0c0	607	src/radiant/XYWnd.cpp	?NewBrushDrag@CXYWnd@@IAEXHH@Z	CXYWnd::NewBrushDrag	SUPPORTED
 0x0044d320	1210	src/radiant/XYWnd.cpp	?XY_MouseMoved@CXYWnd@@IAEXHHH@Z	CXYWnd::XY_MouseMoved	SUPPORTED
 0x0044e4b0	1632	src/radiant/XYWnd.cpp	?XY_DrawBlockGrid@CXYWnd@@IAEXXZ	CXYWnd::XY_DrawBlockGrid	SUPPORTED
+0x0044eb10	903	src/radiant/XYWnd.cpp	?DrawRotateIcon@CXYWnd@@IAEXXZ	CXYWnd::DrawRotateIcon	SUPPORTED
 0x0044f1a0	906	src/radiant/XYWnd.cpp	?DrawZIcon@CXYWnd@@IAEXXZ	CXYWnd::DrawZIcon	SUPPORTED
 0x0044f530	42	src/radiant/XYWnd.cpp	?FUN_0044f530@brushdef_t@@QAE_NH@Z	brushdef_t::FUN_0044f530	UNNAMED
 0x0044f560	42	src/radiant/XYWnd.cpp	?FUN_0044f560@brushdef_t@@QAE_NH@Z	brushdef_t::FUN_0044f560	UNNAMED
