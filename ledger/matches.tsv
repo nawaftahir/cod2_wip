@@ -242,6 +242,7 @@ addr	size	source	symbol	name	tag
 0x00409f80	1	src/radiant/dlgcamera.cpp	?FUN_00409f80@CDlgCamera@@IAEXXZ	FUN_00409f80	UNNAMED
 0x00409f90	1044	src/radiant/dlgcamera.cpp	?setupFromCamera@CDlgCamera@@QAEXXZ	CDlgCamera::setupFromCamera	SUPPORTED
 0x0040a3b0	21	src/radiant/dlgcamera.cpp	?OnInitDialog@CDlgCamera@@MAEHXZ	CDlgCamera::OnInitDialog	SUPPORTED
+0x0040a3d0	152	src/radiant/dlgcamera.cpp	?FUN_0040a3d0@@YAXXZ	FUN_0040a3d0	UNNAMED
 0x0040a470	72	src/radiant/dlgcamera.cpp	?OnDestroy@CDlgCamera@@IAEXXZ	CDlgCamera::OnDestroy	SUPPORTED
 0x0040a4c0	102	src/radiant/dlgcamera.cpp	?OnApply@CDlgCamera@@IAEXXZ	CDlgCamera::OnApply	SUPPORTED
 0x0040a790	250	src/radiant/dlgcamera.cpp	?OnFileOpen@CDlgCamera@@IAEXXZ	CDlgCamera::OnFileOpen	SUPPORTED
@@ -517,6 +518,7 @@ addr	size	source	symbol	name	tag
 0x004131a0	48	src/radiant/MainFrm.cpp	?OnTimer@CMainFrame@@QAEXI@Z	CMainFrame::OnTimer	SUPPORTED
 0x004131d0	63	src/radiant/MainFrm.cpp	?FUN_004131d0@@YA_NPBDPAUHWND__@@@Z	FUN_004131d0	UNNAMED
 0x00413210	50	src/radiant/MainFrm.cpp	?FUN_00413210@@YAXPAUHWND__@@PBD@Z	FUN_00413210	UNNAMED
+0x00413250	1336	src/radiant/MainFrm.cpp	?OnDestroy@CMainFrame@@QAEXXZ	CMainFrame::OnDestroy	SUPPORTED
 0x00413790	56	src/radiant/MainFrm.cpp	?OnClose@CMainFrame@@QAEXXZ	CMainFrame::OnClose	SUPPORTED
 0x004137d0	228	src/radiant/MainFrm.cpp	?FUN_004137d0@@YGXPAVCMainFrame@@I@Z	FUN_004137d0	UNNAMED
 0x004138c0	37	src/radiant/MainFrm.cpp	?FUN_004138c0@@YA_NH@Z	FUN_004138c0	UNNAMED

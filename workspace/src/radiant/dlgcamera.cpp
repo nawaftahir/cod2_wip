@@ -311,7 +311,7 @@ void FUN_0040a3d0()
 		FUN_0041b190(dword_01233488);
 	else if (old == 0xa)
 		FUN_0042beb0();
-	DAT_011298b4 = 0;
+	g_qeglobals.selectObject = NULL;
 	g_splineList->stopEdit();
 	g_nUpdateBits = -1;
 }

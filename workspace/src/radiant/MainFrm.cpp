@@ -136,7 +136,9 @@ void FUN_004661f0(entity_t *e);
 // g_qeglobals at 0x10bcd14: field_20 = 0x10bcd34, mru menu = 0x11295fc, saved info = 0x1129600
 struct qeglobals_t
 {
-  unsigned char pad0[0x20];
+  unsigned char pad0[0x18];
+  int d_gridsize;
+  unsigned char pad1c[0x20 - 0x1c];
   entity_t *field_20;
   unsigned char pad24[0x3c - 0x24];
   HINSTANCE d_hInstance;
@@ -1899,11 +1901,11 @@ void CMainFrame::FUN_00415a10(UINT nID)
   case 0x811c: shift = 6; break;
   case 0x811d: shift = 7; break;
   case 0x811e: shift = 8; break;
-  default: shift = DAT_010bcd2c; break;
+  default: shift = g_qeglobals.d_gridsize; break;
   }
-  DAT_010bcd2c = 1 << shift;
+  g_qeglobals.d_gridsize = 1 << shift;
   if (PF(0x228))
-    DAT_0112988c = DAT_010bcd2c;
+    DAT_0112988c = g_qeglobals.d_gridsize;
   FUN_00419560();
   ::CheckMenuItem(hMenu, nID, MF_BYCOMMAND | MF_CHECKED);
   dword_0123348c |= 0xa;
