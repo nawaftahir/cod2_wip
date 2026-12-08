@@ -416,12 +416,13 @@ void Face_MakePlane(face_t *f)
     f->plane.dist = DotProduct(f->planepts[1], f->plane.normal);
 }
 
-void FUN_00454b70(float st[2][3][2], const face_t *f)
+void FUN_00454b70(const face_t *f, float st[2][3][2])
 {
     for (int i = 0; i < 2; i++)
     {
         float texVecs[2][4];
-        BuildTextureVecs(f->plane.normal, f->texdef[i].scale, f->texdef[i].shift, f->texdef[i].rotate, f->texdef[i].crossterm, texVecs);
+        const texdef_t *td = &f->texdef[i];
+        BuildTextureVecs(f->plane.normal, td->scale, td->shift, td->rotate, td->crossterm, texVecs);
         for (int j = 0; j < 3; j++)
         {
             st[i][j][0] = DotProduct(f->planepts[j], texVecs[0]) + texVecs[0][3];
@@ -441,10 +442,11 @@ void FUN_00454c80(face_t *f, float st[2][3][2], const bool *lock)
     {
         if (!lock[i])
             continue;
+        texdef_t *td = &f->texdef[i];
         vec4_t texMat[2];
         FUN_00494400(&solver, texMat[0], st[i][0][0], st[i][1][0], st[i][2][0]);
         FUN_00494400(&solver, texMat[1], st[i][0][1], st[i][1][1], st[i][2][1]);
-        FUN_0043fbc0(f->texdef[i].scale, texMat, f->plane.normal, (float)f->plane.dist, f->texdef[i].shift, &f->texdef[i].rotate, &f->texdef[i].crossterm);
+        FUN_0043fbc0(td->scale, texMat, f->plane.normal, (float)f->plane.dist, td->shift, &td->rotate, &td->crossterm);
     }
 }
 
@@ -3417,7 +3419,7 @@ void FUN_0045e1a0(brushdef_t *b, const vec3_t move, bool bSnap)
     for (i = 0; i < b->faceCount; i++)
     {
         f = &b->faces[i];
-        FUN_00454b70(st, f);
+        FUN_00454b70(f, st);
         j = 0;
         do
         {
