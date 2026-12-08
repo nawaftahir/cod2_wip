@@ -725,8 +725,10 @@ extern int DAT_0123348c;
 
 static inline void Map_Vector2Copy(const float *a, float *b)
 {
-	b[0] = a[0];
-	b[1] = a[1];
+	float x = a[0];
+	float y = a[1];
+	b[0] = x;
+	b[1] = y;
 }
 
 void Map_New(void)
@@ -1286,11 +1288,12 @@ void FUN_004699b0(const char **data, int version)
 					sprintf(buf, "");
 					for (i = 0; i < tokens.size; i++)
 					{
+						int id = tokens.id[i];
 						int idx = -1;
 
 						for (j = 0; j < linkTotal; j++)
 						{
-							if (tokens.id[i] == linkIds[j])
+							if (id == linkIds[j])
 							{
 								idx = j;
 								break;
@@ -1329,15 +1332,18 @@ void FUN_004699b0(const char **data, int version)
 	}
 	for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
 	{
-		FUN_0045a220((brushdef_t *)b->def, true);
+		brushDef_t *def = b->def;
+		FUN_0045a220((brushdef_t *)def, true);
 		if (DAT_011298b0 == 1 || DAT_011298b0 == 2)
 			SetupVertexSelection();
 		Sys_MarkMapModified();
-		b->def->version++;
+		def->version++;
 		entity_t *ent = b->owner->def;
 		if (!FUN_00465e10(ent, "classname", "worldspawn"))
 		{
-			if (!strcmp(ValueForKey(ent->epairs, "target"), ValueForKey(ent->epairs, "targetname")))
+			const char *target = ValueForKey(ent->epairs, "target");
+			const char *targetname = ValueForKey(ent->epairs, "targetname");
+			if (!strcmp(target, targetname))
 			{
 				FUN_00465ce0(ent, "targetname");
 				FUN_00465ce0(b->owner->def, "target");
@@ -1600,11 +1606,11 @@ void FUN_0046b070(brush_t *brush)
 	DAT_010a43d0.prev = children->prev;
 	DAT_010a43d0.next->prev = &DAT_010a43d0;
 	DAT_010a43d0.prev->next = &DAT_010a43d0;
+	DAT_012334ec = DAT_010a43d0.next;
 	active_brushes.next = children->brushNext;
 	active_brushes.prev = children->brushPrev;
 	active_brushes.next->prev = &active_brushes;
 	active_brushes.prev->next = &active_brushes;
-	DAT_012334ec = DAT_010a43d0.next;
 	if (brush)
 		selected_brushes.prev = selected_brushes.next = &selected_brushes;
 	for (brush_t *b = active_brushes.next; b != &active_brushes; b = b->next)

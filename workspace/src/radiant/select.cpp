@@ -267,10 +267,13 @@ bool FUN_0046e520(const float *org, const float *dir, brush_t *brush, float *dis
         angles[1] = 0;
         angles[2] = 0;
     }
-    AngleVectors(angles, orient.axis[0], lorg, orient.axis[2]);
-    orient.axis[1][0] = 0.0f - lorg[0];
-    orient.axis[1][1] = 0.0f - lorg[1];
-    orient.axis[1][2] = 0.0f - lorg[2];
+    {
+        float right[3];
+        AngleVectors(angles, orient.axis[0], right, orient.axis[2]);
+        orient.axis[1][0] = 0.0f - right[0];
+        orient.axis[1][1] = 0.0f - right[1];
+        orient.axis[1][2] = 0.0f - right[2];
+    }
     VectorCopy((float *)brush->owner->def + 22, orient.origin);
     OrientationPosToLocal(&orient, org, lorg);
     char *scaleStr = ValueForKey(brush->owner->def->epairs, "modelscale");
@@ -280,16 +283,14 @@ bool FUN_0046e520(const float *org, const float *dir, brush_t *brush, float *dis
         if (scale > 0.0f)
         {
             scale = 1.0f / scale;
-            lorg[0] *= scale;
-            lorg[1] *= scale;
-            lorg[2] *= scale;
+            VectorScale(lorg, scale, lorg);
         }
     }
     OrientationDirToLocal(&orient, dir, ldir);
     float best = 3.402823466e+38F;
     for (int i = 0; i < count; i += 3)
     {
-        if (FUN_00436bc0(lorg, ldir, verts[indices[i]], verts[indices[i + 1]], verts[indices[i + 2]], 0, &t, 0, 0) && !(best <= t))
+        if (FUN_00436bc0(lorg, ldir, verts[indices[i + 2]], verts[indices[i + 1]], verts[indices[i]], 0, &t, 0, 0) && best > t)
         {
             if (normal)
             {
