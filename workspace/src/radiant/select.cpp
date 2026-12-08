@@ -375,12 +375,10 @@ void FUN_0046ea90(const float *origin, const float *dir, int flags, trace_t *t, 
         faceInst_t *hit = FUN_0046e930(dir, origin, flags, brush, &dist, normal);
         if (hit && dist > 0.0f && dist < t->dist)
         {
-            t->normal[0] = normal[0];
-            t->normal[1] = normal[1];
-            t->normal[2] = normal[2];
+            VectorCopy(normal, t->normal);
+            t->face = hit;
             t->dist = dist;
             t->brush = brush;
-            t->face = hit;
             t->selected = selected;
         }
     }
