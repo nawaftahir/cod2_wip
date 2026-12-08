@@ -281,11 +281,10 @@ CXYWnd::CXYWnd()
 
 CXYWnd::~CXYWnd()
 {
-    XYWndNode *head = &field_e8;
-    while (head->next)
+    while (field_e8.next)
     {
-        XYWndNode *node = head->next;
-        head->next = node->next;
+        XYWndNode *node = field_e8.next;
+        field_e8.next = field_e8.next->next;
         delete node;
     }
     m_mnuDrop.DestroyMenu();
@@ -3069,15 +3068,14 @@ void CXYWnd::PaintSizeInfo(int nDim1, int nDim2, float vMinBounds[3], float vMax
 {
     GfxPointVertex verts[12];
     unsigned color;
-    const float *textPos;
     vec3_t pos, axis[2], pos2, vSize;
 
     int nDim3 = 3 - nDim1 - nDim2;
     VectorSubtract(vMaxBounds, vMinBounds, vSize);
     re.ColorToBytes(g_colors[20], &color);
 
-    float d6 = 6.0f / m_fScale;
     verts[0].xyz[nDim1] = vMinBounds[nDim1];
+    float d6 = 6.0f / m_fScale;
     float y6 = vMinBounds[nDim2] - d6;
     verts[0].xyz[nDim2] = y6;
     verts[0].xyz[nDim3] = 131072.0f;
@@ -3131,22 +3129,22 @@ void CXYWnd::PaintSizeInfo(int nDim1, int nDim2, float vMinBounds[3], float vMax
     pos[nDim2] = vMinBounds[nDim2] - 24.0f / m_fScale;
     pos[nDim3] = 131072.0f;
     g_strDim.Format(g_pDimStrings[nDim1], vSize[nDim1]);
-    textPos = FUN_0040c590(m_fScale, m_nWidth, m_nHeight, nDim1, nDim2, nDim3, pos, pos2);
-    re.DrawText(g_strDim, dword_011298c4, textPos, axis[0], axis[1], g_colors[20]);
+    FUN_0040c590(m_fScale, m_nWidth, m_nHeight, nDim1, nDim2, nDim3, pos, pos2);
+    re.DrawText(g_strDim, dword_011298c4, pos2, axis[0], axis[1], g_colors[20]);
 
     pos[nDim1] = vMaxBounds[nDim1] + 16.0f / m_fScale;
     pos[nDim2] = (vMinBounds[nDim2] + vMaxBounds[nDim2]) * 0.5f;
     pos[nDim3] = 131072.0f;
     g_strDim.Format(g_pDimStrings[nDim2], vSize[nDim2]);
-    textPos = FUN_0040c590(m_fScale, m_nWidth, m_nHeight, nDim1, nDim2, nDim3, pos, pos2);
-    re.DrawText(g_strDim, dword_011298c4, textPos, axis[0], axis[1], g_colors[20]);
+    FUN_0040c590(m_fScale, m_nWidth, m_nHeight, nDim1, nDim2, nDim3, pos, pos2);
+    re.DrawText(g_strDim, dword_011298c4, pos2, axis[0], axis[1], g_colors[20]);
 
     pos[nDim1] = vMinBounds[nDim1] + 4.0f / m_fScale;
     pos[nDim2] = vMaxBounds[nDim2] + 8.0f / m_fScale;
     pos[nDim3] = 131072.0f;
     g_strDim.Format(g_pOrgStrings[0], vMinBounds[nDim1], vMaxBounds[nDim2]);
-    textPos = FUN_0040c590(m_fScale, m_nWidth, m_nHeight, nDim1, nDim2, nDim3, pos, pos2);
-    re.DrawText(g_strDim, dword_011298c4, textPos, axis[0], axis[1], g_colors[20]);
+    FUN_0040c590(m_fScale, m_nWidth, m_nHeight, nDim1, nDim2, nDim3, pos, pos2);
+    re.DrawText(g_strDim, dword_011298c4, pos2, axis[0], axis[1], g_colors[20]);
 }
 
 // 0x00451230: circle of lines around a light, in the plane the view shows

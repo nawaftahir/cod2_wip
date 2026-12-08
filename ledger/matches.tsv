@@ -1621,6 +1621,7 @@ addr	size	source	symbol	name	tag
 0x00449450	6	src/radiant/XYWnd.cpp	?GetRuntimeClass@CXYWnd@@UBEPAUCRuntimeClass@@XZ	CXYWnd::GetRuntimeClass	SUPPORTED
 0x00449460	227	src/radiant/XYWnd.cpp	??0CXYWnd@@QAE@XZ	CXYWnd::CXYWnd	SUPPORTED
 0x00449580	8	src/radiant/XYWnd.cpp	??1XYWndNode@@QAE@XZ	XYWndNode::~XYWndNode	SUPPORTED
+0x00449590	227	src/radiant/XYWnd.cpp	??1CXYWnd@@UAE@XZ	??1CXYWnd@@UAE@XZ	SUPPORTED
 0x00449680	31	src/radiant/XYWnd.cpp	??_GXYWndNode@@QAEPAXI@Z	XYWndNode::scalar_deleting_dtor	SUPPORTED
 0x004496a0	6	src/radiant/XYWnd.cpp	?GetMessageMap@CXYWnd@@MBEPBUAFX_MSGMAP@@XZ	CXYWnd::GetMessageMap	SUPPORTED
 0x004496b0	168	src/radiant/XYWnd.cpp	?PreCreateWindow@CXYWnd@@MAEHAAUtagCREATESTRUCTA@@@Z	CXYWnd::PreCreateWindow	SUPPORTED
@@ -1678,6 +1679,7 @@ addr	size	source	symbol	name	tag
 0x0044f5d0	86	src/radiant/XYWnd.cpp	?FUN_0044f5d0@@YA_NPAUbrush_t@@@Z	FUN_0044f5d0	UNNAMED
 0x004501f0	1958	src/radiant/XYWnd.cpp	?ConnectEntitiesByTargetname@@YAXXZ	ConnectEntitiesByTargetname	SUPPORTED
 0x004509a0	994	src/radiant/XYWnd.cpp	?ConnectEntitiesByScriptLinkName@@YAXXZ	ConnectEntitiesByScriptLinkName	SUPPORTED
+0x00450d90	1176	src/radiant/XYWnd.cpp	?PaintSizeInfo@CXYWnd@@IAEXHHQAM0@Z	CXYWnd::PaintSizeInfo	SUPPORTED
 0x00451230	563	src/radiant/XYWnd.cpp	?DrawLightRadiusIcon@CXYWnd@@QAEXPBMHMHPAI@Z	CXYWnd::DrawLightRadiusIcon	SUPPORTED
 0x00451470	219	src/radiant/XYWnd.cpp	?DrawLight_Radius@CXYWnd@@QAEXPAUbrush_t@@HPAI@Z	CXYWnd::DrawLight_Radius	SUPPORTED
 0x00451550	391	src/radiant/XYWnd.cpp	?DrawLight_Color@CXYWnd@@QAEXPAUbrush_t@@H@Z	CXYWnd::DrawLight_Color	SUPPORTED
