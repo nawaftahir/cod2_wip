@@ -235,6 +235,7 @@ addr	size	source	symbol	name	tag
 0x00409f90	1044	src/radiant/dlgcamera.cpp	?setupFromCamera@CDlgCamera@@QAEXXZ	CDlgCamera::setupFromCamera	SUPPORTED
 0x0040a3b0	21	src/radiant/dlgcamera.cpp	?OnInitDialog@CDlgCamera@@MAEHXZ	CDlgCamera::OnInitDialog	SUPPORTED
 0x0040a470	72	src/radiant/dlgcamera.cpp	?OnDestroy@CDlgCamera@@IAEXXZ	CDlgCamera::OnDestroy	SUPPORTED
+0x0040a4c0	102	src/radiant/dlgcamera.cpp	?OnApply@CDlgCamera@@IAEXXZ	CDlgCamera::OnApply	SUPPORTED
 0x0040a790	250	src/radiant/dlgcamera.cpp	?OnFileOpen@CDlgCamera@@IAEXXZ	CDlgCamera::OnFileOpen	SUPPORTED
 0x0040a890	65	src/radiant/dlgcamera.cpp	??1CNameDlg@@UAE@XZ	CNameDlg::~CNameDlg	SUPPORTED
 0x0040a8e0	201	src/radiant/dlgcamera.cpp	?OnFileSave@CDlgCamera@@IAEXXZ	CDlgCamera::OnFileSave	SUPPORTED
@@ -2839,10 +2840,13 @@ addr	size	source	symbol	name	tag
 0x0049af80	645	src/universal/splines/splines.cpp	?write@idSplineList@@QAEXHPBD@Z	idSplineList::write	SUPPORTED
 0x0049b210	1	src/universal/splines/splines.cpp	_FUN_0049b210	FUN_0049b210	SUPPORTED
 0x0049b790	3	src/universal/splines/splines.cpp	_FUN_0049b790	FUN_0049b790	SUPPORTED
+0x0049b7a0	1771	src/universal/splines/splines.cpp	?buildCamera@idCameraDef@@QAEXXZ	idCameraDef::buildCamera	SUPPORTED
+0x0049be90	60	src/universal/splines/splines.cpp	?startCamera@idCameraDef@@QAEXJ@Z	idCameraDef::startCamera	SUPPORTED
 0x0049c2b0	138	src/universal/splines/splines.cpp	?load@idCameraDef@@QAE_NPBD@Z	idCameraDef::load	SUPPORTED
 0x0049c340	536	src/universal/splines/splines.cpp	?save@idCameraDef@@QAEXPBD@Z	idCameraDef::save	SUPPORTED
 0x0049c560	24	src/universal/splines/splines.cpp	?sortEvents@idCameraDef@@SAHPBX0@Z	idCameraDef::sortEvents	SUPPORTED
 0x0049c580	59	src/universal/splines/splines.cpp	?addEvent@idCameraDef@@QAEXPAVidCameraEvent@@@Z	idCameraDef::addEvent	SUPPORTED
+0x0049c5c0	148	src/universal/splines/splines.cpp	?addEvent@idCameraDef@@QAEXW4eventType@idCameraEvent@@PBDJ@Z	idCameraDef::addEvent	SUPPORTED
 0x0049c660	928	src/universal/splines/splines.cpp	?parse@idCameraEvent@@QAEXPAPBD@Z	idCameraEvent::parse	SUPPORTED
 0x0049ca00	664	src/universal/splines/splines.cpp	?write@idCameraEvent@@QAEXHPBD@Z	idCameraEvent::write	SUPPORTED
 0x0049cca0	452	src/universal/splines/splines.cpp	?getPosition@idInterpolatedPosition@@UAEPBVidVec3_t@@J@Z	idInterpolatedPosition::getPosition	SUPPORTED
@@ -2855,6 +2859,7 @@ addr	size	source	symbol	name	tag
 0x0049e530	474	src/universal/splines/splines.cpp	?write@idFixedPosition@@UAEXHPBD@Z	idFixedPosition::write	SUPPORTED
 0x0049e710	604	src/universal/splines/splines.cpp	?write@idInterpolatedPosition@@UAEXHPBD@Z	idInterpolatedPosition::write	SUPPORTED
 0x0049e970	355	src/universal/splines/splines.cpp	?write@idSplinePosition@@UAEXHPBD@Z	idSplinePosition::write	SUPPORTED
+0x0049eae0	116	src/universal/splines/splines.cpp	?addTarget@idCameraDef@@QAEXPBDW4positionType@idCameraPosition@@@Z	idCameraDef::addTarget	SUPPORTED
 0x0049eb60	801	src/universal/splines/splines.cpp	?getPosition@idSplinePosition@@UAEPBVidVec3_t@@J@Z	idSplinePosition::getPosition	SUPPORTED
 0x0049ee90	85	src/universal/splines/splines.cpp	??$_Pow_int@M@@YAMMH@Z	_Pow_int<float>	SUPPORTED
 0x0049eef0	3	src/universal/splines/splines.cpp	?Num@?$idList@N@@QAEHXZ	idList<double>::Num	SUPPORTED
@@ -2870,14 +2875,14 @@ addr	size	source	symbol	name	tag
 0x0049f1f0	88	src/universal/splines/splines.cpp	??0?$idList@PAVidCameraPosition@@@@QAE@H@Z	??0?$idList@PAVidCameraPosition@@@@QAE@H@Z	SUPPORTED
 0x0049f250	37	src/universal/splines/splines.cpp	??1?$idList@N@@QAE@XZ	??1?$idList@N@@QAE@XZ	SUPPORTED
 0x0049f280	3	src/universal/splines/splines.cpp	?Num@?$idList@PAVidVec3_t@@@@QAEHXZ	idList<idVec3_t*>::Num	SUPPORTED
-0x0049f290	142	src/universal/splines/splines.cpp	??A?$idList@PAVidVec3_t@@@@QAEAAPAVidVec3_t@@H@Z	idList<idVec3_t*>::operator[]	SUPPORTED
-0x0049f320	66	src/universal/splines/splines.cpp	?Append@?$idList@PAVidVec3_t@@@@QAEHABQAVidVec3_t@@@Z	idList<idVec3_t*>::Append	SUPPORTED
+0x0049f290	142	src/universal/splines/splines.cpp	??A?$idList@M@@QAEAAMH@Z	idList<float>::operator[]	SUPPORTED
+0x0049f320	66	src/universal/splines/splines.cpp	?Append@?$idList@M@@QAEHABM@Z	idList<float>::Append	SUPPORTED
 0x0049f370	175	src/universal/splines/splines.cpp	?Resize@?$idList@N@@QAEXH@Z	Resize	SUPPORTED
 0x0049f420	175	src/universal/splines/splines.cpp	?Resize@?$idList@PAUidVelocity@@@@QAEXH@Z	idList<idVelocity*>::Resize	SUPPORTED
 0x0049f4d0	175	src/universal/splines/splines.cpp	?Resize@?$idList@PAVidCameraPosition@@@@QAEXH@Z	idList<idCameraPosition*>::Resize	SUPPORTED
 0x0049f580	175	src/universal/splines/splines.cpp	?Resize@?$idList@PAVidCameraEvent@@@@QAEXH@Z	idList<idCameraEvent*>::Resize	SUPPORTED
 0x0049f630	37	src/universal/splines/splines.cpp	?Clear@?$idList@N@@QAEXXZ	?Clear@?$idList@N@@QAEXXZ	SUPPORTED
-0x0049f660	175	src/universal/splines/splines.cpp	?Resize@?$idList@PAVidVec3_t@@@@QAEXH@Z	idList<idVec3_t*>::Resize	SUPPORTED
+0x0049f660	175	src/universal/splines/splines.cpp	?Resize@?$idList@M@@QAEXH@Z	idList<float>::Resize	SUPPORTED
 0x0049f710	14	src/universal/splines/splines.cpp	??0strdata@@QAE@XZ	strdata::strdata	SUPPORTED
 0x0049f720	4	src/universal/splines/splines.cpp	?AddRef@strdata@@QAEXXZ	strdata::AddRef	SUPPORTED
 0x0049f730	14	src/universal/splines/splines.cpp	??0idStr@@QAE@ABV0@@Z	?0idStr	SUPPORTED
