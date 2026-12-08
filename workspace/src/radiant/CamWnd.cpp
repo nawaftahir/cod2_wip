@@ -1632,31 +1632,31 @@ void __stdcall FUN_00406610(CCamWnd *camera)
     if (dword_011298ec == (void *)FUN_00403dc0 && (DAT_011298b0 == 5 || DAT_011298b0 == 14 || DAT_011298b0 == 15
         || DAT_011298b0 == 16 || DAT_011298b0 == 17 || DAT_011298b0 == 12 || DAT_011298b0 == 13))
     {
-        int x1, x2, y1, y2;
+        int x[2], y[2];
         if (dword_011298dc < dword_011298e0)
         {
-            x1 = dword_011298dc;
-            x2 = dword_011298e0;
+            x[0] = dword_011298dc;
+            x[1] = dword_011298e0;
         }
         else
         {
-            x1 = dword_011298e0;
-            x2 = dword_011298dc;
+            x[0] = dword_011298e0;
+            x[1] = dword_011298dc;
         }
         if (dword_011298e4 < dword_011298e8)
         {
-            y1 = dword_011298e4;
-            y2 = dword_011298e8;
+            y[0] = dword_011298e4;
+            y[1] = dword_011298e8;
         }
         else
         {
-            y1 = dword_011298e8;
-            y2 = dword_011298e4;
+            y[0] = dword_011298e8;
+            y[1] = dword_011298e4;
         }
-        camera->FUN_00403ce0(x1, y1, dirs[0]);
-        camera->FUN_00403ce0(x1, y2, dirs[1]);
-        camera->FUN_00403ce0(x2, y2, dirs[2]);
-        camera->FUN_00403ce0(x2, y1, dirs[3]);
+        camera->FUN_00403ce0(x[0], y[0], dirs[0]);
+        camera->FUN_00403ce0(x[0], y[1], dirs[1]);
+        camera->FUN_00403ce0(x[1], y[1], dirs[2]);
+        camera->FUN_00403ce0(x[1], y[0], dirs[3]);
         for (i = 0; i < 4; i++)
         {
             float scale = 4.001f / DotProduct(dirs[i], camera->m_Camera.vpn);
