@@ -1186,6 +1186,7 @@ addr	size	source	symbol	name	tag
 0x0042a440	103	src/radiant/Pmesh.cpp	?FUN_0042a440@@YAXPAUpatchMesh_t@@_NHHHH@Z	FUN_0042a440	UNNAMED
 0x0042a4b0	825	src/radiant/Pmesh.cpp	?FUN_0042a4b0@@YAXPAUpatchMesh_t@@HH_N@Z	FUN_0042a4b0	UNNAMED
 0x0042a7f0	157	src/radiant/Pmesh.cpp	?FUN_0042a7f0@@YA_NHH_N@Z	FUN_0042a7f0	UNNAMED
+0x0042a890	615	src/radiant/Pmesh.cpp	?FUN_0042a890@@YAXPBM_N1@Z	FUN_0042a890	UNNAMED
 0x0042ab00	29	src/radiant/Pmesh.cpp	?FUN_0042ab00@@YAMQBM00@Z	FUN_0042ab00	UNNAMED
 0x0042ab20	319	src/radiant/Pmesh.cpp	?FUN_0042ab20@@YAXPBM@Z	FUN_0042ab20	UNNAMED
 0x0042ac60	276	src/radiant/Pmesh.cpp	?FUN_0042ac60@@YAMPBM@Z	FUN_0042ac60	UNNAMED
@@ -1211,6 +1212,7 @@ addr	size	source	symbol	name	tag
 0x0042c790	741	src/radiant/Pmesh.cpp	?FUN_0042c790@@YAHPAUpatchMesh_t@@PBMMMHHPAUGfxPointVertex@@@Z	FUN_0042c790	UNNAMED
 0x0042ca80	452	src/radiant/Pmesh.cpp	?FUN_0042ca80@@YAXPAUpatch_t@@@Z	FUN_0042ca80	SUPPORTED
 0x0042cc50	438	src/radiant/Pmesh.cpp	?FUN_0042cc50@@YAXPAUpatch_t@@@Z	FUN_0042cc50	UNNAMED
+0x0042ce10	1120	src/radiant/Pmesh.cpp	?FUN_0042ce10@@YAXPAUpatch_t@@@Z	FUN_0042ce10	UNNAMED
 0x0042d270	752	src/radiant/Pmesh.cpp	?FUN_0042d270@@YAXPAU_iobuf@@PAUpatch_t@@_N22@Z	FUN_0042d270	UNNAMED
 0x0042d560	106	src/radiant/Pmesh.cpp	?FUN_0042d560@@YAXPAUpatch_t@@@Z	FUN_0042d560	UNNAMED
 0x0042d5d0	336	src/radiant/Pmesh.cpp	?FUN_0042d5d0@@YAXPAUpatch_t@@PAXHH@Z	FUN_0042d5d0	UNNAMED
@@ -1235,6 +1237,7 @@ addr	size	source	symbol	name	tag
 0x0042f840	266	src/radiant/Pmesh.cpp	?FUN_0042f840@@YAXPAUpatchMesh_t@@PBM1_N@Z	FUN_0042f840	UNNAMED
 0x0042f950	21	src/radiant/Pmesh.cpp	?FUN_0042f950@@YAXH@Z	FUN_0042f950	UNNAMED
 0x0042f970	337	src/radiant/Pmesh.cpp	?FUN_0042f970@@YAXPAUpatchMesh_t@@PBUtexdef_t@@_N2@Z	FUN_0042f970	UNNAMED
+0x0042fad0	124	src/radiant/Pmesh.cpp	?FUN_0042fad0@@YAXPAUpatchMesh_t@@H@Z	FUN_0042fad0	UNNAMED
 0x0042fb50	592	src/radiant/Pmesh.cpp	?FUN_0042fb50@@YA_NPBMPAUpatchMesh_t@@0@Z	FUN_0042fb50	UNNAMED
 0x0042fda0	609	src/radiant/Pmesh.cpp	?FUN_0042fda0@@YAXPAUpatchMesh_t@@H@Z	FUN_0042fda0	UNNAMED
 0x00430010	526	src/radiant/Pmesh.cpp	?FUN_00430010@@YAXPAUpatchMesh_t@@H@Z	FUN_00430010	UNNAMED
@@ -1305,6 +1308,7 @@ addr	size	source	symbol	name	tag
 0x004369b0	513	src/radiant/Pmesh.cpp	?FUN_004369b0@@YAXXZ	FUN_004369b0	UNNAMED
 0x00436bc0	499	src/radiant/Pmesh.cpp	?FUN_00436bc0@@YA_NPBM0000HPAM11@Z	FUN_00436bc0	UNNAMED
 0x00437390	99	src/radiant/Pmesh.cpp	?FUN_00437390@@YAMUPatchControl@@0@Z	FUN_00437390	UNNAMED
+0x00437730	345	src/radiant/Pmesh.cpp	?FUN_00437730@@YAXPBM0@Z	FUN_00437730	UNNAMED
 0x00437890	342	src/radiant/Pmesh.cpp	?FUN_00437890@@YA_NPBM000PAM@Z	FUN_00437890	UNNAMED
 0x004379f0	1110	src/radiant/Pmesh.cpp	?FUN_004379f0@@YA_NPAUpatchMesh_t@@PAM@Z	FUN_004379f0	UNNAMED
 0x00437e50	458	src/radiant/Pmesh.cpp	?FUN_00437e50@@YAXXZ	FUN_00437e50	UNNAMED
@@ -1313,6 +1317,7 @@ addr	size	source	symbol	name	tag
 0x00438430	133	src/radiant/Pmesh.cpp	?FUN_00438430@@YAXPBUpatchMesh_t@@HHHPAH111@Z	FUN_00438430	UNNAMED
 0x004384c0	75	src/radiant/Pmesh.cpp	?FUN_004384c0@@YAXPAUpatchMesh_t@@PA_N1HHH@Z	FUN_004384c0	UNNAMED
 0x00438510	921	src/radiant/Pmesh.cpp	?FUN_00438510@@YAXPAUbrush_t@@0HPBH11@Z	FUN_00438510	UNNAMED
+0x004388b0	994	src/radiant/Pmesh.cpp	?FUN_004388b0@@YA_NPAUbrush_t@@0@Z	FUN_004388b0	UNNAMED
 0x00438ca0	307	src/radiant/Pmesh.cpp	?FUN_00438ca0@@YA_NXZ	FUN_00438ca0	UNNAMED
 0x00438de0	526	src/radiant/Pmesh.cpp	?FUN_00438de0@@YAXPAUpatchMesh_t@@HHPAUentity_t@@@Z	FUN_00438de0	UNNAMED
 0x00439160	314	src/radiant/Pmesh.cpp	?FUN_00439160@@YAXH@Z	FUN_00439160	UNNAMED

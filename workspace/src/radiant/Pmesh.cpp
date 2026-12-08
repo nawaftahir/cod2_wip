@@ -92,7 +92,6 @@ struct mesh_t
     int field_10;
 };
 
-extern int DAT_01128d90;
 extern int DAT_01128d94;
 extern float dword_1128DC4;
 
@@ -163,11 +162,9 @@ extern brush_t DAT_010a44dc;
 
 extern int DAT_0123348c;
 extern char DAT_012334b8;
-extern char DAT_0112993e;
-extern char DAT_0112993f;
 
 
-class CSelectObject; struct qeglobals_t { unsigned char pad_00[0x18]; int d_gridsize; unsigned char pad_1c[0x5c - 0x1c]; HWND d_hwndStatus; unsigned char pad_60[0x68 - 0x60]; float d_points[2048][3]; int d_numpoints; unsigned char pad_606c[0x8070 - 0x606c]; int d_num_move_points; float *d_move_points[4096]; float field_c074[16384][3]; int field_3c074; float field_3c078[16384][3]; int field_6c078; unsigned char pad_6c07c[0x6cb84 - 0x6c07c]; int d_select_count; brush_t *d_select_order[2]; unsigned char pad_6cb90[0x6cb9c - 0x6cb90]; int d_select_mode; CSelectObject *selectObject; };
+class CSelectObject; struct qeglobals_t { unsigned char pad_00[0x18]; int d_gridsize; unsigned char pad_1c[0x5c - 0x1c]; HWND d_hwndStatus; unsigned char pad_60[0x68 - 0x60]; float d_points[2048][3]; int d_numpoints; unsigned char pad_606c[0x8070 - 0x606c]; int d_num_move_points; float *d_move_points[4096]; float field_c074[16384][3]; int field_3c074; float field_3c078[16384][3]; int field_6c078; int activeMaterial; int field_6c080; unsigned char pad_6c084[0x6c094 - 0x6c084]; void *field_6c094; unsigned char pad_6c098[0x6c0b0 - 0x6c098]; float field_6c0b0; int field_6c0b4, field_6c0b8, field_6c0bc; float field_6c0c0[16][16][2]; unsigned char pad_6c8c0[0x6cb84 - 0x6c8c0]; int d_select_count; brush_t *d_select_order[2]; unsigned char pad_6cb90[0x6cb9c - 0x6cb90]; int d_select_mode; CSelectObject *selectObject; unsigned char pad_6cba4[0x6cc2a - 0x6cba4]; bool bLockPatchVerts; bool bUnlockPatchVerts; };
 extern qeglobals_t g_qeglobals;
 extern brush_t DAT_010a44b4;
 extern brush_t selected_brushes;
@@ -1055,7 +1052,7 @@ void FUN_004270e0(patchMesh_t *p)
 
 void FUN_00427160(patchMesh_t *p, int layer)
 {
-    material_t *mat = (material_t *)(&p->image_18)[DAT_01128d90];
+    material_t *mat = (material_t *)(&p->image_18)[g_qeglobals.activeMaterial];
     float invW = 1.0f / ((float)mat->width * dword_1128DC4);
     float invH = 1.0f / ((float)mat->height * dword_1128DC4);
     float wDist = 0.0f;
@@ -1131,7 +1128,7 @@ void Patch_CapTexture(patchMesh_t *p, bool bCycleCap, float fScaleS, float fScal
         f = nextFace(p);
     else
         f = Patch_GetAxisFace(p);
-    texdef_t td = f->texdef[DAT_01128d90];
+    texdef_t td = f->texdef[g_qeglobals.activeMaterial];
     td.rotate = 0.0f;
     td.scale[0] = (float)td.mat->width * fScaleS;
     td.shift[0] = 0.0f;
@@ -1202,7 +1199,7 @@ brush_t *Patch_GenericMesh(int nWidth, int nHeight, int nOrientation, bool bDele
         }
         xStep = (int)((float)xStep + xAdj);
     }
-    void *curMat = DAT_01128da8; (&p->image_18)[DAT_01128d90] = curMat;
+    void *curMat = DAT_01128da8; (&p->image_18)[g_qeglobals.activeMaterial] = curMat;
     FUN_00427160(p, 0);
     if (p->type_10 & 0x40)
         FUN_00426e80(p, 1, 16.0f);
@@ -1680,7 +1677,7 @@ brush_t *FUN_004296f0(int nWidth, int nHeight, int nOrientation, bool bDeleteSou
         xStep = (int)((float)xStep + xAdj);
     }
     void *curMat = DAT_01128da8;
-    (&p->image_18)[DAT_01128d90] = curMat;
+    (&p->image_18)[g_qeglobals.activeMaterial] = curMat;
     FUN_00427160(p, 0);
     if (p->type_10 & 0x40)
         FUN_00426e80(p, 1, 16.0f);
@@ -2023,12 +2020,12 @@ void FUN_0042a890(const float *point, bool bMulti, bool bColumn)
             {
                 if (!FUN_00439620(point, p->ctrl[x][y].xyz))
                     continue;
-                if (DAT_0112993e)
+                if (g_qeglobals.bLockPatchVerts)
                 {
                     g_qeglobals.d_num_move_points = 0;
                     p->ctrl[x][y].flags_34 |= 2;
                 }
-                else if (DAT_0112993f)
+                else if (g_qeglobals.bUnlockPatchVerts)
                 {
                     g_qeglobals.d_num_move_points = 0;
                     p->ctrl[x][y].flags_34 &= ~2;
@@ -2880,7 +2877,7 @@ void FUN_0042ce10(patch_t *pm)
         FUN_00439680(mesh->verts[i].st, st[i]);
         color[i] = *(unsigned int *)mesh->verts[i].color;
     }
-    pm->matHandle = *(void **)(&pm->def->image_18)[DAT_01128d90];
+    pm->matHandle = *(void **)(&pm->def->image_18)[g_qeglobals.activeMaterial];
     pm->vertHandle = (*FUN_0059c4a8)((int)pm->matHandle, pm->vertCount, xyz[0], tangent[0], binormal[0], normal[0], st[0], color);
     free(color);
     free(st);
@@ -2998,7 +2995,7 @@ void FUN_0042d5d0(patch_t *pm, void *mat, int face, int arg)
     if (mat)
         material = mat;
     else
-        material = *(void **)(&pm->def->image_18)[DAT_01128d90];
+        material = *(void **)(&pm->def->image_18)[g_qeglobals.activeMaterial];
 #line 3255
     assert( face == PM_FRONT_FACE || face == PM_BACK_FACE );
 #line 3256
@@ -3646,7 +3643,7 @@ void FUN_0042f790(patch_t *p)
 // Retail 0x0042f970: set one texture layer on a patch and refresh its coordinates.
 void FUN_0042f970(patchMesh_t *p, const texdef_t *td, bool bApply, bool bKeepLayout)
 {
-    ((void **)&p->image_18)[DAT_01128d90] = td->mat;
+    ((void **)&p->image_18)[g_qeglobals.activeMaterial] = td->mat;
     p->version++;
     if (bKeepLayout && DAT_01128dc8)
     {
@@ -4937,7 +4934,7 @@ int FUN_00434360(const float *planes, bool bRemove)
                 if (bRemove)
                 {
 #line 5812
-                    assert( !DAT_0112993e && !DAT_0112993f );
+                    assert( !g_qeglobals.bLockPatchVerts && !g_qeglobals.bUnlockPatchVerts );
                     int idx = IndexOfMovePoint(c);
                     if (idx >= 0)
                     {
@@ -4947,12 +4944,12 @@ int FUN_00434360(const float *planes, bool bRemove)
                         g_qeglobals.d_num_move_points--;
                     }
                 }
-                else if (DAT_0112993e)
+                else if (g_qeglobals.bLockPatchVerts)
                 {
                     c->flags_34 |= 2;
                     bChanged = true;
                 }
-                else if (DAT_0112993f)
+                else if (g_qeglobals.bUnlockPatchVerts)
                 {
                     c->flags_34 &= ~2;
                     bChanged = true;
@@ -4972,7 +4969,7 @@ int FUN_00434360(const float *planes, bool bRemove)
 void FUN_00434630(const float *planes, bool bAdd)
 {
     int bRetry = 1;
-    if (!bAdd || DAT_0112993e || DAT_0112993f)
+    if (!bAdd || g_qeglobals.bLockPatchVerts || g_qeglobals.bUnlockPatchVerts)
     {
         g_qeglobals.d_num_move_points = 0;
         bRetry = 0;
@@ -4986,7 +4983,7 @@ void FUN_00434630(const float *planes, bool bAdd)
 int FUN_00434690(const hitplane_t *pl, bool bRemove)
 {
     bool bChanged = false;
-    if (DAT_0112993e || DAT_0112993f)
+    if (g_qeglobals.bLockPatchVerts || g_qeglobals.bUnlockPatchVerts)
         return false;
     for (int i = 0; i < g_qeglobals.field_3c074; i++)
     {
@@ -4999,7 +4996,7 @@ int FUN_00434690(const hitplane_t *pl, bool bRemove)
         if (bRemove)
         {
 #line 5891
-            assert( !DAT_0112993e && !DAT_0112993f );
+            assert( !g_qeglobals.bLockPatchVerts && !g_qeglobals.bUnlockPatchVerts );
             int idx = FUN_00429e20(g_qeglobals.field_c074[i]);
             if (idx >= 0)
             {
@@ -5272,9 +5269,9 @@ bool FUN_00435760(brushdef_t *b, const char *oldName, char *newName, bool bForce
     assert( b->patch );
     bool bReplaced = false;
     patchMesh_t *p = b->patch;
-    if (bForce || !_stricmp(((material_t *)(&p->image_18)[DAT_01128d90])->name, oldName))
+    if (bForce || !_stricmp(((material_t *)(&p->image_18)[g_qeglobals.activeMaterial])->name, oldName))
     {
-        (&p->image_18)[DAT_01128d90] = FUN_00440840(newName);
+        (&p->image_18)[g_qeglobals.activeMaterial] = FUN_00440840(newName);
         p->version++;
         bReplaced = true;
     }
@@ -5976,9 +5973,10 @@ bool FUN_00436dc0(const float *origin, const float *dir, patch_t *pm, float *dis
 void FUN_00437730(const float *origin, const float *dir)
 {
     float t, bestT = 3.402823466e+38f;
-    int bestY = 0, x, y;
+    int x, y;
     patchMesh_t *best = NULL;
     int bestX = 0;
+    int bestY = 0;
     for (brush_t *b = DAT_010a44b4.next; b != &DAT_010a44b4; b = b->next)
     {
         if (!b->patch || b->patch->def->type_10 != 0x40)
@@ -5986,8 +5984,8 @@ void FUN_00437730(const float *origin, const float *dir)
         if (FUN_00436dc0(origin, dir, b->patch, &t, &x, &y, 0, 0) && bestT > t)
         {
             bestT = t;
-            bestY = y;
             bestX = x;
+            bestY = y;
             best = b->patch->def;
         }
     }
@@ -6049,7 +6047,7 @@ bool FUN_004379f0(patchMesh_t *p, float *out)
         return false;
     if (m[1][0] == 0.0f && m[1][1] == 0.0f)
         return false;
-    const int *image = (const int *)(&p->image_18)[DAT_01128d90];
+    const int *image = (const int *)(&p->image_18)[g_qeglobals.activeMaterial];
     for (int x = 0; x < p->width; x++)
     {
         for (int y = 0; y < p->height; y++)
@@ -6275,7 +6273,7 @@ void FUN_00438120()
 }
 
 // Retail 0x00438430: start index and step of a walk over the control grid (regs: eax, edx, ecx, edi).
-void FUN_00438430(const patchMesh_t *p, int edge, int side, int reverse, int *col, int *row, int *colStep, int *rowStep)
+void FUN_00438430(const patchMesh_t *p, int edge, int side, int reverse, int *col, int *colStep, int *row, int *rowStep)
 {
     if (edge == 0)
     {
@@ -6421,25 +6419,21 @@ bool FUN_004388b0(brush_t *pb0, brush_t *pb1)
                 continue;
             for (side[0] = 0; side[0] < 2; side[0]++)
             {
-                FUN_00438430(pm[0], edge[0], side[0], reverse[0], &startCol[0], &startRow[0], &colStep[0], &rowStep[0]);
+                FUN_00438430(pm[0], edge[0], side[0], reverse[0], &startCol[0], &colStep[0], &startRow[0], &rowStep[0]);
                 for (side[1] = 0; side[1] < 2; side[1]++)
                 {
                     for (reverse[1] = 0; reverse[1] < 2; reverse[1]++)
                     {
-                        FUN_00438430(pm[1], edge[1], side[1], reverse[1], &startCol[1], &startRow[1], &colStep[1], &rowStep[1]);
+                        FUN_00438430(pm[1], edge[1], side[1], reverse[1], &startCol[1], &colStep[1], &startRow[1], &rowStep[1]);
                         i = 0;
                         col[0] = startCol[0];
                         row[0] = startRow[0];
                         col[1] = startCol[1];
                         row[1] = startRow[1];
-                        for (; i < size; i++)
+                        for (; i < size; i++, col[0] += colStep[0], col[1] += colStep[1], row[0] += rowStep[0], row[1] += rowStep[1])
                         {
                             if (!FUN_00439620(pm[0]->ctrl[col[0]][row[0]].xyz, pm[1]->ctrl[col[1]][row[1]].xyz))
                                 goto nextEdge;
-                            col[0] += colStep[0];
-                            col[1] += colStep[1];
-                            row[0] += rowStep[0];
-                            row[1] += rowStep[1];
                         }
                         if (found)
                         {
@@ -6620,7 +6614,7 @@ void FUN_00438ff0()
 // 0x004393c0 (142 B), p in edx
 void FUN_004393c0(patchMesh_t *p)
 {
-    p->field_20 = ((int *)&p->image_18)[DAT_01128d90];
+    p->field_20 = ((int *)&p->image_18)[g_qeglobals.activeMaterial];
     p->field_3830[0] = p->flag_382f;
     const int *pLayer = &DAT_01128d94;
     for (int j = 0; j < p->height; j++)
@@ -6638,7 +6632,7 @@ void FUN_004393c0(patchMesh_t *p)
 // 0x00439450 (147 B), p in ecx: undo of 0x4393c0
 void FUN_00439450(patchMesh_t *p)
 {
-    ((int *)&p->image_18)[DAT_01128d90] = p->field_20;
+    ((int *)&p->image_18)[g_qeglobals.activeMaterial] = p->field_20;
     p->flag_382f = p->field_3830[0];
     for (int j = 0; j < p->height; j++)
     {
@@ -6656,7 +6650,7 @@ void FUN_00439450(patchMesh_t *p)
 void FUN_0042fad0(patchMesh_t *p, int amount)
 {
     FUN_004270a0(p, 1, (float)amount);
-    if (DAT_01128d90 == 1)
+    if (g_qeglobals.activeMaterial == 1)
     {
         if (p->cache_3824)
             free(p->cache_3824);
@@ -7060,7 +7054,7 @@ const char *FUN_00434850()
 {
     patch_t *pp = selected_brushes.next->patch;
     if (pp)
-        return ((material_t *)(&pp->def->image_18)[DAT_01128d90])->name;
+        return ((material_t *)(&pp->def->image_18)[g_qeglobals.activeMaterial])->name;
     return "";
 }
 
