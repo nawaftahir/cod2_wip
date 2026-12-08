@@ -2487,6 +2487,7 @@ addr	size	source	symbol	name	tag
 0x00483f00	62	src/universal/com_math.cpp	?Vec3MaxComponent@@YAMQBM@Z	Vec3MaxComponent	SUPPORTED
 0x00483f40	136	src/universal/com_math.cpp	?Vec3Rotate@@YAXQBMQAY02$$CBMQAM@Z	Vec3Rotate	PINNED
 0x00483fd0	136	src/universal/com_math.cpp	?MatrixTransformVectorCols@@YAXQBMQAY02$$CBMQAM@Z	MatrixTransformVectorCols	PINNED
+0x00484060	757	src/universal/com_math.cpp	?RotatePointAroundVector@@YAXQAMQBM1M@Z	RotatePointAroundVector	SUPPORTED
 0x00484360	127	src/universal/com_math.cpp	?FUN_00484360@@YAXQAY02MM@Z	FUN_00484360	UNNAMED
 0x004843e0	147	src/universal/com_math.cpp	?MakeNormalVectors@@YAXQBMQAM1@Z	MakeNormalVectors	SUPPORTED
 0x00484480	146	src/universal/com_math.cpp	?vectoyaw@@YAMQBM@Z	vectoyaw	SUPPORTED
