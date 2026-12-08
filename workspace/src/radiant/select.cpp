@@ -628,6 +628,11 @@ void FUN_0046f4f0()
 }
 
 // Q3 Select_Ray: pick a brush or face under the ray and toggle its selection
+static __forceinline bool AltDown()
+{
+    return (unsigned)GetAsyncKeyState(VK_MENU) >> 15 & 1;
+}
+
 void FUN_0046f6b0(const float *origin, const float *dir, int flags)
 {
     trace_t t;
@@ -687,7 +692,7 @@ void FUN_0046f6b0(const float *origin, const float *dir, int flags)
             {
                 if (DAT_0112993c)
                     return;
-                if (e && e != DAT_012334ec && (GetAsyncKeyState(VK_MENU) & 0x8000))
+                if (e && e != DAT_012334ec && AltDown())
                 {
                     for (b = active_brushes.next; b != &active_brushes; b = next)
                     {
@@ -705,36 +710,25 @@ void FUN_0046f6b0(const float *origin, const float *dir, int flags)
         }
         if (DAT_0112993d)
             return;
-        if (!e || e == DAT_012334ec || !(GetAsyncKeyState(VK_MENU) & 0x8000))
+        if (e && e != DAT_012334ec && AltDown())
         {
+            for (b = active_brushes.next; b != &active_brushes; b = next)
+            {
+                next = b->next;
+                if (b->owner == e)
+                    FUN_0046f2c0(b);
+            }
+        }
+        else
             FUN_0046f2c0(t.brush);
-            DAT_0112993c = true;
-            g_nUpdateBits = -1;
-            return;
-        }
-        for (b = active_brushes.next; b != &active_brushes; b = next)
-        {
-            next = b->next;
-            if (b->owner == e)
-                FUN_0046f2c0(b);
-        }
         DAT_0112993c = true;
     }
-    else if (!t.selected)
-    {
-        if (DAT_0112993d)
-            return;
-        FUN_0046f0b0(t.brush, (GetKeyState(VK_MENU) & 0x8000) != 0, true, true);
-        DAT_0112993c = true;
-        g_nUpdateBits = -1;
-        return;
-    }
-    else
+    else if (t.selected)
     {
         if (DAT_0112993c)
             return;
         e = t.brush->owner;
-        if (e && e != DAT_012334ec && (GetAsyncKeyState(VK_MENU) & 0x8000))
+        if (e && e != DAT_012334ec && AltDown())
         {
             for (b = selected_brushes.next; b != &selected_brushes; b = next)
             {
@@ -754,6 +748,13 @@ void FUN_0046f6b0(const float *origin, const float *dir, int flags)
         if (g_PatchDialog.GetSafeHwnd())
             g_PatchDialog.GetPatchInfo();
         DAT_0112993d = true;
+    }
+    else
+    {
+        if (DAT_0112993d)
+            return;
+        FUN_0046f0b0(t.brush, (GetKeyState(VK_MENU) & 0x8000) != 0, true, false);
+        DAT_0112993c = true;
     }
     g_nUpdateBits = -1;
 }

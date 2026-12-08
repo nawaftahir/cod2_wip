@@ -3434,33 +3434,32 @@ void CXYWnd::FUN_00451eb0()
 // 0x00451fe0: true when a brush box may touch the visible rectangle
 bool CXYWnd::FUN_00451fe0(brush_t *b)
 {
-    const float *mins = (const float *)((char *)b->def + 0x20);
-    const float *maxs = (const float *)((char *)b->def + 0x2c);
     for (int i = 0; i < 2; i++)
     {
         bool above = true;
         bool below = true;
-        int k;
-        for (k = 0; k < 4; k++)
+        for (int k = 0; k < 4; k++)
         {
-            float p1 = (k & 1) ? mins[field_a4] : maxs[field_a4];
-            float p2 = (k & 2) ? mins[field_a8] : maxs[field_a8];
-            float d = p1 * field_c0[i][0] + p2 * field_c0[i][1];
+            vec2_t p;
+            p[0] = (k & 1) ? b->def->mins[field_a4] : b->def->maxs[field_a4];
+            p[1] = (k & 2) ? b->def->mins[field_a8] : b->def->maxs[field_a8];
+            float d = Dot2Product(p, field_c0[i]);
             if (d > field_d0[i])
             {
                 if (!below)
-                    break;
+                    goto next;
                 above = false;
             }
             if (d < field_d8[i])
             {
                 if (!above)
-                    break;
+                    goto next;
                 below = false;
             }
         }
-        if (k == 4 && (above || below))
+        if (above || below)
             return true;
+    next:;
     }
     return false;
 }

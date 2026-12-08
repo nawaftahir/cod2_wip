@@ -1641,6 +1641,7 @@ addr	size	source	symbol	name	tag
 0x00451a40	440	src/radiant/XYWnd.cpp	?DrawLight_Classname@@YAXPAUbrush_t@@HMPBM@Z	DrawLight_Classname	SUPPORTED
 0x00451c00	509	src/radiant/XYWnd.cpp	?FUN_00451c00@@YAXPAUbrush_t@@PAI@Z	FUN_00451c00	UNNAMED
 0x00451e00	161	src/radiant/XYWnd.cpp	?FUN_00451e00@CXYWnd@@IAEXXZ	FUN_00451e00	SUPPORTED
+0x00451fe0	240	src/radiant/XYWnd.cpp	?FUN_00451fe0@CXYWnd@@QAE_NPAUbrush_t@@@Z	CXYWnd::FUN_00451fe0	UNNAMED
 0x00452900	4	src/radiant/XYWnd.cpp	?GetOrigin@CXYWnd@@QAEAAY02MXZ	CXYWnd::GetOrigin	SUPPORTED
 0x00452910	18	src/radiant/XYWnd.cpp	?SetOrigin@CXYWnd@@QAEXQAM@Z	CXYWnd::SetOrigin	SUPPORTED
 0x00452930	94	src/radiant/XYWnd.cpp	?OnSize@CXYWnd@@IAEXIHH@Z	CXYWnd::OnSize	SUPPORTED
@@ -1784,6 +1785,7 @@ addr	size	source	symbol	name	tag
 0x0045b310	260	src/radiant/brush.cpp	?FUN_0045b310@@YAXPAUbrushdef_t@@QBM1@Z	FUN_0045b310	UNNAMED
 0x0045b420	517	src/radiant/brush.cpp	?FUN_0045b420@@YA_NPAUbrush_t@@@Z	FUN_0045b420	UNNAMED
 0x0045b630	36	src/radiant/brush.cpp	?FUN_0045b630@@YA_NPAUbrush_t@@@Z	FUN_0045b630	SUPPORTED
+0x0045b660	467	src/radiant/brush.cpp	?FUN_0045b660@@YAXPAUentityInst_t@@PAUbrush_t@@HHHPBI_N@Z	FUN_0045b660	UNNAMED
 0x0045c6b0	469	src/radiant/brush.cpp	?FUN_0045c6b0@@YAXXZ	FUN_0045c6b0	UNNAMED
 0x0045c890	191	src/radiant/brush.cpp	?FUN_0045c890@@YAXXZ	FUN_0045c890	UNNAMED
 0x0045c950	180	src/radiant/brush.cpp	?FUN_0045c950@@YAXXZ	FUN_0045c950	UNNAMED
@@ -2028,6 +2030,7 @@ addr	size	source	symbol	name	tag
 0x004713e0	327	src/radiant/select.cpp	?FUN_004713e0@@YAXXZ	FUN_004713e0	SUPPORTED
 0x00471530	315	src/radiant/select.cpp	?FUN_00471530@@YAXXZ	FUN_00471530	SUPPORTED
 0x00471670	574	src/radiant/select.cpp	?FUN_00471670@@YAXXZ	FUN_00471670	UNNAMED
+0x004718b0	434	src/radiant/select.cpp	?FUN_004718b0@@YAXPBD@Z	FUN_004718b0	UNNAMED
 0x00471a70	12	src/radiant/select.cpp	?FUN_00471a70@@YAXXZ	FUN_00471a70	SUPPORTED
 0x00471a80	12	src/radiant/select.cpp	?FUN_00471a80@@YAXXZ	FUN_00471a80	SUPPORTED
 0x00471a90	818	src/radiant/select.cpp	?FUN_00471a90@@YAXXZ	FUN_00471a90	UNNAMED
