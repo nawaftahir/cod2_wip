@@ -187,7 +187,7 @@ void Z_DrawGrid(void)
 	GfxPointVertex verts[0x552];
 	char text[32];
 	unsigned color;
-	vec3_t start, end;
+	vec3_t pts[2];
 	float zz;
 
 	int w = (int)(z.width * 0.5f / z.scale);
@@ -202,18 +202,18 @@ void Z_DrawGrid(void)
 	zt = ceilf(zt / 64) * 64;
 
 	re.ColorToBytes(g_colorGridMajor, &color);
-	VectorSet(start, 0, zb, 0);
-	VectorSet(end, 0, zt, 0);
-	OrientationPosToWorld(&QE_ORIENT, start, verts[0].xyz);
-	OrientationPosToWorld(&QE_ORIENT, end, verts[1].xyz);
+	VectorSet(pts[0], 0, zb, 0);
+	VectorSet(pts[1], 0, zt, 0);
+	OrientationPosToWorld(&QE_ORIENT, pts[0], verts[0].xyz);
+	OrientationPosToWorld(&QE_ORIENT, pts[1], verts[1].xyz);
 	*(unsigned *)verts[0].color = color;
 	*(unsigned *)verts[1].color = color;
 	int vertCount = 2;
 	for (zz = zb; zz < zt; zz += 64)
 	{
-		VectorSet(start, -w, zz, 0);
-		VectorSet(end, w, zz, 0);
-		vertCount = R_Add3DLine(verts, start, end, &color, 1, vertCount, 0x552);
+		VectorSet(pts[0], -w, zz, 0);
+		VectorSet(pts[1], w, zz, 0);
+		vertCount = R_Add3DLine(verts, pts[0], pts[1], &color, 1, vertCount, 0x552);
 	}
 
 	if (d_showgrid && d_gridsize * z.scale >= 4 && !Vector4Compare(g_colorGridMinor, g_colorGridBack))
@@ -223,24 +223,24 @@ void Z_DrawGrid(void)
 		{
 			if ((int)zz & 63)
 			{
-				VectorSet(start, -w, zz, 0);
-				VectorSet(end, w, zz, 0);
-				vertCount = R_Add3DLine(verts, start, end, &color, 1, vertCount, 0x552);
+				VectorSet(pts[0], -w, zz, 0);
+				VectorSet(pts[1], w, zz, 0);
+				vertCount = R_Add3DLine(verts, pts[0], pts[1], &color, 1, vertCount, 0x552);
 			}
 		}
 	}
 	if (vertCount)
 		re.AddLines(vertCount / 2, 1, verts);
 
-	vec3_t pos, right, up;
+	vec3_t pos, axis[2];
 	VectorSet(pos, 1 - w, 0, 0);
-	VectorSet(right, 1.0f / z.scale, 0, 0);
-	VectorSet(up, 0, -1.0f / z.scale, 0);
+	VectorSet(axis[0], 1.0f / z.scale, 0, 0);
+	VectorSet(axis[1], 0, -1.0f / z.scale, 0);
 	for (zz = zb; zz < zt; zz += 64)
 	{
 		sprintf(text, "%i", (int)zz);
 		pos[1] = zz;
-		re.DrawText(text, g_font, pos, right, up, g_colorGridText);
+		re.DrawText(text, g_font, pos, axis[0], axis[1], g_colorGridText);
 	}
 }
 

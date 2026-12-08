@@ -3070,7 +3070,7 @@ void CXYWnd::PaintSizeInfo(int nDim1, int nDim2, float vMinBounds[3], float vMax
     GfxPointVertex verts[12];
     unsigned color;
     const float *textPos;
-    vec3_t pos, up, right, pos2, vSize;
+    vec3_t pos, axis[2], pos2, vSize;
 
     int nDim3 = 3 - nDim1 - nDim2;
     VectorSubtract(vMaxBounds, vMinBounds, vSize);
@@ -3120,40 +3120,40 @@ void CXYWnd::PaintSizeInfo(int nDim1, int nDim2, float vMinBounds[3], float vMax
     *(unsigned *)verts[11].color = color;
     re.AddLines(6, 1, verts);
 
-    right[nDim1] = 1.0f / m_fScale;
-    right[nDim2] = 0;
-    right[nDim3] = 0;
-    up[nDim1] = 0;
-    up[nDim2] = -1.0f / m_fScale;
-    up[nDim3] = 0;
+    axis[0][nDim1] = 1.0f / m_fScale;
+    axis[0][nDim2] = 0;
+    axis[0][nDim3] = 0;
+    axis[1][nDim1] = 0;
+    axis[1][nDim2] = -1.0f / m_fScale;
+    axis[1][nDim3] = 0;
 
     pos[nDim1] = (vMinBounds[nDim1] + vMaxBounds[nDim1]) * 0.5f;
     pos[nDim2] = vMinBounds[nDim2] - 24.0f / m_fScale;
     pos[nDim3] = 131072.0f;
     g_strDim.Format(g_pDimStrings[nDim1], vSize[nDim1]);
     textPos = FUN_0040c590(m_fScale, m_nWidth, m_nHeight, nDim1, nDim2, nDim3, pos, pos2);
-    re.DrawText(g_strDim, dword_011298c4, textPos, right, up, g_colors[20]);
+    re.DrawText(g_strDim, dword_011298c4, textPos, axis[0], axis[1], g_colors[20]);
 
     pos[nDim1] = vMaxBounds[nDim1] + 16.0f / m_fScale;
     pos[nDim2] = (vMinBounds[nDim2] + vMaxBounds[nDim2]) * 0.5f;
     pos[nDim3] = 131072.0f;
     g_strDim.Format(g_pDimStrings[nDim2], vSize[nDim2]);
     textPos = FUN_0040c590(m_fScale, m_nWidth, m_nHeight, nDim1, nDim2, nDim3, pos, pos2);
-    re.DrawText(g_strDim, dword_011298c4, textPos, right, up, g_colors[20]);
+    re.DrawText(g_strDim, dword_011298c4, textPos, axis[0], axis[1], g_colors[20]);
 
     pos[nDim1] = vMinBounds[nDim1] + 4.0f / m_fScale;
     pos[nDim2] = vMaxBounds[nDim2] + 8.0f / m_fScale;
     pos[nDim3] = 131072.0f;
     g_strDim.Format(g_pOrgStrings[0], vMinBounds[nDim1], vMaxBounds[nDim2]);
     textPos = FUN_0040c590(m_fScale, m_nWidth, m_nHeight, nDim1, nDim2, nDim3, pos, pos2);
-    re.DrawText(g_strDim, dword_011298c4, textPos, right, up, g_colors[20]);
+    re.DrawText(g_strDim, dword_011298c4, textPos, axis[0], axis[1], g_colors[20]);
 }
 
 // 0x00451230: circle of lines around a light, in the plane the view shows
 void CXYWnd::DrawLightRadiusIcon(const float *center, int width, float radius, int segments, unsigned *color)
 {
     GfxPointVertex verts[0x400];
-    vec3_t prev, cur, axis0, axis1;
+    vec3_t pts[2], axis0, axis1;
 
     switch (m_nViewType)
     {
@@ -3176,16 +3176,16 @@ void CXYWnd::DrawLightRadiusIcon(const float *center, int width, float radius, i
     float sn = 0.0f;
     float cs = 1.0f;
     int n = 0;
-    VectorAdd(axis1, center, cur);
+    VectorAdd(axis1, center, pts[1]);
     for (int i = 0; i < segments; i++)
     {
-        VectorCopy(cur, prev);
+        VectorCopy(pts[1], pts[0]);
         float ns = cs * s + sn * c;
         cs = cs * c - sn * s;
         sn = ns;
-        VectorMA(center, sn, axis0, cur);
-        VectorMA(cur, cs, axis1, cur);
-        n = R_Add3DLine(verts, prev, cur, color, width, n, 0x400);
+        VectorMA(center, sn, axis0, pts[1]);
+        VectorMA(pts[1], cs, axis1, pts[1]);
+        n = R_Add3DLine(verts, pts[0], pts[1], color, width, n, 0x400);
     }
     if (n)
         re.AddLines(n / 2, width, verts);
