@@ -796,14 +796,14 @@ void FUN_0046fbe0(bool bDeselectFaces)
 void FUN_0045e1a0(brushdef_t *b, const float move[3], bool bSnap);
 
 // Q3 Select_Move
-void FUN_0046fd50(float *delta, int bSnap)
+void FUN_0046fd50(float *delta, bool bSnap)
 {
     brush_t *b;
     float vMin[3], vMax[3];
     CString strStatus;
 
     for (b = selected_brushes.next; b != &selected_brushes; b = b->next)
-        FUN_0045e1a0(b->def, delta, bSnap != 0);
+        FUN_0045e1a0(b->def, delta, bSnap);
 
     FUN_00470a50(vMin, vMax);
     strStatus.Format("Origin X:: %.1f  Y:: %.1f  Z:: %.1f", vMin[0], vMax[1], vMax[2]);

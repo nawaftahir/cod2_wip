@@ -241,7 +241,7 @@ void FUN_004353d0();
 void FUN_00428b80();
 void FUN_00474230(float a, float b, bool c);
 void FUN_00472860(float a, float b);
-void FUN_0046fd50(float *vec, int a);
+void FUN_0046fd50(float *vec, bool a);
 bool FUN_0042a7f0(int a, int b, bool c);
 void FUN_00415ef0(const char *name, int axis);
 void FUN_00440fa0();

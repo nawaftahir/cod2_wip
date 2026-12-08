@@ -660,7 +660,7 @@ trace_t FUN_0046ef10(const float *origin, const float *dir, int flags);
 void FUN_00470c50(float *mid);
 void FUN_00470a50(float mins[3], float maxs[3]);
 void FUN_00470ce0(bool flag, float *center, float (*matrix)[3], int a, int axis, float angle);
-void FUN_0046fd50(float *delta, int bSnap);
+void FUN_0046fd50(float *delta, bool bSnap);
 void FUN_0046fe50();
 void FUN_004433b0();
 void Undo_GeneralStart(char *operation);
