@@ -1472,6 +1472,7 @@ addr	size	source	symbol	name	tag
 0x0043f850	65	src/radiant/TextureLayout.cpp	?OnInitDialog@CTextureLayout@@MAEHXZ	CTextureLayout::OnInitDialog	SUPPORTED
 0x0043f8a0	335	src/common/texturevecs.cpp	?TextureAxisFromPlane@@YAXQBMQAM1@Z	TextureAxisFromPlane	SUPPORTED
 0x0043f9f0	459	src/common/texturevecs.cpp	?TextureVecsForNormal@@YAXQBMQAM1PAH2@Z	TextureVecsForNormal	SUPPORTED
+0x0043fbc0	1540	src/common/texturevecs.cpp	?FUN_0043fbc0@@YAXQAY03MQBMMQAM2PAM3@Z	FUN_0043fbc0	UNNAMED
 0x004401d0	985	src/common/texturevecs.cpp	?BuildTextureVecs@@YAXQBM00MMQAY03M@Z	BuildTextureVecs	SUPPORTED
 0x004405d0	31	src/radiant/TexWnd.cpp	_FUN_004405d0	FUN_004405d0	SUPPORTED
 0x004405f0	27	src/radiant/TexWnd.cpp	?SortTextures@@YAXXZ	SortTextures	SUPPORTED
