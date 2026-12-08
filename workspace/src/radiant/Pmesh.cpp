@@ -2187,7 +2187,7 @@ void FUN_0042af50(float offset)
 
 extern bool FUN_0044f630(brushdef_t *b);
 
-bool FUN_0042af90(const float *origin, unsigned char *hitInfo, const float *dir, float *hit)
+bool FUN_0042af90(const float *origin, const float *dir, unsigned char *hitInfo, float *hit)
 {
     float frac;
     unsigned char info[4];
@@ -2375,7 +2375,7 @@ extern float DAT_0124a184;
 void FUN_0042b870(int buttons, const float *origin, const float *dir)
 {
     vec3_t hit;
-    if ((buttons == 1 || buttons == 2) && FUN_0042af90(origin, NULL, dir, hit))
+    if ((buttons == 1 || buttons == 2) && FUN_0042af90(origin, dir, NULL, hit))
     {
     float scale = 1.0f;
     if (buttons != 1)
@@ -2461,7 +2461,7 @@ void FUN_0042b870(int buttons, const float *origin, const float *dir)
     case 5:
     {
         unsigned char info[4];
-        if (!FUN_0042af90(origin, info, dir, hit))
+        if (!FUN_0042af90(origin, dir, info, hit))
             return;
         g_patchAccumVals[0] = hit[2];
         g_patchAccumVals[1] = info[2];
