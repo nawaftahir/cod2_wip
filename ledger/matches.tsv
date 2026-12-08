@@ -1714,6 +1714,7 @@ addr	size	source	symbol	name	tag
 0x00453da0	28	src/radiant/brush.cpp	?BrushDef_Alloc@@YAPAUbrushdef_t@@XZ	BrushDef_Alloc	HYPOTHESIS
 0x00453dc0	111	src/radiant/brush.cpp	?FaceRender_Free@@YAXPAUfaceRender_t@@@Z	FaceRender_Free	PINNED
 0x00453e30	90	src/radiant/brush.cpp	?Face_FreeWinding@@YAXPAUface_t@@@Z	Face_FreeWinding	PINNED
+0x00453e90	948	src/radiant/brush.cpp	?FUN_00453e90@@YAXPAUfaceRender_t@@PBUface_t@@PBUorientation_t@@@Z	FUN_00453e90	UNNAMED
 0x00454250	955	src/radiant/brush.cpp	?Face_WriteMaya@@YA_NPBUfaceRender_t@@PBUface_t@@PBUorientation_t@@PAU_iobuf@@_NM@Z	Face_WriteMaya	SUPPORTED
 0x00454610	27	src/radiant/brush.cpp	?FUN_00454610@@YAXPAUface_t@@PBUwinding_t@@@Z	FUN_00454610	SUPPORTED
 0x00454630	109	src/radiant/brush.cpp	?Face_AllocArray@@YAPAUface_t@@H@Z	Face_AllocArray	PINNED
@@ -1735,6 +1736,7 @@ addr	size	source	symbol	name	tag
 0x00455360	370	src/radiant/brush.cpp	?Winding_AddPointOrdered@@YAXPAUwinding_t@@QBMHH@Z	Winding_AddPointOrdered	PINNED
 0x004554e0	379	src/radiant/brush.cpp	?FUN_004554e0@@YAMPBUwinding_t@@PBMPAH22@Z	FUN_004554e0	SUPPORTED
 0x00455660	409	src/radiant/brush.cpp	?FUN_00455660@@YAPAUwinding_t@@HPBUbrushVertex_t@@HPBUbrushdef_t@@@Z	FUN_00455660	UNNAMED
+0x00455800	325	src/radiant/brush.cpp	?FUN_00455800@@YAPAUwinding_t@@PBUbrushdef_t@@PBUface_t@@@Z	FUN_00455800	UNNAMED
 0x00455950	151	src/radiant/brush.cpp	?FUN_00455950@@YAXPAUbrushdef_t@@@Z	FUN_00455950	SUPPORTED
 0x004559f0	52	src/radiant/brush.cpp	?FUN_004559f0@@YAXPAUbrushdef_t@@_N1@Z	FUN_004559f0	SUPPORTED
 0x00455a30	413	src/radiant/brush.cpp	?Face_Alloc@@YAPAUface_t@@PAUbrushdef_t@@PBU1@@Z	Face_Alloc	SUPPORTED
@@ -1765,6 +1767,7 @@ addr	size	source	symbol	name	tag
 0x00459920	144	src/radiant/brush.cpp	?FUN_00459920@@YAXPAUbrushdef_t@@H@Z	FUN_00459920	UNNAMED
 0x004599b0	233	src/radiant/brush.cpp	?FUN_004599b0@@YA_NQAM0PAUface_t@@@Z	FUN_004599b0	UNNAMED
 0x00459aa0	56	src/radiant/brush.cpp	?FUN_00459aa0@@YAHPAM@Z	FUN_00459aa0	UNNAMED
+0x0045a030	278	src/radiant/brush.cpp	?FUN_0045a030@@YAXPAUbrushdef_t@@QBM1_N@Z	FUN_0045a030	UNNAMED
 0x0045a150	201	src/radiant/brush.cpp	?FUN_0045a150@@YAHPAUbrushdef_t@@PBHQBMHPAX3@Z	FUN_0045a150	SUPPORTED
 0x0045a220	991	src/radiant/brush.cpp	?FUN_0045a220@@YAXPAUbrushdef_t@@_N@Z	FUN_0045a220	UNNAMED
 0x0045a600	548	src/radiant/brush.cpp	?FUN_0045a600@@YAXPAUbrush_t@@@Z	FUN_0045a600	UNNAMED

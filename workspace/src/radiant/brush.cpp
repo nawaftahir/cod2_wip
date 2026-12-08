@@ -297,11 +297,9 @@ void FUN_00453e90(faceRender_t *face, const face_t *def, const orientation_t *or
     for (int i = 0; i < w->pointCount; ++i)
     {
         OrientationPosToWorld(orient, w->points[i], xyz[i]);
-        normals[i][0] = normal[0];
-        normals[i][1] = normal[1];
-        normals[i][2] = normal[2];
-        st[i][0] = texVecs[0][0] * w->points[i][0] + texVecs[0][1] * w->points[i][1] + texVecs[0][2] * w->points[i][2] + texVecs[0][3];
-        st[i][1] = texVecs[1][0] * w->points[i][0] + texVecs[1][1] * w->points[i][1] + texVecs[1][2] * w->points[i][2] + texVecs[1][3];
+        VectorCopy(normal, normals[i]);
+        st[i][0] = DotProduct(w->points[i], texVecs[0]) + texVecs[0][3];
+        st[i][1] = DotProduct(w->points[i], texVecs[1]) + texVecs[1][3];
         *(unsigned int *)colors[i] = def->color;
     }
     face->matHandle = radMat->handle;
@@ -727,9 +725,7 @@ winding_t *FUN_00455800(const brushdef_t *b, const face_t *face)
             continue;
         }
         facePlane_t back;
-        back.normal[0] = -clip->plane.normal[0];
-        back.normal[1] = -clip->plane.normal[1];
-        back.normal[2] = -clip->plane.normal[2];
+        VectorNegate(clip->plane.normal, back.normal);
         back.dist = -clip->plane.dist;
         w = FUN_00448280(w, &back, 0);
         if (!w)
@@ -2194,8 +2190,7 @@ void FUN_0045a030(brushdef_t *b, const vec3_t origin, const vec3_t dir, bool fla
         }
         for (int k = 0; k < 3; k++)
         {
-            float d = p1[k] - origin[k];
-            if (d * d > 0.000001f)
+            if (Square(p1[k] - origin[k]) > 0.000001f)
             {
                 if (!FUN_004599b0(p1, p2, &b->faces[i]))
                     FUN_00459ae0(b, &b->faces[i], flag);
