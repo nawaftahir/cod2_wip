@@ -1043,30 +1043,18 @@ void __stdcall FUN_00405bb0(const float *origin, float radius, float top, float 
         VectorCopy4(xyzw[i], xyzw[sideCount + i]);
         xyzw[sideCount + i][2] = bottom + origin[2];
         VectorCopy4(xyzw[sideCount + i], xyzw[sideCount * 3 + i]);
-        normal[i][0] = 0;
-        normal[i][1] = 0;
-        normal[i][2] = -1.0f;
-        normal[sideCount + i][0] = 0;
-        normal[sideCount + i][1] = 0;
-        normal[sideCount + i][2] = 1.0f;
-        normal[sideCount * 2 + i][0] = c;
-        normal[sideCount * 2 + i][1] = s;
-        normal[sideCount * 2 + i][2] = 0;
-        normal[sideCount * 3 + i][0] = c;
-        normal[sideCount * 3 + i][1] = s;
-        normal[sideCount * 3 + i][2] = 0;
+        VectorSet(normal[i], 0, 0, -1.0f);
+        VectorSet(normal[sideCount + i], 0, 0, 1.0f);
+        VectorSet(normal[sideCount * 2 + i], c, s, 0);
+        VectorSet(normal[sideCount * 3 + i], c, s, 0);
         colors[i] = *color;
         colors[sideCount + i] = *color;
         colors[sideCount * 2 + i] = *color;
         colors[sideCount * 3 + i] = *color;
-        st[i][0] = 0;
-        st[i][1] = 0;
-        st[sideCount + i][0] = 0;
-        st[sideCount + i][1] = 0;
-        st[sideCount * 2 + i][0] = 0;
-        st[sideCount * 2 + i][1] = 0;
-        st[sideCount * 3 + i][0] = 0;
-        st[sideCount * 3 + i][1] = 0;
+        Vector2Set(st[i], 0, 0);
+        Vector2Set(st[sideCount + i], 0, 0);
+        Vector2Set(st[sideCount * 2 + i], 0, 0);
+        Vector2Set(st[sideCount * 3 + i], 0, 0);
     }
     indexCount = 0;
     for (i = 2; i < sideCount; i++)
@@ -1131,9 +1119,7 @@ void __stdcall FUN_004061f0(brush_t *brush, CCamWnd *camera)
     if (FUN_0044f5d0(brush))
         return;
     float origin[3], color[4];
-    origin[0] = (brush->def->mins[0] + brush->def->maxs[0]) * 0.5f;
-    origin[1] = (brush->def->mins[1] + brush->def->maxs[1]) * 0.5f;
-    origin[2] = (brush->def->mins[2] + brush->def->maxs[2]) * 0.5f;
+    Vec3Avg(brush->def->mins, brush->def->maxs, origin);
 #line 1424
     assert(brush->owner->def == brush->def->owner);
     atof(ValueForKey(brush->owner->def->epairs, "light"));
@@ -1267,14 +1253,12 @@ void __stdcall FUN_00406610(CCamWnd *camera)
     if (width > height)
     {
         fovX = 90.0f;
-        fovY = atan2(height, width);
-        fovY = fovY * 360.0f / 3.1415927f;
+        fovY = atan2(height, width) * 360.0f / 3.1415927f;
     }
     else
     {
+        fovX = atan2(width, height) * 360.0f / 3.1415927f;
         fovY = 90.0f;
-        fovX = atan2(width, height);
-        fovX = fovX * 360.0f / 3.1415927f;
     }
     float *origin = camera->m_Camera.origin;
     re.SetupCamera(origin, axis, fovX, fovY);
