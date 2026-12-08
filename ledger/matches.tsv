@@ -1430,6 +1430,7 @@ addr	size	source	symbol	name	tag
 0x00442860	88	src/radiant/TexWnd.cpp	?CreateObject@CTexWnd@@SGPAVCObject@@XZ	CTexWnd::CreateObject	SUPPORTED
 0x004428c0	6	src/radiant/TexWnd.cpp	?GetRuntimeClass@CTexWnd@@UBEPAUCRuntimeClass@@XZ	CTexWnd::GetRuntimeClass	SUPPORTED
 0x004428d0	128	src/radiant/TexWnd.cpp	??0CTexWnd@@QAE@XZ	CTexWnd::CTexWnd	SUPPORTED
+0x00442950	33	src/radiant/TexWnd.cpp	??_GCTexWnd@@UAEPAXI@Z	??_GCTexWnd@@UAEPAXI@Z	SUPPORTED
 0x00442980	96	src/radiant/TexWnd.cpp	??1CTexWnd@@UAE@XZ	CTexWnd::~CTexWnd	SUPPORTED
 0x004429e0	6	src/radiant/TexWnd.cpp	?GetMessageMap@CTexWnd@@MBEPBUAFX_MSGMAP@@XZ	CTexWnd::GetMessageMap	SUPPORTED
 0x004429f0	292	src/radiant/TexWnd.cpp	?FUN_004429f0@@YGJPAUHWND__@@IIJ@Z	FUN_004429f0	UNNAMED
@@ -1547,6 +1548,7 @@ addr	size	source	symbol	name	tag
 0x004460c0	25	src/radiant/VehicleDlg.cpp	?lerp@@YAMMMM@Z	lerp	SUPPORTED
 0x004460e0	6	src/radiant/VertEditDlg.cpp	?GetRuntimeClass@CVertEditDlg@@UBEPAUCRuntimeClass@@XZ	CVertEditDlg::GetRuntimeClass	SUPPORTED
 0x004460f0	311	src/radiant/VertEditDlg.cpp	??0CVertEditDlg@@QAE@PAVCWnd@@@Z	CVertEditDlg::CVertEditDlg	SUPPORTED
+0x00446230	33	src/radiant/VertEditDlg.cpp	??_GCVertEditDlg@@UAEPAXI@Z	??_GCVertEditDlg@@UAEPAXI@Z	SUPPORTED
 0x00446260	174	src/radiant/VertEditDlg.cpp	??1CVertEditDlg@@UAE@XZ	CVertEditDlg::~CVertEditDlg	SUPPORTED
 0x00446310	225	src/radiant/VertEditDlg.cpp	?DoDataExchange@CVertEditDlg@@MAEXPAVCDataExchange@@@Z	CVertEditDlg::DoDataExchange	SUPPORTED
 0x00446400	6	src/radiant/VertEditDlg.cpp	?GetMessageMap@CVertEditDlg@@MBEPBUAFX_MSGMAP@@XZ	CVertEditDlg::GetMessageMap	SUPPORTED
