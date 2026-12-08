@@ -169,7 +169,7 @@ bool FUN_00448100(const winding_t *w)
     for (int i = 0; i < w->pointCount; prev = i, i++) {
         vec3_t delta;
         VectorSubtract(w->points[i], w->points[prev], delta);
-        if (VectorLengthSquared(delta) > 0.04) {
+        if (VectorLengthSquared(delta) > 0.2 * 0.2) {
             if (++edges == 3)
                 return false;
         }
