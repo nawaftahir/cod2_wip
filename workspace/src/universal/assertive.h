@@ -3,7 +3,7 @@
 extern "C" __declspec(dllimport) void __stdcall DebugBreak(void);
 
 // the assert handler in assertive.cpp; its name is not known
-int FUN_0047d980(const char *expr, const char *file, int line, int a4, int a5);
+extern "C" int FUN_0047d980(const char *expr, const char *file, int line, int a4, int a5);
 
 // retail keeps asserts on; each one has its own "ignore from now on" flag
 #undef assert

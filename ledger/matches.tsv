@@ -2247,7 +2247,7 @@ addr	size	source	symbol	name	tag
 0x0047d7b0	114	src/universal/assertive.cpp	_CopyMessageToClipboard	CopyMessageToClipboard	SUPPORTED
 0x0047d830	121	src/universal/assertive.cpp	?FUN_0047d830@@YAHHH@Z	FUN_0047d830	SUPPORTED
 0x0047d8b0	208	src/universal/assertive.cpp	?FUN_0047d8b0@@YAXPBD0PADHH@Z	FUN_0047d8b0	SUPPORTED
-0x0047d980	192	src/universal/assertive.cpp	?FUN_0047d980@@YAHPBD0HHH@Z	FUN_0047d980	SUPPORTED
+0x0047d980	192	src/universal/assertive.cpp	_FUN_0047d980	FUN_0047d980	SUPPORTED
 0x0047da40	8	src/universal/assertive.cpp	_FUN_0047da40	FUN_0047da40	UNNAMED
 0x0047da50	10	src/universal/assertive.cpp	_FUN_0047da50	FUN_0047da50	UNNAMED
 0x0047da60	22	src/universal/assertive.cpp	_FUN_0047da60	FUN_0047da60	UNNAMED
@@ -2934,6 +2934,7 @@ addr	size	source	symbol	name	tag
 0x0049c660	928	src/universal/splines/splines.cpp	?parse@idCameraEvent@@QAEXPAPBD@Z	idCameraEvent::parse	SUPPORTED
 0x0049ca00	664	src/universal/splines/splines.cpp	?write@idCameraEvent@@QAEXHPBD@Z	idCameraEvent::write	SUPPORTED
 0x0049cca0	452	src/universal/splines/splines.cpp	?getPosition@idInterpolatedPosition@@UAEPBVidVec3_t@@J@Z	idInterpolatedPosition::getPosition	SUPPORTED
+0x0049ce70	997	src/universal/splines/splines.cpp	?parse@idCameraFOV@@QAEXPAPBD@Z	idCameraFOV::parse	SUPPORTED
 0x0049d260	378	src/universal/splines/splines.cpp	?parseToken@idCameraPosition@@UAE_NPBDPAPBD@Z	idCameraPosition::parseToken	SUPPORTED
 0x0049d3e0	900	src/universal/splines/splines.cpp	?parse@idFixedPosition@@UAEXPAPBD@Z	idFixedPosition::parse	SUPPORTED
 0x0049d770	1091	src/universal/splines/splines.cpp	?parse@idInterpolatedPosition@@UAEXPAPBD@Z	idInterpolatedPosition::parse	SUPPORTED

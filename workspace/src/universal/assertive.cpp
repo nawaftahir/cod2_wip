@@ -704,7 +704,7 @@ bool g_assertRecursive;
 int g_assertType;
 
 // 0x0047d980
-int FUN_0047d980(const char *expr, const char *file, int line, int type, int skip)
+extern "C" int FUN_0047d980(const char *expr, const char *file, int line, int type, int skip)
 {
     if (g_assertRecursive)
     {
