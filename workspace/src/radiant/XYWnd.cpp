@@ -217,7 +217,7 @@ struct XYVert
 extern float region_mins[3];
 extern float region_maxs[3];
 extern float g_colors[32][4];
-extern signed char byte_01129890;
+extern int dword_01129890;
 extern int dword_011298c4;
 extern void *dword_011298c8;
 bool FUN_00453410(const float *a, const float *b);
@@ -2108,7 +2108,7 @@ void CXYWnd::XY_DrawGrid()
     if (g_qeglobals.d_showgrid)
     {
         int n = 0;
-        if (m_fScale > 0.1f && (float)g_qeglobals.d_gridsize * m_fScale >= 4.0f && !Vector4Compare(g_colors[1], g_colors[2]))
+        if (m_fScale > 0.1f && (float)g_qeglobals.d_gridsize * m_fScale >= 4.0f && !Vector4Compare(g_colors[2], g_colors[1]))
         {
             re.ColorToBytes(g_colors[2], &color);
             for (x = xb; x < xe; x += (float)g_qeglobals.d_gridsize)
@@ -2126,35 +2126,28 @@ void CXYWnd::XY_DrawGrid()
         re.AddLines(n / 2, 1, verts);
     }
 
-    if (byte_01129890 < 0)
+    if (dword_01129890 & 0x80)
         return;
 
-    float right[3] = {0, 0, 0};
-    float up[3] = {0, 0, 0};
+    float right[3], up[3];
     float pos[3], pos2[3];
-    up[nDim2] = -1.0f / m_fScale;
-    right[nDim1] = -1.0f / m_fScale;
+    VectorClear(right);
+    VectorClear(up);
+    right[nDim2] = -1.0 / m_fScale;
+    up[nDim1] = -1.0f / m_fScale;
     pos[nDim2] = h + m_vOrigin[nDim2] - 1.0f / m_fScale;
     pos[nDim3] = 0;
     for (x = xb; x < xe; x += (float)step)
     {
         sprintf(text, "%.0f", x);
         pos[nDim1] = x;
-        float ox = (m_nWidth & 1) ? 0.0f : (float)(0.5 / m_fScale);
-        float oy = (m_nHeight & 1) ? 0.0f : (float)(0.5 / m_fScale);
-        pos2[nDim1] = ox + x;
-        pos2[nDim2] = oy + pos[nDim2];
-        pos2[nDim3] = pos[nDim3];
+        FUN_0040c590(pos, pos2, nDim1, nDim2, nDim3, m_fScale, m_nWidth, m_nHeight);
         re.DrawText(text, dword_011298c4, pos2, right, up, g_colors[8]);
     }
 
-    right[0] = 0;
-    right[1] = 0;
-    right[2] = 0;
-    up[0] = 0;
-    up[1] = 0;
-    up[2] = 0;
-    right[nDim1] = 1.0f / m_fScale;
+    VectorClear(right);
+    VectorClear(up);
+    right[nDim1] = 1.0 / m_fScale;
     up[nDim2] = -1.0f / m_fScale;
     pos[nDim1] = m_vOrigin[nDim1] - w + 1.0f / m_fScale;
     pos[nDim3] = 0;
@@ -2162,31 +2155,22 @@ void CXYWnd::XY_DrawGrid()
     {
         sprintf(text, "%.0f", y);
         pos[nDim2] = 1.0f / m_fScale + y;
-        float ox = (m_nWidth & 1) ? 0.0f : (float)(0.5 / m_fScale);
-        float oy = (m_nHeight & 1) ? 0.0f : (float)(0.5 / m_fScale);
-        pos2[nDim1] = ox + pos[nDim1];
-        pos2[nDim2] = pos[nDim2] + oy;
-        pos2[nDim3] = pos[nDim3];
+        FUN_0040c590(pos, pos2, nDim1, nDim2, nDim3, m_fScale, m_nWidth, m_nHeight);
         re.DrawText(text, dword_011298c4, pos2, right, up, g_colors[8]);
     }
 
-    const char *name = "XY Top";
-    if (m_nViewType != XY)
-    {
+    const char *name;
+    if (m_nViewType == XY)
+        name = "XY Top";
+    else if (m_nViewType == XZ)
         name = "XZ Front";
-        if (m_nViewType != XZ)
-            name = "YZ Side";
-    }
+    else
+        name = "YZ Side";
     pos[nDim1] = m_vOrigin[nDim1] - w + 35.0f / m_fScale;
     pos[nDim2] = h + m_vOrigin[nDim2] - 20.0f / m_fScale;
-    float ox = (m_nWidth & 1) ? 0.0f : (float)(0.5 / m_fScale);
-    float oy = (m_nHeight & 1) ? 0.0f : (float)(0.5 / m_fScale);
-    pos2[nDim1] = ox + pos[nDim1];
-    pos2[nDim2] = pos[nDim2] + oy;
-    pos2[nDim3] = pos[nDim3];
+    FUN_0040c590(pos, pos2, nDim1, nDim2, nDim3, m_fScale, m_nWidth, m_nHeight);
     re.DrawText(name, dword_011298c4, pos2, right, up, g_colors[m_bActive ? 13 : 8]);
 }
-
 // 0x0044e4b0: 1024-unit block grid with "%i,%i" block labels (Q3 XY_DrawBlockGrid)
 void CXYWnd::XY_DrawBlockGrid()
 {
@@ -2259,11 +2243,7 @@ void CXYWnd::XY_DrawBlockGrid()
             p1[nDim1] = x + 512.0f;
             p1[nDim2] = y + 512.0f;
             p1[nDim3] = 131072.0f;
-            float ox = (m_nWidth & 1) ? 0.0f : (float)(0.5 / m_fScale);
-            float oy = (m_nHeight & 1) ? 0.0f : (float)(0.5 / m_fScale);
-            pos2[nDim1] = ox + p1[nDim1];
-            pos2[nDim2] = oy + p1[nDim2];
-            pos2[nDim3] = 131072.0f;
+            FUN_0040c590(p1, pos2, nDim1, nDim2, nDim3, m_fScale, m_nWidth, m_nHeight);
             re.DrawText(text, dword_011298c4, pos2, right, up, g_colors[7]);
         }
     }
