@@ -99,6 +99,10 @@ addr	size	source	symbol	name	tag
 0x00403570	43	src/radiant/CamWnd.cpp	?Cam_Init@CCamWnd@@QAEXXZ	CCamWnd::Cam_Init	SUPPORTED
 0x004035a0	100	src/radiant/CamWnd.cpp	?FUN_004035a0@@YGXPAVCCamWnd@@@Z	FUN_004035a0	UNNAMED
 0x00403610	259	src/radiant/CamWnd.cpp	?FUN_00403610@@YGXPAVCCamWnd@@H@Z	FUN_00403610	UNNAMED
+0x00403720	284	src/radiant/CamWnd.cpp	?FUN_00403720@@YAXPAVCCamWnd@@@Z	FUN_00403720	UNNAMED
+0x00403840	215	src/radiant/CamWnd.cpp	?FUN_00403840@@YAXPAVCCamWnd@@@Z	FUN_00403840	UNNAMED
+0x00403920	183	src/radiant/CamWnd.cpp	?FUN_00403920@@YAXPAVCCamWnd@@@Z	FUN_00403920	UNNAMED
+0x004039e0	252	src/radiant/CamWnd.cpp	?FUN_004039e0@@YAXPAVCCamWnd@@@Z	FUN_004039e0	UNNAMED
 0x00403ae0	512	src/radiant/CamWnd.cpp	?Cam_MouseControl@CCamWnd@@QAEXM@Z	CCamWnd::Cam_MouseControl	SUPPORTED
 0x00403ce0	222	src/radiant/CamWnd.cpp	?FUN_00403ce0@CCamWnd@@QAEXHHPAM@Z	FUN_00403ce0	UNNAMED
 0x00403dc0	475	src/radiant/CamWnd.cpp	?FUN_00403dc0@@YAXHHHHPAUplane_t@@@Z	FUN_00403dc0	UNNAMED
