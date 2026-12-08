@@ -775,6 +775,7 @@ addr	size	source	symbol	name	tag
 0x00419fc0	14	src/radiant/MainFrm.cpp	?FUN_00419fc0@CMainFrame@@QAEXXZ	CMainFrame::FUN_00419fc0	UNNAMED
 0x00419fd0	17	src/radiant/MainFrm.cpp	?FUN_00419fd0@CMainFrame@@QAEXXZ	CMainFrame::FUN_00419fd0	UNNAMED
 0x00419ff0	17	src/radiant/MainFrm.cpp	?FUN_00419ff0@CMainFrame@@QAEXXZ	CMainFrame::FUN_00419ff0	UNNAMED
+0x0041a010	652	src/radiant/MainFrm.cpp	?FUN_0041a010@CMainFrame@@QAEXHH@Z	CMainFrame::FUN_0041a010	UNNAMED
 0x0041a2a0	9	src/radiant/MainFrm.cpp	?PreTranslateMessage@CMainFrame@@UAEHPAUtagMSG@@@Z	CMainFrame::PreTranslateMessage	SUPPORTED
 0x0041a2b0	53	src/radiant/MainFrm.cpp	_FUN_0041a2b0@8	FUN_0041a2b0	UNNAMED
 0x0041a2f0	61	src/radiant/MainFrm.cpp	@FUN_0041a2f0@4	FUN_0041a2f0	UNNAMED
@@ -1375,6 +1376,7 @@ addr	size	source	symbol	name	tag
 0x0043c2a0	16	src/radiant/RotateDlg.cpp	?OnOK@CRotateDlg@@MAEXXZ	CRotateDlg::OnOK	SUPPORTED
 0x0043c2b0	475	src/radiant/RotateDlg.cpp	?OnApply@CRotateDlg@@IAEXXZ	CRotateDlg::OnApply	SUPPORTED
 0x0043c490	86	src/radiant/RotateDlg.cpp	?OnInitDialog@CRotateDlg@@MAEHXZ	CRotateDlg::OnInitDialog	SUPPORTED
+0x0043c4f0	165	src/radiant/RotateDlg.cpp	?OnDeltaposSpin1@CRotateDlg@@IAEXPAUtagNMHDR@@PAJ@Z	CRotateDlg::OnDeltaposSpin1	SUPPORTED
 0x0043c5a0	165	src/radiant/RotateDlg.cpp	?OnDeltaposSpin2@CRotateDlg@@IAEXPAUtagNMHDR@@PAJ@Z	CRotateDlg::OnDeltaposSpin2	SUPPORTED
 0x0043c650	165	src/radiant/RotateDlg.cpp	?OnDeltaposSpin3@CRotateDlg@@IAEXPAUtagNMHDR@@PAJ@Z	CRotateDlg::OnDeltaposSpin3	SUPPORTED
 0x0043c700	1	src/radiant/RotateDlg.cpp	?ApplyNoPaint@CRotateDlg@@IAEXXZ	CRotateDlg::ApplyNoPaint	SUPPORTED
@@ -1822,6 +1824,7 @@ addr	size	source	symbol	name	tag
 0x00454a30	122	src/radiant/brush.cpp	?Face_GetTextureVecs@@YAXPBUface_t@@QAY03M@Z	Face_GetTextureVecs	PINNED
 0x00454ab0	184	src/radiant/brush.cpp	?Face_MakePlane@@YAXPAUface_t@@@Z	Face_MakePlane	PINNED
 0x00454b70	261	src/radiant/brush.cpp	?FUN_00454b70@@YAXPBUface_t@@QAY121M@Z	FUN_00454b70	UNNAMED
+0x00454c80	226	src/radiant/brush.cpp	?FUN_00454c80@@YAXPAUface_t@@QAY121MPB_N@Z	FUN_00454c80	UNNAMED
 0x00454d70	23	src/radiant/brush.cpp	?FacePlane_ToVec4@@YAXPBUfacePlane_t@@QAM@Z	FacePlane_ToVec4	SUPPORTED
 0x00454d90	346	src/radiant/brush.cpp	?Brush_ForEachVertex@@YAHPAUbrushdef_t@@P6AH0PBHQBMHPAX3@Z33@Z	Brush_ForEachVertex	SUPPORTED
 0x00454ef0	55	src/radiant/brush.cpp	?Brush_MakeFacePlanes@@YAXPAUbrushdef_t@@@Z	Brush_MakeFacePlanes	SUPPORTED
@@ -1928,6 +1931,7 @@ addr	size	source	symbol	name	tag
 0x004608a0	309	src/radiant/drag.cpp	?AxializeVector@@YAXPAM@Z	AxializeVector	SUPPORTED
 0x004609e0	1523	src/radiant/drag.cpp	?Drag_Setup@@YAXHHHPBM000@Z	Drag_Setup	SUPPORTED
 0x00460fe0	2516	src/radiant/drag.cpp	?Drag_Begin@@YAXHHHPBM000P6AXHHHHPAM@Z@Z	Drag_Begin	SUPPORTED
+0x004619c0	2592	src/radiant/drag.cpp	?MoveSelection@@YAXQAM@Z	MoveSelection	SUPPORTED
 0x00462b10	175	src/radiant/drag.cpp	?Resize@?$idList@H@@QAEXH@Z	idList<int>::Resize	SUPPORTED
 0x00462bc0	46	src/radiant/drag.cpp	?Find@?$idList@H@@QAEPAHABHPAH@Z	idList<int>::Find	SUPPORTED
 0x00462bf0	201	src/radiant/drag.cpp	?RemoveIndex@?$idList@H@@QAE_NH@Z	idList<int>::RemoveIndex	SUPPORTED
@@ -1958,6 +1962,7 @@ addr	size	source	symbol	name	tag
 0x00464170	1526	src/radiant/eclass.cpp	?FUN_00464170@@YAXPAD@Z	FUN_00464170	SUPPORTED
 0x00464770	188	src/radiant/eclass.cpp	?FUN_00464770@@YAPAUeclass_t@@PBDH@Z	FUN_00464770	UNNAMED
 0x00464830	251	src/radiant/eclass.cpp	?FUN_00464830@@YA_NPBD@Z	FUN_00464830	UNNAMED
+0x00464930	436	src/radiant/eclass.cpp	?FUN_00464930@@YAPAUeclass_t@@PBDPAUentity_t@@@Z	FUN_00464930	UNNAMED
 0x00464af0	13	src/radiant/eclass.cpp	?GetAt@CStringList@@QAEAAV?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@PAU__POSITION@@@Z	CStringList::GetAt	SUPPORTED
 0x00464b00	4	src/radiant/eclass.cpp	?GetCount@CStringList@@QBEHXZ	CStringList::GetCount	SUPPORTED
 0x00464bb0	88	src/radiant/entity.cpp	?ValueForKey@@YAPADAAPAUepair_t@@PBD@Z	ValueForKey	SUPPORTED
@@ -2144,6 +2149,7 @@ addr	size	source	symbol	name	tag
 0x00470ce0	65	src/radiant/select.cpp	?FUN_00470ce0@@YAXPAM0_NHM1@Z	FUN_00470ce0	UNNAMED
 0x00470d30	78	src/radiant/select.cpp	?FUN_00470d30@@YAXH@Z	FUN_00470d30	SUPPORTED
 0x00470d80	359	src/radiant/select.cpp	?FUN_00470d80@@YAXMMM@Z	FUN_00470d80	UNNAMED
+0x00470ef0	248	src/radiant/select.cpp	?FUN_00470ef0@@YAXHM_N0@Z	FUN_00470ef0	UNNAMED
 0x00470ff0	358	src/radiant/select.cpp	?FUN_00470ff0@@YAXXZ	FUN_00470ff0	SUPPORTED
 0x00471160	263	src/radiant/select.cpp	?FUN_00471160@@YAXPAM0_N@Z	FUN_00471160	SUPPORTED
 0x00471270	358	src/radiant/select.cpp	?FUN_00471270@@YAXXZ	FUN_00471270	SUPPORTED
@@ -2285,7 +2291,9 @@ addr	size	source	symbol	name	tag
 0x0047ae50	80	src/radiant/win_qe3.cpp	_Com_Error	Com_Error	SUPPORTED
 0x0047aea0	41	src/radiant/z.cpp	?Z_Init@@YAXXZ	Z_Init	SUPPORTED
 0x0047aed0	128	src/radiant/z.cpp	?FUN_0047aed0@@YAXHPAM0@Z	FUN_0047aed0	UNNAMED
+0x0047af50	222	src/radiant/z.cpp	?Z_MouseDown@@YAXHHH@Z	Z_MouseDown	SUPPORTED
 0x0047b030	8	src/radiant/z.cpp	?Z_MouseUp@@YAXHHH@Z	Z_MouseUp	SUPPORTED
+0x0047b040	312	src/radiant/z.cpp	?Z_MouseMoved@@YAXHHH@Z	Z_MouseMoved	SUPPORTED
 0x0047b180	1334	src/radiant/z.cpp	?Z_DrawGrid@@YAXXZ	Z_DrawGrid	SUPPORTED
 0x0047b6c0	964	src/radiant/z.cpp	?ZDrawCameraIcon@@YAXXZ	ZDrawCameraIcon	SUPPORTED
 0x0047ba90	2626	src/radiant/z.cpp	?Z_Draw@@YAXXZ	Z_Draw	SUPPORTED

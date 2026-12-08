@@ -73,8 +73,13 @@ extern int g_zAxisInit;
 #define assert1(expr)  { static bool s_assertDisable; if (!(expr) && !s_assertDisable) { switch (FUN_0047d980(#expr, __FILE__, __LINE__, 1, 1)) { case 0: DebugBreak(); break; case 2: s_assertDisable = true; break; } } }
 #define ARRAY_COUNT(a) (sizeof(a) / sizeof(a[0]))
 void Sys_GetCursorPos(int *x, int *y);
+static __forceinline bool AltDown()
+{
+    return (unsigned)GetAsyncKeyState(VK_MENU) >> 15 & 1;
+}
 void Drag_Begin(int x, int y, int buttons, const float *xaxis, const float *yaxis, const float *origin, const float *dir,
                 void (*pfnDragRect)(int, int, int, int, float *));
+void Z_MouseDown(int x, int y, int buttons);
 void Drag_MouseUp(int buttons);
 void Drag_MouseMoved(int x, int y, int buttons, float *origin, float *dir);
 int R_Add3DLine(GfxPointVertex *verts, const float *p1, const float *p2, const void *color, int width, int vertCount, int maxVertCount);
@@ -103,45 +108,6 @@ void FUN_0047aed0(int y, float *origin, float *dir)
 	if (b != &selected_brushes)
 		origin[0] = (b->def->mins[0] + b->def->maxs[0]) * 0.5f;
 	VectorSet(dir, 0, 1, 0);
-}
-
-// 0x0047b040, above Z_MouseDown: the order decides how the SetKeyValue call cycle compiles
-void Z_MouseMoved(int x, int y, int buttons)
-{
-	if (!buttons)
-		return;
-	if (buttons == MK_LBUTTON)
-	{
-		if (DAT_0112993c || DAT_0112993d)
-		{
-			DAT_0112993c = false;
-			DAT_0112993d = false;
-			return;
-		}
-		float origin[3], dir[3];
-		FUN_0047aed0(y, origin, dir);
-		Drag_MouseMoved(x, y, 1, origin, dir);
-		g_nUpdateBits |= 0x10a;
-		return;
-	}
-	if (buttons == MK_RBUTTON)
-	{
-		POINT cursor;
-		GetCursorPos(&cursor);
-		if (cursor.y != z.cursory)
-		{
-			z.origin[2] += (float)(cursor.y - z.cursory);
-			SetCursorPos(z.cursorx, z.cursory);
-			g_nUpdateBits |= 8;
-		}
-		return;
-	}
-	int nMouseButton = g_PrefsDlg->m_nMouseButtons == 2 ? MK_RBUTTON : MK_MBUTTON;
-	if (buttons == (nMouseButton | MK_CONTROL) || buttons == (MK_LBUTTON | MK_CONTROL))
-	{
-		g_pParentWnd->m_pCamWnd->field_68 = (float)(y - z.height / 2) / z.scale;
-		g_nUpdateBits |= 0xd;
-	}
 }
 
 // 0x0047af50
@@ -179,6 +145,51 @@ void Z_MouseDown(int x, int y, int buttons)
 void Z_MouseUp(int x, int y, int buttons)
 {
 	Drag_MouseUp(buttons);
+}
+
+// 0x0047b040
+void Z_MouseMoved(int x, int y, int buttons)
+{
+	if (!buttons)
+		return;
+	if (buttons == MK_LBUTTON)
+	{
+		if (DAT_0112993c || DAT_0112993d)
+		{
+			// same test as XY_MouseMoved, never true here
+			if (buttons == 5 || buttons == 9 && AltDown() || buttons == 13)
+			{
+				Z_MouseDown(x, y, buttons);
+				return;
+			}
+			DAT_0112993c = false;
+			DAT_0112993d = false;
+			return;
+		}
+		float origin[3], dir[3];
+		FUN_0047aed0(y, origin, dir);
+		Drag_MouseMoved(x, y, 1, origin, dir);
+		g_nUpdateBits |= 0x10a;
+		return;
+	}
+	if (buttons == MK_RBUTTON)
+	{
+		int cx, cy;
+		Sys_GetCursorPos(&cx, &cy);
+		if (cy != z.cursory)
+		{
+			z.origin[2] += (float)(cy - z.cursory);
+			SetCursorPos(z.cursorx, z.cursory);
+			g_nUpdateBits |= 8;
+		}
+		return;
+	}
+	int nMouseButton = g_PrefsDlg->m_nMouseButtons == 2 ? MK_RBUTTON : MK_MBUTTON;
+	if (buttons == (nMouseButton | MK_CONTROL) || buttons == (MK_LBUTTON | MK_CONTROL))
+	{
+		g_pParentWnd->m_pCamWnd->field_68 = (float)(y - z.height / 2) / z.scale;
+		g_nUpdateBits |= 0xd;
+	}
 }
 
 // 0x0047b180
