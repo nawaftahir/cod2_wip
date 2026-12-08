@@ -235,6 +235,7 @@ addr	size	source	symbol	name	tag
 0x00409f90	1044	src/radiant/dlgcamera.cpp	?setupFromCamera@CDlgCamera@@QAEXXZ	CDlgCamera::setupFromCamera	SUPPORTED
 0x0040a3b0	21	src/radiant/dlgcamera.cpp	?OnInitDialog@CDlgCamera@@MAEHXZ	CDlgCamera::OnInitDialog	SUPPORTED
 0x0040a470	72	src/radiant/dlgcamera.cpp	?OnDestroy@CDlgCamera@@IAEXXZ	CDlgCamera::OnDestroy	SUPPORTED
+0x0040a4c0	102	src/radiant/dlgcamera.cpp	?OnApply@CDlgCamera@@IAEXXZ	CDlgCamera::OnApply	SUPPORTED
 0x0040a790	250	src/radiant/dlgcamera.cpp	?OnFileOpen@CDlgCamera@@IAEXXZ	CDlgCamera::OnFileOpen	SUPPORTED
 0x0040a890	65	src/radiant/dlgcamera.cpp	??1CNameDlg@@UAE@XZ	CNameDlg::~CNameDlg	SUPPORTED
 0x0040a8e0	201	src/radiant/dlgcamera.cpp	?OnFileSave@CDlgCamera@@IAEXXZ	CDlgCamera::OnFileSave	SUPPORTED
@@ -1396,6 +1397,7 @@ addr	size	source	symbol	name	tag
 0x004407f0	77	src/radiant/TexWnd.cpp	?FUN_004407f0@@YAXPAUqtexture_s@@@Z	FUN_004407f0	UNNAMED
 0x00440840	320	src/radiant/TexWnd.cpp	?FUN_00440840@@YIPAUqtexture_s@@PAD@Z	FUN_00440840	PINNED
 0x00440980	31	src/radiant/TexWnd.cpp	?FUN_00440980@@YAXPADPAURadMtlInfo@@@Z	FUN_00440980	SUPPORTED
+0x004409a0	563	src/radiant/TexWnd.cpp	?FUN_004409a0@@YAXXZ	FUN_004409a0	UNNAMED
 0x00440be0	48	src/radiant/TexWnd.cpp	?RemapMaterialName@@YAPBDPBD@Z	RemapMaterialName	SUPPORTED
 0x00440c70	48	src/radiant/TexWnd.cpp	?Editor_DoesMaterialExist@@YAPAUqtexture_s@@PBD@Z	Editor_DoesMaterialExist	SUPPORTED
 0x00440ca0	230	src/radiant/TexWnd.cpp	?FUN_00440ca0@@YAXXZ	FUN_00440ca0	SUPPORTED
@@ -1616,8 +1618,12 @@ addr	size	source	symbol	name	tag
 0x0044ad60	20	src/radiant/XYWnd.cpp	?SetPointMode@CXYWnd@@QAEX_N@Z	CXYWnd::SetPointMode	SUPPORTED
 0x0044b2a0	205	src/radiant/XYWnd.cpp	?OnPaint@CXYWnd@@IAEXXZ	CXYWnd::OnPaint	SUPPORTED
 0x0044b370	15	src/radiant/XYWnd.cpp	?OnKeyDown@CXYWnd@@IAEXIII@Z	CXYWnd::OnKeyDown	SUPPORTED
+0x0044b380	1581	src/radiant/XYWnd.cpp	?CreateEntityFromName@@YAXPBD@Z	CreateEntityFromName	SUPPORTED
+0x0044b9b0	450	src/radiant/XYWnd.cpp	?CreateEntityBrush@@YAPAUbrush_t@@HHPAVCXYWnd@@@Z	CreateEntityBrush	SUPPORTED
+0x0044bb80	172	src/radiant/XYWnd.cpp	?FUN_0044bb80@@YAXPAVCXYWnd@@PBDHH@Z	FUN_0044bb80	UNNAMED
 0x0044bc30	30	src/radiant/XYWnd.cpp	?FUN_0044bc30@CXYWnd@@QAEPAUXYWndNode@@H@Z	FUN_0044bc30	UNNAMED
 0x0044bc50	216	src/radiant/XYWnd.cpp	?FUN_0044bc50@CXYWnd@@QAEXPBDH@Z	CXYWnd::FUN_0044bc50	UNNAMED
+0x0044bd30	228	src/radiant/XYWnd.cpp	?OnEntityCreate@CXYWnd@@IAEXI@Z	CXYWnd::OnEntityCreate	SUPPORTED
 0x0044be20	1107	src/radiant/XYWnd.cpp	?FUN_0044be20@CXYWnd@@QAEXXZ	CXYWnd::FUN_0044be20	UNNAMED
 0x0044c280	83	src/radiant/XYWnd.cpp	?HandleDrop@CXYWnd@@QAEXXZ	CXYWnd::HandleDrop	SUPPORTED
 0x0044c2e0	29	src/radiant/XYWnd.cpp	?XY_Init@CXYWnd@@QAEXXZ	CXYWnd::XY_Init	SUPPORTED
@@ -1942,6 +1948,7 @@ addr	size	source	symbol	name	tag
 0x004694d0	150	src/radiant/map.cpp	?FUN_004694d0@@YAXXZ	FUN_004694d0	UNNAMED
 0x00469570	284	src/radiant/map.cpp	?UniqueTargetName@@YAXAAV?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z	UniqueTargetName	SUPPORTED
 0x00469690	165	src/radiant/map.cpp	?FUN_00469690@@YAXAAV?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z	FUN_00469690	UNNAMED
+0x00469740	519	src/radiant/map.cpp	?FUN_00469740@@YA_NPAUentity_t@@@Z	FUN_00469740	UNNAMED
 0x0046acb0	216	src/radiant/map.cpp	?FUN_0046acb0@@YAXPAVAbstractFileWrapper@@@Z	FUN_0046acb0	UNNAMED
 0x0046ad90	93	src/radiant/map.cpp	?FUN_0046ad90@@YAXPBD@Z	FUN_0046ad90	UNNAMED
 0x0046adf0	30	src/radiant/map.cpp	?FUN_0046adf0@@YAXPAVCFile@@@Z	FUN_0046adf0	UNNAMED
@@ -2167,10 +2174,10 @@ addr	size	source	symbol	name	tag
 0x0047c4e0	128	src/universal/assertive.cpp	_FixWindowsDesktop	FixWindowsDesktop	SUPPORTED
 0x0047c560	19	src/universal/assertive.cpp	_FUN_0047c560	FUN_0047c560	UNNAMED
 0x0047c580	12	src/universal/assertive.cpp	_FUN_0047c580	FUN_0047c580	UNNAMED
-0x0047c590	4	src/universal/assertive.cpp	?FUN_0047c590@@YAXPAUSymNode@@0@Z	FUN_0047c590	UNNAMED
-0x0047c5a0	26	src/universal/assertive.cpp	?freeChainA@SymNode@@QAEXXZ	freeChainA	UNNAMED
-0x0047c5c0	42	src/universal/assertive.cpp	?destroyA@SymNode@@QAEPAU1@H@Z	destroyA	UNNAMED
-0x0047c5f0	4	src/universal/assertive.cpp	?FUN_0047c5f0@@YAXPAUSymNode@@0@Z	FUN_0047c5f0	UNNAMED
+0x0047c590	4	src/universal/assertive.cpp	??0LineNode@@QAE@PAU0@@Z	FUN_0047c590	UNNAMED
+0x0047c5a0	26	src/universal/assertive.cpp	?freeChainA@LineNode@@QAEXXZ	freeChainA	UNNAMED
+0x0047c5c0	42	src/universal/assertive.cpp	?destroyA@LineNode@@QAEPAU1@H@Z	destroyA	UNNAMED
+0x0047c5f0	4	src/universal/assertive.cpp	??0SymNode@@QAE@PAU0@@Z	FUN_0047c5f0	UNNAMED
 0x0047c600	26	src/universal/assertive.cpp	?freeChainB@SymNode@@QAEXXZ	freeChainB	UNNAMED
 0x0047c620	42	src/universal/assertive.cpp	?destroyB@SymNode@@QAEPAU1@H@Z	destroyB	UNNAMED
 0x0047c650	102	src/universal/assertive.cpp	??0HashNode@@QAE@PBDHPAU0@@Z	HashNode	UNNAMED
@@ -2183,6 +2190,7 @@ addr	size	source	symbol	name	tag
 0x0047c990	17	src/universal/assertive.cpp	?MapParseError@@YAXPBD@Z	MapParseError	UNNAMED
 0x0047c9b0	53	src/universal/assertive.cpp	?ReadMapLine@@YA_NPAU_iobuf@@PADH_N@Z	ReadMapLine	UNNAMED
 0x0047c9f0	72	src/universal/assertive.cpp	?SkipMapLines@@YA_NPADHPAU_iobuf@@H@Z	SkipMapLines	UNNAMED
+0x0047ca40	1897	src/universal/assertive.cpp	?FUN_0047ca40@@YA_NPAUStrTable@@PAU_iobuf@@H@Z	FUN_0047ca40	UNNAMED
 0x0047d1b0	190	src/universal/assertive.cpp	?FUN_0047d1b0@@YAPAUHINSTANCE__@@PBD@Z	FUN_0047d1b0	SUPPORTED
 0x0047d4b0	81	src/universal/assertive.cpp	?FUN_0047d4b0@@YAXXZ	FUN_0047d4b0	SUPPORTED
 0x0047d790	1	src/universal/assertive.cpp	_FUN_0047d790	FUN_0047d790	UNNAMED
@@ -2832,6 +2840,7 @@ addr	size	source	symbol	name	tag
 0x00499b60	8	src/universal/splines/math_vector.cpp	?setName@idCameraPosition@@QAEXPBD@Z	idCameraPosition::setName	SUPPORTED
 0x00499b70	15	src/universal/splines/math_vector.cpp	??0idCameraFOV@@QAE@XZ	??0idCameraFOV@@QAE@XZ	SUPPORTED
 0x00499b80	1	src/universal/splines/math_vector.cpp	_FUN_00499b80	FUN_00499b80	UNNAMED
+0x00499b90	150	src/universal/splines/math_vector.cpp	?getFOV@idCameraFOV@@QAEMJ@Z	idCameraFOV::getFOV	SUPPORTED
 0x00499c30	37	src/universal/splines/math_vector.cpp	?reset@idCameraFOV@@QAEXMMHM@Z	idCameraFOV::reset	SUPPORTED
 0x00499c60	109	src/universal/splines/math_vector.cpp	??0idCameraEvent@@QAE@XZ	?0idCameraEvent	SUPPORTED
 0x00499cd0	105	src/universal/splines/math_vector.cpp	??0idCameraEvent@@QAE@W4eventType@0@PBDJ@Z	?0idCameraEvent	SUPPORTED
@@ -2862,10 +2871,13 @@ addr	size	source	symbol	name	tag
 0x0049af80	645	src/universal/splines/splines.cpp	?write@idSplineList@@QAEXHPBD@Z	idSplineList::write	SUPPORTED
 0x0049b210	1	src/universal/splines/splines.cpp	_FUN_0049b210	FUN_0049b210	SUPPORTED
 0x0049b790	3	src/universal/splines/splines.cpp	_FUN_0049b790	FUN_0049b790	SUPPORTED
+0x0049b7a0	1771	src/universal/splines/splines.cpp	?buildCamera@idCameraDef@@QAEXXZ	idCameraDef::buildCamera	SUPPORTED
+0x0049be90	60	src/universal/splines/splines.cpp	?startCamera@idCameraDef@@QAEXJ@Z	idCameraDef::startCamera	SUPPORTED
 0x0049c2b0	138	src/universal/splines/splines.cpp	?load@idCameraDef@@QAE_NPBD@Z	idCameraDef::load	SUPPORTED
 0x0049c340	536	src/universal/splines/splines.cpp	?save@idCameraDef@@QAEXPBD@Z	idCameraDef::save	SUPPORTED
 0x0049c560	24	src/universal/splines/splines.cpp	?sortEvents@idCameraDef@@SAHPBX0@Z	idCameraDef::sortEvents	SUPPORTED
 0x0049c580	59	src/universal/splines/splines.cpp	?addEvent@idCameraDef@@QAEXPAVidCameraEvent@@@Z	idCameraDef::addEvent	SUPPORTED
+0x0049c5c0	148	src/universal/splines/splines.cpp	?addEvent@idCameraDef@@QAEXW4eventType@idCameraEvent@@PBDJ@Z	idCameraDef::addEvent	SUPPORTED
 0x0049c660	928	src/universal/splines/splines.cpp	?parse@idCameraEvent@@QAEXPAPBD@Z	idCameraEvent::parse	SUPPORTED
 0x0049ca00	664	src/universal/splines/splines.cpp	?write@idCameraEvent@@QAEXHPBD@Z	idCameraEvent::write	SUPPORTED
 0x0049cca0	452	src/universal/splines/splines.cpp	?getPosition@idInterpolatedPosition@@UAEPBVidVec3_t@@J@Z	idInterpolatedPosition::getPosition	SUPPORTED
@@ -2878,6 +2890,7 @@ addr	size	source	symbol	name	tag
 0x0049e530	474	src/universal/splines/splines.cpp	?write@idFixedPosition@@UAEXHPBD@Z	idFixedPosition::write	SUPPORTED
 0x0049e710	604	src/universal/splines/splines.cpp	?write@idInterpolatedPosition@@UAEXHPBD@Z	idInterpolatedPosition::write	SUPPORTED
 0x0049e970	355	src/universal/splines/splines.cpp	?write@idSplinePosition@@UAEXHPBD@Z	idSplinePosition::write	SUPPORTED
+0x0049eae0	116	src/universal/splines/splines.cpp	?addTarget@idCameraDef@@QAEXPBDW4positionType@idCameraPosition@@@Z	idCameraDef::addTarget	SUPPORTED
 0x0049eb60	801	src/universal/splines/splines.cpp	?getPosition@idSplinePosition@@UAEPBVidVec3_t@@J@Z	idSplinePosition::getPosition	SUPPORTED
 0x0049ee90	85	src/universal/splines/splines.cpp	??$_Pow_int@M@@YAMMH@Z	_Pow_int<float>	SUPPORTED
 0x0049eef0	3	src/universal/splines/splines.cpp	?Num@?$idList@N@@QAEHXZ	idList<double>::Num	SUPPORTED
@@ -2893,14 +2906,14 @@ addr	size	source	symbol	name	tag
 0x0049f1f0	88	src/universal/splines/splines.cpp	??0?$idList@PAVidCameraPosition@@@@QAE@H@Z	??0?$idList@PAVidCameraPosition@@@@QAE@H@Z	SUPPORTED
 0x0049f250	37	src/universal/splines/splines.cpp	??1?$idList@N@@QAE@XZ	??1?$idList@N@@QAE@XZ	SUPPORTED
 0x0049f280	3	src/universal/splines/splines.cpp	?Num@?$idList@PAVidVec3_t@@@@QAEHXZ	idList<idVec3_t*>::Num	SUPPORTED
-0x0049f290	142	src/universal/splines/splines.cpp	??A?$idList@PAVidVec3_t@@@@QAEAAPAVidVec3_t@@H@Z	idList<idVec3_t*>::operator[]	SUPPORTED
-0x0049f320	66	src/universal/splines/splines.cpp	?Append@?$idList@PAVidVec3_t@@@@QAEHABQAVidVec3_t@@@Z	idList<idVec3_t*>::Append	SUPPORTED
+0x0049f290	142	src/universal/splines/splines.cpp	??A?$idList@M@@QAEAAMH@Z	idList<float>::operator[]	SUPPORTED
+0x0049f320	66	src/universal/splines/splines.cpp	?Append@?$idList@M@@QAEHABM@Z	idList<float>::Append	SUPPORTED
 0x0049f370	175	src/universal/splines/splines.cpp	?Resize@?$idList@N@@QAEXH@Z	Resize	SUPPORTED
 0x0049f420	175	src/universal/splines/splines.cpp	?Resize@?$idList@PAUidVelocity@@@@QAEXH@Z	idList<idVelocity*>::Resize	SUPPORTED
 0x0049f4d0	175	src/universal/splines/splines.cpp	?Resize@?$idList@PAVidCameraPosition@@@@QAEXH@Z	idList<idCameraPosition*>::Resize	SUPPORTED
 0x0049f580	175	src/universal/splines/splines.cpp	?Resize@?$idList@PAVidCameraEvent@@@@QAEXH@Z	idList<idCameraEvent*>::Resize	SUPPORTED
 0x0049f630	37	src/universal/splines/splines.cpp	?Clear@?$idList@N@@QAEXXZ	?Clear@?$idList@N@@QAEXXZ	SUPPORTED
-0x0049f660	175	src/universal/splines/splines.cpp	?Resize@?$idList@PAVidVec3_t@@@@QAEXH@Z	idList<idVec3_t*>::Resize	SUPPORTED
+0x0049f660	175	src/universal/splines/splines.cpp	?Resize@?$idList@M@@QAEXH@Z	idList<float>::Resize	SUPPORTED
 0x0049f710	14	src/universal/splines/splines.cpp	??0strdata@@QAE@XZ	strdata::strdata	SUPPORTED
 0x0049f720	4	src/universal/splines/splines.cpp	?AddRef@strdata@@QAEXXZ	strdata::AddRef	SUPPORTED
 0x0049f730	14	src/universal/splines/splines.cpp	??0idStr@@QAE@ABV0@@Z	?0idStr	SUPPORTED
@@ -3006,6 +3019,7 @@ addr	size	source	symbol	name	tag
 0x004a7d20	150	src/script/scr_memorytree.cpp	?MT_Init@@YAXXZ	MT_Init	SUPPORTED
 0x004a7dc0	18	src/script/scr_memorytree.cpp	?MT_Error@@YAXPBDH@Z	MT_Error	SUPPORTED
 0x004a7de0	139	src/script/scr_memorytree.cpp	?MT_GetSize@@YAHH@Z	MT_GetSize	PINNED
+0x004a7e70	582	src/script/scr_memorytree.cpp	?MT_AllocIndex@@YAGHH@Z	MT_AllocIndex	SUPPORTED
 0x004a80c0	562	src/script/scr_memorytree.cpp	?MT_FreeIndex@@YAXIH@Z	MT_FreeIndex	SUPPORTED
 0x004a8300	465	src/script/scr_memorytree.cpp	?MT_SafeFreeIndex@@YAXI@Z	MT_SafeFreeIndex	PINNED
 0x004a84e0	21	src/script/scr_memorytree.cpp	?MT_Alloc@@YAPAXHH@Z	MT_Alloc	SUPPORTED
@@ -3031,6 +3045,7 @@ addr	size	source	symbol	name	tag
 0x004a8fc0	123	src/script/scr_stringlist.cpp	?SL_IsLowercaseString@@YAHI@Z	SL_IsLowercaseString	PINNED
 0x004a9040	24	src/script/scr_stringlist.cpp	?SL_AddUserInternal@@YAXPAURefString@@I@Z	SL_AddUserInternal	SUPPORTED
 0x004a9060	31	src/script/scr_stringlist.cpp	?SL_AddUser@@YAXII@Z	SL_AddUser	SUPPORTED
+0x004a9080	2104	src/script/scr_stringlist.cpp	?SL_GetStringOfLen@@YAIPBDIIH@Z	SL_GetStringOfLen	SUPPORTED
 0x004a98c0	47	src/script/scr_stringlist.cpp	?SL_GetString_@@YAIPBDIH@Z	SL_GetString_	SUPPORTED
 0x004a98f0	45	src/script/scr_stringlist.cpp	?SL_GetString@@YAIPBDI@Z	SL_GetString	SUPPORTED
 0x004a9920	161	src/script/scr_stringlist.cpp	?SL_GetLowercaseStringOfLen@@YAIPBDIIH@Z	SL_GetLowercaseStringOfLen	SUPPORTED
@@ -3048,7 +3063,10 @@ addr	size	source	symbol	name	tag
 0x004aa090	97	src/script/scr_stringlist.cpp	?SL_GetStringForFloat@@YAIM@Z	SL_GetStringForFloat	SUPPORTED
 0x004aa100	92	src/script/scr_stringlist.cpp	?SL_GetStringForInt@@YAIH@Z	SL_GetStringForInt	SUPPORTED
 0x004aa160	113	src/script/scr_stringlist.cpp	?SL_GetStringForVector@@YAIPBM@Z	SL_GetStringForVector	SUPPORTED
+0x004aa1e0	275	src/script/scr_stringlist.cpp	?SL_ShutdownSystem@@YAXI@Z	SL_ShutdownSystem	SUPPORTED
+0x004aa300	13	src/script/scr_stringlist.cpp	?Scr_ShutdownGameStrings@@YAXXZ	Scr_ShutdownGameStrings	SUPPORTED
 0x004aa310	201	src/script/scr_stringlist.cpp	?SL_TransferSystem@@YAXII@Z	SL_TransferSystem	PINNED
+0x004aa3e0	369	src/script/scr_stringlist.cpp	?SL_Clear@@YAXXZ	SL_Clear	SUPPORTED
 0x004aa560	176	src/script/scr_stringlist.cpp	?SL_CreateCanonicalFilename@@YAXPADPBDH@Z	SL_CreateCanonicalFilename	PINNED
 0x004aa610	90	src/script/scr_stringlist.cpp	?Scr_CreateCanonicalFilename@@YAIPBD@Z	Scr_CreateCanonicalFilename	SUPPORTED
 0x004aa670	85	src/xanim/xmodel.cpp	?XModelBad@@YAHPAUXModel@@@Z	XModelBad	PINNED

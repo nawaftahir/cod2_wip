@@ -1146,34 +1146,22 @@ void CreateEntityFromName(const char *name)
     entityInst_t *petNew = (entityInst_t *)FUN_00466d80(pecNew);
     if (!petNew)
     {
-        brush_t *b = selected_brushes.next;
-        if (b == &selected_brushes || b->next != &selected_brushes)
-            MessageBox(dword_010bcd54, "Failed to create entity.", "info", 0);
-        else
+        if (selected_brushes.next != &selected_brushes && selected_brushes.next->next == &selected_brushes)
         {
+            brush_t *b = selected_brushes.next;
 #line 999
-            xy_assert1(b->owner->def == b->def->owner);
-            entityInst_t *owner = b->owner;
-            if ((void *)owner == (void *)dword_012334ec || owner->def->eclass->field_08 == 0 || ec->field_08 == 0)
-                MessageBox(dword_010bcd54, "Failed to create entity.", "info", 0);
-            else
+            assert(b->owner->def == b->def->owner);
+            if ((void *)b->owner != (void *)dword_012334ec && b->owner->def->eclass->field_08 && ec->field_08)
             {
-                Undo_AddEntity((entity_t *)owner->def);
-                const float *bmins = (const float *)((char *)b->def + 0x20);
-                float origin[3], mins[3], maxs[3];
-                origin[0] = bmins[0] - ec->mins[0];
-                origin[1] = bmins[1] - ec->mins[1];
-                origin[2] = bmins[2] - ec->mins[2];
-                mins[0] = origin[0] + ec->mins[0];
-                mins[1] = origin[1] + ec->mins[1];
-                mins[2] = origin[2] + ec->mins[2];
-                maxs[0] = origin[0] + ec->maxs[0];
-                maxs[1] = origin[1] + ec->maxs[1];
-                maxs[2] = origin[2] + ec->maxs[2];
-                owner->def->eclass = ec;
-                FUN_00465bf0((entity_t *)owner->def, "classname", name);
+                Undo_AddEntity((entity_t *)b->owner->def);
+                vec3_t origin, mins, maxs;
+                VectorSubtract(b->def->mins, ec->mins, origin);
+                VectorAdd(origin, ec->mins, mins);
+                VectorAdd(origin, ec->maxs, maxs);
+                b->owner->def->eclass = ec;
+                FUN_00465bf0((entity_t *)b->owner->def, "classname", name);
                 brushdef_t *nb = BrushDef_Create(mins, maxs, pecNew, (const texdef_t *)((char *)ec + 0x34));
-                FUN_004671b0((entity_t *)owner, nb);
+                FUN_004671b0((entity_t *)b->owner->def, nb);
                 if (FUN_00469740((entity_t *)b->owner->def))
                 {
                     CString strExport;
@@ -1187,16 +1175,19 @@ void CreateEntityFromName(const char *name)
                 ((short *)nb)[0x42 / 2]++;
                 entity_t *own = (entity_t *)b->owner;
                 Brush_Free(b);
-                brush_t *nbi = FUN_00458440(nb, own);
+                b = FUN_00458440(nb, own);
 #line 1025
-                xy_assert1(nbi->owner->def == nbi->def->owner);
-                FUN_00459210(nbi, &active_brushes);
-                FUN_0046f0b0(nbi, 1, 1, 0);
+                xy_assert1(b->owner->def == b->def->owner);
+                FUN_00459210(b, &active_brushes);
+                FUN_0046f0b0(b, 1, 1, 0);
                 FUN_004675e0(pecNew, nb);
 #line 1029
                 assert(selected_brushes.next->def == nb && selected_brushes.prev->def == nb);
+                FUN_00443f80((selbrush_t *)&selected_brushes);
+                return;
             }
         }
+        MessageBox(dword_010bcd54, "Failed to create entity.", "info", 0);
     }
     else
     {
@@ -1242,17 +1233,20 @@ void CreateEntityFromName(const char *name)
 }
 
 // 0x0044b9b0: Q3Radiant CreateEntityBrush, a 32 unit placeholder brush at the click
-brush_t *CreateEntityBrush(int height, int x, CXYWnd *pWnd)
+brush_t *CreateEntityBrush(int x, int y, CXYWnd *pWnd)
 {
     float mins[3], maxs[3];
-    pWnd->SnapToPoint(x, height, mins);
-    pWnd->SnapToPoint(x + 32, height + 32, maxs);
+    pWnd->SnapToPoint(x, y, mins);
+    x += 32;
+    y += 32;
+    pWnd->SnapToPoint(x, y, maxs);
     int nDim = (pWnd->m_nViewType == XY) ? 2 : (pWnd->m_nViewType == YZ) ? 0 : 1;
     mins[nDim] = g_qeglobals.d_gridsize * ((int)(g_qeglobals.d_new_brush_bottom[nDim] / g_qeglobals.d_gridsize));
     maxs[nDim] = g_qeglobals.d_gridsize * ((int)(g_qeglobals.d_new_brush_top[nDim] / g_qeglobals.d_gridsize));
     if (maxs[nDim] <= mins[nDim])
         maxs[nDim] = mins[nDim] + g_qeglobals.d_gridsize;
-    for (int i = 0; i < 3; i++)
+    int i = 0;
+    do
     {
         if (mins[i] == maxs[i])
             maxs[i] += 16.0f;
@@ -1262,7 +1256,8 @@ brush_t *CreateEntityBrush(int height, int x, CXYWnd *pWnd)
             mins[i] = maxs[i];
             maxs[i] = temp;
         }
-    }
+            i++;
+    } while (i < 3);
     brushdef_t *n = Brush_CreateFromTexdef(NULL, (const texdef_t *)texdef_01128da8);
     Brush_InitSolid(n, mins, maxs, 0);
     if (!n)
@@ -1295,7 +1290,7 @@ void FUN_0044bb80(CXYWnd *pWnd, const char *name, int x, int y)
     FUN_004433b0();
     Undo_GeneralStart("create entity");
     if (selected_brushes.next == &selected_brushes)
-        CreateEntityBrush(rect.Height() - 1 - y, x, pWnd);
+        CreateEntityBrush(x, rect.Height() - 1 - y, pWnd);
     CreateEntityFromName(name);
     Undo_End();
 }
@@ -1329,18 +1324,17 @@ void CXYWnd::FUN_0044bc50(const char *name, int id)
 // 0x0044bd30: right-click menu entry creates the entity named by the item
 void CXYWnd::OnEntityCreate(UINT nID)
 {
-    if (!m_mnuDrop.m_hMenu)
-        return;
-    CString strItem;
-    m_mnuDrop.GetMenuString(nID, strItem, MF_BYCOMMAND);
-    const char *name;
-    XYWndNode *node = FUN_0044bc30(nID);
-    if (node)
-        name = node->field_04;
-    else
-        name = strItem;
-    FUN_0044bb80(this, name, m_ptDown.x, m_ptDown.y);
-    dword_0123348c = -1;
+    if (m_mnuDrop.GetSafeHmenu())
+    {
+        CString strItem;
+        m_mnuDrop.GetMenuString(nID, strItem, MF_BYCOMMAND);
+        XYWndNode *node = FUN_0044bc30(nID);
+        if (node)
+            FUN_0044bb80(this, node->field_04, m_ptDown.x, m_ptDown.y);
+        else
+            FUN_0044bb80(this, strItem, m_ptDown.x, m_ptDown.y);
+        dword_0123348c = -1;
+    }
 }
 
 void CXYWnd::FUN_0044be20()
