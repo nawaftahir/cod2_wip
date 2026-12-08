@@ -65,3 +65,9 @@ Added 12-09 (lane-c, Pmesh):
 - Take the element into a local once (`const winding_t *w = f->w`), but re-read `b->def`, `e->eclass`, `radMat` each time (45afc0, 45d450, 45c420). VectorSet plus local mins/maxs copies (45b840 29% to exact).
 - `~/radtools/l/free.py` after a build lists unclaimed functions whose bytes already sit in our exe; confirm each with `sc`.
 - One flat `while (1)` with `continue` instead of nested loops (4a2250 46% to exact); `if (n) { p = obj->arr; for (...) }` with local array pointers (DObjCreate); flat index `lu[i*3+j]` for unrolled-by-4 loops (494000); `CRect part = rc;` edited per call (446f50).
+- **vec3_t and trace locals at function top, not inside the loop body**: no value is kept across the copies and `b->owner` is read again (4168c0, 82% to exact).
+- **Two doubles on swapped stack slots** follow first use in the expressions, not the declarations: `-(y * s) + x * c` instead of `x * c - y * s` (489260).
+- Call the existing small function or method instead of writing its body out: FUN_0046e4a0 (4168c0), drawSelection (406610, 71% to 98%). Its globals as `g_qeglobals` members fix late stores in the inlined copies (409e10, 40a3d0).
+- Two scalars as `int x[2], y[2]` fix slot order (406610). Q3 text verbatim works for message handlers (OnSize, OnDestroy). Inline class members declared without a body in a local class view let LTCG inline them (41bde0).
+- Shared engine code: take the text from the finished client first, `dev/cod2engine/archive/mp-1.0/src` (read only). Keep line counts, asserts carry line numbers (DB_EnumXAssets).
+- Globals next to a table belong to the table: the clean gate checks the AdvCurveDlg bindings (4015a0 = `g_curveControls[i].maximum`).

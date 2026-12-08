@@ -1920,6 +1920,7 @@ addr	size	source	symbol	name	tag
 0x0045f010	96	src/radiant/brush.cpp	?FUN_0045f010@@YAXPAUface_t@@PAUbrushdef_t@@@Z	FUN_0045f010	SUPPORTED
 0x0045f070	219	src/radiant/brush.cpp	?FUN_0045f070@@YAXPAUbrushdef_t@@@Z	FUN_0045f070	SUPPORTED
 0x0045f150	229	src/radiant/brush.cpp	?FUN_0045f150@@YAXPAUbrushdef_t@@@Z	FUN_0045f150	UNNAMED
+0x0045f240	251	src/radiant/brush.cpp	?FUN_0045f240@@YAXPAUbrush_t@@HM_N1@Z	FUN_0045f240	UNNAMED
 0x0045f340	855	src/radiant/brush.cpp	?FUN_0045f340@@YAXPAUbrush_t@@QAY02M_NHM2PAM@Z	FUN_0045f340	UNNAMED
 0x0045f6a0	116	src/radiant/brush.cpp	?FUN_0045f6a0@@YAXPAUbrush_t@@PAM@Z	FUN_0045f6a0	UNNAMED
 0x0045f720	132	src/radiant/brush.cpp	?FUN_0045f720@@YAXPAUbrush_t@@@Z	FUN_0045f720	UNNAMED
@@ -1971,7 +1972,6 @@ addr	size	source	symbol	name	tag
 0x00464170	1526	src/radiant/eclass.cpp	?FUN_00464170@@YAXPAD@Z	FUN_00464170	SUPPORTED
 0x00464770	188	src/radiant/eclass.cpp	?FUN_00464770@@YAPAUeclass_t@@PBDH@Z	FUN_00464770	UNNAMED
 0x00464830	251	src/radiant/eclass.cpp	?FUN_00464830@@YA_NPBD@Z	FUN_00464830	UNNAMED
-0x00464930	436	src/radiant/eclass.cpp	?FUN_00464930@@YAPAUeclass_t@@PBDPAUentity_t@@@Z	FUN_00464930	UNNAMED
 0x00464af0	13	src/radiant/eclass.cpp	?GetAt@CStringList@@QAEAAV?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@PAU__POSITION@@@Z	CStringList::GetAt	SUPPORTED
 0x00464b00	4	src/radiant/eclass.cpp	?GetCount@CStringList@@QBEHXZ	CStringList::GetCount	SUPPORTED
 0x00464bb0	88	src/radiant/entity.cpp	?ValueForKey@@YAPADAAPAUepair_t@@PBD@Z	ValueForKey	SUPPORTED
