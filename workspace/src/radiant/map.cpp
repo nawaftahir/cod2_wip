@@ -204,7 +204,12 @@ extern char currentmap[1024];
 extern bool DAT_012334f4;
 extern int DAT_012334f0;
 extern int DAT_010a4910;
-extern int DAT_010bcd30;
+struct qeglobals_t
+{
+	unsigned char pad00[0x18];
+	int d_num_entities; // 0x10bcd30
+};
+extern qeglobals_t g_qeglobals;
 extern int DAT_010a4908;
 extern entityInst_t *DAT_012334ec;
 extern entityInst_t DAT_010a43d0;
@@ -402,7 +407,7 @@ void FUN_00468100()
 	DAT_010a4910 = 0;
 	strcpy(currentmap, "unnamed.map");
 	SetWindowText(dword_010bcd54, currentmap);
-	DAT_010bcd30 = 0;
+	g_qeglobals.d_num_entities = 0;
 	if (!active_brushes.next)
 	{
 		active_brushes.prev = active_brushes.next = &active_brushes;
@@ -555,7 +560,7 @@ void Map_LoadFile(const char *filename)
 	Texture_ClearInUse();
 	dword_011298d4 = 0;
 	strcpy(currentmap, filename);
-	DAT_010bcd30 = FUN_00468260(filename, &entities);
+	g_qeglobals.d_num_entities = FUN_00468260(filename, &entities);
 #line 287
 	map_assert2(DAT_012334ec == NULL);
 	entity_t *next;
@@ -593,7 +598,7 @@ void Map_LoadFile(const char *filename)
 	Sys_Printf("--- LoadMapFile ---\n");
 	Sys_Printf("%s\n", temp);
 	Sys_Printf("%5i brushes\n", dword_011298d4);
-	Sys_Printf("%5i entities\n", DAT_010bcd30);
+	Sys_Printf("%5i entities\n", g_qeglobals.d_num_entities);
 	Sys_Printf("Map_BuildAllDisplayLists\n");
 	FUN_00467f00();
 	entity_t *ent = FUN_004681b0();
@@ -1080,6 +1085,7 @@ extern bool DAT_0058fbed;
 extern int dword_011298d4;
 char *va(const char *format, ...);
 
+void FUN_004559f0(brushdef_t *b, bool snap, bool markMap);
 void FUN_004699b0(const char **data, int version)
 {
 	CString str;
@@ -1183,9 +1189,12 @@ void FUN_004699b0(const char **data, int version)
 		newIds[i] = newNum;
 	}
 	CMapStringToString map(10);
-	DAT_010bcd30 = 0;
-	for (entity_t *ent = FUN_00466440(data, version, 0); ent; ent = FUN_00466440(data, version, 0))
+	g_qeglobals.d_num_entities = 0;
+	for (;;)
 	{
+		entity_t *ent = FUN_00466440(data, version, 0);
+		if (!ent)
+			break;
 		FUN_00444110(ent);
 		for (brushHead_t *b = ent->brushes.onext; b && b != &ent->brushes; b = b->onext)
 			FUN_00443f50((brushdef_t *)b);
@@ -1199,10 +1208,7 @@ void FUN_004699b0(const char **data, int version)
 				FUN_00467240((brushdef_t *)b);
 				FUN_004671b0(DAT_012334ec->def, (brushdef_t *)b);
 				DAT_0058fbed = false;
-				FUN_0045a220((brushdef_t *)b, true);
-				if (DAT_011298b0 == 1 || DAT_011298b0 == 2)
-					SetupVertexSelection();
-				((brushDef_t *)b)->version++;
+				FUN_004559f0((brushdef_t *)b, true, false);
 				FUN_00459210(FUN_00458440((brushdef_t *)b, (entity_t *)DAT_012334ec), &selected_brushes);
 				DAT_0058fbed = true;
 			}
@@ -1308,7 +1314,7 @@ void FUN_004699b0(const char **data, int version)
 			ent->prev = entities.prev;
 			entities.prev->next = ent;
 			entities.prev = ent;
-			DAT_010bcd30++;
+			g_qeglobals.d_num_entities++;
 			brush_t *head = (brush_t *)((char *)inst + 0xc);
 			for (brush_t *sb = (brush_t *)inst->field18; sb != head; sb = *(brush_t **)((char *)sb + 0xc))
 				FUN_0046f0b0(sb, true, false, false);
@@ -1330,12 +1336,7 @@ void FUN_004699b0(const char **data, int version)
 	}
 	for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
 	{
-		brushDef_t *def = b->def;
-		FUN_0045a220((brushdef_t *)def, true);
-		if (DAT_011298b0 == 1 || DAT_011298b0 == 2)
-			SetupVertexSelection();
-		Sys_MarkMapModified();
-		def->version++;
+		FUN_004559f0((brushdef_t *)b->def, true, true);
 		entity_t *ent = b->owner->def;
 		if (!FUN_00465e10(ent, "classname", "worldspawn"))
 		{
