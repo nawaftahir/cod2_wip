@@ -37,3 +37,5 @@ Added 12-08 late:
 - **Const pointer alias per operand or per line** flips a multiply's operand order (466d80, 457270). `Dot2Product` does the same.
 - Keep a `head` pointer in list loops when retail holds the list head in a register.
 - `lost` and the row count in `s`/`par` now take under a second. Never edit data/tu_map.tsv, data/functions_cod2radiant.json or tools/: write a PROPOSAL line in defer.tsv.
+- **Accessors**: `g_pParentWnd->GetCamera()->Camera().origin[0]` (inline getters, as in Q3) against direct members changes every register around it (476110: raw 82 to 99).
+- **`or [mem], imm` in ours, load / or / store in retail**: the statement starts a new block in retail, so it sits outside the `if` before it (476110).

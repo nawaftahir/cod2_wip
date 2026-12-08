@@ -2136,6 +2136,7 @@ addr	size	source	symbol	name	tag
 0x00475e50	302	src/radiant/win_dlg.cpp	?GetSelectionIndex@@YAXPAH0@Z	GetSelectionIndex	SUPPORTED
 0x00475f80	361	src/radiant/win_dlg.cpp	?FindBrushDlgProc@@YGHPAUHWND__@@IIJ@Z	FindBrushDlgProc	SUPPORTED
 0x004760f0	29	src/radiant/win_dlg.cpp	?DoFind@@YAXXZ	DoFind	SUPPORTED
+0x00476110	686	src/radiant/win_dlg.cpp	?FUN_00476110@@YGHPAUHWND__@@IIJ@Z	FUN_00476110	UNNAMED
 0x004763c0	32	src/radiant/win_dlg.cpp	?FUN_004763c0@@YAXXZ	FUN_004763c0	UNNAMED
 0x004763e0	710	src/radiant/win_dlg.cpp	?RotateDlgProc@@YGHPAUHWND__@@IIJ@Z	RotateDlgProc	SUPPORTED
 0x004766b0	29	src/radiant/win_dlg.cpp	?DoRotate@@YAXXZ	DoRotate	SUPPORTED
