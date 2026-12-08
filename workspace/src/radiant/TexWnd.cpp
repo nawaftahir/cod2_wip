@@ -550,14 +550,36 @@ void Texture_ClearInUse(void)
     }
 }
 
+// Texture selection record (28 B): material pointer first, then six floats.
+struct TexDef
+{
+    qtexture_s *radMat;
+    float field_04;
+    float field_08;
+    float field_0c;
+    float field_10;
+    float field_14;
+    float field_18;
+};
+// Q3Radiant texturewin_t
+struct texturewin_t
+{
+    int width;
+    int height;
+    int originy;
+    int totalHeight;
+    TexDef texdef;
+};
+struct TexCell { float st[2]; };
+struct qeglobals_t { unsigned char pad0[0x18]; int d_gridsize; unsigned char pad1[0x6c060]; int activeMaterial; int activeTexdef; texturewin_t d_texturewin; int patchCopied; int patchWidth; int patchHeight; TexCell patchSt[16][16]; };
+extern qeglobals_t g_qeglobals;
 void FUN_00441f80(int mx, int my);
-extern int dword_01128da0;
 
 // 0x00441420 (23 B)
 void FUN_00441420(void)
 {
     FUN_00441f80(16, 16);
-    dword_01128da0 = 0;
+    g_qeglobals.d_texturewin.originy = 0;
 }
 
 // 0x00441440 (27 B)
@@ -607,9 +629,6 @@ struct InuseBrush
     unsigned char pad[8];
     InuseBrushDef *def;
 };
-struct TexCell { float st[2]; };
-struct qeglobals_t { unsigned char pad0[0x18]; int d_gridsize; unsigned char pad1[0x6c060]; int activeMaterial; unsigned char pad2[0x30]; int patchCopied; int patchWidth; int patchHeight; TexCell patchSt[16][16]; };
-extern qeglobals_t g_qeglobals;
 
 // 0x004414a0 (351 B)
 void FUN_004414a0(InuseBrush *head)
@@ -649,7 +668,7 @@ extern InuseBrush dword_010a448c;
 // 0x00441600 (163 B)
 void FUN_00441600(void)
 {
-    dword_01128da0 = 0;
+    g_qeglobals.d_texturewin.originy = 0;
     texWndGlobals.localeFilter = 0;
     texWndGlobals.usageFilter = 0;
     texWndGlobals.surfaceTypeFilter = 0;
@@ -682,17 +701,15 @@ extern CMainFrame *g_pParentWnd;
 struct brush_t;
 void FUN_0045f720(brush_t *head);
 void FUN_0045f7e0();
-extern int DAT_01128d90;
-extern int DAT_01128d94;
 extern float dword_1128DC4;
 
 // 0x004416b0 (152 B), texture in eax
 void FUN_004416b0(qtexture_s *tex)
 {
-    if (tex != (qtexture_s *)DAT_01128d90 || tex != (qtexture_s *)DAT_01128d94)
+    if (tex != (qtexture_s *)g_qeglobals.activeMaterial || tex != (qtexture_s *)g_qeglobals.activeTexdef)
     {
-        DAT_01128d90 = (int)tex;
-        DAT_01128d94 = (int)tex;
+        g_qeglobals.activeMaterial = (int)tex;
+        g_qeglobals.activeTexdef = (int)tex;
         dword_1128DC4 = 0.25f;
         if (tex)
             dword_1128DC4 = 16.0f;
@@ -730,9 +747,6 @@ struct TexIter
 };
 
 extern int dword_011298c4;
-extern int dword_01128d98;
-extern int dword_01128d9c;
-extern int dword_01128da0;
 extern RadiantFilterEntry DAT_00590a68[256];
 extern RadiantFilterEntry DAT_00591268[256];
 extern RadiantFilterEntry surfaceTypes[23];
@@ -780,7 +794,7 @@ bool FUN_004417f0(TexIter *iter)
             continue;
         iter->field_18 = I_fround((float)q->width * iter->field_28);
         iter->field_1c = I_fround((float)q->height * iter->field_28);
-        if (iter->field_10 + iter->field_18 > dword_01128d98 - 8 && iter->field_20 > 0)
+        if (iter->field_10 + iter->field_18 > g_qeglobals.d_texturewin.width - 8 && iter->field_20 > 0)
         {
             iter->field_10 = 8;
             iter->field_14 += iter->field_20 + iter->field_24 + 4;
@@ -796,17 +810,6 @@ bool FUN_004417f0(TexIter *iter)
     return false;
 }
 
-// Texture selection record kept at 0x01128da8 (28 B): material pointer first, then six floats.
-struct TexDef
-{
-    qtexture_s *radMat;
-    float field_04;
-    float field_08;
-    float field_0c;
-    float field_10;
-    float field_14;
-    float field_18;
-};
 // view of patchMesh_t
 struct TexControl { float xyz[3]; TexCell st[2]; unsigned char pad1c[0x1c]; };
 struct TexExtra
@@ -816,7 +819,6 @@ struct TexExtra
     int pad08[7];
     TexControl ctrl[16][16];
 };
-extern TexDef dword_01128da8;
 extern unsigned dword_0123348c;
 struct texdef_t;
 void FUN_0046ff10(const texdef_t *td, bool flags);
@@ -827,7 +829,7 @@ void FUN_00441a40(TexExtra *extra, TexDef *tex)
 {
     if (!tex->radMat->handle)
         tex->radMat->handle = re.field_10(tex->radMat->name, 3, 0);
-    dword_01128da8 = *tex;
+    g_qeglobals.d_texturewin.texdef = *tex;
     if (extra)
     {
         g_qeglobals.patchCopied = 1;
@@ -854,9 +856,9 @@ void FUN_00441a40(TexExtra *extra, TexDef *tex)
         assert(iter.radMat);
         if (!_stricmp(name, iter.radMat->name))
         {
-            int pos = dword_01128da0;
-            if (iter.field_0c + iter.field_1c + iter.field_24 + 8 > dword_01128d9c + pos)
-                pos = iter.field_24 - dword_01128d9c + iter.field_1c + iter.field_0c + 8;
+            int pos = g_qeglobals.d_texturewin.originy;
+            if (iter.field_0c + iter.field_1c + iter.field_24 + 8 > g_qeglobals.d_texturewin.height + pos)
+                pos = iter.field_24 - g_qeglobals.d_texturewin.height + iter.field_1c + iter.field_0c + 8;
             if (iter.field_0c < pos)
                 pos = iter.field_0c;
             FUN_00442140(pos);
@@ -965,7 +967,7 @@ extern float dword_1128DC4;
 void FUN_00441f80(int mx, int my)
 {
     TexIter iter;
-    my += dword_01128da0;
+    my += g_qeglobals.d_texturewin.originy;
     FUN_00441750(&iter, dword_011298c4);
     while (FUN_004417f0(&iter))
     {
@@ -990,21 +992,18 @@ void FUN_00441f80(int mx, int my)
 }
 
 extern HWND dword_010bcd64;
-extern int dword_01128d9c;
-extern int dword_01128da0;
-extern int dword_01128da4;
 
 // 0x00442140 (94 B), position in eax
 void FUN_00442140(int pos)
 {
-    if (pos > dword_01128da4 - dword_01128d9c + 16)
-        pos = dword_01128da4 - dword_01128d9c + 16;
+    if (pos > g_qeglobals.d_texturewin.totalHeight - g_qeglobals.d_texturewin.height + 16)
+        pos = g_qeglobals.d_texturewin.totalHeight - g_qeglobals.d_texturewin.height + 16;
     if (pos < 0)
         pos = 0;
-    if (pos != dword_01128da0)
+    if (pos != g_qeglobals.d_texturewin.originy)
     {
         SetScrollPos(dword_010bcd64, SB_VERT, pos, TRUE);
-        dword_01128da0 = pos;
+        g_qeglobals.d_texturewin.originy = pos;
         InvalidateRect(dword_010bcd64, NULL, FALSE);
         UpdateWindow(dword_010bcd64);
     }
@@ -1017,10 +1016,10 @@ void FUN_004421a0(void)
     si.cbSize = sizeof(si);
     si.fMask = SIF_RANGE | SIF_PAGE;
     si.nMin = 0;
-    si.nMax = dword_01128da4 + 16;
-    si.nPage = dword_01128d9c;
+    si.nMax = g_qeglobals.d_texturewin.totalHeight + 16;
+    si.nPage = g_qeglobals.d_texturewin.height;
     SetScrollInfo(dword_010bcd64, SB_VERT, &si, TRUE);
-    if (dword_01128da0 > si.nMax - si.nPage)
+    if (g_qeglobals.d_texturewin.originy > si.nMax - si.nPage)
         FUN_00442140(si.nMax - si.nPage);
 }
 
@@ -1068,7 +1067,7 @@ void FUN_004422a0(int flags)
         GetCursorPos(&pt);
         if (pt.y != dword_0109fdbc)
         {
-            FUN_00442140(dword_01128da0 - (pt.y - dword_0109fdbc) * scale);
+            FUN_00442140(g_qeglobals.d_texturewin.originy - (pt.y - dword_0109fdbc) * scale);
             SetCursorPos(dword_0109fdc0, dword_0109fdbc);
         }
     }
@@ -1089,8 +1088,8 @@ void FUN_00442300()
     {
 #line 1045
         assert(iter.radMat);
-        int y = iter.field_0c - dword_01128da0;
-        if (y >= -(iter.field_1c + iter.field_24) && y < dword_01128d9c)
+        int y = iter.field_0c - g_qeglobals.d_texturewin.originy;
+        if (y >= -(iter.field_1c + iter.field_24) && y < g_qeglobals.d_texturewin.height)
         {
             if (!iter.radMat->handle)
             {
@@ -1103,7 +1102,7 @@ void FUN_00442300()
             int top = y + iter.field_24;
             re.field_98((float)iter.field_08, (float)top, (float)iter.field_18, (float)iter.field_1c, 0.0f, 0.0f, 1.0f, 1.0f,
                         colorWhite, iter.radMat->handle);
-            if (!_stricmp(dword_01128da8.radMat->name, iter.radMat->name))
+            if (!_stricmp(g_qeglobals.d_texturewin.texdef.radMat->name, iter.radMat->name))
             {
                 int x0 = iter.field_08 - 1;
                 int x1 = x0 + iter.field_18 + 2;
@@ -1125,17 +1124,17 @@ void FUN_00442300()
             re.field_118(iter.radMat->name, 0x7fffffff, ctx, (float)iter.field_08, (float)top, 1.0f, 1.0f, dword_01129788, 0);
         }
     }
-    dword_01128da4 = iter.field_20 + iter.field_0c;
+    g_qeglobals.d_texturewin.totalHeight = iter.field_20 + iter.field_0c;
 }
 
 // 0x004426b0 (47 B)
 void FUN_004426b0(void)
 {
     FUN_004409a0();
-    DAT_01128d90 = 0;
-    DAT_01128d94 = 0;
+    g_qeglobals.activeMaterial = 0;
+    g_qeglobals.activeTexdef = 0;
     dword_1128DC4 = 0.25f;
-    dword_01128da8.radMat = FUN_00440840((char *)"$default");
+    g_qeglobals.d_texturewin.texdef.radMat = FUN_00440840((char *)"$default");
     FUN_00440ca0();
 }
 
@@ -1187,7 +1186,6 @@ struct CTexWndMainProjection {
 extern CMainFrame *g_pParentWnd;
 
 extern HWND dword_010bcd60;
-extern int dword_01128d98;
 
 // Names follow Q3Radiant TexWnd.cpp (same shape, same globals).
 extern int g_nTimerHandle;
@@ -1306,8 +1304,8 @@ void CTexWnd::OnSize(UINT nType, int cx, int cy)
     GetClientRect(rctClient);
     m_wndFilter.SetWindowPos(NULL, rctClient.left + 8, rctClient.top + 25, rctClient.right - 16, 20, 0);
     m_bNeedRange = true;
-    dword_01128d98 = cx;
-    dword_01128d9c = cy;
+    g_qeglobals.d_texturewin.width = cx;
+    g_qeglobals.d_texturewin.height = cy;
     if (re.ResizeWindow)
         re.ResizeWindow(dword_010bcd64, cx, cy);
     InvalidateRect(NULL, FALSE);
@@ -1408,7 +1406,7 @@ void CTexWnd::OnPaint()
     if (re.BeginWindow && re.BeginWindow(dword_010bcd64))
     {
         CDC::FromHandle(::BeginPaint(m_hWnd, &ps));
-        int nOld = dword_01128da4;
+        int nOld = g_qeglobals.d_texturewin.totalHeight;
         re.BeginScene();
         re.ClearScreen(7, dword_01129708, 1.0f, 0);
         FUN_00442300();
@@ -1416,7 +1414,7 @@ void CTexWnd::OnPaint()
         re.EndWindow(dword_010bcd64);
         if (g_hunkTempSyncEnabled)
             g_hunkTempHighWater = g_hunkTempLowWater;
-        if (dword_01233b64->textureScrollbar && (m_bNeedRange || dword_01128da4 != nOld))
+        if (dword_01233b64->textureScrollbar && (m_bNeedRange || g_qeglobals.d_texturewin.totalHeight != nOld))
         {
             FUN_004421a0();
             m_bNeedRange = false;
@@ -1444,16 +1442,16 @@ void CTexWnd::OnVScroll(UINT nSBCode, UINT nPos, CScrollBar *pScrollBar)
         break;
     case SB_LINEDOWN:
         next = n + 15;
-        if (next < dword_01128da4)
+        if (next < g_qeglobals.d_texturewin.totalHeight)
             n = next;
         break;
     case SB_PAGEUP:
-        n -= dword_01128d9c;
+        n -= g_qeglobals.d_texturewin.height;
         n = n > 0 ? n : 0;
         break;
     case SB_PAGEDOWN:
-        next = n + dword_01128d9c;
-        if (next < dword_01128da4)
+        next = n + g_qeglobals.d_texturewin.height;
+        if (next < g_qeglobals.d_texturewin.totalHeight)
             n = next;
         break;
     case SB_THUMBPOSITION:

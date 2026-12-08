@@ -1478,6 +1478,7 @@ addr	size	source	symbol	name	tag
 0x00441600	163	src/radiant/TexWnd.cpp	?FUN_00441600@@YAXXZ	FUN_00441600	UNNAMED
 0x004416b0	152	src/radiant/TexWnd.cpp	?FUN_004416b0@@YAXPAUqtexture_s@@@Z	FUN_004416b0	UNNAMED
 0x00441750	145	src/radiant/TexWnd.cpp	?FUN_00441750@@YAXPAUTexIter@@H@Z	FUN_00441750	UNNAMED
+0x004417f0	590	src/radiant/TexWnd.cpp	?FUN_004417f0@@YA_NPAUTexIter@@@Z	FUN_004417f0	UNNAMED
 0x00441a40	517	src/radiant/TexWnd.cpp	?FUN_00441a40@@YAXPAUTexExtra@@PAUTexDef@@@Z	FUN_00441a40	UNNAMED
 0x00441c50	66	src/radiant/TexWnd.cpp	?FUN_00441c50@@YAXPAD@Z	FUN_00441c50	UNNAMED
 0x00441ca0	63	src/radiant/TexWnd.cpp	?FUN_00441ca0@@YAPAUHWND__@@XZ	FUN_00441ca0	UNNAMED
@@ -1624,6 +1625,8 @@ addr	size	source	symbol	name	tag
 0x00446aa0	7	src/radiant/VertEditDlg.cpp	?FUN_00446aa0@CVertEditDlg@@IAEXXZ	FUN_00446aa0	UNNAMED
 0x00446ab0	264	src/radiant/VertEditDlg.cpp	?FUN_00446ab0@CVertEditDlg@@IAEXXZ	FUN_00446ab0	UNNAMED
 0x00446bc0	84	src/radiant/VertEditDlg.cpp	?OnDrawItem@CVertEditDlg@@IAEXHPAUtagDRAWITEMSTRUCT@@@Z	CVertEditDlg::OnDrawItem	SUPPORTED
+0x00446c20	480	src/radiant/VertEditDlg.cpp	?FUN_00446c20@CVertEditDlg@@IAEXPAUtagNMHDR@@PAJ@Z	CVertEditDlg::FUN_00446c20	UNNAMED
+0x00446e00	335	src/radiant/VertEditDlg.cpp	?FUN_00446e00@CVertEditDlg@@IAEXPAUtagNMHDR@@PAJ@Z	CVertEditDlg::FUN_00446e00	UNNAMED
 0x00446f50	346	src/radiant/VertEditDlg.cpp	?FUN_00446f50@CVertEditDlg@@IAEXPAUtagNMHDR@@PAJ@Z	CVertEditDlg::FUN_00446f50	UNNAMED
 0x004470b0	341	src/radiant/VertEditDlg.cpp	?FUN_004470b0@CVertEditDlg@@IAEXPAVCDC@@VCRect@@KK@Z	CVertEditDlg::FUN_004470b0	UNNAMED
 0x00447210	28	src/radiant/VertEditDlg.cpp	?FUN_00447210@@YAXXZ	FUN_00447210	UNNAMED
