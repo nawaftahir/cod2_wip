@@ -1603,7 +1603,7 @@ void OrientationPlaneToLocal( const orientation_t *orient, const float *plane, f
 {
 	assert(plane != out);
 	OrientationDirToLocal( orient, plane, out );
-	out[3] = plane[3] - (orient->origin[0] * plane[0] + orient->origin[1] * plane[1] + orient->origin[2] * plane[2]);
+	out[3] = plane[3] - DotProduct(orient->origin, plane);
 }
 
 void ScaledOrientationPosToWorld( const orientation_t *orient, float scale, const float *pos, float *out )

@@ -78,7 +78,7 @@ extern void (*FUN_0059c468)(const float *inColor, unsigned int *outColor);
 extern void (*FUN_0059c45c)(int count, int width, const GfxPointVertex *verts);
 int FUN_00429e20(const float *pt);
 
-static int R_Add3DPoint(GfxPointVertex *verts, const float *point, const void *color, int width, int vertCount, int maxVertCount)
+int R_Add3DPoint(GfxPointVertex *verts, const float *point, const void *color, int width, int vertCount, int maxVertCount)
 {
     OrientationPosToWorld(&g_editorOrientation, point, verts[vertCount].xyz);
     *(unsigned int *)verts[vertCount].color = *(const unsigned int *)color;
@@ -228,11 +228,12 @@ void FUN_0040c4a0(float (*xyzw)[4])
 }
 
 // 0x0040c590 (107 B): offset a point by half a pixel on two axes when the view size is even
-void FUN_0040c590(const float *in, float *out, int nDim1, int nDim2, int nDim3, float scale, int width, int height)
+const float *FUN_0040c590(float scale, int width, int height, int nDim1, int nDim2, int nDim3, const float *in, float *out)
 {
     float xOffset = (width & 1) ? 0.0 : 0.5 / scale;
     float yOffset = (height & 1) ? 0.0 : 0.5 / scale;
     out[nDim1] = xOffset + in[nDim1];
     out[nDim2] = yOffset + in[nDim2];
     out[nDim3] = in[nDim3];
+    return out;
 }

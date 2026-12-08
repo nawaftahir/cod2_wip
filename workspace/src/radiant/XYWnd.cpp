@@ -780,8 +780,7 @@ void CXYWnd::OnMouseMove(UINT nFlags, CPoint point)
         {
             m_nTimerID = SetTimer(100, 50, NULL);
             m_ptDrag = point;
-            m_ptDragTotal.x = 0;
-            m_ptDragTotal.y = 0;
+            m_ptDragTotal = 0;
         }
         return;
     }
@@ -794,25 +793,41 @@ void CXYWnd::OnMouseMove(UINT nFlags, CPoint point)
     }
 
     bool bCrossHair = false;
-    if (m_bRButtonDown)
+    if (!m_bRButtonDown)
     {
-        XY_MouseMoved(point.x, m_nHeight - 1 - point.y, nFlags);
-    }
-    else
-    {
-        tdp[0] = tdp[1] = tdp[2] = 0;
+        tdp[0] = tdp[1] = tdp[2] = 0.0f;
         SnapToPoint(point.x, m_nHeight - 1 - point.y, tdp);
 
         g_strStatus.Format("x:: %.1f  y:: %.1f  z:: %.1f", tdp[0], tdp[1], tdp[2]);
         g_pParentWnd->SetStatusText(1, g_strStatus);
 
-        if (!PointMode())
+        if (PointMode())
         {
-            if (!ClipMode())
+            if (g_pMovingPoint && GetCapture() == this)
             {
-                XY_MouseMoved(point.x, m_nHeight - 1 - point.y, nFlags);
+                bCrossHair = true;
+                SnapToPoint(point.x, m_nHeight - 1 - point.y, g_pMovingPoint->m_ptClip);
+                g_pMovingPoint->UpdatePointPtr();
+                g_nUpdateBits |= 0x102;
             }
-            else if (g_pMovingClip && GetCapture() == this)
+            else
+            {
+                g_pMovingPoint = NULL;
+                int nDim1 = (m_nViewType == YZ) ? 1 : 0;
+                int nDim2 = (m_nViewType == XY) ? 1 : 2;
+                for (int n = 0; n < g_nPointCount; n++)
+                {
+                    if (fDiff(g_PointPoints[n].m_ptClip[nDim1], tdp[nDim1]) < 3 && fDiff(g_PointPoints[n].m_ptClip[nDim2], tdp[nDim2]) < 3)
+                    {
+                        bCrossHair = true;
+                        g_pMovingPoint = &g_PointPoints[n];
+                    }
+                }
+            }
+        }
+        else if (ClipMode())
+        {
+            if (g_pMovingClip && GetCapture() == this)
             {
                 bCrossHair = true;
                 SnapToPoint(point.x, m_nHeight - 1 - point.y, g_pMovingClip->m_ptClip);
@@ -843,38 +858,27 @@ void CXYWnd::OnMouseMove(UINT nFlags, CPoint point)
                 {
                     if (fDiff(g_Clip3.m_ptClip[nDim1], tdp[nDim1]) < 3 && fDiff(g_Clip3.m_ptClip[nDim2], tdp[nDim2]) < 3)
                     {
+                        bCrossHair = true;
                         g_pMovingClip = &g_Clip3;
-                        SetCursor(LoadCursor(NULL, IDC_CROSS));
-                        return;
                     }
                 }
-                if (!bCrossHair)
-                    XY_MouseMoved(point.x, m_nHeight - 1 - point.y, nFlags);
             }
-        }
-        else if (g_pMovingPoint && GetCapture() == this)
-        {
-            bCrossHair = true;
-            SnapToPoint(point.x, m_nHeight - 1 - point.y, g_pMovingPoint->m_ptClip);
-            g_pMovingPoint->UpdatePointPtr();
-            g_nUpdateBits |= 0x102;
+            if (bCrossHair == false)
+                XY_MouseMoved(point.x, m_nHeight - 1 - point.y, nFlags);
         }
         else
         {
-            g_pMovingPoint = NULL;
-            int nDim1 = (m_nViewType == YZ) ? 1 : 0;
-            int nDim2 = (m_nViewType == XY) ? 1 : 2;
-            for (int n = 0; n < g_nPointCount; n++)
-            {
-                if (fDiff(g_PointPoints[n].m_ptClip[nDim1], tdp[nDim1]) < 3 && fDiff(g_PointPoints[n].m_ptClip[nDim2], tdp[nDim2]) < 3)
-                {
-                    bCrossHair = true;
-                    g_pMovingPoint = &g_PointPoints[n];
-                }
-            }
+            XY_MouseMoved(point.x, m_nHeight - 1 - point.y, nFlags);
         }
     }
-    SetCursor(LoadCursor(NULL, bCrossHair ? IDC_CROSS : IDC_ARROW));
+    else
+    {
+        XY_MouseMoved(point.x, m_nHeight - 1 - point.y, nFlags);
+    }
+    if (bCrossHair)
+        SetCursor(::LoadCursor(NULL, IDC_CROSS));
+    else
+        SetCursor(::LoadCursor(NULL, IDC_ARROW));
 }
 
 // 0x0044abc0 / 0x0044abf0: Q3Radiant CXYWnd::RetainClipMode / SetClipMode.
@@ -950,74 +954,57 @@ struct orientation_t;
 extern orientation_t dword_01129950;
 extern float color_011297c8[4];
 extern int FUN_0045d9a0(face_t *f, int a, const unsigned *color, int b, int vertCount, int maxCount, GfxPointVertex *verts);
-void FUN_0040c590(const float *in, float *out, int nDim1, int nDim2, int nDim3, float scale, int width, int height);
+const float *FUN_0040c590(float scale, int width, int height, int nDim1, int nDim2, int nDim3, const float *in, float *out);
+int R_Add3DPoint(GfxPointVertex *verts, const float *point, const void *color, int width, int vertCount, int maxVertCount);
+int FUN_0040be30(int vertCount, int width, GfxPointVertex *verts);
+int FUN_0040bfd0(int vertCount, int width, GfxPointVertex *verts);
 void OrientationPosToWorld(const orientation_t *orient, const float *pos, float *out);
 
 // 0x0044ad80: cross lines through the mouse point (Q3Radiant g_bCrossHairs block of OnPaint)
 void CXYWnd::DrawCrosshairs()
 {
-    float color[4] = { 0.2f, 0.9f, 0.2f, 0.8f };
-    unsigned packed;
-    (*FUN_0059c468)(color, &packed);
+    GfxPointVertex verts[4];
+    unsigned color;
+
     int nDim1 = (m_nViewType == YZ) ? 1 : 0;
     int nDim2 = (m_nViewType == XY) ? 1 : 2;
-    GfxPointVertex v[4];
-    for (int i = 0; i < 4; i++)
-    {
-        v[i].xyz[0] = tdp[0];
-        v[i].xyz[1] = tdp[1];
-        v[i].xyz[2] = tdp[2];
-        *(unsigned *)v[i].color = packed;
-    }
-    v[0].xyz[nDim1] = -131072.0f;
-    v[1].xyz[nDim1] = 131072.0f;
-    v[2].xyz[nDim2] = -131072.0f;
-    v[3].xyz[nDim2] = 131072.0f;
-    re.AddLines(2, 1, v);
+    vec4_t crossColor = { 0.2f, 0.9f, 0.2f, 0.8f };
+    (*FUN_0059c468)(crossColor, &color);
+    VectorCopy(tdp, verts[0].xyz);
+    VectorCopy(tdp, verts[1].xyz);
+    VectorCopy(tdp, verts[2].xyz);
+    VectorCopy(tdp, verts[3].xyz);
+    verts[0].xyz[nDim1] = -131072.0f;
+    verts[1].xyz[nDim1] = 131072.0f;
+    verts[2].xyz[nDim2] = -131072.0f;
+    verts[3].xyz[nDim2] = 131072.0f;
+    *(unsigned *)verts[0].color = color;
+    *(unsigned *)verts[1].color = color;
+    *(unsigned *)verts[2].color = color;
+    *(unsigned *)verts[3].color = color;
+    re.AddLines(2, 1, verts);
 }
 
 // 0x0044ae60: clip points, their numbers and the split brushes in the XY view
 void CXYWnd::DrawClipPoints()
 {
-    unsigned packed;
-    GfxPointVertex v[3];
-    int n = 0;
-    (*FUN_0059c468)(color_011297c8, &packed);
+    GfxPointVertex verts[3];
+    unsigned color;
+    vec3_t at, up, pos, right;
+
+    (*FUN_0059c468)(color_011297c8, &color);
+    int vertCount = 0;
     if (g_Clip1.m_bSet)
-    {
-        OrientationPosToWorld(&dword_01129950, g_Clip1.m_ptClip, v[n].xyz);
-        *(unsigned *)v[n].color = packed;
-        n++;
-    }
+        vertCount = R_Add3DPoint(verts, g_Clip1.m_ptClip, &color, 4, vertCount, 3);
     if (g_Clip2.m_bSet)
-    {
-        OrientationPosToWorld(&dword_01129950, g_Clip2.m_ptClip, v[n].xyz);
-        *(unsigned *)v[n].color = packed;
-        n++;
-        if (n == 3)
-        {
-            re.DrawPoints(n, 4, v);
-            n = 0;
-        }
-    }
+        vertCount = R_Add3DPoint(verts, g_Clip2.m_ptClip, &color, 4, vertCount, 3);
     if (g_Clip3.m_bSet)
-    {
-        OrientationPosToWorld(&dword_01129950, g_Clip3.m_ptClip, v[n].xyz);
-        *(unsigned *)v[n].color = packed;
-        n++;
-        if (n == 3)
-        {
-            re.DrawPoints(n, 4, v);
-            n = 0;
-        }
-    }
-    if (n)
-        re.DrawPoints(n, 4, v);
+        vertCount = R_Add3DPoint(verts, g_Clip3.m_ptClip, &color, 4, vertCount, 3);
+    vertCount = FUN_0040be30(vertCount, 4, verts);
 
     int nDim1 = (m_nViewType == YZ) ? 1 : 0;
     int nDim2 = (m_nViewType == XY) ? 1 : 2;
     int nDim3 = 3 - nDim2 - nDim1;
-    float right[3], up[3], pos[3], at[3];
     right[nDim1] = 1.0f / m_fScale;
     right[nDim2] = 0;
     right[nDim3] = 0;
@@ -1026,48 +1013,38 @@ void CXYWnd::DrawClipPoints()
     up[nDim3] = 0;
     if (g_Clip1.m_bSet)
     {
-        at[0] = g_Clip1.m_ptClip[0] + 2.0f;
-        at[1] = g_Clip1.m_ptClip[1] + 2.0f;
-        at[2] = g_Clip1.m_ptClip[2] + 2.0f;
-        FUN_0040c590(at, pos, nDim1, nDim2, nDim3, m_fScale, m_nWidth, m_nHeight);
+        VectorSet(at, g_Clip1.m_ptClip[0] + 2, g_Clip1.m_ptClip[1] + 2, g_Clip1.m_ptClip[2] + 2);
+        FUN_0040c590(m_fScale, m_nWidth, m_nHeight, nDim1, nDim2, nDim3, at, pos);
         re.DrawText("1", dword_011298c4, pos, right, up, color_011297c8);
     }
     if (g_Clip2.m_bSet)
     {
-        at[0] = g_Clip2.m_ptClip[0] + 2.0f;
-        at[1] = g_Clip2.m_ptClip[1] + 2.0f;
-        at[2] = g_Clip2.m_ptClip[2] + 2.0f;
-        FUN_0040c590(at, pos, nDim1, nDim2, nDim3, m_fScale, m_nWidth, m_nHeight);
+        VectorSet(at, g_Clip2.m_ptClip[0] + 2, g_Clip2.m_ptClip[1] + 2, g_Clip2.m_ptClip[2] + 2);
+        FUN_0040c590(m_fScale, m_nWidth, m_nHeight, nDim1, nDim2, nDim3, at, pos);
         re.DrawText("2", dword_011298c4, pos, right, up, color_011297c8);
     }
     if (g_Clip3.m_bSet)
     {
-        at[0] = g_Clip3.m_ptClip[0] + 2.0f;
-        at[1] = g_Clip3.m_ptClip[1] + 2.0f;
-        at[2] = g_Clip3.m_ptClip[2] + 2.0f;
-        FUN_0040c590(at, pos, nDim1, nDim2, nDim3, m_fScale, m_nWidth, m_nHeight);
+        VectorSet(at, g_Clip3.m_ptClip[0] + 2, g_Clip3.m_ptClip[1] + 2, g_Clip3.m_ptClip[2] + 2);
+        FUN_0040c590(m_fScale, m_nWidth, m_nHeight, nDim1, nDim2, nDim3, at, pos);
         re.DrawText("3", dword_011298c4, pos, right, up, color_011297c8);
     }
     if (!g_Clip1.m_bSet || !g_Clip2.m_bSet)
         return;
     FUN_00449c90();
-    bool sw = (m_nViewType == XZ) ? !g_bSwitch : g_bSwitch;
-    brush_t *pList = sw ? &g_brFrontSplits : &g_brBackSplits;
-    static const float splitColor[4] = { 1.0f, 0.0f, 1.0f, 1.0f };
-    (*FUN_0059c468)(splitColor, &packed);
-    GfxPointVertex lines[200];
-    int count = 0;
+    brush_t *pList = ((m_nViewType == XZ) ? !g_bSwitch : g_bSwitch) ? &g_brFrontSplits : &g_brBackSplits;
+    (*FUN_0059c468)(colorMagenta, &color);
     for (brush_t *brush = pList->next; brush != NULL && brush != pList; brush = brush->next)
     {
         for (int faceIndex = 0; faceIndex < brush->def->numFaces; faceIndex++)
         {
 #line 932
             assert(brush->def->faces[faceIndex].w);
-            count = FUN_0045d9a0((face_t *)&brush->def->faces[faceIndex], -1, &packed, 1, count, 3, lines);
+            vertCount = FUN_0045d9a0((face_t *)&brush->def->faces[faceIndex], -1, &color, 1, vertCount, 3, verts);
         }
     }
-    if (count)
-        re.AddLines(count / 2, 1, lines);
+    if (vertCount)
+        re.AddLines(vertCount / 2, 1, verts);
 }
 
 // 0x0044b2a0
@@ -1566,48 +1543,38 @@ struct CMainFrameCamProjection
 };
 
 // 0x0044c620: drag-select volume callback, four side planes from the rectangle corners.
-static void PlaneFromEdge(XYPlane *pl, const float *dir, const float *a, const float *b)
-{
-    float edge[3];
-    edge[0] = a[0] - b[0];
-    edge[1] = a[1] - b[1];
-    edge[2] = a[2] - b[2];
-    pl->normal[0] = edge[1] * dir[2] - edge[2] * dir[1];
-    pl->normal[1] = edge[2] * dir[0] - edge[0] * dir[2];
-    pl->normal[2] = edge[0] * dir[1] - edge[1] * dir[0];
-    pl->dist = a[0] * pl->normal[0] + a[2] * pl->normal[2] + a[1] * pl->normal[1];
-    pl->type = -1;
-}
-
-void FUN_0044c620(int a0, int a1, int a2, int a3, float *out)
+void FUN_0044c620(int left, int top, int right, int bottom, float *out)
 {
     XYPlane *planes = (XYPlane *)out;
-    float origin[4][3];
-    float dir[3];
-    int lo0 = (a0 < a2) ? a0 : a2;
-    int hi0 = a0 - lo0 + a2;
-    int lo1 = (a1 < a3) ? a1 : a3;
-    int hi1 = a1 - lo1 + a3;
+    vec3_t origin[4];
+    vec3_t dir, edge;
+    int x0 = (left < right) ? left : right;
+    int x1 = left - x0 + right;
+    int y0 = (top < bottom) ? top : bottom;
+    int y1 = top - y0 + bottom;
     CXYWnd *xy = reinterpret_cast<CMainFrameXYView *>(g_pParentWnd)->m_pActiveXY;
 
-    if (xy->m_nViewType == 1)
+    if (xy->m_nViewType == XZ)
     {
-        xy->FUN_0044c5c0(lo1, lo0, origin[0], dir);
-        xy->FUN_0044c5c0(lo1, hi0, origin[1], dir);
-        xy->FUN_0044c5c0(hi1, hi0, origin[2], dir);
-        xy->FUN_0044c5c0(hi1, lo0, origin[3], dir);
+        xy->FUN_0044c5c0(x0, y0, origin[0], dir);
+        xy->FUN_0044c5c0(x1, y0, origin[1], dir);
+        xy->FUN_0044c5c0(x1, y1, origin[2], dir);
+        xy->FUN_0044c5c0(x0, y1, origin[3], dir);
     }
     else
     {
-        xy->FUN_0044c5c0(lo1, lo0, origin[0], dir);
-        xy->FUN_0044c5c0(hi1, lo0, origin[1], dir);
-        xy->FUN_0044c5c0(hi1, hi0, origin[2], dir);
-        xy->FUN_0044c5c0(lo1, hi0, origin[3], dir);
+        xy->FUN_0044c5c0(x0, y0, origin[0], dir);
+        xy->FUN_0044c5c0(x0, y1, origin[1], dir);
+        xy->FUN_0044c5c0(x1, y1, origin[2], dir);
+        xy->FUN_0044c5c0(x1, y0, origin[3], dir);
     }
-    PlaneFromEdge(&planes[0], dir, origin[0], origin[3]);
-    PlaneFromEdge(&planes[1], dir, origin[1], origin[0]);
-    PlaneFromEdge(&planes[2], dir, origin[2], origin[1]);
-    PlaneFromEdge(&planes[3], dir, origin[3], origin[2]);
+    for (int i = 0; i < 4; i++)
+    {
+        VectorSubtract(origin[i], origin[(i + 3) & 3], edge);
+        Vec3Cross(edge, dir, planes[i].normal);
+        planes[i].dist = DotProduct(origin[i], planes[i].normal);
+        planes[i].type = -1;
+    }
 }
 
 // 0x0044c8a0: Q3Radiant CXYWnd::XY_MouseDown plus the CoD2 alt-click move/clone paths.
@@ -2070,6 +2037,7 @@ void CXYWnd::XY_DrawGrid()
     char text[32];
     unsigned color;
     float x, y;
+    vec3_t pos, pos2, up, right;
 
     float w = (float)(m_nWidth / 2) / m_fScale;
     float h = (float)(m_nHeight / 2) / m_fScale;
@@ -2080,19 +2048,19 @@ void CXYWnd::XY_DrawGrid()
     float xb = m_vOrigin[nDim1] - w;
     if (xb < region_mins[nDim1])
         xb = region_mins[nDim1];
-    xb = (float)floor(xb / 64.0f) * 64.0f;
+    xb = floorf(xb / 64) * 64;
     float xe = w + m_vOrigin[nDim1];
     if (xe > region_maxs[nDim1])
         xe = region_maxs[nDim1];
-    xe = (float)ceil(xe / 64.0f) * 64.0f;
+    xe = ceilf(xe / 64) * 64;
     float yb = m_vOrigin[nDim2] - h;
     if (yb < region_mins[nDim2])
         yb = region_mins[nDim2];
-    yb = (float)floor(yb / 64.0f) * 64.0f;
+    yb = floorf(yb / 64) * 64;
     float ye = h + m_vOrigin[nDim2];
     if (ye > region_maxs[nDim2])
         ye = region_maxs[nDim2];
-    ye = (float)ceil(ye / 64.0f) * 64.0f;
+    ye = ceilf(ye / 64) * 64;
 
     int step = (int)(6.4 / m_fScale);
     if (step < 64)
@@ -2129,11 +2097,9 @@ void CXYWnd::XY_DrawGrid()
     if (dword_01129890 & 0x80)
         return;
 
-    float right[3], up[3];
-    float pos[3], pos2[3];
     VectorClear(right);
+    right[nDim2] = -1.0f / m_fScale;
     VectorClear(up);
-    right[nDim2] = -1.0 / m_fScale;
     up[nDim1] = -1.0f / m_fScale;
     pos[nDim2] = h + m_vOrigin[nDim2] - 1.0f / m_fScale;
     pos[nDim3] = 0;
@@ -2141,13 +2107,13 @@ void CXYWnd::XY_DrawGrid()
     {
         sprintf(text, "%.0f", x);
         pos[nDim1] = x;
-        FUN_0040c590(pos, pos2, nDim1, nDim2, nDim3, m_fScale, m_nWidth, m_nHeight);
+        FUN_0040c590(m_fScale, m_nWidth, m_nHeight, nDim1, nDim2, nDim3, pos, pos2);
         re.DrawText(text, dword_011298c4, pos2, right, up, g_colors[8]);
     }
 
     VectorClear(right);
+    right[nDim1] = 1.0f / m_fScale;
     VectorClear(up);
-    right[nDim1] = 1.0 / m_fScale;
     up[nDim2] = -1.0f / m_fScale;
     pos[nDim1] = m_vOrigin[nDim1] - w + 1.0f / m_fScale;
     pos[nDim3] = 0;
@@ -2155,7 +2121,7 @@ void CXYWnd::XY_DrawGrid()
     {
         sprintf(text, "%.0f", y);
         pos[nDim2] = 1.0f / m_fScale + y;
-        FUN_0040c590(pos, pos2, nDim1, nDim2, nDim3, m_fScale, m_nWidth, m_nHeight);
+        FUN_0040c590(m_fScale, m_nWidth, m_nHeight, nDim1, nDim2, nDim3, pos, pos2);
         re.DrawText(text, dword_011298c4, pos2, right, up, g_colors[8]);
     }
 
@@ -2168,9 +2134,11 @@ void CXYWnd::XY_DrawGrid()
         name = "YZ Side";
     pos[nDim1] = m_vOrigin[nDim1] - w + 35.0f / m_fScale;
     pos[nDim2] = h + m_vOrigin[nDim2] - 20.0f / m_fScale;
-    FUN_0040c590(pos, pos2, nDim1, nDim2, nDim3, m_fScale, m_nWidth, m_nHeight);
+    FUN_0040c590(m_fScale, m_nWidth, m_nHeight, nDim1, nDim2, nDim3, pos, pos2);
     re.DrawText(name, dword_011298c4, pos2, right, up, g_colors[m_bActive ? 13 : 8]);
 }
+
+extern "C" int FUN_004533f0(float f);
 // 0x0044e4b0: 1024-unit block grid with "%i,%i" block labels (Q3 XY_DrawBlockGrid)
 void CXYWnd::XY_DrawBlockGrid()
 {
@@ -2178,32 +2146,33 @@ void CXYWnd::XY_DrawBlockGrid()
     char text[32];
     unsigned color;
     float x, y;
+    vec3_t p1, p2, right, up, pos2;
 
-    int w = (int)((float)m_nWidth * (0.5f / m_fScale));
-    int h = (int)((float)m_nHeight * (0.5f / m_fScale));
+    float scale = 0.5f / m_fScale;
+    int w = (int)(m_nWidth * scale);
+    int h = (int)(m_nHeight * scale);
     int nDim1 = (m_nViewType == YZ) ? 1 : 0;
     int nDim2 = (m_nViewType == XY) ? 1 : 2;
     int nDim3 = 3 - nDim1 - nDim2;
 
-    float xb = m_vOrigin[nDim1] - (float)w;
+    float xb = m_vOrigin[nDim1] - w;
     if (xb < region_mins[nDim1])
         xb = region_mins[nDim1];
-    xb = (float)floor(xb / 1024.0f) * 1024.0f;
-    float xe = (float)w + m_vOrigin[nDim1];
+    xb = floorf(xb / 1024) * 1024;
+    float xe = w + m_vOrigin[nDim1];
     if (xe > region_maxs[nDim1])
         xe = region_maxs[nDim1];
-    xe = (float)ceil(xe / 1024.0f) * 1024.0f;
-    float yb = m_vOrigin[nDim2] - (float)h;
+    xe = ceilf(xe / 1024) * 1024;
+    float yb = m_vOrigin[nDim2] - h;
     if (yb < region_mins[nDim2])
         yb = region_mins[nDim2];
-    yb = (float)floor(yb / 1024.0f) * 1024.0f;
-    float ye = (float)h + m_vOrigin[nDim2];
+    yb = floorf(yb / 1024) * 1024;
+    float ye = h + m_vOrigin[nDim2];
     if (ye > region_maxs[nDim2])
         ye = region_maxs[nDim2];
-    ye = (float)ceil(ye / 1024.0f) * 1024.0f;
+    ye = ceilf(ye / 1024) * 1024;
 
     re.ColorToBytes(g_colors[7], &color);
-    float p1[3], p2[3];
     p1[nDim3] = 131072.0f;
     p2[nDim3] = 131072.0f;
     p2[nDim2] = ye;
@@ -2226,7 +2195,6 @@ void CXYWnd::XY_DrawBlockGrid()
     if (n)
         re.AddLines(n / 2, 2, verts);
 
-    float right[3], up[3], pos2[3];
     up[nDim1] = 0;
     right[nDim1] = 1.0f / m_fScale;
     right[nDim2] = 0;
@@ -2237,13 +2205,11 @@ void CXYWnd::XY_DrawBlockGrid()
     {
         for (y = yb; y < ye; y += 1024.0f)
         {
-            int ybi = (int)floor(y / 1024.0f);
-            int xbi = (int)floor(x / 1024.0f);
-            sprintf(text, "%i,%i", xbi, ybi);
+            sprintf(text, "%i,%i", FUN_004533f0(x / 1024), FUN_004533f0(y / 1024));
             p1[nDim1] = x + 512.0f;
             p1[nDim2] = y + 512.0f;
             p1[nDim3] = 131072.0f;
-            FUN_0040c590(p1, pos2, nDim1, nDim2, nDim3, m_fScale, m_nWidth, m_nHeight);
+            FUN_0040c590(m_fScale, m_nWidth, m_nHeight, nDim1, nDim2, nDim3, p1, pos2);
             re.DrawText(text, dword_011298c4, pos2, right, up, g_colors[7]);
         }
     }
@@ -2259,6 +2225,12 @@ void CXYWnd::DrawRotateIcon()
     float pointColor[4] = {1.0f, 0.2f, 1.0f, 1.0f};
     vec3_t c, a, b;
     unsigned color;
+    float xyzw[4][4];
+    float normal[4][3];
+    float st[4][2];
+    unsigned char colors[4][4];
+    unsigned short indices[6];
+    vec3_t p;
     GfxPointVertex point;
 
     if (m_nViewType == XY)
@@ -2286,58 +2258,45 @@ void CXYWnd::DrawRotateIcon()
         VectorSet(b, 4.0f, 0.0f, 0.0f);
     }
     re.ColorToBytes(fillColor, &color);
-    {
-        float xyzw[4][4];
-        float normal[4][3];
-        float st[4][2];
-        unsigned char colors[4][4];
-        unsigned short indices[6];
-        vec3_t p;
-
-        VectorSubtract(c, b, p);
-        VectorSubtract(p, a, p);
-        VectorCopy(p, xyzw[0]);
-        xyzw[0][3] = 1.0f;
-        VectorSet(normal[0], 0.0f, 0.0f, 1.0f);
-        st[0][0] = 0.0f;
-        st[0][1] = 0.0f;
-        *(unsigned *)colors[0] = color;
-
-        VectorAdd(c, b, p);
-        VectorSubtract(p, a, p);
-        VectorCopy(p, xyzw[1]);
-        xyzw[1][3] = 1.0f;
-        VectorSet(normal[1], 0.0f, 0.0f, 1.0f);
-        st[1][0] = 0.0f;
-        st[1][1] = 0.0f;
-        *(unsigned *)colors[1] = color;
-
-        VectorAdd(c, b, p);
-        VectorAdd(p, a, p);
-        VectorCopy(p, xyzw[2]);
-        xyzw[2][3] = 1.0f;
-        VectorSet(normal[2], 0.0f, 0.0f, 1.0f);
-        st[2][0] = 0.0f;
-        st[2][1] = 0.0f;
-        *(unsigned *)colors[2] = color;
-
-        VectorSubtract(c, b, p);
-        VectorAdd(p, a, p);
-        VectorCopy(p, xyzw[3]);
-        xyzw[3][3] = 1.0f;
-        VectorSet(normal[3], 0.0f, 0.0f, 1.0f);
-        st[3][0] = 0.0f;
-        st[3][1] = 0.0f;
-        *(unsigned *)colors[3] = color;
-
-        indices[0] = 1;
-        indices[1] = 0;
-        indices[2] = 2;
-        indices[3] = 2;
-        indices[4] = 0;
-        indices[5] = 3;
-        re.DrawTris(dword_011298c8, 3, 6, indices, 4, xyzw, normal, (const unsigned int *)colors, st);
-    }
+    VectorSubtract(c, b, p);
+    VectorSubtract(p, a, p);
+    VectorCopy(p, xyzw[0]);
+    xyzw[0][3] = 1.0f;
+    VectorSet(normal[0], 0.0f, 0.0f, 1.0f);
+    st[0][0] = 0.0f;
+    st[0][1] = 0.0f;
+    *(unsigned *)colors[0] = color;
+    VectorAdd(c, b, p);
+    VectorSubtract(p, a, p);
+    VectorCopy(p, xyzw[1]);
+    xyzw[1][3] = 1.0f;
+    VectorSet(normal[1], 0.0f, 0.0f, 1.0f);
+    st[1][0] = 0.0f;
+    st[1][1] = 0.0f;
+    *(unsigned *)colors[1] = color;
+    VectorAdd(c, b, p);
+    VectorAdd(p, a, p);
+    VectorCopy(p, xyzw[2]);
+    xyzw[2][3] = 1.0f;
+    VectorSet(normal[2], 0.0f, 0.0f, 1.0f);
+    st[2][0] = 0.0f;
+    st[2][1] = 0.0f;
+    *(unsigned *)colors[2] = color;
+    VectorSubtract(c, b, p);
+    VectorAdd(p, a, p);
+    VectorCopy(p, xyzw[3]);
+    xyzw[3][3] = 1.0f;
+    VectorSet(normal[3], 0.0f, 0.0f, 1.0f);
+    st[3][0] = 0.0f;
+    st[3][1] = 0.0f;
+    *(unsigned *)colors[3] = color;
+    indices[0] = 1;
+    indices[1] = 0;
+    indices[2] = 2;
+    indices[3] = 2;
+    indices[4] = 0;
+    indices[5] = 3;
+    re.DrawTris(dword_011298c8, 3, 6, indices, 4, xyzw, normal, (const unsigned int *)colors, st);
     VectorCopy(c, point.xyz);
     re.ColorToBytes(pointColor, point.color);
     re.DrawPoints(1, 1, &point);
@@ -2357,27 +2316,26 @@ void CXYWnd::DrawCameraIcon()
         d1 = 0;
         d2 = 1;
         cam = reinterpret_cast<CMainFrameCamProjection *>(g_pParentWnd)->m_pCamWnd;
-        a = cam->m_Camera.angles[1];
+        a = (cam->m_Camera.angles[1] + 45.0f) * 0.017453292f;
     }
     else if (m_nViewType == YZ)
     {
         d1 = 1;
         d2 = 2;
         cam = reinterpret_cast<CMainFrameCamProjection *>(g_pParentWnd)->m_pCamWnd;
-        a = cam->m_Camera.angles[0];
+        a = (cam->m_Camera.angles[0] + 45.0f) * 0.017453292f;
     }
     else
     {
         d1 = 0;
         d2 = 2;
         cam = reinterpret_cast<CMainFrameCamProjection *>(g_pParentWnd)->m_pCamWnd;
-        a = cam->m_Camera.angles[0];
+        a = (cam->m_Camera.angles[0] + 45.0f) * 0.017453292f;
     }
-    float rad = (a + 45.0f) * 0.017453292f;
     VectorCopy(cam->m_Camera.origin, org);
     org[3 - d1 - d2] = 131072.0f;
     float s, cs;
-    FastSinCos(rad, &s, &cs);
+    FastSinCos(a, &s, &cs);
 
     VectorCopy(org, verts[0].xyz);
     verts[0].xyz[d1] -= 16.0f;
@@ -2395,15 +2353,13 @@ void CXYWnd::DrawCameraIcon()
     VectorCopy(verts[7].xyz, verts[8].xyz);
     VectorCopy(verts[3].xyz, verts[9].xyz);
 
-    float cs48 = cs * 48.0f;
-    float sn48 = s * 48.0f;
     VectorCopy(org, verts[10].xyz);
-    verts[10].xyz[d1] += cs48;
-    verts[10].xyz[d2] += sn48;
+    verts[10].xyz[d1] += cs * 48.0f;
+    verts[10].xyz[d2] += s * 48.0f;
     VectorCopy(org, verts[11].xyz);
     VectorCopy(org, verts[12].xyz);
-    verts[12].xyz[d1] += sn48;
-    verts[12].xyz[d2] -= cs48;
+    verts[12].xyz[d1] += s * 48.0f;
+    verts[12].xyz[d2] -= cs * 48.0f;
     VectorCopy(org, verts[13].xyz);
 
     re.ColorToBytes(color_0053dc94, &color);
@@ -3092,75 +3048,92 @@ void ConnectEntitiesByScriptLinkName(void)
         (*(void (**)(int, int, GfxPointVertex *))0x59c460)(numLines / 2, 1, verts);
 }
 
-extern const char *dword_00591bbc[3];
-extern const char *dword_00591bc8;
-extern float g_vecArrow[4];
-extern unsigned char byte_0124a216;
+extern const char *g_pDimStrings[3];
+extern const char *g_pOrgStrings[3];
 
-static void XYLabel(CXYWnd *wnd, const char *fmt, float value, int d1, int d2, int d3, const float *at, const float *right, const float *up)
-{
-    char text[64];
-    float pos[3];
-    sprintf(text, fmt, (double)value);
-    pos[d1] = at[d1];
-    pos[d2] = at[d2];
-    pos[d3] = 2048.0f;
-    re.DrawText(text, dword_011298c4, pos, right, up, g_colors[1]);
-}
+extern CString g_strDim;
 
-// 0x00450d90: arrowhead between two points plus the length labels
-void DrawConnectionArrow(int nDim1, int nDim2, CXYWnd *wnd, const float *p1, const float *p2)
+// 0x00450d90: size lines and labels of the selection (Q3Radiant CXYWnd::PaintSizeInfo)
+void CXYWnd::PaintSizeInfo(int nDim1, int nDim2, float vMinBounds[3], float vMaxBounds[3])
 {
-    int nDim3 = 3 - nDim2 - nDim1;
-    float d[3], head[4][3], line[8][3];
+    GfxPointVertex verts[12];
     unsigned color;
-    float right[3], up[3], pos[3];
-    float scale = wnd->m_fScale;
+    const float *textPos;
+    vec3_t pos, up, right, pos2, vSize;
 
-    d[0] = p2[0] - p1[0];
-    d[1] = p2[1] - p1[1];
-    d[2] = p2[2] - p1[2];
-    (*FUN_0059c468)(g_colors[0], &color);
+    int nDim3 = 3 - nDim1 - nDim2;
+    VectorSubtract(vMaxBounds, vMinBounds, vSize);
+    re.ColorToBytes(g_colors[20], &color);
 
-    float w = 6.0f / scale;
-    float h = 10.0f / scale;
-    for (int i = 0; i < 8; i++)
-        line[i][nDim3] = 2048.0f;
-    line[0][nDim2] = p1[nDim2];
-    line[0][nDim1] = p1[nDim1] - w;
-    line[1][nDim2] = p1[nDim2];
-    line[1][nDim1] = p1[nDim1] - h;
-    line[2][nDim2] = p1[nDim2];
-    line[2][nDim1] = p1[nDim1] - h;
-    line[3][nDim2] = p2[nDim2] + w;
-    line[3][nDim1] = p1[nDim1] - h;
-    line[4][nDim2] = p2[nDim2] + w;
-    line[4][nDim1] = p1[nDim1] - w;
-    line[5][nDim2] = p2[nDim2] + h;
-    line[5][nDim1] = p1[nDim1];
-    line[6][nDim2] = p2[nDim2] + h;
-    line[6][nDim1] = p2[nDim1];
-    line[7][nDim2] = p2[nDim2] + w;
-    line[7][nDim1] = p2[nDim1];
-    (void)head;
-    re.AddLines(4, 1, line);
+    verts[0].xyz[nDim1] = vMinBounds[nDim1];
+    verts[0].xyz[nDim2] = vMinBounds[nDim2] - 6.0f / m_fScale;
+    verts[0].xyz[nDim3] = 131072.0f;
+    *(unsigned *)verts[0].color = color;
+    verts[1].xyz[nDim1] = vMinBounds[nDim1];
+    verts[1].xyz[nDim2] = vMinBounds[nDim2] - 10.0f / m_fScale;
+    verts[1].xyz[nDim3] = 131072.0f;
+    *(unsigned *)verts[1].color = color;
+    VectorCopy(verts[1].xyz, verts[2].xyz);
+    *(unsigned *)verts[2].color = *(unsigned *)verts[1].color;
+    verts[3].xyz[nDim1] = vMaxBounds[nDim1];
+    verts[3].xyz[nDim2] = vMinBounds[nDim2] - 10.0f / m_fScale;
+    verts[3].xyz[nDim3] = 131072.0f;
+    *(unsigned *)verts[3].color = color;
+    VectorCopy(verts[3].xyz, verts[4].xyz);
+    *(unsigned *)verts[4].color = *(unsigned *)verts[3].color;
+    verts[5].xyz[nDim1] = vMaxBounds[nDim1];
+    verts[5].xyz[nDim2] = vMinBounds[nDim2] - 6.0f / m_fScale;
+    verts[5].xyz[nDim3] = 131072.0f;
+    *(unsigned *)verts[5].color = color;
+    verts[6].xyz[nDim1] = vMaxBounds[nDim1] + 6.0f / m_fScale;
+    verts[6].xyz[nDim2] = vMinBounds[nDim2];
+    verts[6].xyz[nDim3] = 131072.0f;
+    *(unsigned *)verts[6].color = color;
+    verts[7].xyz[nDim1] = vMaxBounds[nDim1] + 10.0f / m_fScale;
+    verts[7].xyz[nDim2] = vMinBounds[nDim2];
+    verts[7].xyz[nDim3] = 131072.0f;
+    *(unsigned *)verts[7].color = color;
+    VectorCopy(verts[7].xyz, verts[8].xyz);
+    *(unsigned *)verts[8].color = *(unsigned *)verts[7].color;
+    verts[9].xyz[nDim1] = vMaxBounds[nDim1] + 10.0f / m_fScale;
+    verts[9].xyz[nDim2] = vMaxBounds[nDim2];
+    verts[9].xyz[nDim3] = 131072.0f;
+    *(unsigned *)verts[9].color = color;
+    VectorCopy(verts[9].xyz, verts[10].xyz);
+    *(unsigned *)verts[10].color = *(unsigned *)verts[9].color;
+    verts[11].xyz[nDim1] = vMaxBounds[nDim1] + 6.0f / m_fScale;
+    verts[11].xyz[nDim2] = vMaxBounds[nDim2];
+    verts[11].xyz[nDim3] = 131072.0f;
+    *(unsigned *)verts[11].color = color;
+    re.AddLines(6, 1, verts);
 
-    right[nDim1] = 1.0f / scale;
+    right[nDim1] = 1.0f / m_fScale;
     right[nDim2] = 0;
     right[nDim3] = 0;
     up[nDim1] = 0;
-    up[nDim2] = -1.0f / scale;
+    up[nDim2] = -1.0f / m_fScale;
     up[nDim3] = 0;
-    pos[nDim1] = (p1[nDim1] + p2[nDim1]) * 0.5f;
-    pos[nDim2] = p1[nDim2] - 24.0f / scale;
-    pos[nDim3] = 2048.0f;
-    XYLabel(wnd, dword_00591bbc[nDim1], d[nDim1], nDim1, nDim2, nDim3, pos, right, up);
-    pos[nDim1] = 16.0f / scale + p2[nDim1];
-    pos[nDim2] = (p1[nDim2] + p2[nDim2]) * 0.5f;
-    XYLabel(wnd, dword_00591bbc[nDim2], d[nDim2], nDim1, nDim2, nDim3, pos, right, up);
-    pos[nDim1] = 4.0f / scale + p1[nDim1];
-    pos[nDim2] = 8.0f / scale + p2[nDim2];
-    XYLabel(wnd, dword_00591bc8, p2[nDim2], nDim1, nDim2, nDim3, pos, right, up);
+
+    pos[nDim1] = (vMinBounds[nDim1] + vMaxBounds[nDim1]) * 0.5f;
+    pos[nDim2] = vMinBounds[nDim2] - 24.0f / m_fScale;
+    pos[nDim3] = 131072.0f;
+    g_strDim.Format(g_pDimStrings[nDim1], vSize[nDim1]);
+    textPos = FUN_0040c590(m_fScale, m_nWidth, m_nHeight, nDim1, nDim2, nDim3, pos, pos2);
+    re.DrawText(g_strDim, dword_011298c4, textPos, right, up, g_colors[20]);
+
+    pos[nDim1] = vMaxBounds[nDim1] + 16.0f / m_fScale;
+    pos[nDim2] = (vMinBounds[nDim2] + vMaxBounds[nDim2]) * 0.5f;
+    pos[nDim3] = 131072.0f;
+    g_strDim.Format(g_pDimStrings[nDim2], vSize[nDim2]);
+    textPos = FUN_0040c590(m_fScale, m_nWidth, m_nHeight, nDim1, nDim2, nDim3, pos, pos2);
+    re.DrawText(g_strDim, dword_011298c4, textPos, right, up, g_colors[20]);
+
+    pos[nDim1] = vMinBounds[nDim1] + 4.0f / m_fScale;
+    pos[nDim2] = vMaxBounds[nDim2] + 8.0f / m_fScale;
+    pos[nDim3] = 131072.0f;
+    g_strDim.Format(g_pOrgStrings[0], vMinBounds[nDim1], vMaxBounds[nDim2]);
+    textPos = FUN_0040c590(m_fScale, m_nWidth, m_nHeight, nDim1, nDim2, nDim3, pos, pos2);
+    re.DrawText(g_strDim, dword_011298c4, textPos, right, up, g_colors[20]);
 }
 
 // 0x00451230: circle of lines around a light, in the plane the view shows
@@ -3391,7 +3364,9 @@ void OrientationPlaneToLocal(const orientation_t *orient, const float *plane, fl
 // 0x00451eb0: the two view-axis planes in editor space, for culling brushes
 void CXYWnd::FUN_00451eb0()
 {
-    float planes[2][4] = {};
+    vec4_t planes[2];
+    Vector4Clear(planes[0]);
+    Vector4Clear(planes[1]);
     planes[0][field_a4] = 1.0f;
     planes[1][field_a8] = 1.0f;
     for (int i = 0; i < 2; i++)
@@ -3624,7 +3599,7 @@ void CXYWnd::XY_Draw()
 
     if (!bFixedSize && !RotateMode() && !ScaleMode() && selected_brushes.next != &selected_brushes
         && dword_01233b64->m_bSizePaint)
-        DrawConnectionArrow(nDim1, nDim2, this, vMinBounds, vMaxBounds);
+        PaintSizeInfo(nDim1, nDim2, vMinBounds, vMaxBounds);
     FUN_0040c210();
 
     if (dword_011298ec == (void *)FUN_0044c620 && (DAT_011298b0 == 5 || DAT_011298b0 == 14 || DAT_011298b0 == 15

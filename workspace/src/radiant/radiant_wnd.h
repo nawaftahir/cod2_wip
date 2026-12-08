@@ -206,7 +206,7 @@ protected:
     void BuildIconClipPlanes();
     void XY_DrawGrid();
     void XY_DrawBlockGrid();
-    void PaintSizeInfo(int nDim1, int nDim2);
+    void PaintSizeInfo(int nDim1, int nDim2, float vMinBounds[3], float vMaxBounds[3]);
     void DrawRotateIcon();
     void DrawCameraIcon();
     void DrawZIcon();
