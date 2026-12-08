@@ -782,14 +782,15 @@ BOOL CSurfaceDlg::OnInitDialog()
     GetDlgItem(0x441)->SetWindowText(sz);
     itoa(DAT_011298c0, sz, 32);
     GetDlgItem(0x476)->SetWindowText(sz);
+    if (!DAT_011298b8)
+        DAT_011298b8 = 0x5c5;
     int selected = DAT_011298b8;
-    if (!selected)
-    {
-        selected = 0x5c5;
-        DAT_011298b8 = selected;
-    }
-    if (selected == 0x5c5 || selected == 0x5c6 || selected == 0x5c7)
-        CheckDlgButton(selected, 1);
+    if (selected == 0x5c5)
+        CheckDlgButton(selected, TRUE);
+    else if (selected == 0x5c6)
+        CheckDlgButton(selected, TRUE);
+    else if (selected == 0x5c7)
+        CheckDlgButton(selected, TRUE);
     field_71 = false;
     field_72 = false;
     return TRUE;

@@ -915,55 +915,53 @@ void CCamWnd::Cam_MouseMoved(int x, int y, int buttons)
     m_ptButton.x = x;
     m_ptButton.y = y;
 
-    if (buttons == MK_RBUTTON)
+    if (buttons == MK_RBUTTON && AltDown())
     {
-        if (AltDown())
+        if (DAT_011298b0 == 10)
         {
-            if (DAT_011298b0 == 10)
-            {
-                float dir[3];
-                FUN_00403ce0(x, y, dir);
-                Drag_MouseMoved(x, y, MK_RBUTTON, m_Camera.origin, dir);
-                dword_0123348c |= 1;
-                return;
-            }
-            int cx, cy;
-            Sys_GetCursorPos(&cx, &cy);
-            if (cx == m_ptCursor.x && cy == m_ptCursor.y)
-                return;
-            field_120 += cx - m_ptCursor.x;
-            field_124 += cy - m_ptCursor.y;
-            cx = field_120;
-            cy = field_124;
-            if (cx != cx % g_qeglobals.d_gridsize || cy != cy % g_qeglobals.d_gridsize)
-            {
-                cx -= cx % g_qeglobals.d_gridsize;
-                field_120 -= cx;
-                cy -= cy % g_qeglobals.d_gridsize;
-                field_124 -= cy;
-                FUN_00472860((float)cx, (float)cy);
-            }
-            SetCursorPos(m_ptCursor.x, m_ptCursor.y);
-            ShowCursor(FALSE);
-            field_128 = false;
+            float dir[3];
+            FUN_00403ce0(x, y, dir);
+            Drag_MouseMoved(x, y, MK_RBUTTON, m_Camera.origin, dir);
+            dword_0123348c |= 1;
             return;
         }
-    }
-    else if (buttons == (MK_RBUTTON | MK_CONTROL) && AltDown())
-    {
-        POINT pt;
-        GetCursorPos(&pt);
-        if (pt.x == m_ptCursor.x && pt.y == m_ptCursor.y)
+        int cx, cy;
+        Sys_GetCursorPos(&cx, &cy);
+        if (cx == m_ptCursor.x && cy == m_ptCursor.y)
             return;
-        field_120 += pt.x - m_ptCursor.x;
-        field_124 += pt.y - m_ptCursor.y;
+        field_120 += cx - m_ptCursor.x;
+        field_124 += cy - m_ptCursor.y;
+        int *d = &field_120;
+        cx = d[0];
+        cy = d[1];
+        if (cx != cx % g_qeglobals.d_gridsize || cy != cy % g_qeglobals.d_gridsize)
+        {
+            cx -= cx % g_qeglobals.d_gridsize;
+            field_120 -= cx;
+            cy -= cy % g_qeglobals.d_gridsize;
+            field_124 -= cy;
+            FUN_00472860((float)cx, (float)cy);
+        }
+        SetCursorPos(m_ptCursor.x, m_ptCursor.y);
+        ShowCursor(FALSE);
+        field_128 = false;
+        return;
+    }
+    if (buttons == (MK_RBUTTON | MK_CONTROL) && AltDown())
+    {
+        int cx, cy;
+        Sys_GetCursorPos(&cx, &cy);
+        if (cx == m_ptCursor.x && cy == m_ptCursor.y)
+            return;
+        field_120 += cx - m_ptCursor.x;
+        field_124 += cy - m_ptCursor.y;
         if (field_120 != field_120 % g_qeglobals.d_gridsize || field_124 != field_124 % g_qeglobals.d_gridsize)
         {
-            int dx = field_120 - field_120 % g_qeglobals.d_gridsize;
-            field_120 -= dx;
-            int dy = field_124 - field_124 % g_qeglobals.d_gridsize;
-            field_124 -= dy;
-            FUN_004733f0(FUN_00449760() * (dx / g_qeglobals.d_gridsize + dy / g_qeglobals.d_gridsize));
+            cx = field_120 - field_120 % g_qeglobals.d_gridsize;
+            field_120 -= cx;
+            cy = field_124 - field_124 % g_qeglobals.d_gridsize;
+            field_124 -= cy;
+            FUN_004733f0(FUN_00449760() * (cx / g_qeglobals.d_gridsize + cy / g_qeglobals.d_gridsize));
         }
         SetCursorPos(m_ptCursor.x, m_ptCursor.y);
         ShowCursor(FALSE);
