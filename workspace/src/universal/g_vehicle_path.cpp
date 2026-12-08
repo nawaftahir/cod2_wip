@@ -235,24 +235,23 @@ void FUN_00491de0(const float *origin, const float *angles)
 		R_AddCmd_Line3D(vertCount / 2, 1, verts);
 }
 
-void FUN_004920d0(vp_node_t *node, short index)
+static inline void VP_ZeroNode(vp_node_t *node)
 {
 	node->targetname = 0;
 	node->target = 0;
 	node->spawnflags = 0;
+}
+
+void FUN_004920d0(vp_node_t *node, short index)
+{
+	VP_ZeroNode(node);
 	node->index = index;
+	node->rotated = 0;
 	node->speed = -1.0f;
 	node->lookahead = -1.0f;
-	node->rotated = 0;
-	node->origin[0] = 0.0f;
-	node->origin[1] = 0.0f;
-	node->origin[2] = 0.0f;
-	node->dir[0] = 0.0f;
-	node->dir[1] = 0.0f;
-	node->dir[2] = 0.0f;
-	node->angles[0] = DAT_00592740[0];
-	node->angles[1] = DAT_00592740[1];
-	node->angles[2] = DAT_00592740[2];
+	VectorClear(node->origin);
+	VectorClear(node->dir);
+	VectorCopy(DAT_00592740, node->angles);
 	node->length = 0.0f;
 	node->next = -1;
 	node->prev = -1;
@@ -267,15 +266,9 @@ void FUN_00492130(const vp_node_t *src, vp_node_t *dst)
 	dst->rotated = src->rotated;
 	dst->speed = src->speed;
 	dst->lookahead = src->lookahead;
-	dst->origin[0] = src->origin[0];
-	dst->origin[1] = src->origin[1];
-	dst->origin[2] = src->origin[2];
-	dst->dir[0] = src->dir[0];
-	dst->dir[1] = src->dir[1];
-	dst->dir[2] = src->dir[2];
-	dst->angles[0] = src->angles[0];
-	dst->angles[1] = src->angles[1];
-	dst->angles[2] = src->angles[2];
+	VectorCopy(src->origin, dst->origin);
+	VectorCopy(src->dir, dst->dir);
+	VectorCopy(src->angles, dst->angles);
 	dst->length = src->length;
 	dst->next = src->next;
 	dst->prev = src->prev;
@@ -332,315 +325,210 @@ int FUN_00492270(short from, short to)
 
 float FUN_004922d0(short index)
 {
-	vp_node_t *fwdNode = &DAT_01154680[index];
-	vp_node_t *backNode;
-	short prev;
-	short next;
-	short hops;
-	float distFwd;
-	float distBack;
-	float fwdSpeed;
-	float backSpeed;
-	float total;
+	vp_node_t *node = &DAT_01154680[index];
+	if ( node->speed >= 0.0f )
+		return node->speed;
 
-	if ( fwdNode->speed >= 0.0f )
-		return fwdNode->speed;
+	float prevDist, nextDist, prevValue, nextValue;
+	prevValue = nextValue = -1.0f;
+	prevDist = nextDist = 0.0f;
+	short i;
 
-	backSpeed = -1.0f;
-	fwdSpeed = -1.0f;
-	distFwd = 0.0f;
-	distBack = 0.0f;
-
-	prev = fwdNode->prev;
-	if ( prev >= 0 )
+	if ( node->prev >= 0 )
 	{
-		hops = 0;
-		backNode = &DAT_01154680[prev];
-		if ( DAT_01154630 > 0 )
+		i = 0;
+		vp_node_t *prev = &DAT_01154680[node->prev];
+		while ( i < DAT_01154630 )
 		{
-			for ( ;; )
+			i++;
+			prevDist += prev->length;
+			if ( prev->speed >= 0.0f )
 			{
-				hops++;
-				distBack = distBack + backNode->length;
-				if ( backNode->speed >= 0.0f )
-				{
-					backSpeed = backNode->speed;
-					break;
-				}
-				prev = backNode->prev;
-				if ( prev >= 0 && prev != index )
-				{
-					backNode = &DAT_01154680[prev];
-					if ( hops < DAT_01154630 )
-						continue;
-				}
+				prevValue = prev->speed;
 				break;
 			}
+			if ( prev->prev < 0 || prev->prev == index )
+				break;
+			prev = &DAT_01154680[prev->prev];
 		}
 	}
 
-	hops = 0;
-	if ( DAT_01154630 > 0 )
+	node = &DAT_01154680[index];
+	i = 0;
+	while ( i < DAT_01154630 )
 	{
-		for ( ;; )
+		i++;
+		if ( node->speed >= 0.0f )
 		{
-			hops++;
-			if ( fwdNode->speed >= 0.0f )
-			{
-				fwdSpeed = fwdNode->speed;
-				break;
-			}
-			next = fwdNode->next;
-			if ( next >= 0 && next != index )
-			{
-				distFwd = distFwd + fwdNode->length;
-				fwdNode = &DAT_01154680[next];
-				if ( hops < DAT_01154630 )
-					continue;
-			}
+			nextValue = node->speed;
 			break;
 		}
+		if ( node->next < 0 || node->next == index )
+			break;
+		nextDist += node->length;
+		node = &DAT_01154680[node->next];
 	}
 
-	if ( backSpeed < 0.0f )
-	{
-		if ( fwdSpeed < 0.0f )
-			return 0.0f;
-		return fwdSpeed;
-	}
-	if ( fwdSpeed < 0.0f )
-		return backSpeed;
+	if ( prevValue < 0.0f && nextValue < 0.0f )
+		return 0.0f;
+	if ( prevValue < 0.0f )
+		return nextValue;
+	if ( nextValue < 0.0f )
+		return prevValue;
 
-	total = distFwd + distBack;
+	float total = nextDist + prevDist;
 	if ( total <= 0.0f )
 		return 0.0f;
-	float frac = distBack / total;
-	float result = ( fwdSpeed - backSpeed ) * frac + backSpeed;
-	return result;
+	float frac = prevDist / total;
+	float value = (nextValue - prevValue) * frac + prevValue;
+	return value;
 }
 
 float FUN_00492450(short index)
 {
-	vp_node_t *fwdNode = &DAT_01154680[index];
-	vp_node_t *backNode;
-	short prev;
-	short next;
-	short hops;
-	float distFwd;
-	float distBack;
-	float fwdLook;
-	float backLook;
-	float total;
+	vp_node_t *node = &DAT_01154680[index];
+	if ( node->lookahead >= 0.0f )
+		return node->lookahead;
 
-	if ( fwdNode->lookahead >= 0.0f )
-		return fwdNode->lookahead;
+	float prevDist, nextDist, prevValue, nextValue;
+	prevValue = nextValue = -1.0f;
+	prevDist = nextDist = 0.0f;
+	short i;
 
-	backLook = -1.0f;
-	fwdLook = -1.0f;
-	distFwd = 0.0f;
-	distBack = 0.0f;
-
-	prev = fwdNode->prev;
-	if ( prev >= 0 )
+	if ( node->prev >= 0 )
 	{
-		hops = 0;
-		backNode = &DAT_01154680[prev];
-		if ( DAT_01154630 > 0 )
+		i = 0;
+		vp_node_t *prev = &DAT_01154680[node->prev];
+		while ( i < DAT_01154630 )
 		{
-			for ( ;; )
+			i++;
+			prevDist += prev->length;
+			if ( prev->lookahead > 0.0f )
 			{
-				hops++;
-				distBack = distBack + backNode->length;
-				if ( backNode->lookahead > 0.0f )
-				{
-					backLook = backNode->lookahead;
-					break;
-				}
-				prev = backNode->prev;
-				if ( prev >= 0 && prev != index )
-				{
-					backNode = &DAT_01154680[prev];
-					if ( hops < DAT_01154630 )
-						continue;
-				}
+				prevValue = prev->lookahead;
 				break;
 			}
+			if ( prev->prev < 0 || prev->prev == index )
+				break;
+			prev = &DAT_01154680[prev->prev];
 		}
 	}
 
-	hops = 0;
-	if ( DAT_01154630 > 0 )
+	node = &DAT_01154680[index];
+	i = 0;
+	while ( i < DAT_01154630 )
 	{
-		for ( ;; )
+		i++;
+		if ( node->lookahead > 0.0f )
 		{
-			hops++;
-			if ( fwdNode->lookahead > 0.0f )
-			{
-				fwdLook = fwdNode->lookahead;
-				break;
-			}
-			next = fwdNode->next;
-			if ( next >= 0 && next != index )
-			{
-				distFwd = distFwd + fwdNode->length;
-				fwdNode = &DAT_01154680[next];
-				if ( hops < DAT_01154630 )
-					continue;
-			}
+			nextValue = node->lookahead;
 			break;
 		}
+		if ( node->next < 0 || node->next == index )
+			break;
+		nextDist += node->length;
+		node = &DAT_01154680[node->next];
 	}
 
-	if ( backLook < 0.0f )
-	{
-		if ( fwdLook < 0.0f )
-			return 0.0f;
-		return fwdLook;
-	}
-	if ( fwdLook < 0.0f )
-		return backLook;
+	if ( prevValue < 0.0f && nextValue < 0.0f )
+		return 0.0f;
+	if ( prevValue < 0.0f )
+		return nextValue;
+	if ( nextValue < 0.0f )
+		return prevValue;
 
-	total = distFwd + distBack;
+	float total = nextDist + prevDist;
 	if ( total <= 0.0f )
 		return 0.0f;
-	float frac = distBack / total;
-	float result = ( fwdLook - backLook ) * frac + backLook;
-	return result;
+	float frac = prevDist / total;
+	float value = (nextValue - prevValue) * frac + prevValue;
+	return value;
 }
 
-void FUN_004925d0(float *out, int index)
+void FUN_004925d0(float *out, short index)
 {
-	vp_node_t *fwdNode = &DAT_01154680[(short)index];
-	vp_node_t *backNode;
-	short prev;
-	short next;
-	short hops;
-	float distFwd;
-	float distBack;
-	float backAng[3];
-	float fwdAng[3];
-	float total;
-	float frac;
-
-	if ( fwdNode->angles[0] != DAT_00592740[0]
-		|| fwdNode->angles[1] != DAT_00592740[1]
-		|| fwdNode->angles[2] != DAT_00592740[2] )
+	vp_node_t *node = &DAT_01154680[index];
+	if ( !VectorCompare(node->angles, DAT_00592740) )
 	{
-		out[0] = fwdNode->angles[0];
-		out[1] = fwdNode->angles[1];
-		out[2] = fwdNode->angles[2];
+		VectorCopy(node->angles, out);
 		return;
 	}
 
-	distFwd = 0.0f;
-	distBack = 0.0f;
-	backAng[0] = DAT_00592740[0];
-	backAng[1] = DAT_00592740[1];
-	backAng[2] = DAT_00592740[2];
-	fwdAng[0] = DAT_00592740[0];
-	fwdAng[1] = DAT_00592740[1];
-	fwdAng[2] = DAT_00592740[2];
+	vec3_t prevAngles;
+	vec3_t nextAngles;
+	float prevDist, nextDist;
+	short i;
+	prevDist = nextDist = 0.0f;
+	VectorCopy(DAT_00592740, prevAngles);
+	VectorCopy(DAT_00592740, nextAngles);
 
-	prev = fwdNode->prev;
-	if ( prev >= 0 )
+	if ( node->prev >= 0 )
 	{
-		hops = 0;
-		backNode = &DAT_01154680[prev];
-		if ( DAT_01154630 > 0 )
+		i = 0;
+		vp_node_t *prev = &DAT_01154680[node->prev];
+		while ( i < DAT_01154630 )
 		{
-			for ( ;; )
+			i++;
+			prevDist += prev->length;
+			if ( !VectorCompare(prev->angles, DAT_00592740) )
 			{
-				hops++;
-				distBack = distBack + backNode->length;
-				if ( DAT_00592740[0] != backNode->angles[0]
-					|| DAT_00592740[1] != backNode->angles[1]
-					|| DAT_00592740[2] != backNode->angles[2] )
-				{
-					backAng[0] = backNode->angles[0];
-					backAng[1] = backNode->angles[1];
-					backAng[2] = backNode->angles[2];
-					break;
-				}
-				prev = backNode->prev;
-				if ( prev >= 0 && prev != (short)index )
-				{
-					backNode = &DAT_01154680[prev];
-					if ( hops < DAT_01154630 )
-						continue;
-				}
+				VectorCopy(prev->angles, prevAngles);
 				break;
 			}
+			if ( prev->prev < 0 || prev->prev == index )
+				break;
+			prev = &DAT_01154680[prev->prev];
 		}
 	}
 
-	hops = 0;
-	if ( DAT_01154630 > 0 )
+	node = &DAT_01154680[index];
+	i = 0;
+	while ( i < DAT_01154630 )
 	{
-		for ( ;; )
+		i++;
+		if ( !VectorCompare(node->angles, DAT_00592740) )
 		{
-			hops++;
-			if ( DAT_00592740[0] != fwdNode->angles[0]
-				|| DAT_00592740[1] != fwdNode->angles[1]
-				|| DAT_00592740[2] != fwdNode->angles[2] )
-			{
-				fwdAng[0] = fwdNode->angles[0];
-				fwdAng[1] = fwdNode->angles[1];
-				fwdAng[2] = fwdNode->angles[2];
-				break;
-			}
-			next = fwdNode->next;
-			if ( next >= 0 && next != (short)index )
-			{
-				distFwd = distFwd + fwdNode->length;
-				fwdNode = &DAT_01154680[next];
-				if ( hops < DAT_01154630 )
-					continue;
-			}
+			VectorCopy(node->angles, nextAngles);
 			break;
 		}
+		if ( node->next < 0 || node->next == index )
+			break;
+		nextDist += node->length;
+		node = &DAT_01154680[node->next];
 	}
 
-	if ( DAT_00592740[0] == backAng[0] && DAT_00592740[1] == backAng[1] && DAT_00592740[2] == backAng[2]
-		&& DAT_00592740[0] == fwdAng[0] && DAT_00592740[1] == fwdAng[1] && DAT_00592740[2] == fwdAng[2] )
+	if ( VectorCompare(prevAngles, DAT_00592740) && VectorCompare(nextAngles, DAT_00592740) )
 	{
-		out[0] = 0.0f;
-		out[1] = 0.0f;
-		out[2] = 0.0f;
+		VectorClear(out);
 		return;
 	}
-	if ( DAT_00592740[0] == backAng[0] && DAT_00592740[1] == backAng[1] && DAT_00592740[2] == backAng[2] )
+	if ( VectorCompare(prevAngles, DAT_00592740) )
 	{
-		out[0] = fwdAng[0];
-		out[1] = fwdAng[1];
-		out[2] = fwdAng[2];
+		VectorCopy(nextAngles, out);
 		return;
 	}
-	if ( DAT_00592740[0] == fwdAng[0] && DAT_00592740[1] == fwdAng[1] && DAT_00592740[2] == fwdAng[2] )
+	if ( VectorCompare(nextAngles, DAT_00592740) )
 	{
-		out[0] = backAng[0];
-		out[1] = backAng[1];
-		out[2] = backAng[2];
+		VectorCopy(prevAngles, out);
 		return;
 	}
 
-	total = distFwd + distBack;
+	float total = nextDist + prevDist;
 	if ( total <= 0.0f )
 	{
-		out[0] = 0.0f;
-		out[1] = 0.0f;
-		out[2] = 0.0f;
+		VectorClear(out);
 		return;
 	}
-	frac = distBack / total;
-	// retail inlines LerpAngle here
-	for ( int i = 0; i < 3; i++ )
+	float frac = prevDist / total;
+	for ( int j = 0; j < 3; j++ )
 	{
-		float to = fwdAng[i];
-		if ( to - backAng[i] > 180.0f )
-			to = to - 360.0f;
-		if ( to - backAng[i] < -180.0f )
-			to = to + 360.0f;
-		out[i] = ( to - backAng[i] ) * frac + backAng[i];
+		float target = nextAngles[j];
+		if ( target - prevAngles[j] > 180.0f )
+			target -= 360.0f;
+		if ( target - prevAngles[j] < -180.0f )
+			target += 360.0f;
+		target = (target - prevAngles[j]) * frac + prevAngles[j];
+		out[j] = target;
 	}
 }
 
@@ -675,22 +563,15 @@ float FUN_00492a00(const vp_pos_t *pos)
 float FUN_00492a50(const vp_pos_t *pos)
 {
 	vp_node_t *node = &DAT_01154680[pos->nodeIdx];
-	short next = node->next;
-	float value;
+	if ( node->next < 0 )
+		return node->rotated ? 1.0f : 0.0f;
 
-	if ( next < 0 )
-	{
-		value = 1.0f;
-		if ( !node->rotated )
-			value = 0.0f;
-		return value;
-	}
-
-	if ( node->rotated && DAT_01154680[next].rotated )
+	vp_node_t *next = &DAT_01154680[node->next];
+	if ( node->rotated && next->rotated )
 		return 1.0f;
-	if ( !node->rotated && DAT_01154680[next].rotated )
+	if ( !node->rotated && next->rotated )
 		return pos->frac;
-	if ( node->rotated && !DAT_01154680[next].rotated )
+	if ( node->rotated && !next->rotated )
 		return 1.0f - pos->frac;
 	return 0.0f;
 }
@@ -790,58 +671,49 @@ void FUN_00492c50(const vp_pos_t *pos, float *out)
 
 int FUN_00492d00(vp_pos_t *pos, const float *dir, short stopNode)
 {
-	short cur = pos->nodeIdx;
+	short nodeIdx = pos->nodeIdx;
+	vp_node_t *node = &DAT_01154680[nodeIdx];
 	float frac = pos->frac;
-	vp_node_t *node = &DAT_01154680[cur];
 	int hitStop = 0;
-	short hops = 0;
-	short next;
-	float delta[3];
-	float dBack;
-	float dFwd;
 
-	if ( DAT_01154630 > 0 )
+	short i = 0;
+	while ( i < DAT_01154630 )
 	{
-		for ( ;; )
+		i++;
+		node = &DAT_01154680[nodeIdx];
+		if ( nodeIdx == stopNode )
+			hitStop = 1;
+		short nextIdx = node->next;
+		if ( nextIdx < 0 || node->length == 0.0f )
 		{
-			hops++;
-			node = &DAT_01154680[cur];
-			if ( cur == stopNode )
-				hitStop = 1;
-			next = node->next;
-			if ( next < 0 || node->length == 0.0f )
-				break;
-
-			const float *nextOrg = DAT_01154680[next].origin;
-			delta[0] = pos->origin[0] - node->origin[0];
-			delta[1] = pos->origin[1] - node->origin[1];
-			delta[2] = pos->origin[2] - node->origin[2];
-			dBack = delta[0] * dir[0] + delta[2] * dir[2] + delta[1] * dir[1];
-
-			delta[0] = nextOrg[0] - pos->origin[0];
-			delta[1] = nextOrg[1] - pos->origin[1];
-			delta[2] = nextOrg[2] - pos->origin[2];
-			dFwd = delta[0] * dir[0] + delta[2] * dir[2] + delta[1] * dir[1];
-
-			if ( dBack == 0.0f && dFwd == 0.0f )
-				break;
-			if ( dBack < 0.0f || dFwd < 0.0f )
-			{
-				cur = next;
-				if ( hops < DAT_01154630 )
-					continue;
-				goto seat;
-			}
-			frac = dBack / ( dFwd + dBack );
-			goto seat;
+			frac = 0.0f;
+			break;
 		}
-		frac = 0.0f;
+
+		vp_node_t *next = &DAT_01154680[nextIdx];
+		vec3_t delta;
+		VectorSubtract(pos->origin, node->origin, delta);
+		float back = DotProduct(delta, dir);
+		VectorSubtract(next->origin, pos->origin, delta);
+		float ahead = DotProduct(delta, dir);
+
+		if ( back == 0.0f && ahead == 0.0f )
+		{
+			frac = 0.0f;
+			break;
+		}
+		if ( back < 0.0f || ahead < 0.0f )
+		{
+			nodeIdx = nextIdx;
+			continue;
+		}
+		frac = back / (back + ahead);
+		break;
 	}
 
-seat:
-	pos->nodeIdx = cur;
+	pos->nodeIdx = nodeIdx;
+	pos->endOfPath = node->next < 0;
 	pos->frac = frac;
-	pos->endOfPath = ( node->next < 0 );
 	pos->speed = FUN_004929b0(pos);
 	pos->lookahead = FUN_00492a00(pos);
 	pos->slide = FUN_00492a50(pos);
@@ -868,39 +740,32 @@ void FUN_00492f80(const vp_pos_t *start)
 {
 	vp_pos_t prev;
 	vp_pos_t cur;
-	int steps;
+	int steps = 0;
 	int elapsed = 0;
 	int maxTime = DAT_01233b64->arrowTime;
-	int done;
-	int stopNode;
-	int hitStop;
-
 	if ( maxTime < 0 )
 		maxTime = 0;
 
-	done = 0;
-	steps = 0;
-	stopNode = -1;
+	int done = 0;
+	int stopNode = -1;
 	prev = *start;
 	cur = *start;
 	DAT_0059273c = 1;
 
-	for ( ;; )
+	do
 	{
 		if ( ++steps > 50000 )
 		{
 			Com_Printf("WARNING: Invalid vehicle path.  Possible infinite loop\n");
 			return;
 		}
-
 		if ( prev.nodeIdx != start->nodeIdx )
 			stopNode = start->nodeIdx;
 
 		prev = cur;
-		hitStop = FUN_004939a0(&cur, stopNode);
+		int hitStop = FUN_004939a0(&cur, stopNode);
 		if ( cur.endOfPath || hitStop )
 			done = 1;
-
 		FUN_00491c80(prev.origin, cur.origin, done);
 
 		if ( elapsed > maxTime )
@@ -912,10 +777,8 @@ void FUN_00492f80(const vp_pos_t *start)
 		{
 			elapsed += 50;
 		}
-
-		if ( done )
-			return;
 	}
+	while ( !done );
 }
 
 void FUN_004930b0()
@@ -930,11 +793,9 @@ void FUN_004930c0()
 
 void FUN_004930d0()
 {
-	vp_node_t *node;
-
 	for ( short i = 0; i < DAT_01154630; i++ )
 	{
-		node = &DAT_01154680[i];
+		vp_node_t *node = &DAT_01154680[i];
 		if ( node->target )
 			node->next = FUN_004921b0(node->target, 0);
 		for ( short j = 0; j < DAT_01154630; j++ )
@@ -953,13 +814,11 @@ void FUN_004930d0()
 
 	for ( short i = 0; i < DAT_01154630; i++ )
 	{
-		node = &DAT_01154680[i];
+		vp_node_t *node = &DAT_01154680[i];
 		if ( node->next >= 0 )
 		{
 			const float *origin = DAT_01154680[node->next].origin;
-			node->dir[0] = origin[0] - node->origin[0];
-			node->dir[1] = origin[1] - node->origin[1];
-			node->dir[2] = origin[2] - node->origin[2];
+			VectorSubtract(origin, node->origin, node->dir);
 			node->length = Vec3Normalize(node->dir);
 			if ( !node->rotated )
 				vectoangles(node->dir, node->angles);
@@ -968,7 +827,7 @@ void FUN_004930d0()
 
 	for ( short i = 0; i < DAT_01154630; i++ )
 	{
-		node = &DAT_01154680[i];
+		vp_node_t *node = &DAT_01154680[i];
 		node->speed = FUN_004922d0(i);
 		node->lookahead = FUN_00492450(i);
 		if ( node->rotated )
@@ -1078,22 +937,15 @@ void FUN_00493390()
 
 void FUN_00493720(vp_pos_t *pos)
 {
+	pos->nodeIdx = -1;
 	pos->endOfPath = 0;
 	pos->frac = 0.0f;
 	pos->speed = 0.0f;
 	pos->lookahead = 0.0f;
 	pos->slide = 0.0f;
-	pos->nodeIdx = -1;
-	pos->origin[0] = 0.0f;
-	pos->origin[1] = 0.0f;
-	pos->origin[2] = 0.0f;
-	pos->angles[0] = 0.0f;
-	pos->angles[1] = 0.0f;
-	pos->angles[2] = 0.0f;
-	pos->lookPos[0] = 0.0f;
-	pos->lookPos[1] = 0.0f;
-	pos->lookPos[2] = 0.0f;
-
+	VectorClear(pos->origin);
+	VectorClear(pos->angles);
+	VectorClear(pos->lookPos);
 	FUN_004920d0(&pos->switchNode[0], -1);
 	FUN_004920d0(&pos->switchNode[1], -1);
 }
@@ -1111,16 +963,9 @@ vp_pos_t *FUN_00493850(vp_pos_t *pos, short nodeIdx)
 	pos->speed = node->speed;
 	pos->lookahead = node->lookahead;
 	pos->slide = node->rotated ? 1.0f : 0.0f;
-	pos->origin[0] = node->origin[0];
-	pos->origin[1] = node->origin[1];
-	pos->origin[2] = node->origin[2];
-	pos->angles[0] = node->angles[0];
-	pos->angles[1] = node->angles[1];
-	pos->angles[2] = node->angles[2];
-	pos->lookPos[0] = node->origin[0];
-	pos->lookPos[1] = node->origin[1];
-	pos->lookPos[2] = node->origin[2];
-
+	VectorCopy(node->origin, pos->origin);
+	VectorCopy(node->angles, pos->angles);
+	VectorCopy(node->origin, pos->lookPos);
 	FUN_004920d0(&pos->switchNode[0], -1);
 	FUN_004920d0(&pos->switchNode[1], -1);
 	return pos;
@@ -1130,19 +975,13 @@ int FUN_004939a0(vp_pos_t *pos, int stopNode)
 {
 	int result = 0;
 	vec3_t vec;
-	float step;
 
 	if ( pos->endOfPath )
 		return 0;
 
 	FUN_00492f20(pos);
 	FUN_00492c50(pos, pos->lookPos);
-
-	float *lookPos = pos->lookPos;
-	vec[0] = lookPos[0] - pos->origin[0];
-	vec[1] = lookPos[1] - pos->origin[1];
-	vec[2] = lookPos[2] - pos->origin[2];
-
+	VectorSubtract(pos->lookPos, pos->origin, vec);
 	float len = Vec3Normalize(vec);
 	if ( len > 0.0f )
 	{
@@ -1150,12 +989,7 @@ int FUN_004939a0(vp_pos_t *pos, int stopNode)
 		pos->angles[0] = AngleNormalize180(pos->angles[0]);
 		pos->angles[1] = AngleNormalize180(pos->angles[1]);
 		pos->angles[2] = AngleNormalize180(pos->angles[2]);
-
-		step = pos->speed * 0.05f;
-		pos->origin[0] = step * vec[0] + pos->origin[0];
-		pos->origin[1] = vec[1] * step + pos->origin[1];
-		pos->origin[2] = vec[2] * step + pos->origin[2];
-
+		VectorMA(pos->origin, pos->speed * 0.05f, vec, pos->origin);
 		result = FUN_00492d00(pos, vec, (short)stopNode);
 		FUN_00492af0(pos, pos->angles);
 	}
@@ -1170,59 +1004,16 @@ int FUN_004939a0(vp_pos_t *pos, int stopNode)
 
 void FUN_00493af0(vp_pos_t *pos, short src, short dst)
 {
-	vp_node_t *node;
-	vp_node_t *srcNode;
-
-	pos->switchNode[0].targetname = 0;
-	pos->switchNode[0].target = 0;
-	pos->switchNode[0].spawnflags = 0;
-	pos->switchNode[0].rotated = 0;
-	pos->switchNode[0].index = -1;
-	pos->switchNode[0].speed = -1.0f;
-	pos->switchNode[0].lookahead = -1.0f;
-	pos->switchNode[0].origin[0] = 0.0f;
-	pos->switchNode[0].origin[1] = 0.0f;
-	pos->switchNode[0].origin[2] = 0.0f;
-	pos->switchNode[0].dir[0] = 0.0f;
-	pos->switchNode[0].dir[1] = 0.0f;
-	pos->switchNode[0].dir[2] = 0.0f;
-	pos->switchNode[0].angles[0] = DAT_00592740[0];
-	pos->switchNode[0].angles[1] = DAT_00592740[1];
-	pos->switchNode[0].angles[2] = DAT_00592740[2];
-	pos->switchNode[0].next = -1;
-	pos->switchNode[0].prev = -1;
-	pos->switchNode[0].length = 0.0f;
-
-	node = &pos->switchNode[1];
-	node->index = -1;
-	node->targetname = 0;
-	node->target = 0;
-	node->spawnflags = 0;
-	node->rotated = 0;
-	node->speed = -1.0f;
-	node->lookahead = -1.0f;
-	node->origin[0] = 0.0f;
-	node->origin[1] = 0.0f;
-	node->origin[2] = 0.0f;
-	node->dir[0] = 0.0f;
-	node->dir[1] = 0.0f;
-	node->dir[2] = 0.0f;
-	node->angles[0] = DAT_00592740[0];
-	node->angles[1] = DAT_00592740[1];
-	node->angles[2] = DAT_00592740[2];
-	node->next = -1;
-	node->prev = -1;
-	node->length = 0.0f;
-
+	FUN_004920d0(&pos->switchNode[0], -1);
+	FUN_004920d0(&pos->switchNode[1], -1);
 	if ( src >= 0 && dst >= 0 )
 	{
-		srcNode = &DAT_01154680[src];
+		vp_node_t *srcNode = &DAT_01154680[src];
+		vp_node_t *dstNode = &DAT_01154680[dst];
 		FUN_00492130(srcNode, &pos->switchNode[0]);
 		FUN_00492130(srcNode, &pos->switchNode[1]);
 		pos->switchNode[0].next = dst;
-		pos->switchNode[0].dir[0] = DAT_01154680[dst].origin[0] - srcNode->origin[0];
-		pos->switchNode[0].dir[1] = DAT_01154680[dst].origin[1] - srcNode->origin[1];
-		pos->switchNode[0].dir[2] = DAT_01154680[dst].origin[2] - srcNode->origin[2];
+		VectorSubtract(dstNode->origin, srcNode->origin, pos->switchNode[0].dir);
 		pos->switchNode[0].length = Vec3Normalize(pos->switchNode[0].dir);
 	}
 }
