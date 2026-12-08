@@ -696,6 +696,7 @@ void FUN_00426420(face_t *f, const texdef_t *td, int field78, int field7c,
     VectorCopy(p2, f->planepts[2]);
 }
 
+void FUN_004559f0(brushdef_t *b, bool snap, bool markMap);
 void Brush_RebuildBrush(brushdef_t *b, vec3_t vMins, vec3_t vMaxs)
 {
     int i, j;
@@ -765,11 +766,7 @@ void Brush_RebuildBrush(brushdef_t *b, vec3_t vMins, vec3_t vMaxs)
         FUN_00426420(f++, td, field78, field7c, pts[j][1], pts[i][1], pts[i][0]);
     }
 
-    FUN_0045a220(b, true);
-    if (g_qeglobals.d_select_mode == 1 || g_qeglobals.d_select_mode == 2)
-        SetupVertexSelection();
-    Sys_MarkMapModified();
-    b->version++;
+    FUN_004559f0(b, true, true);
 }
 
 void FUN_00426780(drawVert_t *out, const PatchControl *in, int layer)
