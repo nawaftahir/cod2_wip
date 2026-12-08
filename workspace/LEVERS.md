@@ -31,3 +31,21 @@ Added 12-09 (lane-c, Pmesh):
 - **Repeat the expression instead of a temp**: `p->ctrl[x + dx][y + dy]` or `(a - b) * (a - b)` written twice gives retail's reloads and base/index order (0x42a4b0, 0x42a440, 0x42c790, 0x439620). Same for `max(0.0f, min(1.0f, delta * weight))` with the windef macros and no local (0x42b6e0, 0x42b790).
 - **Two vec3 locals that retail keeps apart and ours shares** = members of one struct. `orientation_t orient` (origin + axis) instead of `vec3_t mat[3], out` fixed 0x42efb0 and 0x42f2c0.
 - **Inline limit**: a call is inlined when cost <= 70, cost = u * (2/3 + 1/(3f)) for f >= 1, u * (6 + 1/f) / 7 below; f = block frequency (an `if` halves it, a loop is x5), u = callee size minus 3 per constant or address argument. `color = &colorSelected` in a variable instead of the argument keeps one call out of line in 0x42d720; `VecNCompareCustomEpsilon(a, b, 0.001f, 3)` in Vec3CompareEpsilon lets 0x42d720 inline it.
+- **Loop form fixes registers**: `while (i) { ...; --i; ++p; }` instead of `for (; i; --i)` (DObjCalcSkel, 6.7 KB, raw 91 to 100). `do {} while (i < 3)` stops the unroll. `while (1)` with breaks = countdown loop. `i * 3 < count` with one counter = two-counter loop without an early init.
+- **File order** of root functions decides which member of a call cycle compiles first: move them to their retail position (5 functions at once).
+- **Cold sites**: c2 will not inline a small callee with a loop there; write the loop out by hand.
+- **Callee first**: fix its argument order and registers before its caller.
+- **Append and flush when full** repeated in several loops = an inlined helper returning the new count, with one return at the end.
+- **String-argument switch cases** that push and jump to one tail = each case assigns, then `goto apply`.
+- **Parameter order**: the order in which a call site sets its register arguments shows the prototype's parameter order.
+- **Loop step in the header** (`for (...; b = next)`) against `while` changes what gets inlined after the loop (Undo_Redo 55 to 97%).
+- **Const pointer alias per operand or per line** flips a multiply's operand order (466d80, 457270). `Dot2Product` does the same.
+- Keep a `head` pointer in list loops when retail holds the list head in a register.
+- `lost` and the row count in `s`/`par` now take under a second. Never edit data/tu_map.tsv, data/functions_cod2radiant.json or tools/: write a PROPOSAL line in defer.tsv.
+- **Accessors**: `g_pParentWnd->GetCamera()->Camera().origin[0]` (inline getters, as in Q3) against direct members changes every register around it (476110: raw 82 to 99).
+- **`or [mem], imm` in ours, load / or / store in retail**: the statement starts a new block in retail, so it sits outside the `if` before it (476110).
+- **Write the expression twice instead of using a temp** (42a4b0, 42a440, 42c790, 439620). `max(0.0f, min(1.0f, x * w))` with the macros and no local (42b6e0, 42b790).
+- **Two vec3 locals that ours overlaps and retail keeps apart** belong to one struct, e.g. `orientation_t orient` (42efb0, 42f2c0).
+- **Inliner**: a call is inlined when cost <= 70 in `inl.sh` (9658 sites, no exception within the size budget).
+- `refrences/KisakCOD/src/radiant/` (pmesh.cpp and others) is a good shape reference for editor files.
+- A constant kept in a register = one more use of it in the source. Two ternaries on one test = out-of-line else block. `if (i > 0) do { } while (i > 0)` stops unrolling.

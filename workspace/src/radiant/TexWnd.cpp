@@ -276,20 +276,22 @@ void FUN_004409a0(void)
         char *token = Com_Parse(&p);
         if (!p)
             break;
-        if (token[0] != '#' && token[0] != 0)
+        if (token[0] == '#' || token[0] == 0)
         {
-            char *shaderName = FUN_0046cb10(token);
-            char *materialName = Com_ParseOnLine(&p);
-            if (!materialName)
-                Error("shader name '%s' doesn't have a matching material name in MaterialNames.csv", shaderName);
-            materialName = FUN_0046cb10(materialName);
-            _strlwr(materialName);
-            MaterialNameRemap *remap = new MaterialNameRemap;
-            remap->shaderName = shaderName;
-            remap->materialName = materialName;
-            remap->next = texWndGlobals.materialNameRemap;
-            texWndGlobals.materialNameRemap = remap;
+            Com_SkipRestOfLine(&p);
+            continue;
         }
+        char *shaderName = FUN_0046cb10(token);
+        char *materialName = Com_ParseOnLine(&p);
+        if (!materialName)
+            Error("shader name '%s' doesn't have a matching material name in MaterialNames.csv", shaderName);
+        materialName = FUN_0046cb10(materialName);
+        _strlwr(materialName);
+        MaterialNameRemap *remap = new MaterialNameRemap;
+        remap->shaderName = shaderName;
+        remap->materialName = materialName;
+        remap->next = texWndGlobals.materialNameRemap;
+        texWndGlobals.materialNameRemap = remap;
         Com_SkipRestOfLine(&p);
     }
     Com_EndParseSession();
@@ -308,19 +310,34 @@ const char *RemapMaterialName(const char *name)
 }
 
 // 0x00440c10 (92 B)
+static const char *SkipPath(const char *pathname)
+{
+    const char *last = pathname;
+    while (*pathname)
+    {
+        if (*pathname == '/' || *pathname == '\\')
+            last = pathname + 1;
+        ++pathname;
+    }
+    return last;
+}
+
 qtexture_s *FUN_00440c10(char *name, int flag)
 {
+    const char *base = name;
     if (!flag)
     {
-        char *base = name;
-        for (char *p = name; *p; ++p)
+        base = SkipPath(name);
+        for (MaterialNameRemap *remap = texWndGlobals.materialNameRemap; remap; remap = remap->next)
         {
-            if (*p == '/' || *p == '\\')
-                base = p + 1;
+            if (!_stricmp(base, remap->shaderName))
+            {
+                base = remap->materialName;
+                break;
+            }
         }
-        name = (char *)RemapMaterialName(base);
     }
-    return FUN_00440840(name);
+    return FUN_00440840((char *)base);
 }
 
 // 0x00440c70 (48 B)

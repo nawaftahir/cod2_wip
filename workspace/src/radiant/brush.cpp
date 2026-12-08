@@ -12,11 +12,11 @@ struct radmat_t { void *handle; const char *name; int pad_08; int flags; int pad
 struct texdef_t { radmat_t *radMat; float scale[2]; float shift[2]; float rotate; float crossterm; };
 struct facePlane_t { vec3_t normal; double dist; int type; };
 struct winding_t { int pointCount; vec3_t points[4]; }; struct brushVertex_t { vec3_t xyz; int faceIndex[3]; };
-struct face_t { vec3_t planepts[3]; texdef_t texdef[2]; texdef_t lmTexdef; int contents; int toolFlags; facePlane_t plane; winding_t *w; unsigned int color; };
+struct face_t { vec3_t planepts[3]; texdef_t texdef[2]; texdef_t lmTexdef; int contents; int toolFlags; facePlane_t plane; winding_t *w; unsigned char color[4]; };
 struct entity_t; struct epair_t; struct brushdef_t; struct entityList_t { entityList_t *prev; entityList_t *next; brushdef_t *oprev; brushdef_t *onext; }; struct entModel_t { unsigned char pad_00[8]; entityList_t entities; }; struct patchMesh_t; struct patch_t; struct faceRender_t { void *matHandle; int vertCount; void *vertHandle; };
 struct brushdef_t { brushdef_t *oprev; brushdef_t *onext; entity_t *owner; int pad_0c[4]; int refCount; vec3_t mins; vec3_t maxs; int faceCount; face_t *faces; bool modelFailed; char pad_41; short version; patchMesh_t *patch; };
 struct brush_t { brush_t *prev; brush_t *next; entity_t *owner; brush_t *ownerNext; brush_t *ownerPrev; brushdef_t *def; int faceCount; faceRender_t *faces; patch_t *patch; short version; unsigned char field_26; unsigned char pad_27; };
-struct qeglobals_t { unsigned char pad0[0x18]; int d_gridsize; unsigned char pad1[0x6c060]; int activeMaterial; unsigned char pad2[0xaf4]; int d_exclude; unsigned char pad3[0x24]; int d_select_mode; };
+struct qeglobals_t { unsigned char pad0[0x18]; int d_gridsize; unsigned char pad1[0x6c060]; int activeMaterial; unsigned char pad2[0xaf4]; int d_exclude; unsigned char pad3[0x24]; int d_select_mode; unsigned char pad4[0x20]; int d_parsed_brushes; };
 struct orientation_t { vec3_t origin; vec3_t axis[3]; };
 #define CrossProduct(a,b,c) ((c)[0]=(a)[1]*(b)[2]-(a)[2]*(b)[1],(c)[1]=(a)[2]*(b)[0]-(a)[0]*(b)[2],(c)[2]=(a)[0]*(b)[1]-(a)[1]*(b)[0])
 extern qeglobals_t g_qeglobals;
@@ -255,7 +255,7 @@ bool Face_WriteMaya(const faceRender_t *face, const face_t *def, const orientati
         normals[i][1] = normal[1];
         normals[i][2] = normal[2];
         st[i][0] = texVecs[0][0] * w->points[i][0] + texVecs[0][1] * w->points[i][1] + texVecs[0][2] * w->points[i][2] + texVecs[0][3];
-        *(unsigned int *)colors[i] = def->color;
+        *(unsigned int *)colors[i] = *(unsigned int *)def->color;
         st[i][1] = texVecs[1][0] * w->points[i][0] + texVecs[1][1] * w->points[i][1] + texVecs[1][2] * w->points[i][2] + texVecs[1][3];
         fprintf(file, " -p %f %f %f", w->points[i][0] * scale, w->points[i][1] * scale, w->points[i][2] * scale);
     }
@@ -297,12 +297,10 @@ void FUN_00453e90(faceRender_t *face, const face_t *def, const orientation_t *or
     for (int i = 0; i < w->pointCount; ++i)
     {
         OrientationPosToWorld(orient, w->points[i], xyz[i]);
-        normals[i][0] = normal[0];
-        normals[i][1] = normal[1];
-        normals[i][2] = normal[2];
-        st[i][0] = texVecs[0][0] * w->points[i][0] + texVecs[0][1] * w->points[i][1] + texVecs[0][2] * w->points[i][2] + texVecs[0][3];
-        st[i][1] = texVecs[1][0] * w->points[i][0] + texVecs[1][1] * w->points[i][1] + texVecs[1][2] * w->points[i][2] + texVecs[1][3];
-        *(unsigned int *)colors[i] = def->color;
+        VectorCopy(normal, normals[i]);
+        st[i][0] = DotProduct(w->points[i], texVecs[0]) + texVecs[0][3];
+        st[i][1] = DotProduct(w->points[i], texVecs[1]) + texVecs[1][3];
+        Byte4Copy(def->color, colors[i]);
     }
     face->matHandle = radMat->handle;
     face->vertCount = w->pointCount;
@@ -377,7 +375,7 @@ void FUN_00454960(const face_t *src, face_t *dst)
 {
     memcpy(dst->texdef, src->texdef, sizeof(dst->texdef));
     memcpy(&dst->lmTexdef, &src->lmTexdef, sizeof(dst->lmTexdef));
-    dst->color = src->color;
+    Byte4Copy(src->color, dst->color);
     dst->contents = src->contents;
     dst->toolFlags = src->toolFlags;
     memcpy(dst->planepts, src->planepts, sizeof(dst->planepts));
@@ -387,7 +385,7 @@ void FUN_004549b0(const face_t *src, face_t *dst)
 {
     memcpy(dst->texdef, src->texdef, sizeof(dst->texdef));
     memcpy(&dst->lmTexdef, &src->lmTexdef, sizeof(dst->lmTexdef));
-    dst->color = src->color;
+    Byte4Copy(src->color, dst->color);
     dst->contents = src->contents;
     dst->toolFlags = src->toolFlags;
     memcpy(dst->planepts, src->planepts, sizeof(dst->planepts));
@@ -727,9 +725,7 @@ winding_t *FUN_00455800(const brushdef_t *b, const face_t *face)
             continue;
         }
         facePlane_t back;
-        back.normal[0] = -clip->plane.normal[0];
-        back.normal[1] = -clip->plane.normal[1];
-        back.normal[2] = -clip->plane.normal[2];
+        VectorNegate(clip->plane.normal, back.normal);
         back.dist = -clip->plane.dist;
         w = FUN_00448280(w, &back, 0);
         if (!w)
@@ -815,7 +811,7 @@ void FUN_00455cf0(brushdef_t *in, const face_t *f, brushdef_t **front, brushdef_
 {
     brushdef_t *b = FUN_00458dc0(in);
     face_t *nf = Face_Alloc(b, f);
-    (*FUN_0059c468)(brush_colorWhite, &nf->color);
+    (*FUN_0059c468)(brush_colorWhite, (unsigned int *)nf->color);
     FUN_004559f0(b, true, true);
     Brush_RemoveEmptyFaces(b);
     if (b->faceCount < 4)
@@ -834,7 +830,7 @@ void FUN_00455cf0(brushdef_t *in, const face_t *f, brushdef_t **front, brushdef_
     VectorCopy(nf->planepts[0], temp);
     VectorCopy(nf->planepts[1], nf->planepts[0]);
     VectorCopy(temp, nf->planepts[1]);
-    (*FUN_0059c468)(brush_colorWhite, &nf->color);
+    (*FUN_0059c468)(brush_colorWhite, (unsigned int *)nf->color);
     FUN_004559f0(b, true, true);
     Brush_RemoveEmptyFaces(b);
     if (b->faceCount < 4)
@@ -1242,7 +1238,7 @@ brushdef_t *FUN_00457270(const char **data, int version)
     const char *tok;
     bool isCurve, isAlt;
 
-    ++dword_011298d4;
+    g_qeglobals.d_parsed_brushes++;
     tok = Com_Parse(data);
     if (version == 0)
     {
@@ -1319,15 +1315,17 @@ brushdef_t *FUN_00457270(const char **data, int version)
         }
         if (version < 4)
         {
-            FUN_0059c468(brush_colorWhite, &f->color);
+            FUN_0059c468(brush_colorWhite, (unsigned int *)f->color);
             if (!FUN_00456ff0(data, &f->texdef[0], version, 0))
                 return NULL;
 #line 1323
             brush_assert1(f->texdef[0].radMat);
             brush_assert1(f->texdef[0].radMat->size[0]);
             brush_assert1(f->texdef[0].radMat->size[1]);
-            f->texdef[0].shift[0] = -(f->texdef[0].shift[0] * f->texdef[0].scale[0]);
-            f->texdef[0].shift[1] = -(f->texdef[0].shift[1] * f->texdef[0].scale[1]);
+            const float *scaleS = &f->texdef[0].scale[0];
+            f->texdef[0].shift[0] = -(f->texdef[0].shift[0] * *scaleS);
+            const float *scaleT = &f->texdef[0].scale[1];
+            f->texdef[0].shift[1] = -(f->texdef[0].shift[1] * *scaleT);
             f->texdef[0].scale[0] = (float)f->texdef[0].radMat->size[0] * f->texdef[0].scale[0];
             f->texdef[0].scale[1] = (float)f->texdef[0].radMat->size[1] * f->texdef[0].scale[1];
         }
@@ -1439,7 +1437,7 @@ void FUN_00457bd0(brushdef_t *b)
     }
     (*FUN_0059c468)(color, &packed);
     for (int i = 0; i < b->faceCount; ++i)
-        b->faces[i].color = packed;
+        Byte4Copy((unsigned char *)&packed, b->faces[i].color);
     b->version++;
 }
 
@@ -1456,7 +1454,7 @@ brushdef_t *Brush_CreateFromTexdef(eclass_t *eclass, const texdef_t *td)
     {
         face_t *f = &b->faces[i];
         f->texdef[0] = *td;
-        f->color = color;
+        Byte4Copy((unsigned char *)&color, f->color);
         f->contents &= ~0x08002084;
     }
     for (int i = 0; i < b->faceCount; ++i)
@@ -1466,45 +1464,41 @@ brushdef_t *Brush_CreateFromTexdef(eclass_t *eclass, const texdef_t *td)
 
 void Brush_InitSolid(brushdef_t *b, const vec3_t mins, const vec3_t maxs, eclass_t *eclass)
 {
-    for (int i = 0; i < 3; ++i)
-    {
+    int i, j;
+    vec3_t pts[4][2];
+    face_t *f;
+
+    for (i = 0; i < 3; i++)
         if (maxs[i] < mins[i])
             FUN_0047a760("Brush_InitSolid: backwards");
-    }
-    vec3_t pts[4][2];
     if (eclass && (eclass->flags_160 & 1))
     {
         vec3_t mid;
-        mid[0] = (mins[0] + maxs[0]) * 0.5f;
-        mid[1] = (maxs[1] + mins[1]) * 0.5f;
-        mid[2] = (mins[2] + maxs[2]) * 0.5f;
-        pts[0][0][0] = mins[0];
-        pts[0][0][1] = mins[1];
-        pts[1][0][0] = mins[0];
-        pts[1][0][1] = maxs[1];
-        pts[2][0][0] = maxs[0];
-        pts[2][0][1] = maxs[1];
-        pts[3][0][0] = maxs[0];
-        pts[3][0][1] = mins[1];
-        for (int i = 0; i < 4; ++i)
-            pts[i][0][2] = mid[2];
-        for (int i = 0; i < 4; ++i)
+        Vec3Avg(mins, maxs, mid);
+        VectorSet(pts[0][0], mins[0], mins[1], mid[2]);
+        VectorSet(pts[1][0], mins[0], maxs[1], mid[2]);
+        VectorSet(pts[2][0], maxs[0], maxs[1], mid[2]);
+        VectorSet(pts[3][0], maxs[0], mins[1], mid[2]);
+        VectorSet(pts[0][1], mid[0], mid[1], mins[2]);
+        VectorSet(pts[1][1], mid[0], mid[1], maxs[2]);
+        f = b->faces;
+        for (i = 0; i < 4; i++)
         {
-            face_t *f = &b->faces[i];
 #line 1509
             assert(f);
-            f->planepts[0][0] = mid[0]; f->planepts[0][1] = mid[1]; f->planepts[0][2] = maxs[2];
+            VectorCopy(pts[1][1], f->planepts[0]);
             VectorCopy(pts[i][0], f->planepts[1]);
             VectorCopy(pts[(i + 1) & 3][0], f->planepts[2]);
+            f++;
         }
-        for (int i = 0; i < 4; ++i)
+        for (i = 0; i < 4; i++)
         {
-            face_t *f = &b->faces[i + 4];
 #line 1517
             assert(f);
-            f->planepts[0][0] = mid[0]; f->planepts[0][1] = mid[1]; f->planepts[0][2] = mins[2];
+            VectorCopy(pts[0][1], f->planepts[0]);
             VectorCopy(pts[(i + 1) & 3][0], f->planepts[1]);
             VectorCopy(pts[i][0], f->planepts[2]);
+            f++;
         }
         return;
     }
@@ -1516,27 +1510,29 @@ void Brush_InitSolid(brushdef_t *b, const vec3_t mins, const vec3_t maxs, eclass
     pts[2][0][1] = maxs[1];
     pts[3][0][0] = maxs[0];
     pts[3][0][1] = mins[1];
-    for (int i = 0; i < 4; ++i)
+    for (i = 0; i < 4; i++)
     {
         pts[i][0][2] = mins[2];
         pts[i][1][0] = pts[i][0][0];
         pts[i][1][1] = pts[i][0][1];
         pts[i][1][2] = maxs[2];
     }
-    for (int i = 0; i < 4; ++i)
+    f = b->faces;
+    VectorCopy(pts[2][0], f->planepts[0]);
+    VectorCopy(pts[1][0], f->planepts[1]);
+    VectorCopy(pts[0][0], f->planepts[2]);
+    f++;
+    VectorCopy(pts[0][1], f->planepts[0]);
+    VectorCopy(pts[1][1], f->planepts[1]);
+    VectorCopy(pts[2][1], f->planepts[2]);
+    for (i = 3; i >= 0; i--)
     {
-        face_t *f = &b->faces[i];
-        int j = (i + 1) & 3;
+        f++;
+        j = (i + 1) & 3;
         VectorCopy(pts[j][1], f->planepts[0]);
         VectorCopy(pts[i][1], f->planepts[1]);
         VectorCopy(pts[i][0], f->planepts[2]);
     }
-    VectorCopy(pts[0][1], b->faces[4].planepts[0]);
-    VectorCopy(pts[1][1], b->faces[4].planepts[1]);
-    VectorCopy(pts[2][1], b->faces[4].planepts[2]);
-    VectorCopy(pts[2][0], b->faces[5].planepts[0]);
-    VectorCopy(pts[1][0], b->faces[5].planepts[1]);
-    VectorCopy(pts[0][0], b->faces[5].planepts[2]);
 }
 
 #line 1571
@@ -1666,14 +1662,14 @@ void Brush_MakeSided(int sides)
     face_t *f = def->faces;
     // top face
     f->texdef[0] = QE_TEXDEF;
-    f->color = color;
+    Byte4Copy((unsigned char *)&color, f->color);
     f->planepts[2][(axis + 1) % 3] = mins[(axis + 1) % 3]; f->planepts[2][(axis + 2) % 3] = mins[(axis + 2) % 3]; f->planepts[2][axis] = maxs[axis];
     f->planepts[1][(axis + 1) % 3] = maxs[(axis + 1) % 3]; f->planepts[1][(axis + 2) % 3] = mins[(axis + 2) % 3]; f->planepts[1][axis] = maxs[axis];
     f->planepts[0][(axis + 1) % 3] = maxs[(axis + 1) % 3]; f->planepts[0][(axis + 2) % 3] = maxs[(axis + 2) % 3]; f->planepts[0][axis] = maxs[axis];
     // bottom face
     f++;
     f->texdef[0] = QE_TEXDEF;
-    f->color = color;
+    Byte4Copy((unsigned char *)&color, f->color);
     f->planepts[0][(axis + 1) % 3] = mins[(axis + 1) % 3]; f->planepts[0][(axis + 2) % 3] = mins[(axis + 2) % 3]; f->planepts[0][axis] = mins[axis];
     f->planepts[1][(axis + 1) % 3] = maxs[(axis + 1) % 3]; f->planepts[1][(axis + 2) % 3] = mins[(axis + 2) % 3]; f->planepts[1][axis] = mins[axis];
     f->planepts[2][(axis + 1) % 3] = maxs[(axis + 1) % 3]; f->planepts[2][(axis + 2) % 3] = maxs[(axis + 2) % 3]; f->planepts[2][axis] = mins[axis];
@@ -1682,7 +1678,7 @@ void Brush_MakeSided(int sides)
     {
         f++;
         f->texdef[0] = QE_TEXDEF;
-        f->color = color;
+        Byte4Copy((unsigned char *)&color, f->color);
         float ang = (float)i * (6.2831855f / (float)sides);
         FastSinCos(ang, &sv, &cv);
         f->planepts[0][(axis + 1) % 3] = (float)floor(mid[(axis + 1) % 3] + width * cv + 0.5f);
@@ -2194,8 +2190,7 @@ void FUN_0045a030(brushdef_t *b, const vec3_t origin, const vec3_t dir, bool fla
         }
         for (int k = 0; k < 3; k++)
         {
-            float d = p1[k] - origin[k];
-            if (d * d > 0.000001f)
+            if (Square(p1[k] - origin[k]) > 0.000001f)
             {
                 if (!FUN_004599b0(p1, p2, &b->faces[i]))
                     FUN_00459ae0(b, &b->faces[i], flag);
@@ -2555,43 +2550,49 @@ void FUN_0045b660(entityInst_t *e, brush_t *head, int viewType, int a3, int a4, 
     orientation_t local;
     FUN_004650b0((entity_t *)e, &local);
     OrientationConcatenate(&local, &saved, &QE_ORIENT);
-    CXYWnd *xy = NULL;
-    CCamWnd *cam = NULL;
+    CXYWnd *xyWnd;
+    CCamWnd *cam;
     unsigned int color;
-    if (viewType >= 0)
-    {
-        xy = ((MainFrameXY *)g_pParentWnd)->m_pActiveXY;
-        xy->FUN_00451eb0();
-        if (fixedColor)
-            FUN_0059c468(dword_011297a8, &color);
-    }
-    else
+    if (viewType < 0)
     {
         cam = ((MainFrameXY *)g_pParentWnd)->m_pCam;
+        xyWnd = NULL;
         FUN_00405380(cam);
         color = *defaultColor;
     }
+    else
+    {
+        cam = NULL;
+        xyWnd = ((MainFrameXY *)g_pParentWnd)->m_pActiveXY;
+        xyWnd->FUN_00451eb0();
+        if (fixedColor)
+            FUN_0059c468(dword_011297a8, &color);
+    }
     for (brush_t *b = head->next; b != head; b = b->next)
     {
-        if (cam == NULL)
+        if (cam)
+        {
+            if (FUN_00405450(cam, b))
+                continue;
+        }
+        else
         {
 #line 2826
-            brush_assert1(xy);
-            if (xy->FUN_00451fe0(b))
+            brush_assert1(xyWnd);
+            if (xyWnd->FUN_00451fe0(b))
                 continue;
             if (!fixedColor)
                 FUN_00451c00(b, &color);
         }
-        else if (FUN_00405450(cam, b))
+        if (FUN_0044f5d0(b))
             continue;
-        if (!FUN_0044f5d0(b))
-            FUN_0045d7f0(b, viewType, 0, a3, 0, a4, &color, 1, fixedColor);
+        FUN_0045d7f0(b, viewType, 0, a3, 0, a4, &color, 1, fixedColor);
     }
     QE_ORIENT = saved;
-    if (cam == NULL)
-        xy->FUN_00451eb0();
-    else
+    if (cam)
         FUN_00405380(cam);
+    else
+        xyWnd->FUN_00451eb0();
 }
 
 void FUN_0045b840(brush_t *b, const vec3_t origin, const vec3_t mins, const vec3_t maxs, int width)

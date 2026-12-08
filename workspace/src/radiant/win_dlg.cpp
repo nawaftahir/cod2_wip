@@ -9,8 +9,8 @@ struct brush_t { brush_t *prev; brush_t *next; entityInst_t *owner; brush_t *one
 struct entityInst_t { entityInst_t *prev; entityInst_t *next; entity_t *def; brush_t brushes; };
 struct qeglobals_t { unsigned char pad00[0x20]; entity_t *d_project_entity; unsigned char pad24[0x3c - 0x24]; HINSTANCE d_hInstance; HWND d_hwndMain; };
 class CXYWnd { public: unsigned char pad00[0x70]; float m_vOrigin[3]; protected: friend BOOL CALLBACK FUN_00476110(HWND, UINT, WPARAM, LPARAM); void PositionView(); };
-struct CamWndView { unsigned char pad00[0x60]; float origin[3]; };
-struct MainFrameView { unsigned char pad00[0x788]; CXYWnd *m_pXYWnd; CamWndView *m_pCamWnd; };
+struct CamWndView { unsigned char pad00[0x60]; float origin[3];  float *Origin() { return origin; } };
+struct MainFrameView { unsigned char pad00[0x788]; CXYWnd *m_pXYWnd; CamWndView *m_pCamWnd; CamWndView *GetCamera() { return m_pCamWnd; } };
 class CPrefsDlg { public: unsigned char pad00[0x2ec]; CString field_2ec; CString field_2f0; void SavePrefs(); };
 extern qeglobals_t g_qeglobals; extern HWND dword_010bcd70; extern CString dword_012345c0;
 extern entityInst_t entityInsts; extern entityInst_t *world_entity; extern brush_t selected_brushes;
@@ -242,36 +242,36 @@ BOOL CALLBACK FUN_00476110(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
             if (str.GetLength() > 0)
             {
                 float x, y, z;
-                dword_01233488->m_pCamWnd->origin[0] = 0.0f;
-                dword_01233488->m_pCamWnd->origin[1] = 0.0f;
-                dword_01233488->m_pCamWnd->origin[2] = 0.0f;
+                dword_01233488->GetCamera()->Origin()[0] = 0.0f;
+                dword_01233488->GetCamera()->Origin()[1] = 0.0f;
+                dword_01233488->GetCamera()->Origin()[2] = 0.0f;
                 if (sscanf(str, "%f, %f, %f", &x, &y, &z) == 3)
                 {
-                    dword_01233488->m_pCamWnd->origin[0] = x;
-                    dword_01233488->m_pCamWnd->origin[1] = y;
-                    dword_01233488->m_pCamWnd->origin[2] = z;
+                    dword_01233488->GetCamera()->Origin()[0] = x;
+                    dword_01233488->GetCamera()->Origin()[1] = y;
+                    dword_01233488->GetCamera()->Origin()[2] = z;
                 }
                 if (sscanf(str, "(%f, %f, %f)", &x, &y, &z) == 3)
                 {
-                    dword_01233488->m_pCamWnd->origin[0] = x;
-                    dword_01233488->m_pCamWnd->origin[1] = y;
-                    dword_01233488->m_pCamWnd->origin[2] = z;
+                    dword_01233488->GetCamera()->Origin()[0] = x;
+                    dword_01233488->GetCamera()->Origin()[1] = y;
+                    dword_01233488->GetCamera()->Origin()[2] = z;
                 }
                 if (sscanf(str, "%f %f %f", &x, &y, &z) == 3)
                 {
-                    dword_01233488->m_pCamWnd->origin[0] = x;
-                    dword_01233488->m_pCamWnd->origin[1] = y;
-                    dword_01233488->m_pCamWnd->origin[2] = z;
+                    dword_01233488->GetCamera()->Origin()[0] = x;
+                    dword_01233488->GetCamera()->Origin()[1] = y;
+                    dword_01233488->GetCamera()->Origin()[2] = z;
                 }
                 if (sscanf(str, "(%f %f %f)", &x, &y, &z) == 3)
                 {
-                    dword_01233488->m_pCamWnd->origin[0] = x;
-                    dword_01233488->m_pCamWnd->origin[1] = y;
-                    dword_01233488->m_pCamWnd->origin[2] = z;
+                    dword_01233488->GetCamera()->Origin()[0] = x;
+                    dword_01233488->GetCamera()->Origin()[1] = y;
+                    dword_01233488->GetCamera()->Origin()[2] = z;
                 }
                 dword_01233488->m_pXYWnd->PositionView();
-                FUN_00417e00(5);
             }
+            FUN_00417e00(5);
             EndDialog(hwndDlg, 1);
             return TRUE;
 
@@ -390,7 +390,6 @@ BOOL CALLBACK FUN_00476840(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
 {
     char sz[256];
     CString str;
-    const char *k;
 
     switch (uMsg)
     {
@@ -416,35 +415,41 @@ BOOL CALLBACK FUN_00476840(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
                 g_nUpdateBits = -1;
             }
             EndDialog(hwndDlg, 1);
-            return FALSE;
+            break;
 
         case IDCANCEL:
             EndDialog(hwndDlg, 0);
-            return FALSE;
+            break;
 
         case 0x5a2:
-            k = "script_health"; goto apply_k;
+            dword_01233b64->field_2ec = "script_health";
+            goto apply;
         case 0x5a7:
-            k = "script_killspawner"; goto apply_k;
+            dword_01233b64->field_2ec = "script_killspawner";
+            goto apply;
         case 0x5a9:
-            k = "script_mg42"; goto apply_k;
+            dword_01233b64->field_2ec = "script_mg42";
+            goto apply;
         case 0x5ab:
-            k = "script_moveoverride"; goto apply_k;
+            dword_01233b64->field_2ec = "script_moveoverride";
+            goto apply;
         case 0x5ac:
-            k = "script_emptyspawner"; goto apply_k;
-        case 0x5ad:
-            k = "script_sharetarget"; goto apply_k;
+            dword_01233b64->field_2ec = "script_emptyspawner";
+            goto apply;
         case 0x5ae:
-            k = "script_flanker"; goto apply_k;
+            dword_01233b64->field_2ec = "script_flanker";
+            goto apply;
+        case 0x5ad:
+            dword_01233b64->field_2ec = "script_sharetarget";
+            goto apply;
         case 0x5b0:
-            k = "script_escape";
-        apply_k:
-            dword_01233b64->field_2ec = k;
+            dword_01233b64->field_2ec = "script_escape";
+        apply:
             dword_01233b64->SavePrefs();
             FUN_0045c6b0();
             g_nUpdateBits = -1;
             EndDialog(hwndDlg, 1);
-            return FALSE;
+            break;
         }
     }
     return FALSE;

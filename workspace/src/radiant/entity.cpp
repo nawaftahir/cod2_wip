@@ -329,8 +329,8 @@ void FUN_004651e0(entityInst_t *ent, float *mins, float *maxs)
 	ent->prefab->prev = ent->prefab;
 	ent->prefab->brushes.next = &ent->prefab->brushes;
 	ent->prefab->brushes.prev = &ent->prefab->brushes;
-	modelDef_t *model = ent->def->modelClass->model;
-	for (entity_t *def = model->entities.next; def != (entity_t *)&model->entities; def = def->next)
+	entity_t *head = (entity_t *)&ent->def->modelClass->model->entities;
+	for (entity_t *def = head->next; def != head; def = def->next)
 	{
 		entityInst_t *inst = FUN_00467770(def, ent->prefab, &ent->prefab->brushes);
 		if (inst->def->eclass->flags & ECLASS_PREFAB)
@@ -1135,8 +1135,9 @@ entity_t *FUN_00466d80(eclass_t *ec)
 		inst = FUN_00467770(e, &entityInsts, &active_brushes);
 		if (ec->fixedsize)
 		{
+			const float *origin = e->origin;
 			VectorSubtract(selected_brushes.next->def->mins, ec->mins, e->origin);
-			VectorAdd(ec->mins, e->origin, mins);
+			VectorAdd(ec->mins, origin, mins);
 			VectorAdd(ec->maxs, e->origin, maxs);
 			brushdef_t *def = Brush_CreateFromTexdef(ec, (const texdef_t *)ec->texdef);
 			Brush_InitSolid(def, mins, maxs, ec);
@@ -1166,6 +1167,7 @@ entity_t *FUN_00466d80(eclass_t *ec)
 		DAT_0123348c = -1;
 		return (entity_t *)inst;
 	}
+#line 1069
 	assert1(inst);
 	for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
 	{

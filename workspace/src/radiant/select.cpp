@@ -226,7 +226,7 @@ void OrientationPosToLocal(const orientation_t *or, const float *world, float *l
 void OrientationDirToLocal(const orientation_t *or, const float *world, float *local);
 bool FUN_00465d80(entity_t *ent, const char *key);
 char *ValueForKey(epair_t *&e, const char *key);
-bool FUN_00436bc0(const float *tri0, const float *org, int mode, const float *tri1, const float *pt, const float *nrm, float *outT, float *outU, float *outV);
+bool FUN_00436bc0(const float *pt, const float *nrm, const float *tri0, const float *org, const float *tri1, int mode, float *outT, float *outU, float *outV);
 bool FUN_00436dc0(const float *origin, const float *dir, patch_t *patch, float *dist, int *row, int *col, unsigned char *hitInfo, float *normal);
 faceRender_t *FUN_00458fa0(const float *origin, const float *dir, brush_t *b, float *dist, float *outNormal);
 bool FUN_0045b420(brush_t *b);
@@ -292,7 +292,7 @@ bool FUN_0046e520(const float *org, const float *dir, brush_t *brush, float *dis
     for (int i = 0; i < count; i += 3)
     {
         unsigned short *tri = &indices[i];
-        if (FUN_00436bc0(verts[tri[0]], verts[tri[1]], 0, verts[tri[2]], lorg, ldir, &t, 0, 0) && !(best <= t))
+        if (FUN_00436bc0(lorg, ldir, verts[tri[0]], verts[tri[1]], verts[tri[2]], 0, &t, 0, 0) && !(best <= t))
         {
             if (normal)
             {
@@ -375,12 +375,10 @@ void FUN_0046ea90(const float *origin, const float *dir, int flags, trace_t *t, 
         faceInst_t *hit = FUN_0046e930(dir, origin, flags, brush, &dist, normal);
         if (hit && dist > 0.0f && dist < t->dist)
         {
-            t->normal[0] = normal[0];
-            t->normal[1] = normal[1];
-            t->normal[2] = normal[2];
+            VectorCopy(normal, t->normal);
+            t->face = hit;
             t->dist = dist;
             t->brush = brush;
-            t->face = hit;
             t->selected = selected;
         }
     }
@@ -630,6 +628,11 @@ void FUN_0046f4f0()
 }
 
 // Q3 Select_Ray: pick a brush or face under the ray and toggle its selection
+static __forceinline bool AltDown()
+{
+    return (unsigned)GetAsyncKeyState(VK_MENU) >> 15 & 1;
+}
+
 void FUN_0046f6b0(const float *origin, const float *dir, int flags)
 {
     trace_t t;
@@ -689,7 +692,7 @@ void FUN_0046f6b0(const float *origin, const float *dir, int flags)
             {
                 if (DAT_0112993c)
                     return;
-                if (e && e != DAT_012334ec && (GetAsyncKeyState(VK_MENU) & 0x8000))
+                if (e && e != DAT_012334ec && AltDown())
                 {
                     for (b = active_brushes.next; b != &active_brushes; b = next)
                     {
@@ -707,36 +710,25 @@ void FUN_0046f6b0(const float *origin, const float *dir, int flags)
         }
         if (DAT_0112993d)
             return;
-        if (!e || e == DAT_012334ec || !(GetAsyncKeyState(VK_MENU) & 0x8000))
+        if (e && e != DAT_012334ec && AltDown())
         {
+            for (b = active_brushes.next; b != &active_brushes; b = next)
+            {
+                next = b->next;
+                if (b->owner == e)
+                    FUN_0046f2c0(b);
+            }
+        }
+        else
             FUN_0046f2c0(t.brush);
-            DAT_0112993c = true;
-            g_nUpdateBits = -1;
-            return;
-        }
-        for (b = active_brushes.next; b != &active_brushes; b = next)
-        {
-            next = b->next;
-            if (b->owner == e)
-                FUN_0046f2c0(b);
-        }
         DAT_0112993c = true;
     }
-    else if (!t.selected)
-    {
-        if (DAT_0112993d)
-            return;
-        FUN_0046f0b0(t.brush, (GetKeyState(VK_MENU) & 0x8000) != 0, true, true);
-        DAT_0112993c = true;
-        g_nUpdateBits = -1;
-        return;
-    }
-    else
+    else if (t.selected)
     {
         if (DAT_0112993c)
             return;
         e = t.brush->owner;
-        if (e && e != DAT_012334ec && (GetAsyncKeyState(VK_MENU) & 0x8000))
+        if (e && e != DAT_012334ec && AltDown())
         {
             for (b = selected_brushes.next; b != &selected_brushes; b = next)
             {
@@ -756,6 +748,13 @@ void FUN_0046f6b0(const float *origin, const float *dir, int flags)
         if (g_PatchDialog.GetSafeHwnd())
             g_PatchDialog.GetPatchInfo();
         DAT_0112993d = true;
+    }
+    else
+    {
+        if (DAT_0112993d)
+            return;
+        FUN_0046f0b0(t.brush, (GetKeyState(VK_MENU) & 0x8000) != 0, true, false);
+        DAT_0112993c = true;
     }
     g_nUpdateBits = -1;
 }
@@ -1488,9 +1487,9 @@ void FUN_004718b0(const char *key)
     brush_t *brush, *next;
     const char *val;
 
-    brush_t *first = selected_brushes.next;
-    if (first == &selected_brushes || first->next != &selected_brushes)
+    if (selected_brushes.next == &selected_brushes || selected_brushes.next->next != &selected_brushes)
         return;
+    brush_t *first = selected_brushes.next;
     if (first->owner == DAT_012334ec)
         return;
 #line 1410
@@ -2282,8 +2281,7 @@ bool FindReplaceTextures(const char *find, const char *replace, bool selectedOnl
 int FUN_004739d0(brush_t *b, const char *name)
 {
     CString unusedA, unusedB;
-    brush_t *head = &b->owner->prefab->head;
-    for (brush_t *pfb = head->next; pfb != head; pfb = pfb->next)
+    for (brush_t *pfb = b->owner->prefab->head.next; pfb != &b->owner->prefab->head; pfb = pfb->next)
     {
         if (FUN_0044f5d0(pfb))
             continue;
@@ -2315,18 +2313,17 @@ int FUN_004739d0(brush_t *b, const char *name)
 void FUN_00473c70(int includePrefabs)
 {
     CString unusedA, unusedB;
-    radmat_t *mat;
+    const char *name;
     if (g_SelectedFaces.GetSize() == 0)
-        mat = DAT_01128da8;
+        name = DAT_01128da8->name;
     else
     {
         SelFace selFace = g_SelectedFaces[0];
 #line 2271
         assert(selFace.face == &selFace.brush->faces[selFace.index]);
         assert(selFace.brush->version == selFace.brush->def->version);
-        mat = selFace.brush->def->faces[selFace.index].texdef[DAT_01128d90].mat;
+        name = selFace.brush->def->faces[selFace.index].texdef[DAT_01128d90].mat->name;
     }
-    const char *name = mat->name;
     FUN_0046fbe0(true);
     brush_t *next;
     for (brush_t *b = active_brushes.next; b != &active_brushes; b = next)
@@ -2334,30 +2331,35 @@ void FUN_00473c70(int includePrefabs)
         next = b->next;
         if (b->hiddenBrush || FUN_0044f630(b->def))
             continue;
-        bool match = false;
         if (b->patch)
         {
 #line 2286
             assert(b->patch->def == b->def->patch);
-            match = _stricmp(name, b->patch->def->mat[DAT_01128d90]->name) == 0;
+            if (_stricmp(name, b->patch->def->mat[DAT_01128d90]->name) == 0)
+            {
+                FUN_004592f0(b);
+                FUN_00459210(b, &selected_brushes);
+            }
         }
         else if (b->owner->prefab && includePrefabs)
-            match = FUN_004739d0(b, name) != 0;
+        {
+            if (FUN_004739d0(b, name))
+            {
+                FUN_004592f0(b);
+                FUN_00459210(b, &selected_brushes);
+            }
+        }
         else
         {
             for (int i = 0; i < b->def->faceCount; i++)
             {
                 if (_stricmp(name, b->def->faces[i].texdef[DAT_01128d90].mat->name) == 0)
                 {
-                    match = true;
+                    FUN_004592f0(b);
+                    FUN_00459210(b, &selected_brushes);
                     break;
                 }
             }
-        }
-        if (match)
-        {
-            FUN_004592f0(b);
-            FUN_00459210(b, &selected_brushes);
         }
     }
 }
