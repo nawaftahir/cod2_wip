@@ -9,6 +9,7 @@ addr	size	source	symbol	name	tag
 0x00401550	6	src/radiant/AdvCurveDlg.cpp	?GetMessageMap@CAdvCurveEditDlg@@MBEPBUAFX_MSGMAP@@XZ	CAdvCurveEditDlg::GetMessageMap	SUPPORTED
 0x00401560	28	src/radiant/AdvCurveDlg.cpp	?FUN_00401560@@YAHXZ	FUN_00401560	UNNAMED
 0x00401580	28	src/radiant/AdvCurveDlg.cpp	?OnCancel@CAdvCurveEditDlg@@MAEXXZ	CAdvCurveEditDlg::OnCancel	PINNED
+0x004015a0	453	src/radiant/AdvCurveDlg.cpp	?FUN_004015a0@CAdvCurveEditDlg@@QAEXXZ	CAdvCurveEditDlg::FUN_004015a0	UNNAMED
 0x00401770	5	src/radiant/AdvCurveDlg.cpp	?OnOK@CAdvCurveEditDlg@@MAEXXZ	CAdvCurveEditDlg::OnOK	SUPPORTED
 0x00401780	67	src/radiant/AdvCurveDlg.cpp	?OnDestroy@CAdvCurveEditDlg@@QAEXXZ	CAdvCurveEditDlg::OnDestroy	PINNED
 0x004017d0	138	src/radiant/AdvCurveDlg.cpp	?OnCreate@CAdvCurveEditDlg@@QAEHPAUtagCREATESTRUCTA@@@Z	CAdvCurveEditDlg::OnCreate	SUPPORTED
