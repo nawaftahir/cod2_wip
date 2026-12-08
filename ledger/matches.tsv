@@ -1670,6 +1670,7 @@ addr	size	source	symbol	name	tag
 0x0044cf70	330	src/radiant/XYWnd.cpp	?DragDelta@CXYWnd@@QAEHHHQAM@Z	CXYWnd::DragDelta	SUPPORTED
 0x0044d0c0	607	src/radiant/XYWnd.cpp	?NewBrushDrag@CXYWnd@@IAEXHH@Z	CXYWnd::NewBrushDrag	SUPPORTED
 0x0044d320	1210	src/radiant/XYWnd.cpp	?XY_MouseMoved@CXYWnd@@IAEXHHH@Z	CXYWnd::XY_MouseMoved	SUPPORTED
+0x0044e4b0	1632	src/radiant/XYWnd.cpp	?XY_DrawBlockGrid@CXYWnd@@IAEXXZ	CXYWnd::XY_DrawBlockGrid	SUPPORTED
 0x0044f1a0	906	src/radiant/XYWnd.cpp	?DrawZIcon@CXYWnd@@IAEXXZ	CXYWnd::DrawZIcon	SUPPORTED
 0x0044f530	42	src/radiant/XYWnd.cpp	?FUN_0044f530@brushdef_t@@QAE_NH@Z	brushdef_t::FUN_0044f530	UNNAMED
 0x0044f560	42	src/radiant/XYWnd.cpp	?FUN_0044f560@brushdef_t@@QAE_NH@Z	brushdef_t::FUN_0044f560	UNNAMED
@@ -1684,6 +1685,7 @@ addr	size	source	symbol	name	tag
 0x00451a40	440	src/radiant/XYWnd.cpp	?DrawLight_Classname@@YAXPAUbrush_t@@HMPBM@Z	DrawLight_Classname	SUPPORTED
 0x00451c00	509	src/radiant/XYWnd.cpp	?FUN_00451c00@@YAXPAUbrush_t@@PAI@Z	FUN_00451c00	UNNAMED
 0x00451e00	161	src/radiant/XYWnd.cpp	?FUN_00451e00@CXYWnd@@IAEXXZ	FUN_00451e00	SUPPORTED
+0x00451eb0	300	src/radiant/XYWnd.cpp	?FUN_00451eb0@CXYWnd@@QAEXXZ	CXYWnd::FUN_00451eb0	UNNAMED
 0x00451fe0	240	src/radiant/XYWnd.cpp	?FUN_00451fe0@CXYWnd@@QAE_NPAUbrush_t@@@Z	CXYWnd::FUN_00451fe0	UNNAMED
 0x00452900	4	src/radiant/XYWnd.cpp	?GetOrigin@CXYWnd@@QAEAAY02MXZ	CXYWnd::GetOrigin	SUPPORTED
 0x00452910	18	src/radiant/XYWnd.cpp	?SetOrigin@CXYWnd@@QAEXQAM@Z	CXYWnd::SetOrigin	SUPPORTED

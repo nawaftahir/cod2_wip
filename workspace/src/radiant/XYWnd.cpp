@@ -2146,7 +2146,7 @@ void CXYWnd::XY_DrawBlockGrid()
     char text[32];
     unsigned color;
     float x, y;
-    vec3_t p1, p2, right, up, pos2;
+    vec3_t pts[2], right, up, pos2;
 
     float scale = 0.5f / m_fScale;
     int w = (int)(m_nWidth * scale);
@@ -2173,24 +2173,24 @@ void CXYWnd::XY_DrawBlockGrid()
     ye = ceilf(ye / 1024) * 1024;
 
     re.ColorToBytes(g_colors[7], &color);
-    p1[nDim3] = 131072.0f;
-    p2[nDim3] = 131072.0f;
-    p2[nDim2] = ye;
-    p1[nDim2] = yb;
+    pts[0][nDim3] = 131072.0f;
+    pts[1][nDim3] = 131072.0f;
+    pts[0][nDim2] = yb;
+    pts[1][nDim2] = ye;
     int n = 0;
     for (x = xb; x <= xe; x += 1024.0f)
     {
-        p1[nDim1] = x;
-        p2[nDim1] = x;
-        n = R_Add3DLine(verts, p1, p2, &color, 2, n, 0x552);
+        pts[0][nDim1] = x;
+        pts[1][nDim1] = x;
+        n = R_Add3DLine(verts, pts[0], pts[1], &color, 2, n, 0x552);
     }
-    p1[nDim1] = xb;
-    p2[nDim1] = xe;
+    pts[0][nDim1] = xb;
+    pts[1][nDim1] = xe;
     for (y = yb; y <= ye; y += 1024.0f)
     {
-        p1[nDim2] = y;
-        p2[nDim2] = y;
-        n = R_Add3DLine(verts, p1, p2, &color, 2, n, 0x552);
+        pts[0][nDim2] = y;
+        pts[1][nDim2] = y;
+        n = R_Add3DLine(verts, pts[0], pts[1], &color, 2, n, 0x552);
     }
     if (n)
         re.AddLines(n / 2, 2, verts);
@@ -2206,10 +2206,10 @@ void CXYWnd::XY_DrawBlockGrid()
         for (y = yb; y < ye; y += 1024.0f)
         {
             sprintf(text, "%i,%i", FUN_004533f0(x / 1024), FUN_004533f0(y / 1024));
-            p1[nDim1] = x + 512.0f;
-            p1[nDim2] = y + 512.0f;
-            p1[nDim3] = 131072.0f;
-            FUN_0040c590(m_fScale, m_nWidth, m_nHeight, nDim1, nDim2, nDim3, p1, pos2);
+            pts[0][nDim1] = x + 512.0f;
+            pts[0][nDim2] = y + 512.0f;
+            pts[0][nDim3] = 131072.0f;
+            FUN_0040c590(m_fScale, m_nWidth, m_nHeight, nDim1, nDim2, nDim3, pts[0], pos2);
             re.DrawText(text, dword_011298c4, pos2, right, up, g_colors[7]);
         }
     }
@@ -2228,10 +2228,9 @@ void CXYWnd::DrawRotateIcon()
     float xyzw[4][4];
     float normal[4][3];
     float st[4][2];
+    GfxPointVertex point;
     unsigned char colors[4][4];
     unsigned short indices[6];
-    vec3_t p;
-    GfxPointVertex point;
 
     if (m_nViewType == XY)
     {
@@ -2258,34 +2257,46 @@ void CXYWnd::DrawRotateIcon()
         VectorSet(b, 4.0f, 0.0f, 0.0f);
     }
     re.ColorToBytes(fillColor, &color);
-    VectorSubtract(c, b, p);
-    VectorSubtract(p, a, p);
-    VectorCopy(p, xyzw[0]);
-    xyzw[0][3] = 1.0f;
+    {
+        vec3_t p;
+        VectorSubtract(c, b, p);
+        VectorSubtract(p, a, p);
+        VectorCopy(p, xyzw[0]);
+        xyzw[0][3] = 1.0f;
+    }
     VectorSet(normal[0], 0.0f, 0.0f, 1.0f);
     st[0][0] = 0.0f;
     st[0][1] = 0.0f;
     *(unsigned *)colors[0] = color;
-    VectorAdd(c, b, p);
-    VectorSubtract(p, a, p);
-    VectorCopy(p, xyzw[1]);
-    xyzw[1][3] = 1.0f;
+    {
+        vec3_t p;
+        VectorAdd(c, b, p);
+        VectorSubtract(p, a, p);
+        VectorCopy(p, xyzw[1]);
+        xyzw[1][3] = 1.0f;
+    }
     VectorSet(normal[1], 0.0f, 0.0f, 1.0f);
     st[1][0] = 0.0f;
     st[1][1] = 0.0f;
     *(unsigned *)colors[1] = color;
-    VectorAdd(c, b, p);
-    VectorAdd(p, a, p);
-    VectorCopy(p, xyzw[2]);
-    xyzw[2][3] = 1.0f;
+    {
+        vec3_t p;
+        VectorAdd(c, b, p);
+        VectorAdd(p, a, p);
+        VectorCopy(p, xyzw[2]);
+        xyzw[2][3] = 1.0f;
+    }
     VectorSet(normal[2], 0.0f, 0.0f, 1.0f);
     st[2][0] = 0.0f;
     st[2][1] = 0.0f;
     *(unsigned *)colors[2] = color;
-    VectorSubtract(c, b, p);
-    VectorAdd(p, a, p);
-    VectorCopy(p, xyzw[3]);
-    xyzw[3][3] = 1.0f;
+    {
+        vec3_t p;
+        VectorSubtract(c, b, p);
+        VectorAdd(p, a, p);
+        VectorCopy(p, xyzw[3]);
+        xyzw[3][3] = 1.0f;
+    }
     VectorSet(normal[3], 0.0f, 0.0f, 1.0f);
     st[3][0] = 0.0f;
     st[3][1] = 0.0f;
@@ -3065,43 +3076,45 @@ void CXYWnd::PaintSizeInfo(int nDim1, int nDim2, float vMinBounds[3], float vMax
     VectorSubtract(vMaxBounds, vMinBounds, vSize);
     re.ColorToBytes(g_colors[20], &color);
 
+    float d6 = 6.0f / m_fScale;
     verts[0].xyz[nDim1] = vMinBounds[nDim1];
-    verts[0].xyz[nDim2] = vMinBounds[nDim2] - 6.0f / m_fScale;
+    float y6 = vMinBounds[nDim2] - d6;
+    verts[0].xyz[nDim2] = y6;
     verts[0].xyz[nDim3] = 131072.0f;
     *(unsigned *)verts[0].color = color;
     verts[1].xyz[nDim1] = vMinBounds[nDim1];
-    verts[1].xyz[nDim2] = vMinBounds[nDim2] - 10.0f / m_fScale;
+    float d10 = 10.0f / m_fScale;
+    float y10 = vMinBounds[nDim2] - d10;
+    verts[1].xyz[nDim2] = y10;
     verts[1].xyz[nDim3] = 131072.0f;
     *(unsigned *)verts[1].color = color;
-    VectorCopy(verts[1].xyz, verts[2].xyz);
-    *(unsigned *)verts[2].color = *(unsigned *)verts[1].color;
+    verts[2] = verts[1];
     verts[3].xyz[nDim1] = vMaxBounds[nDim1];
-    verts[3].xyz[nDim2] = vMinBounds[nDim2] - 10.0f / m_fScale;
+    verts[3].xyz[nDim2] = y10;
     verts[3].xyz[nDim3] = 131072.0f;
     *(unsigned *)verts[3].color = color;
-    VectorCopy(verts[3].xyz, verts[4].xyz);
-    *(unsigned *)verts[4].color = *(unsigned *)verts[3].color;
+    verts[4] = verts[3];
     verts[5].xyz[nDim1] = vMaxBounds[nDim1];
-    verts[5].xyz[nDim2] = vMinBounds[nDim2] - 6.0f / m_fScale;
+    verts[5].xyz[nDim2] = y6;
     verts[5].xyz[nDim3] = 131072.0f;
     *(unsigned *)verts[5].color = color;
-    verts[6].xyz[nDim1] = vMaxBounds[nDim1] + 6.0f / m_fScale;
+    float x6 = vMaxBounds[nDim1] + d6;
+    verts[6].xyz[nDim1] = x6;
     verts[6].xyz[nDim2] = vMinBounds[nDim2];
     verts[6].xyz[nDim3] = 131072.0f;
     *(unsigned *)verts[6].color = color;
-    verts[7].xyz[nDim1] = vMaxBounds[nDim1] + 10.0f / m_fScale;
+    float x10 = vMaxBounds[nDim1] + d10;
+    verts[7].xyz[nDim1] = x10;
     verts[7].xyz[nDim2] = vMinBounds[nDim2];
     verts[7].xyz[nDim3] = 131072.0f;
     *(unsigned *)verts[7].color = color;
-    VectorCopy(verts[7].xyz, verts[8].xyz);
-    *(unsigned *)verts[8].color = *(unsigned *)verts[7].color;
-    verts[9].xyz[nDim1] = vMaxBounds[nDim1] + 10.0f / m_fScale;
+    verts[8] = verts[7];
+    verts[9].xyz[nDim1] = x10;
     verts[9].xyz[nDim2] = vMaxBounds[nDim2];
     verts[9].xyz[nDim3] = 131072.0f;
     *(unsigned *)verts[9].color = color;
-    VectorCopy(verts[9].xyz, verts[10].xyz);
-    *(unsigned *)verts[10].color = *(unsigned *)verts[9].color;
-    verts[11].xyz[nDim1] = vMaxBounds[nDim1] + 6.0f / m_fScale;
+    verts[10] = verts[9];
+    verts[11].xyz[nDim1] = x6;
     verts[11].xyz[nDim2] = vMaxBounds[nDim2];
     verts[11].xyz[nDim3] = 131072.0f;
     *(unsigned *)verts[11].color = color;
@@ -3145,16 +3158,16 @@ void CXYWnd::DrawLightRadiusIcon(const float *center, int width, float radius, i
     switch (m_nViewType)
     {
     case YZ:
-        axis0[0] = 0; axis0[1] = radius; axis0[2] = 0;
-        axis1[0] = 0; axis1[1] = 0; axis1[2] = radius;
+        VectorSet(axis0, 0, radius, 0);
+        VectorSet(axis1, 0, 0, radius);
         break;
     case XZ:
-        axis0[0] = radius; axis0[1] = 0; axis0[2] = 0;
-        axis1[0] = 0; axis1[1] = 0; axis1[2] = radius;
+        VectorSet(axis0, radius, 0, 0);
+        VectorSet(axis1, 0, 0, radius);
         break;
     case XY:
-        axis0[0] = radius; axis0[1] = 0; axis0[2] = 0;
-        axis1[0] = 0; axis1[1] = radius; axis1[2] = 0;
+        VectorSet(axis0, radius, 0, 0);
+        VectorSet(axis1, 0, radius, 0);
         break;
     }
     float step = 6.2831855f / (float)segments;
