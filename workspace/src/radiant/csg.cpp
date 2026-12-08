@@ -448,11 +448,8 @@ bool FUN_00460650(brushdef_t *b, face_t *face)
 #pragma auto_inline(off) // retail calls it at 0x4607f0
 bool FUN_00460690(brushdef_t *b, face_t *face)
 {
-    if (face->w)
-    {
-        bool visible = !FUN_00460470(Winding_Clone(face->w), &face->plane, b, selected_brushes.next, 0);
-        if (!visible) return false;
-    }
+    if (!FUN_00460650(b, face))
+        return false;
     FUN_00459430(b, face, (radmat_t *)FUN_00440840("caulk"));
     return true;
 }
@@ -472,6 +469,7 @@ void FUN_00460700()
         for (int faceIndex = 0; faceIndex < def->faceCount; faceIndex++)
         {
             face_t *face = &def->faces[faceIndex];
+#line 475
             assert(face->texdef[g_qeglobals.activeMaterial].radMat);
             radmat_t *radMat = face->texdef[g_qeglobals.activeMaterial].radMat;
             if (radMat->compileFlags & 0x80)
