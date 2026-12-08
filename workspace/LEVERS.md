@@ -49,3 +49,8 @@ Added 12-09 (lane-c, Pmesh):
 - **Inliner**: a call is inlined when cost <= 70 in `inl.sh` (9658 sites, no exception within the size budget).
 - `refrences/KisakCOD/src/radiant/` (pmesh.cpp and others) is a good shape reference for editor files.
 - A constant kept in a register = one more use of it in the source. Two ternaries on one test = out-of-line else block. `if (i > 0) do { } while (i > 0)` stops unrolling.
+- Small fixed loops: `do { } while (i < N)` stays rolled where a counted `for` unrolls (0x470d80). Closing brush lines (45a220, SetupVertexSelection, Sys_MarkMapModified, version++) are one inlined `FUN_004559f0(def, snap, markMap)`; with it the plain `for` in 0x426480 stays rolled too (32% to exact).
+- Inliner budget: each source loop in the caller makes later call sites hotter, loops inside an inlined callee do not. Call the real helper instead of writing its loop (0x4683e0, Texture_ClearInUse).
+- A caller that sets two register arguments in the wrong order: swap the callee's parameters (0x4379f0, 0x46e520).
+- Name the float: `float d = DotProduct(a, n); VectorMA(a, -d, n, a);` gives retail's store and reload (0x467be0).
+- Do not cache `b->owner->def` in a local, repeat the expression (0x4699b0).
