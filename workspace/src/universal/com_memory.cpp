@@ -1059,11 +1059,6 @@ void Hunk_ClearDataFor( fileData_t **pFileData, unsigned char *low, unsigned cha
 
 
 
-
-
-
-
-
 void Hunk_ClearData( void )
 {
 	unsigned char *low;
@@ -1107,19 +1102,24 @@ void DB_EnumXAssetsFor( fileData_t *fileData, int fileDataType, void (*func)(XAs
 	}
 }
 
-void DB_EnumXAssets( XAssetType type, void (*func)(XAssetHeader, void *), void *inData, bool includeOverride );
+void DB_EnumXAssets( XAssetType type, void (*func)(XAssetHeader, void *), void *inData, bool includeOverride )
+{
+	unsigned int i;
+	fileData_t *fileData;
+	int fileDataType;
 
-
-
-
-
-
-
-
-
-
-
-
+	switch ( type )
+	{
+	case ASSET_TYPE_XMODEL:
+		fileDataType = FILEDATA_XMODEL;
+		for ( i = 0; i < FILEDATA_HASH_SIZE; ++i )
+		{
+			fileData = com_fileDataHashTable[i];
+			DB_EnumXAssetsFor( fileData, fileDataType, func, inData );
+		}
+		break;
+	}
+}
 
 int Hunk_SetMark( void )
 {
