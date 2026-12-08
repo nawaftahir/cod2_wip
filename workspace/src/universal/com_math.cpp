@@ -1076,7 +1076,7 @@ void RotatePointAroundVector( vec3_t dst, const vec3_t dir, const vec3_t point, 
 
 	for ( i = 0; i < 3; i++ )
 	{
-		dst[i] = rot[i][0] * point[0] + rot[i][1] * point[1] + rot[i][2] * point[2];
+		dst[i] = DotProduct( rot[i], point );
 	}
 }
 

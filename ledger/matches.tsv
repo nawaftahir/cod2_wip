@@ -2249,6 +2249,7 @@ addr	size	source	symbol	name	tag
 0x004818f0	28	src/universal/com_files.cpp	?FS_AddGameDirectory@@YAXPBD0@Z	FUN_004818f0	SUPPORTED
 0x00481910	126	src/universal/com_files.cpp	?FS_ShutdownSearchPaths@@YAXPAUsearchpath_t@@@Z	FS_ShutdownSearchPaths	SUPPORTED
 0x00481990	68	src/universal/com_files.cpp	?FS_Shutdown@@YAXH@Z	FS_Shutdown	SUPPORTED
+0x004819e0	273	src/universal/com_files.cpp	?FS_RegisterDvars@@YA_NXZ	FS_RegisterDvars	SUPPORTED
 0x00481b00	1184	src/universal/com_files.cpp	?FS_Startup@@YAXPBD@Z	FS_Startup	SUPPORTED
 0x00481fa0	36	src/universal/com_files.cpp	?FS_ClearIwdReferences@@YAXXZ	FS_ClearIwdReferences	SUPPORTED
 0x00481fd0	186	src/universal/com_files.cpp	?FS_HasDefaultConfig@@YAPBDXZ	FS_HasDefaultConfig	SUPPORTED

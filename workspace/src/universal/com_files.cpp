@@ -3971,6 +3971,8 @@ void FS_Shutdown( int closemfp )
 
 static bool FS_RegisterDvars()
 {
+	const char *homePath;
+
 	fs_debug = Dvar_RegisterInt("fs_debug", 0, 0, 2, DVAR_CHANGEABLE_RESET);
 	fs_copyfiles = Dvar_RegisterBool("fs_copyfiles", false, DVAR_INIT | DVAR_CHANGEABLE_RESET);
 	fs_cdpath = Dvar_RegisterString("fs_cdpath", "", DVAR_INIT | DVAR_CHANGEABLE_RESET);
@@ -3979,7 +3981,8 @@ static bool FS_RegisterDvars()
 	fs_useOldAssets = Dvar_RegisterBool("fs_useOldAssets", false, DVAR_CHANGEABLE_RESET);
 	fs_gameDirVar = Dvar_RegisterString("fs_game", "", DVAR_SERVERINFO | DVAR_SYSTEMINFO | DVAR_INIT | DVAR_CHANGEABLE_RESET);
 	fs_ignoreLocalized = Dvar_RegisterBool("fs_ignoreLocalized", false, DVAR_LATCH | DVAR_CHEAT | DVAR_CHANGEABLE_RESET);
-	fs_homepath = Dvar_RegisterString("fs_homepath", fs_basepath->reset.string, DVAR_INIT | DVAR_CHANGEABLE_RESET);
+	homePath = fs_basepath->reset.string;
+	fs_homepath = Dvar_RegisterString("fs_homepath", homePath, DVAR_INIT | DVAR_CHANGEABLE_RESET);
 
 	return true;
 }

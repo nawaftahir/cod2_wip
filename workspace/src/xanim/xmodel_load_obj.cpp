@@ -395,11 +395,11 @@ XModel *XModelLoadFile(const char *name, void *(*Alloc)(int), void *(*AllocColl)
 	if (fileSize < 0)
 	{
 		assert(!buf);
-		if (!strstr(name, "shadow"))
-			Com_Printf("^1ERROR: xmodel '%s' not found\n", name);
+		if (strstr(name, "shadow"))
+			return 0;
+		Com_Printf("^1ERROR: xmodel '%s' not found\n", name);
 		return 0;
 	}
-
 	if (fileSize == 0)
 	{
 		Com_Printf("^1ERROR: xmodel '%s' has 0 length\n", name);

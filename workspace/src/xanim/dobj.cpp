@@ -257,7 +257,7 @@ void DObjCreateDuplicateParts(DObj_s *obj)
 
 					index = boneIndex + localBoneIndex;
 					duplicateParts[len] = index + 1;
-					duplicatePartBits[index >> 5] |= 1 << (index & 0x1F);
+					duplicatePartBits[index >> 5] |= 1u << (index & 0x1F);
 #line 306
 					assert(duplicateParts[len]);
 					duplicateParts[++len] = parentIndex + 1;
@@ -977,6 +977,8 @@ void DObjCreate(DObjModel_s *dobjModels, unsigned int numModels, XAnimTree_s *tr
 	unsigned int name;
 	const char *parentName;
 	XModel *model;
+	byte *modelParents;
+	byte *matOffset;
 
 #line 1025
 	assert(dobjModels);
@@ -999,17 +1001,19 @@ void DObjCreate(DObjModel_s *dobjModels, unsigned int numModels, XAnimTree_s *tr
 
 	newNumModels = 0;
 	boneIndex = 0;
+	matOffset = obj->matOffset;
+	modelParents = obj->modelParents;
 
-	for ( newNumModels = 0; (unsigned int)newNumModels < numModels; ++newNumModels, ++dobjModels )
+	for ( ; (unsigned int)newNumModels < numModels; ++newNumModels )
 	{
-		model = dobjModels->model;
+		model = dobjModels[newNumModels].model;
 
 		obj->models[newNumModels] = model;
-		obj->matOffset[newNumModels] = boneIndex;
-		obj->modelParents[newNumModels] = UNDEFINED_PART;
+		matOffset[newNumModels] = boneIndex;
+		modelParents[newNumModels] = UNDEFINED_PART;
 
-		if ( dobjModels->ignoreCollision )
-			obj->ignoreCollision |= 1 << newNumModels;
+		if ( dobjModels[newNumModels].ignoreCollision )
+			obj->ignoreCollision |= (byte)(1 << newNumModels);
 
 		if ( newNumModels )
 		{
@@ -1019,7 +1023,7 @@ void DObjCreate(DObjModel_s *dobjModels, unsigned int numModels, XAnimTree_s *tr
 #line 1065
 			assert(numBones < DOBJ_MAX_PARTS);
 
-			parentName = dobjModels->boneName;
+			parentName = dobjModels[newNumModels].boneName;
 
 			if ( parentName && parentName[0] )
 			{
@@ -1033,7 +1037,7 @@ void DObjCreate(DObjModel_s *dobjModels, unsigned int numModels, XAnimTree_s *tr
 
 						if ( index >= 0 )
 						{
-							obj->modelParents[newNumModels] = obj->matOffset[j] + index;
+							modelParents[newNumModels] = matOffset[j] + index;
 							goto setmodel;
 						}
 					}
@@ -1041,7 +1045,7 @@ void DObjCreate(DObjModel_s *dobjModels, unsigned int numModels, XAnimTree_s *tr
 
 				Com_Printf("WARNING: Part '%s' not found in model '%s' or any of its descendants\n", parentName, obj->models[0]->name);
 #line 1086
-				assert(obj->modelParents[newNumModels] == UNDEFINED_PART);
+				assert(modelParents[newNumModels] == UNDEFINED_PART);
 			}
 		}
 setmodel:
