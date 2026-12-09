@@ -76,22 +76,22 @@ void CDlgCamera::DoDataExchange(CDataExchange* pDX)
 BEGIN_MESSAGE_MAP(CDlgCamera, CDialog)
 	ON_BN_CLICKED(1356, OnBtnAddevent)
 	ON_BN_CLICKED(1076, OnBtnAddtarget)
-	ON_BN_CLICKED(1357, FUN_00409de0)
-	ON_CBN_DBLCLK(1352, FUN_00409e00)
+	ON_BN_CLICKED(1357, OnBtnDelevent)
+	ON_CBN_DBLCLK(1352, OnDblclkComboSplines)
 	ON_CBN_SELCHANGE(1352, OnSelchangeComboSplines)
-	ON_LBN_SELCHANGE(1299, FUN_00409f70)
-	ON_LBN_DBLCLK(1299, FUN_00409f80)
+	ON_LBN_SELCHANGE(1299, OnSelchangeListEvents)
+	ON_LBN_DBLCLK(1299, OnDblclkListEvents)
 	ON_WM_DESTROY()
 	ON_BN_CLICKED(119, OnApply)
 	ON_WM_HSCROLL()
 	ON_COMMAND(ID_FILE_NEW, OnFileNew)
 	ON_COMMAND(ID_FILE_OPEN, OnFileOpen)
 	ON_COMMAND(ID_FILE_SAVE, OnFileSave)
-	ON_BN_CLICKED(122, FUN_0040a9b0)
-	ON_BN_CLICKED(1373, FUN_0040a9c0)
-	ON_BN_CLICKED(1377, FUN_0040a9d0)
-	ON_BN_CLICKED(1370, FUN_0040a9e0)
-	ON_BN_CLICKED(1372, FUN_0040aa10)
+	ON_BN_CLICKED(122, OnTestcamera)
+	ON_BN_CLICKED(1373, OnBtnDeletepoints)
+	ON_BN_CLICKED(1377, OnBtnSelectall)
+	ON_BN_CLICKED(1370, OnRadioEditpoints)
+	ON_BN_CLICKED(1372, OnRadioAddPoints)
 END_MESSAGE_MAP()
 
 void CDlgCamera::OnBtnAddevent()
@@ -124,9 +124,9 @@ void CDlgCamera::OnBtnAddtarget()
 	}
 }
 
-void CDlgCamera::FUN_00409de0() {}
-extern "C" void FUN_00409df0() {}
-void CDlgCamera::FUN_00409e00() {}
+void CDlgCamera::OnBtnDelevent() {}
+void CDlgCamera::OnBtnDeltarget() {}
+void CDlgCamera::OnDblclkComboSplines() {}
 
 void CDlgCamera::OnSelchangeComboSplines()
 {
@@ -156,8 +156,8 @@ void CDlgCamera::OnSelchangeComboSplines()
 	g_nUpdateBits = -1;
 }
 
-void CDlgCamera::FUN_00409f70() {}
-void CDlgCamera::FUN_00409f80() {}
+void CDlgCamera::OnSelchangeListEvents() {}
+void CDlgCamera::OnDblclkListEvents() {}
 
 void CDlgCamera::setupFromCamera()
 {
@@ -194,7 +194,7 @@ BOOL CDlgCamera::OnInitDialog()
 	return TRUE;
 }
 
-void FUN_0040a3d0()
+void CDlgCamera::OnOK()
 {
 	g_dlgCamera.ShowWindow(SW_HIDE);
 	int old = DAT_011298b0;
@@ -305,11 +305,11 @@ void CDlgCamera::OnFileSave()
 	}
 }
 
-void CDlgCamera::FUN_0040a9b0() {}
-void CDlgCamera::FUN_0040a9c0() {}
-void CDlgCamera::FUN_0040a9d0() {}
+void CDlgCamera::OnTestcamera() {}
+void CDlgCamera::OnBtnDeletepoints() {}
+void CDlgCamera::OnBtnSelectall() {}
 
-void CDlgCamera::FUN_0040a9e0()
+void CDlgCamera::OnRadioEditpoints()
 {
 	UpdateData(TRUE);
 	int old = DAT_011298b0;
@@ -320,7 +320,7 @@ void CDlgCamera::FUN_0040a9e0()
 		FUN_0042beb0();
 }
 
-void CDlgCamera::FUN_0040aa10()
+void CDlgCamera::OnRadioAddPoints()
 {
 	UpdateData(TRUE);
 	int old = DAT_011298b0;

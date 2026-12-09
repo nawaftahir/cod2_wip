@@ -24,6 +24,8 @@ public:
 protected:
 	virtual void DoDataExchange(CDataExchange* pDX);
 	virtual BOOL OnInitDialog();
+	virtual void OnOK();
+	afx_msg void OnBtnDeltarget();
 
 	afx_msg void OnBtnAddevent();
 	afx_msg void OnBtnAddtarget();
@@ -34,15 +36,15 @@ protected:
 	afx_msg void OnFileNew();
 	afx_msg void OnFileOpen();
 	afx_msg void OnFileSave();
-	afx_msg void FUN_00409de0();
-	afx_msg void FUN_00409e00();
-	afx_msg void FUN_00409f70();
-	afx_msg void FUN_00409f80();
-	afx_msg void FUN_0040a9b0();
-	afx_msg void FUN_0040a9c0();
-	afx_msg void FUN_0040a9d0();
-	afx_msg void FUN_0040a9e0();
-	afx_msg void FUN_0040aa10();
+	afx_msg void OnBtnDelevent();
+	afx_msg void OnDblclkComboSplines();
+	afx_msg void OnSelchangeListEvents();
+	afx_msg void OnDblclkListEvents();
+	afx_msg void OnTestcamera();
+	afx_msg void OnBtnDeletepoints();
+	afx_msg void OnBtnSelectall();
+	afx_msg void OnRadioEditpoints();
+	afx_msg void OnRadioAddPoints();
 
 	DECLARE_MESSAGE_MAP()
 };
