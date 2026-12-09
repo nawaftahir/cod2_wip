@@ -1343,9 +1343,7 @@ void __stdcall FUN_004061f0(brush_t *brush, CCamWnd *camera)
         }
     }
     color[3] = 1.0f;
-    color[0] *= 0.125f;
-    color[1] *= 0.125f;
-    color[2] *= 0.125f;
+    VectorScale(color, 0.125f, color);
     float radius = (float)atof(ValueForKey(brush->owner->def->epairs, "radius"));
     FUN_00405640(origin, radius, color, 32);
 }
