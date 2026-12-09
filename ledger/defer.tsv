@@ -254,3 +254,5 @@
 0x004623e0	l34f	2026-12-09	8 more forms (loop for the delta, inverted test, early returns, mode local, merged subtract/copy, no scale local, int i in the loop): 90%, no gain.
 0x0045ca10	l34f	2026-12-09	8 more forms (joined or split tests, def through owner, no def local, next in the for header, outer declarations, found first): 80-81%. The picks start right after the 0x44f630 call, which is itself not matched yet.
 0x0044f630	l34f	2026-12-09	Int i in the three shader loops (flags 8, 0x400, 8) fixes the [esi+ecx+0x24] order. Only the b->owner spill is left (the tail jmp and nops are padding from it). An owner local assigned in both world checks, or used in any part of the block: 5 more forms, never spilled.
+0x00436dc0	l34f	2026-12-09	7 more forms with the store after the check (width / last / height locals, int best[2], test on the cache field, j before the for, assignment in the if): all 1465-1470 B.
+0x004520d0	l34f	2026-12-09	Local count changes (no e, eclass in loop 3, width local, bFixedSize init, brush per loop): the reload pair does not move.
