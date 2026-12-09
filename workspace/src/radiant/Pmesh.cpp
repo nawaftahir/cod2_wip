@@ -1357,8 +1357,12 @@ brush_t *FUN_00427ef0(patchMesh_t *pm, int nType, bool bFirst)
         VectorCopy(pm->ctrl[1][edge].xyz, def->ctrl[0][1].xyz);
         VectorCopy(pm->ctrl[0][edge].xyz, def->ctrl[0][2].xyz);
         vec3_t d;
-        VectorSubtract(pm->ctrl[0][edge].xyz, pm->ctrl[1][edge].xyz, d);
-        VectorAdd(d, pm->ctrl[2][edge].xyz, d);
+        d[0] = pm->ctrl[0][edge].xyz[0] - pm->ctrl[1][edge].xyz[0];
+        d[1] = pm->ctrl[0][edge].xyz[1] - pm->ctrl[1][edge].xyz[1];
+        d[2] = pm->ctrl[0][edge].xyz[2] - pm->ctrl[1][edge].xyz[2];
+        d[0] = d[0] + pm->ctrl[2][edge].xyz[0];
+        d[1] = d[1] + pm->ctrl[2][edge].xyz[1];
+        d[2] = d[2] + pm->ctrl[2][edge].xyz[2];
         VectorCopy(d, def->ctrl[2][2].xyz);
         VectorCopy(d, def->ctrl[1][0].xyz);
         VectorCopy(d, def->ctrl[1][1].xyz);
@@ -1398,17 +1402,15 @@ brush_t *FUN_00427ef0(patchMesh_t *pm, int nType, bool bFirst)
         VectorCopy(pm->ctrl[3][edge].xyz, def->ctrl[3][2].xyz);
         VectorCopy(pm->ctrl[3][edge].xyz, def->ctrl[4][2].xyz);
     }
-    bool bFlip = (nType == 0 || nType == 3);
-    if (bFirst == bFlip)
+    if (bFirst == (bool)(nType == 0 || nType == 3))
     {
         PatchControl tmp;
         for (int x = 0; x < def->width; x++)
         {
             for (int r = 0; r < def->height / 2; r++)
             {
-                int h = def->height - r;
-                tmp = def->ctrl[x][h - 1];
-                def->ctrl[x][h - 1] = def->ctrl[x][r];
+                tmp = def->ctrl[x][def->height - 1 - r];
+                def->ctrl[x][def->height - 1 - r] = def->ctrl[x][r];
                 def->ctrl[x][r] = tmp;
             }
         }
