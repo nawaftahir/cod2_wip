@@ -256,3 +256,4 @@
 0x0044f630	l34f	2026-12-09	Int i in the three shader loops (flags 8, 0x400, 8) fixes the [esi+ecx+0x24] order. Only the b->owner spill is left (the tail jmp and nops are padding from it). An owner local assigned in both world checks, or used in any part of the block: 5 more forms, never spilled.
 0x00436dc0	l34f	2026-12-09	7 more forms with the store after the check (width / last / height locals, int best[2], test on the cache field, j before the for, assignment in the if): all 1465-1470 B.
 0x004520d0	l34f	2026-12-09	Local count changes (no e, eclass in loop 3, width local, bFixedSize init, brush per loop): the reload pair does not move.
+0x00427ef0	l34f	2026-12-09	Ten more forms. Without the h local (any spelling of ctrl[x][height - 1 - r]) registers are right and only the sum differs: ours (col - r) + height, retail (height - r) + col, 3218 B. With h the sum is right but eax/edx swap.
