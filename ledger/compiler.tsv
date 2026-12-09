@@ -128,3 +128,11 @@ addr	size	source	symbol	name	tag
 0x00425130	30	src/radiant/UNKNOWN_00425080.cpp	??_EStdClientUser@@UAEPAXI@Z	scalar deleting destructor	AUTO
 0x00407800	35	src/radiant/CamWnd.cpp	_atan2f	atan2f (header inline)	AUTO
 0x00407830	35	src/radiant/CamWnd.cpp	?atan2@@YAMMM@Z	atan2(float, float) (header inline)	AUTO
+0x00424710	34	src/radiant/PatchDialog.cpp	??_GCPatchDialog@@UAEPAXI@Z	CPatchDialog::scalar deleting destructor	AUTO
+0x00409640	74	src/radiant/DialogInfo.cpp	??1CDialogInfo@@UAE@XZ	CDialogInfo::implicit destructor	AUTO
+0x00409760	34	src/radiant/DialogInfo.cpp	??_GCDialogInfo@@UAEPAXI@Z	CDialogInfo::scalar deleting destructor	AUTO
+0x00409040	34	src/radiant/CommandsDlg.cpp	??_GCCommandsDlg@@UAEPAXI@Z	CCommandsDlg::scalar deleting destructor	AUTO
+0x00409070	74	src/radiant/CommandsDlg.cpp	??1CCommandsDlg@@UAE@XZ	CCommandsDlg::implicit destructor	AUTO
+0x0043f7a0	34	src/radiant/TextureLayout.cpp	??_GCTextureLayout@@UAEPAXI@Z	CTextureLayout::scalar deleting destructor	AUTO
+0x00410f90	65	src/radiant/KeyValueSelectDlg.cpp	??1CKeyValueSelectDlg@@UAE@XZ	CKeyValueSelectDlg::implicit destructor	AUTO
+0x004799c0	5	src/radiant/win_main.cpp	??1CMyColorDialog@@UAE@XZ	CMyColorDialog::implicit destructor	AUTO
