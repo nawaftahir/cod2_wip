@@ -1031,12 +1031,8 @@ void CCamWnd::Cam_MouseMoved(int x, int y, int buttons)
 
 void CCamWnd::InitCull()
 {
-    m_vCull1[0] = m_Camera.vpn[0] - m_Camera.vright[0];
-    m_vCull1[1] = m_Camera.vpn[1] - m_Camera.vright[1];
-    m_vCull1[2] = m_Camera.vpn[2] - m_Camera.vright[2];
-    m_vCull2[0] = m_Camera.vpn[0] + m_Camera.vright[0];
-    m_vCull2[1] = m_Camera.vpn[1] + m_Camera.vright[1];
-    m_vCull2[2] = m_Camera.vpn[2] + m_Camera.vright[2];
+    VectorSubtract(m_Camera.vpn, m_Camera.vright, m_vCull1);
+    VectorAdd(m_Camera.vpn, m_Camera.vright, m_vCull2);
 
     for (int i = 0; i < 3; i++)
     {
@@ -1744,33 +1740,6 @@ void CamWords4::FUN_004077d0(float a, float b, float c, float d)
 // 0x00407ba0
 extern "C" int FUN_00407ba0() { return 3; }
 
-// 0x00407c90: two components of start + scale * dir
-void FUN_00407c90(float scale, const float *start, const float *dir, float *out)
-{
-    out[0] = scale * dir[0] + start[0];
-    out[1] = scale * dir[1] + start[1];
-}
-
-// 0x00407d10, 0x00407d30, 0x00407d50: vector helpers kept out of line
-void FUN_00407d10(const float *a, const float *b, float *out)
-{
-    out[0] = a[0] + b[0];
-    out[1] = a[1] + b[1];
-    out[2] = a[2] + b[2];
-}
-
-void FUN_00407d30(const float *a, const float *b, float *out)
-{
-    out[0] = a[0] - b[0];
-    out[1] = a[1] - b[1];
-    out[2] = a[2] - b[2];
-}
-
-float FUN_00407d50(const float *a, const float *b)
-{
-    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-}
-
 // 0x00407d70
 char *FUN_00407d70(char *p) { return p + 0x54; }
 
@@ -1787,10 +1756,3 @@ void __stdcall FUN_00407ec0(CMainFrame *frame, UINT key, bool down, UINT repeat,
         FUN_004137d0(frame, key);
 }
 
-// 0x00407f40
-void FUN_00407f40(const float *src, float *dst)
-{
-    dst[0] = src[0];
-    dst[1] = src[1];
-    dst[2] = src[2];
-}

@@ -146,14 +146,14 @@ addr	size	source	symbol	name	tag
 0x00407bb0	113	src/radiant/CamWnd.cpp	?_AtlGetThreadACPFake@ATL@@YGIXZ	ATL::_AtlGetThreadACPFake	SUPPORTED
 0x00407c40	31	src/radiant/CamWnd.cpp	?ConvertToBaseType@?$ChTraitsCRT@D@ATL@@SAXPADHPBGH@Z	ATL::ChTraitsCRT::ConvertToBaseType	SUPPORTED
 0x00407c60	43	src/radiant/CamWnd.cpp	?Vec3Avg@@YAXQBM0QAM@Z	Vec3Avg	SUPPORTED
-0x00407c90	26	src/radiant/CamWnd.cpp	?FUN_00407c90@@YAXMPBM0PAM@Z	FUN_00407c90	UNNAMED
+0x00407c90	26	src/radiant/CamWnd.cpp	?VectorMA2@@YAXQBMM0QAM@Z	?VectorMA2@@YAXQBMM0QAM@Z	SUPPORTED
 0x00407cb0	16	src/radiant/CamWnd.cpp	?Vector2Set@@YAXQAMMM@Z	Vector2Set	SUPPORTED
 0x00407cc0	5	src/radiant/CamWnd.cpp	?Byte4Copy@@YAXPBEPAE@Z	Byte4Copy	SUPPORTED
 0x00407cd0	22	src/radiant/CamWnd.cpp	?VectorSet@@YAXQAMMMM@Z	VectorSet	SUPPORTED
 0x00407cf0	24	src/radiant/CamWnd.cpp	?FastSinCos@@YAXMPAM0@Z	FastSinCos	SUPPORTED
-0x00407d10	25	src/radiant/CamWnd.cpp	?FUN_00407d10@@YAXPBM0PAM@Z	FUN_00407d10	UNNAMED
-0x00407d30	25	src/radiant/CamWnd.cpp	?FUN_00407d30@@YAXPBM0PAM@Z	FUN_00407d30	UNNAMED
-0x00407d50	21	src/radiant/CamWnd.cpp	?FUN_00407d50@@YAMPBM0@Z	FUN_00407d50	UNNAMED
+0x00407d10	25	src/radiant/CamWnd.cpp	?VectorAdd@@YAXQBM0QAM@Z	?VectorAdd@@YAXQBM0QAM@Z	SUPPORTED
+0x00407d30	25	src/radiant/CamWnd.cpp	?VectorSubtract@@YAXQBM0QAM@Z	?VectorSubtract@@YAXQBM0QAM@Z	SUPPORTED
+0x00407d50	21	src/radiant/CamWnd.cpp	?DotProduct@@YAMQBM0@Z	?DotProduct@@YAMQBM0@Z	SUPPORTED
 0x00407d70	4	src/radiant/CamWnd.cpp	?FUN_00407d70@@YAPADPAD@Z	FUN_00407d70	UNNAMED
 0x00407d80	7	src/radiant/CamWnd.cpp	?GetCamera@CPointMainFrame@@QAEPAVCPointCamWnd@@XZ	CPointMainFrame::GetCamera	SUPPORTED
 0x00407dd0	38	src/radiant/CamWnd.cpp	?VectorMA@@YAXQBMM0QAM@Z	VectorMA	SUPPORTED
@@ -163,7 +163,7 @@ addr	size	source	symbol	name	tag
 0x00407e90	4	src/radiant/CamWnd.cpp	?FUN_00407e90@@YADPAD@Z	FUN_00407e90	UNNAMED
 0x00407ea0	18	src/radiant/CamWnd.cpp	?BeginPaint@CWnd@@QAEPAVCDC@@PAUtagPAINTSTRUCT@@@Z	CWnd::BeginPaint	SUPPORTED
 0x00407ec0	36	src/radiant/CamWnd.cpp	?FUN_00407ec0@@YGXPAVCMainFrame@@I_NII@Z	FUN_00407ec0	UNNAMED
-0x00407f40	17	src/radiant/CamWnd.cpp	?FUN_00407f40@@YAXPBMPAM@Z	FUN_00407f40	UNNAMED
+0x00407f40	17	src/radiant/CamWnd.cpp	?VectorCopy@@YAXQBMQAM@Z	?VectorCopy@@YAXQBMQAM@Z	SUPPORTED
 0x00407f60	30	src/radiant/CamWnd.cpp	?VectorScale@@YAXQBMMQAM@Z	VectorScale	SUPPORTED
 0x00407f80	29	src/radiant/CapDialog.cpp	??0CCapDialog@@QAE@PAVCWnd@@@Z	CCapDialog::CCapDialog	SUPPORTED
 0x00407fd0	5	src/radiant/CapDialog.cpp	??1CCapDialog@@UAE@XZ	CCapDialog::~CCapDialog	SUPPORTED
