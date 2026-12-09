@@ -697,7 +697,7 @@ addr	size	source	symbol	name	tag
 0x00417b50	366	src/radiant/MainFrm.cpp	?FUN_00417b50@CMainFrame@@QAEXXZ	FUN_00417b50	UNNAMED
 0x00417cc0	36	src/radiant/MainFrm.cpp	??1CNewProjDlg@@UAE@XZ	CNewProjDlg::~CNewProjDlg	SUPPORTED
 0x00417cf0	63	src/radiant/MainFrm.cpp	?FUN_00417cf0@CMainFrame@@QAEXXZ	CMainFrame::FUN_00417cf0	UNNAMED
-0x00417d30	36	src/radiant/MainFrm.cpp	?FUN_00417d30@CMainFrame@@QAEXHPBD@Z	CMainFrame::FUN_00417d30	UNNAMED
+0x00417d30	36	src/radiant/MainFrm.cpp	?SetStatusText@CMainFrame@@QAEXHPBD@Z	CMainFrame::SetStatusText	SUPPORTED
 0x00417d60	157	src/radiant/MainFrm.cpp	?UpdateWindows@CMainFrame@@QAEXH@Z	CMainFrame::UpdateWindows	SUPPORTED
 0x00417e00	7	src/radiant/MainFrm.cpp	_FUN_00417e00	FUN_00417e00	UNNAMED
 0x00417e10	37	src/radiant/MainFrm.cpp	@FUN_00417e10@4	FUN_00417e10	UNNAMED

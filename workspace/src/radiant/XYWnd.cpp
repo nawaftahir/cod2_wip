@@ -70,24 +70,6 @@ void FUN_00459210(brush_t *b, brush_t *list);
 void Drag_MouseUp(int buttons);
 
 // The three CMainFrame methods called through g_pParentWnd (same projection as TexWnd.cpp).
-class CMainFrame
-{
-public:
-    void OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags);
-    BOOL OnMouseWheel(UINT nFlags, short zDelta, CPoint pt);
-    void FUN_00417cf0();
-    void SetStatusText(int nPane, const char *pText)
-    {
-        if (pText && nPane <= 5 && nPane > 0)
-        {
-            m_strStatus[nPane] = pText;
-            FUN_00417cf0();
-        }
-    }
-
-    unsigned char pad_00[0x7a4];
-    CString m_strStatus[6];
-};
 void __stdcall FUN_004137d0(CMainFrame *self, UINT nChar);
 extern CMainFrame *g_pParentWnd;
 

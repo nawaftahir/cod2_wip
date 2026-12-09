@@ -11,15 +11,6 @@
 #include <string.h>
 #include "PrefsDlg.h"
 
-class CMainFrame : public CFrameWnd
-{
-public:
-    CMainFrame();
-    void RoutineProcessing();
-private:
-    char field_pad[0x7e8 - sizeof(CFrameWnd)];
-};
-
 extern CMainFrame *g_pParentWnd;
 extern CPrefsDlg *dword_01233b64;
 extern CString g_strAppPath;

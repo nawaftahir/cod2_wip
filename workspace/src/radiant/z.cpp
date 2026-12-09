@@ -28,8 +28,6 @@ struct ZEntity { unsigned char pad_00[0x08]; ZEntityDef *def; };
 struct brushdef_t { unsigned char pad_00[0x08]; void *owner; unsigned char pad_0c[0x14]; float mins[3]; float maxs[3]; };
 struct brush_t { brush_t *prev; brush_t *next; ZEntity *owner; unsigned char pad_0c[0x08]; brushdef_t *def; };
 class CPrefsDlg { public: unsigned char pad_00[0x2b0]; int m_nMouseButtons; };
-class CCamWnd { public: unsigned char pad_00[0x68]; float field_68; };
-class CMainFrame { public: unsigned char pad_00[0x78c]; CCamWnd *m_pCamWnd; };
 
 #include "refexport.h"
 
@@ -133,7 +131,7 @@ void Z_MouseDown(int x, int y, int buttons)
 	}
 	if (buttons == (MK_CONTROL | nMouseButton) || buttons == (MK_CONTROL | MK_LBUTTON))
 	{
-		g_pParentWnd->m_pCamWnd->field_68 = org[2];
+		g_pParentWnd->GetCamera()->Camera().origin[2] = org[2];
 		g_nUpdateBits |= 0xd;
 	}
 }
@@ -184,7 +182,7 @@ void Z_MouseMoved(int x, int y, int buttons)
 	int nMouseButton = g_PrefsDlg->m_nMouseButtons == 2 ? MK_RBUTTON : MK_MBUTTON;
 	if (buttons == (nMouseButton | MK_CONTROL) || buttons == (MK_LBUTTON | MK_CONTROL))
 	{
-		g_pParentWnd->m_pCamWnd->field_68 = (float)(y - z.height / 2) / z.scale;
+		g_pParentWnd->GetCamera()->Camera().origin[2] = (float)(y - z.height / 2) / z.scale;
 		g_nUpdateBits |= 0xd;
 	}
 }
@@ -259,7 +257,7 @@ void ZDrawCameraIcon(void)
 	unsigned color;
 	float x = 0.0f;
 	int xCam = z.width / 4;
-	float y = g_pParentWnd->m_pCamWnd->field_68;
+	float y = g_pParentWnd->GetCamera()->Camera().origin[2];
 
 	re.ColorToBytes(g_colorCamera, &color);
 	int vertCount = 0;

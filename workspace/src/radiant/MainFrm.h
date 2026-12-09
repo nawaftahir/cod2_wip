@@ -127,7 +127,7 @@ public:
   void FUN_00415240();
   void FUN_00415260();
   void FUN_00415270();
-  void FUN_00417d30(int nPane, const char *pText);
+  void SetStatusText(int nPane, const char *pText);
   void FUN_00417cf0();
   void FUN_00419560();
   void FUN_00419cc0();
@@ -147,8 +147,8 @@ public:
   CWnd *field_0798;
   CEditWnd *field_079c;
   int field_07a0;
-  CString field_07a4[15];
-  CWnd *field_07e0;
+  CString m_strStatus[15];
+  CXYWnd *m_pActiveXY;
   bool field_07e4;
   bool field_07e5;
   bool field_07e6;

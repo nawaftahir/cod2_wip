@@ -176,6 +176,8 @@ public:
 protected:
     friend class CMainFrame;
     friend class CCamWnd;
+    friend void FUN_0046f0b0(brush_t *brush, bool bComplete, bool bStatus, bool bPositionView);
+    friend BOOL CALLBACK FUN_00476110(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam);
     virtual BOOL PreCreateWindow(CREATESTRUCT &cs);
     afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
     afx_msg void OnNcCalcSize(BOOL bCalcValidRects, NCCALCSIZE_PARAMS *lpncsp);

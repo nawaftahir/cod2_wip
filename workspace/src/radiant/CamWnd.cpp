@@ -120,12 +120,6 @@ extern float color_01129748[4];
 
 
 class CXYWnd;
-class CMainFrame
-{
-public:
-    void OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags);
-    BOOL OnMouseWheel(UINT nFlags, short zDelta, CPoint pt);
-};
 void __stdcall FUN_004137d0(CMainFrame *self, UINT nChar);
 struct orientation_t { float origin[3]; float axis[3][3]; };
 extern orientation_t g_editorOrientation;

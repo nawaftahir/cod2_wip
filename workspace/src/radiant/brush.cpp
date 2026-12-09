@@ -87,7 +87,6 @@ extern void __stdcall FUN_0043cf80(void *dlg);
 extern HWND dword_0109fdb4;
 extern char dword_01234a38[];
 #include "TextureBar.h"
-class CMainFrame { public: unsigned char pad_00[0x2b8]; CTextureBar m_wndTextureBar; };
 extern CMainFrame *g_pParentWnd;
 class CPatchDialog : public CDialog { public: void GetPatchInfo(); };
 extern CPatchDialog g_PatchDialog;
@@ -127,7 +126,6 @@ void Com_SetSpaceDelimited(int spaceDelimited);
 struct qtexture_s; qtexture_s *FUN_00440c10(char *name, int version);
 brushdef_t *FUN_00431890(const char **data_p, int version, bool bTerrain);
 int FUN_004209a0(const char **parsePtr, const char *keyword, const ContentFlag_t *table);
-class CXYWnd { public: unsigned char pad_00[0xf4]; int m_nViewType; unsigned char pad_f8[0x74]; void FUN_00451eb0(); bool FUN_00451fe0(brush_t *b); };
 class CCamWnd;
 struct MainFrameXY { unsigned char pad_00[0x78c]; CCamWnd *m_pCam; unsigned char pad_790[0x50]; CXYWnd *m_pActiveXY; };
 bool FUN_00405450(CCamWnd *camera, brush_t *brush);

@@ -186,7 +186,7 @@ typedef char MainFrameStatusOffset[(offsetof(CMainFrame, m_wndStatusBar) == 0xd0
 typedef char MainFrameToolOffset[(offsetof(CMainFrame, m_wndToolBar) == 0x164) ? 1 : -1];
 typedef char MainFrameDialogOffset[(offsetof(CMainFrame, m_wndDialogBar) == 0x218) ? 1 : -1];
 typedef char MainFrameTextureOffset[(offsetof(CMainFrame, m_wndTextureBar) == 0x2b8) ? 1 : -1];
-typedef char MainFrameStringsOffset[(offsetof(CMainFrame, field_07a4) == 0x7a4) ? 1 : -1];
+typedef char MainFrameStringsOffset[(offsetof(CMainFrame, m_strStatus) == 0x7a4) ? 1 : -1];
 typedef char MainFrameSplit1Offset[(offsetof(CMainFrame, m_wndSplit1) == 0x500) ? 1 : -1];
 typedef char MainFrameSplit3Offset[(offsetof(CMainFrame, m_wndSplit3) == 0x6b0) ? 1 : -1];
 typedef char MainFrameXYOffset[(offsetof(CMainFrame, field_0788) == 0x788) ? 1 : -1];
@@ -466,7 +466,7 @@ CMainFrame::CMainFrame()
   field_0790 = NULL;
   field_0794 = NULL;
   field_079c = NULL;
-  field_07e0 = NULL;
+  m_pActiveXY = NULL;
   field_07e4 = true;
   g_pParentWnd = this;
 }
@@ -698,11 +698,11 @@ void FUN_00412a90();
 // Q3Radiant SetActiveXY
 inline void CMainFrame::SetActiveXY(CXYWnd *p)
 {
-  if (field_07e0)
-    ((CXYWnd *)field_07e0)->m_bActive = false;
-  field_07e0 = p;
-  if (field_07e0)
-    ((CXYWnd *)field_07e0)->m_bActive = true;
+  if (m_pActiveXY)
+    m_pActiveXY->m_bActive = false;
+  m_pActiveXY = p;
+  if (m_pActiveXY)
+    m_pActiveXY->m_bActive = true;
 }
 
 int CMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
@@ -2207,7 +2207,7 @@ void CMainFrame::FUN_00416680()
     return;
   }
   FUN_0046fbe0(true);
-  this->field_07a4[2] = " ";
+  this->m_strStatus[2] = " ";
   this->FUN_00417cf0();
 }
 
@@ -2471,17 +2471,17 @@ extern "C" void FUN_00417190() { DoAbout(); }
 // 0x004171b0
 void CMainFrame::FUN_004171b0()
 {
-  if (this->field_07e0)
+  if (this->m_pActiveXY)
   {
     if (DAT_0109fe5e)
     {
-      ((CXYWnd *)this->field_07e0)->SetClipMode(false);
+      this->m_pActiveXY->SetClipMode(false);
       ::SendMessage(this->m_wndToolBar.m_hWnd, 0x402, 0x800f, 0);
       return;
     }
     if (DAT_0109fe5f)
       FUN_00418ec0();
-    ((CXYWnd *)this->field_07e0)->SetClipMode(true);
+    this->m_pActiveXY->SetClipMode(true);
     ::SendMessage(this->m_wndToolBar.m_hWnd, 0x402, 0x800f, 1);
   }
 }
@@ -2777,11 +2777,11 @@ void CMainFrame::FUN_00417cf0()
   }
 }
 // Q3Radiant SetStatusText
-void CMainFrame::FUN_00417d30(int nPane, const char *pText)
+void CMainFrame::SetStatusText(int nPane, const char *pText)
 {
   if (pText && nPane <= 5 && nPane > 0)
   {
-    field_07a4[nPane] = pText;
+    m_strStatus[nPane] = pText;
     FUN_00417cf0();
   }
 }
@@ -2790,7 +2790,7 @@ extern "C" void FUN_00417e00(unsigned v) { dword_0123348c |= v; }
 extern bool byte_0109fe5c;
 extern "C" void __fastcall FUN_00417e10(CMainFrame *self)
 {
-  if (self->field_07e0)
+  if (self->m_pActiveXY)
   {
     byte_0109fe5c = !byte_0109fe5c;
     dword_0123348c |= 0x102;
@@ -2799,12 +2799,12 @@ extern "C" void __fastcall FUN_00417e10(CMainFrame *self)
 // 0x00417e40
 void CMainFrame::FUN_00417e40()
 {
-  if (this->field_07e0 && DAT_0109fe5e)
+  if (this->m_pActiveXY && DAT_0109fe5e)
   {
     FUN_004433b0();
     Undo_GeneralStart("clip selected");
     Undo_AddBrushList(&selected_selbrushes);
-    ((CXYWnd *)this->field_07e0)->Clip();
+    this->m_pActiveXY->Clip();
     FUN_00443f80(&selected_selbrushes);
     Undo_End();
     return;
@@ -2816,19 +2816,19 @@ void CMainFrame::FUN_00417e40()
 // 0x00417ea0
 void CMainFrame::FUN_00417ea0()
 {
-  if (this->field_07e0)
+  if (this->m_pActiveXY)
   {
     FUN_004433b0();
     Undo_GeneralStart("split selected");
     Undo_AddBrushList(&selected_selbrushes);
-    ((CXYWnd *)this->field_07e0)->SplitClip();
+    this->m_pActiveXY->SplitClip();
     FUN_00443f80(&selected_selbrushes);
     Undo_End();
   }
 }
 
 // 0x00417ef0
-CXYWnd *CMainFrame::ActiveXY() { return (CXYWnd *)field_07e0; }
+CXYWnd *CMainFrame::ActiveXY() { return m_pActiveXY; }
 
 extern "C" void FUN_00417f00() {}
 extern "C" void FUN_00417f10() {}
@@ -3345,13 +3345,13 @@ void CMainFrame::FUN_00418d40()
 // 0x00418ec0
 void CMainFrame::FUN_00418ec0()
 {
-  if (this->field_07e0)
+  if (this->m_pActiveXY)
   {
     if (DAT_0109fe5e)
       FUN_004171b0();
     if (DAT_0109fe5f)
     {
-      CXYWnd *xy = (CXYWnd *)this->field_07e0;
+      CXYWnd *xy = this->m_pActiveXY;
       xy->SetRotateMode(false);
       this->m_wndToolBar.SendMessage(0x402, 0x802a, 0);
       for (selbrush_t *b = selected_selbrushes.next; b != &selected_selbrushes; b = b->next)
@@ -3365,7 +3365,7 @@ void CMainFrame::FUN_00418ec0()
     }
     else
     {
-      CXYWnd *xy = (CXYWnd *)this->field_07e0;
+      CXYWnd *xy = this->m_pActiveXY;
       if (xy->SetRotateMode(true))
       {
         this->m_wndToolBar.SendMessage(0x402, 0x802a, 1);
@@ -3379,7 +3379,7 @@ void CMainFrame::FUN_00418ec0()
 // 0x00418f90
 extern "C" void __fastcall FUN_00418f90(CMainFrame *self)
 {
-  CWnd *window = self->field_07e0;
+  CWnd *window = self->m_pActiveXY;
   if (window)
   {
     DAT_0109fe5f = false;
@@ -3390,7 +3390,7 @@ extern "C" void __fastcall FUN_00418f90(CMainFrame *self)
 
 extern "C" void FUN_00418fd0()
 {
-  CWnd *window = g_pParentWnd->field_07e0;
+  CWnd *window = g_pParentWnd->m_pActiveXY;
   if (window)
   {
     DAT_0109fe5f = false;
@@ -3407,14 +3407,14 @@ extern "C" void __fastcall FUN_00418cf0(CMainFrame *self)
 // 0x00419000
 void CMainFrame::FUN_00419000()
 {
-  if (this->field_07e0)
-    ((CXYWnd *)this->field_07e0)->Copy();
+  if (this->m_pActiveXY)
+    this->m_pActiveXY->Copy();
 }
 
 void CMainFrame::FUN_00419020()
 {
-  if (this->field_07e0)
-    ((CXYWnd *)this->field_07e0)->Paste();
+  if (this->m_pActiveXY)
+    this->m_pActiveXY->Paste();
   for (selbrush_t *b = selected_selbrushes.next; b != &selected_selbrushes; b = b->next)
     FUN_0045e0b0(b->def);
   for (selbrush_t *b = DAT_010a44dc.next; b != &DAT_010a44dc; b = b->next)
@@ -3543,7 +3543,7 @@ void CMainFrame::FUN_00419560()
   char c2 = PF(0x244) ? 'R' : ' ';
   char c3 = PF(0x1bc) ? 'L' : ' ';
   strStatus.Format("G:%i T:%i R:%i C:%i L:%c%c", DAT_010bcd2c, DAT_0112988c, FUN_00449760(), PF(0x2c4), c1, c2, c3);
-  FUN_00417d30(4, strStatus);
+  SetStatusText(4, strStatus);
 }
 
 // 0x00419660
@@ -3610,26 +3610,26 @@ extern "C" void __fastcall FUN_004197b0(CMainFrame *self)
 
 void CMainFrame::FUN_00419860()
 {
-  if (this->field_07e0)
+  if (this->m_pActiveXY)
   {
     if (DAT_0109fe5e)
       FUN_004171b0();
     if (DAT_0109fe5f)
     {
       DAT_0109fe5f = false;
-      this->field_07e0->RedrawWindow(NULL, NULL, 0x105);
+      this->m_pActiveXY->RedrawWindow(NULL, NULL, 0x105);
       this->m_wndToolBar.SendMessage(0x402, 0x802d, 0);
     }
     if (DAT_0109fe64)
     {
       DAT_0109fe64 = false;
-      this->field_07e0->RedrawWindow(NULL, NULL, 0x105);
+      this->m_pActiveXY->RedrawWindow(NULL, NULL, 0x105);
       this->m_wndToolBar.SendMessage(0x402, 0x802d, 0);
     }
     else
     {
       DAT_0109fe64 = true;
-      this->field_07e0->RedrawWindow(NULL, NULL, 0x105);
+      this->m_pActiveXY->RedrawWindow(NULL, NULL, 0x105);
       this->m_wndToolBar.SendMessage(0x402, 0x802d, 1);
     }
   }
@@ -3815,7 +3815,7 @@ void CMainFrame::FUN_0041a010(int nDirection, int nAmount)
     DAT_0109fdf0[nAxis] += fAdj;
     CString strStatus;
     strStatus.Format("Rotation x:: %.1f  y:: %.1f  z:: %.1f", DAT_0109fdf0[0], DAT_0109fdf0[1], DAT_0109fdf0[2]);
-    g_pParentWnd->FUN_00417d30(2, strStatus);
+    g_pParentWnd->SetStatusText(2, strStatus);
     FUN_00470ef0(nAxis, fDeg, false, true);
     dword_0123348c = -1;
   }
@@ -3850,20 +3850,20 @@ void CMainFrame::FUN_0041a010(int nDirection, int nAmount)
     int nDim;
     if (nDirection == 0)
     {
-      nDim = ((CXYWnd *)field_07e0)->m_nViewType == 0 ? 1 : 0;
+      nDim = m_pActiveXY->m_nViewType == 0 ? 1 : 0;
       nAmount = -nAmount;
     }
     else if (nDirection == 1)
     {
-      nDim = ((CXYWnd *)field_07e0)->m_nViewType == 2 ? 1 : 2;
+      nDim = m_pActiveXY->m_nViewType == 2 ? 1 : 2;
     }
     else if (nDirection == 2)
     {
-      nDim = ((CXYWnd *)field_07e0)->m_nViewType == 0 ? 1 : 0;
+      nDim = m_pActiveXY->m_nViewType == 0 ? 1 : 0;
     }
     else
     {
-      nDim = ((CXYWnd *)field_07e0)->m_nViewType == 2 ? 1 : 2;
+      nDim = m_pActiveXY->m_nViewType == 2 ? 1 : 2;
       nAmount = -nAmount;
     }
     float vec[3];
@@ -4021,7 +4021,7 @@ extern "C" void __fastcall FUN_0041a990(CMainFrame *self)
 extern "C" void FUN_0041a9e0()
 {
   CMainFrame *frame = g_pParentWnd;
-  PatchView *dialog = (PatchView *)frame->field_07e0;
+  PatchView *dialog = (PatchView *)frame->m_pActiveXY;
   int *src = (int *)((CamView *)frame->field_078c)->origin;
   dialog->org[0] = src[0];
   dialog->org[1] = src[1];

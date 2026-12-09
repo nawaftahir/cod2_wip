@@ -8,7 +8,7 @@ struct entityInst_t;
 struct brush_t { brush_t *prev; brush_t *next; entityInst_t *owner; brush_t *onext; brush_t *oprev; brushdef_t *def; };
 struct entityInst_t { entityInst_t *prev; entityInst_t *next; entity_t *def; brush_t brushes; };
 struct qeglobals_t { unsigned char pad00[0x20]; entity_t *d_project_entity; unsigned char pad24[0x3c - 0x24]; HINSTANCE d_hInstance; HWND d_hwndMain; };
-class CXYWnd { public: unsigned char pad00[0x70]; float m_vOrigin[3]; protected: friend BOOL CALLBACK FUN_00476110(HWND, UINT, WPARAM, LPARAM); void PositionView(); };
+
 struct CamWndView { unsigned char pad00[0x60]; float origin[3];  float *Origin() { return origin; } };
 struct MainFrameView { unsigned char pad00[0x788]; CXYWnd *m_pXYWnd; CamWndView *m_pCamWnd; CamWndView *GetCamera() { return m_pCamWnd; } };
 class CPrefsDlg { public: unsigned char pad00[0x2ec]; CString field_2ec; CString field_2f0; void SavePrefs(); };

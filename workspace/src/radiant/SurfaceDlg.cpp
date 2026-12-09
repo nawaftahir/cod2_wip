@@ -696,7 +696,6 @@ extern CPrefsDlg *dword_01233b64;
 BOOL LoadRegistryInfo(const char *pszName, void *pvBuf, long *plSize);
 
 class CMainFrame;
-class CTextureBar : public CDialogBar { public: void FUN_0043f460(); };
 struct CSurfFrameProjection { unsigned char pad_00[0x2b8]; CTextureBar m_wndTextureBar; };
 extern CMainFrame *g_pParentWnd;
 

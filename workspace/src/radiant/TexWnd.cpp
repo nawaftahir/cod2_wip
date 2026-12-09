@@ -694,7 +694,6 @@ void FUN_0043dff0();
 void __stdcall FUN_0043cf80(void *dlg);
 extern int dword_0109fdb4;
 extern char dword_01234a38[];
-class CTextureBar : public CDialogBar { public: void FUN_0043f460(); };
 struct CTexWndFrameProjection { unsigned char pad_00[0x2b8]; CTextureBar m_wndTextureBar; };
 class CMainFrame;
 extern CMainFrame *g_pParentWnd;
@@ -941,24 +940,6 @@ void FUN_00441d60(const char *filename, const char *needle)
         Sys_Printf("Unable to load shader editor.\n");
 }
 
-// Main frame as seen from here: the six status pane texts sit at +0x7a4 (retail load at 0x441fe0..).
-class CMainFrame
-{
-public:
-    void OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags);
-    BOOL OnMouseWheel(UINT nFlags, short zDelta, CPoint pt);
-    void FUN_00417cf0();
-    void SetStatusText(int nPane, const char *pText)
-    {
-        if (pText && nPane <= 5 && nPane >= 0)
-        {
-            m_strStatus[nPane] = pText;
-            FUN_00417cf0();
-        }
-    }
-    unsigned char pad[0x7a4];
-    CString m_strStatus[6];
-};
 extern CMainFrame *g_pParentWnd;
 extern HWND dword_010bcd70;
 extern float dword_1128DC4;

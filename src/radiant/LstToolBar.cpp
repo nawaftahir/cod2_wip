@@ -1,17 +1,5 @@
 #include "stdafx.h"
 
-class CLstToolBar : public CToolBar
-{
-public:
-	CLstToolBar();
-	virtual ~CLstToolBar();
-
-protected:
-	afx_msg void OnParentNotify(UINT message, LPARAM lParam);
-
-	DECLARE_MESSAGE_MAP()
-};
-
 CLstToolBar::CLstToolBar()
 {
 }

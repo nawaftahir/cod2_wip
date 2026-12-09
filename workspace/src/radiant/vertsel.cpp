@@ -241,17 +241,6 @@ void SelectVertexByRay(vec3_t org, vec3_t dir)
     g_qeglobals.movePoints[g_qeglobals.numMovePoints++] = g_qeglobals.points[besti];
 }
 
-class CXYWnd
-{
-public:
-    BOOL AreaSelectOK();
-};
-class CMainFrame
-{
-public:
-    unsigned char pad_00[0x7e0];
-    CXYWnd *m_pActiveXY;
-};
 extern "C" void FUN_0041b190(CMainFrame *self);
 extern CMainFrame *dword_01233488;
 void FUN_0042beb0();

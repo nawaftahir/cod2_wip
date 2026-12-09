@@ -393,21 +393,6 @@ BOOL FUN_0047a2b0(const char *pszName, HWND hWnd)
 
 extern int DAT_010bcd20;
 extern int DAT_010bcd24;
-class CMainFrame
-{
-public:
-    void FUN_00417cf0();
-    void SetStatusText(int nPane, const char *pText)
-    {
-        if (pText && nPane <= 5 && nPane > 0)
-        {
-            m_strStatus[nPane] = pText;
-            FUN_00417cf0();
-        }
-    }
-    unsigned char pad[0x7a4];
-    CString m_strStatus[6];
-};
 extern CMainFrame *dword_01233488;
 
 // Q3 Sys_UpdateStatusBar: brush and entity counts in status pane 2

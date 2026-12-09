@@ -14,26 +14,6 @@ struct faceInst_t { int field_00, field_04, field_08; };
 struct brush_t { brush_t *prev; brush_t *next; entity_t *owner; unsigned char pad_0c[8]; brushdef_t *def; int faceCount; faceInst_t *faces; patch_t *patch; short version; };
 struct trace_t { brush_t *brush; faceInst_t *face; float dist; bool selected; int field_10[3]; };
 struct qeglobals_t { unsigned char pad_00[0x18]; int d_gridsize; unsigned char pad_1c[0x24 - 0x1c]; vec3_t field_24; vec3_t field_30; unsigned char pad_3c[0x5c - 0x3c]; HWND d_hwndStatus; unsigned char pad_60[0x8070 - 0x60]; int d_num_move_points; float *d_move_points[4096]; unsigned char pad_c074[0x6c07c - 0xc074]; int activeMaterial; unsigned char pad_6c080[0x6c094 - 0x6c080]; int d_texdef[7]; unsigned char pad_6c0b0[0x6cb90 - 0x6c0b0]; vec3_t d_select_translate; int d_select_mode; idPointListInterface *selectObject; unsigned char pad_6cba4[0x6cbc8 - 0x6cba4]; int field_6cbc8; int field_6cbcc; int field_6cbd0; int field_6cbd4; };
-class CXYWnd { public: unsigned char pad_00[0x60]; float field_60; unsigned char pad_64[0xf4 - 0x64]; int m_nViewType; void FUN_0044c5c0(int x, int y, float origin[3], float dir[3]); BOOL AreaSelectOK(); };
-class CMainFrame
-{
-public:
-    void FUN_00417cf0();
-    void SetStatusText(int nPane, const char *pText)
-    {
-        if (pText && nPane <= 5 && nPane > 0)
-        {
-            m_strStatus[nPane] = pText;
-            FUN_00417cf0();
-        }
-    }
-    CXYWnd *ActiveXY();
-
-    unsigned char pad_00[0x7a4];
-    CString m_strStatus[6];
-    unsigned char pad_7bc[0x7e0 - 0x7bc];
-    CXYWnd *m_pActiveXY;
-};
 
 extern qeglobals_t g_qeglobals;
 extern brush_t selected_brushes;
@@ -753,7 +733,7 @@ void Drag_MouseMoved(int x, int y, int buttons, float *origin, float *dir)
         move[i] = drag_yvec[i] * (y - pressy) + drag_xvec[i] * (x - pressx);
         if (DAT_0109fe5f || DAT_012334ba)
         {
-            float scale = g_pParentWnd->ActiveXY()->field_60;
+            float scale = g_pParentWnd->ActiveXY()->m_fScale;
             move[i] *= scale;
             if (FUN_00449760() == 1)
                 move[i] *= 0.5;

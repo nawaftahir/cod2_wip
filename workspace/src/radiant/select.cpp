@@ -109,39 +109,6 @@ extern brush_t active_brushes;
 extern int g_nUpdateBits;
 
 void FUN_0046f0b0(brush_t *brush, bool bComplete, bool bStatus, bool bPositionView);
-class CXYWnd
-{
-public:
-    unsigned char pad_00[0xf4];
-    int m_nViewType;
-    void Copy();
-    void Paste();
-protected:
-    friend void FUN_0046f0b0(brush_t *brush, bool bComplete, bool bStatus, bool bPositionView);
-    void PositionView();
-};
-class CMainFrame
-{
-public:
-    void FUN_00417cf0();
-    void SetStatusText(int nPane, const char *pText)
-    {
-        if (pText && nPane <= 5 && nPane > 0)
-        {
-            m_strStatus[nPane] = pText;
-            FUN_00417cf0();
-        }
-    }
-    CXYWnd *ActiveXY();
-    void FUN_0041a010(int nDirection, int nAmount);
-
-    unsigned char pad_00[0x788];
-    CXYWnd *field_0788;
-    unsigned char pad_78c[0x7a4 - 0x78c];
-    CString m_strStatus[6];
-    unsigned char pad_7bc[0x7e0 - 0x7bc];
-    CXYWnd *m_pActiveXY;
-};
 class CSelectObject;
 struct qeglobals_t { unsigned char pad_00[0x18]; int d_gridsize; unsigned char pad_1c[0x5c - 0x1c]; HWND d_hwndStatus; unsigned char pad_60[0x8070 - 0x60]; int d_num_move_points; float *d_move_points[4096]; unsigned char pad_c074[0x6cb84 - 0xc074]; int d_select_count; brush_t *d_select_order[2]; unsigned char pad_6cb90[0x6cb9c - 0x6cb90]; int d_select_mode; CSelectObject *selectObject; };
 extern qeglobals_t g_qeglobals;
