@@ -1955,7 +1955,7 @@ bool FUN_00435760(brushdef_t *b, const char *oldName, char *newName, bool bForce
 qtexture_s *__fastcall FUN_00440840(char *name);
 void FUN_00459430(brushdef_t *b, face_t *f, radmat_t *mat);
 void FUN_0045ef60(brushdef_t *b, float h, float w);
-void FUN_0045ebf0(face_t *face, float nHeight, float nWidth, bool useSelection);
+void FUN_0045ebf0(brushdef_t *b, face_t *face, float nHeight, float nWidth, bool useSelection);
 bool FUN_00465d80(entity_t *ent, const char *key);
 void FUN_00465bf0(entity_t *e, const char *key, const char *value);
 BOOL FUN_00478090(CString &strKey, CString &strVal);
@@ -2424,8 +2424,8 @@ void FUN_00474230(float width, float height, bool flag)
             assert(selFace.face == &selFace.brush->faces[selFace.index]);
             assert(selFace.brush->version == selFace.brush->def->version);
             Undo_AddBrush(selFace.brush->def);
-            face_t *f = &selFace.brush->def->faces[selFace.index];
-            FUN_0045ebf0(f, height, width, flag);
+
+            FUN_0045ebf0(selFace.brush->def, &selFace.brush->def->faces[selFace.index], height, width, flag);
             brushdef_t *d = selFace.brush->def;
             FUN_004559f0(d, true, true);
 
