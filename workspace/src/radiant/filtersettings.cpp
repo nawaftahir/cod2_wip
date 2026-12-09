@@ -61,6 +61,62 @@ CFilterSettings::CFilterSettings(CWnd *pParent) : CDialog(0xb4, pParent)
   m_text470 = "";
 }
 
+void CFilterSettings::DoDataExchange(CDataExchange *pDX)
+{
+  DDX_Text(pDX, 0x470, m_text470);
+}
+
+BEGIN_MESSAGE_MAP(CFilterSettings, CDialog)
+	ON_WM_SHOWWINDOW()
+	ON_BN_CLICKED(1380, FUN_0040e4f0)
+	ON_EN_SETFOCUS(1136, FUN_0040e660)
+	ON_WM_KEYDOWN()
+	ON_WM_SYSKEYDOWN()
+	ON_BN_CLICKED(1415, FUN_0040e780)
+	ON_BN_CLICKED(1383, FUN_0040e7f0)
+	ON_BN_CLICKED(1414, FUN_0040e860)
+	ON_BN_CLICKED(1403, FUN_0040e8d0)
+	ON_BN_CLICKED(1404, FUN_0040e940)
+	ON_BN_CLICKED(1487, FUN_0040e9b0)
+	ON_BN_CLICKED(1386, FUN_0040ea20)
+	ON_BN_CLICKED(1401, FUN_0040ea90)
+	ON_BN_CLICKED(1397, FUN_0040eb00)
+	ON_BN_CLICKED(1405, FUN_0040eb70)
+	ON_BN_CLICKED(1406, FUN_0040ebe0)
+	ON_BN_CLICKED(1395, FUN_0040ec50)
+	ON_BN_CLICKED(1384, FUN_0040ecc0)
+	ON_BN_CLICKED(1396, FUN_0040ed30)
+	ON_BN_CLICKED(1407, FUN_0040eda0)
+	ON_BN_CLICKED(1408, FUN_0040ee10)
+	ON_BN_CLICKED(1410, FUN_0040ee80)
+	ON_BN_CLICKED(1390, FUN_0040eef0)
+	ON_BN_CLICKED(1400, FUN_0040ef60)
+	ON_BN_CLICKED(1394, FUN_0040efd0)
+	ON_BN_CLICKED(1392, FUN_0040f040)
+	ON_BN_CLICKED(1391, FUN_0040f0b0)
+	ON_BN_CLICKED(1413, FUN_0040f120)
+	ON_BN_CLICKED(1389, FUN_0040f190)
+	ON_BN_CLICKED(1388, FUN_0040f200)
+	ON_BN_CLICKED(1393, FUN_0040f270)
+	ON_BN_CLICKED(1412, FUN_0040f2e0)
+	ON_BN_CLICKED(1398, FUN_0040f350)
+	ON_BN_CLICKED(1488, FUN_0040f3c0)
+	ON_BN_CLICKED(1387, FUN_0040f430)
+	ON_BN_CLICKED(1381, FUN_0040f4a0)
+	ON_BN_CLICKED(1399, FUN_0040f510)
+	ON_BN_CLICKED(1382, FUN_0040f580)
+	ON_BN_CLICKED(1416, FUN_0040f5f0)
+	ON_BN_CLICKED(1523, FUN_0040f660)
+	ON_BN_CLICKED(1409, FUN_0040f6d0)
+	ON_BN_CLICKED(1539, FUN_0040f740)
+	ON_BN_CLICKED(1541, FUN_0040f7b0)
+	ON_BN_CLICKED(1547, FUN_0040f820)
+	ON_BN_CLICKED(1624, FUN_0040f890)
+	ON_BN_CLICKED(1544, FUN_0040f900)
+	ON_BN_CLICKED(1625, FUN_0040f970)
+	ON_BN_CLICKED(1623, FUN_0040f9e0)
+END_MESSAGE_MAP()
+
 // Refresh the filter dialog check boxes from the exclude bits (a set bit means unchecked).
 #define SET_CHECK(id, expr) dlg->GetDlgItem(id)->SendMessage(BM_SETCHECK, !(expr), 0)
 extern "C" void FUN_0040cf30(CWnd *dlg)
@@ -111,16 +167,12 @@ extern "C" void FUN_0040cf30(CWnd *dlg)
   SET_CHECK(0x5f3, g_qeglobals.d_exclude2 & 0x100);
 }
 
-void CFilterSettings::DoDataExchange(CDataExchange *pDX)
-{
-  DDX_Text(pDX, 0x470, m_text470);
-}
 
 // Fill list 0x511 from the comma/semicolon separated filter string.
 void CFilterSettings::OnShowWindow(BOOL bShow, UINT nStatus)
 {
   char buffer[1024];
-  Default();
+  CDialog::OnShowWindow(bShow, nStatus);
   if (bShow == 1)
   {
     FUN_0040cf30(this);
@@ -318,301 +370,301 @@ BOOL CFilterSettings::OnCommand(WPARAM wParam, LPARAM lParam)
 extern "C" void FUN_0040e760() {}
 extern "C" void FUN_0040e770() {}
 
-extern "C" void FUN_0040e780()
+void CFilterSettings::FUN_0040e780()
 {
 #line 406
     assert(AfxGetApp()->m_pMainWnd);
     FUN_0041c440(AfxGetApp()->m_pMainWnd);
 }
 
-extern "C" void FUN_0040e7f0()
+void CFilterSettings::FUN_0040e7f0()
 {
 #line 412
     assert(AfxGetApp()->m_pMainWnd);
     FUN_0041c500(AfxGetApp()->m_pMainWnd);
 }
 
-extern "C" void FUN_0040e860()
+void CFilterSettings::FUN_0040e860()
 {
 #line 418
     assert(AfxGetApp()->m_pMainWnd);
     FUN_0041cbc0(AfxGetApp()->m_pMainWnd);
 }
 
-extern "C" void FUN_0040e8d0()
+void CFilterSettings::FUN_0040e8d0()
 {
 #line 424
     assert(AfxGetApp()->m_pMainWnd);
     FUN_0041cc20(AfxGetApp()->m_pMainWnd);
 }
 
-extern "C" void FUN_0040e940()
+void CFilterSettings::FUN_0040e940()
 {
 #line 430
     assert(AfxGetApp()->m_pMainWnd);
     FUN_0041c5c0(AfxGetApp()->m_pMainWnd);
 }
 
-extern "C" void FUN_0040e9b0()
+void CFilterSettings::FUN_0040e9b0()
 {
 #line 436
     assert(AfxGetApp()->m_pMainWnd);
     FUN_0041cb60(AfxGetApp()->m_pMainWnd);
 }
 
-extern "C" void FUN_0040ea20()
+void CFilterSettings::FUN_0040ea20()
 {
 #line 442
     assert(AfxGetApp()->m_pMainWnd);
     FUN_0041cfe0(AfxGetApp()->m_pMainWnd);
 }
 
-extern "C" void FUN_0040ea90()
+void CFilterSettings::FUN_0040ea90()
 {
 #line 448
     assert(AfxGetApp()->m_pMainWnd);
     FUN_0041c980(AfxGetApp()->m_pMainWnd);
 }
 
-extern "C" void FUN_0040eb00()
+void CFilterSettings::FUN_0040eb00()
 {
 #line 454
     assert(AfxGetApp()->m_pMainWnd);
     FUN_0041c9e0(AfxGetApp()->m_pMainWnd);
 }
 
-extern "C" void FUN_0040eb70()
+void CFilterSettings::FUN_0040eb70()
 {
 #line 460
     assert(AfxGetApp()->m_pMainWnd);
     FUN_0041ca40(AfxGetApp()->m_pMainWnd);
 }
 
-extern "C" void FUN_0040ebe0()
+void CFilterSettings::FUN_0040ebe0()
 {
 #line 466
     assert(AfxGetApp()->m_pMainWnd);
     FUN_0041c560(AfxGetApp()->m_pMainWnd);
 }
 
-extern "C" void FUN_0040ec50()
+void CFilterSettings::FUN_0040ec50()
 {
 #line 472
     assert(AfxGetApp()->m_pMainWnd);
     FUN_0041c620(AfxGetApp()->m_pMainWnd);
 }
 
-extern "C" void FUN_0040ecc0()
+void CFilterSettings::FUN_0040ecc0()
 {
 #line 478
     assert(AfxGetApp()->m_pMainWnd);
     FUN_0041c680(AfxGetApp()->m_pMainWnd);
 }
 
-extern "C" void FUN_0040ed30()
+void CFilterSettings::FUN_0040ed30()
 {
 #line 484
     assert(AfxGetApp()->m_pMainWnd);
     FUN_0041caa0(AfxGetApp()->m_pMainWnd);
 }
 
-extern "C" void FUN_0040eda0()
+void CFilterSettings::FUN_0040eda0()
 {
 #line 490
     assert(AfxGetApp()->m_pMainWnd);
     FUN_0041c7a0(AfxGetApp()->m_pMainWnd);
 }
 
-extern "C" void FUN_0040ee10()
+void CFilterSettings::FUN_0040ee10()
 {
 #line 496
     assert(AfxGetApp()->m_pMainWnd);
     FUN_0041c860(AfxGetApp()->m_pMainWnd);
 }
 
-extern "C" void FUN_0040ee80()
+void CFilterSettings::FUN_0040ee80()
 {
 #line 502
     assert(AfxGetApp()->m_pMainWnd);
     FUN_0041c8c0(AfxGetApp()->m_pMainWnd);
 }
 
-extern "C" void FUN_0040eef0()
+void CFilterSettings::FUN_0040eef0()
 {
 #line 509
     assert(AfxGetApp()->m_pMainWnd);
     FUN_0041c4a0(AfxGetApp()->m_pMainWnd);
 }
 
-extern "C" void FUN_0040ef60()
+void CFilterSettings::FUN_0040ef60()
 {
 #line 515
     assert(AfxGetApp()->m_pMainWnd);
     FUN_0041c920(AfxGetApp()->m_pMainWnd);
 }
 
-extern "C" void FUN_0040efd0()
+void CFilterSettings::FUN_0040efd0()
 {
 #line 521
     assert(AfxGetApp()->m_pMainWnd);
     FUN_0041cb00(AfxGetApp()->m_pMainWnd);
 }
 
-extern "C" void FUN_0040f040()
+void CFilterSettings::FUN_0040f040()
 {
 #line 527
     assert(AfxGetApp()->m_pMainWnd);
     FUN_0041cf80(AfxGetApp()->m_pMainWnd);
 }
 
-extern "C" void FUN_0040f0b0()
+void CFilterSettings::FUN_0040f0b0()
 {
 #line 533
     assert(AfxGetApp()->m_pMainWnd);
     FUN_0041d0a0(AfxGetApp()->m_pMainWnd);
 }
 
-extern "C" void FUN_0040f120()
+void CFilterSettings::FUN_0040f120()
 {
 #line 539
     assert(AfxGetApp()->m_pMainWnd);
     FUN_0041c740(AfxGetApp()->m_pMainWnd);
 }
 
-extern "C" void FUN_0040f190()
+void CFilterSettings::FUN_0040f190()
 {
 #line 545
     assert(AfxGetApp()->m_pMainWnd);
     FUN_0041c800(AfxGetApp()->m_pMainWnd);
 }
 
-extern "C" void FUN_0040f200()
+void CFilterSettings::FUN_0040f200()
 {
 #line 551
     assert(AfxGetApp()->m_pMainWnd);
     FUN_0041d100(AfxGetApp()->m_pMainWnd);
 }
 
-extern "C" void FUN_0040f270()
+void CFilterSettings::FUN_0040f270()
 {
 #line 557
     assert(AfxGetApp()->m_pMainWnd);
     FUN_0041d160(AfxGetApp()->m_pMainWnd);
 }
 
-extern "C" void FUN_0040f2e0()
+void CFilterSettings::FUN_0040f2e0()
 {
 #line 563
     assert(AfxGetApp()->m_pMainWnd);
     FUN_0041d1c0(AfxGetApp()->m_pMainWnd);
 }
 
-extern "C" void FUN_0040f350()
+void CFilterSettings::FUN_0040f350()
 {
 #line 569
     assert(AfxGetApp()->m_pMainWnd);
     FUN_0041d220(AfxGetApp()->m_pMainWnd);
 }
 
-extern "C" void FUN_0040f3c0()
+void CFilterSettings::FUN_0040f3c0()
 {
 #line 575
     assert(AfxGetApp()->m_pMainWnd);
     FUN_0041d280(AfxGetApp()->m_pMainWnd);
 }
 
-extern "C" void FUN_0040f430()
+void CFilterSettings::FUN_0040f430()
 {
 #line 581
     assert(AfxGetApp()->m_pMainWnd);
     FUN_0041d040(AfxGetApp()->m_pMainWnd);
 }
 
-extern "C" void FUN_0040f4a0()
+void CFilterSettings::FUN_0040f4a0()
 {
 #line 587
     assert(AfxGetApp()->m_pMainWnd);
     FUN_0041d2e0(AfxGetApp()->m_pMainWnd);
 }
 
-extern "C" void FUN_0040f510()
+void CFilterSettings::FUN_0040f510()
 {
 #line 593
     assert(AfxGetApp()->m_pMainWnd);
     FUN_0041c6e0(AfxGetApp()->m_pMainWnd);
 }
 
-extern "C" void FUN_0040f580()
+void CFilterSettings::FUN_0040f580()
 {
 #line 599
     assert(AfxGetApp()->m_pMainWnd);
     FUN_0041d340(AfxGetApp()->m_pMainWnd);
 }
 
-extern "C" void FUN_0040f5f0()
+void CFilterSettings::FUN_0040f5f0()
 {
 #line 605
     assert(AfxGetApp()->m_pMainWnd);
     FUN_0041d3a0(AfxGetApp()->m_pMainWnd);
 }
 
-extern "C" void FUN_0040f660()
+void CFilterSettings::FUN_0040f660()
 {
 #line 611
     assert(AfxGetApp()->m_pMainWnd);
     FUN_0041d400(AfxGetApp()->m_pMainWnd);
 }
 
-extern "C" void FUN_0040f6d0()
+void CFilterSettings::FUN_0040f6d0()
 {
 #line 617
     assert(AfxGetApp()->m_pMainWnd);
     FUN_0041cc80(AfxGetApp()->m_pMainWnd);
 }
 
-extern "C" void FUN_0040f740()
+void CFilterSettings::FUN_0040f740()
 {
 #line 623
     assert(AfxGetApp()->m_pMainWnd);
     FUN_0041cce0(AfxGetApp()->m_pMainWnd);
 }
 
-extern "C" void FUN_0040f7b0()
+void CFilterSettings::FUN_0040f7b0()
 {
 #line 629
     assert(AfxGetApp()->m_pMainWnd);
     FUN_0041cd40(AfxGetApp()->m_pMainWnd);
 }
 
-extern "C" void FUN_0040f820()
+void CFilterSettings::FUN_0040f820()
 {
 #line 635
     assert(AfxGetApp()->m_pMainWnd);
     FUN_0041cda0(AfxGetApp()->m_pMainWnd);
 }
 
-extern "C" void FUN_0040f890()
+void CFilterSettings::FUN_0040f890()
 {
 #line 641
     assert(AfxGetApp()->m_pMainWnd);
     FUN_0041ce00(AfxGetApp()->m_pMainWnd);
 }
 
-extern "C" void FUN_0040f900()
+void CFilterSettings::FUN_0040f900()
 {
 #line 647
     assert(AfxGetApp()->m_pMainWnd);
     FUN_0041ce60(AfxGetApp()->m_pMainWnd);
 }
 
-extern "C" void FUN_0040f970()
+void CFilterSettings::FUN_0040f970()
 {
 #line 653
     assert(AfxGetApp()->m_pMainWnd);
     FUN_0041cec0(AfxGetApp()->m_pMainWnd);
 }
 
-extern "C" void FUN_0040f9e0()
+void CFilterSettings::FUN_0040f9e0()
 {
 #line 659
     assert(AfxGetApp()->m_pMainWnd);

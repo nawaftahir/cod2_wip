@@ -15,3 +15,4 @@ addr	name	evidence
 0x0049b220	idCameraDef::getCameraInfo	source unchanged; flips to 99% (reload pair at +0x28c) when com_math.h joins the precompiled stdafx.h (radiant/mine, 2026-12-09)
 0x00406610	FUN_00406610	source unchanged; flips to 99% (reload pair at +0x6ba) when CamWnd.cpp drops its five vector stand-ins (radiant/mine, 2026-12-09)
 0x00455800	FUN_00455800	source unchanged; flips to 99% (fld/fmul operands swapped at +0x6b) when splines.h joins the precompiled stdafx.h (radiant/mine, 2026-12-09)
+0x00471670	FUN_00471670	source unchanged; flips to 99% (reload pair esi/edi swapped at +0x18a) when the filtersettings handlers become CFilterSettings members (radiant/mine, 2026-12-09)
