@@ -522,34 +522,7 @@ ID_INLINE idVec2_t::operator float *( void ) {
 	return &x;
 }
 
-class vec4_t : public idVec3_t {
-public:
-#ifndef	FAT_VEC3
-	float			dist;
-#endif
-	vec4_t();
-	~vec4_t() {};
-	
-	vec4_t( float x, float y, float z, float dist );
-	float			operator[]( int index ) const;
-	float			&operator[]( int index );
-};
 
-ID_INLINE vec4_t::vec4_t() {}
-ID_INLINE vec4_t::vec4_t( float x, float y, float z, float dist ) {
-	this->x = x;
-	this->y = y;
-	this->z = z;
-	this->dist = dist;
-}
-
-ID_INLINE float vec4_t::operator[]( int index ) const {
-	return ( &x )[ index ];
-}
-
-ID_INLINE float& vec4_t::operator[]( int index ) {
-	return ( &x )[ index ];
-}
 
 
 class idVec5_t : public idVec3_t {

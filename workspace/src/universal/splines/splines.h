@@ -78,7 +78,7 @@ public:
 			temp = *getPoint(i);
 			temp2 = temp;
 			temp -= origin;
-			d = DotProduct(temp, direction);
+			d = temp * direction;
 			__VectorMA (origin, d, direction, temp);
 			temp2 -= temp;
 			d = temp2.Length();

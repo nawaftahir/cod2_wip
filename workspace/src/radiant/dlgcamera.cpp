@@ -1,12 +1,11 @@
-
-#define COM_MATH_SINCOS_ONLY
 #include "stdafx.h"
 #include "dlgcamera.h"
 #include "DlgEvent.h"
 #include "NameDlg.h"
 #include "CameraTargetDlg.h"
 
-#include "../universal/splines/q_shared.h"
+char *va(const char *format, ...);
+int Q_stricmp(const char *s1, const char *s2);
 #include "../universal/splines/splines.h"
 
 struct qeglobals_t
