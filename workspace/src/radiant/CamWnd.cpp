@@ -77,7 +77,7 @@ void FUN_0045def0(int *vertCount, face_t *face, const unsigned int *color, int *
 void FUN_0040bff0();
 void FUN_0040c210();
 void FUN_0040c4a0(float (*quad)[4]);
-bool FUN_0042af90(const float *origin, unsigned char *hitInfo, const float *dir, float *hit);
+bool FUN_0042af90(const float *origin, const float *dir, unsigned char *hitInfo, float *hit);
 void FUN_0042e290(const float *center);
 void FUN_0045f7e0();
 void FUN_00451c00(brush_t *b, unsigned int *outColor);
@@ -1445,15 +1445,11 @@ void __stdcall FUN_00406610(CCamWnd *camera)
 
     FUN_004035a0(camera);
 
-    axis[0][0] = camera->m_Camera.vpn[0];
-    axis[0][1] = camera->m_Camera.vpn[1];
-    axis[0][2] = camera->m_Camera.vpn[2];
+    VectorCopy(camera->m_Camera.vpn, axis[0]);
     axis[1][0] = -camera->m_Camera.vright[0];
     axis[1][1] = -camera->m_Camera.vright[1];
     axis[1][2] = -camera->m_Camera.vright[2];
-    axis[2][0] = camera->m_Camera.vup[0];
-    axis[2][1] = camera->m_Camera.vup[1];
-    axis[2][2] = camera->m_Camera.vup[2];
+    VectorCopy(camera->m_Camera.vup, axis[2]);
 
     width = (float)camera->m_Camera.width;
     height = (float)camera->m_Camera.height;
@@ -1656,9 +1652,7 @@ void __stdcall FUN_00406610(CCamWnd *camera)
         for (i = 0; i < 4; i++)
         {
             float scale = 4.001f / DotProduct(dirs[i], camera->m_Camera.vpn);
-            quad[i][0] = dirs[i][0] * scale + origin[0];
-            quad[i][1] = dirs[i][1] * scale + origin[1];
-            quad[i][2] = dirs[i][2] * scale + origin[2];
+            VectorMA(origin, scale, dirs[i], quad[i]);
             quad[i][3] = 1.0f;
         }
         FUN_0040c4a0(quad);
@@ -1682,7 +1676,7 @@ void __stdcall FUN_00406610(CCamWnd *camera)
                     if (pt.x >= rect.left && pt.x < rect.right && pt.y >= rect.top && pt.y < rect.bottom)
                     {
                         camera->FUN_00403ce0(pt.x, rect.bottom - pt.y, dir);
-                        if (FUN_0042af90(origin, NULL, dir, hit))
+                        if (FUN_0042af90(origin, dir, NULL, hit))
                             FUN_0042e290(hit);
                     }
                 }

@@ -119,6 +119,7 @@ addr	size	source	symbol	name	tag
 0x004061f0	448	src/radiant/CamWnd.cpp	?FUN_004061f0@@YGXPAUbrush_t@@PAVCCamWnd@@@Z	FUN_004061f0	UNNAMED
 0x004063b0	316	src/radiant/CamWnd.cpp	?FUN_004063b0@@YGXPAUbrush_t@@PAVCCamWnd@@@Z	FUN_004063b0	UNNAMED
 0x004064f0	283	src/radiant/CamWnd.cpp	?FUN_004064f0@@YGXPAUbrush_t@@PAVCCamWnd@@@Z	FUN_004064f0	UNNAMED
+0x00406610	3808	src/radiant/CamWnd.cpp	?FUN_00406610@@YGXPAVCCamWnd@@@Z	FUN_00406610	UNNAMED
 0x004074f0	84	src/radiant/CamWnd.cpp	?OnSize@CCamWnd@@IAEXIHH@Z	CCamWnd::OnSize	SUPPORTED
 0x00407550	1	src/radiant/CamWnd.cpp	_FUN_00407550	FUN_00407550	UNNAMED
 0x00407560	23	src/radiant/CamWnd.cpp	?OnKeyUp@CCamWnd@@IAEXIII@Z	CCamWnd::OnKeyUp	SUPPORTED
@@ -1218,7 +1219,7 @@ addr	size	source	symbol	name	tag
 0x0042ae30	149	src/radiant/Pmesh.cpp	?FUN_0042ae30@@YAXPAUpatchMesh_t@@M@Z	FUN_0042ae30	UNNAMED
 0x0042aed0	125	src/radiant/Pmesh.cpp	?FUN_0042aed0@@YAXPAUbrush_t@@M@Z	FUN_0042aed0	PINNED
 0x0042af50	63	src/radiant/Pmesh.cpp	?FUN_0042af50@@YAXM@Z	FUN_0042af50	SUPPORTED
-0x0042af90	346	src/radiant/Pmesh.cpp	?FUN_0042af90@@YA_NPBMPAE0PAM@Z	FUN_0042af90	UNNAMED
+0x0042af90	346	src/radiant/Pmesh.cpp	?FUN_0042af90@@YA_NPBM0PAEPAM@Z	FUN_0042af90	UNNAMED
 0x0042b0f0	1357	src/radiant/Pmesh.cpp	?FUN_0042b0f0@@YAXPAUbrush_t@@HPBMMP6AMHHMMM@Z@Z	FUN_0042b0f0	PINNED
 0x0042b640	57	src/radiant/Pmesh.cpp	?FUN_0042b640@@YAXPAUbrush_t@@HPBMMP6AMHHMMM@Z@Z	FUN_0042b640	SUPPORTED
 0x0042b680	80	src/radiant/Pmesh.cpp	?FUN_0042b680@@YAXHPBMMP6AMHHMMM@Z@Z	FUN_0042b680	SUPPORTED
