@@ -1935,6 +1935,7 @@ addr	size	source	symbol	name	tag
 0x0045e370	765	src/radiant/brush.cpp	?Brush_MakeSidedCone@@YAXH@Z	Brush_MakeSidedCone	SUPPORTED
 0x0045e670	1360	src/radiant/brush.cpp	?Brush_MakeSidedSphere@@YAXH@Z	Brush_MakeSidedSphere	SUPPORTED
 0x0045ebc0	40	src/radiant/brush.cpp	?FUN_0045ebc0@@YAMMM@Z	FUN_0045ebc0	SUPPORTED
+0x0045ebf0	877	src/radiant/brush.cpp	?FUN_0045ebf0@@YAXPAUface_t@@MM_N@Z	FUN_0045ebf0	UNNAMED
 0x0045ef60	74	src/radiant/brush.cpp	?FUN_0045ef60@@YAXPAUbrushdef_t@@MM@Z	FUN_0045ef60	SUPPORTED
 0x0045efb0	92	src/radiant/brush.cpp	?FUN_0045efb0@@YAXPAUface_t@@@Z	FUN_0045efb0	SUPPORTED
 0x0045f010	96	src/radiant/brush.cpp	?FUN_0045f010@@YAXPAUface_t@@PAUbrushdef_t@@@Z	FUN_0045f010	SUPPORTED

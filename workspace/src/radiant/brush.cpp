@@ -3606,38 +3606,56 @@ float FUN_0045ebc0(float a, float b)
 // 0x0045ebf0 (~900 B): Q3 Face_FitTexture; fits the face texture to the bounds of the winding or of the selection
 void FUN_0045ebf0(face_t *face, float nHeight, float nWidth, bool useSelection)
 {
+    winding_t *w;
+    vec3_t mins, maxs;
+    int i;
+    float width, height;
+    float rot_width, rot_height;
+    float cosv, sinv;
+    float min_t, min_s, max_t, max_s;
+    float s, t;
+    vec3_t vecs[2];
+    float coords[4][2];
+    texdef_t *td;
+
     if (nHeight < 1.0f)
         nHeight = 1.0f;
     if (nWidth < 1.0f)
         nWidth = 1.0f;
-    vec3_t mins = { 131072.0f, 131072.0f, 131072.0f };
-    vec3_t maxs = { -131072.0f, -131072.0f, -131072.0f };
+    ClearBounds(mins, maxs);
     if (useSelection)
         FUN_00470ab0(mins, maxs);
     else
     {
-        winding_t *w = face->w;
+        w = face->w;
         if (!w)
             return;
         for (int i = 0; i < w->pointCount; i++)
             AddPointToBounds(w->points[i], mins, maxs);
     }
-    texdef_t *td = &face->texdef[DAT_01128d94];
-    float sinv, cosv;
-    FastSinCos(td->rotate * 0.017453292f, &sinv, &cosv);
-    vec3_t vecs[2];
+    td = &face->texdef[DAT_01128d94];
+    FastSinCos((float)(td->rotate * 0.017453292f), &sinv, &cosv);
     TextureAxisFromPlane(face->plane.normal, vecs[0], vecs[1]);
-    float min_s = DotProduct(mins, vecs[0]);
-    float min_t = DotProduct(mins, vecs[1]);
-    float max_s = DotProduct(maxs, vecs[0]);
-    float max_t = DotProduct(maxs, vecs[1]);
-    float coords[4][2] = { { min_s, min_t }, { max_s, min_t }, { min_s, max_t }, { max_s, max_t } };
+    min_s = DotProduct(mins, vecs[0]);
+    min_t = DotProduct(mins, vecs[1]);
+    max_s = DotProduct(maxs, vecs[0]);
+    max_t = DotProduct(maxs, vecs[1]);
+    width = max_s - min_s;
+    height = max_t - min_t;
+    coords[0][0] = min_s;
+    coords[0][1] = min_t;
+    coords[1][0] = max_s;
+    coords[1][1] = min_t;
+    coords[2][0] = min_s;
+    coords[2][1] = max_t;
+    coords[3][0] = max_s;
+    coords[3][1] = max_t;
     min_s = min_t = 131072.0f;
     max_s = max_t = -131072.0f;
-    for (int i = 0; i < 4; i++)
+    for (i = 0; i < 4; i++)
     {
-        float s = coords[i][0] * cosv - coords[i][1] * sinv;
-        float t = coords[i][0] * sinv + coords[i][1] * cosv;
+        s = cosv * coords[i][0] - sinv * coords[i][1];
+        t = sinv * coords[i][0] + cosv * coords[i][1];
         if (i & 1)
         {
             if (s > max_s)
@@ -3653,15 +3671,15 @@ void FUN_0045ebf0(face_t *face, float nHeight, float nWidth, bool useSelection)
         else if (t > max_t)
             max_t = t;
     }
-    float width = max_s - min_s;
-    float height = max_t - min_t;
-    if (width == 0.0f || height == 0.0f)
+    rot_width = max_s - min_s;
+    rot_height = max_t - min_t;
+    if (rot_width == 0.0f || rot_height == 0.0f)
     {
         Sys_Printf("Cannot fit texture - scale would be 0\n");
         return;
     }
-    td->scale[0] = -(width / nWidth);
-    td->scale[1] = -(height / nHeight);
+    td->scale[0] = -rot_width / nWidth;
+    td->scale[1] = -rot_height / nHeight;
     float ws = nWidth * td->scale[0];
     td->shift[0] = min_s - (float)floor(min_s / ws) * ws;
     float hs = nHeight * td->scale[1];
