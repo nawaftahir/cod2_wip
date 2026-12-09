@@ -1,6 +1,6 @@
-#include <windows.h>
-#include "../universal/splines/q_shared.h"
-#include "../universal/splines/splines.h"
+#include "stdafx.h"
+
+#include "../universal/q_shared.h"
 #include "../universal/assertive.h"
 #include "refexport.h"
 
@@ -199,10 +199,10 @@ void FUN_0040c4a0(float (*xyzw)[4])
     indices[3] = 2;
     indices[4] = 0;
     indices[5] = 1;
-    rgba[0] = 0.0f;
-    rgba[1] = 0.0f;
-    rgba[2] = 1.0f;
-    rgba[3] = 0.25f;
+    Vector4Set(rgba, 0.0f, 0.0f, 1.0f, 0.25f);
+
+
+
     (*FUN_0059c468)(rgba, &packed.packed);
     colors[0] = packed;
     colors[1] = packed;

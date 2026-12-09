@@ -21,7 +21,6 @@ src/radiant/MapInfo.cpp	/O2 /Oy- /Op /GS /GL /GX /GR
 src/radiant/UNKNOWN_00408f20.cpp	/O2 /Oy- /Op /GS /GL /GX /GR
 src/radiant/csg.cpp	/O2 /Oy- /Op /GS /GL /GX /GR
 src/radiant/entity.cpp	/O2 /Oy- /Op /GS /GL /GX /GR
-src/radiant/draw.cpp	/O2 /Oy- /Op /GS /GL /GX /GR
 src/radiant/mesh.cpp	/O2 /Oy- /Op /GS /GL /GX /GR
 src/radiant/points.cpp	/O2 /Oy- /Op /GS /GL /GX /GR
 src/radiant/mru.cpp	/O2 /Oy- /Op /GS /GL /GX /GR
