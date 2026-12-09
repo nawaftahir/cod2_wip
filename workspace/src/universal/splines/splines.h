@@ -141,14 +141,13 @@ public:
 			*getPoint(selectedPoints[i]) += move;
 		}
 	}
-/*
 	void drawSelection() {
 		int count = selectedPoints.Num();
 		for (int i = 0; i < count; i++) {
-			glBox(red, *getPoint(selectedPoints[i]), 4);
+			getPoint(selectedPoints[i]);
 		}
 	}
-*/
+
 protected:
 	idList<int> selectedPoints;
 

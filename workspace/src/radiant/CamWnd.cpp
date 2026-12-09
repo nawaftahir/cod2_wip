@@ -84,19 +84,6 @@ void FUN_00451c00(brush_t *b, unsigned int *outColor);
 void __stdcall FUN_00405bb0(const float *origin, float radius, float top, float bottom, const GfxColor *color, int segments);
 
 struct CAdvCurveEditDlg { int FUN_00401d90(); bool FUN_00401d30(); };
-// view of splines.h idPointListInterface (splines.h does not build next to com_math.h)
-class idPointListInterface
-{
-public:
-    virtual ~idPointListInterface() {}
-    virtual int numPoints() { return 0; }
-    virtual void addPoint(const float x, const float y, const float z) {}
-    virtual void addPoint(const float *v) {}
-    virtual void removePoint(int index) {}
-    virtual float *getPoint(int index) { return NULL; }
-    void drawSelection();
-    idList<int> selectedPoints;
-};
 
 extern brush_t active_brushes;
 extern brush_t selected_brushes;
@@ -1711,14 +1698,6 @@ void CCamWnd::OnSysKeyDown(UINT key, UINT repeat, UINT flags)
 }
 
 extern "C" void FUN_004077c0() {}
-
-// 0x004076e0: splines.h drawSelection, glBox call not in this build
-void idPointListInterface::drawSelection()
-{
-    int count = selectedPoints.Num();
-    for (int i = 0; i < count; i++)
-        getPoint(selectedPoints[i]);
-}
 
 // 0x004077d0: four words stored in a row
 struct CamWords4

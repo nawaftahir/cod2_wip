@@ -1491,15 +1491,6 @@ void CXYWnd::FUN_0044c5c0(int x, int y, float origin[3], float dir[3])
     }
 }
 
-// view of splines.h idPointListInterface (vtable only)
-class idPointListInterface
-{
-public:
-    virtual ~idPointListInterface() {}
-    virtual int numPoints() { return 0; }
-    virtual void addPoint(const float x, const float y, const float z) {}
-    virtual void addPoint(const float *v) {}
-};
 extern brush_t selected_brushes;
 extern int DAT_011298b0;
 extern idPointListInterface *dword_011298b4;

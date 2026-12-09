@@ -4,9 +4,6 @@
 #include "NameDlg.h"
 #include "CameraTargetDlg.h"
 
-char *va(const char *format, ...);
-int Q_stricmp(const char *s1, const char *s2);
-#include "../universal/splines/splines.h"
 
 struct qeglobals_t
 {
