@@ -1418,20 +1418,19 @@ void FUN_00457bd0(brushdef_t *b)
 
 #line 1422
     assert(b);
-    entity_t *owner = b->owner;
-    if (owner && owner->eclass && owner->eclass->fixedsize)
+    if (b->owner && b->owner->eclass && b->owner->eclass->fixedsize)
     {
-        if (FUN_00465d80(owner, "_color"))
+        if (FUN_00465d80(b->owner, "_color"))
         {
-            GetVectorForKey(owner, "_color", color);
+            GetVectorForKey(b->owner, "_color", color);
             color[3] = 1.0f;
         }
         else
         {
-            color[0] = owner->eclass->color[0];
-            color[1] = owner->eclass->color[1];
-            color[2] = owner->eclass->color[2];
-            color[3] = owner->eclass->color[3];
+            color[0] = b->owner->eclass->color[0];
+            color[1] = b->owner->eclass->color[1];
+            color[2] = b->owner->eclass->color[2];
+            color[3] = b->owner->eclass->color[3];
         }
     }
     else

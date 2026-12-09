@@ -103,3 +103,4 @@ Added 12-09 evening (lane-c):
 - `sqrtf(x)` for `(float)sqrt(x)` also moves `add esp, 8` behind the store (437400). Two spilled pointers on swapped slots = two members of one local struct (47d510).
 - A folded `0 < n - 1` loop entry test counts as a use of the constant 0 and can keep 0 in a register (436dc0).
 - **Term order by arithmetic, not luck** (45ebf0): keys come from symbol ids in first-reference order (docs/knowledge/gfx/KNOWLEDGE.md, "TERM / OPERAND ORDER KEY"). When only one dot product is in the wrong order, change how many locals are first used before that array: `for (int i` in one loop and an outer `i` in the other shifted `vecs` by one and fixed both sums. Start from the full Q3 text.
+- **`[a+b]` address order** is the same key: dropping one pointer local (`entity_t *owner`, reading `b->owner` each time) flipped `[edx+ecx+0xa4]` to `[ecx+edx+0xa4]` (457bd0).

@@ -1874,6 +1874,7 @@ addr	size	source	symbol	name	tag
 0x00456fb0	56	src/radiant/brush.cpp	?Brush_SetDefaultTexdefs@@YAXPAUbrushdef_t@@HM@Z	Brush_SetDefaultTexdefs	SUPPORTED
 0x00457270	1900	src/radiant/brush.cpp	?FUN_00457270@@YAPAUbrushdef_t@@PAPBDH@Z	FUN_00457270	UNNAMED
 0x004579e0	488	src/radiant/brush.cpp	?FUN_004579e0@@YAXPAUbrushdef_t@@PAVAbstractFileWrapper@@@Z	FUN_004579e0	UNNAMED
+0x00457bd0	260	src/radiant/brush.cpp	?FUN_00457bd0@@YAXPAUbrushdef_t@@@Z	FUN_00457bd0	UNNAMED
 0x00457ce0	236	src/radiant/brush.cpp	?Brush_CreateFromTexdef@@YAPAUbrushdef_t@@PAUeclass_t@@PBUtexdef_t@@@Z	Brush_CreateFromTexdef	SUPPORTED
 0x00457dd0	1040	src/radiant/brush.cpp	?Brush_InitSolid@@YAXPAUbrushdef_t@@QBM1PAUeclass_t@@@Z	Brush_InitSolid	SUPPORTED
 0x004581e0	602	src/radiant/brush.cpp	?Brush_RemoveFromEntity@@YAXPAUbrush_t@@PAUentity_t@@@Z	Brush_RemoveFromEntity	PINNED
