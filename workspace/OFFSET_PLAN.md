@@ -10,6 +10,21 @@ Primary meter: whole-file same-offset (`tools/sections.py`). Drift per function:
 - Retail layout: game code from 0x401000, then MFC/CRT/extlib from 0x4d0c8c. Library code is linked
   only when something calls it, so every library offset depends on all game code before it.
 
+## Precompiled header (2026-12-09, measured, not applied yet)
+- SUPPORTED: the editor files used a precompiled `stdafx.h` (/Yc, /Yu). Test build:
+  `workspace/research/pch/link_pch.patch` (50 files that start with `#include "stdafx.h"`, StdAfx.obj linked in name order).
+- Without it our header functions come out in header order. With it they come out in retail order
+  (`CDialog::Create, EndModalState, BeginModalState, ... GetWindowRect, AppendMenuA, CreatePopupMenu, ~CMenu`).
+- The ATL `_strthunks` helpers leave AdvCurveDlg.obj for StdAfx.obj. The second file starts at 0x402930
+  (retail 0x402940); without the header it starts at 0x403650.
+- 3439 of 3444 rows match with no source change (3442 without it). Whole-file same-offset 10.175% -> 10.241%.
+- Needs tools/link.py and data/flags.tsv (owner review). Open: the first-file /ORDER list, and where retail links
+  StdAfx.obj (its ATL helpers sit at 0x420420..0x420dd0, after MapInfo).
+
+## Still undefined (2026-12-09)
+- 399 symbols are unresolved in our link (/FORCE): about 390 are global variables, the rest zlib deflate_*,
+  Hunk_AllocAlignInternal and a few C names. They need real definitions before .data can match.
+
 ## Tried
 - Full retail `/ORDER` (ledger + symbols + lib + auto + FUN_ names, 3,450 entries): same-offset
   1,218 vs 1,219 bytes, emit-order warnings 12 -> 28. Reverted. Order is not the blocker while code
