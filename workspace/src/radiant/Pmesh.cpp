@@ -2981,20 +2981,20 @@ void FUN_0042d5d0(patch_t *pm, void *mat, int face, int arg)
     (*FUN_0059c488)(material, arg, pm->vertCount, pm->vertHandle, pm->indexCount, pm->indices[face]);
 }
 
-/* Retail 0x0040bde0 lives in draw.cpp (its 13 blank lines before FUN_0040be30);
-   kept here only until draw.cpp is in this lane's scope. */
-int FUN_0040bde0(const float *pos, const void *color, int width, int vertCount, int maxVertCount, GfxPointVertex *verts)
-{
-    OrientationPosToWorld(&g_editorOrientation, pos, verts[vertCount].xyz);
-    *(unsigned int *)verts[vertCount].color = *(const unsigned int *)color;
-    vertCount++;
-    if (vertCount == maxVertCount)
-    {
-        (*FUN_0059c45c)(vertCount, width, verts);
-        vertCount = 0;
-    }
-    return vertCount;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 int FUN_0040be30(int vertCount, int width, GfxPointVertex *verts);
 extern const float DAT_0053dc64[4];
 extern const float DAT_0053dc74[4];

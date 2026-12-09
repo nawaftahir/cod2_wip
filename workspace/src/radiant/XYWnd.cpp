@@ -939,7 +939,7 @@ extern orientation_t dword_01129950;
 extern float color_011297c8[4];
 extern int FUN_0045d9a0(face_t *f, int a, const unsigned *color, int b, int vertCount, int maxCount, GfxPointVertex *verts);
 const float *FUN_0040c590(float scale, int width, int height, int nDim1, int nDim2, int nDim3, const float *in, float *out);
-int R_Add3DPoint(GfxPointVertex *verts, const float *point, const void *color, int width, int vertCount, int maxVertCount);
+int FUN_0040bde0(const float *pos, const void *color, int width, int vertCount, int maxVertCount, GfxPointVertex *verts);
 int FUN_0040be30(int vertCount, int width, GfxPointVertex *verts);
 int FUN_0040bfd0(int vertCount, int width, GfxPointVertex *verts);
 void OrientationPosToWorld(const orientation_t *orient, const float *pos, float *out);
@@ -979,11 +979,11 @@ void CXYWnd::DrawClipPoints()
     (*FUN_0059c468)(color_011297c8, &color);
     int vertCount = 0;
     if (g_Clip1.m_bSet)
-        vertCount = R_Add3DPoint(verts, g_Clip1.m_ptClip, &color, 4, vertCount, 3);
+        vertCount = FUN_0040bde0(g_Clip1.m_ptClip, &color, 4, vertCount, 3, verts);
     if (g_Clip2.m_bSet)
-        vertCount = R_Add3DPoint(verts, g_Clip2.m_ptClip, &color, 4, vertCount, 3);
+        vertCount = FUN_0040bde0(g_Clip2.m_ptClip, &color, 4, vertCount, 3, verts);
     if (g_Clip3.m_bSet)
-        vertCount = R_Add3DPoint(verts, g_Clip3.m_ptClip, &color, 4, vertCount, 3);
+        vertCount = FUN_0040bde0(g_Clip3.m_ptClip, &color, 4, vertCount, 3, verts);
     vertCount = FUN_0040be30(vertCount, 4, verts);
 
     int nDim1 = (m_nViewType == YZ) ? 1 : 0;

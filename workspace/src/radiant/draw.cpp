@@ -11,17 +11,17 @@ struct orientation_t { float origin[3]; float axis[3][3]; };
 extern orientation_t g_editorOrientation;
 extern void OrientationPosToWorld(const orientation_t *orient, const float *pos, float *out);
 extern void (*R_AddCmd_Line3D)(int count, int width, const void *verts), (*R_AddCmd_Points3D)(int count, int width, const void *verts);
-
-
-
-
-
-
-
-
-
-
-
+int FUN_0040bde0(const float *pos, const void *color, int width, int vertCount, int maxVertCount, GfxPointVertex *verts)
+{
+    OrientationPosToWorld(&g_editorOrientation, pos, verts[vertCount].xyz);
+    *(unsigned int *)verts[vertCount].color = *(const unsigned int *)color;
+    if (++vertCount == maxVertCount)
+    {
+        R_AddCmd_Points3D(vertCount, width, verts);
+        vertCount = 0;
+    }
+    return vertCount;
+}
 int FUN_0040be30(int vertCount, int width, GfxPointVertex *verts)
 {
     if (vertCount) R_AddCmd_Points3D(vertCount, width, verts);
@@ -78,18 +78,6 @@ extern void (*FUN_0059c468)(const float *inColor, unsigned int *outColor);
 extern void (*FUN_0059c45c)(int count, int width, const GfxPointVertex *verts);
 int FUN_00429e20(const float *pt);
 
-int R_Add3DPoint(GfxPointVertex *verts, const float *point, const void *color, int width, int vertCount, int maxVertCount)
-{
-    OrientationPosToWorld(&g_editorOrientation, point, verts[vertCount].xyz);
-    *(unsigned int *)verts[vertCount].color = *(const unsigned int *)color;
-    vertCount++;
-    if (vertCount == maxVertCount)
-    {
-        R_AddCmd_Points3D(vertCount, width, verts);
-        vertCount = 0;
-    }
-    return vertCount;
-}
 
 // 0x0040bff0 (259 B): draw the event points that are not near another point
 void FUN_0040bff0()
@@ -105,7 +93,7 @@ void FUN_0040bff0()
     {
         if (FUN_00429e20(g_qeglobals.field_c074[i]) < 0)
         {
-            vertCount = R_Add3DPoint(verts, g_qeglobals.field_c074[i], &color, 6, vertCount, 0x552);
+            vertCount = FUN_0040bde0(g_qeglobals.field_c074[i], &color, 6, vertCount, 0x552, verts);
         }
     }
     FUN_0040be30(vertCount, 6, verts);
@@ -125,7 +113,7 @@ void FUN_0040c100()
     {
         if (FUN_00429e20(g_qeglobals.field_c074[i]) >= 0)
         {
-            vertCount = R_Add3DPoint(verts, g_qeglobals.field_c074[i], &color, 6, vertCount, 0x552);
+            vertCount = FUN_0040bde0(g_qeglobals.field_c074[i], &color, 6, vertCount, 0x552, verts);
         }
     }
     FUN_0040be30(vertCount, 6, verts);
@@ -155,7 +143,7 @@ void FUN_0040c210()
         vertCount = 0;
         for (i = 0; i < g_qeglobals.d_numpoints; i++)
         {
-            vertCount = R_Add3DPoint(verts, g_qeglobals.d_points[i], &color, 4, vertCount, 0x552);
+            vertCount = FUN_0040bde0(g_qeglobals.d_points[i], &color, 4, vertCount, 0x552, verts);
         }
         FUN_0040be30(vertCount, 4, verts);
     }
@@ -172,7 +160,7 @@ void FUN_0040c210()
             mid[0] = (a[0] + b[0]) * 0.5f;
             mid[1] = (a[1] + b[1]) * 0.5f;
             mid[2] = (a[2] + b[2]) * 0.5f;
-            vertCount = R_Add3DPoint(verts, mid, &color, 4, vertCount, 0x552);
+            vertCount = FUN_0040bde0(mid, &color, 4, vertCount, 0x552, verts);
         }
         FUN_0040be30(vertCount, 4, verts);
     }
