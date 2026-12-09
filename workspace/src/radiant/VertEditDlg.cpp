@@ -309,7 +309,7 @@ void CVertEditDlg::FUN_00446ab0()
     CColorDialog dlg(RGB(m_rgb.r, m_rgb.g, m_rgb.b), CC_FULLOPEN | CC_RGBINIT);
     if (dlg.DoModal() == IDOK)
     {
-        COLORREF color = dlg.GetColor();
+        COLORREF color = dlg.m_cc.rgbResult;
         m_rgb.r = GetRValue(color);
         m_rgb.g = GetGValue(color);
         m_rgb.b = GetBValue(color);

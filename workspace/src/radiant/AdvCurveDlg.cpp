@@ -392,7 +392,7 @@ void CAdvCurveEditDlg::OnHScroll(UINT code, UINT position, CScrollBar *bar)
     {
         if (g_curveControls[i].slider == window)
         {
-            int sliderPosition = (int)::SendMessageA(bar->m_hWnd, 0x400, 0, 0);
+            int sliderPosition = ((CSliderCtrl *)bar)->GetPos();
             g_curveControls[i].value = (float)sliderPosition * g_curveControls[i].step + g_curveControls[i].minimum;
             if (g_curveControls[i].value > g_curveControls[i].maximum)
                 g_curveControls[i].value = g_curveControls[i].maximum;
@@ -418,7 +418,7 @@ float FUN_00401bd0()
 
 float FUN_00401c20()
 {
-    return (float)pow(2.0, (double)(FUN_00401090(1426) - 8.0f));
+    return pow(2.0f, FUN_00401090(1426) - 8.0f);
 }
 
 void CAdvCurveEditDlg::FUN_00401c90(float value)
@@ -439,7 +439,7 @@ void CAdvCurveEditDlg::FUN_00401cd0(float value)
 
 bool CAdvCurveEditDlg::FUN_00401d30()
 {
-    if (control_0597.GetCheck() && !::IsWindowVisible(m_hWnd))
+    if (control_0597.GetCheck() && !IsWindowVisible())
         return false;
     if (FUN_00401d90() == 6)
         return false;
@@ -468,7 +468,7 @@ void CAdvCurveEditDlg::FUN_00401df0(int selected)
         if (control)
             control->SendMessage(BM_SETCHECK, selected == g_curveSelection[i].value, 0);
     }
-    ::InvalidateRect(m_hWnd, NULL, FALSE);
+    Invalidate(FALSE);
 }
 
 bool CAdvCurveEditDlg::FUN_00401e50()
@@ -580,8 +580,8 @@ void CAdvCurveEditDlg::FUN_004021a0()
     CColorDialog dialog(color, 0, NULL);
     if (dialog.DoModal() == IDOK)
     {
-        color = dialog.GetColor();
-        ::InvalidateRect(m_hWnd, NULL, FALSE);
+        color = dialog.m_cc.rgbResult;
+        Invalidate(FALSE);
     }
 }
 
@@ -590,16 +590,16 @@ void CAdvCurveEditDlg::FUN_00402240()
     CColorDialog dialog(RGB(alpha, alpha, alpha), 0, NULL);
     if (dialog.DoModal() == IDOK)
     {
-        COLORREF value = dialog.GetColor();
+        COLORREF value = dialog.m_cc.rgbResult;
         alpha = (BYTE)((GetRValue(value) + GetGValue(value) + GetBValue(value)) / 3);
-        ::InvalidateRect(m_hWnd, NULL, FALSE);
+        Invalidate(FALSE);
     }
 }
 
 void CAdvCurveEditDlg::FUN_00402300(COLORREF value)
 {
     color = value;
-    ::InvalidateRect(m_hWnd, NULL, FALSE);
+    Invalidate(FALSE);
 }
 
 COLORREF CAdvCurveEditDlg::FUN_00402320()
@@ -610,7 +610,7 @@ COLORREF CAdvCurveEditDlg::FUN_00402320()
 void CAdvCurveEditDlg::FUN_00402330(BYTE value)
 {
     alpha = value;
-    ::InvalidateRect(m_hWnd, NULL, FALSE);
+    Invalidate(FALSE);
 }
 
 BYTE CAdvCurveEditDlg::FUN_00402350()
@@ -651,10 +651,3 @@ void CAdvCurveEditDlg::OnDrawItem(int id, LPDRAWITEMSTRUCT item)
 }
 
 CAdvCurveEditDlg g_curveDialog(NULL);
-
-// Empty retail helper at 0x004025a0: one-byte RET verified with MSVC 7.1.
-extern "C" void FUN_004025a0() {}
-
-// Three-byte x86 ret 4 stubs, with provisional entry-point names.
-extern "C" void __stdcall FUN_004024f0(int unused) { (void)unused; }
-extern "C" void __stdcall FUN_00402850(int unused) { (void)unused; }

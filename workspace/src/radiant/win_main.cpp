@@ -347,7 +347,7 @@ BOOL DoColor(int iIndex) {
      int b = (int)(DAT_01129708[iIndex][2] * 255);
      CMyColorDialog dlg(RGB(r, g, b), CC_FULLOPEN | CC_RGBINIT);
      if (dlg.DoModal() != IDOK) return FALSE;
-     COLORREF clr = dlg.GetColor();
+     COLORREF clr = dlg.m_cc.rgbResult;
      DAT_01129708[iIndex][0] = GetRValue(clr) * (1.0f / 255.0f);
      DAT_01129708[iIndex][1] = GetGValue(clr) * (1.0f / 255.0f);
      DAT_01129708[iIndex][2] = GetBValue(clr) * (1.0f / 255.0f);
