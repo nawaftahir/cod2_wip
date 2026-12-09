@@ -5855,9 +5855,9 @@ bool FUN_00436dc0(const float *origin, const float *dir, patch_t *pm, float *dis
     assertText(pm, "pm");
     assertText(pm->def, "pm->def");
     mesh = (mesh_t *)pm->def->cache_3824;
-    bestRow = 0;
     if (!mesh)
         return false;
+    bestRow = 0;
     bestCol = 0;
     for (j = 0; j < mesh->height - 1; j++)
     {
@@ -5875,8 +5875,8 @@ bool FUN_00436dc0(const float *origin, const float *dir, patch_t *pm, float *dis
             {
                 b = &mesh->verts[idx];
                 c = &mesh->verts[idx + 1];
-                a = &mesh->verts[idx + mesh->width];
                 d = &mesh->verts[idx + mesh->width + 1];
+                a = &mesh->verts[idx + mesh->width];
             }
             if ((FUN_00436bc0(origin, dir, a->xyz, b->xyz, c->xyz, 0, &t, &u, &v)
                  || FUN_00436bc0(origin, dir, a->xyz, c->xyz, b->xyz, 0, &t, &v, &u))
