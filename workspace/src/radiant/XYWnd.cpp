@@ -41,6 +41,7 @@ struct qeglobals_t
     HWND d_hwndMain;
     unsigned char pad1[0x10];
     HWND d_hwndXY;
+    unsigned char pad2[0x6cb1c]; unsigned int d_exclude; int pad3; unsigned int d_exclude2;
 };
 extern qeglobals_t g_qeglobals;
 extern int g_nUpdateBits;
@@ -2491,8 +2492,8 @@ bool FUN_0044f5d0(brush_t *b)
     return FUN_0044f630(b->def);
 }
 
-extern unsigned int g_filterFlags;
-extern unsigned int g_filterFlags2;
+
+
 extern entityInst_t *g_pWorldEntity;
 bool FUN_00465d80(entity_t *e, const char *key);
 extern int DAT_01128d90;
@@ -2525,7 +2526,7 @@ bool FUN_0044f630(brushdef_t *b)
         return true;
     const char *name = b->faces[0].shader->name;
     int i;
-    if (g_filterFlags & 0x2000)
+    if (g_qeglobals.d_exclude & 0x2000)
     {
         for (i = 0; i < b->numFaces; i++)
         {
@@ -2535,7 +2536,7 @@ bool FUN_0044f630(brushdef_t *b)
         if (i == b->numFaces)
             return true;
     }
-    if (g_filterFlags & 0x8000000)
+    if (g_qeglobals.d_exclude & 0x8000000)
     {
         bool all = true;
         for (i = 0; i < b->numFaces; i++)
@@ -2549,7 +2550,7 @@ bool FUN_0044f630(brushdef_t *b)
         if (all)
             return true;
     }
-    if (g_filterFlags & 0x80000000)
+    if (g_qeglobals.d_exclude & 0x80000000)
     {
         bool all = true;
         for (i = 0; i < b->numFaces; i++)
@@ -2563,7 +2564,7 @@ bool FUN_0044f630(brushdef_t *b)
         if (all)
             return true;
     }
-    if (g_filterFlags2 & 0x200)
+    if (g_qeglobals.d_exclude2 & 0x200)
     {
         for (i = 0; i < b->numFaces; i++)
         {
@@ -2577,7 +2578,7 @@ bool FUN_0044f630(brushdef_t *b)
         if (FUN_00465e10(b->owner, "targetname", "trigger_landmark"))
             return true;
     }
-    if (g_filterFlags2 & 0x800)
+    if (g_qeglobals.d_exclude2 & 0x800)
     {
         for (i = 0; i < b->numFaces; i++)
         {
@@ -2589,7 +2590,7 @@ bool FUN_0044f630(brushdef_t *b)
         if (FUN_00465e10(b->owner, "targetname", "escortchain"))
             return true;
     }
-    if (g_filterFlags2 & 0x1000)
+    if (g_qeglobals.d_exclude2 & 0x1000)
     {
         for (i = 0; i < b->numFaces; i++)
         {
@@ -2599,7 +2600,7 @@ bool FUN_0044f630(brushdef_t *b)
         if (i == b->numFaces)
             return true;
     }
-    if (g_filterFlags2 & 0x2000)
+    if (g_qeglobals.d_exclude2 & 0x2000)
     {
         for (i = 0; i < b->numFaces; i++)
         {
@@ -2613,7 +2614,7 @@ bool FUN_0044f630(brushdef_t *b)
         if (FUN_00465e10(b->owner, "targetname", "flood_spawner"))
             return true;
     }
-    if (g_filterFlags2 & 0x4000)
+    if (g_qeglobals.d_exclude2 & 0x4000)
     {
         for (i = 0; i < b->numFaces; i++)
         {
@@ -2625,7 +2626,7 @@ bool FUN_0044f630(brushdef_t *b)
         if (FUN_00465e10(b->owner, "targetname", "friendly_spawn"))
             return true;
     }
-    if (g_filterFlags2 & 0x8000)
+    if (g_qeglobals.d_exclude2 & 0x8000)
     {
         for (i = 0; i < b->numFaces; i++)
         {
@@ -2637,7 +2638,7 @@ bool FUN_0044f630(brushdef_t *b)
         if (FUN_00465e10(b->owner, "classname", "trigger_friendlychain"))
             return true;
     }
-    if (g_filterFlags2 & 0x10000)
+    if (g_qeglobals.d_exclude2 & 0x10000)
     {
         for (i = 0; i < b->numFaces; i++)
         {
@@ -2651,17 +2652,17 @@ bool FUN_0044f630(brushdef_t *b)
         if (FUN_00465e10(b->owner, "targetname", "ambient_volume"))
             return true;
     }
-    if (g_filterFlags & 0x1000)
+    if (g_qeglobals.d_exclude & 0x1000)
     {
         if (strstr(name, "hint") || strstr(name, "skip"))
             return true;
     }
-    if (g_filterFlags2 & 0x100)
+    if (g_qeglobals.d_exclude2 & 0x100)
     {
         if (strstr(name, "goal_volume"))
             return true;
     }
-    if (g_filterFlags2 & 8)
+    if (g_qeglobals.d_exclude2 & 8)
     {
         for (int i = 0; i < b->numFaces; i++)
         {
@@ -2671,7 +2672,7 @@ bool FUN_0044f630(brushdef_t *b)
         if (strstr(name, "decal"))
             return true;
     }
-    if (g_filterFlags2 & 0x400)
+    if (g_qeglobals.d_exclude2 & 0x400)
     {
         for (int i = 0; i < b->numFaces; i++)
         {
@@ -2682,12 +2683,12 @@ bool FUN_0044f630(brushdef_t *b)
         }
         return true;
     }
-    if (g_filterFlags & 0x20)
+    if (g_qeglobals.d_exclude & 0x20)
     {
         if (strstr(name, "clip"))
             return true;
     }
-    if (g_filterFlags & 8)
+    if (g_qeglobals.d_exclude & 8)
     {
         for (int i = 0; i < b->numFaces; i++)
         {
@@ -2697,22 +2698,22 @@ bool FUN_0044f630(brushdef_t *b)
                 return true;
         }
     }
-    if (g_filterFlags & 0x40)
+    if (g_qeglobals.d_exclude & 0x40)
     {
         if ((b->faces[0].contents & 0x8002084) == 0x8000000)
             return true;
     }
-    if (g_filterFlags & 0x2000000)
+    if (g_qeglobals.d_exclude & 0x2000000)
     {
         if (b->faces[0].contents & 0x2080)
             return true;
     }
-    if (g_filterFlags2 & 0x10)
+    if (g_qeglobals.d_exclude2 & 0x10)
     {
         if ((b->faces[0].contents & 0x8000004) == 0x8000004)
             return true;
     }
-    if (g_filterFlags & 0x20000000)
+    if (g_qeglobals.d_exclude & 0x20000000)
     {
         if (b->owner == g_pWorldEntity->def || !strncmp(b->owner->eclass->name, "func_group", 10))
         {
@@ -2720,38 +2721,38 @@ bool FUN_0044f630(brushdef_t *b)
                 return true;
         }
     }
-    if (g_filterFlags & 0x80)
+    if (g_qeglobals.d_exclude & 0x80)
     {
         if (b->patch && b->patch->type != 0x40)
             return true;
     }
-    if (g_filterFlags & 0x8000)
+    if (g_qeglobals.d_exclude & 0x8000)
     {
         if (b->patch && b->patch->type == 0x40)
             return true;
     }
-    if (g_filterFlags & 0x10000000)
+    if (g_qeglobals.d_exclude & 0x10000000)
     {
         if (b->faces[0].shader->flags20 & 0x20000000)
             return true;
     }
-    if (g_filterFlags2 & 2)
+    if (g_qeglobals.d_exclude2 & 2)
     {
         if (b->FUN_0044f560(0x80000000))
             return true;
     }
     if (b->owner == g_pWorldEntity->def || !strcmp(b->owner->eclass->name, "func_group"))
     {
-        if ((g_filterFlags & 0x10) && !(b->faces[0].contents & 0x8000000) && !b->patch && !strstr(name, "portal"))
+        if ((g_qeglobals.d_exclude & 0x10) && !(b->faces[0].contents & 0x8000000) && !b->patch && !strstr(name, "portal"))
             return true;
         return false;
     }
-    if (g_filterFlags & 2)
+    if (g_qeglobals.d_exclude & 2)
     {
         if (strcmp(b->owner->eclass->name, "func_group") && strcmp(b->owner->eclass->name, "light"))
             return true;
     }
-    if (g_filterFlags & 0x40000000)
+    if (g_qeglobals.d_exclude & 0x40000000)
     {
         if (strcmp(b->owner->eclass->name, "func_group") && strcmp(b->owner->eclass->name, "misc_model") && strcmp(b->owner->eclass->name, "misc_prefab"))
         {
@@ -2759,52 +2760,52 @@ bool FUN_0044f630(brushdef_t *b)
                 return true;
         }
     }
-    if (g_filterFlags & 0x10000)
+    if (g_qeglobals.d_exclude & 0x10000)
     {
         if (!strncmp(b->owner->eclass->name, "ammo", 4) || !strncmp(b->owner->eclass->name, "item", 4))
             return true;
     }
-    if (g_filterFlags & 0x40000)
+    if (g_qeglobals.d_exclude & 0x40000)
     {
         if (!strncmp(b->owner->eclass->name, "info", 4))
             return true;
     }
-    if (g_filterFlags & 0x80000)
+    if (g_qeglobals.d_exclude & 0x80000)
     {
         if (!strcmp(b->owner->eclass->name, "misc_model"))
             return true;
     }
-    if (g_filterFlags & 0x100000)
+    if (g_qeglobals.d_exclude & 0x100000)
     {
         if (!strncmp(b->owner->eclass->name, "weapon", 6))
             return true;
     }
-    if (g_filterFlags & 0x200000)
+    if (g_qeglobals.d_exclude & 0x200000)
     {
         if (!strncmp(b->owner->eclass->name, "func", 4))
             return true;
     }
-    if (g_filterFlags & 0x800000)
+    if (g_qeglobals.d_exclude & 0x800000)
     {
         if (!strncmp(b->owner->eclass->name, "trigger", 7))
             return true;
     }
-    if (g_filterFlags & 0x20000)
+    if (g_qeglobals.d_exclude & 0x20000)
     {
         if (!strncmp(b->owner->eclass->name, "ai", 2) || !strncmp(b->owner->eclass->name, "actor", 5))
             return true;
     }
-    if (g_filterFlags & 0x1000000)
+    if (g_qeglobals.d_exclude & 0x1000000)
     {
         if (!strncmp(b->owner->eclass->name, "misc", 4))
             return true;
     }
-    if (g_filterFlags2 & 4)
+    if (g_qeglobals.d_exclude2 & 4)
     {
         if ((b->owner->eclass->flags & 0x20) && strcmp(b->owner->eclass->name, "node_pathnode"))
             return true;
     }
-    if (g_filterFlags2 & 1)
+    if (g_qeglobals.d_exclude2 & 1)
     {
         if (!strcmp(b->owner->eclass->name, "node_pathnode"))
             return true;
@@ -2840,12 +2841,12 @@ bool FUN_0044f630(brushdef_t *b)
             tok = strtok(NULL, ",;");
         }
     }
-    if (g_filterFlags & 1)
+    if (g_qeglobals.d_exclude & 1)
     {
         if (!strncmp(b->owner->eclass->name, "light", 5))
             return b->owner->eclass->flags & 1;
     }
-    if (g_filterFlags & 4)
+    if (g_qeglobals.d_exclude & 4)
         return (b->owner->eclass->flags & 4) ? true : false;
     return false;
 }
