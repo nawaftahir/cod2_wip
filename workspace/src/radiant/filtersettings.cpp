@@ -2,7 +2,7 @@
 #include "stdafx.h"
 #include "../universal/assertive.h"
 
-struct qeglobals_t { unsigned char pad0[0x6cb74]; int d_exclude; unsigned d_exclude2; };
+struct qeglobals_t { unsigned char pad0[0x6cb74]; int d_exclude; int pad1; unsigned d_exclude2; };
 extern qeglobals_t g_qeglobals;
 
 extern CString DAT_012345c4;
