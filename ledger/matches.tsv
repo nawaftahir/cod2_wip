@@ -157,12 +157,12 @@ addr	size	source	symbol	name	tag
 0x00407d70	4	src/radiant/CamWnd.cpp	?Camera@CCamWnd@@QAEAAUCameraState@@XZ	CCamWnd::Camera	SUPPORTED
 0x00407d80	7	src/radiant/CamWnd.cpp	?GetCamera@CMainFrame@@QAEPAVCCamWnd@@XZ	CMainFrame::GetCamera	SUPPORTED
 0x00407dd0	38	src/radiant/CamWnd.cpp	?VectorMA@@YAXQBMM0QAM@Z	VectorMA	SUPPORTED
-0x00407e60	5	src/radiant/CamWnd.cpp	?OnClose@CCamWnd@@IAEXXZ	CCamWnd::OnClose	SUPPORTED
+0x00407e60	5	src/radiant/CamWnd.cpp	?OnClose@CWnd@@IAEXXZ	CWnd::OnClose	SUPPORTED
 0x00407e70	12	src/radiant/CamWnd.cpp	?EndPaint@CWnd@@QAEXPAUtagPAINTSTRUCT@@@Z	CWnd::EndPaint	SUPPORTED
-0x00407e80	7	src/radiant/CamWnd.cpp	?FUN_00407e80@@YAHPAD@Z	FUN_00407e80	UNNAMED
+0x00407e80	7	src/radiant/CamWnd.cpp	?GetViewType@CXYWnd@@QAEHXZ	CXYWnd::GetViewType	SUPPORTED
 0x00407e90	4	src/radiant/CamWnd.cpp	?FUN_00407e90@@YADPAD@Z	FUN_00407e90	UNNAMED
 0x00407ea0	18	src/radiant/CamWnd.cpp	?BeginPaint@CWnd@@QAEPAVCDC@@PAUtagPAINTSTRUCT@@@Z	CWnd::BeginPaint	SUPPORTED
-0x00407ec0	36	src/radiant/CamWnd.cpp	?FUN_00407ec0@@YGXPAVCMainFrame@@I_NII@Z	FUN_00407ec0	UNNAMED
+0x00407ec0	36	src/radiant/CamWnd.cpp	?HandleKey@CMainFrame@@QAEXIII_N@Z	CMainFrame::HandleKey	SUPPORTED
 0x00407f40	17	src/radiant/CamWnd.cpp	?VectorCopy@@YAXQBMQAM@Z	?VectorCopy@@YAXQBMQAM@Z	SUPPORTED
 0x00407f60	30	src/radiant/CamWnd.cpp	?VectorScale@@YAXQBMMQAM@Z	VectorScale	SUPPORTED
 0x00407f80	29	src/radiant/CapDialog.cpp	??0CCapDialog@@QAE@PAVCWnd@@@Z	CCapDialog::CCapDialog	SUPPORTED
@@ -541,7 +541,7 @@ addr	size	source	symbol	name	tag
 0x00413210	50	src/radiant/MainFrm.cpp	?FUN_00413210@@YAXPAUHWND__@@PBD@Z	FUN_00413210	UNNAMED
 0x00413250	1336	src/radiant/MainFrm.cpp	?OnDestroy@CMainFrame@@QAEXXZ	CMainFrame::OnDestroy	SUPPORTED
 0x00413790	56	src/radiant/MainFrm.cpp	?OnClose@CMainFrame@@QAEXXZ	CMainFrame::OnClose	SUPPORTED
-0x004137d0	228	src/radiant/MainFrm.cpp	?FUN_004137d0@@YGXPAVCMainFrame@@I@Z	FUN_004137d0	UNNAMED
+0x004137d0	228	src/radiant/MainFrm.cpp	?OnKeyUp@CMainFrame@@QAEXIII@Z	CMainFrame::OnKeyUp	SUPPORTED
 0x004138c0	37	src/radiant/MainFrm.cpp	?FUN_004138c0@@YA_NH@Z	FUN_004138c0	UNNAMED
 0x004138f0	9	src/radiant/MainFrm.cpp	?OnSysKeyDown@CMainFrame@@QAEXIII@Z	CMainFrame::OnSysKeyDown	SUPPORTED
 0x00413900	221	src/radiant/MainFrm.cpp	?OnKeyDown@CMainFrame@@QAEXIII@Z	CMainFrame::OnKeyDown	SUPPORTED

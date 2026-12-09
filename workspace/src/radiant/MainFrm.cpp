@@ -1173,7 +1173,7 @@ void CMainFrame::OnClose()
 }
 
 // Q3Radiant CMainFrame::OnKeyUp: runs the command bound to a released key
-void __stdcall FUN_004137d0(CMainFrame *self, UINT nChar)
+void CMainFrame::OnKeyUp(UINT nChar, UINT nRepCnt, UINT nFlags)
 {
   for (int i = 0; i < g_nCommandCount; i++)
   {
@@ -1206,7 +1206,7 @@ void __stdcall FUN_004137d0(CMainFrame *self, UINT nChar)
         }
         if (bGo)
         {
-          ::SendMessage(self->m_hWnd, WM_COMMAND, g_Commands[i].m_nCommand, 0);
+          ::SendMessage(m_hWnd, WM_COMMAND, g_Commands[i].m_nCommand, 0);
           break;
         }
       }

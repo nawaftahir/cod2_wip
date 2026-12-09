@@ -22,6 +22,14 @@ public:
   afx_msg void OnClose();
   afx_msg void OnTimer(UINT nIDEvent);
   afx_msg void OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags);
+  afx_msg void OnKeyUp(UINT nChar, UINT nRepCnt, UINT nFlags);
+  void HandleKey(UINT nChar, UINT nRepCnt, UINT nFlags, bool bDown = true)
+  {
+    if (bDown)
+      OnKeyDown(nChar, nRepCnt, nFlags);
+    else
+      OnKeyUp(nChar, nRepCnt, nFlags);
+  };
   afx_msg void OnSysKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags);
   afx_msg void OnDestroy();
   afx_msg void OnSizing(UINT nSide, LPRECT pRect);

@@ -120,7 +120,6 @@ extern float color_01129748[4];
 
 
 class CXYWnd;
-void __stdcall FUN_004137d0(CMainFrame *self, UINT nChar);
 struct orientation_t { float origin[3]; float axis[3][3]; };
 extern orientation_t g_editorOrientation;
 void OrientationPosToLocal(const orientation_t *orient, const float *pos, float *out);
@@ -248,7 +247,7 @@ BOOL CCamWnd::PreCreateWindow(CREATESTRUCT &create)
 
 void CCamWnd::OnKeyDown(UINT key, UINT repeat, UINT flags)
 {
-    g_pParentWnd->OnKeyDown(key, repeat, flags);
+    g_pParentWnd->HandleKey(key, repeat, flags);
 }
 
 void __stdcall FUN_00406610(CCamWnd *camera);
@@ -263,7 +262,7 @@ void CCamWnd::OnPaint()
         if (DAT_0109fe5e && byte_0123353c && byte_01233558)
         {
             int state;
-            if (g_pParentWnd->m_pActiveXY->m_nViewType == 1)
+            if (g_pParentWnd->m_pActiveXY->GetViewType() == 1)
                 state = !byte_0109fe5c;
             else
                 state = byte_0109fe5c;
@@ -289,7 +288,7 @@ void CCamWnd::SetXYFriend(CXYWnd *window)
 
 void CCamWnd::OnClose()
 {
-    Default();
+    CWnd::OnClose();
 }
 
 // Retail 0x004032a0: camera mouse movement and last-cursor tracking.
@@ -1671,7 +1670,7 @@ extern "C" void FUN_00407550() {}
 
 void CCamWnd::OnKeyUp(UINT key, UINT repeat, UINT flags)
 {
-    FUN_004137d0(g_pParentWnd, key);
+    g_pParentWnd->HandleKey(key, repeat, flags, false);
 }
 
 BOOL CCamWnd::OnMouseWheel(UINT flags, short delta, CPoint point)
@@ -1706,16 +1705,7 @@ extern "C" int FUN_00407ba0() { return 3; }
 
 // 0x00407d70
 
-// 0x00407e80, 0x00407e90
-int FUN_00407e80(char *p) { return *(int *)(p + 0xf4); }
+// 0x00407e90
 char FUN_00407e90(char *p) { return p[0x18]; }
 
-// 0x00407ec0
-void __stdcall FUN_00407ec0(CMainFrame *frame, UINT key, bool down, UINT repeat, UINT flags)
-{
-    if (down)
-        frame->OnKeyDown(key, repeat, flags);
-    else
-        FUN_004137d0(frame, key);
-}
 

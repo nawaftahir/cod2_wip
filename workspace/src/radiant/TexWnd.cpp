@@ -1152,7 +1152,6 @@ void FUN_004426e0(void)
 
 // Layout projection of the main frame: +0x7a0 is the window layout style (retail load at 0x442dbf);
 // the three methods are CMainFrame functions called through g_pParentWnd.
-void __stdcall FUN_004137d0(CMainFrame *self, UINT nChar);
 struct CTexWndMainProjection {
     unsigned char inheritedAndFrameFields[0x7a0];
     int m_nCurrentStyle;
@@ -1372,7 +1371,7 @@ void CTexWnd::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags)
 // 0x00442f50 (23 B)
 void CTexWnd::OnKeyUp(UINT nChar, UINT nRepCnt, UINT nFlags)
 {
-    FUN_004137d0(g_pParentWnd, nChar);
+    g_pParentWnd->HandleKey(nChar, nRepCnt, nFlags, false);
 }
 
 extern int g_hunkTempSyncEnabled;

@@ -70,7 +70,6 @@ void FUN_00459210(brush_t *b, brush_t *list);
 void Drag_MouseUp(int buttons);
 
 // The three CMainFrame methods called through g_pParentWnd (same projection as TexWnd.cpp).
-void __stdcall FUN_004137d0(CMainFrame *self, UINT nChar);
 extern CMainFrame *g_pParentWnd;
 
 // Q3Radiant CClipPoint: one placed point of the clip, point or path tools.
@@ -3990,7 +3989,7 @@ void CXYWnd::OnTimer(UINT nIDEvent)
 
 void CXYWnd::OnKeyUp(UINT nChar, UINT nRepCnt, UINT nFlags)
 {
-    FUN_004137d0(g_pParentWnd, nChar);
+    g_pParentWnd->HandleKey(nChar, nRepCnt, nFlags, false);
 }
 
 void CXYWnd::OnNcCalcSize(BOOL bCalcValidRects, NCCALCSIZE_PARAMS *lpncsp)

@@ -46,7 +46,6 @@ struct qeglobals_t
 
 
 
-void __stdcall FUN_004137d0(CMainFrame *self, UINT nChar);
 
 extern z_t z;
 extern qeglobals_t g_qeglobals;
@@ -262,7 +261,7 @@ BOOL CZWnd::PreCreateWindow(CREATESTRUCT& cs)
 
 void CZWnd::OnKeyUp(UINT nChar, UINT nRepCnt, UINT nFlags)
 {
-	FUN_004137d0(g_pParentWnd, nChar);
+	g_pParentWnd->HandleKey(nChar, nRepCnt, nFlags, false);
 }
 
 BOOL CZWnd::OnMouseWheel(UINT nFlags, short zDelta, CPoint pt)
