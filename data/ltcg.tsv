@@ -121,7 +121,6 @@ addr	regs	tu	caller_tus	cross_file
 0x00427290	eax	radiant/Pmesh.cpp	radiant/Pmesh.cpp	
 0x00427410	eax	radiant/Pmesh.cpp	radiant/Pmesh.cpp	
 0x00427540	edi	radiant/Pmesh.cpp	radiant/Pmesh.cpp	
-0x00428e70	eax	radiant/Pmesh.cpp		
 0x00429a00	ebx	radiant/Pmesh.cpp	radiant/Pmesh.cpp	
 0x0042a3a0	eax	radiant/Pmesh.cpp	radiant/Pmesh.cpp	
 0x0042a3f0	eax	radiant/Pmesh.cpp	radiant/Pmesh.cpp	

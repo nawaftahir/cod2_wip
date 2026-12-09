@@ -2590,7 +2590,7 @@ addr	size	lib	member	symbol
 0x004f972d	82	nafxcw.lib	INTEL\$NW\map_so.obj	?RemoveAll@CMapStringToOb@@QAEXXZ
 0x004f977f	11	nafxcw.lib	INTEL\$NW\map_sp.obj	??1CMapStringToPtr@@UAE@XZ
 0x004f9819	28	nafxcw.lib	INTEL\$NW\except.obj	??_GCMemoryException@@UAEPAXI@Z
-0x004f9835	123	nafxcw.lib	INTEL\$NW\map_so.obj	?GetNextAssoc@CMapStringToOb@@QBEXAAPAU__POSITION@@AAV?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@AAPAVCObject@@@Z
+0x004f9835	123	nafxcw.lib	INTEL\$NW\map_sp.obj	?GetNextAssoc@CMapStringToPtr@@QBEXAAPAU__POSITION@@AAV?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@AAPAX@Z
 0x004f98b0	103	nafxcw.lib	INTEL\$NW\map_sp.obj	??ACMapStringToPtr@@QAEAAPAXPBD@Z
 0x004f9917	33	nafxcw.lib	INTEL\$NW\map_so.obj	?HashKey@CMapStringToOb@@QBEIPBD@Z
 0x004f9938	76	nafxcw.lib	INTEL\$NW\map_pp.obj	?InitHashTable@CMapPtrToPtr@@QAEXIH@Z
@@ -2598,14 +2598,14 @@ addr	size	lib	member	symbol
 0x004f99a8	36	nafxcw.lib	INTEL\$NW\map_ss.obj	?PGetFirstAssoc@CMapStringToString@@QBEPBUCPair@1@XZ
 0x004f99cc	67	nafxcw.lib	INTEL\$NW\map_ss.obj	?PGetNextAssoc@CMapStringToString@@QBEPBUCPair@1@PBU21@@Z
 0x004f9a0f	67	nafxcw.lib	INTEL\$NW\map_ss.obj	?PGetNextAssoc@CMapStringToString@@QBEPBUCPair@1@PBU21@@Z
-0x004f9a52	46	nafxcw.lib	INTEL\$NW\map_pp.obj	??0CMapPtrToPtr@@QAE@H@Z
+0x004f9a52	46	nafxcw.lib	INTEL\$NW\map_ss.obj	??0CMapStringToString@@QAE@H@Z
 0x004f9a80	83	nafxcw.lib	INTEL\$NW\map_ss.obj	?GetAssocAt@CMapStringToString@@IBEPAVCAssoc@1@PBDAAI1@Z
 0x004f9ad3	24	nafxcw.lib	INTEL\$NW\map_ss.obj	?PLookup@CMapStringToString@@QBEPBUCPair@1@PBD@Z
 0x004f9aeb	24	nafxcw.lib	INTEL\$NW\map_ss.obj	?PLookup@CMapStringToString@@QBEPBUCPair@1@PBD@Z
 0x004f9b03	38	nafxcw.lib	INTEL\$NW\map_ss.obj	?LookupKey@CMapStringToString@@QBEHPBDAAPBD@Z
 0x004f9b2e	28	nafxcw.lib	INTEL\$NW\except.obj	??_GCMemoryException@@UAEPAXI@Z
 0x004f9b4a	82	nafxcw.lib	INTEL\$NW\map_ss.obj	?RemoveAll@CMapStringToString@@QAEXXZ
-0x004f9b9c	11	nafxcw.lib	INTEL\$NW\list_o.obj	??1CObList@@UAE@XZ
+0x004f9b9c	11	nafxcw.lib	INTEL\$NW\map_ss.obj	??1CMapStringToString@@UAE@XZ
 0x004f9ba7	41	nafxcw.lib	INTEL\$NW\map_ss.obj	?FreeAssoc@CMapStringToString@@IAEXPAVCAssoc@1@@Z
 0x004f9bd0	43	nafxcw.lib	INTEL\$NW\map_ss.obj	?Lookup@CMapStringToString@@QBEHPBDAAV?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@@Z
 0x004f9bfb	99	nafxcw.lib	INTEL\$NW\map_ss.obj	?RemoveKey@CMapStringToString@@QAEHPBD@Z
@@ -3128,7 +3128,7 @@ addr	size	lib	member	symbol
 0x00505105	64	nafxcw.lib	INTEL\$NW\wingdi.obj	?SelectClipRgn@CDC@@QAEHPAVCRgn@@@Z
 0x00505145	76	nafxcw.lib	INTEL\$NW\wingdi.obj	?SetViewportOrg@CDC@@UAE?AVCPoint@@HH@Z
 0x00505191	60	nafxcw.lib	INTEL\$NW\wingdi.obj	?ScreenToClient@CWnd@@QBEXPAUtagRECT@@@Z
-0x005051cd	60	nafxcw.lib	INTEL\$NW\wingdi.obj	?ScreenToClient@CWnd@@QBEXPAUtagRECT@@@Z
+0x005051cd	60	nafxcw.lib	INTEL\$NW\wingdi.obj	?ClientToScreen@CWnd@@QBEXPAUtagRECT@@@Z
 0x00505209	88	nafxcw.lib	INTEL\$NW\wingdi.obj	?ArcTo@CDC@@QAEHHHHHHHHH@Z
 0x00505261	73	nafxcw.lib	INTEL\$NW\wingdi.obj	?PolyDraw@CDC@@QAEHPBUtagPOINT@@PBEH@Z
 0x005052aa	70	nafxcw.lib	INTEL\$NW\wingdi.obj	?PolylineTo@CDC@@QAEHPBUtagPOINT@@H@Z

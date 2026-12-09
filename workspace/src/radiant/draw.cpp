@@ -1,4 +1,6 @@
 #include <windows.h>
+#include "../universal/splines/q_shared.h"
+#include "../universal/splines/splines.h"
 #include "../universal/assertive.h"
 #include "refexport.h"
 
@@ -9,8 +11,6 @@ struct orientation_t { float origin[3]; float axis[3][3]; };
 extern orientation_t g_editorOrientation;
 extern void OrientationPosToWorld(const orientation_t *orient, const float *pos, float *out);
 extern void (*R_AddCmd_Line3D)(int count, int width, const void *verts), (*R_AddCmd_Points3D)(int count, int width, const void *verts);
-
-
 
 
 
@@ -133,8 +133,8 @@ void FUN_0040c100()
 
 extern const float DAT_0053dc74[4];
 extern const float DAT_0053dc94[4];
-extern void *DAT_00597154;
-void FUN_0040c620(void *wnd, bool enable);
+extern idCameraDef *DAT_00597154;
+
 void ConnectEntitiesByTargetname();
 void ConnectEntitiesByScriptLinkName();
 void FUN_00493390();
@@ -144,15 +144,16 @@ void Pointfile_Draw();
 void FUN_0040c210()
 {
     GfxPointVertex verts[0x552];
-    unsigned int color;
     int vertCount;
+    int i;
+    unsigned int color;
 
     FUN_0040c100();
     if (g_qeglobals.d_select_mode == 1 || g_qeglobals.d_select_mode == 0x10 || g_qeglobals.d_select_mode == 0x11)
     {
         (*FUN_0059c468)(DAT_0053dc74, &color);
         vertCount = 0;
-        for (int i = 0; i < g_qeglobals.d_numpoints; i++)
+        for (i = 0; i < g_qeglobals.d_numpoints; i++)
         {
             vertCount = R_Add3DPoint(verts, g_qeglobals.d_points[i], &color, 4, vertCount, 0x552);
         }
@@ -162,19 +163,20 @@ void FUN_0040c210()
     {
         (*FUN_0059c468)(DAT_0053dc94, &color);
         vertCount = 0;
-        for (int i = 0; i < g_qeglobals.d_numedges; i++)
+        for (i = 0; i < g_qeglobals.d_numedges; i++)
         {
             float mid[3];
-            const float *a = g_qeglobals.d_points[g_qeglobals.d_edges[i].from];
-            const float *b = g_qeglobals.d_points[g_qeglobals.d_edges[i].to];
-            mid[0] = (b[0] + a[0]) * 0.5f;
-            mid[1] = (b[1] + a[1]) * 0.5f;
-            mid[2] = (b[2] + a[2]) * 0.5f;
+            const float *b = NULL;
+            const float *a = g_qeglobals.d_points[g_qeglobals.d_edges[i].to];
+            b = g_qeglobals.d_points[g_qeglobals.d_edges[i].from];
+            mid[0] = (a[0] + b[0]) * 0.5f;
+            mid[1] = (a[1] + b[1]) * 0.5f;
+            mid[2] = (a[2] + b[2]) * 0.5f;
             vertCount = R_Add3DPoint(verts, mid, &color, 4, vertCount, 0x552);
         }
         FUN_0040be30(vertCount, 4, verts);
     }
-    FUN_0040c620(DAT_00597154, g_qeglobals.d_select_mode == 9 || g_qeglobals.d_select_mode == 8);
+    DAT_00597154->draw(static_cast<qboolean>(g_qeglobals.d_select_mode == 9 || g_qeglobals.d_select_mode == 8));
     ConnectEntitiesByTargetname();
     ConnectEntitiesByScriptLinkName();
     FUN_00493390();

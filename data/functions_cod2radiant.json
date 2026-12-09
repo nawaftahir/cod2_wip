@@ -1005,7 +1005,7 @@
   {
    "name": "FUN_00406610",
    "addr": "0x00406610",
-   "size": 3803,
+   "size": 3808,
    "thunk": false
   },
   {
@@ -2001,7 +2001,7 @@
   {
    "name": "FUN_0040a530",
    "addr": "0x0040a530",
-   "size": 508,
+   "size": 532,
    "thunk": false
   },
   {
@@ -2049,7 +2049,13 @@
   {
    "name": "FUN_0040aa10",
    "addr": "0x0040aa10",
-   "size": 85,
+   "size": 48,
+   "thunk": false
+  },
+  {
+   "name": "FUN_0040aa40",
+   "addr": "0x0040aa40",
+   "size": 37,
    "thunk": false
   },
   {
@@ -4179,7 +4185,13 @@
   {
    "name": "FUN_00415a10",
    "addr": "0x00415a10",
-   "size": 384,
+   "size": 320,
+   "thunk": false
+  },
+  {
+   "name": "FUN_00415b50",
+   "addr": "0x00415b50",
+   "size": 64,
    "thunk": false
   },
   {
@@ -5109,7 +5121,13 @@
   {
    "name": "FUN_00419260",
    "addr": "0x00419260",
-   "size": 765,
+   "size": 380,
+   "thunk": false
+  },
+  {
+   "name": "FUN_004193e0",
+   "addr": "0x004193e0",
+   "size": 380,
    "thunk": false
   },
   {
@@ -8145,13 +8163,7 @@
   {
    "name": "FUN_00428e20",
    "addr": "0x00428e20",
-   "size": 80,
-   "thunk": false
-  },
-  {
-   "name": "FUN_00428e70",
-   "addr": "0x00428e70",
-   "size": 1396,
+   "size": 1476,
    "thunk": false
   },
   {
@@ -8361,7 +8373,7 @@
   {
    "name": "FUN_0042b870",
    "addr": "0x0042b870",
-   "size": 1183,
+   "size": 1184,
    "thunk": false
   },
   {
@@ -8889,13 +8901,7 @@
   {
    "name": "FUN_00434360",
    "addr": "0x00434360",
-   "size": 160,
-   "thunk": false
-  },
-  {
-   "name": "FUN_00434400",
-   "addr": "0x00434400",
-   "size": 559,
+   "size": 719,
    "thunk": false
   },
   {
@@ -10581,7 +10587,7 @@
   {
    "name": "FUN_00444a00",
    "addr": "0x00444a00",
-   "size": 1561,
+   "size": 1564,
    "thunk": false
   },
   {
@@ -10917,13 +10923,7 @@
   {
    "name": "FUN_00445bc0",
    "addr": "0x00445bc0",
-   "size": 77,
-   "thunk": false
-  },
-  {
-   "name": "FUN_00445c10",
-   "addr": "0x00445c10",
-   "size": 72,
+   "size": 152,
    "thunk": false
   },
   {
@@ -13905,13 +13905,7 @@
   {
    "name": "FUN_004699b0",
    "addr": "0x004699b0",
-   "size": 4448,
-   "thunk": false
-  },
-  {
-   "name": "FUN_0046ab10",
-   "addr": "0x0046ab10",
-   "size": 5,
+   "size": 4453,
    "thunk": false
   },
   {
@@ -14955,7 +14949,13 @@
   {
    "name": "FUN_00476840",
    "addr": "0x00476840",
-   "size": 608,
+   "size": 568,
+   "thunk": false
+  },
+  {
+   "name": "FUN_00476a80",
+   "addr": "0x00476a80",
+   "size": 32,
    "thunk": false
   },
   {
@@ -16125,7 +16125,13 @@
   {
    "name": "FUN_004822a0",
    "addr": "0x004822a0",
-   "size": 268,
+   "size": 204,
+   "thunk": false
+  },
+  {
+   "name": "FUN_00482370",
+   "addr": "0x00482370",
+   "size": 60,
    "thunk": false
   },
   {

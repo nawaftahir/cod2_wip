@@ -7,3 +7,4 @@ addr	name	evidence
 0x00422370	RemoveLinearMeshColumnsRows	source unchanged; flips to 99% (two loads swapped at +0x305) when idCameraFOV::getFOV (splines.h, IW form) is added (radiant/m52, 2026-12-03)
 0x00460700	FUN_00460700	source unchanged; flips to 99% (+0x115) when draw.cpp includes q_shared.h/splines.h for idCameraDef::draw (radiant/m52, 2026-12-03)
 0x0047ca40	FUN_0047ca40	source unchanged; flips to 83% (two loads swapped, loop pads moved) when win_dlg.cpp uses inline camera getters; 6 forms of the sum give the same bytes (radiant/m52, 2026-12-09)
+0x0047d510	FUN_0047d510	source unchanged; flips to 99% (two reloads swapped at +0x149) when draw.cpp includes splines.h for idCameraDef::draw; the same edit makes 0x4520d0 exact (same kind of reload pair) (radiant/mine, 2026-12-09)

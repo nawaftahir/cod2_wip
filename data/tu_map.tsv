@@ -166,7 +166,7 @@ addr	size	tu	evidence
 0x004061f0	448	radiant/CamWnd.cpp	PINNED
 0x004063b0	316	radiant/CamWnd.cpp	PINNED
 0x004064f0	283	radiant/CamWnd.cpp	PINNED
-0x00406610	3803	radiant/CamWnd.cpp	PINNED
+0x00406610	3808	radiant/CamWnd.cpp	PINNED
 0x004074f0	84	radiant/CamWnd.cpp	SUPPORTED
 0x00407550	1	radiant/CamWnd.cpp	SUPPORTED
 0x00407560	23	radiant/CamWnd.cpp	SUPPORTED
@@ -332,7 +332,7 @@ addr	size	tu	evidence
 0x0040a3d0	152	radiant/dlgcamera.cpp	SUPPORTED
 0x0040a470	72	radiant/dlgcamera.cpp	SUPPORTED
 0x0040a4c0	102	radiant/dlgcamera.cpp	SUPPORTED
-0x0040a530	508	radiant/dlgcamera.cpp	SUPPORTED
+0x0040a530	532	radiant/dlgcamera.cpp	SUPPORTED
 0x0040a790	250	radiant/dlgcamera.cpp	SUPPORTED
 0x0040a890	65	radiant/dlgcamera.cpp	SUPPORTED
 0x0040a8e0	201	radiant/dlgcamera.cpp	SUPPORTED
@@ -340,7 +340,8 @@ addr	size	tu	evidence
 0x0040a9c0	1	radiant/dlgcamera.cpp	SUPPORTED
 0x0040a9d0	1	radiant/dlgcamera.cpp	SUPPORTED
 0x0040a9e0	48	radiant/dlgcamera.cpp	SUPPORTED
-0x0040aa10	85	radiant/dlgcamera.cpp	SUPPORTED
+0x0040aa10	48	radiant/dlgcamera.cpp	SUPPORTED
+0x0040aa40	37	radiant/dlgcamera.cpp	SUPPORTED
 0x0040aa70	37	radiant/dlgcamera.cpp	SUPPORTED
 0x0040aaa0	228	radiant/dlgcamera.cpp	SUPPORTED
 0x0040ab90	11	radiant/dlgcamera.cpp	SUPPORTED
@@ -695,7 +696,8 @@ addr	size	tu	evidence
 0x00415960	61	radiant/MainFrm.cpp	SUPPORTED
 0x004159a0	61	radiant/MainFrm.cpp	SUPPORTED
 0x004159e0	47	radiant/MainFrm.cpp	SUPPORTED
-0x00415a10	384	radiant/MainFrm.cpp	SUPPORTED
+0x00415a10	320	radiant/MainFrm.cpp	SUPPORTED
+0x00415b50	64	radiant/MainFrm.cpp	SUPPORTED
 0x00415b90	5	radiant/MainFrm.cpp	SUPPORTED
 0x00415ba0	1	radiant/MainFrm.cpp	SUPPORTED
 0x00415bb0	29	radiant/MainFrm.cpp	SUPPORTED
@@ -850,7 +852,8 @@ addr	size	tu	evidence
 0x004191d0	40	radiant/MainFrm.cpp	SUPPORTED
 0x00419200	39	radiant/MainFrm.cpp	SUPPORTED
 0x00419230	40	radiant/MainFrm.cpp	SUPPORTED
-0x00419260	765	radiant/MainFrm.cpp	SUPPORTED
+0x00419260	380	radiant/MainFrm.cpp	SUPPORTED
+0x004193e0	380	radiant/MainFrm.cpp	SUPPORTED
 0x00419560	244	radiant/MainFrm.cpp	SUPPORTED
 0x00419660	5	radiant/MainFrm.cpp	SUPPORTED
 0x00419670	5	radiant/MainFrm.cpp	SUPPORTED
@@ -1356,8 +1359,7 @@ addr	size	tu	evidence
 0x004275a0	2369	radiant/Pmesh.cpp	PINNED
 0x00427ef0	3216	radiant/Pmesh.cpp	PINNED
 0x00428b80	658	radiant/Pmesh.cpp	PINNED
-0x00428e20	80	radiant/Pmesh.cpp	SUPPORTED
-0x00428e70	1396	radiant/Pmesh.cpp	SUPPORTED
+0x00428e20	1476	radiant/Pmesh.cpp	SUPPORTED
 0x004293f0	756	radiant/Pmesh.cpp	SUPPORTED
 0x004296f0	771	radiant/Pmesh.cpp	SUPPORTED
 0x00429a00	446	radiant/Pmesh.cpp	PINNED
@@ -1392,7 +1394,7 @@ addr	size	tu	evidence
 0x0042b760	45	radiant/Pmesh.cpp	SUPPORTED
 0x0042b790	114	radiant/Pmesh.cpp	SUPPORTED
 0x0042b810	96	radiant/Pmesh.cpp	SUPPORTED
-0x0042b870	1183	radiant/Pmesh.cpp	SUPPORTED
+0x0042b870	1184	radiant/Pmesh.cpp	SUPPORTED
 0x0042bd10	121	radiant/Pmesh.cpp	PINNED
 0x0042bd90	69	radiant/Pmesh.cpp	SUPPORTED
 0x0042bde0	206	radiant/Pmesh.cpp	PINNED
@@ -1480,8 +1482,7 @@ addr	size	tu	evidence
 0x00434110	119	radiant/Pmesh.cpp	SUPPORTED
 0x00434190	249	radiant/Pmesh.cpp	PINNED
 0x00434290	196	radiant/Pmesh.cpp	PINNED
-0x00434360	160	radiant/Pmesh.cpp	PINNED
-0x00434400	559	radiant/Pmesh.cpp	PINNED
+0x00434360	719	radiant/Pmesh.cpp	PINNED
 0x00434630	82	radiant/Pmesh.cpp	SUPPORTED
 0x00434690	381	radiant/Pmesh.cpp	PINNED
 0x00434810	64	radiant/Pmesh.cpp	SUPPORTED
@@ -1762,7 +1763,7 @@ addr	size	tu	evidence
 0x00444110	63	radiant/Undo.cpp	SUPPORTED
 0x00444150	96	radiant/Undo.cpp	SUPPORTED
 0x004441b0	2119	radiant/Undo.cpp	PINNED
-0x00444a00	1561	radiant/Undo.cpp	PINNED
+0x00444a00	1564	radiant/Undo.cpp	PINNED
 0x00445020	14	radiant/Undo.cpp	SUPPORTED
 0x00445030	25	radiant/Undo.cpp	SUPPORTED
 0x00445050	6	radiant/VehicleDlg.cpp	SUPPORTED
@@ -1818,8 +1819,7 @@ addr	size	tu	evidence
 0x004459d0	26	radiant/VehicleDlg.cpp	SUPPORTED
 0x004459f0	208	radiant/VehicleDlg.cpp	SUPPORTED
 0x00445ac0	256	radiant/VehicleDlg.cpp	SUPPORTED
-0x00445bc0	77	radiant/VehicleDlg.cpp	SUPPORTED
-0x00445c10	72	radiant/VehicleDlg.cpp	SUPPORTED
+0x00445bc0	152	radiant/VehicleDlg.cpp	SUPPORTED
 0x00445c60	169	radiant/VehicleDlg.cpp	SUPPORTED
 0x00445d10	26	radiant/VehicleDlg.cpp	SUPPORTED
 0x00445d30	13	radiant/VehicleDlg.cpp	SUPPORTED
@@ -2316,8 +2316,7 @@ addr	size	tu	evidence
 0x00469690	165	radiant/map.cpp	PINNED
 0x00469740	519	radiant/map.cpp	SUPPORTED
 0x00469950	87	radiant/map.cpp	SUPPORTED
-0x004699b0	4448	radiant/map.cpp	PINNED
-0x0046ab10	5	radiant/map.cpp	SUPPORTED
+0x004699b0	4453	radiant/map.cpp	PINNED
 0x0046ab20	385	radiant/map.cpp	SUPPORTED
 0x0046acb0	216	radiant/map.cpp	PINNED
 0x0046ad90	93	radiant/map.cpp	SUPPORTED
@@ -2491,7 +2490,8 @@ addr	size	tu	evidence
 0x004766b0	29	radiant/win_dlg.cpp	SUPPORTED
 0x004766d0	312	radiant/win_dlg.cpp	SUPPORTED
 0x00476810	40	radiant/win_dlg.cpp	SUPPORTED
-0x00476840	608	radiant/win_dlg.cpp	SUPPORTED
+0x00476840	568	radiant/win_dlg.cpp	SUPPORTED
+0x00476a80	32	radiant/win_dlg.cpp	SUPPORTED
 0x00476aa0	572	radiant/win_dlg.cpp	SUPPORTED
 0x00476ce0	32	radiant/win_dlg.cpp	SUPPORTED
 0x00476d00	76	radiant/win_dlg.cpp	SUPPORTED
@@ -2686,7 +2686,8 @@ addr	size	tu	evidence
 0x004820a0	92	src/universal/com_files.cpp	SUPPORTED
 0x00482100	368	src/universal/com_files.cpp	PINNED
 0x00482270	38	src/universal/com_files.cpp	SUPPORTED
-0x004822a0	268	src/universal/com_files.cpp	SUPPORTED
+0x004822a0	204	src/universal/com_files.cpp	SUPPORTED
+0x00482370	60	src/universal/com_files.cpp	SUPPORTED
 0x004823b0	13	src/universal/com_files.cpp	SUPPORTED
 0x004823c0	115	src/universal/com_files.cpp	PINNED
 0x00482440	27	src/universal/com_files.cpp	SUPPORTED

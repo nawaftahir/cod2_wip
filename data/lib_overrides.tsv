@@ -38,3 +38,7 @@ addr	member	symbol	evidence
 0x004f8a74	INTEL\$NW\array_p.obj	??1CPtrArray@@UAE@XZ	PINNED: writes vtable 0x531fa8; RTTI type .?AVCPtrArray@@
 0x004f877c	INTEL\$NW\array_p.obj	?SetSize@CPtrArray@@QAEXHH@Z	PINNED: 0x2e1 bytes before the CPtrArray constructor (0x4f8a5d), same spacing as array_p.obj in the linked map
 0x004f8950	INTEL\$NW\array_p.obj	?SetAtGrow@CPtrArray@@QAEXHPAX@Z	PINNED: 0x10d bytes before the CPtrArray constructor (0x4f8a5d), same spacing as array_p.obj in the linked map; called by 0x46eca0 on that array
+0x004f9835	INTEL\$NW\map_sp.obj	?GetNextAssoc@CMapStringToPtr@@QBEXAAPAU__POSITION@@AAV?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@AAPAX@Z	PINNED: sits between the CMapStringToPtr constructor (0x4f95e2) and destructor (0x4f977f) group; 0x41fb20 calls it on a CMapStringToPtr
+0x005051cd	INTEL\$NW\wingdi.obj	?ClientToScreen@CWnd@@QBEXPAUtagRECT@@@Z	PINNED: loads import slot 0x528870 = USER32 ClientToScreen; 0x505191 is the ScreenToClient twin
+0x004f9a52	INTEL\$NW\map_ss.obj	??0CMapStringToString@@QAE@H@Z	PINNED: writes vtable 0x531f70; RTTI type .?AVCMapStringToString@@
+0x004f9b9c	INTEL\$NW\map_ss.obj	??1CMapStringToString@@UAE@XZ	PINNED: writes vtable 0x531f70; RTTI type .?AVCMapStringToString@@

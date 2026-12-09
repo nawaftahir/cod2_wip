@@ -1081,7 +1081,7 @@ public:
 		direction[2] = dir[2];
 		return b;
 	}
-/*
+
 	void draw(bool editMode) {
                 // gcc doesn't allow casting away from bools
                 // why?  I've no idea...
@@ -1093,7 +1093,7 @@ public:
 			}
 		}
 	}
-*/
+
 /*
 	int numSegments() {
 		if (cameraEdit) {
