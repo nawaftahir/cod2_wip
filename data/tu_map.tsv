@@ -284,8 +284,8 @@ addr	size	tu	evidence
 0x00408f50	121	radiant/UNKNOWN_00408f20.cpp	HYPOTHESIS
 0x00408fd0	10	radiant/UNKNOWN_00408f20.cpp	HYPOTHESIS
 0x00408fe0	94	radiant/CommandsDlg.cpp	SUPPORTED
-0x00409040	34	radiant/CommandsDlg.cpp	SUPPORTED
-0x00409070	74	radiant/CommandsDlg.cpp	SUPPORTED
+0x00409040	34	radiant/CommandsDlg.cpp	AUTO
+0x00409070	74	radiant/CommandsDlg.cpp	AUTO
 0x004090c0	25	radiant/CommandsDlg.cpp	SUPPORTED
 0x004090e0	6	radiant/CommandsDlg.cpp	SUPPORTED
 0x004090f0	685	radiant/CommandsDlg.cpp	SUPPORTED
@@ -299,11 +299,11 @@ addr	size	tu	evidence
 0x004095f0	19	radiant/CommandsDlg.cpp	SUPPORTED
 0x00409610	16	radiant/CommandsDlg.cpp	SUPPORTED
 0x00409620	30	radiant/CommandsDlg.cpp	SUPPORTED
-0x00409640	74	radiant/DialogInfo.cpp	SUPPORTED
+0x00409640	74	radiant/DialogInfo.cpp	AUTO
 0x00409690	66	radiant/DialogInfo.cpp	SUPPORTED
 0x004096e0	22	radiant/DialogInfo.cpp	SUPPORTED
 0x00409700	94	radiant/DialogInfo.cpp	SUPPORTED
-0x00409760	34	radiant/DialogInfo.cpp	SUPPORTED
+0x00409760	34	radiant/DialogInfo.cpp	AUTO
 0x00409790	25	radiant/DialogInfo.cpp	SUPPORTED
 0x004097b0	6	radiant/DialogInfo.cpp	SUPPORTED
 0x004097c0	11	radiant/DialogInfo.cpp	SUPPORTED
@@ -606,7 +606,7 @@ addr	size	tu	evidence
 0x00410e00	50	radiant/GfxWrapper.cpp	SUPPORTED
 0x00410e40	278	radiant/KeyValueSelectDlg.cpp	SUPPORTED
 0x00410f60	33	radiant/KeyValueSelectDlg.cpp	AUTO
-0x00410f90	65	radiant/KeyValueSelectDlg.cpp	SUPPORTED
+0x00410f90	65	radiant/KeyValueSelectDlg.cpp	AUTO
 0x00410fe0	76	radiant/KeyValueSelectDlg.cpp	SUPPORTED
 0x00411030	6	radiant/KeyValueSelectDlg.cpp	SUPPORTED
 0x00411040	16	radiant/LstToolBar.cpp	SUPPORTED
@@ -1278,7 +1278,7 @@ addr	size	tu	evidence
 0x00424460	68	radiant/PatchDensityDlg.cpp	SUPPORTED
 0x004244b0	211	radiant/PatchDialog.cpp	SUPPORTED
 0x00424590	371	radiant/PatchDialog.cpp	SUPPORTED
-0x00424710	34	radiant/PatchDialog.cpp	SUPPORTED
+0x00424710	34	radiant/PatchDialog.cpp	AUTO
 0x00424740	355	radiant/PatchDialog.cpp	SUPPORTED
 0x004248b0	6	radiant/PatchDialog.cpp	SUPPORTED
 0x004248c0	30	radiant/PatchDialog.cpp	SUPPORTED
@@ -1660,7 +1660,7 @@ addr	size	tu	evidence
 0x0043f5d0	282	radiant/TextureBar.cpp	PINNED
 0x0043f6f0	17	radiant/TextureBar.cpp	SUPPORTED
 0x0043f710	135	radiant/TextureLayout.cpp	SUPPORTED
-0x0043f7a0	34	radiant/TextureLayout.cpp	SUPPORTED
+0x0043f7a0	34	radiant/TextureLayout.cpp	AUTO
 0x0043f7d0	94	radiant/TextureLayout.cpp	SUPPORTED
 0x0043f830	6	radiant/TextureLayout.cpp	SUPPORTED
 0x0043f840	5	radiant/TextureLayout.cpp	SUPPORTED
@@ -2528,7 +2528,7 @@ addr	size	tu	evidence
 0x00479820	242	radiant/win_main.cpp	SUPPORTED
 0x00479920	97	radiant/win_main.cpp	SUPPORTED
 0x00479990	33	radiant/win_main.cpp	AUTO
-0x004799c0	5	radiant/win_main.cpp	SUPPORTED
+0x004799c0	5	radiant/win_main.cpp	AUTO
 0x004799d0	17	radiant/win_main.cpp	SUPPORTED
 0x004799f0	3	radiant/win_main.cpp	SUPPORTED
 0x00479a00	6	radiant/win_main.cpp	SUPPORTED

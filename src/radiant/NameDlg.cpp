@@ -1,3 +1,4 @@
+#include "stdafx.h"
 #include "NameDlg.h"
 
 CNameDlg::CNameDlg(const char *pName, CWnd* pParent /*=NULL*/)

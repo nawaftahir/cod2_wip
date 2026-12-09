@@ -1,3 +1,4 @@
+#include "stdafx.h"
 #include "DlgEvent.h"
 
 CDlgEvent::CDlgEvent(CWnd* pParent /*=NULL*/)

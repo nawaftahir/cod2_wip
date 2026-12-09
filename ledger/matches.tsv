@@ -181,10 +181,13 @@ addr	size	source	symbol	name	tag
 0x004080e0	65	src/libs/cmdlib/cmdlib.cpp	?qblockmalloc@@YAPAXH@Z	qblockmalloc	SUPPORTED
 0x00408130	41	src/libs/cmdlib/cmdlib.cpp	?qmalloc@@YAPAXI@Z	qmalloc	SUPPORTED
 0x00408160	45	src/libs/cmdlib/cmdlib.cpp	?Q_filelength@@YAHPAU_iobuf@@@Z	Q_filelength	SUPPORTED
+0x00408190	53	src/libs/cmdlib/cmdlib.cpp	?SafeOpenWrite@@YAPAU_iobuf@@PBD@Z	SafeOpenWrite	SUPPORTED
+0x004081d0	53	src/libs/cmdlib/cmdlib.cpp	?SafeOpenRead@@YAPAU_iobuf@@PBD@Z	SafeOpenRead	SUPPORTED
 0x00408210	123	src/libs/cmdlib/cmdlib.cpp	?SafeRead@@YAXPAU_iobuf@@PAXH@Z	SafeRead	PINNED
 0x00408290	123	src/libs/cmdlib/cmdlib.cpp	?SafeWrite@@YAXPAU_iobuf@@PBXH@Z	SafeWrite	PINNED
 0x00408310	129	src/libs/cmdlib/cmdlib.cpp	?LoadFile@@YAHPBDPAPAX@Z	LoadFile	SUPPORTED
 0x004083a0	147	src/libs/cmdlib/cmdlib.cpp	?LoadFileNoCrash@@YAHPBDPAPAX@Z	LoadFileNoCrash	SUPPORTED
+0x00408440	81	src/libs/cmdlib/cmdlib.cpp	?SaveFile@@YAXPBDPAXH@Z	SaveFile	SUPPORTED
 0x004084a0	109	src/libs/cmdlib/cmdlib.cpp	?DefaultExtension@@YAXPADPBD@Z	DefaultExtension	SUPPORTED
 0x00408510	119	src/libs/cmdlib/cmdlib.cpp	?DefaultPath@@YAXPAD0@Z	DefaultPath	SUPPORTED
 0x00408590	37	src/libs/cmdlib/cmdlib.cpp	?StripFilename@@YAXPAD@Z	StripFilename	SUPPORTED
@@ -971,6 +974,7 @@ addr	size	source	symbol	name	tag
 0x0041e440	175	src/radiant/MainFrm.cpp	?Resize@?$idList@PAVidVec3_t@@@@QAEXH@Z	idList<idVec3_t *>::Resize	SUPPORTED
 0x0041e4f0	37	src/radiant/MainFrm.cpp	?Clear@?$idList@PAVidCameraEvent@@@@QAEXXZ	?Clear@?$idList@PAVidCameraEvent@@@@QAEXXZ	SUPPORTED
 0x0041e520	25	src/radiant/MainFrm.cpp	?WindowFromPoint@CWnd@@SGPAV1@UtagPOINT@@@Z	CWnd::WindowFromPoint	SUPPORTED
+0x0041e540	256	src/radiant/MainFrm.cpp	?startNewCamera@idCameraDef@@QAEPAVidCameraPosition@@W4positionType@2@@Z	idCameraDef::startNewCamera	SUPPORTED
 0x0041e640	82	src/radiant/MainFrm.cpp	??0idSplinePosition@@QAE@XZ	idSplinePosition::idSplinePosition	SUPPORTED
 0x0041e6a0	34	src/radiant/MainFrm.cpp	??_GidSplinePosition@@UAEPAXI@Z	??_GidSplinePosition@@UAEPAXI@Z	SUPPORTED
 0x0041e6d0	81	src/radiant/MainFrm.cpp	??1idSplinePosition@@UAE@XZ	idSplinePosition::~idSplinePosition	SUPPORTED
@@ -981,6 +985,7 @@ addr	size	source	symbol	name	tag
 0x0041e780	94	src/radiant/MainFrm.cpp	?addPoint@idSplineList@@QAEXABVidVec3_t@@@Z	idSplineList::addPoint	SUPPORTED
 0x0041e7e0	66	src/radiant/MainFrm.cpp	?Append@?$idList@PAVidVec3_t@@@@QAEHABQAVidVec3_t@@@Z	?Append@?$idList@PAVidVec3_t@@@@QAEHABQAVidVec3_t@@@Z	SUPPORTED
 0x0041e830	29	src/radiant/MainFrm.cpp	?addPoint@idSplinePosition@@UAEXMMM@Z	idSplinePosition::addPoint	SUPPORTED
+0x0041e850	97	src/radiant/MainFrm.cpp	?addPoint@idSplineList@@QAEXMMM@Z	idSplineList::addPoint	SUPPORTED
 0x0041e8c0	18	src/radiant/MainFrm.cpp	?getPoint@idSplinePosition@@UAEPAVidVec3_t@@H@Z	idSplinePosition::getPoint	SUPPORTED
 0x0041e8e0	100	src/radiant/MainFrm.cpp	?getPoint@idSplineList@@QAEPAVidVec3_t@@H@Z	idSplineList::getPoint	SUPPORTED
 0x0041e950	142	src/radiant/MainFrm.cpp	??A?$idList@PAVidVec3_t@@@@QAEAAPAVidVec3_t@@H@Z	idList<idVec3_t *>::operator[]	SUPPORTED

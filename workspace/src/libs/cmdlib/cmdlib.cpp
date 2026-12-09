@@ -4,7 +4,10 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
-// defer errno.h: flags.tsv omits /MT, so <errno.h> errno pulls libc.lib(crt0dat.obj) vs libcmt.lib
+// errno as <errno.h> declares it for /MT
+extern "C" int *__cdecl _errno(void);
+#undef errno
+#define errno (*_errno())
 #include <ctype.h>
 #include <time.h>
 #include <stdarg.h>
@@ -125,8 +128,6 @@ int Q_filelength(FILE *f)
 	return end;
 }
 
-// DEFERRED (0x00408190, 0x004081d0): SafeOpenWrite / SafeOpenRead use strerror(errno); flags.tsv omits /MT (libc.lib crt0dat.obj conflict)
-#if 0
 FILE *SafeOpenWrite(const char *filename)
 {
 	FILE *f;
@@ -150,7 +151,6 @@ FILE *SafeOpenRead(const char *filename)
 
 	return f;
 }
-#endif
 
 void SafeRead(FILE *f, void *buffer, int count)
 {
@@ -215,8 +215,6 @@ int LoadFileNoCrash(const char *filename, void **bufferptr)
 	return length;
 }
 
-// DEFERRED (0x00408440): SaveFile calls SafeOpenWrite (uses strerror(errno); flags.tsv omits /MT)
-#if 0
 void SaveFile(const char *filename, void *buffer, int count)
 {
 	FILE *f;
@@ -225,7 +223,6 @@ void SaveFile(const char *filename, void *buffer, int count)
 	SafeWrite(f, buffer, count);
 	fclose(f);
 }
-#endif
 
 void DefaultExtension(char *path, const char *extension)
 {

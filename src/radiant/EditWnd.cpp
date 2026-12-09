@@ -1,3 +1,4 @@
+#include "stdafx.h"
 #include "EditWnd.h"
 
 IMPLEMENT_DYNCREATE(CEditWnd, CWnd)

@@ -10,16 +10,18 @@ Primary meter: whole-file same-offset (`tools/sections.py`). Drift per function:
 - Retail layout: game code from 0x401000, then MFC/CRT/extlib from 0x4d0c8c. Library code is linked
   only when something calls it, so every library offset depends on all game code before it.
 
-## Precompiled header (2026-12-09, measured, not applied yet)
-- SUPPORTED: the editor files used a precompiled `stdafx.h` (/Yc, /Yu). Test build:
-  `workspace/research/pch/link_pch.patch` (50 files that start with `#include "stdafx.h"`, StdAfx.obj linked in name order).
-- Without it our header functions come out in header order. With it they come out in retail order
-  (`CDialog::Create, EndModalState, BeginModalState, ... GetWindowRect, AppendMenuA, CreatePopupMenu, ~CMenu`).
-- The ATL `_strthunks` helpers leave AdvCurveDlg.obj for StdAfx.obj. The second file starts at 0x402930
-  (retail 0x402940); without the header it starts at 0x403650.
-- 3439 of 3444 rows match with no source change (3442 without it). Whole-file same-offset 10.175% -> 10.241%.
-- Needs tools/link.py and data/flags.tsv (owner review). Open: the first-file /ORDER list, and where retail links
-  StdAfx.obj (its ATL helpers sit at 0x420420..0x420dd0, after MapInfo).
+## Precompiled header (2026-12-09, applied on radiant/mine, owner approved)
+- SUPPORTED: the editor files used a precompiled `stdafx.h`. `StdAfx.cpp` is built /Ycstdafx.h, the others /Yustdafx.h
+  (data/flags.tsv). Header functions now come out in retail order instead of header order.
+- MapInfo.cpp is the one MFC file WITHOUT it: that puts the ATL `_strthunks` helpers in MapInfo.obj, where retail has them.
+- File starts against retail: AdvCurveDlg +0, cameratargetdlg -16, cmdlib +64, dlgcamera -160, EntityListDlg +80,
+  MainFrm +16; mesh -3680, RotateDlg -1728, Winding -912, brush -400, select +1040, com_files +2384, zlib +7824.
+  (A very large negative = one helper of that file placed early, not the file itself.)
+- Whole-file same-offset reads 8.312% (10.175% before): .rdata grew one page, which moves .data/.rsrc in the file.
+- Lost to ties against radiant/m52: 0x44ae60 (1086) and 0x4520d0 (2087). Both are 99% with right size. The gate
+  fails until they match again, so this is not on radiant/m52.
+- Next: (1) the two ties; (2) drop the first-file /ORDER list (function_order in tools/link.py), probably not needed now;
+  (3) first drift per file with tools/drift.py, front to back; (4) does mesh.cpp and the other core files use stdafx.h too.
 
 ## Still undefined (2026-12-09)
 - 399 symbols are unresolved in our link (/FORCE): about 390 are global variables, the rest zlib deflate_*,

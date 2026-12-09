@@ -13,6 +13,15 @@
 #include "PatchDensityDlg.h"
 #include "TerrainDensityDlg.h"
 #include "DialogThick.h"
+#include "../universal/com_math.h"
+int I_stricmp(const char *s0, const char *s1);
+#define Q_stricmp I_stricmp
+// splines has its own vec4_t class and DotProduct macro
+#define vec4_t idVec4_t
+#define DotProduct(a, b) ((a)[0] * (b)[0] + (a)[1] * (b)[1] + (a)[2] * (b)[2])
+#include "../universal/splines/splines.h"
+#undef vec4_t
+#undef DotProduct
 #include "../universal/assertive.h"
 #include <math.h>
 #include <time.h>
@@ -287,39 +296,6 @@ extern int DAT_010bcd2c;
 extern float dword_1128DC4;
 
 // 0x00411001
-// view of splines.h idCameraDef (splines.h does not build next to com_math.h)
-class idVec3_t { public: float x, y, z; };
-class idCameraPosition;
-class idCameraDef {
-public:
-  void clear();
-  void startEdit(bool camera);
-  idCameraPosition *getPositionObj();
-  bool load(const char *filename);
-  void save(const char *filename);
-  void buildCamera();
-  void setRunning(bool b) { cameraRunning = b; }
-  float getTotalTime() { return totalTime; }
-  void startCamera(long t);
-  bool getCameraInfo(long time, idVec3_t &origin, idVec3_t &direction, float *fv);
-  bool getCameraInfo(long time, float *origin, float *direction, float *fv) {
-    idVec3_t org, dir;
-    org.x = origin[0]; org.y = origin[1]; org.z = origin[2];
-    dir.x = direction[0]; dir.y = direction[1]; dir.z = direction[2];
-    bool b = getCameraInfo(time, org, dir, fv);
-    origin[0] = org.x; origin[1] = org.y; origin[2] = org.z;
-    direction[0] = dir.x; direction[1] = dir.y; direction[2] = dir.z;
-    return b;
-  }
-protected:
-  char *name;
-  int currentCameraPosition;
-  idVec3_t lastDirection;
-  bool cameraRunning;
-  void *cameraPosition;
-  char targetsEventsFov[0x58 - 0x1c];
-  float totalTime;
-};
 #line 290
 void FUN_00444a00();
 void FUN_00439160(int a);
@@ -331,7 +307,6 @@ void FUN_00434040();
 void FUN_00438020();
 extern idCameraDef *DAT_00597154;
 void FUN_00409930();
-int __fastcall FUN_0041e540(int type, idCameraDef *cam);
 void FUN_0046e4a0();
 extern int DAT_011298b4;
 bool FUN_0046b550();
@@ -4808,7 +4783,7 @@ extern "C" void FUN_0041c0e0()
     FUN_0041b190(g_pParentWnd);
   else if (previous == 10)
     FUN_0042beb0();
-  DAT_011298b4 = FUN_0041e540(1, DAT_00597154);
+  DAT_011298b4 = (int)DAT_00597154->startNewCamera(idCameraPosition::INTERPOLATED);
   FUN_00409930();
   dword_0123348c = -1;
 }
@@ -4822,7 +4797,7 @@ extern "C" void FUN_0041c130()
     FUN_0041b190(g_pParentWnd);
   else if (previous == 10)
     FUN_0042beb0();
-  DAT_011298b4 = FUN_0041e540(2, DAT_00597154);
+  DAT_011298b4 = (int)DAT_00597154->startNewCamera(idCameraPosition::SPLINE);
   FUN_00409930();
   dword_0123348c = -1;
 }
@@ -4836,7 +4811,7 @@ extern "C" void FUN_0041c180()
     FUN_0041b190(g_pParentWnd);
   else if (previous == 10)
     FUN_0042beb0();
-  DAT_011298b4 = FUN_0041e540(0, DAT_00597154);
+  DAT_011298b4 = (int)DAT_00597154->startNewCamera(idCameraPosition::FIXED);
   FUN_00409930();
   dword_0123348c = -1;
 }

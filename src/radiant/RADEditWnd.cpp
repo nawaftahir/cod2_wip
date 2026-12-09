@@ -1,3 +1,4 @@
+#include "stdafx.h"
 #include "EditWnd.h"
 
 class CRADEditWnd : public CWnd

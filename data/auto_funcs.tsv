@@ -70,9 +70,13 @@ addr	size	symbol
 0x00407f20	3	AMBIG:??0CObject@@IAE@XZ|??0CPoint@@QAE@XZ|??0CRect@@QAE@XZ
 0x00407f30	16	??2CObject@@SGPAXI@Z
 0x00407fa0	33	??_G(scalar deleting dtor) class CCapDialog
+0x00409040	34	??_GCCommandsDlg@@UAEPAXI@Z
+0x00409070	74	??1CCommandsDlg@@UAE@XZ
 0x00409450	61	AMBIG:??4?$CSimpleStringT@D$0A@@ATL@@QAEAAV01@PBD@Z|??4?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@QAEAAV01@PBD@Z|??4?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@QAEAAV01@PBE@Z
 0x00409490	61	AMBIG:??4?$CSimpleStringT@D$0A@@ATL@@QAEAAV01@PBD@Z|??4?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@QAEAAV01@PBD@Z|??4?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@QAEAAV01@PBE@Z
 0x00409500	54	AMBIG:?Append@?$CSimpleStringT@D$0A@@ATL@@QAEXPBD@Z|?SetString@?$CSimpleStringT@D$0A@@ATL@@QAEXPBD@Z
+0x00409640	74	??1CDialogInfo@@UAE@XZ
+0x00409760	34	??_GCDialogInfo@@UAEPAXI@Z
 0x00409800	33	??_G(scalar deleting dtor) class CDialogThick
 0x0040adb0	27	math.h float wrapper calling CRT 0x4d8dd4
 0x0040add0	27	math.h float wrapper calling CRT 0x4d8dd4
@@ -93,6 +97,7 @@ addr	size	symbol
 0x0040fa90	22	?Append@?$CSimpleStringT@D$0A@@ATL@@QAEXABV12@@Z
 0x0040fd60	33	??_G(scalar deleting dtor) class CFindTextureDlg
 0x00410f60	33	??_G(scalar deleting dtor) class CKeyValueSelectDlg
+0x00410f90	65	??1CKeyValueSelectDlg@@UAE@XZ
 0x00411050	33	??_G(scalar deleting dtor) class CLstToolBar
 0x00411360	33	??_G(scalar deleting dtor) class CMainFrame
 0x0041e390	15	?IsEmpty@?$CSimpleStringT@D$0A@@ATL@@QBE_NXZ
@@ -140,12 +145,14 @@ addr	size	symbol
 0x00424000	10	?GetManager@?$CSimpleStringT@D$0A@@ATL@@QBEPAUIAtlStringMgr@2@XZ
 0x00424150	33	??_G(scalar deleting dtor) class CNameDlg
 0x00424260	33	??_G(scalar deleting dtor) class CNewProjDlg
+0x00424710	34	??_GCPatchDialog@@UAEPAXI@Z
 0x0043b560	33	??_G(scalar deleting dtor) class CRADEditWnd
 0x0043b6d0	33	??_G(scalar deleting dtor) class CRadiantApp
 0x0043bfd0	26	AMBIG:??0?$CSimpleStringT@D$0A@@ATL@@QAE@PAUIAtlStringMgr@1@@Z|??0?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@QAE@PAUIAtlStringMgr@1@@Z
 0x0043c740	33	??_G(scalar deleting dtor) class CScaleDialog
 0x0043ec50	4	afxcoll.inl array GetSize/GetCount
 0x0043ee90	33	??_G(scalar deleting dtor) class CTexEdit
+0x0043f7a0	34	??_GCTextureLayout@@UAEPAXI@Z
 0x00442950	33	??_G(scalar deleting dtor) class CTexWnd
 0x004431b0	30	?SetRect@CRect@@QAEXHHHH@Z
 0x004431d0	18	??0CPoint@@QAE@HH@Z
@@ -170,6 +177,7 @@ addr	size	symbol
 0x00479530	16	??0CTabCtrl@@QAE@XZ
 0x00479540	30	??_GCTabCtrl@@UAEPAXI@Z
 0x00479990	33	??_G(scalar deleting dtor) class CMyColorDialog
+0x004799c0	5	??1CMyColorDialog@@UAE@XZ
 0x00482440	27	math.h float wrapper calling CRT 0x4db9f4
 0x00482460	27	math.h float wrapper calling CRT 0x4db934
 0x00482480	27	math.h float wrapper calling CRT 0x4db9f4

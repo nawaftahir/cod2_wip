@@ -70,6 +70,7 @@ def run(cmd):
 TREE = BASE / "build" / "edrive" / "trees" / "cod2src"
 # src/ holds only fully verified files, workspace/src/ the rest; the build compiles both from one copy
 SRC = BASE / "build" / "src"
+PCH_SOURCE = "src/radiant/StdAfx.cpp"
 
 
 def sync_sources():
@@ -122,7 +123,10 @@ def compile_source(source, obj):
         top = () if rel.parts[0] in ("common", "libs") else ("src",)
         cwd, arg = TREE, "\\trees\\cod2src\\" + "\\".join(top + rel.parts)
     out = "Z:" + str(BASE / obj).replace("/", "\\")
-    res = subprocess.run(["wine", "/opt/msvc710/Vc7/bin/cl.exe", "/nologo", "/c"] + flags_for(source) + ["/Fo" + out, arg],
+    flags = flags_for(source)
+    if any(f.startswith("/Y") for f in flags):
+        flags.append("/FpZ:" + str(BASE / "build" / "radiant.pch").replace("/", "\\"))
+    res = subprocess.run(["wine", "/opt/msvc710/Vc7/bin/cl.exe", "/nologo", "/c"] + flags + ["/Fo" + out, arg],
                          cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=900)
     if res.returncode != 0:
         print(res.stdout, file=sys.stderr)
@@ -171,7 +175,8 @@ def address_taken(addresses):
     # are unrelated byte patterns. Its real caller uses the optimized register form.
     # 0x448d00: both hits straddle "call [0x528498]; lea"; 0x448020: hit is .rsrc data.
     # 0x464930: only hit is file offset 0x19b81c, icon pixels in .rsrc.
-    ignored_raw_hits = {0x00410000, 0x00448d00, 0x00448020, 0x00464930}
+    # 0x41e850: hits at 0x1f2f9 and 0x75ba9 are code bytes, not a pointer.
+    ignored_raw_hits = {0x00410000, 0x00448d00, 0x00448020, 0x00464930, 0x0041e850}
     return {a for a in addresses
             if a in ext or (a not in ignored_raw_hits and image.find(struct.pack("<I", a)) != -1)}
 
@@ -217,13 +222,14 @@ def build(includes=(), quiet=False):
     sync_sources()
     headers = max([p.stat().st_mtime for p in SRC.rglob("*.h")] +[(BASE / "data" / "flags.tsv").stat().st_mtime])
     edrive()
-    objs = []
-    for src in sources():
+    todo = sources()
+    # StdAfx.cpp writes the precompiled header the /Yu files read
+    for src in sorted(todo, key=lambda s: s != PCH_SOURCE):
         obj = obj_path(src)
         if stale(src, obj, headers) and not compile_source(src, obj):
             print("compile failed:", src)
             return False
-        objs.append(str(obj))
+    objs = [str(obj_path(src)) for src in todo]
     # the exe records the retail PDB path; Wine's E: points into build/ so that path exists
     (BASE / "build" / "edrive" / "trees" / "cod2" / "bin").mkdir(parents=True, exist_ok=True)
     res = resources()
