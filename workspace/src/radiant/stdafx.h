@@ -8,3 +8,4 @@
 #include <afxcmn.h>
 #include <afxdlgs.h>
 #pragma optimize("y", off)
+#include "../universal/com_math.h"

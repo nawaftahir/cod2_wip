@@ -12,3 +12,4 @@ addr	name	evidence
 0x004520d0	CXYWnd::XY_Draw	source unchanged; flips to 99% (reload pair at +0x65d swapped) when the precompiled stdafx.h lands; also flips with draw.cpp splines.h, see 0x47d510 (radiant/mine, 2026-12-09)
 0x00438510	FUN_00438510	source unchanged; flips to 99% (two spill slots swapped at +0xc8) when AdvCurveDlg.cpp drops its three stub functions for the real header functions (radiant/mine, 2026-12-09)
 0x004abb70	XModelLoadFile	source unchanged; flips to 99% (reload pair swapped at +0x28c) with the same AdvCurveDlg.cpp edit (radiant/mine, 2026-12-09)
+0x0049b220	idCameraDef::getCameraInfo	source unchanged; flips to 99% (reload pair at +0x28c) when com_math.h joins the precompiled stdafx.h (radiant/mine, 2026-12-09)

@@ -1,4 +1,5 @@
 
+#define COM_MATH_SINCOS_ONLY
 #include "stdafx.h"
 #include "dlgcamera.h"
 #include "DlgEvent.h"
