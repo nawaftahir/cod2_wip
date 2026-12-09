@@ -2663,7 +2663,7 @@ bool FUN_0044f630(brushdef_t *b)
     }
     if (g_filterFlags2 & 8)
     {
-        for (i = 0; i < b->numFaces; i++)
+        for (int i = 0; i < b->numFaces; i++)
         {
             if (b->faces[i].shader->flags10 & dword_01244d74)
                 return true;
@@ -2673,7 +2673,7 @@ bool FUN_0044f630(brushdef_t *b)
     }
     if (g_filterFlags2 & 0x400)
     {
-        for (i = 0; i < b->numFaces; i++)
+        for (int i = 0; i < b->numFaces; i++)
         {
             if (b->faces[i].shader->flags10 & dword_01244d74)
                 return false;
@@ -2689,7 +2689,7 @@ bool FUN_0044f630(brushdef_t *b)
     }
     if (g_filterFlags & 8)
     {
-        for (i = 0; i < b->numFaces; i++)
+        for (int i = 0; i < b->numFaces; i++)
         {
             if (b->faces[i].shader->flags20 & 0x20)
                 return true;

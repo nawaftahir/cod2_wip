@@ -254,3 +254,6 @@
 0x00456ff0	l34f	2026-12-09	Tried: second version test around the snapping, version >= 4 as its own if, SnapScaleBits helper on s1 or td, bool local, int ver copy, += spelled as + or -=: 53-62%, version never goes to ebx before the 440c10 call.
 0x00462760	l34f	2026-12-09	10 more forms: xy / x locals before the clear (88%), chained zeros, VectorSet, memset, initialised dir, p1 / p2 / maxs / dir as the vector shared by both blocks. Best stays 98%.
 0x0040c210	lane-e	2026-12-09	0x40c210 and 0x40c620 are exact with workspace/drafts/draw_40c210_gen.py. Not applied: it enables the draw method in the shared splines.h, which needs owner review.
+0x004623e0	l34f	2026-12-09	8 more forms (loop for the delta, inverted test, early returns, mode local, merged subtract/copy, no scale local, int i in the loop): 90%, no gain.
+0x0045ca10	l34f	2026-12-09	8 more forms (joined or split tests, def through owner, no def local, next in the for header, outer declarations, found first): 80-81%. The picks start right after the 0x44f630 call, which is itself not matched yet.
+0x0044f630	l34f	2026-12-09	Int i in the three shader loops (flags 8, 0x400, 8) fixes the [esi+ecx+0x24] order. Only the b->owner spill is left (the tail jmp and nops are padding from it). An owner local assigned in both world checks, or used in any part of the block: 5 more forms, never spilled.
