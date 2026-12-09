@@ -165,13 +165,6 @@ struct plane_t
     int type;
 };
 
-struct CMainFrameCamView
-{
-    unsigned char pad[0x78c];
-    CCamWnd *m_pCamWnd;
-    unsigned char pad790[0x50];
-    struct { unsigned char pad[0xf4]; int field_f4; } *field_7e0;
-};
 
 
 IMPLEMENT_DYNCREATE(CCamWnd, CWnd)
@@ -270,7 +263,7 @@ void CCamWnd::OnPaint()
         if (DAT_0109fe5e && byte_0123353c && byte_01233558)
         {
             int state;
-            if (reinterpret_cast<CMainFrameCamView *>(g_pParentWnd)->field_7e0->field_f4 == 1)
+            if (g_pParentWnd->m_pActiveXY->m_nViewType == 1)
                 state = !byte_0109fe5c;
             else
                 state = byte_0109fe5c;
@@ -606,7 +599,7 @@ void FUN_00403dc0(int x1, int y1, int x2, int y2, plane_t *planes)
     int ymin = y1 < y2 ? y1 : y2;
     int ymax = y1 - ymin + y2;
 
-    CCamWnd *cam = reinterpret_cast<CMainFrameCamView *>(g_pParentWnd)->m_pCamWnd;
+    CCamWnd *cam = g_pParentWnd->GetCamera();
     float origin[3];
     float pts[4][3];
     cam->FUN_00403ce0(xmin, ymin, pts[0]);
@@ -614,7 +607,7 @@ void FUN_00403dc0(int x1, int y1, int x2, int y2, plane_t *planes)
     cam->FUN_00403ce0(xmax, ymax, pts[2]);
     cam->FUN_00403ce0(xmax, ymin, pts[3]);
 
-    VectorCopy(cam->m_Camera.origin, origin);
+    VectorCopy(cam->Camera().origin, origin);
 
     for (int i = 0; i < 4; i++)
     {
@@ -744,8 +737,8 @@ void CCamWnd::Cam_MouseDown(int x, int y, int buttons)
             for (int i = 0; i < 3; i++)
                 end[i] = floor(end[i] / g_qeglobals.d_gridsize + 0.5) * g_qeglobals.d_gridsize;
         }
-        if (reinterpret_cast<CMainFrameCamView *>(g_pParentWnd)->field_7e0)
-            ((CXYWnd *)reinterpret_cast<CMainFrameCamView *>(g_pParentWnd)->field_7e0)->SetRotateMode(false);
+        if (g_pParentWnd->m_pActiveXY)
+            g_pParentWnd->m_pActiveXY->SetRotateMode(false);
         VectorSubtract(end, mid, delta);
         FUN_0046fd50(delta, 0);
         dword_0123348c = -1;
@@ -825,8 +818,8 @@ void CCamWnd::Cam_MouseDown(int x, int y, int buttons)
         VectorMA(m_Camera.origin, trace.dist, dir, end);
         if (!dword_01233b64->field_2a8)
             end[2] += dword_01233b64->m_nDropHeight;
-        if (reinterpret_cast<CMainFrameCamView *>(g_pParentWnd)->field_7e0)
-            ((CXYWnd *)reinterpret_cast<CMainFrameCamView *>(g_pParentWnd)->field_7e0)->SetRotateMode(false);
+        if (g_pParentWnd->m_pActiveXY)
+            g_pParentWnd->m_pActiveXY->SetRotateMode(false);
         VectorSubtract(end, mid, delta);
         FUN_0046fd50(delta, 0);
         if (original)
@@ -1712,7 +1705,6 @@ void CamWords4::FUN_004077d0(float a, float b, float c, float d)
 extern "C" int FUN_00407ba0() { return 3; }
 
 // 0x00407d70
-char *FUN_00407d70(char *p) { return p + 0x54; }
 
 // 0x00407e80, 0x00407e90
 int FUN_00407e80(char *p) { return *(int *)(p + 0xf4); }

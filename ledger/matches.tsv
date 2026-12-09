@@ -154,8 +154,8 @@ addr	size	source	symbol	name	tag
 0x00407d10	25	src/radiant/CamWnd.cpp	?VectorAdd@@YAXQBM0QAM@Z	?VectorAdd@@YAXQBM0QAM@Z	SUPPORTED
 0x00407d30	25	src/radiant/CamWnd.cpp	?VectorSubtract@@YAXQBM0QAM@Z	?VectorSubtract@@YAXQBM0QAM@Z	SUPPORTED
 0x00407d50	21	src/radiant/CamWnd.cpp	?DotProduct@@YAMQBM0@Z	?DotProduct@@YAMQBM0@Z	SUPPORTED
-0x00407d70	4	src/radiant/CamWnd.cpp	?FUN_00407d70@@YAPADPAD@Z	FUN_00407d70	UNNAMED
-0x00407d80	7	src/radiant/CamWnd.cpp	?GetCamera@CPointMainFrame@@QAEPAVCPointCamWnd@@XZ	CPointMainFrame::GetCamera	SUPPORTED
+0x00407d70	4	src/radiant/CamWnd.cpp	?Camera@CCamWnd@@QAEAAUCameraState@@XZ	CCamWnd::Camera	SUPPORTED
+0x00407d80	7	src/radiant/CamWnd.cpp	?GetCamera@CMainFrame@@QAEPAVCCamWnd@@XZ	CMainFrame::GetCamera	SUPPORTED
 0x00407dd0	38	src/radiant/CamWnd.cpp	?VectorMA@@YAXQBMM0QAM@Z	VectorMA	SUPPORTED
 0x00407e60	5	src/radiant/CamWnd.cpp	?OnClose@CCamWnd@@IAEXXZ	CCamWnd::OnClose	SUPPORTED
 0x00407e70	12	src/radiant/CamWnd.cpp	?EndPaint@CWnd@@QAEXPAUtagPAINTSTRUCT@@@Z	CWnd::EndPaint	SUPPORTED
