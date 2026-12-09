@@ -1496,83 +1496,69 @@ void FUN_00428e20(bool bCone, bool bBevel, bool bEndcap, bool bSquare)
 {
     if (!QE_SingleBrush_Pmesh())
         return;
-    brush_t *sel = DAT_010a44b4.next;
-    entity_t *owner = sel->owner;
-    brushdef_t *b = sel->def;
+    entity_t *owner = selected_brushes.next->owner;
+    brushdef_t *b = selected_brushes.next->def;
     patchMesh_t *p = MakeNewPatch();
+    int step, z;
     p->height = 3;
     p->type_10 = 1;
-    if (bBevel && !bSquare)
+    int round = !bSquare;
+    if (bBevel & round)
     {
         p->type_10 = 2;
         p->width = 3;
-        int step = (int)((b->maxs[2] - b->mins[2]) / 2.0f);
-        int z = (int)b->mins[2];
+        step = (int)((b->maxs[2] - b->mins[2]) / 2.0f);
+        z = (int)b->mins[2];
         for (int h = 0; h < p->height; h++)
         {
-            p->ctrl[0][h].xyz[0] = b->mins[0];
-            p->ctrl[0][h].xyz[1] = b->mins[1];
-            p->ctrl[0][h].xyz[2] = (float)z;
-            p->ctrl[1][h].xyz[0] = b->maxs[0];
-            p->ctrl[1][h].xyz[1] = b->mins[1];
-            p->ctrl[1][h].xyz[2] = (float)z;
-            p->ctrl[2][h].xyz[0] = b->maxs[0];
-            p->ctrl[2][h].xyz[1] = b->maxs[1];
-            p->ctrl[2][h].xyz[2] = (float)z;
+            VectorSet(p->ctrl[0][h].xyz, b->mins[0], b->mins[1], (float)z);
+            VectorSet(p->ctrl[1][h].xyz, b->maxs[0], b->mins[1], (float)z);
+            VectorSet(p->ctrl[2][h].xyz, b->maxs[0], b->maxs[1], (float)z);
             z += step;
         }
     }
-    else if (bEndcap && !bSquare)
+    else if (bEndcap & round)
     {
         p->type_10 = 4;
         p->width = 5;
-        int step = (int)((b->maxs[2] - b->mins[2]) / 2.0f);
-        int z = (int)b->mins[2];
+        step = (int)((b->maxs[2] - b->mins[2]) / 2.0f);
+        z = (int)b->mins[2];
         for (int h = 0; h < p->height; h++)
         {
-            p->ctrl[0][h].xyz[0] = b->mins[0];
-            p->ctrl[0][h].xyz[1] = b->mins[1];
-            p->ctrl[0][h].xyz[2] = (float)z;
-            p->ctrl[1][h].xyz[0] = b->mins[0];
-            p->ctrl[1][h].xyz[1] = b->maxs[1];
-            p->ctrl[1][h].xyz[2] = (float)z;
-            p->ctrl[2][h].xyz[0] = (b->maxs[0] - b->mins[0]) * 0.5 + b->mins[0];
-            p->ctrl[2][h].xyz[1] = b->maxs[1];
-            p->ctrl[2][h].xyz[2] = (float)z;
-            p->ctrl[3][h].xyz[0] = b->maxs[0];
-            p->ctrl[3][h].xyz[1] = b->maxs[1];
-            p->ctrl[3][h].xyz[2] = (float)z;
-            p->ctrl[4][h].xyz[0] = b->maxs[0];
-            p->ctrl[4][h].xyz[1] = b->mins[1];
-            p->ctrl[4][h].xyz[2] = (float)z;
+            VectorSet(p->ctrl[0][h].xyz, b->mins[0], b->mins[1], (float)z);
+            VectorSet(p->ctrl[1][h].xyz, b->mins[0], b->maxs[1], (float)z);
+            VectorSet(p->ctrl[2][h].xyz, (b->maxs[0] - b->mins[0]) * 0.5 + b->mins[0], b->maxs[1], (float)z);
+            VectorSet(p->ctrl[3][h].xyz, b->maxs[0], b->maxs[1], (float)z);
+            VectorSet(p->ctrl[4][h].xyz, b->maxs[0], b->mins[1], (float)z);
             z += step;
         }
     }
     else
     {
         p->width = 9;
-        p->ctrl[1][0].xyz[0] = b->mins[0];
-        p->ctrl[1][0].xyz[1] = b->mins[1];
-        p->ctrl[3][0].xyz[0] = b->maxs[0];
-        p->ctrl[3][0].xyz[1] = b->mins[1];
-        p->ctrl[5][0].xyz[0] = b->maxs[0];
-        p->ctrl[5][0].xyz[1] = b->maxs[1];
-        p->ctrl[7][0].xyz[0] = b->mins[0];
-        p->ctrl[7][0].xyz[1] = b->maxs[1];
+        Vector2Set(p->ctrl[1][0].xyz, b->mins[0], b->mins[1]);
+        Vector2Set(p->ctrl[3][0].xyz, b->maxs[0], b->mins[1]);
+        Vector2Set(p->ctrl[5][0].xyz, b->maxs[0], b->maxs[1]);
+        Vector2Set(p->ctrl[7][0].xyz, b->mins[0], b->maxs[1]);
         for (int c = 1; c < p->width - 1; c += 2)
         {
             p->ctrl[c][0].xyz[2] = b->mins[2];
-            p->ctrl[c][2].xyz[0] = p->ctrl[c][0].xyz[0];
-            p->ctrl[c][2].xyz[1] = p->ctrl[c][0].xyz[1];
+            Vector2Copy(p->ctrl[c][0].xyz, p->ctrl[c][2].xyz);
             p->ctrl[c][2].xyz[2] = b->maxs[2];
-            p->ctrl[c][1].xyz[0] = (p->ctrl[c][2].xyz[0] + p->ctrl[c][0].xyz[0]) * 0.5f;
-            p->ctrl[c][1].xyz[1] = (p->ctrl[c][2].xyz[1] + p->ctrl[c][0].xyz[1]) * 0.5f;
-            p->ctrl[c][1].xyz[2] = (p->ctrl[c][2].xyz[2] + p->ctrl[c][0].xyz[2]) * 0.5f;
+            Vec3Avg(p->ctrl[c][0].xyz, p->ctrl[c][2].xyz, p->ctrl[c][1].xyz);
         }
         InterpolateInteriorPoints(p);
         if (bSquare)
         {
-            if (bBevel)
+            if (!bBevel && !bEndcap)
+            {
+                for (int c = 0; c < p->width - 1; c++)
+                    for (int h = 0; h < p->height; h++)
+                        VectorCopy(p->ctrl[c + 1][h].xyz, p->ctrl[c][h].xyz);
+                for (int h = 0; h < p->height; h++)
+                    VectorCopy(p->ctrl[0][h].xyz, p->ctrl[8][h].xyz);
+            }
+            else if (bBevel)
             {
                 for (int h = 0; h < p->height; h++)
                 {
@@ -1580,7 +1566,7 @@ void FUN_00428e20(bool bCone, bool bBevel, bool bEndcap, bool bSquare)
                     VectorCopy(p->ctrl[7][h].xyz, p->ctrl[6][h].xyz);
                 }
             }
-            else if (bEndcap)
+            else
             {
                 for (int h = 0; h < p->height; h++)
                 {
@@ -1589,14 +1575,6 @@ void FUN_00428e20(bool bCone, bool bBevel, bool bEndcap, bool bSquare)
                     VectorCopy(p->ctrl[7][h].xyz, p->ctrl[6][h].xyz);
                     VectorCopy(p->ctrl[8][h].xyz, p->ctrl[7][h].xyz);
                 }
-            }
-            else
-            {
-                for (int c = 0; c < p->width - 1; c++)
-                    for (int h = 0; h < p->height; h++)
-                        VectorCopy(p->ctrl[c + 1][h].xyz, p->ctrl[c][h].xyz);
-                for (int h = 0; h < p->height; h++)
-                    VectorCopy(p->ctrl[0][h].xyz, p->ctrl[8][h].xyz);
             }
         }
     }
@@ -1609,8 +1587,9 @@ void FUN_00428e20(bool bCone, bool bBevel, bool bEndcap, bool bSquare)
         FUN_00426f20(p, 1, 16.0f);
     p->flag_382f = 1;
     p->value_3834 = 16.0f;
-    if (p->cache_3824)
-        free(p->cache_3824);
+    void *old = p->cache_3824;
+    if (old)
+        free(old);
     p->cache_3824 = FUN_004267d0(p, DAT_01128d94, NULL, NULL);
     p->version++;
     if (bCone)
@@ -1620,8 +1599,7 @@ void FUN_00428e20(bool bCone, bool bBevel, bool bEndcap, bool bSquare)
         float cy = (b->maxs[1] + b->mins[1]) * 0.5;
         for (int i = 0; i < p->width; i++)
         {
-            p->ctrl[i][2].xyz[0] = cx;
-            p->ctrl[i][2].xyz[1] = cy;
+            Vector2Set(p->ctrl[i][2].xyz, cx, cy);
         }
     }
     brushdef_t *def = AddBrushForPatch(p, owner->def);
