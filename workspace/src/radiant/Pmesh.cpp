@@ -5073,7 +5073,8 @@ void FUN_004348e0(int thickness, bool bSeam)
     }
     FUN_004269d0(dup, true);
     dup->type_10 |= 0x4000;
-    FUN_00459210(FUN_00458440((brushdef_t *)dup->cache_3828, DAT_010a44b4.next->owner), &DAT_010a44b4);
+    b = FUN_00458440((brushdef_t *)dup->cache_3828, DAT_010a44b4.next->owner);
+    FUN_00459210(b, &DAT_010a44b4);
     if (bSeam)
     {
         if (!(p->type_10 & 1))
@@ -5094,8 +5095,9 @@ void FUN_004348e0(int thickness, bool bSeam)
             Brush_RebuildBrush((brushdef_t *)pSeam->cache_3828, vMin, vMax);
             Patch_Naturalize(pSeam);
             FUN_00432a60(pSeam);
-            if (pSeam->cache_3824)
-                free(pSeam->cache_3824);
+            void *old = pSeam->cache_3824;
+            if (old)
+                free(old);
             pSeam->cache_3824 = FUN_004267d0(pSeam, DAT_01128d94, NULL, NULL);
             pSeam->version++;
             FUN_0046f0b0(b, 1, 1, 0);
@@ -5135,8 +5137,9 @@ void FUN_004348e0(int thickness, bool bSeam)
         Brush_RebuildBrush((brushdef_t *)pSeam->cache_3828, vMin, vMax);
         Patch_Naturalize(pSeam);
         FUN_00432a60(pSeam);
-        if (pSeam->cache_3824)
-            free(pSeam->cache_3824);
+        void *old = pSeam->cache_3824;
+        if (old)
+            free(old);
         pSeam->cache_3824 = FUN_004267d0(pSeam, DAT_01128d94, NULL, NULL);
         pSeam->version++;
         FUN_0046f0b0(b, 1, 1, 0);
@@ -5160,8 +5163,9 @@ void FUN_004348e0(int thickness, bool bSeam)
         FUN_0046f0b0(b, 1, 1, 0);
     }
     FUN_00432a60(dup);
-    if (dup->cache_3824)
-        free(dup->cache_3824);
+    void *old = dup->cache_3824;
+    if (old)
+        free(old);
     dup->cache_3824 = FUN_004267d0(dup, DAT_01128d94, NULL, NULL);
     dup->version++;
     if (g_PatchDialog.GetSafeHwnd())
