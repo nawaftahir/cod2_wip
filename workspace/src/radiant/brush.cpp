@@ -35,7 +35,7 @@ struct linmap_t { double a[3][3]; double lu[3][3]; int pivot[3]; int axis[3]; };
 extern void Sys_Printf(const char *fmt, ...); extern void Error(const char *error, ...);
 extern int FUN_0045f860(const vec3_t a, const vec3_t b, float eps);
 extern void FUN_00433830(patchMesh_t *p);
-extern void FUN_0045ebf0(face_t *f, float h, float w, bool a);
+extern void FUN_0045ebf0(brushdef_t *b, face_t *f, float h, float w, bool a);
 struct mesh_t;
 extern mesh_t *FUN_004267d0(patchMesh_t *p, int layer, int *x, int *y);
 extern void FUN_0045a830(brush_t *b);
@@ -3603,7 +3603,7 @@ float FUN_0045ebc0(float a, float b)
 
 
 // 0x0045ebf0 (~900 B): Q3 Face_FitTexture; fits the face texture to the bounds of the winding or of the selection
-void FUN_0045ebf0(face_t *face, float nHeight, float nWidth, bool useSelection)
+void FUN_0045ebf0(brushdef_t *b, face_t *face, float nHeight, float nWidth, bool useSelection)
 {
     winding_t *w;
     vec3_t mins, maxs;
@@ -3693,7 +3693,7 @@ void FUN_0045ef60(brushdef_t *b, float h, float w)
         return;
     }
     for (int i = 0; i < b->faceCount; i++)
-        FUN_0045ebf0(&b->faces[i], h, w, false);
+        FUN_0045ebf0(b, &b->faces[i], h, w, false);
 }
 
 
