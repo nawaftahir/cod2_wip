@@ -1582,8 +1582,7 @@ brush_t *FUN_00458440(brushdef_t *def, entity_t *owner)
     assert(def);
     assert(owner);
     assert(def->owner == owner->def);
-    brush_t *b = new brush_t;
-    memset(b, 0, sizeof(brush_t));
+    brush_t *b = Brush_Alloc();
     b->def = def;
     b->version = def->version - 1;
     def->refCount++;
