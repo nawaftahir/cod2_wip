@@ -94,3 +94,11 @@ Added 12-09 (lane-c, Pmesh):
 - Operand order: `bash ~/radtools/lane-e-ph/run.sh '?FUN_...'`, read with `~/radtools/lane-e-ph/phk.py build/ow/ph.txt 107d6ca8`.
 - A reload pair in swapped order on a join (4520d0) follows colour node ids, which follow the whole link: leave it until the rest is done.
 - Stack alignment levels of our own link in 20 s: run `~/radtools/aln.sh` in a built worktree, then grep `build/aln/levels.txt` (level, flags, callees with call-site counts). fl 0x600 = and esp,-8; 0x800 = entered aligned; 0x400 = frame padding. Rule in docs/knowledge/compiler/msvc71-c2.md.
+
+Added 12-09 evening (lane-c):
+- **Client text first, declarations included**: SL_FreeString needed its `const char *str` local and the store inside the search loop; DObjCreateDuplicateParts its `while` + `goto next; next: ++n; sum += ...`.
+- **Loop step order**: `++i` before or after the last `sum += ...` decides the slots of equal-weight spilled variables; skipping to the step with `continue` / `goto next` instead of nesting the body in an `if` gave the outer variable its register (4a19a0 64% to exact).
+- **`for (int i` in one loop of several** shifts the symbol ids behind it and flips fadd orders in a later loop (4abb70).
+- **Missing `add esp` between two calls** = a block ended there: write separate tests of the same condition (`if (v < 4) A(); if (v >= 4) B(); else C();`), the compiler joins the jumps (431890).
+- `sqrtf(x)` for `(float)sqrt(x)` also moves `add esp, 8` behind the store (437400). Two spilled pointers on swapped slots = two members of one local struct (47d510).
+- A folded `0 < n - 1` loop entry test counts as a use of the constant 0 and can keep 0 in a register (436dc0).
