@@ -1,10 +1,25 @@
 # code the compiler emits by itself inside the unit: MFC/ATL header inlines and templates, scalar deleting
 # destructors. Nobody writes these by hand. From research/filemap/hdrmatch.py (probes in research/filemap/probe/).
 addr	size	symbol
+0x004024b0	17	?Create@CDialog@@UAEHIPAVCWnd@@@Z
 0x004024d0	13	?EndModalState@CWnd@@UAEXXZ
 0x004024e0	13	?BeginModalState@CWnd@@UAEXXZ
+0x00402510	18	?GetWindowRect@CWnd@@QBEXPAUtagRECT@@@Z
+0x00402530	28	?AppendMenuA@CMenu@@QAEHIIPBD@Z
 0x00402550	19	?CreatePopupMenu@CMenu@@QAEHXZ
+0x00402570	11	??1CMenu@@UAE@XZ
+0x00402580	30	??_GCMenu@@UAEPAXI@Z
 0x004025b0	16	AMBIG:??0CGdiObject@@QAE@XZ|??0CMenu@@QAE@XZ
+0x004025c0	3	??0CObject@@IAE@XZ
+0x00402600	20	?GetCheck@CButton@@QBEHXZ
+0x00402620	27	math.h float wrapper calling CRT 0x4d7a20
+0x00402640	27	math.h float wrapper calling CRT 0x4d7a20
+0x00402660	35	math.h float wrapper calling _pow
+0x00402690	35	math.h float wrapper calling _pow
+0x004026e0	19	?SetCheck@CButton@@QAEXH@Z
+0x00402700	19	?SetPos@CSliderCtrl@@QAEXH@Z
+0x00402720	8	?OnCreate@CWnd@@IAEHPAUtagCREATESTRUCTA@@@Z
+0x00402730	11	?GetSafeHwnd@CWnd@@QBEPAUHWND__@@XZ
 0x00402750	29	AMBIG:??1?$CSimpleStringT@D$0A@@ATL@@QAE@XZ|??1?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@QAE@XZ
 0x00402770	29	AMBIG:??1?$CSimpleStringT@D$0A@@ATL@@QAE@XZ|??1?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@QAE@XZ
 0x004027a0	26	?Release@CStringData@ATL@@QAEXXZ
@@ -12,6 +27,13 @@ addr	size	symbol
 0x004027e0	26	AMBIG:??0?$CSimpleStringT@D$0A@@ATL@@QAE@PAUIAtlStringMgr@1@@Z|??0?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@QAE@PAUIAtlStringMgr@1@@Z
 0x00402800	15	?Attach@?$CSimpleStringT@D$0A@@ATL@@AAEXPAUCStringData@2@@Z
 0x00402810	4	?data@CStringData@ATL@@QAEPAXXZ
+0x00402830	28	?SendMessageA@CWnd@@QAEJIIJ@Z
+0x00402860	14	??3CObject@@SGXPAX@Z
+0x00402880	30	??_GCSliderCtrl@@UAEPAXI@Z
+0x004028b0	30	??_ECEdit@@UAEPAXI@Z
+0x004028e0	30	??_ECButton@@UAEPAXI@Z
+0x00402900	27	math.h float wrapper calling CRT 0x4d7630
+0x00402920	27	math.h float wrapper calling CRT 0x4d7630
 0x004029c0	33	??_G(scalar deleting dtor) class CCameraTargetDlg
 0x00402a70	61	AMBIG:??4?$CSimpleStringT@D$0A@@ATL@@QAEAAV01@PBD@Z|??4?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@QAEAAV01@PBD@Z|??4?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@QAEAAV01@PBE@Z
 0x00402ab0	61	AMBIG:??4?$CSimpleStringT@D$0A@@ATL@@QAEAAV01@PBD@Z|??4?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@QAEAAV01@PBD@Z|??4?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@QAEAAV01@PBE@Z
@@ -27,19 +49,44 @@ addr	size	symbol
 0x00402ec0	27	?StringLength@?$CSimpleStringT@D$0A@@ATL@@SAHPBD@Z
 0x00402fc0	33	??_G(scalar deleting dtor) class CCamWnd
 0x004075c0	21	AMBIG:?AppendFormat@?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@QAAXPBDZZ|?Format@?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@QAAXPBDZZ
+0x004076b0	8	?OnSize@CWnd@@IAEXIHH@Z
+0x004077f0	3	??0CPoint@@QAE@XZ
+0x00407800	35	_atan2f
+0x00407830	35	?atan2@@YAMMM@Z
 0x00407910	54	?CheckImplicitLoad@?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@AAE_NPBX@Z
 0x00407950	41	?LoadStringA@?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@QAEHI@Z
 0x00407980	14	?FindStringResourceInstance@?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@SAPAUHINSTANCE__@@I@Z
+0x00407b20	6	?_AtlGetConversionACP@ATL@@YGIXZ
+0x00407c30	6	?InterlockedExchangePointer@@YGPAXPAPAXPAX@Z
+0x00407d90	27	_fabsf
+0x00407db0	27	_fabsf
+0x00407e00	17	?SetCapture@CWnd@@QAEPAV1@XZ
+0x00407e20	3	??0CRect@@QAE@XZ
+0x00407e30	18	?GetClientRect@CWnd@@QBEXPAUtagRECT@@@Z
+0x00407e50	3	??BCRect@@QAEPAUtagRECT@@XZ
+0x00407ef0	9	?AfxGetInstanceHandle@@YGPAUHINSTANCE__@@XZ
+0x00407f00	8	?OnKillFocus@CWnd@@IAEXPAV1@@Z
+0x00407f10	8	?OnNcCalcSize@CWnd@@IAEXHPAUtagNCCALCSIZE_PARAMS@@@Z
+0x00407f20	3	AMBIG:??0CObject@@IAE@XZ|??0CPoint@@QAE@XZ|??0CRect@@QAE@XZ
+0x00407f30	16	??2CObject@@SGPAXI@Z
 0x00407fa0	33	??_G(scalar deleting dtor) class CCapDialog
 0x00409450	61	AMBIG:??4?$CSimpleStringT@D$0A@@ATL@@QAEAAV01@PBD@Z|??4?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@QAEAAV01@PBD@Z|??4?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@QAEAAV01@PBE@Z
 0x00409490	61	AMBIG:??4?$CSimpleStringT@D$0A@@ATL@@QAEAAV01@PBD@Z|??4?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@QAEAAV01@PBD@Z|??4?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@QAEAAV01@PBE@Z
 0x00409500	54	AMBIG:?Append@?$CSimpleStringT@D$0A@@ATL@@QAEXPBD@Z|?SetString@?$CSimpleStringT@D$0A@@ATL@@QAEXPBD@Z
 0x00409800	33	??_G(scalar deleting dtor) class CDialogThick
+0x0040adb0	27	math.h float wrapper calling CRT 0x4d8dd4
+0x0040add0	27	math.h float wrapper calling CRT 0x4d8dd4
 0x0040b4d0	33	??_G(scalar deleting dtor) class idPointListInterface
 0x0040b6e0	33	??_G(scalar deleting dtor) class idCameraPosition
 0x0040b9f0	33	??_G(scalar deleting dtor) class idFixedPosition
+0x0040bc30	20	?GetCurSel@CComboBox@@QBEHXZ
 0x0040bd70	33	??_G(scalar deleting dtor) class CDlgEvent
 0x0040c720	33	??_G(scalar deleting dtor) class CEditWnd
+0x0040cd10	19	?DeleteColumn@CListCtrl@@QAEHH@Z
+0x0040cd30	6	?Width@CRect@@QBEHXZ
+0x0040cd40	26	?SetItemData@CTreeCtrl@@QAEHPAU_TREEITEM@@K@Z
+0x0040cd60	19	?SetAt@CMapStringToPtr@@QAEXPBDPAX@Z
+0x0040cd80	27	?InsertItem@CTreeCtrl@@QAEPAU_TREEITEM@@PBDPAU2@1@Z
 0x0040cea0	33	??_G(scalar deleting dtor) class CFilterSettings
 0x0040fa50	30	AMBIG:??Y?$CSimpleStringT@D$0A@@ATL@@QAEAAV01@ABV01@@Z|??Y?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@QAEAAV01@ABV?$CSimpleStringT@D$0A@@1@@Z
 0x0040fa70	30	AMBIG:??Y?$CSimpleStringT@D$0A@@ATL@@QAEAAV01@ABV01@@Z|??Y?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@QAEAAV01@ABV?$CSimpleStringT@D$0A@@1@@Z
@@ -50,13 +97,24 @@ addr	size	symbol
 0x00411360	33	??_G(scalar deleting dtor) class CMainFrame
 0x0041e390	15	?IsEmpty@?$CSimpleStringT@D$0A@@ATL@@QBE_NXZ
 0x0041eea0	33	??_G(scalar deleting dtor) class idInterpolatedPosition
+0x0041f110	27	math.h float wrapper calling CRT 0x4d98d4
+0x0041f130	27	math.h float wrapper calling CRT 0x4d98d4
+0x0041f1b0	5	?OnClose@CWnd@@IAEXXZ
+0x0041f1c0	35	?RedrawWindow@CWnd@@QAEHPBUtagRECT@@PAVCRgn@@I@Z
+0x0041f1f0	11	?GetSafeHandle@CGdiObject@@QBEPAXXZ
+0x0041f250	18	??0CSize@@QAE@HH@Z
+0x0041f270	18	?KillTimer@CWnd@@QAEHI@Z
 0x0041f2b0	22	AMBIG:??4?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@QAEAAV01@ABV01@@Z|??Y?$CSimpleStringT@D$0A@@ATL@@QAEAAV01@D@Z|??Y?$CSimpleStringT@D$0A@@ATL@@QAEAAV01@E@Z
 0x0041f2d0	111	AMBIG:??4?$CSimpleStringT@D$0A@@ATL@@QAEAAV01@ABV01@@Z|??4?$CSimpleStringT@D$0A@@ATL@@QAEAAV01@ABV?$CSimpleStringT@D$00@1@@Z
 0x0041f340	98	?CloneData@?$CSimpleStringT@D$0A@@ATL@@CAPAUCStringData@2@PAU32@@Z
 0x0041f3b0	13	?AddRef@CStringData@ATL@@QAEXXZ
 0x0041f410	16	AMBIG:??0CBitmap@@QAE@XZ|??0CBrush@@QAE@XZ|??0CFont@@QAE@XZ
 0x0041f420	16	AMBIG:??0CGdiObject@@QAE@XZ|??0CMenu@@QAE@XZ
+0x0041f4a0	32	??0CRect@@QAE@HHHH@Z
 0x0041f560	19	?AfxGetMainWnd@@YGPAVCWnd@@XZ
+0x0041ff00	8	?GetStartPosition@CMapStringToPtr@@QBEPAU__POSITION@@XZ
+0x0041ff10	5	?Allocate@CCRTAllocator@ATL@@SAPAXI@Z
+0x0041ff20	5	?Free@CCRTAllocator@ATL@@SAXPAX@Z
 0x0041ff30	132	?_AtlVerifyStackAvailable@_ATL_SAFE_ALLOCA_IMPL@ATL@@YA_NK@Z
 0x004205c0	201	?lstrcmpiWFake@ATL@@YGHPBG0@Z
 0x004206e0	192	AMBIG:?CharLowerWFake@ATL@@YGPAGPAG@Z|?CharUpperWFake@ATL@@YGPAGPAG@Z
@@ -65,11 +123,16 @@ addr	size	symbol
 0x00420c10	44	?Allocate@?$CAtlSafeAllocBufferManager@VCCRTAllocator@ATL@@@_ATL_SAFE_ALLOCA_IMPL@ATL@@QAEPAXK@Z
 0x00420c40	31	??1?$CAtlSafeAllocBufferManager@VCCRTAllocator@ATL@@@_ATL_SAFE_ALLOCA_IMPL@ATL@@QAE@XZ
 0x00420c70	15	??1?$CTempBuffer@D$0IA@VCCRTAllocator@ATL@@@ATL@@QAE@XZ
+0x00420c80	3	AMBIG:??B?$CTempBuffer@D$0IA@VCCRTAllocator@ATL@@@ATL@@QBEPADXZ|??B?$CW2AEX@$0IA@@ATL@@QBEPADXZ
 0x00420c90	39	AMBIG:?Allocate@?$CTempBuffer@D$0IA@VCCRTAllocator@ATL@@@ATL@@QAEPADI@Z|?AllocateBytes@?$CTempBuffer@D$0IA@VCCRTAllocator@ATL@@@ATL@@QAEPADI@Z
 0x00420ce0	17	??1?$CW2AEX@$0IA@@ATL@@QAE@XZ
+0x00420d00	3	??B?$CW2AEX@$0IA@@ATL@@QBEPADXZ
 0x00420d10	39	AMBIG:?Allocate@?$CTempBuffer@D$0IA@VCCRTAllocator@ATL@@@ATL@@QAEPADI@Z|?AllocateBytes@?$CTempBuffer@D$0IA@VCCRTAllocator@ATL@@@ATL@@QAEPADI@Z
 0x00420d40	10	?FreeHeap@?$CTempBuffer@D$0IA@VCCRTAllocator@ATL@@@ATL@@AAEXXZ
 0x00420dc0	4	?GetData@CAtlSafeAllocBufferNode@?$CAtlSafeAllocBufferManager@VCCRTAllocator@ATL@@@_ATL_SAFE_ALLOCA_IMPL@ATL@@QAEPAXXZ
+0x00422eb0	4	afxcoll.inl array GetSize/GetCount
+0x00422ec0	10	?RemoveAll@CStringArray@@QAEXXZ
+0x00422ef0	15	CStringArray::Add (afxcoll.inl)
 0x00422f30	33	??_G(scalar deleting dtor) class CModelDlg
 0x00423ec0	35	AMBIG:??0?$CSimpleStringT@D$0A@@ATL@@QAE@ABV01@@Z|??0?$CSimpleStringT@D$0A@@ATL@@QAE@ABV?$CSimpleStringT@D$00@1@@Z|??0?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@QAE@ABV01@@Z
 0x00423fb0	32	??0?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@QAE@PBDHPAUIAtlStringMgr@1@@Z
@@ -81,16 +144,33 @@ addr	size	symbol
 0x0043b6d0	33	??_G(scalar deleting dtor) class CRadiantApp
 0x0043bfd0	26	AMBIG:??0?$CSimpleStringT@D$0A@@ATL@@QAE@PAUIAtlStringMgr@1@@Z|??0?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@QAE@PAUIAtlStringMgr@1@@Z
 0x0043c740	33	??_G(scalar deleting dtor) class CScaleDialog
+0x0043ec50	4	afxcoll.inl array GetSize/GetCount
 0x0043ee90	33	??_G(scalar deleting dtor) class CTexEdit
 0x00442950	33	??_G(scalar deleting dtor) class CTexWnd
+0x004431b0	30	?SetRect@CRect@@QAEXHHHH@Z
+0x004431d0	18	??0CPoint@@QAE@HH@Z
 0x00445140	33	??_G(scalar deleting dtor) class CVehicleDlg
 0x00446050	22	AMBIG:?Collate@?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@QBEHPBD@Z|?CollateNoCase@?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@QBEHPBD@Z|?Compare@?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@QBEHPBD@Z
+0x004460a0	19	?GetChannelRect@CSliderCtrl@@QBEXPAUtagRECT@@@Z
 0x00446230	33	??_G(scalar deleting dtor) class CVertEditDlg
+0x004493c0	5	??2@YAPAXIPAX@Z
 0x00449550	33	??_G(scalar deleting dtor) class CXYWnd
+0x00453300	90	?Left@?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@QBE?AV12@H@Z
 0x004533a0	13	??1CWaitCursor@@QAE@XZ
 0x004533b0	20	??0CWaitCursor@@QAE@XZ
+0x00453460	27	math.h float wrapper calling CRT 0x4da7f0
+0x00453480	27	math.h float wrapper calling CRT 0x4da7f0
+0x004534a0	11	?GetSafeHmenu@CMenu@@QBEPAUHMENU__@@XZ
 0x004536d0	33	??_G(scalar deleting dtor) class CZWnd
 0x00464b10	22	AMBIG:??Y?$CSimpleStringT@D$0A@@ATL@@QAEAAV01@D@Z|??Y?$CSimpleStringT@D$0A@@ATL@@QAEAAV01@E@Z|??Y?$CSimpleStringT@D$0A@@ATL@@QAEAAV01@G@Z
 0x00464b30	22	AMBIG:??Y?$CSimpleStringT@D$0A@@ATL@@QAEAAV01@D@Z|??Y?$CSimpleStringT@D$0A@@ATL@@QAEAAV01@E@Z|??Y?$CSimpleStringT@D$0A@@ATL@@QAEAAV01@G@Z
+0x00464b50	88	?AppendChar@?$CSimpleStringT@D$0A@@ATL@@QAEXD@Z
 0x00475080	9	?IsStoring@CArchive@@QBEHXZ
+0x00475150	21	?Add@CPtrArray@@QAEHPAX@Z
+0x00479530	16	??0CTabCtrl@@QAE@XZ
+0x00479540	30	??_GCTabCtrl@@UAEPAXI@Z
 0x00479990	33	??_G(scalar deleting dtor) class CMyColorDialog
+0x00482440	27	math.h float wrapper calling CRT 0x4db9f4
+0x00482460	27	math.h float wrapper calling CRT 0x4db934
+0x00482480	27	math.h float wrapper calling CRT 0x4db9f4
+0x004824a0	27	math.h float wrapper calling CRT 0x4db934

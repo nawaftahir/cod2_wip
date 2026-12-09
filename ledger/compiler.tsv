@@ -1,14 +1,7 @@
 addr	size	source	symbol	name	tag
 0x00526a10	24	src/radiant/AdvCurveDlg.cpp	_$E1	global dialog initialization	AUTO
 0x00526f50	11	src/radiant/AdvCurveDlg.cpp	_$E2	global dialog destruction	AUTO
-0x00424710	34	src/radiant/PatchDialog.cpp	??_GCPatchDialog@@UAEPAXI@Z	CPatchDialog::scalar deleting destructor	AUTO
 0x005269b0	11	src/radiant/FindTextureDlg.cpp	_$E4	global FindTexture dialog reference initialization	AUTO
-0x00409640	74	src/radiant/DialogInfo.cpp	??1CDialogInfo@@UAE@XZ	CDialogInfo::implicit destructor	AUTO
-0x00409760	34	src/radiant/DialogInfo.cpp	??_GCDialogInfo@@UAEPAXI@Z	CDialogInfo::scalar deleting destructor	AUTO
-0x00409040	34	src/radiant/CommandsDlg.cpp	??_GCCommandsDlg@@UAEPAXI@Z	CCommandsDlg::scalar deleting destructor	AUTO
-0x00409070	74	src/radiant/CommandsDlg.cpp	??1CCommandsDlg@@UAE@XZ	CCommandsDlg::implicit destructor	AUTO
-0x0043f7a0	34	src/radiant/TextureLayout.cpp	??_GCTextureLayout@@UAEPAXI@Z	CTextureLayout::scalar deleting destructor	AUTO
-0x00410f90	65	src/radiant/KeyValueSelectDlg.cpp	??1CKeyValueSelectDlg@@UAE@XZ	CKeyValueSelectDlg::implicit destructor	AUTO
 0x004076b0	8	src/radiant/CamWnd.cpp	?OnSize@CWnd@@IAEXIHH@Z	CWnd::OnSize (header inline)	AUTO
 0x004077f0	3	src/radiant/CamWnd.cpp	??0CPoint@@QAE@XZ	CPoint::CPoint (header inline; 4 identical retail copies, assigned in emit order)	AUTO
 0x00407e00	17	src/radiant/CamWnd.cpp	?SetCapture@CWnd@@QAEPAV1@XZ	CWnd::SetCapture (header inline)	AUTO
@@ -20,7 +13,6 @@ addr	size	source	symbol	name	tag
 0x00407f10	8	src/radiant/CamWnd.cpp	?OnNcCalcSize@CWnd@@IAEXHPAUtagNCCALCSIZE_PARAMS@@@Z	CWnd::OnNcCalcSize (header inline)	AUTO
 0x00407f30	16	src/radiant/CamWnd.cpp	??2CObject@@SGPAXI@Z	CObject::operator new (header inline)	AUTO
 0x00479990	33	src/radiant/win_main.cpp	??_GCMyColorDialog@@UAEPAXI@Z	CMyColorDialog::scalar deleting destructor	AUTO
-0x004799c0	5	src/radiant/win_main.cpp	??1CMyColorDialog@@UAE@XZ	CMyColorDialog::implicit destructor	AUTO
 0x00449550	33	src/radiant/XYWnd.cpp	??_GCXYWnd@@UAEPAXI@Z	CXYWnd::scalar_deleting_dtor	AUTO
 0x004024b0	17	src/radiant/AdvCurveDlg.cpp	?Create@CDialog@@UAEHIPAVCWnd@@@Z	CDialog::Create (header inline)	AUTO
 0x00402510	18	src/radiant/AdvCurveDlg.cpp	?GetWindowRect@CWnd@@QBEXPAUtagRECT@@@Z	CWnd::GetWindowRect (header inline)	AUTO
@@ -79,7 +71,6 @@ addr	size	source	symbol	name	tag
 0x00411360	33	src/radiant/MainFrm.cpp	??_ECMainFrame@@UAEPAXI@Z	CMainFrame::scalar deleting destructor	AUTO
 0x0041eea0	33	src/radiant/MainFrm.cpp	??_GidInterpolatedPosition@@UAEPAXI@Z	idInterpolatedPosition::scalar deleting destructor	AUTO
 0x0041f560	19	src/radiant/MainFrm.cpp	?AfxGetMainWnd@@YGPAVCWnd@@XZ	AfxGetMainWnd	AUTO
-0x00425130	30	src/radiant/UNKNOWN_00425080.cpp	??_EStdClientUser@@UAEPAXI@Z	scalar deleting destructor	AUTO
 0x0041f2d0	111	src/radiant/MainFrm.cpp	??4?$CSimpleStringT@D$0A@@ATL@@QAEAAV01@ABV01@@Z	CSimpleStringT::operator=	AUTO
 0x0041f340	98	src/radiant/MainFrm.cpp	?CloneData@?$CSimpleStringT@D$0A@@ATL@@CAPAUCStringData@2@PAU32@@Z	CSimpleStringT::CloneData	AUTO
 0x0041f3b0	13	src/radiant/MainFrm.cpp	?AddRef@CStringData@ATL@@QAEXXZ	CStringData::AddRef	AUTO
@@ -125,3 +116,13 @@ addr	size	source	symbol	name	tag
 0x00411050	33	src/radiant/LstToolBar.cpp	??_ECLstToolBar@@UAEPAXI@Z	compiler-emitted header code	AUTO
 0x0041f2b0	22	src/radiant/MainFrm.cpp	??4?$CStringT@DV?$StrTraitMFC@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@QAEAAV01@ABV01@@Z	compiler-emitted header code	AUTO
 0x00475150	21	src/radiant/select.cpp	?Add@CPtrArray@@QAEHPAX@Z	compiler-emitted header code	AUTO
+0x00407b20	6	src/radiant/CamWnd.cpp	?_AtlGetConversionACP@ATL@@YGIXZ	_AtlGetConversionACP (header inline)	AUTO
+0x00407c30	6	src/radiant/CamWnd.cpp	?InterlockedExchangePointer@@YGPAXPAPAXPAX@Z	InterlockedExchangePointer (header inline)	AUTO
+0x00407d90	27	src/radiant/CamWnd.cpp	_fabsf	fabsf (header inline)	AUTO
+0x00407db0	27	src/radiant/CamWnd.cpp	_fabsf	fabsf (second copy) (header inline)	AUTO
+0x0041f1b0	5	src/radiant/MainFrm.cpp	?OnClose@CWnd@@IAEXXZ	CWnd handler calling Default (identical bytes) (header inline)	AUTO
+0x0041ff10	5	src/radiant/MapInfo.cpp	?Allocate@CCRTAllocator@ATL@@SAPAXI@Z	CCRTAllocator::Allocate (header inline)	AUTO
+0x0041ff20	5	src/radiant/MapInfo.cpp	?Free@CCRTAllocator@ATL@@SAXPAX@Z	CCRTAllocator::Free (header inline)	AUTO
+0x004460a0	19	src/radiant/VehicleDlg.cpp	?GetChannelRect@CSliderCtrl@@QBEXPAUtagRECT@@@Z	CSliderCtrl::GetChannelRect (header inline)	AUTO
+0x004493c0	5	src/radiant/Winding.cpp	??2@YAPAXIPAX@Z	placement operator new (header inline)	AUTO
+0x00425130	30	src/radiant/UNKNOWN_00425080.cpp	??_EStdClientUser@@UAEPAXI@Z	scalar deleting destructor	AUTO
