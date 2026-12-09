@@ -269,9 +269,9 @@ addr	size	source	symbol	name	tag
 0x0040aaa0	228	src/radiant/dlgcamera.cpp	?clear@idCameraDef@@QAEXXZ	idCameraDef::clear	SUPPORTED
 0x0040ab90	11	src/radiant/dlgcamera.cpp	?Zero@idVec3_t@@QAEXXZ	idVec3_t::Zero	SUPPORTED
 0x0040aba0	12	src/radiant/dlgcamera.cpp	?setFOV@idCameraFOV@@QAEXM@Z	idCameraFOV::setFOV	SUPPORTED
-0x0040abb0	3	src/radiant/dlgcamera.cpp	@FUN_0040abb0@4	FUN_0040abb0	UNNAMED
+0x0040abb0	3	src/radiant/dlgcamera.cpp	?Num@?$idList@PAVidCameraPosition@@@@QAEHXZ	idList<idCameraPosition*>::Num	SUPPORTED
 0x0040abc0	142	src/radiant/dlgcamera.cpp	??A?$idList@PAVidCameraPosition@@@@QAEAAPAVidCameraPosition@@H@Z	idList<idCameraPosition*>::operator[]	SUPPORTED
-0x0040ac50	3	src/radiant/dlgcamera.cpp	@FUN_0040ac50@4	FUN_0040ac50	UNNAMED
+0x0040ac50	3	src/radiant/dlgcamera.cpp	?Num@?$idList@PAVidCameraEvent@@@@QAEHXZ	idList<idCameraEvent*>::Num	SUPPORTED
 0x0040ac60	142	src/radiant/dlgcamera.cpp	??A?$idList@PAVidCameraEvent@@@@QAEAAPAVidCameraEvent@@H@Z	idList<idCameraEvent*>::operator[]	SUPPORTED
 0x0040acf0	33	src/radiant/dlgcamera.cpp	??_GidCameraEvent@@QAEPAXI@Z	idCameraEvent::`scalar deleting destructor'	SUPPORTED
 0x0040ad20	47	src/radiant/dlgcamera.cpp	??1idCameraEvent@@QAE@XZ	idCameraEvent::~idCameraEvent	SUPPORTED
@@ -289,9 +289,9 @@ addr	size	source	symbol	name	tag
 0x0040af90	100	src/radiant/dlgcamera.cpp	?getEvent@idCameraDef@@QAEPAVidCameraEvent@@H@Z	idCameraDef::getEvent	SUPPORTED
 0x0040b000	13	src/radiant/dlgcamera.cpp	?getParam@idCameraEvent@@QAEPBDXZ	idCameraEvent::getParam	SUPPORTED
 0x0040b010	405	src/radiant/dlgcamera.cpp	??4idStr@@QAEXPBD@Z	idStr::operator=	SUPPORTED
-0x0040b1b0	4	src/radiant/dlgcamera.cpp	@FUN_0040b1b0@4	FUN_0040b1b0	UNNAMED
+0x0040b1b0	4	src/radiant/dlgcamera.cpp	?numEvents@idCameraDef@@QAEHXZ	idCameraDef::numEvents	SUPPORTED
 0x0040b1c0	20	src/radiant/dlgcamera.cpp	?ResetContent@CListBox@@QAEXXZ	CListBox::ResetContent	SUPPORTED
-0x0040b1e0	4	src/radiant/dlgcamera.cpp	@FUN_0040b1e0@4	FUN_0040b1e0	UNNAMED
+0x0040b1e0	4	src/radiant/dlgcamera.cpp	?getBaseTime@idCameraDef@@QAEMXZ	idCameraDef::getBaseTime	SUPPORTED
 0x0040b1f0	13	src/radiant/dlgcamera.cpp	?getName@idCameraPosition@@QAEPBDXZ	idCameraPosition::getName	SUPPORTED
 0x0040b200	19	src/radiant/dlgcamera.cpp	?AddString@CComboBox@@QAEHPBD@Z	CComboBox::AddString	SUPPORTED
 0x0040b220	20	src/radiant/dlgcamera.cpp	?ResetContent@CComboBox@@QAEXXZ	CComboBox::ResetContent	SUPPORTED
@@ -302,17 +302,17 @@ addr	size	source	symbol	name	tag
 0x0040b2c0	40	src/radiant/dlgcamera.cpp	??_Gstrdata@@QAEPAXI@Z	strdata::`scalar deleting destructor'	SUPPORTED
 0x0040b2f0	15	src/radiant/dlgcamera.cpp	??1strdata@@QAE@XZ	strdata::~strdata	SUPPORTED
 0x0040b300	28	src/radiant/dlgcamera.cpp	??0idStr@@QAE@XZ	idStr::idStr	SUPPORTED
-0x0040b320	4	src/radiant/dlgcamera.cpp	@FUN_0040b320@4	FUN_0040b320	UNNAMED
+0x0040b320	4	src/radiant/dlgcamera.cpp	?getTotalTime@idCameraDef@@QAEMXZ	idCameraDef::getTotalTime	SUPPORTED
 0x0040b330	30	src/radiant/dlgcamera.cpp	?SetScrollRange@CScrollBar@@QAEXHHH@Z	CScrollBar::SetScrollRange	SUPPORTED
 0x0040b350	108	src/radiant/dlgcamera.cpp	?getPositionObj@idCameraDef@@QAEPAVidCameraPosition@@XZ	idCameraDef::getPositionObj	SUPPORTED
 0x0040b3c0	29	src/radiant/dlgcamera.cpp	??0idFixedPosition@@QAE@XZ	idFixedPosition::idFixedPosition	SUPPORTED
 0x0040b3e0	126	src/radiant/dlgcamera.cpp	??0idCameraPosition@@QAE@XZ	0idCameraPosition	SUPPORTED
 0x0040b460	100	src/radiant/dlgcamera.cpp	??0idPointListInterface@@QAE@XZ	idPointListInterface::idPointListInterface	SUPPORTED
-0x0040b500	3	src/radiant/dlgcamera.cpp	_FUN_0040b500	FUN_0040b500	UNNAMED
-0x0040b510	3	src/radiant/dlgcamera.cpp	_FUN_0040b510@4	FUN_0040b510	UNNAMED
-0x0040b520	3	src/radiant/dlgcamera.cpp	_FUN_0040b520@12	FUN_0040b520	UNNAMED
-0x0040b530	3	src/radiant/dlgcamera.cpp	_FUN_0040b530@4	FUN_0040b530	UNNAMED
-0x0040b540	5	src/radiant/dlgcamera.cpp	_FUN_0040b540@4	FUN_0040b540	UNNAMED
+0x0040b500	3	src/radiant/dlgcamera.cpp	?numPoints@idPointListInterface@@UAEHXZ	idPointListInterface::numPoints	SUPPORTED
+0x0040b510	3	src/radiant/dlgcamera.cpp	?addPoint@idPointListInterface@@UAEXABVidVec3_t@@@Z	idPointListInterface::addPoint	SUPPORTED
+0x0040b520	3	src/radiant/dlgcamera.cpp	?addPoint@idPointListInterface@@UAEXMMM@Z	idPointListInterface::addPoint	SUPPORTED
+0x0040b530	3	src/radiant/dlgcamera.cpp	?removePoint@idPointListInterface@@UAEXH@Z	idPointListInterface::removePoint	SUPPORTED
+0x0040b540	5	src/radiant/dlgcamera.cpp	?getPoint@idPointListInterface@@UAEPAVidVec3_t@@H@Z	idPointListInterface::getPoint	SUPPORTED
 0x0040b550	89	src/radiant/dlgcamera.cpp	?updateSelection@idPointListInterface@@UAEXABVidVec3_t@@@Z	idPointListInterface::updateSelection	SUPPORTED
 0x0040b5b0	25	src/radiant/dlgcamera.cpp	??YidVec3_t@@QAEAAV0@ABV0@@Z	idVec3_t::operator+=	SUPPORTED
 0x0040b5d0	39	src/radiant/dlgcamera.cpp	?updateSelection@idPointListInterface@@UAEXMMM@Z	idPointListInterface::updateSelection	SUPPORTED
@@ -321,15 +321,15 @@ addr	size	source	symbol	name	tag
 0x0040b680	37	src/radiant/dlgcamera.cpp	?Clear@?$idList@PAUidVelocity@@@@QAEXXZ	?Clear@?$idList@PAUidVelocity@@@@QAEXXZ	SUPPORTED
 0x0040b6b0	48	src/radiant/dlgcamera.cpp	??1idPointListInterface@@UAE@XZ	idPointListInterface::~idPointListInterface	SUPPORTED
 0x0040b710	89	src/radiant/dlgcamera.cpp	?FUN_0040b710@idCameraPosition@@UAEXXZ	idCameraPosition::FUN_0040b710	UNNAMED
-0x0040b770	3	src/radiant/dlgcamera.cpp	@FUN_0040b770@4	FUN_0040b770	UNNAMED
+0x0040b770	3	src/radiant/dlgcamera.cpp	?Num@?$idList@PAUidVelocity@@@@QAEHXZ	idList<idVelocity*>::Num	SUPPORTED
 0x0040b780	142	src/radiant/dlgcamera.cpp	??A?$idList@PAUidVelocity@@@@QAEAAPAUidVelocity@@H@Z	idList<idVelocity*>::operator[]	SUPPORTED
 0x0040b810	9	src/radiant/dlgcamera.cpp	?clear@idCameraPosition@@UAEXXZ	idCameraPosition::clear	SUPPORTED
 0x0040b820	13	src/radiant/dlgcamera.cpp	?start@idCameraPosition@@UAEXJ@Z	idCameraPosition::start	SUPPORTED
 0x0040b830	13	src/radiant/dlgcamera.cpp	?setTime@idCameraPosition@@UAEXJ@Z	idCameraPosition::setTime	SUPPORTED
-0x0040b840	5	src/radiant/dlgcamera.cpp	_FUN_0040b840@4	FUN_0040b840	UNNAMED
+0x0040b840	5	src/radiant/dlgcamera.cpp	?getPosition@idCameraPosition@@UAEPBVidVec3_t@@J@Z	idCameraPosition::getPosition	SUPPORTED
 0x0040b850	1	src/radiant/dlgcamera.cpp	?FUN_0040b850@idCameraPosition@@UAEXXZ	FUN_0040b850	UNNAMED
 0x0040b860	3	src/radiant/dlgcamera.cpp	?draw@idCameraPosition@@UAEX_N@Z	idCameraPosition::draw	SUPPORTED
-0x0040b870	3	src/radiant/dlgcamera.cpp	_FUN_0040b870@4	FUN_0040b870	UNNAMED
+0x0040b870	3	src/radiant/dlgcamera.cpp	?parse@idCameraPosition@@UAEXPAPBD@Z	idCameraPosition::parse	SUPPORTED
 0x0040b880	5	src/radiant/dlgcamera.cpp	?startEdit@idCameraPosition@@UAEXXZ	idCameraPosition::startEdit	SUPPORTED
 0x0040b890	5	src/radiant/dlgcamera.cpp	?stopEdit@idCameraPosition@@UAEXXZ	idCameraPosition::stopEdit	SUPPORTED
 0x0040b8a0	88	src/radiant/dlgcamera.cpp	??0?$idList@PAUidVelocity@@@@QAE@H@Z	??0?$idList@PAUidVelocity@@@@QAE@H@Z	SUPPORTED
@@ -348,7 +348,7 @@ addr	size	source	symbol	name	tag
 0x0040bb00	109	src/radiant/dlgcamera.cpp	?startEdit@idCameraDef@@QAEX_N@Z	idCameraDef::startEdit	SUPPORTED
 0x0040bb70	107	src/radiant/dlgcamera.cpp	?getActiveTarget@idCameraDef@@QAEPAVidCameraPosition@@H@Z	idCameraDef::getActiveTarget	SUPPORTED
 0x0040bbe0	76	src/radiant/dlgcamera.cpp	?setActiveTarget@idCameraDef@@QAEXH@Z	idCameraDef::setActiveTarget	SUPPORTED
-0x0040bc50	4	src/radiant/dlgcamera.cpp	@FUN_0040bc50@4	FUN_0040bc50	UNNAMED
+0x0040bc50	4	src/radiant/dlgcamera.cpp	?numTargets@idCameraDef@@QAEHXZ	idCameraDef::numTargets	SUPPORTED
 0x0040bc60	19	src/radiant/dlgcamera.cpp	?SetCurSel@CComboBox@@QAEHH@Z	CComboBox::SetCurSel	SUPPORTED
 0x0040bc80	13	src/radiant/dlgcamera.cpp	?GetScrollPos@CScrollBar@@QBEHXZ	CScrollBar::GetScrollPos	SUPPORTED
 0x0040bc90	16	src/radiant/dlgcamera.cpp	??0CComboBox@@QAE@XZ	CComboBox::CComboBox	SUPPORTED
