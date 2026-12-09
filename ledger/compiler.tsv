@@ -126,3 +126,5 @@ addr	size	source	symbol	name	tag
 0x004460a0	19	src/radiant/VehicleDlg.cpp	?GetChannelRect@CSliderCtrl@@QBEXPAUtagRECT@@@Z	CSliderCtrl::GetChannelRect (header inline)	AUTO
 0x004493c0	5	src/radiant/Winding.cpp	??2@YAPAXIPAX@Z	placement operator new (header inline)	AUTO
 0x00425130	30	src/radiant/UNKNOWN_00425080.cpp	??_EStdClientUser@@UAEPAXI@Z	scalar deleting destructor	AUTO
+0x00407800	35	src/radiant/CamWnd.cpp	_atan2f	atan2f (header inline)	AUTO
+0x00407830	35	src/radiant/CamWnd.cpp	?atan2@@YAMMM@Z	atan2(float, float) (header inline)	AUTO

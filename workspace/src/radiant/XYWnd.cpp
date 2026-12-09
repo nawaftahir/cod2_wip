@@ -1521,7 +1521,6 @@ void FUN_00443f80(selbrush_t *list);
 void Undo_End();
 void FUN_0046f0b0(brush_t *brush, bool bComplete, bool bStatus, bool bPositionView);
 void FUN_0046ddc0();
-float FUN_00407800(float y, float x);
 struct XYPlane
 {
     float normal[3];
@@ -1737,7 +1736,7 @@ void CXYWnd::XY_MouseDown(int x, int y, int buttons)
         int nAngle = (m_nViewType == 2) ? 1 : 0;
         if (point[n1] || point[n2])
         {
-            cam->m_Camera.angles[nAngle] = FUN_00407800(point[n1], point[n2]) * (180 / 3.14159265358979323846f);
+            cam->m_Camera.angles[nAngle] = atan2f(point[n1], point[n2]) * (180 / 3.14159265358979323846f);
             g_nUpdateBits |= 0x104;
         }
     }
@@ -1991,7 +1990,7 @@ void CXYWnd::XY_MouseMoved(int x, int y, int buttons)
         int nAngle = (m_nViewType == XY) ? 1 : 0;
         if (point[n1] || point[n2])
         {
-            cam->m_Camera.angles[nAngle] = FUN_00407800(point[n1], point[n2]) * (180 / 3.14159265358979323846f);
+            cam->m_Camera.angles[nAngle] = atan2f(point[n1], point[n2]) * (180 / 3.14159265358979323846f);
             g_nUpdateBits |= 0x104;
         }
         return;
