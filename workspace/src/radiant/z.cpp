@@ -73,10 +73,7 @@ extern int g_zAxisInit;
 #define assert1(expr)  { static bool s_assertDisable; if (!(expr) && !s_assertDisable) { switch (FUN_0047d980(#expr, __FILE__, __LINE__, 1, 1)) { case 0: DebugBreak(); break; case 2: s_assertDisable = true; break; } } }
 #define ARRAY_COUNT(a) (sizeof(a) / sizeof(a[0]))
 void Sys_GetCursorPos(int *x, int *y);
-static __forceinline bool AltDown()
-{
-    return (unsigned)GetAsyncKeyState(VK_MENU) >> 15 & 1;
-}
+#define AltDown() ((bool)((unsigned)GetAsyncKeyState(VK_MENU) >> 15 & 1))
 void Drag_Begin(int x, int y, int buttons, const float *xaxis, const float *yaxis, const float *origin, const float *dir,
                 void (*pfnDragRect)(int, int, int, int, float *));
 void Z_MouseDown(int x, int y, int buttons);

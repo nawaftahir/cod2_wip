@@ -624,10 +624,7 @@ void FUN_0046f4f0()
 }
 
 // Q3 Select_Ray: pick a brush or face under the ray and toggle its selection
-static __forceinline bool AltDown()
-{
-    return (unsigned)GetAsyncKeyState(VK_MENU) >> 15 & 1;
-}
+#define AltDown() ((bool)((unsigned)GetAsyncKeyState(VK_MENU) >> 15 & 1))
 
 void FUN_0046f6b0(const float *origin, const float *dir, int flags)
 {

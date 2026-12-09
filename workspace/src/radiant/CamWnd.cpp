@@ -680,10 +680,7 @@ void FUN_004733f0(int);
 void FUN_00472860(float x, float y);
 int FUN_00449760();
 
-static __forceinline bool AltDown()
-{
-    return (unsigned)GetAsyncKeyState(VK_MENU) >> 15 & 1;
-}
+#define AltDown() ((bool)((unsigned)GetAsyncKeyState(VK_MENU) >> 15 & 1))
 
 struct qeglobals_t { unsigned char pad_00[0x14]; int d_gridsize; };
 extern qeglobals_t g_qeglobals;

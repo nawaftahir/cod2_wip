@@ -1581,10 +1581,7 @@ void FUN_0044c620(int left, int top, int right, int bottom, float *out)
 }
 
 // 0x0044c8a0: Q3Radiant CXYWnd::XY_MouseDown plus the CoD2 alt-click move/clone paths.
-static __forceinline bool AltDown()
-{
-    return (unsigned)GetAsyncKeyState(VK_MENU) >> 15 & 1;
-}
+#define AltDown() ((bool)((unsigned)GetAsyncKeyState(VK_MENU) >> 15 & 1))
 
 void CXYWnd::XY_MouseDown(int x, int y, int buttons)
 {

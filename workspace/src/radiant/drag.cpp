@@ -267,10 +267,7 @@ extern float FUN_004396d0(const vec3_t v);
 
 #define MK_ALT 0x20
 
-static __forceinline bool AltDown()
-{
-    return (unsigned)GetAsyncKeyState(VK_MENU) >> 15 & 1;
-}
+#define AltDown() ((bool)((unsigned)GetAsyncKeyState(VK_MENU) >> 15 & 1))
 #define SCALE_X 0x01
 #define SCALE_Y 0x02
 #define SCALE_Z 0x04
