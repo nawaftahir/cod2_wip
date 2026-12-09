@@ -175,7 +175,8 @@ extern brush_t active_brushes;
 extern brush_t selected_brushes;
 extern int DAT_012334ec;
 extern CWnd *DAT_01233484;
-extern CPrefsDlg *dword_01233b64;
+CPrefsDlg g_Preferences;
+CPrefsDlg &g_PrefsDlg = g_Preferences;
 
 typedef char MainFrameSplitSize[(sizeof(CSplitterWnd) == 0xd8) ? 1 : -1];
 
@@ -216,8 +217,8 @@ struct PatchView { char pad[0x70]; int org[3]; };
 
 // CPrefsDlg field at a byte offset (header names for these slots are unconfirmed)
 #define PFP(p, off) (*(int *)((char *)(p) + (off)))
-#define PF(off) PFP(dword_01233b64, off)
-#define PFB(off) (*(bool *)((char *)dword_01233b64 + (off)))
+#define PF(off) PFP((&g_PrefsDlg), off)
+#define PFB(off) (*(bool *)((char *)(&g_PrefsDlg) + (off)))
 
 // 0x00411000
 void ProjectDialog();
@@ -453,10 +454,6 @@ END_MESSAGE_MAP()
 extern "C" int __stdcall FUN_00411230(int a0, int a1) { return 0; }
 extern "C" void FUN_00411240() {}
 
-CMainFrame::~CMainFrame()
-{
-}
-
 CMainFrame::CMainFrame()
 {
   field_07e5 = false;
@@ -469,6 +466,10 @@ CMainFrame::CMainFrame()
   m_pActiveXY = NULL;
   field_07e4 = true;
   g_pParentWnd = this;
+}
+
+CMainFrame::~CMainFrame()
+{
 }
 
 // 0x004114f0
@@ -779,9 +780,9 @@ int CMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
   CHECKBOX(0x8068)
 #undef CHECKBOX
 #undef CHECKBOX_SET
-  m_wndToolBar.GetToolBarCtrl().CheckButton(0x80a8, dword_01233b64->m_bCameraMode != 0);
-  m_wndToolBar.GetToolBarCtrl().CheckButton(0x8172, dword_01233b64->m_bCameraMasked != 0);
-  m_wndToolBar.GetToolBarCtrl().CheckButton(0x8019, dword_01233b64->m_bNoClamp == 0);
+  m_wndToolBar.GetToolBarCtrl().CheckButton(0x80a8, g_PrefsDlg.m_bCameraMode != 0);
+  m_wndToolBar.GetToolBarCtrl().CheckButton(0x8172, g_PrefsDlg.m_bCameraMasked != 0);
+  m_wndToolBar.GetToolBarCtrl().CheckButton(0x8019, g_PrefsDlg.m_bNoClamp == 0);
   DAT_0109fe60 = 0;
 
   g_pParentWnd->GetMenu()->DestroyMenu();
@@ -800,19 +801,19 @@ int CMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
   FUN_00411de0(hMenu);
 
   CFont *pFont = new CFont();
-  pFont->CreatePointFont(dword_01233b64->m_nStatusSize * 10, "Arial");
+  pFont->CreatePointFont(g_PrefsDlg.m_nStatusSize * 10, "Arial");
   m_wndStatusBar.SetFont(pFont);
   delete pFont;
 
-  if (dword_01233b64->m_bRunBefore == FALSE)
+  if (g_PrefsDlg.m_bRunBefore == FALSE)
   {
-    dword_01233b64->m_bRunBefore = TRUE;
-    dword_01233b64->SavePrefs();
+    g_PrefsDlg.m_bRunBefore = TRUE;
+    g_PrefsDlg.SavePrefs();
   }
   else
   {
-    if (dword_01233b64->m_bLoadLastMap && dword_01233b64->m_strLastMap.GetLength() > 0)
-      Map_LoadFile(dword_01233b64->m_strLastMap.GetBuffer(0));
+    if (g_PrefsDlg.m_bLoadLastMap && g_PrefsDlg.m_strLastMap.GetLength() > 0)
+      Map_LoadFile(g_PrefsDlg.m_strLastMap.GetBuffer(0));
   }
 
   FUN_00419560();
@@ -820,7 +821,7 @@ int CMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
   FUN_004115b0();
   FUN_0041b820();
   LoadBarState("RadiantToolBars2");
-  if (!dword_01233b64->m_bTextureBar)
+  if (!g_PrefsDlg.m_bTextureBar)
     ShowControlBar(&m_wndTextureBar, FALSE, TRUE);
   else
     ShowControlBar(&m_wndTextureBar, TRUE, TRUE);
@@ -856,7 +857,7 @@ void FindReplace(CString &strContents, const char *pTag, const char *pValue);
 void FUN_00412a90()
 {
   CString strINI;
-  CString &strCommands = *(CString *)((char *)dword_01233b64 + 0x254);
+  CString &strCommands = *(CString *)((char *)(&g_PrefsDlg) + 0x254);
   if (strCommands.GetLength() > 0)
   {
     strINI = strCommands;
@@ -948,8 +949,8 @@ void __stdcall CreateQEChildren(CMainFrame *self)
 
   if (!bProjectLoaded)
   {
-    if (dword_01233b64->m_bLoadLast && dword_01233b64->m_strLastProject.GetLength() > 0)
-      bProjectLoaded = QE_LoadProject(dword_01233b64->m_strLastProject.GetBuffer(0));
+    if (g_PrefsDlg.m_bLoadLast && g_PrefsDlg.m_strLastProject.GetLength() > 0)
+      bProjectLoaded = QE_LoadProject(g_PrefsDlg.m_strLastProject.GetBuffer(0));
   }
   if (!bProjectLoaded)
   {
@@ -1134,8 +1135,8 @@ void CMainFrame::OnDestroy()
   SaveRegistryInfo("SavedInfo", g_qeglobals.d_savedinfo, 0x294);
   if (_stricmp((const char *)&dword_010a4508, "unnamed.map") != 0)
   {
-    dword_01233b64->m_strLastMap = (const char *)&dword_010a4508;
-    dword_01233b64->SavePrefs();
+    g_PrefsDlg.m_strLastMap = (const char *)&dword_010a4508;
+    g_PrefsDlg.SavePrefs();
   }
   if (DAT_010a43d0.next)
   {
@@ -1654,7 +1655,7 @@ void CMainFrame::FUN_00415100() { FUN_00403610(this->field_078c, 0); }
 extern "C" void FUN_00415110()
 {
   PF(0x22c) = !PF(0x22c);
-  dword_01233b64->SavePrefs();
+  g_PrefsDlg.SavePrefs();
 }
 // 0x00415140
 void CMainFrame::FUN_00415140()
@@ -2288,7 +2289,7 @@ extern "C" void __fastcall FUN_00416870(CMainFrame *self)
 {
   PF(0x250) ^= 1;
   ::SendMessage(self->m_wndToolBar.m_hWnd, 0x402, 0x81ab, MAKELONG(PF(0x250) != 0, 0));
-  dword_01233b64->SavePrefs();
+  g_PrefsDlg.SavePrefs();
   dword_0123348c |= 0xffffffff;
 }
 struct trace_t { brush_t *brush; void *face; float dist; bool selected; float normal[3]; };
@@ -2307,19 +2308,19 @@ void CMainFrame::FUN_004168c0()
   FUN_004433b0();
   Undo_GeneralStart("drop selection");
   Undo_AddBrushList((selbrush_t *)&selected_brushes);
-  dword_01233b64->LoadPrefs();
+  g_PrefsDlg.LoadPrefs();
   for (brush_t *b = selected_brushes.next; b != &selected_brushes; b = b->next)
   {
     FUN_0046e4a0();
 
-    if (b->owner->def->eclass->fixedsize && dword_01233b64->m_bDropModel)
+    if (b->owner->def->eclass->fixedsize && g_PrefsDlg.m_bDropModel)
     {
       FUN_00465bf0(b->owner->def, "angles", "0 0 0");
       FUN_0045f240(b, 0, rand() / 32768.0f * 5.0f - 2.5f, true, false);
       FUN_0045f240(b, 1, rand() / 32768.0f * 5.0f - 2.5f, true, false);
       FUN_0045f240(b, 2, rand() / 32768.0f * 360.0f, true, false);
-      float base = dword_01233b64->m_nScaleBase / 100.0f;
-      float range = dword_01233b64->m_nScaleRange / 100.0f;
+      float base = g_PrefsDlg.m_nScaleBase / 100.0f;
+      float range = g_PrefsDlg.m_nScaleRange / 100.0f;
       str.Format("%f", rand() / 32768.0f * (range + range) + base - range);
       FUN_00465bf0(b->owner->def, "modelscale", str);
     }
@@ -2331,12 +2332,12 @@ void CMainFrame::FUN_004168c0()
     trace_t trace = FUN_0046ef10(start, dir, 0x200);
     if (!trace.brush)
       continue;
-    if (b->owner->def->eclass->fixedsize && dword_01233b64->m_bOrientModel)
+    if (b->owner->def->eclass->fixedsize && g_PrefsDlg.m_bOrientModel)
       FUN_00467d00(b->owner->def, trace.normal);
     VectorMA(start, trace.dist, dir, end);
-    if (!dword_01233b64->field_2a8)
-      end[2] += dword_01233b64->m_nDropHeight;
-    if (!b->owner->def->eclass->fixedsize && !dword_01233b64->m_bNoClamp)
+    if (!g_PrefsDlg.field_2a8)
+      end[2] += g_PrefsDlg.m_nDropHeight;
+    if (!b->owner->def->eclass->fixedsize && !g_PrefsDlg.m_bNoClamp)
     {
       for (int i = 0; i < 3; i++)
         end[i] = floor(end[i] / g_qeglobals.d_gridsize + 0.5) * g_qeglobals.d_gridsize;
@@ -2508,7 +2509,7 @@ extern "C" void __fastcall FUN_004172c0(CMainFrame *self)
     cam->origin[0] -= cam->forward[0] * 32.0f;
     cam->origin[1] -= cam->forward[1] * 32.0f;
     cam->origin[2] -= cam->forward[2] * 32.0f;
-    dword_0123348c |= dword_01233b64->m_bCamXYUpdate ? 3 : 1;
+    dword_0123348c |= g_PrefsDlg.m_bCamXYUpdate ? 3 : 1;
   }
 }
 
@@ -2516,7 +2517,7 @@ extern "C" void __fastcall FUN_00417340(CMainFrame *self)
 {
   CamView *cam = CAM;
   cam->origin[2] -= 32.0f;
-  dword_0123348c |= dword_01233b64->m_bCamXYUpdate ? 3 : 1;
+  dword_0123348c |= g_PrefsDlg.m_bCamXYUpdate ? 3 : 1;
 }
 extern "C" void __fastcall FUN_00417380(CMainFrame *self)
 {
@@ -2526,7 +2527,7 @@ extern "C" void __fastcall FUN_00417380(CMainFrame *self)
     cam->origin[0] += cam->forward[0] * 32.0f;
     cam->origin[1] += cam->forward[1] * 32.0f;
     cam->origin[2] += cam->forward[2] * 32.0f;
-    dword_0123348c |= dword_01233b64->m_bCamXYUpdate ? 3 : 1;
+    dword_0123348c |= g_PrefsDlg.m_bCamXYUpdate ? 3 : 1;
   }
 }
 
@@ -2536,7 +2537,7 @@ void CMainFrame::FUN_00417400()
   if (!FUN_0042a7f0(1, 0, false))
   {
     ((CamView *)field_078c)->angles[1] += 22.5;
-    dword_0123348c |= dword_01233b64->m_bCamXYUpdate ? 3 : 1;
+    dword_0123348c |= g_PrefsDlg.m_bCamXYUpdate ? 3 : 1;
   }
 }
 
@@ -2546,7 +2547,7 @@ void CMainFrame::FUN_00417450()
   if (!FUN_0042a7f0(-1, 0, false))
   {
     ((CamView *)field_078c)->angles[1] -= 22.5;
-    dword_0123348c |= dword_01233b64->m_bCamXYUpdate ? 3 : 1;
+    dword_0123348c |= g_PrefsDlg.m_bCamXYUpdate ? 3 : 1;
   }
 }
 
@@ -2556,7 +2557,7 @@ extern "C" void __fastcall FUN_004174a0(CMainFrame *self)
   cam->origin[0] -= cam->right[0] * 32.0f;
   cam->origin[1] -= cam->right[1] * 32.0f;
   cam->origin[2] -= cam->right[2] * 32.0f;
-  dword_0123348c |= dword_01233b64->m_bCamXYUpdate ? 3 : 1;
+  dword_0123348c |= g_PrefsDlg.m_bCamXYUpdate ? 3 : 1;
 }
 extern "C" void __fastcall FUN_00417510(CMainFrame *self)
 {
@@ -2564,7 +2565,7 @@ extern "C" void __fastcall FUN_00417510(CMainFrame *self)
   cam->origin[0] += cam->right[0] * 32.0f;
   cam->origin[1] += cam->right[1] * 32.0f;
   cam->origin[2] += cam->right[2] * 32.0f;
-  dword_0123348c |= dword_01233b64->m_bCamXYUpdate ? 3 : 1;
+  dword_0123348c |= g_PrefsDlg.m_bCamXYUpdate ? 3 : 1;
 }
 // 0x00417580
 extern "C" void FUN_00417580() { FUN_0042a7f0(0, -1, true); }
@@ -2582,7 +2583,7 @@ extern "C" void __fastcall FUN_00417600(CMainFrame *self)
 {
   CamView *cam = CAM;
   cam->origin[2] += 32.0f;
-  dword_0123348c |= dword_01233b64->m_bCamXYUpdate ? 3 : 1;
+  dword_0123348c |= g_PrefsDlg.m_bCamXYUpdate ? 3 : 1;
 }
 extern int DAT_010bcd28;
 extern "C" void FUN_00417640() { DAT_010bcd28 = !DAT_010bcd28; dword_0123348c |= 0xa; }
@@ -2590,8 +2591,8 @@ void CMainFrame::FUN_00417660()
 {
   int nView = PF(0x1b4);
   int nTextureBar = PF(0x224);
-  dword_01233b64->LoadPrefs();
-  if (dword_01233b64->DoModal() == IDOK)
+  g_PrefsDlg.LoadPrefs();
+  if (g_PrefsDlg.DoModal() == IDOK)
   {
     if (PF(0x1b4) != nView)
       this->MessageBox("You need to restart CoD2Radiant for the view changes to take place.", NULL, 0);
@@ -2696,7 +2697,7 @@ extern "C" void __fastcall FUN_00417890(CMainFrame *self)
   CMenu *pMenu = self->GetMenu();
   if (pMenu)
     pMenu->CheckMenuItem(0x8011, MF_BYCOMMAND | (PF(0x1b8) ? MF_CHECKED : MF_UNCHECKED));
-  dword_01233b64->SavePrefs();
+  g_PrefsDlg.SavePrefs();
   self->FUN_00419560();
 }
 
@@ -2706,7 +2707,7 @@ extern "C" void __fastcall FUN_00417900(CMainFrame *self)
   CMenu *pMenu = self->GetMenu();
   if (pMenu)
     pMenu->CheckMenuItem(0x81d5, MF_BYCOMMAND | (PF(0x1bc) ? MF_CHECKED : MF_UNCHECKED));
-  dword_01233b64->SavePrefs();
+  g_PrefsDlg.SavePrefs();
   self->FUN_00419560();
 }
 
@@ -3399,7 +3400,7 @@ extern "C" void FUN_00418fd0()
 }
 extern "C" void __fastcall FUN_00418cf0(CMainFrame *self)
 {
-  CPrefsDlg *prefs = dword_01233b64;
+  CPrefsDlg *prefs = (&g_PrefsDlg);
   PFP(prefs, 0x248) ^= 1;
   prefs->SavePrefs();
   ::SendMessage(self->m_wndToolBar.m_hWnd, 0x402, 0x8019, MAKELONG(PF(0x248) == 0, 0));
@@ -3655,7 +3656,7 @@ extern "C" void FUN_00419a30() { FUN_0045cc90(0.05f); FUN_00439160(1); dword_012
 // 0x00419a60
 void CMainFrame::FUN_00419a60()
 {
-  CPrefsDlg *prefs = dword_01233b64;
+  CPrefsDlg *prefs = (&g_PrefsDlg);
   if (--PFP(prefs, 0x2c4) < 1)
     PFP(prefs, 0x2c4) = 1;
   prefs->SavePrefs();
@@ -3666,7 +3667,7 @@ void CMainFrame::FUN_00419a60()
 // 0x00419ab0
 void CMainFrame::FUN_00419ab0()
 {
-  CPrefsDlg *prefs = dword_01233b64;
+  CPrefsDlg *prefs = (&g_PrefsDlg);
   if (++PFP(prefs, 0x2c4) > 220)
     PFP(prefs, 0x2c4) = 220;
   prefs->SavePrefs();
@@ -3681,7 +3682,7 @@ extern "C" void __fastcall FUN_00419b00(CMainFrame *self)
   if (pMenu)
     pMenu->CheckMenuItem(0x8031, MF_BYCOMMAND | (PFB(0x2c0) ? MF_CHECKED : MF_UNCHECKED));
   ::SendMessage(self->m_wndToolBar.m_hWnd, 0x402, 0x8031, MAKELONG(PFB(0x2c0) != 0, 0));
-  dword_01233b64->SavePrefs();
+  g_PrefsDlg.SavePrefs();
   dword_0123348c |= 1;
 }
 
@@ -3753,7 +3754,7 @@ void CMainFrame::FUN_00419d40()
   CMenu *pMenu = this->GetMenu();
   if (pMenu)
     ::CheckMenuItem(pMenu->m_hMenu, 0x8043, PF(0x244) ? MF_CHECKED : MF_UNCHECKED);
-  dword_01233b64->SavePrefs();
+  g_PrefsDlg.SavePrefs();
   this->FUN_00419560();
 }
 
@@ -3893,7 +3894,7 @@ extern "C" void __fastcall FUN_0041a2f0(CMainFrame *self)
 {
   PF(0x2c8) ^= 1;
   ::SendMessage(self->m_wndToolBar.m_hWnd, 0x402, 0x8054, MAKELONG(PF(0x2c8) == 0, 0));
-  dword_01233b64->SavePrefs();
+  g_PrefsDlg.SavePrefs();
 }
 // opens an extra camera window
 void CMainFrame::FUN_0041a330()
@@ -3933,34 +3934,34 @@ extern "C" void __fastcall FUN_0041a5c0(CMainFrame *self)
   if (++PF(0x1c8) > 2)
     PF(0x1c8) = 0;
   ::SendMessage(self->m_wndToolBar.m_hWnd, 0x402, 0x80a8, MAKELONG(PF(0x1c8) != 0, 0));
-  dword_01233b64->SavePrefs();
+  g_PrefsDlg.SavePrefs();
 }
 extern "C" void __fastcall FUN_0041a620(CMainFrame *self)
 {
   PF(0x1cc) ^= 1;
   ::SendMessage(self->m_wndToolBar.m_hWnd, 0x402, 0x8172, MAKELONG(PF(0x1cc) != 0, 0));
-  dword_01233b64->SavePrefs();
+  g_PrefsDlg.SavePrefs();
   dword_0123348c |= 1;
 }
 extern "C" void __fastcall FUN_0041a670(CMainFrame *self)
 {
   PF(0x1d0) ^= 1;
   ::SendMessage(self->m_wndToolBar.m_hWnd, 0x402, 0x8176, MAKELONG(PF(0x1d0) != 0, 0));
-  dword_01233b64->SavePrefs();
+  g_PrefsDlg.SavePrefs();
   dword_0123348c |= 1;
 }
 extern "C" void __fastcall FUN_0041a6c0(CMainFrame *self)
 {
   PF(0x1d4) ^= 1;
   ::SendMessage(self->m_wndToolBar.m_hWnd, 0x402, 0x8191, MAKELONG(PF(0x1d4) != 0, 0));
-  dword_01233b64->SavePrefs();
+  g_PrefsDlg.SavePrefs();
   dword_0123348c |= 1;
 }
 extern "C" void __fastcall FUN_0041a710(CMainFrame *self)
 {
   PF(0x2a8) ^= 1;
   ::SendMessage(self->m_wndToolBar.m_hWnd, 0x402, 0x81b6, MAKELONG(PF(0x2a8) != 0, 0));
-  dword_01233b64->SavePrefs();
+  g_PrefsDlg.SavePrefs();
 }
 extern "C" void __fastcall FUN_0041a750(CMainFrame *self)
 {
@@ -3970,7 +3971,7 @@ extern "C" void __fastcall FUN_0041a750(CMainFrame *self)
     FUN_0045e0b0(b->def);
   for (selbrush_t *b = DAT_010a44dc.next; b != &DAT_010a44dc; b = b->next)
     FUN_0045e0b0(b->def);
-  dword_01233b64->SavePrefs();
+  g_PrefsDlg.SavePrefs();
   dword_0123348c = -1;
 }
 
@@ -3978,35 +3979,35 @@ extern "C" void __fastcall FUN_0041a7f0(CMainFrame *self)
 {
   PF(0x24c) ^= 1;
   ::SendMessage(self->m_wndToolBar.m_hWnd, 0x402, 0x8187, MAKELONG(PF(0x24c) != 0, 0));
-  dword_01233b64->SavePrefs();
+  g_PrefsDlg.SavePrefs();
   dword_0123348c |= 0xffffffff;
 }
 extern "C" void __fastcall FUN_0041a840(CMainFrame *self)
 {
   PF(0x26c) ^= 1;
   ::SendMessage(self->m_wndToolBar.m_hWnd, 0x402, 0x8183, MAKELONG(PF(0x26c) != 0, 0));
-  dword_01233b64->SavePrefs();
+  g_PrefsDlg.SavePrefs();
   dword_0123348c |= 0xffffffff;
 }
 extern "C" void __fastcall FUN_0041a890(CMainFrame *self)
 {
   PF(0x270) ^= 1;
   ::SendMessage(self->m_wndToolBar.m_hWnd, 0x402, 0x81b7, MAKELONG(PF(0x270) != 0, 0));
-  dword_01233b64->SavePrefs();
+  g_PrefsDlg.SavePrefs();
   dword_0123348c |= 0xffffffff;
 }
 extern "C" void __fastcall FUN_0041a8e0(CMainFrame *self)
 {
   PF(0x274) ^= 1;
   ::SendMessage(self->m_wndToolBar.m_hWnd, 0x402, 0x81b8, MAKELONG(PF(0x274) != 0, 0));
-  dword_01233b64->SavePrefs();
+  g_PrefsDlg.SavePrefs();
   dword_0123348c |= 0xffffffff;
 }
 extern "C" void __fastcall FUN_0041a930(CMainFrame *self)
 {
   PF(0x278) ^= 1;
   ::SendMessage(self->m_wndToolBar.m_hWnd, 0x402, 0x81b9, MAKELONG(PF(0x278) != 0, 0));
-  dword_01233b64->SavePrefs();
+  g_PrefsDlg.SavePrefs();
   dword_0123348c |= 0xffffffff;
 }
 
@@ -4015,7 +4016,7 @@ extern "C" void __fastcall FUN_0041a990(CMainFrame *self)
 {
   PF(0x27c) ^= 1;
   ::SendMessage(self->m_wndToolBar.m_hWnd, 0x402, 0x8184, MAKELONG(PF(0x27c) != 0, 0));
-  dword_01233b64->SavePrefs();
+  g_PrefsDlg.SavePrefs();
   dword_0123348c |= 0xffffffff;
 }
 extern "C" void FUN_0041a9e0()
@@ -4033,7 +4034,7 @@ extern "C" void __fastcall FUN_0041aa10(CMainFrame *self)
   if (++PF(0x2e0) > 2)
     PF(0x2e0) = 0;
   ::SendMessage(self->m_wndToolBar.m_hWnd, 0x402, 0x8059, MAKELONG(PF(0x2e0) != 0, 0));
-  dword_01233b64->SavePrefs();
+  g_PrefsDlg.SavePrefs();
   dword_0123348c |= 0xffffffff;
 }
 // 0x0041aa80
@@ -4064,7 +4065,7 @@ extern "C" void __fastcall FUN_0041ab20(CMainFrame *self)
 {
   PFB(0x2e4) ^= 1;
   ::SendMessage(self->m_wndToolBar.m_hWnd, 0x402, 0x805a, MAKELONG(PFB(0x2e4) != 0, 0));
-  dword_01233b64->SavePrefs();
+  g_PrefsDlg.SavePrefs();
   dword_0123348c |= 0xffffffff;
 }
 // 0x0041ab70
@@ -4097,7 +4098,7 @@ extern "C" void __fastcall FUN_0041ac30(CMainFrame *self)
 {
   PFB(0x2e5) ^= 1;
   ::SendMessage(self->m_wndToolBar.m_hWnd, 0x402, 0x8061, MAKELONG(PFB(0x2e5) != 0, 0));
-  dword_01233b64->SavePrefs();
+  g_PrefsDlg.SavePrefs();
   dword_0123348c |= 0xffffffff;
 }
 // 0x0041ac80
@@ -4447,7 +4448,7 @@ void CMainFrame::FUN_0041b590(int id)
     ::CheckMenuItem(pMenu->m_hMenu, 0x807e, MF_UNCHECKED);
     ::CheckMenuItem(pMenu->m_hMenu, id, MF_CHECKED);
   }
-  dword_01233b64->SavePrefs();
+  g_PrefsDlg.SavePrefs();
   FUN_00441420();
   dword_0123348c |= 0x10;
 }
@@ -4518,7 +4519,7 @@ void CMainFrame::FUN_0041b950()
 {
   PF(0x2cc) = 0x1000;
   FUN_0041b820();
-  dword_01233b64->SavePrefs();
+  g_PrefsDlg.SavePrefs();
   dword_0123348c = -1;
 }
 
@@ -4527,7 +4528,7 @@ void CMainFrame::FUN_0041b980()
 {
   PF(0x2cc) = 0x110;
   FUN_0041b820();
-  dword_01233b64->SavePrefs();
+  g_PrefsDlg.SavePrefs();
   dword_0123348c = -1;
 }
 
@@ -4536,7 +4537,7 @@ void CMainFrame::FUN_0041b9b0()
 {
   PF(0x2cc) = 0x101;
   FUN_0041b820();
-  dword_01233b64->SavePrefs();
+  g_PrefsDlg.SavePrefs();
   dword_0123348c = -1;
 }
 
@@ -4545,7 +4546,7 @@ void CMainFrame::FUN_0041b9e0()
 {
   PF(0x2cc) = 0x10010;
   FUN_0041b820();
-  dword_01233b64->SavePrefs();
+  g_PrefsDlg.SavePrefs();
   dword_0123348c = -1;
 }
 
@@ -4554,7 +4555,7 @@ void CMainFrame::FUN_0041ba10()
 {
   PF(0x2cc) = 0x11010;
   FUN_0041b820();
-  dword_01233b64->SavePrefs();
+  g_PrefsDlg.SavePrefs();
   dword_0123348c = -1;
 }
 
@@ -4563,7 +4564,7 @@ void CMainFrame::FUN_0041ba40()
 {
   PF(0x2cc) = 0x10001;
   FUN_0041b820();
-  dword_01233b64->SavePrefs();
+  g_PrefsDlg.SavePrefs();
   dword_0123348c = -1;
 }
 

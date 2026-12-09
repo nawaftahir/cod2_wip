@@ -34,7 +34,7 @@ struct brush_t
 
 extern brush_t selected_brushes;
 extern entityInst_t *DAT_012334ec;
-extern CPrefsDlg *dword_01233b64;
+extern CPrefsDlg &g_PrefsDlg;
 extern HWND dword_010bcd58;
 extern int g_nUpdateBits;
 void DeleteKey(epair_t *&e, const char *key);
@@ -232,7 +232,7 @@ void FUN_004452f0()
 
 void FUN_00445310(const char *group)
 {
-    dword_01233b64->m_strScriptGroup = group;
+    g_PrefsDlg.m_strScriptGroup = group;
     FUN_0045c6b0();
     HWND hWnd = GetActiveWindow();
     EndDialog(hWnd, 1);

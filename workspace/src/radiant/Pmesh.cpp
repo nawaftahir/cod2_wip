@@ -218,8 +218,8 @@ extern int DAT_01128d94;
 extern float dword_1128DC4;
 struct brushface_proj { unsigned char pad[0xa0]; struct { int numpoints; float points[1][3]; } *winding; unsigned char pad1[4]; };
 class CPrefsDlg;
-extern CPrefsDlg *dword_01233b64;
-#define PREFS_INT(off) (*(int *)((char *)dword_01233b64 + (off)))
+extern CPrefsDlg &g_PrefsDlg;
+#define PREFS_INT(off) (*(int *)((char *)(&g_PrefsDlg) + (off)))
 int FUN_0042efb0(brush_t *b);
 int FUN_0042f1b0(brush_t *b);
 int FUN_0042f2c0(brush_t *b);
@@ -304,7 +304,7 @@ struct brushowner_proj { unsigned char pad[8]; entity_t *owner; };
 struct patchsym_proj { unsigned char pad[0x3828]; brushowner_proj *symbiot; };
 void FUN_00436170();
 void FUN_004369b0();
-#define PREFS_BYTE(off) (*(unsigned char *)((char *)dword_01233b64 + (off)))
+#define PREFS_BYTE(off) (*(unsigned char *)((char *)(&g_PrefsDlg) + (off)))
 
 bool FUN_00436dc0(const float *origin, const float *dir, patch_t *patch, float *dist, int *row, int *col, unsigned char *hitInfo, float *normal);
 int PlaneFromPoints(float plane[4], const float a[3], const float b[3], const float c[3]);

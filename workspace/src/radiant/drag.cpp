@@ -41,7 +41,7 @@ extern "C" void FUN_0041b190(CMainFrame *self);
 void FUN_0042beb0(void);
 void FUN_0042b870(int buttons, const float *origin, const float *dir);
 class CPrefsDlg { public: unsigned char pad_00[0x1d0]; int field_1d0; int field_1d4; unsigned char pad_1d8[0x220 - 0x1d8]; int field_220; unsigned char pad_224[0x248 - 0x224]; BOOL m_bNoClamp; unsigned char pad_24c[0x27c - 0x24c]; int field_27c; unsigned char pad_280[0x2b0 - 0x280]; int field_2b0; };
-extern CPrefsDlg *g_PrefsDlg;
+extern CPrefsDlg &g_PrefsDlg;
 extern int drag_ok;
 extern int drag_first;
 extern int pressx, pressy;
@@ -249,7 +249,7 @@ void Drag_Setup(int x, int y, int buttons, const float *xaxis, const float *yaxi
     }
 
     t = FUN_0046eca0(origin, dir, 0x101);
-    if (!t.selected && (!g_PrefsDlg->field_220 || !(AltDown())))
+    if (!t.selected && (!g_PrefsDlg.field_220 || !(AltDown())))
     {
         if (g_qeglobals.d_select_mode == 1 || g_qeglobals.d_select_mode == 2)
             return;
@@ -310,11 +310,11 @@ void Drag_Begin(int x, int y, int buttons, const float *xaxis, const float *yaxi
     VectorClear(vPressStart);
     drag_ok = false;
     drag_first = true;
-    if (g_PrefsDlg->field_1d0)
+    if (g_PrefsDlg.field_1d0)
         flags = 0x200;
-    if (g_PrefsDlg->field_27c)
+    if (g_PrefsDlg.field_27c)
         flags |= 0x400;
-    if (g_PrefsDlg->field_1d4)
+    if (g_PrefsDlg.field_1d4)
         flags |= 0x800;
 
 #line 323
@@ -378,7 +378,7 @@ void Drag_Begin(int x, int y, int buttons, const float *xaxis, const float *yaxi
         return;
     }
 
-    int texButtons = (g_PrefsDlg->field_2b0 == 2) ? 0x2 : 0x10;
+    int texButtons = (g_PrefsDlg.field_2b0 == 2) ? 0x2 : 0x10;
     if (buttons == texButtons && !AltDown())
     {
         t = FUN_0046eca0(origin, dir, 0x200);
@@ -743,7 +743,7 @@ void Drag_MouseMoved(int x, int y, int buttons, float *origin, float *dir)
         if (selected_brushes.next != &selected_brushes && selected_brushes.next->patch && DAT_0109fe5f
             && FUN_00449760() == 1)
             move[i] *= 0.5f;
-        else if (!g_PrefsDlg->m_bNoClamp)
+        else if (!g_PrefsDlg.m_bNoClamp)
             move[i] = floor(move[i] / g_qeglobals.d_gridsize + 0.5) * g_qeglobals.d_gridsize;
     }
 

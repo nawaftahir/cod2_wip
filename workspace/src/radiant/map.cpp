@@ -327,7 +327,7 @@ class CPrefsDlg
 	int checkTiny; // 0x208
 	int checkTiny2; // 0x20c
 };
-extern CPrefsDlg *dword_01233b64;
+extern CPrefsDlg &g_PrefsDlg;
 extern int DAT_011298b0;
 extern HCURSOR DAT_01129e28;
 void FUN_0045a220(brushdef_t *b, bool snap); void FUN_004559f0(brushdef_t *b, bool snap, bool markMap);
@@ -355,9 +355,9 @@ extern "C" void FUN_00467f00()
 				Brush_Free(b);
 				Sys_Printf("Removed degenerate brush\n");
 			}
-			else if (dword_01233b64->checkTiny2)
+			else if (g_PrefsDlg.checkTiny2)
 			{
-				bool tiny = CheckForTinyBrush(b->def, n, dword_01233b64->tinySize);
+				bool tiny = CheckForTinyBrush(b->def, n, g_PrefsDlg.tinySize);
 				n++;
 				if (tiny)
 				{

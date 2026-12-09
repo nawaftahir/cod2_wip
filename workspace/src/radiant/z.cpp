@@ -45,7 +45,7 @@ class CPrefsDlg { public: unsigned char pad_00[0x2b0]; int m_nMouseButtons; };
 
 extern brush_t selected_brushes;
 extern brush_t active_brushes;
-extern CPrefsDlg *g_PrefsDlg;
+extern CPrefsDlg &g_PrefsDlg;
 extern CMainFrame *g_pParentWnd;
 extern unsigned g_nUpdateBits;
 extern bool DAT_0112993c;
@@ -122,7 +122,7 @@ void Z_MouseDown(int x, int y, int buttons)
 	vright[1] = 0;
 	vright[2] = 0;
 
-	int nMouseButton = g_PrefsDlg->m_nMouseButtons == 2 ? MK_RBUTTON : MK_MBUTTON;
+	int nMouseButton = g_PrefsDlg.m_nMouseButtons == 2 ? MK_RBUTTON : MK_MBUTTON;
 	if (buttons == MK_LBUTTON || buttons == (MK_LBUTTON | MK_SHIFT) || buttons == MK_MBUTTON
 		|| buttons == (nMouseButton | MK_SHIFT | MK_CONTROL))
 	{
@@ -179,7 +179,7 @@ void Z_MouseMoved(int x, int y, int buttons)
 		}
 		return;
 	}
-	int nMouseButton = g_PrefsDlg->m_nMouseButtons == 2 ? MK_RBUTTON : MK_MBUTTON;
+	int nMouseButton = g_PrefsDlg.m_nMouseButtons == 2 ? MK_RBUTTON : MK_MBUTTON;
 	if (buttons == (nMouseButton | MK_CONTROL) || buttons == (MK_LBUTTON | MK_CONTROL))
 	{
 		g_pParentWnd->GetCamera()->Camera().origin[2] = (float)(y - z.height / 2) / z.scale;

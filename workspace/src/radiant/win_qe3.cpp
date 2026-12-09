@@ -33,7 +33,7 @@ void ConvertDOSToUnixName(char *dst, const char *src);
 void Sys_Printf(const char *text, ...);
 void Error(const char *error, ...);
 void FUN_0047a760(const char *error, ...);
-extern CPrefsDlg *dword_01233b64;
+extern CPrefsDlg &g_PrefsDlg;
 
 char *ValueForKey(entity_t *ent, const char *key);
 void AddNewItem(MRUMENU *lpMruMenu, LPSTR lpItem);
@@ -206,8 +206,8 @@ void FUN_0047a760(const char *error, ...)
 
     if (MessageBox(g_qeglobals.d_hwndMain, text2, "Error", MB_YESNO) == IDYES)
     {
-        dword_01233b64->LoadPrefs();
-        dword_01233b64->DoModal();
+        g_PrefsDlg.LoadPrefs();
+        g_PrefsDlg.DoModal();
     }
 
     exit(1);

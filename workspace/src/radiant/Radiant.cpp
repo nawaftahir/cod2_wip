@@ -12,7 +12,7 @@
 #include "PrefsDlg.h"
 
 extern CMainFrame *g_pParentWnd;
-extern CPrefsDlg *dword_01233b64;
+extern CPrefsDlg &g_PrefsDlg;
 extern CString g_strAppPath;
 extern bool g_bBuildList;
 extern int dword_11298F0;
@@ -112,7 +112,7 @@ BOOL CRadiantApp::InitInstance()
     }
 
     LoadStdProfileSettings(4);
-    dword_01233b64->LoadPrefs();
+    g_PrefsDlg.LoadPrefs();
 
     CString strTemp = m_lpCmdLine;
     strTemp.MakeLower();

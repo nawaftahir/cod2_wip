@@ -749,7 +749,7 @@ extern int dword_011298c4;
 extern RadiantFilterEntry DAT_00590a68[256];
 extern RadiantFilterEntry DAT_00591268[256];
 extern RadiantFilterEntry surfaceTypes[23];
-class CPrefsDlg { public: unsigned char pad0[0x1fc]; int textureWindow; unsigned char pad1[0x60]; int textureScrollbar; unsigned char pad2[0x6c]; int field_2d0; }; extern CPrefsDlg *dword_01233b64;
+class CPrefsDlg { public: unsigned char pad0[0x1fc]; int textureWindow; unsigned char pad1[0x60]; int textureScrollbar; unsigned char pad2[0x6c]; int field_2d0; }; extern CPrefsDlg &g_PrefsDlg;
 
 // 0x00441750 (145 B), iter in esi and one stack argument
 void FUN_00441750(TexIter *iter, int arg)
@@ -759,7 +759,7 @@ void FUN_00441750(TexIter *iter, int arg)
     iter->field_10 = 8;
     iter->field_14 = 8;
     iter->sortedIndex = -1;
-    iter->field_28 = (float)dword_01233b64->field_2d0 / 100.0f;
+    iter->field_28 = (float)g_PrefsDlg.field_2d0 / 100.0f;
     iter->field_0c = 0;
     iter->field_20 = 0;
     iter->field_24 = ((int (*)(int))re.field_114)(arg);
@@ -1266,12 +1266,12 @@ int CTexWnd::OnCreate(LPCREATESTRUCT lpCreateStruct)
     m_wndFilter.ModifyStyleEx(0, WS_EX_CLIENTEDGE, 0);
     m_wndFilter.m_pTexWnd = this;
     texWndGlobals.textureOffset += 25;
-    if (!dword_01233b64->textureWindow)
+    if (!g_PrefsDlg.textureWindow)
     {
         m_wndFilter.ShowWindow(SW_HIDE);
         texWndGlobals.textureOffset -= 25;
     }
-    ShowScrollBar(SB_VERT, dword_01233b64->textureScrollbar);
+    ShowScrollBar(SB_VERT, g_PrefsDlg.textureScrollbar);
     m_bNeedRange = true;
     return 0;
 }
@@ -1329,7 +1329,7 @@ void CTexWnd::UpdateFilter(const char *pFilter)
 // 0x00442e60 (111 B)
 void CTexWnd::UpdatePrefs()
 {
-    if (!dword_01233b64->textureWindow)
+    if (!g_PrefsDlg.textureWindow)
     {
         m_wndFilter.ShowWindow(SW_HIDE);
         texWndGlobals.textureOffset = 0;
@@ -1339,7 +1339,7 @@ void CTexWnd::UpdatePrefs()
         m_wndFilter.ShowWindow(SW_SHOW);
         texWndGlobals.textureOffset = 25;
     }
-    ShowScrollBar(SB_VERT, dword_01233b64->textureScrollbar);
+    ShowScrollBar(SB_VERT, g_PrefsDlg.textureScrollbar);
     m_bNeedRange = true;
     Invalidate();
     UpdateWindow();
@@ -1394,7 +1394,7 @@ void CTexWnd::OnPaint()
         re.EndWindow(dword_010bcd64);
         if (g_hunkTempSyncEnabled)
             g_hunkTempHighWater = g_hunkTempLowWater;
-        if (dword_01233b64->textureScrollbar && (m_bNeedRange || g_qeglobals.d_texturewin.totalHeight != nOld))
+        if (g_PrefsDlg.textureScrollbar && (m_bNeedRange || g_qeglobals.d_texturewin.totalHeight != nOld))
         {
             FUN_004421a0();
             m_bNeedRange = false;

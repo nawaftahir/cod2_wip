@@ -96,7 +96,7 @@ int VecNCompareCustomEpsilon(const float *v0, const float *v1, float epsilon, in
 extern void FUN_0045a220(brushdef_t *b, bool snap); void FUN_004559f0(brushdef_t *b, bool snap, bool markMap);
 extern winding_t *FUN_00455660(int faceIndex, const brushVertex_t *verts, int count, const brushdef_t *b);
 extern void SetupVertexSelection();
-class CPrefsDlg { public: unsigned char pad_00[0x1b8]; int field_1b8; int field_1bc; unsigned char pad_1c0[0x18]; int field_1d8; unsigned char pad_1dc[0x68]; int field_244; BOOL m_bNoClamp; unsigned char pad_24c[0x60]; float field_2ac; unsigned char pad_2b0[0x1c]; int field_2cc; unsigned char pad_2d0[0x1c]; CString field_2ec; }; extern CPrefsDlg *dword_01233b64;
+class CPrefsDlg { public: unsigned char pad_00[0x1b8]; int field_1b8; int field_1bc; unsigned char pad_1c0[0x18]; int field_1d8; unsigned char pad_1dc[0x68]; int field_244; BOOL m_bNoClamp; unsigned char pad_24c[0x60]; float field_2ac; unsigned char pad_2b0[0x1c]; int field_2cc; unsigned char pad_2d0[0x1c]; CString field_2ec; }; extern CPrefsDlg &g_PrefsDlg;
 extern winding_t * Winding_Alloc(int points);
 extern void Sys_MarkMapModified();
 extern void (*FUN_0059c468)(const float *inColor, unsigned int *outColor);
@@ -743,7 +743,7 @@ winding_t *FUN_00455800(const brushdef_t *b, const face_t *face)
 
 void FUN_00455950(brushdef_t *b)
 {
-    if (dword_01233b64->m_bNoClamp != 0)
+    if (g_PrefsDlg.m_bNoClamp != 0)
         return;
     for (int i = 0; i < b->faceCount; ++i)
     {
@@ -1846,7 +1846,7 @@ faceRender_t *FUN_00458fa0(const float *origin, const float *dir, brush_t *b, fl
         *dist = 0;
         if (b->patch == NULL)
         {
-            if (b->owner->field_38 == NULL && (b->owner->model == NULL || (dword_01233b64->field_2cc & 0x10000) == 0))
+            if (b->owner->field_38 == NULL && (b->owner->model == NULL || (g_PrefsDlg.field_2cc & 0x10000) == 0))
                 return NULL;
         }
         if (outNormal)
@@ -2650,7 +2650,7 @@ void FUN_0045b840(brush_t *b, const vec3_t origin, const vec3_t mins, const vec3
 #line 2919
     brush_assert1(b->owner->def == b->def->owner);
     entity_t *e = (entity_t *)b->owner->def;
-    if ((dword_01233b64->field_2cc & 0x1000) && !(e->eclass->flags_160 & 0x10))
+    if ((g_PrefsDlg.field_2cc & 0x1000) && !(e->eclass->flags_160 & 0x10))
     {
         (*FUN_0059c468)(e->eclass->color, &packed);
         vec3_t defMins, defMaxs;
@@ -2698,9 +2698,9 @@ bool FUN_0045bfc0(brush_t *b, int a2, int a3, int a4, int mode, int width, int a
         return false;
     if (!(((entity_t *)b->owner->def)->eclass->flags_160 & 0x10))
     {
-        if (dword_01233b64->field_2cc == 0x1000)
+        if (g_PrefsDlg.field_2cc == 0x1000)
             return false;
-        if ((dword_01233b64->field_2cc & 0x100) && !FUN_0045b630(b))
+        if ((g_PrefsDlg.field_2cc & 0x100) && !FUN_0045b630(b))
             return false;
     }
     if (!FUN_0045b420(b))
@@ -2720,7 +2720,7 @@ bool FUN_0045bfc0(brush_t *b, int a2, int a3, int a4, int mode, int width, int a
     vec3_t mins, maxs, origin;
     if (e->eclass->flags_160 & 8)
     {
-        int size = (int)dword_01233b64->field_2ac;
+        int size = (int)g_PrefsDlg.field_2ac;
         mins[0] = -size;
         mins[1] = -size;
         mins[2] = -size;
@@ -2736,7 +2736,7 @@ bool FUN_0045bfc0(brush_t *b, int a2, int a3, int a4, int mode, int width, int a
     VectorCopy(e->origin, origin);
     VectorAdd(origin, mins, mins);
     VectorAdd(origin, maxs, maxs);
-    if (FUN_00465d80(e, dword_01233b64->field_2ec))
+    if (FUN_00465d80(e, g_PrefsDlg.field_2ec))
     {
         unsigned int packed;
         float xyz[8][4];
@@ -2744,7 +2744,7 @@ bool FUN_0045bfc0(brush_t *b, int a2, int a3, int a4, int mode, int width, int a
         vec2_t st[4];
         unsigned char colors[4][4];
         unsigned short indices[6];
-        int colorIndex = atoi(ValueForKey(e->epairs, dword_01233b64->field_2ec)) % ARRAY_COUNT(groupColors);
+        int colorIndex = atoi(ValueForKey(e->epairs, g_PrefsDlg.field_2ec)) % ARRAY_COUNT(groupColors);
         if (colorIndex < 0)
             colorIndex += ARRAY_COUNT(groupColors);
 #line 3023
@@ -2857,9 +2857,9 @@ void FUN_0045c6b0()
 #line 3153
         assert(b->owner->def == b->def->owner);
         entity_t *e = (entity_t *)b->owner->def;
-        if (!FUN_00465d80(e, dword_01233b64->field_2ec))
+        if (!FUN_00465d80(e, g_PrefsDlg.field_2ec))
             continue;
-        char *group = ValueForKey(e->epairs, dword_01233b64->field_2ec);
+        char *group = ValueForKey(e->epairs, g_PrefsDlg.field_2ec);
 #line 3158
         brush_assert1(group);
         if (*group)
@@ -2876,7 +2876,7 @@ void FUN_0045c6b0()
             continue;
 #line 3173
         assert(b->owner->def == b->def->owner);
-        FUN_00465bf0((entity_t *)b->owner->def, dword_01233b64->field_2ec, buf);
+        FUN_00465bf0((entity_t *)b->owner->def, g_PrefsDlg.field_2ec, buf);
     }
 }
 
@@ -2892,7 +2892,7 @@ void FUN_0045c890()
 #line 3189
         assert(b->owner->def == b->def->owner);
         entity_t *e = (entity_t *)b->owner->def;
-        const char *key = dword_01233b64->field_2ec;
+        const char *key = g_PrefsDlg.field_2ec;
         if (FUN_00465d80(e, key))
         {
             DeleteKey(e->epairs, key);
@@ -2949,9 +2949,9 @@ void FUN_0045ca10()
 #line 3247
             assert(brush->def->owner == brush->owner->def);
             entity_t *def = brush->def->owner;
-            if (!FUN_00465d80(def, dword_01233b64->field_2ec))
+            if (!FUN_00465d80(def, g_PrefsDlg.field_2ec))
                 continue;
-            value = ValueForKey(def->epairs, dword_01233b64->field_2ec);
+            value = ValueForKey(def->epairs, g_PrefsDlg.field_2ec);
             brush_t *next;
             for (brush_t *match = active_brushes.next; match != &active_brushes; match = next)
             {
@@ -2962,7 +2962,7 @@ void FUN_0045ca10()
                     continue;
 #line 3262
                 assert(match->def->owner == match->owner->def);
-                if (FUN_00465e10((entity_t *)match->owner->def, dword_01233b64->field_2ec, value))
+                if (FUN_00465e10((entity_t *)match->owner->def, g_PrefsDlg.field_2ec, value))
                 {
                     FUN_004592f0(match);
                     FUN_00459210(match, &selected_brushes);
@@ -3215,7 +3215,7 @@ void FUN_0045d450(brush_t *b, const vec3_t offset, int a3, int a4, int a5, int a
             continue;
         if ((dword_01129890 & 0x10000) && strstr(name, "ambient"))
             continue;
-        if (dword_01233b64->field_1d8 && (f->texdef[DAT_01128d90].radMat->flags & 2))
+        if (g_PrefsDlg.field_1d8 && (f->texdef[DAT_01128d90].radMat->flags & 2))
             continue;
         if (a5 == 0x1e)
         {
@@ -3270,7 +3270,7 @@ void FUN_0045d7f0(brush_t *b, int viewType, int a3, int a4, int a5, int a6, cons
             FUN_0045c420(b, viewType, color);
         if (!b->def->modelFailed)
         {
-            if (FUN_0045bfc0(b, viewType, (dword_01233b64->field_2cc & 1) ? 0x1e : a4, a5, a6, a8, (int)color, a9))
+            if (FUN_0045bfc0(b, viewType, (g_PrefsDlg.field_2cc & 1) ? 0x1e : a4, a5, a6, a8, (int)color, a9))
                 return;
         }
         FUN_00467640(e, angles);
@@ -3391,7 +3391,7 @@ void FUN_0045e0b0(brushdef_t *b)
     else
     {
         b->pad_41 = 0;
-        if (dword_01233b64->field_1d8)
+        if (g_PrefsDlg.field_1d8)
         {
             for (int i = 0; i < b->faceCount; i++)
             {
@@ -3411,8 +3411,8 @@ void FUN_0045e1a0(brushdef_t *b, const vec3_t move, bool bSnap)
     face_t *f;
     bool lock[2];
     float st[2][3][2];
-    lock[0] = dword_01233b64->field_1b8 != 0;
-    lock[1] = dword_01233b64->field_1bc != 0;
+    lock[0] = g_PrefsDlg.field_1b8 != 0;
+    lock[1] = g_PrefsDlg.field_1bc != 0;
     for (i = 0; i < b->faceCount; i++)
     {
         f = &b->faces[i];
@@ -3795,8 +3795,8 @@ void FUN_0045f340(brush_t *b, vec3_t matrix[3], bool bSnap, int axis, float angl
         return;
     }
     bool lock[2];
-    lock[0] = dword_01233b64->field_244 != 0;
-    lock[1] = dword_01233b64->field_1bc != 0;
+    lock[0] = g_PrefsDlg.field_244 != 0;
+    lock[1] = g_PrefsDlg.field_1bc != 0;
 #line 4277
     assert(b->owner->def == b->def->owner);
     entity_t *e = (entity_t *)b->owner->def;
@@ -3858,7 +3858,7 @@ void FUN_0045f6a0(brush_t *b, float *out)
 {
     for (int i = 0; i < 3; i++)
     {
-        if (dword_01233b64->m_bNoClamp)
+        if (g_PrefsDlg.m_bNoClamp)
             out[i] = (b->def->maxs[i] - b->def->mins[i]) / 2.0f + b->def->mins[i];
         else
             out[i] = (float)(floor((b->def->maxs[i] + b->def->mins[i]) * 0.5 / g_qeglobals.d_gridsize) * g_qeglobals.d_gridsize);

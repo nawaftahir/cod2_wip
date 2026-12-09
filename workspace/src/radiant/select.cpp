@@ -202,7 +202,7 @@ void FUN_0046fbe0(bool bDeselectFaces);
 extern int (__cdecl *dword_0059c4a0)(int handle, float (*verts)[3], int maxVerts, unsigned short *indices, int maxIndices);
 void OrientationDirToWorld(const orientation_t *orient, const float *dir, float *out);
 class CPrefsDlg;
-extern CPrefsDlg *dword_01233b64;
+extern CPrefsDlg &g_PrefsDlg;
 extern entityInst_t *DAT_012334ec;
 void FUN_0046ea90(const float *origin, const float *dir, int flags, trace_t *t, brush_t *list);
 bool FUN_0044f630(brushdef_t *b);
@@ -301,7 +301,7 @@ faceInst_t *FUN_0046e930(const float *dir, const float *origin, int flags, brush
             if (normal)
                 OrientationDirToWorld(&orient, tr.normal, normal);
         }
-        else if (brush->owner->modelInst && (((int *)dword_01233b64)[179] & 0x10000))
+        else if (brush->owner->modelInst && (((int *)(&g_PrefsDlg))[179] & 0x10000))
         {
             if ((flags & 4) && !_strnicmp(brush->owner->def->eclass->name, "actor", 5))
                 return hit;
@@ -329,9 +329,9 @@ void FUN_0046ea90(const float *origin, const float *dir, int flags, trace_t *t, 
         eclass_t *ec = brush->owner->def->eclass;
         if (!(ec->nShowFlags & 0x10) && ((flags & 0x200) && ec->fixedsize || (flags & 0x400) && FUN_0045b420(brush)))
             continue;
-        if (brush->patch && (!((int *)dword_01233b64)[178] || (flags & 0x10)))
+        if (brush->patch && (!((int *)(&g_PrefsDlg))[178] || (flags & 0x10)))
             continue;
-        if (((int *)dword_01233b64)[117] && strstr(brush->def->faces[0].texdef[DAT_01128d90].mat->name, "sky"))
+        if (((int *)(&g_PrefsDlg))[117] && strstr(brush->def->faces[0].texdef[DAT_01128d90].mat->name, "sky"))
             continue;
         float dist;
         float normal[3];
@@ -365,7 +365,7 @@ trace_t FUN_0046eca0(const float *origin, const float *dir, int flags)
 #line 2574 ".\\XYWnd.cpp"
             assert(brush);
 #line 450 ".\\select.cpp"
-            if (!brush->hiddenBrush && !FUN_0044f630(brush->def) && (!brush->patch || (((int *)dword_01233b64)[178] && !(flags & 0x10))))
+            if (!brush->hiddenBrush && !FUN_0044f630(brush->def) && (!brush->patch || (((int *)(&g_PrefsDlg))[178] && !(flags & 0x10))))
             {
                 if (FUN_0046e930(dir, origin, flags, brush, &dist, NULL))
                     array.Add(brush);
@@ -958,7 +958,7 @@ void FUN_00470a50(float mins[3], float maxs[3])
 }
 
 class CPrefsDlg { public: unsigned char pad_00[0x248]; BOOL m_bNoClamp; };
-extern CPrefsDlg *dword_01233b64;
+extern CPrefsDlg &g_PrefsDlg;
 void Brush_Free(brush_t *b);
 void FUN_004678c0(entityInst_t *e);
 void FUN_0046fb30()
@@ -1030,7 +1030,7 @@ void FUN_00470c50(float *mid)
 {
     float mins[3], maxs[3];
 
-    if (dword_01233b64->m_bNoClamp)
+    if (g_PrefsDlg.m_bNoClamp)
     {
         FUN_00470c00(mid);
         return;
@@ -1841,7 +1841,7 @@ void FUN_004724e0(bool merge, bool writeUV, float scale, bool b3)
 
     filename = g_strAppPath;
     filename += "\\Maya\\";
-    filename += *(CString *)((char *)dword_01233b64 + 0x2f0);
+    filename += *(CString *)((char *)(&g_PrefsDlg) + 0x2f0);
     file = fopen(filename, "wt");
     if (!file)
         return;

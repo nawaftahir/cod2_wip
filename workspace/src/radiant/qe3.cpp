@@ -164,7 +164,7 @@ class CPrefsDlg
 	unsigned char pad4[0x8c];
 	int m_nAutoSave;
 };
-extern CPrefsDlg *dword_01233b64;
+extern CPrefsDlg &g_PrefsDlg;
 extern char dword_010a4508[];
 extern HWND dword_010bcd54;
 extern int DAT_010a4908;
@@ -229,16 +229,16 @@ void QE_CheckAutoSave(void)
 		return;
 	}
 
-	if (now - s_start > (CLOCKS_PER_SEC * 60 * dword_01233b64->m_nAutoSave))
+	if (now - s_start > (CLOCKS_PER_SEC * 60 * g_PrefsDlg.m_nAutoSave))
 	{
-		if (dword_01233b64->m_bAutoSave)
+		if (g_PrefsDlg.m_bAutoSave)
 		{
-			CString strMsg = dword_01233b64->m_bSnapShots ? "Autosaving snapshot..." : "Autosaving...";
+			CString strMsg = g_PrefsDlg.m_bSnapShots ? "Autosaving snapshot..." : "Autosaving...";
 			Sys_Printf(strMsg.GetBuffer(0));
 			Sys_Printf("\n");
 			SendMessage(dword_010bcd70, WM_USER + 1, 0, (LPARAM)strMsg.GetBuffer(0));
 
-			if (dword_01233b64->m_bSnapShots && _stricmp(dword_010a4508, "unnamed.map") != 0)
+			if (g_PrefsDlg.m_bSnapShots && _stricmp(dword_010a4508, "unnamed.map") != 0)
 			{
 				Map_Snapshot();
 			}
@@ -397,7 +397,7 @@ int QE_LoadProject(const char *projectfile)
 	free(data);
 	if (!g_qeglobals.d_project_entity)
 		FUN_0047a760("Couldn't parse %s", projectfile);
-	dword_01233b64->m_strLastProject = projectfile;
+	g_PrefsDlg.m_strLastProject = projectfile;
 
 	for (int i = 0; i < 3; i++)
 	{
@@ -766,7 +766,7 @@ void FUN_0046ddc0(void)
 	FUN_00465bf0(e1, "target", newtarget);
 	FUN_00465bf0(e2, "targetname", newtarget);
 	FUN_00417e00(3);
-	if (!dword_01233b64->field_22c)
+	if (!g_PrefsDlg.field_22c)
 		FUN_0046fbe0(true);
 	FUN_0046f0b0(DAT_011298a0, true, true, false);
 }
@@ -804,7 +804,7 @@ void FUN_0046dfc0(void)
 
 	FUN_0046d820(e1, e2);
 	FUN_00417e00(3);
-	if (!dword_01233b64->field_22c)
+	if (!g_PrefsDlg.field_22c)
 		FUN_0046fbe0(true);
 	FUN_0046f0b0(DAT_011298a0, true, true, false);
 }

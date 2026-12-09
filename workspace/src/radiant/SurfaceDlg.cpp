@@ -692,7 +692,7 @@ class CPrefsDlg
     unsigned char pad_1f4[0x258 - 0x1f4];
     int field_258;
 };
-extern CPrefsDlg *dword_01233b64;
+extern CPrefsDlg &g_PrefsDlg;
 BOOL LoadRegistryInfo(const char *pszName, void *pvBuf, long *plSize);
 
 class CMainFrame;
@@ -715,15 +715,15 @@ void FUN_0043e400()
 // Retail 0x0043e440 (247 B): open the surface inspector, creating it on first use.
 extern "C" void FUN_0043e440()
 {
-    surfDlgGlob.field_00 = dword_01233b64->field_1e4 != 0;
-    surfDlgGlob.field_01 = dword_01233b64->field_1f0 != 0;
+    surfDlgGlob.field_00 = g_PrefsDlg.field_1e4 != 0;
+    surfDlgGlob.field_01 = g_PrefsDlg.field_1f0 != 0;
     if (surfDlgGlob.hwnd == NULL && DAT_01234a38.GetSafeHwnd() == NULL)
     {
         surfDlgGlob.patchTexdef.scale[0] = 0.05f;
         surfDlgGlob.patchTexdef.scale[1] = 0.05f;
         surfDlgGlob.patchTexdef.shift[0] = 0.05f;
         surfDlgGlob.patchTexdef.shift[1] = 0.05f;
-        surfDlgGlob.patchTexdef.rotate = (float)dword_01233b64->field_258;
+        surfDlgGlob.patchTexdef.rotate = (float)g_PrefsDlg.field_258;
         DAT_01234a38.Create(0x74, NULL);
         CRect rct;
         long lSize = sizeof(rct);

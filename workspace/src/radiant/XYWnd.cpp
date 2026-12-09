@@ -97,7 +97,7 @@ extern CString g_strStatus;
 extern int pressx;
 extern int pressy;
 
-extern CPrefsDlg *dword_01233b64;
+extern CPrefsDlg &g_PrefsDlg;
 struct eclass_t
 {
     eclass_t *next;
@@ -631,7 +631,7 @@ void CXYWnd::OnRButtonDown(UINT nFlags, CPoint point)
         m_bActive = true;
     m_ptDown = point;
     m_bRButtonDown = true;
-    if (dword_01233b64->m_nMouseButtons == 3)
+    if (g_PrefsDlg.m_nMouseButtons == 3)
     {
         if ((GetKeyState(VK_CONTROL) & 0x8000))
         {
@@ -729,7 +729,7 @@ void CXYWnd::OnMouseMove(UINT nFlags, CPoint point)
     m_ptDown.x = 0;
     m_ptDown.y = 0;
 
-    if (dword_01233b64->m_bChaseMouse == TRUE && GetCapture() == this
+    if (g_PrefsDlg.m_bChaseMouse == TRUE && GetCapture() == this
         && (point.x < 32.0f || point.y < 32.0f || point.x > m_nWidth - 32.0f || point.y > m_nHeight - 32.0f))
     {
         m_ptDragAdj.x = 0;
@@ -1375,7 +1375,7 @@ void CXYWnd::FUN_0044be20()
 
 void CXYWnd::HandleDrop()
 {
-    if (dword_01233b64->m_bRightClick)
+    if (g_PrefsDlg.m_bRightClick)
     {
         if (!m_mnuDrop.GetSafeHmenu())
             FUN_0044be20();
@@ -1396,7 +1396,7 @@ void CXYWnd::XY_Init()
 
 void CXYWnd::SnapToPoint(int x, int y, float point[3])
 {
-    if (dword_01233b64->m_bNoClamp)
+    if (g_PrefsDlg.m_bNoClamp)
         XY_ToPoint(x, y, point);
     else
         XY_ToGridPoint(x, y, point);
@@ -1559,7 +1559,7 @@ void CXYWnd::XY_MouseDown(int x, int y, int buttons)
 {
     float point[3];
     float origin[3], dir[3], right[3], up[3];
-    int nMouseButton = dword_01233b64->m_nMouseButtons == 2 ? MK_RBUTTON : MK_MBUTTON;
+    int nMouseButton = g_PrefsDlg.m_nMouseButtons == 2 ? MK_RBUTTON : MK_MBUTTON;
 
     m_nButtonstate = buttons;
     m_nPressx = x;
@@ -1693,8 +1693,8 @@ void CXYWnd::XY_MouseDown(int x, int y, int buttons)
         g_nUpdateBits |= 5;
     }
 
-    if ((dword_01233b64->m_nMouseButtons == 3 && m_nButtonstate == MK_MBUTTON)
-        || (dword_01233b64->m_nMouseButtons == 2 && m_nButtonstate == (MK_SHIFT | MK_CONTROL | MK_RBUTTON)))
+    if ((g_PrefsDlg.m_nMouseButtons == 3 && m_nButtonstate == MK_MBUTTON)
+        || (g_PrefsDlg.m_nMouseButtons == 2 && m_nButtonstate == (MK_SHIFT | MK_CONTROL | MK_RBUTTON)))
     {
         CCamWnd *cam = reinterpret_cast<CMainFrameCamProjection *>(g_pParentWnd)->m_pCamWnd;
         point[0] -= cam->m_Camera.origin[0];
@@ -1770,7 +1770,7 @@ BOOL CXYWnd::DragDelta(int x, int y, float move[3])
     for (i = 0; i < 3; i++)
     {
         delta[i] = (x - m_nPressx) * xvec[i] + (y - m_nPressy) * yvec[i];
-        if (!dword_01233b64->m_bNoClamp)
+        if (!g_PrefsDlg.m_bNoClamp)
             delta[i] = (float)(floor(delta[i] / g_qeglobals.d_gridsize + 0.5) * g_qeglobals.d_gridsize);
     }
     move[0] = delta[0] - m_vPressdelta[0];
@@ -1900,7 +1900,7 @@ void CXYWnd::XY_MouseMoved(int x, int y, int buttons)
         return;
     }
 
-    int nMouseButton = dword_01233b64->m_nMouseButtons == 2 ? MK_RBUTTON : MK_MBUTTON;
+    int nMouseButton = g_PrefsDlg.m_nMouseButtons == 2 ? MK_RBUTTON : MK_MBUTTON;
 
     if (m_nButtonstate == (MK_CONTROL | nMouseButton) && !AltDown())
     {
@@ -1946,8 +1946,8 @@ void CXYWnd::XY_MouseMoved(int x, int y, int buttons)
         return;
     }
 
-    if ((dword_01233b64->m_nMouseButtons == 3 && m_nButtonstate == MK_MBUTTON)
-        || (dword_01233b64->m_nMouseButtons == 2 && m_nButtonstate == (MK_SHIFT | MK_CONTROL | MK_RBUTTON)))
+    if ((g_PrefsDlg.m_nMouseButtons == 3 && m_nButtonstate == MK_MBUTTON)
+        || (g_PrefsDlg.m_nMouseButtons == 2 && m_nButtonstate == (MK_SHIFT | MK_CONTROL | MK_RBUTTON)))
     {
         SnapToPoint(x, y, point);
         CCamWnd *cam = reinterpret_cast<CMainFrameCamProjection *>(g_pParentWnd)->m_pCamWnd;
@@ -3451,7 +3451,7 @@ void CXYWnd::XY_Draw()
     int mode1;
     int material2;
     int mode2;
-    if (dword_01233b64->m_b2dTextured)
+    if (g_PrefsDlg.m_b2dTextured)
     {
         material1 = 0;
         mode1 = 3;
@@ -3461,7 +3461,7 @@ void CXYWnd::XY_Draw()
         material1 = (int)dword_011298c8;
         mode1 = 30;
     }
-    if (dword_01233b64->m_b2dMeshTextured)
+    if (g_PrefsDlg.m_b2dMeshTextured)
     {
         material2 = 0;
         mode2 = 3;
@@ -3521,7 +3521,7 @@ void CXYWnd::XY_Draw()
     re.BeginBrushes();
     for (brush = selected_brushes.next; brush != &selected_brushes; brush = brush->next)
     {
-        FUN_0045d7f0(brush, m_nViewType, material1, mode1, material2, mode2, &color, (dword_01233b64->m_bThickLines != 0) + 1, 1);
+        FUN_0045d7f0(brush, m_nViewType, material1, mode1, material2, mode2, &color, (g_PrefsDlg.m_bThickLines != 0) + 1, 1);
         DrawLight_Classname(brush, m_nViewType, m_fScale, col);
 #line 3855
         assert(brush->owner->def == brush->def->owner);
@@ -3531,14 +3531,14 @@ void CXYWnd::XY_Draw()
         else if (eclass->flags & 0x20)
             DrawLight_ConeHeight(brush, 1, &color);
         else if (eclass->flags & 0xc0)
-            DrawLight_ConeHeight(brush, (dword_01233b64->m_bThickLines != 0) + 1, &color);
+            DrawLight_ConeHeight(brush, (g_PrefsDlg.m_bThickLines != 0) + 1, &color);
         else
-            DrawLight_Color(brush, (dword_01233b64->m_bThickLines != 0) + 1);
+            DrawLight_Color(brush, (g_PrefsDlg.m_bThickLines != 0) + 1);
         if (!bFixedSize)
         {
             if (eclass->field_08)
                 bFixedSize = true;
-            if (dword_01233b64->m_bSizePaint)
+            if (g_PrefsDlg.m_bSizePaint)
                 ExpandBounds(brush->def->mins, brush->def->maxs, vMinBounds, vMaxBounds);
         }
     }
@@ -3560,9 +3560,9 @@ void CXYWnd::XY_Draw()
         {
             const char *name = ValueForKey((epair_t *&)e->epairs, "targetname");
             if (!strcmp(name, "badplace"))
-                DrawLight_Color(brush, (dword_01233b64->m_bThickLines != 0) + 1);
+                DrawLight_Color(brush, (g_PrefsDlg.m_bThickLines != 0) + 1);
             if (!strcmp(name, "heading"))
-                DrawLight_Color(brush, (dword_01233b64->m_bThickLines != 0) + 1);
+                DrawLight_Color(brush, (g_PrefsDlg.m_bThickLines != 0) + 1);
         }
     }
 
@@ -3574,11 +3574,11 @@ void CXYWnd::XY_Draw()
     re.EndBrushes();
     re.field_94(NULL);
 
-    if (dword_01233b64->m_bTolerantWeld)
+    if (g_PrefsDlg.m_bTolerantWeld)
         FUN_00436690();
 
     if (!bFixedSize && !RotateMode() && !ScaleMode() && selected_brushes.next != &selected_brushes
-        && dword_01233b64->m_bSizePaint)
+        && g_PrefsDlg.m_bSizePaint)
         PaintSizeInfo(nDim1, nDim2, vMinBounds, vMaxBounds);
     FUN_0040c210();
 
@@ -3688,7 +3688,7 @@ void CXYWnd::Clip()
         hold.next = &hold;
         FUN_00449c90();
         brush_t *pList;
-        if (*(int *)((char *)dword_01233b64 + 0x2d8))
+        if (*(int *)((char *)(&g_PrefsDlg) + 0x2d8))
             pList = ((m_nViewType == XZ) ? g_bSwitch : !g_bSwitch) ? &g_brFrontSplits : &g_brBackSplits;
         else
             pList = ((m_nViewType == XZ) ? !g_bSwitch : g_bSwitch) ? &g_brFrontSplits : &g_brBackSplits;

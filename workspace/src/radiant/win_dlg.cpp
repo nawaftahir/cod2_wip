@@ -14,7 +14,7 @@ struct MainFrameView { unsigned char pad00[0x788]; CXYWnd *m_pXYWnd; CamWndView 
 class CPrefsDlg { public: unsigned char pad00[0x2ec]; CString field_2ec; CString field_2f0; void SavePrefs(); };
 extern qeglobals_t g_qeglobals; extern HWND dword_010bcd70; extern CString dword_012345c0;
 extern entityInst_t entityInsts; extern entityInst_t *world_entity; extern brush_t selected_brushes;
-extern MainFrameView *dword_01233488; extern int g_nUpdateBits; extern CPrefsDlg *dword_01233b64;
+extern MainFrameView *dword_01233488; extern int g_nUpdateBits; extern CPrefsDlg &g_PrefsDlg;
 char *ValueForKey(epair_t *&e, const char *key); void FUN_00465bf0(entity_t *e, const char *key, const char *value);
 int FUN_0046d680(const char *file); void Sys_Printf(const char *text, ...);
 void FUN_0046f0b0(brush_t *brush, bool bComplete, bool bStatus, bool bPositionView);
@@ -396,7 +396,7 @@ BOOL CALLBACK FUN_00476840(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
     case WM_INITDIALOG:
     {
         HWND h = GetDlgItem(hwndDlg, 0x5a1);
-        SetDlgItemText(hwndDlg, 0x5a1, dword_01233b64->field_2ec);
+        SetDlgItemText(hwndDlg, 0x5a1, g_PrefsDlg.field_2ec);
         SetFocus(h);
         return FALSE;
     }
@@ -409,8 +409,8 @@ BOOL CALLBACK FUN_00476840(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
             str = sz;
             if (str.GetLength() > 0)
             {
-                dword_01233b64->field_2ec = sz;
-                dword_01233b64->SavePrefs();
+                g_PrefsDlg.field_2ec = sz;
+                g_PrefsDlg.SavePrefs();
                 FUN_0045c6b0();
                 g_nUpdateBits = -1;
             }
@@ -422,30 +422,30 @@ BOOL CALLBACK FUN_00476840(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
             break;
 
         case 0x5a2:
-            dword_01233b64->field_2ec = "script_health";
+            g_PrefsDlg.field_2ec = "script_health";
             goto apply;
         case 0x5a7:
-            dword_01233b64->field_2ec = "script_killspawner";
+            g_PrefsDlg.field_2ec = "script_killspawner";
             goto apply;
         case 0x5a9:
-            dword_01233b64->field_2ec = "script_mg42";
+            g_PrefsDlg.field_2ec = "script_mg42";
             goto apply;
         case 0x5ab:
-            dword_01233b64->field_2ec = "script_moveoverride";
+            g_PrefsDlg.field_2ec = "script_moveoverride";
             goto apply;
         case 0x5ac:
-            dword_01233b64->field_2ec = "script_emptyspawner";
+            g_PrefsDlg.field_2ec = "script_emptyspawner";
             goto apply;
         case 0x5ae:
-            dword_01233b64->field_2ec = "script_flanker";
+            g_PrefsDlg.field_2ec = "script_flanker";
             goto apply;
         case 0x5ad:
-            dword_01233b64->field_2ec = "script_sharetarget";
+            g_PrefsDlg.field_2ec = "script_sharetarget";
             goto apply;
         case 0x5b0:
-            dword_01233b64->field_2ec = "script_escape";
+            g_PrefsDlg.field_2ec = "script_escape";
         apply:
-            dword_01233b64->SavePrefs();
+            g_PrefsDlg.SavePrefs();
             FUN_0045c6b0();
             g_nUpdateBits = -1;
             EndDialog(hwndDlg, 1);
@@ -472,10 +472,10 @@ BOOL CALLBACK FUN_00476aa0(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
     {
         HWND h = GetDlgItem(hwndDlg, 0x5ee);
         GetWindowText(GetDlgItem(hwndDlg, 0x5ee), sz, 255);
-        if (dword_01233b64->field_2f0.GetLength() == 0)
+        if (g_PrefsDlg.field_2f0.GetLength() == 0)
             SetDlgItemText(hwndDlg, 0x5ee, "radiantImport.mel");
         else
-            SetDlgItemText(hwndDlg, 0x5ee, dword_01233b64->field_2f0);
+            SetDlgItemText(hwndDlg, 0x5ee, g_PrefsDlg.field_2f0);
         CheckDlgButton(hwndDlg, 0x415, 1);
         CheckDlgButton(hwndDlg, 0x5ef, 0);
         CheckDlgButton(hwndDlg, 0x5f0, 1);
@@ -492,8 +492,8 @@ BOOL CALLBACK FUN_00476aa0(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam
             str = sz;
             if (str.GetLength() > 0)
             {
-                dword_01233b64->field_2f0 = sz;
-                dword_01233b64->SavePrefs();
+                g_PrefsDlg.field_2f0 = sz;
+                g_PrefsDlg.SavePrefs();
                 bool b1 = IsDlgButtonChecked(hwndDlg, 0x415) != 0;
                 bool b2 = IsDlgButtonChecked(hwndDlg, 0x5ef) != 0;
                 bool b3 = IsDlgButtonChecked(hwndDlg, 0x3ee) != 0;
