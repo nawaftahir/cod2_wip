@@ -30,22 +30,6 @@ BOOL LoadRegistryInfo(const char *pszName, void *pvBuf, long *plSize);
 
 CDlgCamera g_dlgCamera;
 
-// Camera window fields this file touches (retail: MainFrame +0x78c, camera origin +0x60, angles +0x6c).
-struct CamWndCameraView
-{
-	unsigned char pad_00[0x60];
-	float origin[3];
-	float angles[3];
-	float *Origin() { return origin; }
-	float *Angles() { return angles; }
-};
-struct MainFrameCamView
-{
-	unsigned char pad_00[0x78c];
-	CamWndCameraView *camWnd;
-	CamWndCameraView *GetCamera() { return camWnd; }
-};
-
 void FUN_00409930()
 {
 	if (g_dlgCamera.GetSafeHwnd() == NULL)
@@ -100,6 +84,7 @@ BEGIN_MESSAGE_MAP(CDlgCamera, CDialog)
 	ON_WM_DESTROY()
 	ON_BN_CLICKED(119, OnApply)
 	ON_WM_HSCROLL()
+	ON_COMMAND(ID_FILE_NEW, OnFileNew)
 	ON_COMMAND(ID_FILE_OPEN, OnFileOpen)
 	ON_COMMAND(ID_FILE_SAVE, OnFileSave)
 	ON_BN_CLICKED(122, FUN_0040a9b0)
@@ -244,6 +229,22 @@ void CDlgCamera::OnApply()
 	m_wndSegments.SetScrollRange(0, g_splineList->getTotalTime() * 4.0);
 }
 
+// Camera window fields this file touches (retail: MainFrame +0x78c, camera origin +0x60, angles +0x6c).
+struct CamWndCameraView
+{
+	unsigned char pad_00[0x60];
+	float origin[3];
+	float angles[3];
+	float *Origin() { return origin; }
+	float *Angles() { return angles; }
+};
+struct MainFrameCamView
+{
+	unsigned char pad_00[0x78c];
+	CamWndCameraView *camWnd;
+	CamWndCameraView *GetCamera() { return camWnd; }
+};
+
 void CDlgCamera::OnHScroll(UINT nSBCode, UINT nPos, CScrollBar *pScrollBar)
 {
 	CDialog::OnHScroll(nSBCode, nPos, pScrollBar);
@@ -288,6 +289,14 @@ void CDlgCamera::OnHScroll(UINT nSBCode, UINT nPos, CScrollBar *pScrollBar)
 	}
 	UpdateData(FALSE);
 	g_nUpdateBits |= 3;
+}
+
+void CDlgCamera::OnFileNew()
+{
+	g_splineList->clear();
+	g_qeglobals.selectObject = g_splineList->getPositionObj();
+	setupFromCamera();
+	g_nUpdateBits = -1;
 }
 
 void CDlgCamera::OnFileOpen()
